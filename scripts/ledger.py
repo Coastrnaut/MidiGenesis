@@ -40,7 +40,7 @@ Commands:
                             FR-/SC- id set of spec.md equals the gated revision's; stores the note with the git blob
                             hashes of the current spec.md/plan.md (any later edit needs a new note)
   lint [--before FILE | --base REV] [--from N] [--no-frozen]
-                            MG-652: compare the ledger with an earlier one (file, or REV:.autonomy/ledger.json, default
+                            MG-652: compare the ledger with an earlier one (file, or REV:ledger/ledger.json, default
                             HEAD) and report REOPEN-NO-REASON (pass -> other state without a new notes entry),
                             ATTEMPT-NO-GATE (attempts rose without a new check run_id), NO-START (feature numbered N=644+
                             leaving pending in the change without started_utc or {spec_path}/started.json) and the frozen-spec findings of
@@ -55,14 +55,14 @@ Invariants checked by `validate`:
     entries beyond N are "planned, not appended" until the lead runs `extend`)
   * predecessor rule: a feature may be `pass` only if its predecessor is `pass`, unless an explicit
     `divergence` note records why it is independent of a blocked/failed predecessor
-  * fake-pass rule: `pass` requires >=1 check, every check exit_code == 0, every log present with
-    matching SHA-256, and at least one check of kind native-windows (mock-only cannot pass)
+  * fake-pass rule: `pass` requires >=1 check, every check exit_code == 0, every log recorded with
+    its SHA-256 (verified when the file is present locally under out/evidence/; absent is reported as info), and at least one check of kind native-windows (mock-only cannot pass)
   * stale-source rule: a passing feature's source_revision must exist and be an ancestor of HEAD
   * real-validation sub-gates may be pending/blocked/pass; pass needs evidence of a non-mock kind
   * `blocked`/`failed` require a blocker text
   * MG-146 (all features): predecessors are known, earlier and equal to the plan; a blocked real-validation
     sub-gate names the owner action
-  * MG-146 (round-2 passes, MG-137+): every check is a step of a recorded, existing manifest with the same run id,
+  * MG-146 (round-2 passes, MG-137+): every check is a step of a recorded manifest (when present locally) with the same run id,
     command, exit code, log and hash; the manifest's source_revision equals the feature's and its tree was clean;
     spec.md/plan.md unchanged after the gated revision (stale evidence), except a wording change: same FR-/SC- id set
     and a wording note whose blob hashes equal the current files; spec/plan/tasks/requirements checklist
@@ -82,7 +82,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 import os
-LEDGER = Path(os.environ.get("MG_LEDGER_PATH", ROOT / ".autonomy" / "ledger.json"))
+# Layout (lead chore 2026-12-05): the tracked ledger state is ledger/; gate evidence is local only under out/evidence/
+# (gitignored). Records made before the move name .autonomy/evidence/<rest>, which resolves to out/evidence/<rest>.
+LEDGER_REL = "ledger/ledger.json"
+LEGACY_LEDGER_REL = ".autonomy/ledger.json"  # only for `git show REV:` of revisions before the move
+EVIDENCE_REL = "out/evidence"
+LEGACY_EVIDENCE_PREFIX = ".autonomy/evidence/"
+LEDGER = Path(os.environ.get("MG_LEDGER_PATH", ROOT / "ledger" / "ledger.json"))
 # MG_PLAN_PATH (like MG_LEDGER_PATH) points the active plan at a temporary copy, e.g. the Round 6 bootstrap dry run
 # (scripts/round6_bootstrap.py); unset in every normal run.
 SPEC = Path(os.environ.get("MG_PLAN_PATH", ROOT / "docs" / "lab" / "engineering" / "autocreator.md"))  # moved from the repository root (docs cleanup 2026-12-03)
@@ -91,7 +97,7 @@ ROUND2_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "au
 ROUND3_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"  # MG-582: Round 3 plan archived at Round 4 start
 ROUND4_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round4.md"  # MG-612: Round 4 plan archived at Round 5 start
 ROUND5_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round5.md"  # MG-644: Round 5 plan archived at Round 6 start
-REPO_LEDGER = ROOT / ".autonomy" / "ledger.json"
+REPO_LEDGER = ROOT / "ledger" / "ledger.json"
 STATES = {"pending", "in_progress", "pass", "blocked", "failed"}
 REAL_STATES = {"not_applicable", "pending", "blocked", "pass"}
 NON_MOCK_KINDS = {"native-windows", "real-model", "real-audio-device", "daw", "human-listening", "clean-vm", "real-integration", "real-desktop", "real-performance", "real-recovery", "real-midi-device"}
@@ -404,7 +410,37 @@ def find(d: dict, fid: str) -> dict:
     raise SystemExit(f"unknown feature {fid}")
 
 
+def resolve_recorded(p: str) -> Path:
+    """Local path of a recorded path: the legacy evidence prefix maps to out/evidence/; absolute paths stay."""
+    s = p.replace("\\", "/")
+    if s.startswith(LEGACY_EVIDENCE_PREFIX):
+        return ROOT / EVIDENCE_REL / s[len(LEGACY_EVIDENCE_PREFIX):]
+    return ROOT / p
+
+
+def is_evidence_path(p: str) -> bool:
+    s = p.replace("\\", "/")
+    return s.startswith(LEGACY_EVIDENCE_PREFIX) or s.startswith(EVIDENCE_REL + "/")
+
+
+def absent_evidence_note(n: int) -> str:
+    return (f"info: local evidence not available for {n} recorded evidence reference(s) under out/evidence/ "
+            "(not an error; present files are hash-checked)")
+
+
+_ABSENT = [0]  # recorded evidence references whose file is not available locally (validate's info line)
+
+
+def git_show_ledger(rev: str):
+    """(rc, text) of the ledger at REV: ledger/ledger.json, or .autonomy/ledger.json for revisions before the move."""
+    rc, out = _git_run(("show", f"{rev}:{LEDGER_REL}"))
+    if rc != 0:
+        rc, out = _git_run(("show", f"{rev}:{LEGACY_LEDGER_REL}"))
+    return rc, out
+
+
 def validate(d: dict) -> list[str]:
+    _ABSENT[0] = 0
     errs = []
     ids = [f["id"] for f in d["features"]]
     planned = [f["id"] for f in parse_spec()]
@@ -456,9 +492,12 @@ def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[st
         for c in checks:
             if c.get("exit_code") != 0:
                 errs.append(f"{fid}: check '{c.get('name')}' exit_code {c.get('exit_code')}")
-            log = ROOT / c.get("log", "")
-            if not log.is_file():
-                errs.append(f"{fid}: missing evidence log {c.get('log')}")
+            logv = c.get("log", "")
+            log = resolve_recorded(logv)  # raises on a non-str value as ROOT / value did
+            if not logv or "\0" in logv:
+                errs.append(f"{fid}: missing evidence log {c.get('log')}")  # no log recorded: a defective record
+            elif not log.is_file():
+                _ABSENT[0] += 1  # local evidence not available: not an error
             elif _file_sha256(log) != c.get("log_sha256"):
                 errs.append(f"{fid}: evidence hash mismatch for {c.get('log')}")
         rev = f.get("source_revision")
@@ -510,11 +549,16 @@ def dependency_rules(d: dict, plan: dict) -> list[str]:
 def round2_rules(f: dict, have_git: bool) -> list[str]:
     fid, errs = f["id"], []
     # fabricated pass: every check must be a step of a recorded, existing, clean manifest at the same revision
-    steps = {}
+    steps, absent_runs = {}, set()
     for e in f.get("evidence", []):
-        mp = rpath(e)
-        if not mp.is_file():
+        mp = resolve_recorded(e)  # raises on a non-str value as Path(e) did
+        if not e or "\0" in e:
             errs.append(f"{fid}: evidence manifest {e} missing")
+            continue
+        if not mp.is_file():
+            # local evidence not available: the checks of this run cannot be cross-checked here (not an error)
+            _ABSENT[0] += 1
+            absent_runs.add(os.path.normpath(mp.parent))
             continue
         try:
             m = _read_manifest(mp)
@@ -529,6 +573,8 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
             steps[(m.get("run_id"), s.get("name"))] = s
     for c in f.get("checks", []):
         s = steps.get((c.get("run_id"), c.get("name")))
+        if not s and c.get("log") and os.path.normpath(resolve_recorded(c["log"]).parent) in absent_runs:
+            continue  # its run's manifest is not available locally
         if not s or any(s.get(k) != c.get(k) for k in ("command", "exit_code", "log", "log_sha256")):
             errs.append(f"{fid}: check '{c.get('name')}' run {c.get('run_id')} not found in any recorded manifest (fabricated pass)")
     # spec completeness
@@ -645,7 +691,7 @@ PROPOSAL_NOTE_PREFIXES = ("R6 id:", "R6 proposal ", "R6 amendment ")
 def render_owner_review(d: dict) -> str:
     feats = d["features"]
     L = [f"# Cumulative owner review (Rounds 1–{max(3, newest_round(d) or 3)})", "",
-         "Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).",
+         "Generated from `ledger/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).",
          "Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.", "",
          "## Blocked features", "", "| Feature | Name | Blocker |", "|---|---|---|"]
     blocked = [f for f in feats if f["state"] in ("blocked", "failed")]
@@ -697,6 +743,8 @@ def cmd_validate(_a) -> int:
     errs = validate(load())
     for e in errs:
         print("ERROR", e)
+    if _ABSENT[0]:
+        print(absent_evidence_note(_ABSENT[0]))
     print("ledger valid" if not errs else f"{len(errs)} violation(s)")
     return 1 if errs else 0
 
@@ -819,9 +867,9 @@ def cmd_lint(a) -> int:
         if a.before:
             before = json.loads(Path(a.before).read_text(encoding="utf-8"))
         else:
-            rc, out = _git_run(("show", f"{a.base}:.autonomy/ledger.json"))
+            rc, out = git_show_ledger(a.base)
             if rc != 0:
-                raise ValueError(f"cannot read {a.base}:.autonomy/ledger.json")
+                raise ValueError(f"cannot read {a.base}:{LEDGER_REL}")
             before = json.loads(out)
         if not isinstance(before.get("features"), list) or not isinstance(after.get("features"), list):
             raise ValueError("ledger without a features list")
@@ -1127,7 +1175,7 @@ def build_manifest(records: list[dict], cfg: dict | None = None) -> dict:
             "cumulative_count": cfg["baseline_count"] + len(records), "plan": cfg["plan"],
             "owner_plan": cfg["owner_plan"],
             "warning": f"Applied once by the lead with `python scripts/ledger.py extend --round {cfg['round']}`; never "
-                       "re-append. Historical entries are authoritative in .autonomy/ledger.json.",
+                       "re-append. Historical entries are authoritative in ledger/ledger.json.",
             "features": records}
 
 
@@ -1240,7 +1288,7 @@ def cmd_extend(a) -> int:
     if rc != 0 or not rev:
         errs.append(f"baseline revision {a.baseline_rev} not found")
     current = LEDGER.read_text(encoding="utf-8")
-    shown = subprocess.run(["git", "show", "HEAD:.autonomy/ledger.json"], cwd=ROOT, capture_output=True)
+    shown = subprocess.run(["git", "show", f"HEAD:{LEDGER_REL}"], cwd=ROOT, capture_output=True)
     committed = shown.stdout.decode("utf-8", errors="replace") if shown.returncode == 0 else None
     if uncommitted_change(LEDGER, current, committed):
         errs.append("repository ledger has uncommitted changes; commit it first so the baseline revision reproduces it")

@@ -111,13 +111,34 @@ std::optional<Paths> resolvePaths(const std::optional<fs::path>& rootOpt) {
     Paths p;
     p.root = root;
     auto l = env("MG_LEDGER_PATH");
-    p.ledger = l ? pathFromUtf8(*l) : root / ".autonomy" / "ledger.json";
+    p.ledger = l ? pathFromUtf8(*l) : root / pathFromUtf8(kLedgerRel);
     auto s = env("MG_PLAN_PATH");
     p.spec = s ? pathFromUtf8(*s) : root / "docs" / "lab" / "engineering" / "autocreator.md";
     auto m = env("MG_ID_MAP_PATH");
     p.idMap = (m && !m->empty()) ? pathFromUtf8(*m)
                                  : root / "docs" / "lab" / "engineering" / "rounds" / "round6" / "id-map.json";
     return p;
+}
+
+namespace {
+std::string slashes(const std::string& s) {
+    std::string out = s;
+    for (char& c : out)
+        if (c == '\\') c = '/';
+    return out;
+}
+}  // namespace
+
+bool isEvidencePath(const std::string& recorded) {
+    const std::string s = slashes(recorded);
+    return s.rfind(kLegacyEvidencePrefix, 0) == 0 || s.rfind(std::string(kEvidenceRel) + "/", 0) == 0;
+}
+
+fs::path resolveRecorded(const fs::path& root, const std::string& recorded) {
+    const std::string s = slashes(recorded);
+    const std::string legacy = kLegacyEvidencePrefix;
+    if (s.rfind(legacy, 0) == 0) return root / pathFromUtf8(kEvidenceRel) / pathFromUtf8(s.substr(legacy.size()));
+    return root / pathFromUtf8(recorded);  // an absolute recorded path replaces root
 }
 
 LoadedLedger loadLedger(const fs::path& p) {

@@ -16,7 +16,7 @@
 # (build/windows-msvc/Release/mg_ledger[.exe]), else the PATH; none found: refused before any git change). The
 # script appends `check --repo <slot> --branch HEAD --base <BASE>` and `--feature MG-NNN` for a feat/mg-NNN-... branch.
 #
-# Same refusals, messages, exit codes and git state as the former PowerShell script (parity: .autonomy/evidence/MG-842/parity.md):
+# Same refusals, messages, exit codes and git state as the former PowerShell script (parity: out/evidence/MG-842/parity.md):
 # a slot with uncommitted or untracked changes is refused, never cleaned; release refuses when the pre-merge check
 # fails and the slot stays on its branch. Exit codes: 0 success, 1 refusal, `check` returns the check's own code.
 #

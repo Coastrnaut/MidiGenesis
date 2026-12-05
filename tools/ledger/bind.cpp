@@ -5,7 +5,7 @@
 // codes as the Python script.
 //
 // Differences kept on purpose (parity.md): the ledger path honours MG_LEDGER_PATH as ledger.py does (the Python script
-// always reads ROOT/.autonomy/ledger.json; equal when the variable is unset); the interpreter is MG_PYTHON or `python`
+// always reads ROOT/ledger/ledger.json; equal when the variable is unset); the interpreter is MG_PYTHON or `python`
 // (the Python script uses its own sys.executable); MG_LEDGER_NOW fixes the started.json time (tests only).
 #include "part4_cli.h"
 

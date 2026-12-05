@@ -7,7 +7,8 @@
 #
 # Default steps (owner, 2026-12-04): configure, build-release, test-release, core-configure, core-build-release,
 # core-test-release (no Debug; CI keeps the Debug compile check). Each run writes
-# .autonomy/evidence/<feature>/<run id>/{<step>.log, manifest.json}. The manifest keeps the keys, key order and
+# out/evidence/<feature>/<run id>/{<step>.log, manifest.json} (local only: out/ is gitignored and evidence is never
+# committed; `mg_ledger record` keeps the per-step summary in ledger/ledger.json). The manifest keeps the keys, key order and
 # log_sha256 meaning of run-gates.ps1 manifests (`ledger.py record` reads them): a step is passed only with exit code 0
 # and a log whose SHA-256 (lowercase, of the raw log bytes) is recorded. Resume re-runs only missing or failed steps
 # and reuses the run's recorded step list. Worktree mode pins a persistent detached gate worktree (default
@@ -356,7 +357,7 @@ macro(_gate_prepare)
     elseif("${GATE_RUN_ID}" STREQUAL "")
         string(TIMESTAMP GATE_RUN_ID "%Y%m%dT%H%M%SZ" UTC)
     endif()
-    set(_gate_rel_run ".autonomy/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")
+    set(_gate_rel_run "out/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")
     set(GATE_MAIN_RUN_DIR "${GATE_MAIN_REPO}/${_gate_rel_run}")
     _gate_use_worktree(GATE_USE_WT "${GATE_WORKTREE}" "${GATE_COMMIT}")
     set(GATE_EXEC_REPO "${GATE_MAIN_REPO}")
@@ -862,7 +863,7 @@ function(gate_driver_register)
     endif()
     _gate_split_steps(steps "${MG_GATE_STEPS}")
     if(NOT "${MG_GATE_RESUME}" STREQUAL "" AND NOT steps)
-        set(rel ".autonomy/evidence/${feature}/${run_id}/manifest.json")
+        set(rel "out/evidence/${feature}/${run_id}/manifest.json")
         set(cands "${main}/${rel}")
         _gate_use_worktree(use_wt "${MG_GATE_WORKTREE}" "${MG_GATE_COMMIT}")
         if(use_wt)
@@ -959,7 +960,7 @@ elseif(GATE_ACTION STREQUAL "step")
         _gate_fail("gate state ${GATE_STATE} missing: gate.prepare did not pass")
     endif()
     include("${GATE_STATE}")
-    set(_gate_rel_run_dir ".autonomy/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")
+    set(_gate_rel_run_dir "out/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")
     _gate_load_steps()
     _gate_do_step("${GATE_STEP}")
     if(_gate_rc EQUAL 0)
@@ -971,7 +972,7 @@ elseif(GATE_ACTION STREQUAL "step")
     _gate_exit(${_gate_rc})
 elseif(GATE_ACTION STREQUAL "run")
     _gate_prepare()
-    set(_gate_rel_run_dir ".autonomy/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")
+    set(_gate_rel_run_dir "out/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")
     _gate_load_steps()
     foreach(_gate_s IN LISTS GATE_STEP_LIST)
         _gate_do_step("${_gate_s}")
