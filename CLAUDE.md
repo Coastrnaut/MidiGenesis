@@ -44,9 +44,9 @@ Engineering plans, round folders, release, security, research register and repor
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
-- **Gates skip Debug**: always use
-  `scripts/run-gates.ps1 -Steps "configure,build-release,test-release,core-configure,core-build-release,core-test-release"`
-  (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
+- **Gates skip Debug**: always use `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake` (or
+  `cmake --workflow --preset gate`), whose default steps are configure, build-release, test-release, core-configure,
+  core-build-release, core-test-release (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
   build. Owner 2026-12-03: core tests run on the Release core build). CI skips docs-only pushes (docs/lab/**,
   specs/rp-*/**, top-level *.md) and caches compiles with sccache on CI only. Round 5 scope is frozen (owner
   2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
@@ -63,7 +63,7 @@ Engineering plans, round folders, release, security, research register and repor
   Release core and CI keeps the Debug core. The Qt-free rule stays guarded by the configure-time mg_core link check
   and CTest `governance.qt_free_core`.
 - **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
-  1. The batch gate runs in its own worktree on a pinned commit (`run-gates.ps1 -Worktree/-Commit`); merges to main
+  1. The batch gate runs in its own worktree on a pinned commit (`cmake -P cmake/gate.cmake` with `-DGATE_WORKTREE=ON -DGATE_COMMIT=<rev>`); merges to main
      continue while it runs.
   2. Agents run the full Release ctest after their final `git merge main`, before reporting.
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
@@ -81,8 +81,9 @@ Engineering plans, round folders, release, security, research register and repor
 - **Throughput rules (owner, 2026-12-04 evening, all five approved)**:
   1. Tooling first: every build slot goes to the C++/CMake tooling batches (MG-838..869), ledger/gate pieces
      (MG-838..842) first, then the check batches. No new Round 6 product features or product chores start until the
-     tooling is complete; ones already running finish. MG-866 (needs 12 product features) and MG-869 (needs all) are
-     deferred: the tooling phase ends with the other 32, then product features resume (owner 2026-12-04).
+     tooling is complete; ones already running finish. MG-866 (needs 12 product features) is deferred; MG-869 was
+     pulled forward by the owner on 2026-12-05 ahead of MG-866 (which still waits on its product predecessors) and
+     split into MG-869, MG-869b and MG-869c (lead, cycle-time rule 7).
   2. Five build agents (not 6-8), still `-j 8` below-normal; doc-only agents unchanged. Superseded 2026-12-05 by the
      slot rules below (owner approved C): 6-7 agents with a build token.
 - **Slot rules (owner, 2026-12-05)**: (A) when the priority lane has fewer ready items than free slots, fill the rest
@@ -103,11 +104,12 @@ Engineering plans, round folders, release, security, research register and repor
      merges, gates and assignments.
 - **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
   (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
-  slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch>` (no `-Core`, see B6), spawns the agent without worktree isolation and
-  tells it to work only in that slot's absolute path. After merging, the lead runs `agent_slot.ps1 -Slot N -Release`
-  and deletes the branch; the slot and its build trees stay (`-List` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
+  slot with `cmake -DSLOT=N -DBRANCH=<branch> -P cmake/agent_slot.cmake` (no `CORE`, see B6), spawns the agent without worktree isolation and
+  tells it to work only in that slot's absolute path. After merging, the lead runs `cmake -DSLOT=N -DACTION=release -P
+  cmake/agent_slot.cmake` (its default pre-merge check is `mg_ledger premerge`) and deletes the branch; the slot and
+  its build trees stay (`-DACTION=list` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
   is ON in the presets, so builds never re-run CMake by themselves: re-run `cmake --preset ...` after changing any
-  CMake file (the gate, CI and `agent_slot.ps1` configure explicitly).
+  CMake file (the gate, CI and `cmake/agent_slot.cmake` configure explicitly).
 - **Interrupted agents must be resumable (lesson 2026-12-03)**: three agents stopped on a usage limit. One was in
   the middle of `git merge main` and two had uncommitted edits. Their agent IDs were lost when the lead's context was
   compacted, so fresh agents had to work out the state again. The limit had also cleared long before the reset date

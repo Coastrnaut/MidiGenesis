@@ -65,7 +65,8 @@ $ErrorActionPreference = 'Stop'
 # Helpers formerly dot-sourced from scripts/owner/owner-common.ps1 (deleted by MG-865: the other owner checks are
 # CMake scripts in cmake/owner/; this script is the one PowerShell exception). Functions only; nothing downloads.
 function Get-OwnerRepoRoot {
-    return (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+    # docs/lab/engineering/owner-tools/ (moved from scripts/owner/ by MG-869, owner request 2026-12-05): four levels up
+    return (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
 }
 
 function New-OwnerEvidenceDir {
@@ -165,6 +166,7 @@ $repo = Get-OwnerRepoRoot
 if (-not $BuildDir) { $BuildDir = Join-Path $repo 'build\windows-msvc' }
 $script:Log = $null
 $script:Problems = New-Object System.Collections.Generic.List[string]
+# Kept byte-identical after the move to docs/lab/engineering/owner-tools (MG-869): VMs made before the move carry it.
 $VmMarker = 'Created by MidiGenesis scripts/owner/hyperv-clean-vm.ps1 (disposable)'
 $GuestUser = 'mgtest'
 $AllowedDownloadHost = '(^|\.)microsoft\.com$'
@@ -519,7 +521,7 @@ if (-not $DryRun) { $cycles | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath
 
 # ------------------------------------------------------------------------------------------------ 6. collect, clean up
 Step "collect guest logs into the evidence folders and write summary.md files" {
-    $md = @("# Clean-VM run $stamp (owner run of scripts/owner/hyperv-clean-vm.ps1)", "",
+    $md = @("# Clean-VM run $stamp (owner run of docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1)", "",
         "- VM: Hyper-V Generation 2, Secure Boot, no network adapter, image $iso (index $ImageIndex)",
         "- ZIP SHA-256: $zipSha", "- Clean install: see clean-install.json (MG-123/MG-299)",
         "- Power cuts: $($cycles.Count) cycles, verdicts: $(($cycles | ForEach-Object { $_.verdict }) -join ', ') (MG-351 power-cut.json)",

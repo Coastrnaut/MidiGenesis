@@ -492,7 +492,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         // ---- open the song ----
         const bool hasProject = p.has("project"), hasInput = p.has("input");
         if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
-        if (!hasProject && !hasInput) return fail("studio.usage.song", "give --project DIR or --input FILE");
+        const bool songless = !hasProject && !hasInput && row->songOptional;  // MG-677
+        if (!hasProject && !hasInput && !songless) return fail("studio.usage.song", "give --project DIR or --input FILE");
         if ((hasProject || row->needsPersistentStore) && !host.openProject)
             return fail("studio.host.no_persistent_store",
                         host.program + " has no persistent project store; use midigenesis_ws for --project, or --input FILE here");
@@ -510,6 +511,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
             auto s = WorkspaceService::open(*access.store, ids, clock);
+            if (!s.ok()) return fail(s.error().code, s.error().message);
+            svc.emplace(std::move(s).take());
+        } else if (songless) {
+            memory = std::make_unique<MemoryWorkspaceStore>();
+            auto s = WorkspaceService::create(*memory, "studio", ids, clock);
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());
         } else {
@@ -542,7 +548,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         auto result = row->handler(inv);
         for (auto& w : inv.warnings) o.warnings.push_back(std::move(w));
-        fillHead(*svc, inv.branch(), o);
+        if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
             return emit(o, json, out, err);

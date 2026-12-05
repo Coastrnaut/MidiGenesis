@@ -2,7 +2,10 @@
 // Core module: no Qt, no network, no I/O.
 #include "midigenesis/ai/audit.h"
 
+#include <algorithm>
 #include <chrono>
+#include <map>
+#include <optional>
 
 #include "midigenesis/core/project.h"
 
@@ -42,7 +45,40 @@ std::string redactedRequestText(const StructuredRequest& r, const PrivacyPolicy&
 }
 // Secret-only redaction for identifiers (no personal-term or path policy needed, but key-like strings must go).
 std::string scrubId(const std::string& s) { return redactText(s, PrivacyPolicy{}); }
+
+// MG-677: the three telemetry values of a record of class `cls` under declaration `d`.
+void stampTelemetry(AuditRecord& rec, const LocalModelDeclaration& d) {
+    if (rec.providerClass != "local") {
+        rec.runtime = rec.weightFormat = rec.quantisation = kTelemetryNotApplicable;
+        return;
+    }
+    auto value = [](const std::string& v) { return v.empty() ? std::string(kTelemetryUnknown) : redactTelemetryValue(v); };
+    rec.runtime = value(d.runtime);
+    rec.weightFormat = value(d.weightFormat);
+    rec.quantisation = value(d.quantisation);
+}
+std::string telemetryOr(const Json& v) {
+    return v.isString() && !v.asString().empty() ? v.asString() : std::string(kTelemetryUnknown);
+}
 }  // namespace
+
+std::string providerClassFor(const std::string& providerKind, bool remote, bool mock, const std::string& providerName) {
+    if (mock) return providerName.rfind("replay:", 0) == 0 ? "replay" : "mock";
+    if (providerKind == "local-compatible") return remote ? "cloud" : "local";
+    if (providerKind == "claude") return "cloud";
+    if (providerKind == "mock") return "mock";
+    return "offline";
+}
+
+std::string redactTelemetryValue(const std::string& value) {
+    std::string v = redactText(value, PrivacyPolicy{});
+    if (v.size() > kTelemetryMaxChars) {
+        std::size_t cut = kTelemetryMaxChars;
+        while (cut > 0 && (static_cast<unsigned char>(v[cut]) & 0xC0) == 0x80) --cut;  // never split a UTF-8 sequence
+        v.resize(cut);
+    }
+    return v;
+}
 
 std::string requestSchemaHash(const StructuredRequest& r) {
     JsonArray tools;
@@ -102,6 +138,10 @@ Json auditToJson(const SessionAudit& a) {
         o["pinned_model"] = Json(r.pinnedModel);
         o["pin_held"] = Json(r.pinHeld);
         o["capability_probe"] = Json(r.capabilityProbe);
+        o["provider_class"] = Json(r.providerClass);
+        o["runtime"] = Json(r.runtime);
+        o["weight_format"] = Json(r.weightFormat);
+        o["quantisation"] = Json(r.quantisation);
         records.push_back(Json(o));
     }
     return Json(JsonObject{{"version", Json(a.version)},
@@ -172,6 +212,13 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         if (v["pinned_model"].isString()) r.pinnedModel = v["pinned_model"].asString();
         if (v["pin_held"].isBool()) r.pinHeld = v["pin_held"].asBool();
         if (v["capability_probe"].isString()) r.capabilityProbe = v["capability_probe"].asString();
+        // MG-677 fields; older audits: class derived (remote unknown), telemetry unknown
+        r.providerClass = v["provider_class"].isString() && !v["provider_class"].asString().empty()
+                              ? v["provider_class"].asString()
+                              : providerClassFor(r.providerKind, false, r.mock, r.provider);
+        r.runtime = telemetryOr(v["runtime"]);
+        r.weightFormat = telemetryOr(v["weight_format"]);
+        r.quantisation = telemetryOr(v["quantisation"]);
         if (v.contains("transcript")) {
             const auto& t = v["transcript"];
             AuditTranscript tr;
@@ -226,8 +273,11 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     AuditRecord rec;
     rec.seq = seq_;
     rec.provider = r.providerName.empty() ? inner_.name() : r.providerName;
-    rec.providerKind = providerKindName(inner_.capabilities().kind);
+    const auto innerCaps = inner_.capabilities();
+    rec.providerKind = providerKindName(innerCaps.kind);
     rec.mock = inner_.isMock() || r.isMock;
+    rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
+    stampTelemetry(rec, audit_.localModel);
     rec.model = r.model.empty() ? req.model : r.model;
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.selection = selectionReasonName(sel.selection);
@@ -316,6 +366,122 @@ StructuredResponse ReplayProvider::send(const StructuredRequest& req) {
     out.text = t.responseText;
     out.toolCalls = t.toolCalls;
     return out;
+}
+
+}  // namespace mg::ai
+
+// ---------------- MG-677 export ----------------
+namespace mg::ai {
+
+namespace {
+Json tokensJson(const TokenUsage& u) {
+    Json t = Json::object();
+    t["input"] = Json(u.inputTokens);
+    t["output"] = Json(u.outputTokens);
+    t["cache_creation"] = Json(u.cacheCreationInputTokens);
+    t["cache_read"] = Json(u.cacheReadInputTokens);
+    t["reasoning"] = Json(u.reasoningTokens);
+    t["reported"] = Json(u.reported);
+    return t;
+}
+
+struct Totals {
+    Json configuration;
+    std::int64_t calls = 0, failures = 0;
+    std::int64_t input = 0, output = 0, cacheCreation = 0, cacheRead = 0, reasoning = 0, unreported = 0;
+    double usd = 0;
+    std::int64_t usdUnknown = 0;
+    std::int64_t millisTotal = 0, millisKnown = 0;
+    std::map<std::string, std::int64_t> stopReasons;
+};
+}  // namespace
+
+AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
+    AuditExport e;
+    std::vector<const AuditRecord*> recs;
+    for (const auto& r : a.records) recs.push_back(&r);
+    std::stable_sort(recs.begin(), recs.end(), [](const AuditRecord* x, const AuditRecord* y) { return x->seq < y->seq; });
+    std::map<std::string, Totals> byConfig;  // key: canonical JSON of the configuration (sorted)
+    std::string callLines;
+    for (const AuditRecord* rp : recs) {
+        const AuditRecord& r = *rp;
+        const std::string cls = redactTelemetryValue(r.providerClass);
+        Json c = Json::object();
+        c["seq"] = Json(r.seq);
+        c["provider"] = Json(redactTelemetryValue(r.provider));
+        c["class"] = Json(cls);
+        c["model"] = Json(redactTelemetryValue(r.model));
+        c["runtime"] = Json(redactTelemetryValue(r.runtime));
+        c["weight_format"] = Json(redactTelemetryValue(r.weightFormat));
+        c["quantisation"] = Json(redactTelemetryValue(r.quantisation));
+        c["stop_reason"] = Json(redactTelemetryValue(r.stopReason));
+        c["stop_reason_raw"] = Json(redactTelemetryValue(r.stopReasonRaw));
+        c["failure_code"] = Json(redactTelemetryValue(r.failureCode));
+        c["failure_kind"] = Json(redactTelemetryValue(r.failureKind));
+        c["tokens"] = tokensJson(r.usage);
+        std::optional<double> usd;
+        if (cls == "mock" || cls == "replay" || cls == "offline") {
+            usd = 0.0;
+        } else if (r.usage.reported) {
+            const auto est = estimateCost(r.usage, prices, r.model);
+            if (est.known) usd = est.amount;
+        }
+        c["usd"] = usd ? Json(*usd) : Json();
+        c["millis"] = r.latencyMs ? Json(*r.latencyMs) : Json();
+        c["tool_count"] = Json(static_cast<std::int64_t>(r.tools.size()));
+
+        Json cfg = Json::object();
+        for (const char* k : {"provider", "class", "model", "runtime", "weight_format", "quantisation"}) cfg[k] = c[k];
+        Totals& t = byConfig[cfg.dump()];
+        t.configuration = cfg;
+        ++t.calls;
+        if (!r.failureCode.empty()) ++t.failures;
+        t.input += r.usage.inputTokens;
+        t.output += r.usage.outputTokens;
+        t.cacheCreation += r.usage.cacheCreationInputTokens;
+        t.cacheRead += r.usage.cacheReadInputTokens;
+        t.reasoning += r.usage.reasoningTokens;
+        if (!r.usage.reported) ++t.unreported;
+        if (usd) t.usd += *usd; else ++t.usdUnknown;
+        if (r.latencyMs) {
+            t.millisTotal += *r.latencyMs;
+            ++t.millisKnown;
+        }
+        ++t.stopReasons[c["stop_reason"].asString()];
+
+        e.calls.push(c);
+        Json line = c;
+        line["line"] = Json("call");
+        callLines += line.dump() + "\n";
+    }
+    std::string summaryLines;
+    for (const auto& [key, t] : byConfig) {
+        Json s = Json::object();
+        s["configuration"] = t.configuration;
+        s["calls"] = Json(t.calls);
+        s["failures"] = Json(t.failures);
+        Json tok = Json::object();
+        tok["input"] = Json(t.input);
+        tok["output"] = Json(t.output);
+        tok["cache_creation"] = Json(t.cacheCreation);
+        tok["cache_read"] = Json(t.cacheRead);
+        tok["reasoning"] = Json(t.reasoning);
+        tok["unreported_calls"] = Json(t.unreported);
+        s["tokens"] = tok;
+        s["usd"] = t.usdUnknown == 0 ? Json(t.usd) : Json();
+        s["usd_unknown_calls"] = Json(t.usdUnknown);
+        s["millis_total"] = Json(t.millisTotal);
+        s["millis_known_calls"] = Json(t.millisKnown);
+        Json sr = Json::object();
+        for (const auto& [name, n] : t.stopReasons) sr[name] = Json(n);
+        s["stop_reasons"] = sr;
+        e.summary.push(s);
+        Json line = s;
+        line["line"] = Json("summary");
+        summaryLines += line.dump() + "\n";
+    }
+    e.jsonl = callLines + summaryLines;
+    return e;
 }
 
 }  // namespace mg::ai
