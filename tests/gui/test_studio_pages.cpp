@@ -22,7 +22,9 @@
 #include <QMenuBar>
 #include <QPushButton>
 #include <QSettings>
+#include <QPointer>
 #include <QStackedWidget>
+#include <QStatusBar>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -504,7 +506,22 @@ void TestStudioPages::noStaleDockTabStrips() {
                 for (QDockWidget* dock : docks)
                     if (dock->windowTitle() == bar->tabText(i) && dock->isVisible() && !dock->isFloating()) anyOpen = true;
             }
-            const QString what = QString("%1: tab strip [%2] at %3,%4 %5x%6").arg(where, names.join(" | ")).arg(g.x()).arg(g.y()).arg(g.width()).arg(g.height());
+            QString what = QString("%1: tab strip [%2] at %3,%4 %5x%6").arg(where, names.join(" | ")).arg(g.x()).arg(g.y()).arg(g.width()).arg(g.height());
+            if (!anyOpen || g.intersects(page)) {
+                QStringList state;
+                for (int i = 0; i < bar->count(); ++i)
+                    for (QDockWidget* dock : docks)
+                        if (dock->windowTitle() == bar->tabText(i))
+                            state << QString("%1 hidden=%2 visible=%3 floating=%4").arg(dock->objectName()).arg(dock->isHidden()).arg(dock->isVisible()).arg(dock->isFloating());
+                QStringList folds;
+                for (auto a : shell::kPanelAreas) folds << QString::number(s->folded(a));
+                const QString status = w.statusBar() ? w.statusBar()->currentMessage() : QString();
+                QPointer<QTabBar> guard(bar);
+                pump(1000);
+                const bool later = guard && guard->isVisible() && guard->geometry().intersects(w.rect());
+                what += QString(" {docks: %1; folds %2; status '%3'; strip still shown after 1 s more: %4}")
+                            .arg(state.join(", "), folds.join(','), status).arg(later);
+            }
             QVERIFY2(anyOpen, qPrintable(what + " names no open dock"));
             QVERIFY2(!g.intersects(page), qPrintable(what + " lies over the Studio page"));
         }
