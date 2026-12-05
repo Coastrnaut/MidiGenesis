@@ -3,17 +3,11 @@
 
 # MG-309: ux.capability_map(_negative) moved to tests/repo_check/batches/r6-268.cmake (MG-844).
 
-# MG-310: glossary, label consistency across docs/lab/engineering/rounds/round3/ux and sample workflows; negative self-test.
-add_test(NAME ux.glossary COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_glossary_check.py")
-set_tests_properties(ux.glossary PROPERTIES PASS_REGULAR_EXPRESSION "glossary: 17/17 terms, [0-9]+ workflows, [0-9]+ files scanned, 0 defects")
-add_test(NAME ux.glossary_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_glossary_check.py")
+# MG-310 ux.glossary(_negative): mg_repo_check ux-glossary, tests/repo_check/batches/r6-270.cmake (MG-846).
 
 # MG-311 ux.wireframes(_negative) and MG-312 design.tokens(_negative): mg_repo_check ux-wireframes / design-tokens,
 # tests/repo_check/batches/r6-269.cmake (MG-845).
 
-# MG-313: error and trust language (four-part messages, claim rules against declared state); negative self-test.
-add_test(NAME ux.trust_language COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_trust_check.py" check)
-set_tests_properties(ux.trust_language PROPERTIES PASS_REGULAR_EXPRESSION "trust language: [0-9]+ labels, [0-9]+ messages, 0 defects")
-add_test(NAME ux.trust_language_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_trust_check.py")
+# MG-313 ux.trust_language(_negative): mg_repo_check ux-trust, tests/repo_check/batches/r6-270.cmake (MG-846).
 
 # MG-314 ux.usability_baseline_negative: mg_repo_check ux-baseline --self-test, tests/repo_check/batches/r6-269.cmake (MG-845).

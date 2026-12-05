@@ -25,11 +25,7 @@ if(Python3_FOUND)
     # MG-137 governance.baseline_negative / baseline_integrity: mg_ledger baseline, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-138 governance.active_scope(_negative): mg_repo_check active-scope, tests/repo_check/batches/r6-260.cmake (MG-836).
     # MG-142 governance.ci_evidence: mg_ledger ci-evidence, tests/ledger_cpp/CMakeLists.txt (MG-839).
-    # MG-568: keyboard-only journey document (register, owner checks pending, evidence classes, claims)
-    add_test(NAME governance.keyboard_journey COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py")
-    set_tests_properties(governance.keyboard_journey PROPERTIES PASS_REGULAR_EXPRESSION "keyboard_journey_check: OK")
-    add_test(NAME governance.keyboard_journey_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py" --self-test)
-    set_tests_properties(governance.keyboard_journey_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-568 governance.keyboard_journey(_negative): mg_repo_check keyboard-journey, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-569: owner walkthrough checklist (items pending, references exist, feedback dated and sourced, wording)
     add_test(NAME governance.owner_walkthrough COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_walkthrough_check.py")
     set_tests_properties(governance.owner_walkthrough PROPERTIES PASS_REGULAR_EXPRESSION "owner_walkthrough_check: OK")
@@ -164,9 +160,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.source_register_duplicates PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "source register: 0 errors, [0-9]+ warnings")
     add_test(NAME governance.source_register_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_source_register_check.py")
     set_tests_properties(governance.source_register_negative PROPERTIES LABELS governance TIMEOUT 300)
-    # MG-303 task analysis: every journey step resolves to a committed MG-302 inventory id (Qt-free, both presets).
-    add_test(NAME ux.task_analysis COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_analysis_check.py")
-    add_test(NAME ux.task_analysis_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_task_analysis_check.py")
+    # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-290: research backlog (items, evidence, sources, before/after measurements against the committed reports)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
     set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
