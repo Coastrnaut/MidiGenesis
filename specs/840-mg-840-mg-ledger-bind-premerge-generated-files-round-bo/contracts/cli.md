@@ -18,3 +18,5 @@ Binary: `build/windows-msvc/Release/mg_ledger.exe` (Release build). Global optio
 
 Slot hook: `PREMERGE_COMMAND="<bin>/mg_ledger;premerge"` makes cmake/agent_slot.cmake call
 `mg_ledger premerge check --repo <slot> --branch HEAD --base <BASE> [--feature MG-NNN]` unchanged.
+
+No new exit codes: every command uses the codes of the Python tool it replaces (verdicts stay in the printed lines).

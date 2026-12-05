@@ -91,6 +91,20 @@ All drivers take `-DMG_LEDGER=$<TARGET_FILE:mg_ledger>`, `-DPYTHON=...` (optiona
 is skipped and the mg_ledger verdicts are still checked against the expected values), `-DREPO`, `-DSCRATCH` under the
 build tree. Registration: literal `add_test(NAME ...)` lines so the static test-name readers see them.
 
+### Scenario to test map
+
+| Spec scenario | Test |
+|---|---|
+| US1 1-4 | governance.r6_ledger_cpp_bind_diff (cases ledger_hit, plan_fallback, unknown_id, started_kept); US1 2 also governance.ledger_extend_negative (BindingTest) |
+| US2 1, 2, 3, 6, 7 | governance.r6_premerge_freshness (planted cases, replay, timing, usage errors, both-tool comparison) |
+| US2 4 | governance.r6_merge_order |
+| US2 5 | governance.r6_spec_frozen_at_gate and governance.r6_ledger_lint (lint runs the frozen rule) |
+| US3 1-4 | governance.r6_generated_files_regenerated |
+| US4 1-4 | governance.round6_bootstrap |
+| US5 1, 3 | governance.r6_ledger_cpp_bind_diff, step `cutover_docs`: CLAUDE.md ledger/evidence/owner-review/binding lines name no `scripts/` file; CLAUDE.md, CONTRIBUTING.md and docs/guides/build.md name no deleted file |
+| US5 2 | ctest name lists before/after (.autonomy/evidence/MG-840/ctest-names-*.txt, diff in parity.md) |
+| US5 4 | every differential driver fails on a difference; the MG-837 harness self-test governance.r6_ledger_cpp_negative stays green |
+
 ### Cutover
 
 - CLAUDE.md engineering lines 4, 5 and the Spec Kit binding line: `mg_ledger validate`, `mg_ledger evidence`,
