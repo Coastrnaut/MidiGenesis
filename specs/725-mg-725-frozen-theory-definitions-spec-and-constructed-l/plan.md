@@ -198,6 +198,9 @@ the note list's chords, and every expected finding of the label names existing v
 - MGL cannot express some key-control durations (pentatonic equal durations of 2/5 of a bar); those passages have no
   MGL file and the label says why.
 
+Analyze (2026-12-05): 0 CRITICAL, 0 HIGH; fixed: US4 chord-map wording (note list, not label), FR-014 scan task
+added to T022. Remaining LOW: the prompt's core-release build step is left to the gate and CI (owner rule B6).
+
 ## Complexity Tracking
 
 No constitution violations.

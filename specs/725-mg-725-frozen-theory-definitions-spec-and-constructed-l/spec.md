@@ -126,7 +126,7 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
 1. **Given** a committed development passage, **When** its MIDI file and its JSON note list are loaded by the core,
    **Then** they hold the same notes (track, onset, duration, pitch) in the same voice order.
 2. **Given** a passage with an MGL plan, **When** the plan is compiled by the core, **Then** its notes equal the JSON
-   note list, and its chord map equals the label's chord map.
+   note list, and its chord map equals the note list's chord map.
 3. **Given** a passage label, **When** the core reads it, **Then** every expected finding refers to voices that exist in
    the passage and to a tick at which those voices sound.
 
