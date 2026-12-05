@@ -534,9 +534,9 @@ void selfTest(Cases& c, const Context& ctx) {
         c.expect("plants/base", false, "valid gate fixture unreadable");
         return;
     }
+    // A time metric without a manifest target; the plants relabel it as measured on the baseline host.
     const auto sameHostTime = [&](const Value& m) {
-        if (!py::eq(get(m, "kind"), S("time")) || !get(m, "comparison").isStr() || !py::startsWith(m["comparison"].str(), "same host"))
-            return false;
+        if (!py::eq(get(m, "kind"), S("time")) || !isNum(get(m, "value"))) return false;
         for (const auto& x : (*manifest)["metrics"].items())
             if (py::eq(x["id"], m["id"])) return targetsOf(x).empty();
         return false;
@@ -551,6 +551,7 @@ void selfTest(Cases& c, const Context& ctx) {
         {"hidden-regression",
          [&](Value& g) {
              Value& m = metric(g, sameHostTime);
+             m.set("comparison", S("same host"));
              m.set("value", F(m["baseline"].real() * 2 + 10));
              m.set("regressed", B(false));
          },
@@ -564,6 +565,7 @@ void selfTest(Cases& c, const Context& ctx) {
         {"regression-not-listed",
          [&](Value& g) {
              Value& m = metric(g, sameHostTime);
+             m.set("comparison", S("same host"));
              m.set("value", F(m["baseline"].real() * 2 + 10));
              m.set("regressed", B(true));
              g.set("regressions", Value::array());
