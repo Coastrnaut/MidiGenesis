@@ -1,0 +1,3 @@
+# git ls-files for the 5 deleted checks and 3 deleted harnesses (revision d5258503f); empty output = none listed
+$ git ls-files scripts/ux_glossary_check.py scripts/ux_trust_check.py scripts/task_analysis_check.py scripts/keyboard_journey_check.py scripts/task_success_check.py tests/scripts/test_ux_glossary_check.py tests/scripts/test_ux_trust_check.py tests/scripts/test_task_analysis_check.py
+(lines listed: 0)
