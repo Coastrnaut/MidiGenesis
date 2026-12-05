@@ -113,7 +113,7 @@ upload or publication), MIT license and every third-party text kept
 | governance.r6_repo_check_batch_parity | existing; reads r6-281.json | `batch parity: OK` |
 
 The three former tests move from tests/governance/CMakeLists.txt (inside `if(Python3_FOUND)`) to the batch file; the
-check-package planted cases run inside governance.qt_attribution (as before). governance.r6_install_without_python
+check-package planted cases run inside governance.qt_attribution (as before: the qt-attribution self-test calls the check-package case function). governance.r6_install_without_python
 uses golden files in tests/repo_check/r6-281/ (synthetic Qt documentation pages, a mini repository root, the package
 file list) and a stand-in program (tests/repo_check/drivers/package_standin.cpp, exits 2 when named
 `midigenesis_visualhost`, else 0, and records its PATH) for the launch and ZIP cases.
@@ -159,6 +159,7 @@ scripts/feature_evidence.py, tools/ledger/reports.cpp, docs that name the old co
 - The Python `\s`/`\w` classes are Unicode-aware; the C++ scanners treat ASCII whitespace plus U+0085/U+00A0 and
   the Unicode spaces as whitespace and every non-ASCII code point as a word character. Differences can only appear
   for unusual non-ASCII text next to a matched phrase; none occurs in the live tree or the fixtures.
+- Analyze round 1: U1 (LOW) launch-results format lives in contracts/cli.md only.
 - html.unescape covers numeric references and a fixed named-entity subset (all entities found in the Qt 6.11.1
   attribution pages plus common ones); an unknown named entity is left unchanged.
 
