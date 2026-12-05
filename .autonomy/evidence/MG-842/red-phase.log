@@ -1,0 +1,52 @@
+# red phase: cmake/agent_slot.cmake absent (ROOT without it); expected failures
+## cmake
+FAIL list without slots exits 0
+PASS list without slots prints nothing
+FAIL prepare new slot exits 0 (CMake Error: Not a file: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/red_cmake/main/cmake/agent_slot.cmake
+CMake Error: Error processing file: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/red_cmake/main/cmake/agent_slot.cmake
+)
+FAIL prepare reports the created slot
+FAIL prepare reports branch, base and short commit
+FAIL prepare reports the configure step
+FAIL new slot is on the branch at main and clean: absent
+FAIL one worktree added
+FAIL the Release configure preset ran in the slot
+FAIL prepare with NO_CONFIGURE exits 0
+PASS NO_CONFIGURE runs no configure
+PASS NO_CONFIGURE creates no build tree
+FAIL list exits 0
+FAIL list prints one line per slot in name order on standard output: []
+CMake Error at tests/r6/agent_slot/slot_common.cmake:30 (message):
+  git add;x.txt failed: The following paths are ignored by one of your
+  .gitignore files:
+
+  .claude
+
+  hint: Use -f if you really want to add them.
+
+  hint: Disable this message with "git config set advice.addIgnoredFile
+  false"
+
+Call Stack (most recent call first):
+  tests/r6/agent_slot/slot_cmake_test.cmake:53 (git_in)
+
+
+## refusals
+FAIL fixture slot prepared (CMake Error: Not a file: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/red_refusals/main/cmake/agent_slot.cmake
+CMake Error: Error processing file: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/red_refusals/main/cmake/agent_slot.cmake
+)
+CMake Error at tests/r6/agent_slot/slot_common.cmake:30 (message):
+  git add;work.txt failed: The following paths are ignored by one of your
+  .gitignore files:
+
+  .claude
+
+  hint: Use -f if you really want to add them.
+
+  hint: Disable this message with "git config set advice.addIgnoredFile
+  false"
+
+Call Stack (most recent call first):
+  tests/r6/agent_slot/slot_refusals_test.cmake:21 (git_in)
+
+
