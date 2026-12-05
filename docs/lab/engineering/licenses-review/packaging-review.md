@@ -1,14 +1,14 @@
 # Packaging and licensing review (MG-299)
 
 Review date: 2026-11-30. Scope: the Windows x64 ZIP package produced by `cmake/MidiGenesisInstall.cmake`
-(MG-123), its SBOM (`scripts/sbom.py`, MG-133), the optional user-installed components (MG-294, MG-296) and the
+(MG-123), its SBOM (`mg_repo_check sbom`, MG-133), the optional user-installed components (MG-294, MG-296) and the
 external services the studio can use. This document records facts, obligations and open owner decisions. **It is
 not legal advice.** It extends, and does not replace, the MG-133 register in [review-register.md](review-register.md).
 
 Every distribution statement is a claim in [distribution-claims.json](distribution-claims.json) with exactly one
 status: `verified` (evidence cited), `not-shipped` (forbidden file patterns, or an external service with nothing to
 ship), `open-owner-decision` (listed below), `on-hold` (an owner decision to hold, with a revisit condition) or
-`pending-human-validation`. `python -I scripts/distribution_check.py`
+`pending-human-validation`. `mg_repo_check distribution`
 refuses any other status, missing evidence, an uncovered dependency, a bundled optional asset, a missing or empty
 license text, a stale notices file, an SBOM gap and a missing LGPL statement (CTest `governance.distribution`).
 
@@ -91,9 +91,9 @@ would need a new review and new notices.
 
 ## 5. SBOM
 
-`python -I scripts/sbom.py --package <stage>` maps every shipped file to a license (0 unresolved on the MG-299
+`mg_repo_check sbom --package <stage>` maps every shipped file to a license (0 unresolved on the MG-299
 staged Release install, see `.autonomy/evidence/MG-299/staged-package/`). The checker cross-checks the SBOM's
-`./package/` files against the package manifest from `check_package.py` (present, same SHA-256, license not
+`./package/` files against the package manifest from `cmake/check_package.cmake` (present, same SHA-256, license not
 NOASSERTION).
 
 ## Open owner decisions
@@ -117,7 +117,7 @@ Decided by the owner on 2026-11-30 (OD-3 on 2026-12-01) (record: `.autonomy/evid
   must also be closed (closed 2026-12-01, below). Distribution stays on hold.
 - **OD-3** Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **"Generate
   full page"**. `share/midigenesis/licenses/Qt-third-party-attributions.html` is generated as the last install step
-  by `scripts/qt_attribution.py` from the deployed release tree and the Qt documentation installed with Qt (no
+  by `mg_repo_check qt-attribution generate` from the deployed release tree and the Qt documentation installed with Qt (no
   download): every shipped Qt DLL and plugin with its Qt module (including the optional Qt OpenGL / OpenGLWidgets
   that MG-429 links) and every third-party component that the documentation lists for those modules, with the
   copyright notices and full license texts. This closes the 2026-11-30 gap (the overview copy carried names and

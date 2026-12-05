@@ -22,9 +22,8 @@ the probe from `scripts/offline_probe.py` to `mg_repo_check offline-probe`.
 | test-release | `ctest --preset windows-msvc-release` | `test-release.log` |
 | core-configure / core-build / core-test | Qt-free presets | three logs |
 | package | `cpack ... -C Release -B build/release-regression/<run-id>/cpack` | `package.log` |
-| package-check | `scripts/check_package.py --zip ... --launch` (MG-123) | `package-check.log`, `package-manifest.json` |
+| package-check | `cmake -DMG_PKG_ZIP=... -DMG_PKG_LAUNCH=ON -P cmake/check_package.cmake` (MG-123) | `package-check.log`, `package-manifest.json` |
 | offline-smoke | `cmake/release_regression.cmake` extracts the ZIP, then `mg_repo_check offline-probe smoke --origin package ...` | `offline-smoke.log`, `offline-smoke.json` |
-| evidence-map | `scripts/evidence_map.py check [--release]` | `evidence-map.log`, `evidence-map.json`, `evidence-map.md` |
 
 `manifest.json` records each step's command, status (`passed`, `failed`, `skipped`), exit code, log SHA-256,
 duration and finish time, plus source revision, dirty flag and tool versions. The verdict is `clean` only when

@@ -12,5 +12,5 @@ feature (sections "Local MCP Server Compromise", "Scope Minimization"). Claims a
 
 Code inspection (repository): `ws::executeCommand` binds the caller from the host (`hostActor(Host::Mcp)` = agent) and
 ignores payload identity fields; the service refuses agent commits to main, approvals and lock changes;
-`scripts/workspace_access_check.py` forbids database access in `src/mcp`. Limitations: automated protocol-level tests
+`mg_repo_check workspace-access` forbids database access in `src/mcp`. Limitations: automated protocol-level tests
 with an in-memory workspace; no real assistant or external MCP host was used.

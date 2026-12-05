@@ -1,7 +1,7 @@
 # MG-315 Evaluation protocol (Round 3 Studio 2.0)
 
 Status: protocol only. Every walkthrough, accessibility check and optional session below is `pending`. Validate with
-`python -I scripts/evaluation_protocol_check.py` (CTest `governance.evaluation_protocol`; negative self-test
+`mg_repo_check evaluation-protocol` (CTest `governance.evaluation_protocol`; negative self-test
 `governance.evaluation_protocol_negative`). Sources: S410..S413 in [the source register](../../../research/source-register.md);
 research note: [evaluation-protocol.md](../research/evaluation-protocol.md).
 
