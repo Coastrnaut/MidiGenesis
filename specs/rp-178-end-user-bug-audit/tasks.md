@@ -10,7 +10,7 @@ B = `docs/lab/eng-support/bug-audit/`. Tests: none requested (doc-only); format 
 
 ## Phase 2: Foundational
 
-- [X] T003 Record build commit 04c1082c and the current origin/main commit in B/BRIEF.md header
+- [X] T003 Record build commit 3c6faaa9 and the current origin/main commit in B/BRIEF.md header
 
 ## Phase 3: User Story 1 - find end-user bugs (P1)
 
@@ -62,4 +62,4 @@ MVP = US1 (verified findings). US2 runs alongside; US3 follows verification.
 
 ## Phase 7: Convergence
 
-- [X] T022 Correct the program build label in the 8 area file headers (programs report source 46d75dd-dirty; 04c1082c was main at build time) per SC-001 (partial)
+- [X] T022 Correct the program build label in the 8 area file headers (programs report source a77af73-dirty; 3c6faaa9 was main at build time) per SC-001 (partial)

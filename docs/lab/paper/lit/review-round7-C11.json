@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round7-C11",
  "date": "2026-12-03",
- "scope": "Round-7 independent re-review of C11 (RP-078..RP-081, RP-128): everything changed in lit/C11.json and argument-nodes/C11.md since review-round6-C11.json (commit be379ef6), i.e. ef655091 (round-6 wording fixes: surface-form attribution, Reddy arithmetic exception, R1 note Cai/Atil wording, R2 finish_reason wording, Rajesh format wording and locator, Tam answer_type, Yang response text, Zhu verdict_proposed) and 1d809e76 (code alignment of paper-code-mismatches item 3: pinned -> recorded model versions; newest-Opus connect step; gaps code sentence), plus the two new search-log lines. Red-team file lit/redteam-C11.json (RP-148) re-checked for answers. Code facts checked against origin/main (a3408665; the cited lines are unchanged from 753a1b38). File name sorts after review-round6-C11.json, so its verdicts override earlier ones for the same reason+work_key; links not listed keep earlier verdicts.",
+ "scope": "Round-7 independent re-review of C11 (RP-078..RP-081, RP-128): everything changed in lit/C11.json and argument-nodes/C11.md since review-round6-C11.json (commit faa91e5f), i.e. f2dbfb2e (round-6 wording fixes: surface-form attribution, Reddy arithmetic exception, R1 note Cai/Atil wording, R2 finish_reason wording, Rajesh format wording and locator, Tam answer_type, Yang response text, Zhu verdict_proposed) and b58910aa (code alignment of paper-code-mismatches item 3: pinned -> recorded model versions; newest-Opus connect step; gaps code sentence), plus the two new search-log lines. Red-team file lit/redteam-C11.json (RP-148) re-checked for answers. Code facts checked against origin/main (ef73eb90; the cited lines are unchanged from e0efad1c). File name sorts after review-round6-C11.json, so its verdicts override earlier ones for the same reason+work_key; links not listed keep earlier verdicts.",
  "method": "Identity: OpenAlex with bearer header: W7162104115 (Reddy 2026, 1 author), W7105244203 (Rajesh et al. 2025, 8 authors), W4416117489 (Cai et al. 2025, 4 authors), doi:10.48550/arxiv.2408.04667 -> W4402385990 (Atil et al. 2024, 13 authors); all match the records (Crossref/DataCite checks of round 6 carried for the same DOIs). sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf: rs-9776212-v1.pdf 4352910d..., arxiv-2511.05502.pdf 7139eb28..., arxiv-2504.04715.pdf 0397bc30... (all match the records); arxiv-2408.04667.pdf 8aa6e2f2... (the Atil record carries no cache fields). Full text read by the reviewer with pdftotext -layout: Reddy Sec 3.2-3.3, Sec 4.1, Sec 4.4; Cai Sec 4.1.5 and 4.1.6; Rajesh pp. 2-3 (setup, quantization list, ranking, MLC ablation, MPS) and Table 1; Atil Abstract and Sec 7.1 (Fig. 1, Table 2 text). Code: git show origin/main:<path> for src/ai/claude_connect.cpp, src/ai/audit.cpp, include/midigenesis/ai/audit.h, include/midigenesis/ai/budget.h, src/ai/stream.cpp, src/ai/smoke_evidence.cpp, src/ai/provider.cpp, src/ai/resilience.cpp, src/ai/structured.cpp, src/ai/model_parameters.cpp, include/midigenesis/qt/llm.h, include/midigenesis/qt/provider_factory.h, plus git grep for latency/elapsed/probe/infrastructure. Counts simulated with tools/integrate.py countable() and the revision<3-or-source_url+sha256 provenance rule, with this file included. Directness for C11 = mechanism tested in LLM agents or applications (provider APIs or local runtimes), as rounds 3-6.",
  "links": [
   {
@@ -91,7 +91,7 @@
   {
    "statement": "revised_claim and gaps: the Claude connect step selects the newest Opus available to the key rather than a user-pinned version",
    "verdict": "correct",
-   "evidence": "src/ai/claude_connect.cpp:229-245 (selectNewestOpus: newest non-retired Opus by release date and list order); :390 (connect calls it first); :395-401 (falls back to best available only with a NoOpus 'Use it instead?' prompt). Same lines at 753a1b38 and a3408665. The selected id is then stored as the configured model (src/ai/model_parameters.cpp:304)."
+   "evidence": "src/ai/claude_connect.cpp:229-245 (selectNewestOpus: newest non-retired Opus by release date and list order); :390 (connect calls it first); :395-401 (falls back to best available only with a NoOpus 'Use it instead?' prompt). Same lines at e0efad1c and ef73eb90. The selected id is then stored as the configured model (src/ai/model_parameters.cpp:304)."
   },
   {
    "statement": "gaps: the version is recorded",
@@ -216,7 +216,7 @@
    "n": 2,
    "severity": "fix",
    "field": "C11.json reasons[1].links[2].limitations (Chen et al.); reasons[1].links[3].entailment (Gao et al.); reasons[1].links[4].entailment (Verma)",
-   "problem": "The code alignment of 1d809e76 replaced 'pinned version' in revised_claim, R2 revised_text and R2 note, but not in these three fields. T031's independent test ('no unchanged statement contradicts it') therefore fails.",
+   "problem": "The code alignment of b58910aa replaced 'pinned version' in revised_claim, R2 revised_text and R2 note, but not in these three fields. T031's independent test ('no unchanged statement contradicts it') therefore fails.",
    "wording_proposal": "Chen limitations: '... so it supports only the model-version clause.' Gao and Verma entailments: '... so capabilities must be checked per provider and model version rather than assumed ...'."
   },
   {

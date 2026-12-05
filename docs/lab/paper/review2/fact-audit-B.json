@@ -61,7 +61,7 @@
    "line": 215,
    "text": "core library free of Qt and networking by design; provider transport and MCP server outside it",
    "kind": "code_statement",
-   "source_checked": "docs/architecture/adr/0001-qt-free-network-free-core.md@6e97dd06, adr/0004-provider-transport-in-service-layer.md@6e97dd06, adr/0005-mcp-tool-service-process.md@6e97dd06",
+   "source_checked": "docs/architecture/adr/0001-qt-free-network-free-core.md@f30c9b8d, adr/0004-provider-transport-in-service-layer.md@f30c9b8d, adr/0005-mcp-tool-service-process.md@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -72,7 +72,7 @@
    "line": 216,
    "text": "every front end acts on one durable song workspace, single authority",
    "kind": "code_statement",
-   "source_checked": "docs/architecture/adr/0008-workspace-single-authority.md@6e97dd06; include/midigenesis/workspace/commands.h:20@6e97dd06",
+   "source_checked": "docs/architecture/adr/0008-workspace-single-authority.md@f30c9b8d; include/midigenesis/workspace/commands.h:20@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -83,10 +83,10 @@
    "line": 218,
    "text": "plan validated with one repair turn and then refusal",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/orchestration/llm_song_plan.h:49@6e97dd06 (kMaxLlmPlanRepairTurns = 1)",
+   "source_checked": "include/midigenesis/orchestration/llm_song_plan.h:49@f30c9b8d (kMaxLlmPlanRepairTurns = 1)",
    "verdict": "verified",
    "correct_value": null,
-   "note": "The AI song flow does announce an offline fallback plan (src/gui/ai_song_flow.cpp:294@6e97dd06), consistent with 'no silent offline fallback'."
+   "note": "The AI song flow does announce an offline fallback plan (src/gui/ai_song_flow.cpp:294@f30c9b8d), consistent with 'no silent offline fallback'."
   },
   {
    "id": "B-007",
@@ -94,7 +94,7 @@
    "line": 225,
    "text": "126 constructs: 101 change compiled notes, 9 validated only, 16 recorded only (also line 1340-1341)",
    "kind": "number",
-   "source_checked": "src/mgl/coverage.cpp:42-200@6e97dd06: 67 c() Compiled + transform 6 + patch_op 6 + clear_target 3 + articulation 6 + 13 TrackRole values = 101; 3 c() Validated + cadence 4 + follow 2 = 9; 3 c() Recorded + development 8 + voicing 5 = 16; total 126 (TrackRole has 13 values, include/midigenesis/core/score.h:41-43@6e97dd06)",
+   "source_checked": "src/mgl/coverage.cpp:42-200@f30c9b8d: 67 c() Compiled + transform 6 + patch_op 6 + clear_target 3 + articulation 6 + 13 TrackRole values = 101; 3 c() Validated + cadence 4 + follow 2 = 9; 3 c() Recorded + development 8 + voicing 5 = 16; total 126 (TrackRole has 13 values, include/midigenesis/core/score.h:41-43@f30c9b8d)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -105,7 +105,7 @@
    "line": 226,
    "text": "section.tension measured by a metric (tension.curve_correlation) but read by no engine; counted as compiled",
    "kind": "code_statement",
-   "source_checked": "src/mgl/coverage.cpp:61@6e97dd06 (R::Compiled); src/analysis/metric_tension.cpp:162@6e97dd06 reads planned s.tension; git grep of src/generators finds only a write (rhythm_arrangement.cpp:602), no read",
+   "source_checked": "src/mgl/coverage.cpp:61@f30c9b8d (R::Compiled); src/analysis/metric_tension.cpp:162@f30c9b8d reads planned s.tension; git grep of src/generators finds only a write (rhythm_arrangement.cpp:602), no read",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -116,7 +116,7 @@
    "line": 228,
    "text": "energy ramps, variation, development and voicing recorded only; cadence goals only validated against last two chords",
    "kind": "code_statement",
-   "source_checked": "src/mgl/coverage.cpp:60 (energy_to Recorded), track.variation/override.variation Recorded, values(development/voicing) Recorded, cadence.bar :70 and values(cadence) Validated@6e97dd06",
+   "source_checked": "src/mgl/coverage.cpp:60 (energy_to Recorded), track.variation/override.variation Recorded, values(development/voicing) Recorded, cadence.bar :70 and values(cadence) Validated@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -127,7 +127,7 @@
    "line": 229,
    "text": "written grammar contract (MG-149) named 32 of the 53 lexer keywords",
    "kind": "number",
-   "source_checked": "src/mgl/lexer.cpp:16-22@6e97dd06 (kKeywords: 53); whole-word match of each keyword in specs/149-mg-149-parser-and-ast/contracts/text-grammar.md@6e97dd06: 32 present, 21 absent",
+   "source_checked": "src/mgl/lexer.cpp:16-22@f30c9b8d (kKeywords: 53); whole-word match of each keyword in specs/149-mg-149-parser-and-ast/contracts/text-grammar.md@f30c9b8d: 32 present, 21 absent",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -138,7 +138,7 @@
    "line": 230,
    "text": "decompiler drops same-pitch overlapping notes with a counted warning",
    "kind": "code_statement",
-   "source_checked": "src/mgl/decompiler.cpp:44, :382@6e97dd06 (mgl.decompile.overlap counted per dropped note)",
+   "source_checked": "src/mgl/decompiler.cpp:44, :382@f30c9b8d (mgl.decompile.overlap counted per dropped note)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -149,7 +149,7 @@
    "line": 231,
    "text": "The repository has 78 MGL-named tests (also line 1349)",
    "kind": "number",
-   "source_checked": ".autonomy/evidence/MG-610/20261203T033829Z/test-release.log@6e97dd06 (gate on parent 10d1e791; pin changes no src/tests): 78 test lines containing 'mgl'",
+   "source_checked": ".autonomy/evidence/MG-610/20261203T033829Z/test-release.log@f30c9b8d (gate on parent 8e738030; pin changes no src/tests): 78 test lines containing 'mgl'",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -193,7 +193,7 @@
    "line": 238,
    "text": "292 strategies and 52 genre profiles in the pinned catalog (also 310, 1359-1360)",
    "kind": "number",
-   "source_checked": "tests/CMakeLists.txt:1484@6e97dd06 (cli.catalog requires '292 strategies'); src/generators/genre_profiles.cpp@6e97dd06: 10 historical Doc rows + 42 make() profiles = 52; out/paper-exp/presets.tsv 52 rows; baseline.md:53-54",
+   "source_checked": "tests/CMakeLists.txt:1484@f30c9b8d (cli.catalog requires '292 strategies'); src/generators/genre_profiles.cpp@f30c9b8d: 10 historical Doc rows + 42 make() profiles = 52; out/paper-exp/presets.tsv 52 rows; baseline.md:53-54",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -215,7 +215,7 @@
    "line": 241,
    "text": "genre tempo handled inconsistently: genre specialist 0.01 BPM tolerance, AI layer warns only beyond +-10% (E.3 1363-1365)",
    "kind": "code_statement",
-   "source_checked": "src/orchestration/genre_specialist.cpp:66,192@6e97dd06 (tempoMin-0.01..tempoMax+0.01); src/ai/ai.cpp:349@6e97dd06 (tempoMin*0.9, tempoMax*1.1)",
+   "source_checked": "src/orchestration/genre_specialist.cpp:66,192@f30c9b8d (tempoMin-0.01..tempoMax+0.01); src/ai/ai.cpp:349@f30c9b8d (tempoMin*0.9, tempoMax*1.1)",
    "verdict": "verified",
    "correct_value": null,
    "note": "'generation treats them as soft' and 'proposes a clamp' not separately traced in code."
@@ -237,7 +237,7 @@
    "line": 1360,
    "text": "baseline inventory lists 66 mutation operators, 5 crossover kinds and 108 arrangement templates",
    "kind": "number",
-   "source_checked": "baseline.md:59 (--print-catalog); src/evolution/mutation_catalog.cpp:1@6e97dd06 comment '66 named operators'",
+   "source_checked": "baseline.md:59 (--print-catalog); src/evolution/mutation_catalog.cpp:1@f30c9b8d comment '66 named operators'",
    "verdict": "verified",
    "correct_value": null,
    "note": "5 and 108 rest on the unpinned inventory only, as the text says."
@@ -259,7 +259,7 @@
    "line": 248,
    "text": "factory serves Claude via official API and local Qwen via LM Studio on loopback",
    "kind": "code_statement",
-   "source_checked": "src/qt/provider_factory.cpp@6e97dd06; src/qt/netpolicy.cpp:30-33,112@6e97dd06 (net.ok_loopback)",
+   "source_checked": "src/qt/provider_factory.cpp@f30c9b8d; src/qt/netpolicy.cpp:30-33,112@f30c9b8d (net.ok_loopback)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -270,7 +270,7 @@
    "line": 249,
    "text": "model versions recorded, not pinned; connect step selects newest Opus; no requested-vs-served check",
    "kind": "code_statement",
-   "source_checked": "src/ai/claude_connect.cpp:229-243,390@6e97dd06 (selectNewestOpus); no served-model comparison found in src/ai",
+   "source_checked": "src/ai/claude_connect.cpp:229-243,390@f30c9b8d (selectNewestOpus); no served-model comparison found in src/ai",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -303,7 +303,7 @@
    "line": 252,
    "text": "caps on reserved spend with preflight estimate; overruns recorded after the call",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/ai/budget.h:187 preflight@6e97dd06; include/midigenesis/workspace/provider_budget.h:72,89 (overruns, reserve)@6e97dd06",
+   "source_checked": "include/midigenesis/ai/budget.h:187 preflight@f30c9b8d; include/midigenesis/workspace/provider_budget.h:72,89 (overruns, reserve)@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -325,7 +325,7 @@
    "line": 255,
    "text": "tool results were not redacted; redaction covers system text, turn text, tool descriptions",
    "kind": "code_statement",
-   "source_checked": "src/ai/privacy.cpp:250-255@6e97dd06 (sanitizeRequest redacts req.system, turn text, tool descriptions only)",
+   "source_checked": "src/ai/privacy.cpp:250-255@f30c9b8d (sanitizeRequest redacts req.system, turn text, tool descriptions only)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -336,7 +336,7 @@
    "line": 1389,
    "text": "track names withheld by prompt by default but reached provider via song.summary and song.notes",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/ai/privacy.h:20@6e97dd06 (shareTrackNames=false); src/ai/privacy.cpp:235; src/orchestration/song_tools.cpp:55-67@6e97dd06",
+   "source_checked": "include/midigenesis/ai/privacy.h:20@f30c9b8d (shareTrackNames=false); src/ai/privacy.cpp:235; src/orchestration/song_tools.cpp:55-67@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -347,7 +347,7 @@
    "line": 1390,
    "text": "song.notes sent bar, tick, duration, pitch, velocity, up to 200 notes per call",
    "kind": "number",
-   "source_checked": "src/orchestration/song_tools.cpp:62-64,185-189@6e97dd06 ('at most 200 notes')",
+   "source_checked": "src/orchestration/song_tools.cpp:62-64,185-189@f30c9b8d ('at most 200 notes')",
    "verdict": "verified",
    "correct_value": null,
    "note": "The separate MCP inspection tool has kNotesMax=500 (src/mcp/inspection_tools.cpp:24); the role tool is the 200-note one."
@@ -358,7 +358,7 @@
    "line": 255,
    "text": "nothing checks that the local server binds to loopback",
    "kind": "code_statement",
-   "source_checked": "src/qt/netpolicy.cpp@6e97dd06 checks the endpoint host only; no bind-address check found",
+   "source_checked": "src/qt/netpolicy.cpp@f30c9b8d checks the endpoint host only; no bind-address check found",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -369,7 +369,7 @@
    "line": 1392,
    "text": "automatic resend limited to rate-limit refusals and key-file 401/403 failover (keyfile.cpp:373-392, provider_factory.cpp:258, mainwindow.cpp:1342)",
    "kind": "code_statement",
-   "source_checked": "src/ai/keyfile.cpp:351,373-392@6e97dd06; src/qt/provider_factory.cpp:258@6e97dd06; src/gui/mainwindow.cpp:1341-1344@6e97dd06",
+   "source_checked": "src/ai/keyfile.cpp:351,373-392@f30c9b8d; src/qt/provider_factory.cpp:258@f30c9b8d; src/gui/mainwindow.cpp:1341-1344@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": "mainwindow.cpp:1342 is o.entry; the o.accounts wiring is at :1344 (same block)."
@@ -380,7 +380,7 @@
    "line": 1396,
    "text": "workspace retry policy retries 500/502/503, 408, unresolved host at most twice; timeouts, 504, network errors to the person; only tests call it",
    "kind": "code_statement",
-   "source_checked": "src/workspace/retry_policy.cpp:54-76,93-95@6e97dd06; include/midigenesis/workspace/retry_policy.h:45 (kDefaultAutomaticAttempts=3: one try plus two retries); callers only in tests/core_standalone and tests/qt",
+   "source_checked": "src/workspace/retry_policy.cpp:54-76,93-95@f30c9b8d; include/midigenesis/workspace/retry_policy.h:45 (kDefaultAutomaticAttempts=3: one try plus two retries); callers only in tests/core_standalone and tests/qt",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -391,7 +391,7 @@
    "line": 1398,
    "text": "per-call records held tokens, cache counts, cost estimate, stop reason but no latency (AuditRecord, AttemptRecord)",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/ai/audit.h:40-57@6e97dd06; include/midigenesis/ai/budget.h:97-111@6e97dd06",
+   "source_checked": "include/midigenesis/ai/audit.h:40-57@f30c9b8d; include/midigenesis/ai/budget.h:97-111@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -402,7 +402,7 @@
    "line": 1401,
    "text": "only real_validation's wire log recorded each call's wall time; app kept last exchange's elapsed time",
    "kind": "code_statement",
-   "source_checked": "tests/tools/real_validation.cpp:205,293,317@6e97dd06; src/qt/llm.cpp:306@6e97dd06 (last_.elapsedMs)",
+   "source_checked": "tests/tools/real_validation.cpp:205,293,317@f30c9b8d; src/qt/llm.cpp:306@f30c9b8d (last_.elapsedMs)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -413,7 +413,7 @@
    "line": 1403,
    "text": "audit stores hashes, identities, counts, outcomes; redacted text only with opt-in transcripts",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/ai/audit.h:40-57@6e97dd06 (optional transcript)",
+   "source_checked": "include/midigenesis/ai/audit.h:40-57@f30c9b8d (optional transcript)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -433,9 +433,9 @@
    "id": "B-038",
    "section": "E.4",
    "line": 1405,
-   "text": "ReplayProvider stops with replay.diverged on hash mismatch (commit 29120a86, before the pin)",
+   "text": "ReplayProvider stops with replay.diverged on hash mismatch (commit 72aae59f, before the pin)",
    "kind": "code_statement",
-   "source_checked": "src/ai/audit.cpp:235-246@6e97dd06; git merge-base --is-ancestor 29120a86 6e97dd06 = true",
+   "source_checked": "src/ai/audit.cpp:235-246@f30c9b8d; git merge-base --is-ancestor 72aae59f f30c9b8d = true",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -446,7 +446,7 @@
    "line": 1408,
    "text": "capability checks at provider.cpp:184-187, claude_connect.cpp:175, model_parameters.cpp:94-123",
    "kind": "code_statement",
-   "source_checked": "src/ai/provider.cpp:185-188@6e97dd06; src/ai/claude_connect.cpp:175@6e97dd06; src/ai/model_parameters.cpp:94-123@6e97dd06",
+   "source_checked": "src/ai/provider.cpp:185-188@f30c9b8d; src/ai/claude_connect.cpp:175@f30c9b8d; src/ai/model_parameters.cpp:94-123@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": "provider.cpp capability checks sit at 185-188 (184 is the output-schema object check); within one line."
@@ -457,7 +457,7 @@
    "line": 261,
    "text": "20 role profiles; coordinator runs 9",
    "kind": "number",
-   "source_checked": "src/orchestration/role_tools.cpp:34-93@6e97dd06 (20 roles); src/orchestration/coordinator.cpp:29-37@6e97dd06 (9 runnable)",
+   "source_checked": "src/orchestration/role_tools.cpp:34-93@f30c9b8d (20 roles); src/orchestration/coordinator.cpp:29-37@f30c9b8d (9 runnable)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -468,7 +468,7 @@
    "line": 1417,
    "text": "the melody, bass, rhythm, percussion, orchestrator, counterpoint, expression, form and genre specialists never run",
    "kind": "code_statement",
-   "source_checked": "src/orchestration/coordinator.cpp:29-37@6e97dd06; role list src/orchestration/role_tools.cpp:34-93@6e97dd06",
+   "source_checked": "src/orchestration/coordinator.cpp:29-37@f30c9b8d; role list src/orchestration/role_tools.cpp:34-93@f30c9b8d",
    "verdict": "wrong",
    "correct_value": "Roles outside the coordinator list are 11: melody, harmony, bass, rhythm, percussion, counterpoint, orchestrator, expression, form and genre specialists plus the coordinator profile. The harmony specialist is missing from the list.",
    "note": "The AI song flow uses the Coordinator (src/gui/composer_session.cpp:347). The task DAG (src/orchestration/task_dag.cpp:71-82) maps harmony like melody/bass/rhythm/form, so the omission is not explained by another dispatch path."
@@ -479,7 +479,7 @@
    "line": 261,
    "text": "at most 16 MCP tools per role (kMaxRoleTools); at most 20 strict tools per request",
    "kind": "number",
-   "source_checked": "include/midigenesis/orchestration/role_tools.h:26@6e97dd06; include/midigenesis/ai/toolloop.h:20@6e97dd06; src/ai/toolloop.cpp:58",
+   "source_checked": "include/midigenesis/orchestration/role_tools.h:26@f30c9b8d; include/midigenesis/ai/toolloop.h:20@f30c9b8d; src/ai/toolloop.cpp:58",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -490,7 +490,7 @@
    "line": 262,
    "text": "tools only read, analyse or propose; no shell, network, file or code tools",
    "kind": "code_statement",
-   "source_checked": "src/orchestration/role_tools.cpp:34-93@6e97dd06 (song.*, analysis/propose tools, ws read/propose only)",
+   "source_checked": "src/orchestration/role_tools.cpp:34-93@f30c9b8d (song.*, analysis/propose tools, ws read/propose only)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -501,7 +501,7 @@
    "line": 1420,
    "text": "baseline inventory: 70 tool contracts (65 operations, 5 variants); README states 69",
    "kind": "number",
-   "source_checked": "baseline.md:57,63-66; README.md:29@6e97dd06 ('69 tools')",
+   "source_checked": "baseline.md:57,63-66; README.md:29@f30c9b8d ('69 tools')",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -534,7 +534,7 @@
    "line": 1091,
    "text": "song.notes is in 11 of 20 role tool sets",
    "kind": "number",
-   "source_checked": "src/orchestration/role_tools.cpp:34-93@6e97dd06 (melody, rhythm, bass, percussion, counterpoint, expression, transition, independent_critic, harmonic_analyst, rhythmic_analyst, mix_texture_reviewer)",
+   "source_checked": "src/orchestration/role_tools.cpp:34-93@f30c9b8d (melody, rhythm, bass, percussion, counterpoint, expression, transition, independent_critic, harmonic_analyst, rhythmic_analyst, mix_texture_reviewer)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -545,7 +545,7 @@
    "line": 267,
    "text": "stale base refused ws.service.stale; locked change refused ws.service.locked",
    "kind": "code_statement",
-   "source_checked": "src/workspace/service.cpp:495,517,523@6e97dd06; out/paper-exp/run1/x4_cases.jsonl (stale 80/80 and locked 80/80 rc 7)",
+   "source_checked": "src/workspace/service.cpp:495,517,523@f30c9b8d; out/paper-exp/run1/x4_cases.jsonl (stale 80/80 and locked 80/80 rc 7)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -556,7 +556,7 @@
    "line": 268,
    "text": "lock checks cover locked tracks, notes, chords, section records and bar-range regions",
    "kind": "code_statement",
-   "source_checked": "src/orchestration/state.cpp:333-370@6e97dd06",
+   "source_checked": "src/orchestration/state.cpp:333-370@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -567,7 +567,7 @@
    "line": 269,
    "text": "only the person may change a lock; CLI and GUI always act as the person",
    "kind": "code_statement",
-   "source_checked": "src/workspace/service.cpp:512-515@6e97dd06; include/midigenesis/workspace/commands.h:20@6e97dd06",
+   "source_checked": "src/workspace/service.cpp:512-515@f30c9b8d; include/midigenesis/workspace/commands.h:20@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -578,7 +578,7 @@
    "line": 271,
    "text": "edit supplies a whole replacement score; no operation names a track or note",
    "kind": "code_statement",
-   "source_checked": "src/workspace/commands.cpp:70-82,154@6e97dd06 (change.commit builds the proposed envelope from a supplied score)",
+   "source_checked": "src/workspace/commands.cpp:70-82,154@f30c9b8d (change.commit builds the proposed envelope from a supplied score)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -589,7 +589,7 @@
    "line": 272,
    "text": "section locks guarded only section metadata; X4 did not test section locks",
    "kind": "code_statement",
-   "source_checked": "src/orchestration/state.cpp:363-368@6e97dd06 (compares Section record); out/paper-exp/run1/x4_cases.jsonl has no section case",
+   "source_checked": "src/orchestration/state.cpp:363-368@f30c9b8d (compares Section record); out/paper-exp/run1/x4_cases.jsonl has no section case",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -600,7 +600,7 @@
    "line": 1428,
    "text": "workspace command line returns exit code 7 for these refusals",
    "kind": "code_statement",
-   "source_checked": "src/cli_ws/ws_cli.h:21@6e97dd06 (kExitRefused=7); ws_cli.cpp:975-981",
+   "source_checked": "src/cli_ws/ws_cli.h:21@f30c9b8d (kExitRefused=7); ws_cli.cpp:975-981",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -611,7 +611,7 @@
    "line": 273,
    "text": "request journal, checkpoints, startup recovery and archives covered by 13 repository tests",
    "kind": "number",
-   "source_checked": "test-release.log of gate 20261203T033829Z@6e97dd06",
+   "source_checked": "test-release.log of gate 20261203T033829Z@f30c9b8d",
    "verdict": "wrong",
    "correct_value": "13 recovery/archive/crash tests (as E.6 line 1432 words it); with the 5 journal and checkpoint tests (test_workspace_journal, core.workspace_journal_lifecycle/maintenance_standalone, core.workspace_checkpoint_standalone, test_studio_checkpoint) the four mechanisms have at least 18",
    "note": "Counted names: test_workspace_crash, 5 test_crash_*, core.workspace_recovery_standalone, test_studio_recovery, test_workspace_archive, test_workspace_archive_import, core.workspace_archive(_import)_standalone, test_fault_archive_portability = 13. E.6 is accurate as worded; 3.6 lists journal and checkpoints under the same 13."
@@ -622,7 +622,7 @@
    "line": 1432,
    "text": "covered by 13 recovery and archive tests",
    "kind": "number",
-   "source_checked": "test-release.log of gate 20261203T033829Z@6e97dd06; baseline.md:89",
+   "source_checked": "test-release.log of gate 20261203T033829Z@f30c9b8d; baseline.md:89",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -655,7 +655,7 @@
    "line": 281,
    "text": "metric registry lists 110 metrics; CLI analyze reports 39",
    "kind": "number",
-   "source_checked": "src/analysis metric spec counts@6e97dd06: metric_registry.cpp 39 baselineSpec + 71 in 12 family files = 110; baseline.md:56; deviations.md:17 (entry 5)",
+   "source_checked": "src/analysis metric spec counts@f30c9b8d: metric_registry.cpp 39 baselineSpec + 71 in 12 family files = 110; baseline.md:56; deviations.md:17 (entry 5)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -666,7 +666,7 @@
    "line": 282,
    "text": "non-dominated fronts, ordered by weighted preference score, ties by crowding",
    "kind": "code_statement",
-   "source_checked": "src/analysis/ranking.cpp:103-140@6e97dd06",
+   "source_checked": "src/analysis/ranking.cpp:103-140@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -677,7 +677,7 @@
    "line": 1444,
    "text": "diversity archive up to five candidates at least 0.05 apart RMS (ranking.cpp:142-157)",
    "kind": "code_statement",
-   "source_checked": "src/analysis/ranking.cpp:142-157@6e97dd06; include/midigenesis/analysis/ranking.h:42-43",
+   "source_checked": "src/analysis/ranking.cpp:142-157@f30c9b8d; include/midigenesis/analysis/ranking.h:42-43",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -688,7 +688,7 @@
    "line": 1445,
    "text": "unknown objective incomparable, stays in first front, score averaged over known objectives",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/analysis/ranking.h:29-41 (Incomparable default); src/analysis/ranking.cpp:40-51,95@6e97dd06",
+   "source_checked": "include/midigenesis/analysis/ranking.h:29-41 (Incomparable default); src/analysis/ranking.cpp:40-51,95@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -699,7 +699,7 @@
    "line": 1447,
    "text": "composite excludes unknowns and rescales; diversity search imputes 0.5 (diversity_search.cpp:187)",
    "kind": "code_statement",
-   "source_checked": "src/analysis/analysis.cpp:618-634@6e97dd06; src/evolution/diversity_search.cpp:187@6e97dd06",
+   "source_checked": "src/analysis/analysis.cpp:618-634@f30c9b8d; src/evolution/diversity_search.cpp:187@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -721,7 +721,7 @@
    "line": 1450,
    "text": "MCP evolve.search: no archive, at most 64 evaluations, population <=16, generations <=8",
    "kind": "code_statement",
-   "source_checked": "src/mcp/evolution_tools.cpp:844-865@6e97dd06 (description and output schema maximum 64)",
+   "source_checked": "src/mcp/evolution_tools.cpp:844-865@f30c9b8d (description and output schema maximum 64)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -732,9 +732,9 @@
    "line": 1452,
    "text": "campaign evolves on composite score alone (src/evolution/campaign.cpp:160)",
    "kind": "code_statement",
-   "source_checked": "src/evolution/campaign.cpp:159@6e97dd06",
+   "source_checked": "src/evolution/campaign.cpp:159@f30c9b8d",
    "verdict": "wrong",
-   "correct_value": "src/evolution/campaign.cpp:159@6e97dd06 (ScoreFn = compositeScore); line 160 is 'EvolutionConfig ec'",
+   "correct_value": "src/evolution/campaign.cpp:159@f30c9b8d (ScoreFn = compositeScore); line 160 is 'EvolutionConfig ec'",
    "note": "Locator off by one at the pin; :160 matches main (docs/lab/eng-support/claims-code-delta.md:23). The substance is verified."
   },
   {
@@ -743,7 +743,7 @@
    "line": 285,
    "text": "composite is a fixed weighted sum with a weight profile chosen by genre preset",
    "kind": "code_statement",
-   "source_checked": "src/analysis/analysis.cpp:618-634@6e97dd06; src/evolution/campaign.cpp:156-159@6e97dd06",
+   "source_checked": "src/analysis/analysis.cpp:618-634@f30c9b8d; src/evolution/campaign.cpp:156-159@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -754,7 +754,7 @@
    "line": 286,
    "text": "analyzer reads only the first lead track",
    "kind": "code_statement",
-   "source_checked": "src/analysis/analysis.cpp:91@6e97dd06",
+   "source_checked": "src/analysis/analysis.cpp:91@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -765,7 +765,7 @@
    "line": 287,
    "text": "theme recurrence reads 0 for MGL songs (also 1455-1456)",
    "kind": "code_statement",
-   "source_checked": "src/analysis/analysis.cpp:429@6e97dd06; out/paper-exp/run1/mgl/01_ignition_s1_a.mgproj",
+   "source_checked": "src/analysis/analysis.cpp:429@f30c9b8d; out/paper-exp/run1/mgl/01_ignition_s1_a.mgproj",
    "verdict": "wrong",
    "correct_value": "Unknown (not measured), not 0: with an empty motif list the metric is marked unknown ('no motif or sections'), and the MGL compiler leaves 'motifs': [] even for a plan with three THEMEs (01_ignition_s1_a.mgproj). The composite then excludes it.",
    "note": "No src/mgl file adds to Composition.motifs at the pin (only src/generators/song.cpp:202). Checked by code and the compiled project file; the analyzer was not run."
@@ -787,7 +787,7 @@
    "line": 293,
    "text": "export bundle can be replayed with reproduce",
    "kind": "code_statement",
-   "source_checked": "tests/CMakeLists.txt:1482@6e97dd06 (cli.reproduce 'identical'); baseline.md:100",
+   "source_checked": "tests/CMakeLists.txt:1482@f30c9b8d (cli.reproduce 'identical'); baseline.md:100",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -798,7 +798,7 @@
    "line": 293,
    "text": "MusicXML 4.0 drops percussion with notice; only first tempo and one key; drops duplicate pitches; chord notes get longest duration",
    "kind": "code_statement",
-   "source_checked": "src/export/package.cpp:189-195,221-229,244,250@6e97dd06",
+   "source_checked": "src/export/package.cpp:189-195,221-229,244,250@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -809,7 +809,7 @@
    "line": 295,
    "text": "MIDI export rewrites same-pitch overlaps without a count",
    "kind": "code_statement",
-   "source_checked": "src/midi/smf.cpp:231-250,317@6e97dd06 (default SmfExportVersion V2)",
+   "source_checked": "src/midi/smf.cpp:231-250,317@f30c9b8d (default SmfExportVersion V2)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -820,7 +820,7 @@
    "line": 296,
    "text": "exported MIDI carries no provenance/AI/licence marking; MusicXML names only the software",
    "kind": "code_statement",
-   "source_checked": "src/midi/smf.cpp:260-299@6e97dd06 (meta 0x03,0x58,0x51,0x59,0x06 only); src/export/package.cpp:191@6e97dd06",
+   "source_checked": "src/midi/smf.cpp:260-299@f30c9b8d (meta 0x03,0x58,0x51,0x59,0x06 only); src/export/package.cpp:191@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -831,7 +831,7 @@
    "line": 1464,
    "text": "generate --preset progressive_trance --seed 2026 matched README (160 bars, 7 tracks, 6,970 notes); reproduce identical",
    "kind": "number",
-   "source_checked": "README.md:91@6e97dd06; baseline.md:100",
+   "source_checked": "README.md:91@f30c9b8d; baseline.md:100",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -842,7 +842,7 @@
    "line": 301,
    "text": "no album, setlist or collection layer; no CLI entry to originality screening that exists in core",
    "kind": "code_statement",
-   "source_checked": "git ls-tree 6e97dd06 src include (no album/setlist/collection files); src/analysis/analysis.cpp:530ff (MG-085)@6e97dd06; no 'originality' in src/cli or src/cli_ws",
+   "source_checked": "git ls-tree f30c9b8d src include (no album/setlist/collection files); src/analysis/analysis.cpp:530ff (MG-085)@f30c9b8d; no 'originality' in src/cli or src/cli_ws",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -864,7 +864,7 @@
    "line": 312,
    "text": "Direct-notes path (8-bar windows)",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/orchestration/full_song_workflow.h:38@6e97dd06 (kStudyWindowBars = 8)",
+   "source_checked": "include/midigenesis/orchestration/full_song_workflow.h:38@f30c9b8d (kStudyWindowBars = 8)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -884,9 +884,9 @@
    "id": "B-079",
    "section": "E.1",
    "line": 1313,
-   "text": "last full gate on 10d1e791 (parent of pin), clean tree: Release 1,059/1,059, core 468/468",
+   "text": "last full gate on 8e738030 (parent of pin), clean tree: Release 1,059/1,059, core 468/468",
    "kind": "number",
-   "source_checked": ".autonomy/evidence/MG-610/20261203T033829Z/manifest.json@6e97dd06 (source_revision 10d1e791, worktree_dirty false); test-release.log '100% tests passed out of 1059'; core-test.log 'out of 468'; git rev-parse 6e97dd06^ = 10d1e791",
+   "source_checked": ".autonomy/evidence/MG-610/20261203T033829Z/manifest.json@f30c9b8d (source_revision 8e738030, worktree_dirty false); test-release.log '100% tests passed out of 1059'; core-test.log 'out of 468'; git rev-parse f30c9b8d^ = 8e738030",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -897,7 +897,7 @@
    "line": 1315,
    "text": "pin is the record commit following that gate",
    "kind": "other_fact",
-   "source_checked": "git diff --stat 10d1e791 6e97dd06 (only .autonomy evidence and docs)",
+   "source_checked": "git diff --stat 8e738030 f30c9b8d (only .autonomy evidence and docs)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""

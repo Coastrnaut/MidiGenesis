@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round15-systems",
  "date": "2026-12-04",
- "scope": "RP-179 T014 independent verification of the software-systems referee report (docs/lab/paper/peer-review/systems.json and systems.md): all 9 candidate entries (8 distinct works) and the code facts behind systems-01..05 at pin 6e97dd06, with a note on origin/main 274242a9.",
- "method": "Identity via python -I tools/oa.py --who verifier-systems get (8 free lookups). Full texts downloaded by this verifier into out/rp179/verify/ (arXiv spaced over 3 s) and read with pdftotext -layout; Monniaux read in its arXiv author version because HAL served a bot-check page (not bypassed); Medipally from the referee's cached copy because Zenodo returned 403. Code read only with git show/git grep at 6e97dd06 and origin/main; Qt behaviour read from qtbase source text at tags v6.8.3 and v6.11.1. No keyword searches, no paid calls, no checkout or edits of product code.",
+ "scope": "RP-179 T014 independent verification of the software-systems referee report (docs/lab/paper/peer-review/systems.json and systems.md): all 9 candidate entries (8 distinct works) and the code facts behind systems-01..05 at pin f30c9b8d, with a note on origin/main a50cf124.",
+ "method": "Identity via python -I tools/oa.py --who verifier-systems get (8 free lookups). Full texts downloaded by this verifier into out/rp179/verify/ (arXiv spaced over 3 s) and read with pdftotext -layout; Monniaux read in its arXiv author version because HAL served a bot-check page (not bypassed); Medipally from the referee's cached copy because Zenodo returned 403. Code read only with git show/git grep at f30c9b8d and origin/main; Qt behaviour read from qtbase source text at tags v6.8.3 and v6.11.1. No keyword searches, no paid calls, no checkout or edits of product code.",
  "full_text": [
   {
    "work_key": "arxiv:2611.40161",
@@ -220,7 +220,7 @@
   },
   {
    "objection": "systems-02",
-   "check": "git show 6e97dd06:src/workspace/commands.cpp, service.cpp, src/cli_ws/ws_cli.cpp; same at origin/main 274242a9",
+   "check": "git show f30c9b8d:src/workspace/commands.cpp, service.cpp, src/cli_ws/ws_cli.cpp; same at origin/main a50cf124",
    "result": "Confirmed. hostActor returns Actor::agent only for Host::Mcp and Actor::user otherwise (commands.cpp:230-233). The ws CLI binds every command to hostActor(Host::Cli) (ws_cli.cpp:967, also importLegacy at :626). service.cpp:508-517 lets a User caller change locks with kind lock_change or a restore kind; only non-User callers are refused (:515). Nothing in ws_cli.cpp asks for confirmation, a TTY or any credential before a lock change. A shell-using agent can therefore commit change.commit with kind lock_change and then edit. Still true at origin/main: commands.cpp:231-234, service.cpp:521, ws_cli.cpp:1668, and the newer studio CLI also binds Host::Cli (src/cli/studio_commands.cpp:114).",
    "verdict": "holds",
    "file_line_at_pin": "src/workspace/commands.cpp:230-233; src/workspace/service.cpp:508-517; src/cli_ws/ws_cli.cpp:967"
@@ -234,7 +234,7 @@
   },
   {
    "objection": "systems-04",
-   "check": "git show 6e97dd06:src/workspace/provider_budget.cpp (admit, reserve, settle, reservationFor)",
+   "check": "git show f30c9b8d:src/workspace/provider_budget.cpp (admit, reserve, settle, reservationFor)",
    "result": "Confirmed with a qualification. admit (:55-70) compares used (settled actual usage, or the reservation while in flight) plus the new reservation against each limit; reserve calls it per role budget and session (:218-219). settle sets rec.overrun when reported tokens or cost exceed the reservation (:283-284), after the call. So spend can exceed the cap by in-flight overruns. Qualification: the reservation is a worst-case estimate (estimateInputTokensUpperBound plus maxTokens, :431-433), so overrun needs an input-estimate miss, a provider exceeding max_tokens, or a price-table mismatch; and later admissions do count recorded overruns, because sumUsage uses actual usage once settled (:103-110), which answers part of the referee's Question 3. Unchanged at origin/main (:283).",
    "verdict": "holds",
    "file_line_at_pin": "src/workspace/provider_budget.cpp:55-70, 103-110, 218-219, 283-284, 431-433"

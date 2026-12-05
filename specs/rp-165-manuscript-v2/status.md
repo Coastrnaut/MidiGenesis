@@ -8,10 +8,10 @@ Abstract: 655 words before, 651 after (finding 3 cut to 200 words deferred).
 
 | # | Status | Where / why |
 |---|---|---|
-| 1 | fixed (pass 2) | Retitled "MidiGenesis: A Deterministic Symbolic-Composition System and an Offline Audit, with a Replay of 183 Recorded LLM-Written Plans"; one thesis sentence in Section 1 limited to X8's "supports" list (183/183 valid and compiled, byte-identical rerun and identical to the earlier build's hashes, 8 overlap notes lost in roundtrip, 176 scored plans declare stated key/metre and hinted tempo; quality and plan advantage out of scope). X8 added as Section 5.8 (inputs, plan 582394f2 committed before the run, pre-plan look, Tables 6-8, one exploratory key p per pairing with the parser-coverage reading, 79/183 unrealised-construct plans, deviations and post hoc items, a "What X8 supports" paragraph) and to the abstract, contributions, Sections 3.2/3.9 Table 2, 4.2-4.6, 6-10 and a reproducibility statement; detail in Appendix G.8. |
+| 1 | fixed (pass 2) | Retitled "MidiGenesis: A Deterministic Symbolic-Composition System and an Offline Audit, with a Replay of 183 Recorded LLM-Written Plans"; one thesis sentence in Section 1 limited to X8's "supports" list (183/183 valid and compiled, byte-identical rerun and identical to the earlier build's hashes, 8 overlap notes lost in roundtrip, 176 scored plans declare stated key/metre and hinted tempo; quality and plan advantage out of scope). X8 added as Section 5.8 (inputs, plan 0f939fec committed before the run, pre-plan look, Tables 6-8, one exploratory key p per pairing with the parser-coverage reading, 79/183 unrealised-construct plans, deviations and post hoc items, a "What X8 supports" paragraph) and to the abstract, contributions, Sections 3.2/3.9 Table 2, 4.2-4.6, 6-10 and a reproducibility statement; detail in Appendix G.8. |
 | 2 | fixed in text (pass 2); reruns not run | Section 5 opens with "Reading the confirmatory set" (X1/X4 generic; X2/X3/X7 ceiling or floor by design; post hoc findings carry no confirmatory claim); new Section 5.9 Table 9 gives per experiment the design limit, the post hoc finding and the Round 6 proposed rerun (E01, E42, E03, E06, E07, E43, E11), stated as not run. No new confirmatory claim. |
 | 3 | fixed (pass 2) | Abstract 246 words, one paragraph, ending with the takeaway. Main body (abstract to AI statement) 9,062 words including headings and tables (7,786 without table rows), from about 16,400; references 3,085; appendices 19,348. Detail moved, not deleted: Appendix D (related work in full, Table D1), E (system details with code locations and inventory provenance), F (method detail, all 21 deviations), G (X1-X7 result detail, G.8 X8 detail, G.9 earlier negative results, G.10 audit list, G.11 first-revision provider text), H (blocked arms table), I (first-revision threats, limitations, claims, future work, conclusion), J (verification notes: lab status header, node tags per passage with new location, the two citation/verification comments). All 49 HTML comments removed from the whole file (content in Appendix J); no file:line references in the main text. |
-| 4 | fixed | Sections 3.2-3.9 and Table 2 now describe only the pinned build; one pointer sentence after the status words in Section 3; new Appendix A "Changes after the pinned build" (Table A1: 926478c7, 71c309d2, 01326a11, 26fa60e6, 82c27ea5/a7b6f391, b17e7f04/a7b6f391, ebe068d8/a7b6f391, 5133b933, 115ed397, album MG-629/630 at a3408665). Post-pin sentences also removed from 5.2, 5.8 and 7.1 (pointers to Appendix A). |
+| 4 | fixed | Sections 3.2-3.9 and Table 2 now describe only the pinned build; one pointer sentence after the status words in Section 3; new Appendix A "Changes after the pinned build" (Table A1: 6a3fe843, 791e516d, 027ec269, a68a277c, 6bb94756/872a6615, 184cb886/872a6615, 4f7b94c6/872a6615, b95cdac8, 08892d1e, album MG-629/630 at ef73eb90). Post-pin sentences also removed from 5.2, 5.8 and 7.1 (pointers to Appendix A). |
 | 5 | fixed | Section 4.5: "21 entries", entries 17-21 summarised; Section 4.2 states the version was unrecorded (deviation 18) and gives the version recovered post hoc from the build tree's CMake files (MSVC 19.51.36260.0, Visual Studio 2026 v18 Community; binaries in that tree still match the manifest hashes); Section 7.3 and Limitation 1 updated; implicit VS 2022 vs VS 2026 agreement mentioned as not a result. |
 | 6 | fixed (manuscript); citation-count rerun deferred | Section 2.1 adds verified C01 links Liu and Tang 2026 (MusicConstraintBench; C01-R1, C01-R4 counted), Fernandes et al. 2026 (C01-R2 counted) and Dai et al. 2026 (C01-R1, C01-R4 counted), preprint status stated; "two preprints" corrected to three (MuseCoco, twelve-tone harness, Text2Score) in Section 3.2 and Appendix C.1; three reference entries added. Re-running the final-audit citation counts is the lead's (`final-audit.md`, integrate.py) and was not done here. |
 | 7 | fixed | Section 5.9: the bare clause "a small model calling tools itself has also given more wrong answers" and its comment deleted. The Section 2.2 comment (Tran and Kiela, OneFlow) sits next to a cited sentence (Khatua et al. 2026), so no bare claim remains; the comment goes with the pass-2 comment strip. |
@@ -27,7 +27,7 @@ Abstract: 655 words before, 651 after (finding 3 cut to 200 words deferred).
 | 17 | fixed | Abstract, contribution 2 and Section 4.1 heading/definition use "analysis plan committed before the runs"; "our preregistration" in Sections 5.6, 5.8, 6, 7.1 and Limitation 3 changed to "analysis plan"; "preregistered" kept as "fixed in that plan" (defined in 4.1); the file name `preregistration.json` unchanged. Title has no such word (title is pass 2). |
 | 18 | fixed | Abstract: inventory detail (110 vs 39 metrics, unpinned binary) removed (it stays in Sections 3 and 3.7); X6 bullet adds that leap recovery and phrase development failed the same test in MG-287. |
 | 19 | fixed | Section 5.9 rewritten as a five-item failure-mode catalogue (plans refused; brief attributes lost; output cut off by reasoning; settings-dependent tool use; misleading diagnosis tool); all counts moved to Appendix B, Table B1, with a no-comparison caption; build difference from the pin stated first. |
-| 20 | fixed | Item 14: Section 3.2 states `section.tension` is counted as compiled but read by no engine (verified at 6e97dd06: no generator reads `sec.tension`; `mgl coverage` marks it Compiled), and that cadence goals are validated only (the CADENCE no-effect warning is post-pin MG-637, so not stated). Item 1: Table 7 RQ18 row adds palette and harmonic signature unchecked, one fixed arc template, off-pin. Item 13: Section 3.7 adds that CLI `campaign` evolves on the composite alone (`campaign.cpp:160` at the pin) and that unknown values are handled by different rules (diversity search imputes 0.5 at the pin; four rules per the audit). |
+| 20 | fixed | Item 14: Section 3.2 states `section.tension` is counted as compiled but read by no engine (verified at f30c9b8d: no generator reads `sec.tension`; `mgl coverage` marks it Compiled), and that cadence goals are validated only (the CADENCE no-effect warning is post-pin MG-637, so not stated). Item 1: Table 7 RQ18 row adds palette and harmonic signature unchecked, one fixed arc template, off-pin. Item 13: Section 3.7 adds that CLI `campaign` evolves on the composite alone (`campaign.cpp:160` at the pin) and that unknown values are handled by different rules (diversity search imputes 0.5 at the pin; four rules per the audit). |
 | 21 | fixed (pass 2) | Main text keeps one rationale sentence with one or two citations per component; node-level warrants and counterarguments remain only in Appendix C (and the argument nodes); long hedge chains of Sections 2.2, 3.4 and 7 rewritten as short sentences; first-revision text kept in Appendices D-I. |
 | 22 | fixed | Every SeraEdit number now attributed in the text to the R1 manuscript: Section 2.3 (with "not checked against the version of record"), contribution 4, Limitation 6; Section 2 intro and future work 10 already said so. Checking the SoftwareX version of record remains future work 10 (not reachable). |
 | 23 | fixed | Conclusion: "should make them cheaper to run cleanly" replaced by "replay removes engine variance from those comparisons". |
@@ -74,7 +74,7 @@ the manuscript; every appendix the main text cites exists; CRLF line endings kep
 ## Pass 3 (2026-12-04 UTC)
 
 Source: independent review `review-ms-v2.md` of manuscript v2 (20 findings and three highest-value edits), plus the
-engineering fixes merged after the pin (3196e3e5, c7f9ed1c), the engineering-docs move (c9a05d51) and three newly
+engineering fixes merged after the pin (dde52f17, 99d77469), the engineering-docs move (99452318) and three newly
 counted C03-R1 links for Section 2.6. Files changed: `docs/lab/paper/manuscript.md`, `deviations.md` (entry 22 and a
 dated path note under entry 20), `argument-map.md` (combined thesis, pillars P1 and P3, one dependency line), nodes
 C01, C17 and C20, `docs/lab/round6/paper-code-mismatches.md` (status lines for items 2, 3, 8, 10, 19; path note), this
@@ -83,24 +83,24 @@ changed.
 
 Facts established before writing:
 - `repairs` in the MG-286 `cells.jsonl` counts further attempts after a plan the compiler rejected (the loop in
-  `bench::generateRealArm`, `src/evolution/comparative_benchmark.cpp` at 15ddf6f1, increments it before each new
+  `bench::generateRealArm`, `src/evolution/comparative_benchmark.cpp` at d1a4b24a, increments it before each new
   attempt and sends the diagnostics back; `maxRepairs = 2`, `real-run-meta.json` `"repairs": 2`; `requests` =
   `repairs` + 1 for direct cells; in-loop `mgl_check` tool calls are not repairs). The product's song-session planner
   allows one repair turn (`kMaxLlmPlanRepairTurns = 1`, `include/midigenesis/orchestration/llm_song_plan.h` at
-  6e97dd06). Accepted cells with 0 / 1 / 2 repair turns: Claude direct 0 / 12 / 42, Claude tools 14 / 41 / 0 (6 of
+  f30c9b8d). Accepted cells with 0 / 1 / 2 repair turns: Claude direct 0 / 12 / 42, Claude tools 14 / 41 / 0 (6 of
   the 14 with tool calls), Qwen direct 6 / 24 / 16, Qwen tools 28 / 0 / 0 (all with tool calls); total 48 / 77 / 58;
   125 of 183 within the product's limit.
-- Generation build: Claude cells on 15ddf6f1 (first request 2026-12-01 21:43:34 UTC, one minute after the commit);
-  Qwen cells 2026-12-02 11:37-18:08 UTC while the branch head moved 4bfaadf0 to 2f289c59 (`git diff 15ddf6f1 4bfaadf0
-  -- src` empty; to 2f289c59 only `src/orchestration/full_song_workflow.cpp`). `git diff --stat 15ddf6f1..6e97dd06`
+- Generation build: Claude cells on d1a4b24a (first request 2026-12-01 21:43:34 UTC, one minute after the commit);
+  Qwen cells 2026-12-02 11:37-18:08 UTC while the branch head moved df6fd00a to cb7a4656 (`git diff d1a4b24a df6fd00a
+  -- src` empty; to cb7a4656 only `src/orchestration/full_song_workflow.cpp`). `git diff --stat d1a4b24a..f30c9b8d`
   over src and include for mgl, generators, theory, analysis, arrange, core, midi, export, evolution: 10 files, +164/-19
   (core/project.cpp, core/score.cpp, core/validate.cpp, evolution/comparative_benchmark.cpp, export/package.cpp,
   export/production_midi.cpp, midi/smf.cpp and three headers); nothing under src/mgl, src/generators, src/theory,
-  src/analysis, src/arrange or src/cli. Non-merge commits: 884a10d5 (SMF export v2; benchmark hash pinned to v1),
-  667f9405, 638aedf8 (performance and import bounds, identical results). 315 commits (233 non-merge) in the range.
-- Post-pin fixes verified with `git show --stat`: 3196e3e5 (retry_policy.cpp/.h, resilience.cpp, claude_connect.cpp
-  with `connect.pinned_unavailable`, audit.h `requested_model`, provider.cpp declared capabilities); c7f9ed1c (schema
-  migration 0009 `engine_version`, package.cpp fidelity report, cli/main.cpp `musicxml_not_exported:`); c9a05d51 (docs
+  src/analysis, src/arrange or src/cli. Non-merge commits: 522bafc3 (SMF export v2; benchmark hash pinned to v1),
+  679fb3ca, df653226 (performance and import bounds, identical results). 315 commits (233 non-merge) in the range.
+- Post-pin fixes verified with `git show --stat`: dde52f17 (retry_policy.cpp/.h, resilience.cpp, claude_connect.cpp
+  with `connect.pinned_unavailable`, audit.h `requested_model`, provider.cpp declared capabilities); 99d77469 (schema
+  migration 0009 `engine_version`, package.cpp fidelity report, cli/main.cpp `musicxml_not_exported:`); 99452318 (docs
   moved to docs/lab/engineering and docs/lab/pdf). No paper file pointed at a moved engineering document; only
   deviation 20's `docs/pdf/` needed a dated note.
 
@@ -108,7 +108,7 @@ Facts established before writing:
 |---|---|---|---|
 | 1 | M | fixed | `repairs` meaning confirmed in code (above). Section 5.8 Inputs gives 48 / 77 / 58 accepted after 0 / 1 / 2 repair turns per arm, says the harness allowed two where the product allows one, and that tool arms could also check inside the loop; G.8 "Repair turns" paragraph with code locations; Table 6 column "Still valid and compile"; headline wording "remained valid" in abstract, thesis, scope box and conclusion; Section 9 adds "or that models write valid MGL unaided". |
 | 2 | M | fixed | Denominator (183 of 229 recorded cells, accepted by the earlier build) in abstract, thesis, scope box and conclusion; scope box restores "accepted" and "2 via version-1 re-encoding". |
-| 3 | M | fixed | Section 5.8 "The earlier build": commit 15ddf6f1 (Qwen up to 2f289c59), 10 files +164/-19 over the core paths from three commits, plan-language sources, engines and CLI unchanged, same workstation, earlier compiler unrecorded, harness vs CLI entry point, and the reading "cross-build identity is expected from this small code distance"; full file list in G.8; Limitation 1 and the argument map say "10 changed core files apart". |
+| 3 | M | fixed | Section 5.8 "The earlier build": commit d1a4b24a (Qwen up to cb7a4656), 10 files +164/-19 over the core paths from three commits, plan-language sources, engines and CLI unchanged, same workstation, earlier compiler unrecorded, harness vs CLI entry point, and the reading "cross-build identity is expected from this small code distance"; full file list in G.8; Limitation 1 and the argument map say "10 changed core files apart". |
 | 4 | M | fixed | Thesis split into a substrate claim and a separate description of what the models wrote (copied into metadata, unchecked by the compiler); same split in the conclusion and the argument-map combined thesis. |
 | 5 | M | fixed | Abstract and conclusion add the ITT clause: Qwen pipelines met the stated key in 23 and 13 of 30 prompts against the parser's 20; Section 5.8 states it too. |
 | 6 | M | fixed | Metre dropped from the abstract; thesis, 5.8 and scope box say "the 10 plans whose prompt stated a metre". |
@@ -131,7 +131,7 @@ Facts established before writing:
 | E3 | - | done | Highest-value edit 3 (mechanical pass): findings 7, 9, 10, 11, 16, 17, 18. |
 
 Also in pass 3:
-- Appendix A: rows for items 2, 3, 19 (3196e3e5) and 8, 10 in part (c7f9ed1c; remainder: screen provenance, MODULATE
+- Appendix A: rows for items 2, 3, 19 (dde52f17) and 8, 10 in part (99d77469; remainder: screen provenance, MODULATE
   key changes, MIDI overlap report); Section 5.12 and G.10 now say 17 fixed (4 in part: 8, 10, 11, 23; 12 behaviour,
   5 documentation or labels), 6 open (1, 13, 14, 15, 16, 17).
 - Section 2.6: Anders 2007, Pachet and Roy 2001 (with the Sec 2.3 plan-then-realise precedent, as described there),

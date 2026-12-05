@@ -118,7 +118,7 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 
 ## Phase 11: Code alignment (paper-code-mismatches item(s) 11, 14, 2026-12-03)
 
-**Goal**: paper text for C17 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C17 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T028 Verify the code facts of paper-code-mismatches item(s) 11, 14 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/analysis/analysis.cpp:562, :569-571 and src/analysis/structure_adherence.cpp:76 (no src/ caller), src/orchestration/llm_song_plan.cpp:414-421 (plan TEMPO/METER replace the brief's), src/mgl/compiler.cpp:693 (TENSION lossy), MG-637 CADENCE no-effect warning
 - [X] T029 Correct `docs/lab/paper/lit/C17.json` to match the code, neutrally and without product promises: C17-R4 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files

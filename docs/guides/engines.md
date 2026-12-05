@@ -9,24 +9,14 @@ written by these engines. Nothing on this page needs a network connection.
 The catalog holds <!--count:strategies-->292 strategies; each is a distinct, versioned, parameterised generator with
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
-searches them by text, category, role and seed policy. The full table is
-[docs/catalog/strategies.md](../catalog/strategies.md); the [catalog overview](../catalog/README.md) has worked
-examples. `test_catalog` checks every strategy and that no two are aliases (no two produce the same output from the
-same random stream); the semantic-diversity check compares them across seeds and contexts.
+searches them by text, category, role and seed policy. The full table is in the
+[strategy catalog](../lab/reference/catalog/strategies.md). The families are melody and phrase, harmony and voice
+leading, counterpoint and canon, rhythm, drums and groove, bass, accompaniment and arpeggio, mathematical and
+generative (sequences, Markov chains, cellular automata, L-systems), minimalism, spectral and texture, and form,
+energy, orchestration and expression.
 
-| Family | Catalog categories | Examples |
-|---|---|---|
-| Melody and phrase | melody, motif, phrase, technique, expectation, search | contour phrases, motif sequences and answers, constrained and beam-search melodies |
-| Harmony and voice leading | progression, tonal, voice_leading | progression grammars, tonal motion, voice-leading optimisation |
-| Counterpoint and canon | counterpoint, canon, serial | species counterpoint, canons at intervals, augmentation and diminution, fugal exposition, twelve-tone rows |
-| Rhythm, drums and groove | rhythm, drums, groove | Euclidean layers, additive meter, polyrhythms, drum styles, micro-timing grooves |
-| Bass, accompaniment, arpeggio | bass, accompaniment, arpeggio | walking and pedal bass, comping textures, arpeggiators |
-| Mathematical and generative | sequence, math, stochastic, chaos, automata, lsystem, fractal, graph | integer sequences, Markov and random walks, logistic map and Lorenz, cellular automata, L-systems, graph walks |
-| Minimalism, spectral, texture | minimalism, spectral, ambient, texture | phasing and additive processes, harmonic-series melodies, drones and pads |
-| Form, energy, orchestration, expression | form, energy, transition, orchestration, idiom, expression | form builders, energy arcs, risers and fills, orchestration textures, instrument idioms, dynamics |
-
-Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, preview one with
-`midigenesis preview ID`, or chain several with a [generator pipeline](generator-pipelines.md).
+Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, or preview one with
+`midigenesis preview ID`.
 
 ```console mg-verify
 $ midigenesis generate --preset techno --form a:8 --seed 4 --strategy lead=contour_wave --out lead.mid
@@ -37,10 +27,9 @@ track lead strategy=contour_wave notes=...
 
 ## Genre presets and profiles
 
-`--preset` accepts <!--count:presets-->57 genre profiles: the 10 historical presets below (unchanged since round 1)
-and the profiles added in MG-250 and MG-635, each with its family, metre, tempo range, form and the strategy for each role.
-`midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](genre-profiles.md)
-documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
+`--preset` accepts <!--count:presets-->57 genre profiles: 10 historical presets (such as `progressive_trance`, the
+default, `techno`, `ambient`, `classical` and `jazz`) and newer profiles, each with its family, metre, tempo range,
+form and the strategy for each role. `midigenesis presets` lists them (id, family, metre, default tempo, name).
 
 ```console mg-verify
 $ midigenesis presets
@@ -53,21 +42,24 @@ $ midigenesis generate --preset folk_waltz --form verse:8 --seed 2 --out waltz.m
 wrote waltz.mid bars=8 ...
 ```
 
-| Historical `--preset` | Character |
-|---|---|
-| `progressive_trance` | four-on-the-floor, long builds, recurring lead theme (default) |
-| `techno` | hypnotic, percussive, pedal bass, layering |
-| `ambient` | slow consonant drones and swells, no drums |
-| `synthwave` | backbeat, octave bass, bright arpeggios, minor key |
-| `classical` | ternary ABA, functional harmony, Alberti accompaniment |
-| `cinematic` | sustained strings, brass chords, augmented motif |
-| `jazz` | 32-bar AABA, ii-V-I, walking bass, swung ride |
-| `progressive_rock` | additive-meter riffs, modal harmony, solo section |
-| `piano_solo` | ternary solo piano |
-| `experimental` | chaotic melodies, automaton harmony, Euclidean percussion |
-
+A profile's parameters are widely taught, generic stylistic conventions chosen as starting points. They are not
+definitions of a genre, none is modelled on an artist, composer, work or recording, and no claim of authenticity or
+listening outcome is made. Every pair of profiles differs in several descriptor fields (family, metre, tempo band,
+groove, harmony grammar, form, roles and engines). Section energies come from the section label (for example `intro`
+0.3, `verse` 0.5, `chorus` 0.8, `drop` 0.95), and a role sounds only in sections whose energy reaches its threshold.
 `generation_settings.json` in every bundle records which strategy played each role, for example
-`"lead": "contour_arch"`. [Arrangement templates](arrangement-templates.md) describe the section forms.
+`"lead": "contour_arch"`. More detail: [genre profiles](../lab/reference/guides/genre-profiles.md).
+
+## Forms
+
+`--form` takes either explicit sections (`verse:8,chorus:8`) or the id or alias of one of 108 arrangement templates
+(8 historical ones such as `pop`, `rock` and `jazz_aaba`, and 100 newer ones such as `song_radio_single`,
+`dance_club_extended` or `song_waltz_ballad`); AI plans use the same names. A template section is
+`label:bars:energy:ROLES`: energy (0..1) drives the section's intensity and ROLES lists the roles that play (D drums,
+B bass, K piano, C chords, P pad, S strings, A arpeggio, G guitar, L lead, W winds, R brass, X percussion). Each
+template declares a duration window between 1 and 20 minutes at its nominal tempo; other tempi scale the length.
+Templates are generic form conventions; none reproduces the structure of a specific song or recording. More detail:
+[arrangement templates](../lab/reference/guides/arrangement-templates.md).
 
 ## Determinism, seeds and reproduction
 
@@ -95,10 +87,52 @@ wrote waltz.mid bars=8 ...
 `--preset`, `--tempo` and `--key` override what the parser reads from the text. The command-line tool never contacts
 a model, and its output always reports `engine=algorithmic`.
 
+- **Genre.** One alias table maps words to presets: whole words only, case ignored ("lo-fi", "Lo Fi" and "LOFI"
+  read the same). When several phrases match, the earliest wins, then the longest; the others are reported as "also
+  matched". With no genre word the default `progressive_trance` is used and a notice says so.
+- **Key.** A note letter with an optional accidental and a mode ("E minor", "B-flat", "C-sharp dorian"), or a bare
+  capital tonic after "in", "key" or "key of" ("in E" is E major).
+- **Tempo.** A number with a unit or tempo word ("120 bpm", "tempo 140"); a range is read as its midpoint. Words such
+  as "slow" or "fast" are not read. Tempi outside 40-200 BPM are clamped, and the line says so.
+
+The command always prints the key and tempo it used and why. `midigenesis aliases` lists the alias table and
+`midigenesis aliases --resolve "TEXT"` shows how a prompt is read without generating. More detail:
+[prompt aliases](../lab/reference/guides/prompt-aliases.md).
+
+## Generator pipelines
+
+A pipeline chains catalog strategies and transformations as a JSON document: generate a melody with one strategy,
+develop it with motif transforms (transpose, invert, retrograde, augment, sequence and others), let a bass follow it on
+chord tones, or take the rhythm of a drum pattern with the pitches of a melody. Pipelines are data, no code is loaded,
+and the result is deterministic for a given document and seed. A pitch outside 0..127 is an error, never clamped
+silently. Run one with `midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid]
+[--json]`; with `--project` the outputs go to that project's tracks (the project file is not modified), and locked
+tracks are refused. More detail: [generator pipelines](../lab/reference/guides/generator-pipelines.md).
+
+## Metrics
+
+Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony, voice
+leading, tension, rhythm, groove, texture, form, development, expression, originality and prompt adherence. They are
+not judgements of taste or quality. The registry holds <!--count:metrics-->118 metrics. `midigenesis analyze FILE`
+reports the baseline metrics with an explanation each, a composite score against a genre weight profile and a
+structural validity check; `--all` reports every metric. Unknown metrics are left out of the composite, never counted
+as zero. In the studio, the Evaluation view shows self-similarity, tension and energy curves. More detail:
+[metrics](../lab/reference/metrics/README.md).
+
+## Engine limits
+
+Each engine has a measured minimum section length (in bars) and a minimum register span; below them it fails with an
+error such as `gen.bad_range`. `midigenesis catalog ID` prints both limits for one engine. When an engine fails for one
+track in one section, MGL compile and `midigenesis generate` try the role's fallback engines and announce the switch
+(MGL warning `mgl.compile.engine_fallback`, a `fallback:` line from `generate`); if none succeeds the section stays
+silent, also announced. To keep the engine you chose, lengthen the section, widen the track's register, or choose
+another engine. The limits are measured in one context, so harmony-dependent engines can still fail above them. The
+full table is in [engine limits](../lab/reference/catalog/engine-limits.md).
+
 ## Optional language models (off by default)
 
-Round 2 uses general-purpose language models as planners for MidiGenesis' own engines; see
-[API and MCP setup](api-mcp-setup.md) and [provider operations](provider-operations.md).
+General-purpose language models can act as planners for MidiGenesis' own engines; see
+[API and MCP setup](../mcp/README.md).
 
 - **Providers.** **File > Connect AI...** connects Claude with your key or offers a model on this computer. For the
   advanced settings, in the studio's *Models* panel (*AI providers > Setup*) choose a network mode (*Local only
@@ -109,18 +143,13 @@ Round 2 uses general-purpose language models as planners for MidiGenesis' own en
   structured plan (form, harmony, tracks with engine ids from this catalog); the plan is validated, repaired with
   at most one follow-up turn, and composed by the engines. If no valid plan arrives, the offline rule-based planner
   is used instead; there is never a silent switch to another provider.
-- **Mock versus real.** Mock providers report `isMock() == true` and the provenance `mock`; they are used only in
-  tests and never count as real model results. A real local-model run is recorded (MG-128); one owner-approved real
-  smoke run with Claude and the local Qwen model is recorded (MG-181), and one full song was made with both (MG-642).
-- **MCP.** The `midigenesis_mcp` server lets an MCP host call MidiGenesis tools directly ([API and MCP setup](api-mcp-setup.md)).
-- **Specialized neural music models were removed in round 2** (MG-138). MidiGenesis does not ship, download or
-  connect symbolic-music neural models and has no model tokenizer. The historical round-1 candidate list is kept in
-  [docs/lab/engineering/rounds/archive/round1-neural-candidates.json](../lab/engineering/rounds/archive/round1-neural-candidates.json). Old requests or projects
-  that name a legacy `neural:*` engine still work: routing uses the track's algorithmic fallback and records
-  "legacy neural engine removed (round 2)".
-- **SoundFonts / FluidSynth.** None bundled (the package ships no SoundFont and no SoundFont manifest). Audio previews use the built-in oscillator synth by default. A user-installed FluidSynth library and
-  a SoundFont approved by SHA-256 can be selected in the studio's instrument preview
-  ([instrument-preview.md](instrument-preview.md)); the command-line tool always uses the oscillator.
+- **Mock versus real.** Mock providers report the provenance `mock`; they are used only in tests and never count as
+  real model results.
+- **No neural music models.** MidiGenesis does not ship, download or connect symbolic-music neural models. Old
+  requests or projects that name a legacy `neural:*` engine still work: the track's algorithmic fallback plays.
+- **SoundFonts / FluidSynth.** None bundled. Audio previews use the built-in oscillator synth by default. A
+  user-installed FluidSynth library and a SoundFont approved by SHA-256 can be selected in the studio's instrument
+  preview ([professional guide](professional.md)); the command-line tool always uses the oscillator.
 
 ## Extension SDK
 
@@ -135,11 +164,8 @@ into the MidiGenesis process.
   `{"type":"result","id":..,"notes":[{start,duration,pitch,velocity},...]}`. Finally the host sends
   `shutdown`. See [plugins/sample_extension/sample_extension.cpp](../../plugins/sample_extension/sample_extension.cpp),
   a pentatonic generator.
-- Host API (`include/midigenesis/qt/extensions.h`): `discoverExtensions(dir)` only reads manifests.
-  `ExtensionHost::enable()` starts a process, and only after an explicit enable. It refuses invalid
-  manifests and API versions that do not match. Returned notes are validated. Tested by `test_extensions`.
+- A process starts only after an explicit enable; invalid manifests and API versions that do not match are refused,
+  and returned notes are validated.
 - The installer copies the sample to `bin\extensions\sample_extension\`. In the studio, **Tools > Extensions...**
   lists the extensions found and enables one, and **Tools > Generate into selected track (extension)** runs an
   enabled extension on the selection.
-- Experimental algorithms from the discovery lab run in an AppContainer/Job Object sandbox (256 MiB, 5 s
-  CPU; `test_sandbox`).

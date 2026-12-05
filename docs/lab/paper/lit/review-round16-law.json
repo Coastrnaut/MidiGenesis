@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round16-law",
  "date": "2026-12-05",
- "scope": "RP-180 T018 independent verification of the law referee's 14 candidates (docs/lab/paper/review2/law.json) against their target reasons (lit/C03.json, lit/C19.json revised_text), and code checks of the major objections law-01..03 (plus law-04) at pin 6e97dd06.",
- "method": "Identity by free OpenAlex get lookups (python -I -X utf8 tools/oa.py --pass review2 --who verifier-a get, 25 calls for both lenses: 14 law, 11 daw, no searches) plus one free Crossref works lookup for a DOI printed in a PDF. Full text downloaded independently into out/rp180/verify/ from the OpenAlex OA URLs or arXiv (arXiv requests 4 s apart; no paywall or bot-check bypass; the referees' own downloads were not used) and read with pdftotext -layout at the cited locators, numbers checked against the text. Code statements of the major objections checked with git show 6e97dd06:<path> from the worktree root; data statements against docs/lab/paper/exp/x8-results.json and manuscript.md. Target reasons read in lit/CXX.json (revised_text). No paid calls, no edits outside this file.",
+ "scope": "RP-180 T018 independent verification of the law referee's 14 candidates (docs/lab/paper/review2/law.json) against their target reasons (lit/C03.json, lit/C19.json revised_text), and code checks of the major objections law-01..03 (plus law-04) at pin f30c9b8d.",
+ "method": "Identity by free OpenAlex get lookups (python -I -X utf8 tools/oa.py --pass review2 --who verifier-a get, 25 calls for both lenses: 14 law, 11 daw, no searches) plus one free Crossref works lookup for a DOI printed in a PDF. Full text downloaded independently into out/rp180/verify/ from the OpenAlex OA URLs or arXiv (arXiv requests 4 s apart; no paywall or bot-check bypass; the referees' own downloads were not used) and read with pdftotext -layout at the cited locators, numbers checked against the text. Code statements of the major objections checked with git show f30c9b8d:<path> from the worktree root; data statements against docs/lab/paper/exp/x8-results.json and manuscript.md. Target reasons read in lit/CXX.json (revised_text). No paid calls, no edits outside this file.",
  "full_text": [
   {
    "work_key": "doi:10.5334/tismir.151",
@@ -313,25 +313,25 @@
   {
    "objection": "law-01",
    "code_check": "holds",
-   "evidence": "src/analysis/analysis.cpp:539-583@6e97dd06 (fingerprint 539-554, screenOriginality 563-583, overlap line 576)",
+   "evidence": "src/analysis/analysis.cpp:539-583@f30c9b8d (fingerprint 539-554, screenOriginality 563-583, overlap line 576)",
    "note": "fingerprint() maps each successive note pair to (interval clamped to +/-12, log2 duration-ratio class clamped to +/-2), hashes 6-grams and keeps the sorted set of distinct grams; screenOriginality takes the top line as the highest pitch per onset of each pitched track and scores |shared grams| / |reference grams| (line 576), flagging at maxOverlap >= threshold. No commonness weighting. Nuance: order is kept inside each 6-gram, but the set of grams carries no position or order. The function carries a disclaimer string (line 565) that it is not a legal determination."
   },
   {
    "objection": "law-02",
    "code_check": "holds",
-   "evidence": "docs/lab/paper/exp/x8-results.json (m6_constructs.constructs.MOTIF); src/mgl/coverage.cpp:75-77@6e97dd06",
+   "evidence": "docs/lab/paper/exp/x8-results.json (m6_constructs.constructs.MOTIF); src/mgl/coverage.cpp:75-77@f30c9b8d",
    "note": "MOTIF plans_using 54+40+26+17 = 137 of 54+55+46+28 = 183 plans; THEME identical. coverage.cpp marks theme.motif 'Compiled' (literal pitch sequence, engine-less tracks tile it). Precision: x8-results.json records per-plan sha256 matches (plan_sha256_matches_record), i.e. the plans containing the motifs are hashed, not the motif sequences separately."
   },
   {
    "objection": "law-03",
    "code_check": "holds",
-   "evidence": "src/midi/smf.cpp:267-298@6e97dd06; src/export/package.cpp:191@6e97dd06",
+   "evidence": "src/midi/smf.cpp:267-298@f30c9b8d; src/export/package.cpp:191@f30c9b8d",
    "note": "compositionToSmf writes meta 0x03 (title, track names), 0x58 time signature, 0x51 tempo, 0x59 key, 0x06 section markers and 0x2F end of track, plus channel events (program, CC, pitch bend, pressure, notes); no 0x01 text or 0x02 copyright meta-event is written anywhere under src/ or include/ (git grep). toMusicXml writes <identification><encoding><software>MidiGenesis <version></software></encoding></identification> only (line 191): a tool name, no rights, creator or miscellaneous field. The cited range 264-298 starts in namePartFile (256-265); the writer itself starts at 267."
   },
   {
    "objection": "law-04 (minor, checked for completeness)",
    "code_check": "holds",
-   "evidence": "include/midigenesis/workspace/service.h:34-45,84@6e97dd06",
+   "evidence": "include/midigenesis/workspace/service.h:34-45,84@f30c9b8d",
    "note": "ActorKind {User, Agent, System}; ChangeKind includes MglCompile and AgentPatch; ChangeRequest.provider is commented 'agent_patch and approval only (ws.service.provider)'."
   }
  ],

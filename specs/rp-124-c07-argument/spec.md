@@ -18,7 +18,7 @@ Umbrella: `specs/rp-002-argument-nodes` (node = six-field block of about 250 wor
 = the entry in `counterarguments.md` that would defeat the most reasons, ties to the one with music evidence).
 `argument-map.md` row C07 (task RP-124) is `pending`; C07 sits in pillar P4 "Safe, recorded state" with C08, C09, C20,
 and the provisional edge "P3 needs P4: tool proposals are safe only because edits are transactional (C05 -> C07)".
-The current revised claim in `lit/C07.json` (after f274dff4) already narrows C07: revision-aware, atomic edit contracts
+The current revised claim in `lit/C07.json` (after 560379dd) already narrows C07: revision-aware, atomic edit contracts
 with lock checks keep accepted state unchanged when proposals are stale or touch protected units, at the cost of
 refusing some valid proposals; mechanism by analogy from transaction, recovery and groupware research; direct music
 evidence narrow (SeraEdit, IteraSong, MOODS); no crash-time or persistent-lock study; Gray, Haerder and Reuter, and
@@ -87,7 +87,7 @@ the spec with what later review rounds did; they do not change what this feature
   (transactional proposals), C06 (locks, scopes); pillar P4 with C08, C09 (shared sources: Gray, Haerder and Reuter,
   Pillai et al., so not independent corroboration, consistent with the C07-R2 note written by RP-063) and C20. The
   expected four (C05, C06, C09, C20) are all present; C04 was added and the labels were set by the RP-002 cross-node
-  edge reconcile (commit e78113c6, allowed labels and reciprocal edges).
+  edge reconcile (commit 9c99dd5e, allowed labels and reciprocal edges).
 - Q (checklist review 2026-12-03): What governs later edits of the node? → A: Review rounds 3-5 (`node_review` in
   `lit/review-round3-C07.json`..`review-round5-C07.json`) and the RP-144 response; FR-003 (at most 275 words) still
   binds every version.

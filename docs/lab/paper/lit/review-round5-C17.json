@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round5-C17",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C17 (RP-102..RP-105, RP-134), commit ecde3dfd answering review-round4-C17.json: the TOMI rereading in revised_claim, counterargument, closest_work, the R1 contrary entry, argument_note and node; the two new revision-3 works M6(GPT)3 (R1 partial link) and Guo and Herremans 2025 (R3 partial link, R4 mixed contrary); Temperley 2011 directness; R2 at 2 counted links as a design caution; every argument_note; the no_direct_search string for R1; redteam_response answer types; provenance of revision>=3 links; argument-nodes/C17.md. Records a verdict and directness for every C17 link (carried forward where the commit did not touch it). Sorts after review-round4-C17.json, so its entries override earlier ones for the same reason+work_key.",
+ "scope": "Round-5 independent re-review of C17 (RP-102..RP-105, RP-134), commit 2bb1e67d answering review-round4-C17.json: the TOMI rereading in revised_claim, counterargument, closest_work, the R1 contrary entry, argument_note and node; the two new revision-3 works M6(GPT)3 (R1 partial link) and Guo and Herremans 2025 (R3 partial link, R4 mixed contrary); Temperley 2011 directness; R2 at 2 counted links as a design caution; every argument_note; the no_direct_search string for R1; redteam_response answer types; provenance of revision>=3 links; argument-nodes/C17.md. Records a verdict and directness for every C17 link (carried forward where the commit did not touch it). Sorts after review-round4-C17.json, so its entries override earlier ones for the same reason+work_key.",
  "method": "Identity via Crossref (2 DOIs), OpenAlex with the bearer header (2 works) and the arXiv API (2409.12638). sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf for M6(GPT)3, Guo and Herremans 2025, Temperley 2011 and TOMI: all four match the records. Text extracted with pdftotext -layout; every locator for the new works and the TOMI arms and section-sequence passages (Sec 3.2, Sec 4.2, Table 2) read by the reviewer. Counts recomputed with integrate.py's own load_reviews/countable logic (in memory, no files written). Directness rule as adopted by the lead after review-round3-C17: direct = measured on symbolic music or symbolic music generation.",
  "links": [
   {
@@ -14,7 +14,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R1",
@@ -26,7 +26,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R1",
@@ -38,7 +38,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R1",
@@ -50,7 +50,7 @@
    "verdict": "partial",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd. Directness restated as direct to match the worker record and review-round3-C17 (C17 rule); not counted, so no count effect."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d. Directness restated as direct to match the worker record and review-round3-C17 (C17 rule); not counted, so no count effect."
   },
   {
    "reason": "C17-R1",
@@ -62,7 +62,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R1",
@@ -74,7 +74,7 @@
    "verdict": "partial",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd. Round-4 hygiene fix verified: source_url now present; stays partial (text analogue)."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d. Round-4 hygiene fix verified: source_url now present; stays partial (text analogue)."
   },
   {
    "reason": "C17-R1",
@@ -98,7 +98,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R2",
@@ -110,7 +110,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R2",
@@ -122,7 +122,7 @@
    "verdict": "partial",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R2",
@@ -134,7 +134,7 @@
    "verdict": "partial",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R2",
@@ -146,7 +146,7 @@
    "verdict": "partial",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R2",
@@ -158,7 +158,7 @@
    "verdict": "partial",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -170,7 +170,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -182,7 +182,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -194,7 +194,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -206,7 +206,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -230,7 +230,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -242,7 +242,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -254,7 +254,7 @@
    "verdict": "partial",
    "directness": "indirect",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R3",
@@ -278,7 +278,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R4",
@@ -290,7 +290,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R4",
@@ -302,7 +302,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   },
   {
    "reason": "C17-R4",
@@ -314,7 +314,7 @@
    "verdict": "partial",
    "directness": "direct",
    "full_text": "not re-read this round",
-   "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit ecde3dfd."
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-5 verdict and directness; not changed by commit 2bb1e67d."
   }
  ],
  "contrary_reviews": [

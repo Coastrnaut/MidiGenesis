@@ -1,6 +1,6 @@
 # RP-176 fixes for C11
 
-Source: docs/lab/paper/audit/reread-C11.json (pin bedb6b5b). lit/C11.json was unchanged since the pin, so every
+Source: docs/lab/paper/audit/reread-C11.json (pin 541a5aa6). lit/C11.json was unchanged since the pin, so every
 record fix was applied as written. Page numbers were re-checked against the cached PDFs in docs/lab/pdf
 (pdftotext page breaks): HAL Fig. 2 p.7, Fig. 3 p.6, Fig. 4 p.8, author "Kangheng Liu" p.1; Model Equality Testing
 Sec 5 starts p.8, Table 1 and R2 = 0.392 on p.9; Verma Sec 4.1 p.9, Table 2 p.10; Lessons from the Trenches v3 p.1

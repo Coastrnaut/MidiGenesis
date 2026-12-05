@@ -1,7 +1,7 @@
 # RP-176 fixes for C09
 
 Source audit: docs/lab/paper/audit/reread-C09.json (15 links, 0 major, 9 minor, 0 counted changes, 0 manuscript
-non-ok). lit/C09.json was unchanged since the audit pin bedb6b5b, so every fix applied as written. Page, number and
+non-ok). lit/C09.json was unchanged since the audit pin 541a5aa6, so every fix applied as written. Page, number and
 wording claims in the fixes were checked against the cached PDFs (manifest.json paths) before applying.
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |

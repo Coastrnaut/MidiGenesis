@@ -12,7 +12,7 @@ ledger and the generated reports ([final reconciliation](../../release/final-rec
 ## Status
 
 - **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Brought current on source revision
-  `67d3a1d2` (main after the batch gate 20261204T031622Z records of MG-621, MG-638 and MG-639, 2026-12-04).
+  `b55f8e41` (main after the batch gate 20261204T031622Z records of MG-621, MG-638 and MG-639, 2026-12-04).
 - **Release: HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01 and in the Round 5 plan): no tag, no
   release, no publication.
 - Ledger: 643 records. The 32 Round 5 records were appended pending by `ledger.py extend --round 5` (MG-612). 31 of
@@ -37,8 +37,8 @@ ledger and the generated reports ([final reconciliation](../../release/final-rec
 - Agents over MCP: compile a candidate from MGL text, keep refine results, export an approved candidate (MG-626); MCP
   usability fixes (MG-627).
 - Albums and range: an album layer with a bible, arc sequencing and folder export (MG-629); prompt aliases with an
-  announced fallback and analysis weights for every preset (MG-634, `docs/guides/prompt-aliases.md`); five genre
-  presets with cited conventions (MG-635).
+  announced fallback and analysis weights for every preset (MG-634,
+  `docs/lab/reference/guides/prompt-aliases.md`, moved by RP-186); five genre presets with cited conventions (MG-635).
 - Governance: Round 5 tooling bootstrap (MG-612, `docs/lab/engineering/rounds/round5/migration.md`), research register and design note
   (MG-613, `docs/lab/engineering/rounds/round5/research/song-craft-register.md`), and the Round 5 summary in the final reconciliation plus
   this checked handoff (MG-643).
@@ -59,7 +59,7 @@ ledger records.
 | MG-618 | Gate failure reasons | pass | Every gate failure reason listed; ranges from role and PROGRAM named with their source and REGISTER; MCP gate lists every range error. |
 | MG-619 | MGL plan lint | pass | `mgl validate --lint` and an MCP lint tool for registers, bands, theme and loop lengths, bar sums, chords, names and channels; recorded on batch gate 20261203T181655Z. |
 | MG-620 | Harmony-aware themes | pass | Theme-loop warning and FOLLOW HARMONY (snap or transpose) on THEME tracks; recorded on batch gate 20261203T181655Z. |
-| MG-621 | Chord-aware melody engines | pass | Reopened 2026-12-03 for the owner's chord_snap addendum for AI- and template-written leads (merged 83e3831d); recorded on batch gate 20261204T031622Z (fc24fa1b). Earlier: merged (opt-in chord snap, DENSITY sustain mode, 3/4 cadence fix, whole-number parameters) and the phrase_sentence redesign (`docs/lab/mg621-sentence/README.md`) merged 2026-12-03; recorded on batch gate 20261203T181655Z. |
+| MG-621 | Chord-aware melody engines | pass | Reopened 2026-12-03 for the owner's chord_snap addendum for AI- and template-written leads (merged 4e812be1); recorded on batch gate 20261204T031622Z (1e7fa694). Earlier: merged (opt-in chord snap, DENSITY sustain mode, 3/4 cadence fix, whole-number parameters) and the phrase_sentence redesign (`docs/lab/mg621-sentence/README.md`) merged 2026-12-03; recorded on batch gate 20261203T181655Z. |
 | MG-622 | Anti-gaming guards | pass | Versioned melody guard table (interval entropy floor, range ceiling, soft alarms) as guard objectives in search and ranking; recorded on batch gate 20261203T181655Z. |
 | MG-623 | Song-level metrics | pass | Hook recurrence and distinctiveness, melody-chord fit, section contrast and energy curve with known-answer fixtures. |
 | MG-624 | Refused plan retention | pass | A refused plan's MGL text kept as a local-only draft beside its reasons; archives leave it out by default; recorded on batch gate 20261203T181655Z. |
@@ -76,12 +76,12 @@ ledger records.
 | MG-635 | Genre presets | pass | Pop, rock, lofi/hip-hop, R&B and trap presets with cited conventions, calibrated bands and one original gate-passing fixture each; recorded on batch gate 20261203T181655Z. |
 | MG-636 | Engine robustness per section | pass | Per-section engine fallback with exactly one announcement per failing cell; engine limits in the catalogue; recorded on batch gate 20261203T181655Z. |
 | MG-637 | Plan directive realization | pass | Plan directives realised or marked as having no effect (section TENSION and harmony CADENCE realised, also on the song-engine path); recorded on batch gate 20261203T181655Z. |
-| MG-638 | Whole-mix register planner | pass | Merged 34e26f53 (2026-12-03); recorded on batch gate 20261204T031622Z (fc24fa1b). |
-| MG-639 | Build cache and project count | pass | Merged 81741fc6 (2026-12-03); recorded on batch gate 20261204T031622Z (fc24fa1b). |
+| MG-638 | Whole-mix register planner | pass | Merged 04f828da (2026-12-03); recorded on batch gate 20261204T031622Z (1e7fa694). |
+| MG-639 | Build cache and project count | pass | Merged 0293acdd (2026-12-03); recorded on batch gate 20261204T031622Z (1e7fa694). |
 | MG-640 | Song and album guide | pass | Song and album guide with checker; merged; recorded on batch gate 20261203T181655Z. |
 | MG-641 | Round 5 scripted journeys | pass |  Scripted Round 5 journeys (song, album, campaign, offline fallback) over the shipped binaries; recorded on batch gate 20261203T162753Z. |
-| MG-642 | Real song production check | pass | Real production run 2026-12-03 under the owner cap (Claude 0.93 USD, local Qwen): brief done, song exported; one held S5b request (schema fix 7aedb502) retried once by the owner-approved resolve; recorded with the real sub-gate. |
-| MG-643 | Round 5 integration and reconciliation | pass | This handoff, the checker and the Round 5 summary in the final reconciliation; recorded on the final Round 5 gate 20261204T045912Z (471cae06). |
+| MG-642 | Real song production check | pass | Real production run 2026-12-03 under the owner cap (Claude 0.93 USD, local Qwen): brief done, song exported; one held S5b request (schema fix 08241a1d) retried once by the owner-approved resolve; recorded with the real sub-gate. |
+| MG-643 | Round 5 integration and reconciliation | pass | This handoff, the checker and the Round 5 summary in the final reconciliation; recorded on the final Round 5 gate 20261204T045912Z (af022205). |
 
 ## Owner holds
 

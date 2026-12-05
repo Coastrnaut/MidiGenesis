@@ -3,7 +3,7 @@
 Research document, 2026-12-03. Research side, read-only on product code. It is a planning input for the Round 6 grand
 plan (RP-159..RP-162), not a commitment, and not a quality judgement. Round 6 stays backlog until the owner starts it.
 
-- **Pinned revision for every `path:line`:** `089194fa` (branch `claude/research-round6-plan-582249`, research/paper line).
+- **Pinned revision for every `path:line`:** `f008bc68` (branch `claude/research-round6-plan-582249`, research/paper line).
 - **Paper sources per claim:** `docs/lab/paper/lit/CXX.json` (revised claim and reasons, argument notes, gaps,
   counterargument), `argument-nodes/CXX.md`, the highest `lit/review-round*-CXX.json` plus grouped reviews,
   `lit/redteam-CXX.json`, `experiments.md`, `deviations.md`, `scope.md`, `preregistration.json`; lab notes
@@ -24,14 +24,14 @@ plan (RP-159..RP-162), not a commitment, and not a quality judgement. Round 6 st
   use VS 2026) exists only for green CI runs. The last green `windows-ci` run on `main` is from 2026-12-01; later runs
   were cancelled or pending at the time of writing.
 
-- **Refresh 2026-12-03 (phase 2 start, `main` at `9f61236b`):** since the pin, `src/` and `include/` changed only in
+- **Refresh 2026-12-03 (phase 2 start, `main` at `7d54b2d0`):** since the pin, `src/` and `include/` changed only in
   7 GUI/Qt files (removal of the `models/` folder). Two citations moved: `src/gui/panels.cpp:864-865` (connectivity
   latency text) is now `:843`, and `:272-282` (quality dashboard unknowns) is now about `:255-262`. All other cited files
   are unchanged. The engineering ledger on `main` still records 4 of 32 Round 5 features as pass; per the owner, about
   75% of Round 5 is implemented (merged, awaiting the gate). Paper-side mismatches (G13 and section B of the hand-over)
   were sent to the research lead.
-- **Gate status update 2026-12-03 (`origin/main` at `85739b61`):** the counts above ("4 of 32", "merged, awaiting the
-  gate") and the earlier update at `a3408665` (28 of 32) are superseded. Round 5 status: 29/32 pass at 85739b61
+- **Gate status update 2026-12-03 (`origin/main` at `b7fdcf55`):** the counts above ("4 of 32", "merged, awaiting the
+  gate") and the earlier update at `ef73eb90` (28 of 32) are superseded. Round 5 status: 29/32 pass at b7fdcf55
   (MG-638, MG-639, MG-643 pending). In column (f), "in tree", "merged, unrecorded", "code present, ledger pending"
   and "(merged)" now read as pass for every MG ID except those three; "no code yet", "branch" and "unmerged" still
   describe MG-638 and MG-639 as of the read-only pass, and MG-642 is now pass. Passing a gate is not an evaluation:
@@ -129,7 +129,7 @@ checklist, tasks, analyze, implement, converge), and `ledger-proposal.json` will
 
 ## Citation spot-check
 
-40 citations re-checked by the lead at `089194fa` (two per claim, drawn with seed 158): the file exists, the cited lines
+40 citations re-checked by the lead at `f008bc68` (two per claim, drawn with seed 158): the file exists, the cited lines
 exist and their content supports the row's statement. Result: 40 of 40 ok, 0 mismatches.
 
 | Claim | Citation | Result |
@@ -184,14 +184,14 @@ C03-R3, C05-R2, C13-R3, C18-R1, C19-R1).
 
 ## Pillar P1 - Plan, then realise (C01, C02, C03, C17)
 
-Helper notes (read-only pass at 089194fa):
+Helper notes (read-only pass at f008bc68):
 
-> Read-only pass over worktree `research-round6-plan-582249` (HEAD 089194fa). Every `path:line` below was opened and read.
+> Read-only pass over worktree `research-round6-plan-582249` (HEAD f008bc68). Every `path:line` below was opened and read.
 > Round 5 status note: the ledger lists MG-613..617, 619..622, 624..640, 642, 643 as `pending`, but the code of most of
 > them is already in this tree (merged, waiting for a gate): MG-614..636 have `MG-6xx` markers in `src/`. MG-637
 > (`feat/mg-637-directives`), MG-638, MG-639 and MG-642 are on unmerged branches; MG-642 also needs the owner's spend cap.
 > In column (f), "in tree" means the code is present but not yet recorded as pass.
-> Update 2026-12-03 (`origin/main` 85739b61): Round 5 status 29/32 pass at 85739b61 (MG-638, MG-639, MG-643
+> Update 2026-12-03 (`origin/main` b7fdcf55): Round 5 status 29/32 pass at b7fdcf55 (MG-638, MG-639, MG-643
 > pending); every other feature named here is pass (see the gate status update at the top).
 
 ### C01 - Plan, then compile
@@ -205,7 +205,7 @@ untested, and checking or verifier training can raise adherence without a plan.
 |---|---|---|---|---|---|---|
 | R1 | Untrained LLMs miss stacked explicit constraints. Structured pipelines beat direct LLM writing in two preprints. X2 (offline prose vs structured) was a ceiling tie, and the genre result (24/24 vs 6/24) is post hoc. | Offline prose arm: unmatched genre falls back silently to `progressive_trance` (`src/ai/ai.cpp:357`). LLM plan path: the reply's MGL is checked (`src/orchestration/llm_song_plan.cpp:356-430`). The only path where an LLM writes notes is the MG-375 study: roles write notes in windows over an offline reference (`src/orchestration/full_song_workflow.cpp:287`, `studyWindows` at :84), which does not take a brief. MG-286 real arms use the LLM to write MGL directly (`src/evolution/comparative_benchmark.cpp:621,637`); none writes notes from a brief. MGL can carry explicit notes (`src/mgl/patch.cpp:1`, MG-155). | No arm of the product or the harness has an LLM write notes directly from the same brief, so plan vs direct on the same briefs (RQ01) cannot run. X2 has no LLM. | "Direct-notation LLM vs MGL+engines (RQ01)" is blocked (`preregistration.json` blocked_arms[0]). Red team: "if verifier-trained direct generation reaches 0.797 without a plan layer, what does the plan layer add" (`lit/redteam-C01.json` reasons[0].must_answer). Also untested: a checked direct-notes arm, i.e. the same verifiers applied without a plan. | both | MG-634 (in tree) only removes the silent genre fallback of the offline arm. MG-642 is one real song with no comparison arm. Otherwise - |
 | R2 | A typed, parse-checked plan makes malformed output detectable. MidiGenesis validates after generation (it does not constrain decoding) and removes errors only by refusal or repair. The baseline malformed rate is about 5% for frontier models. | The plan request has no output schema or grammar: free text, from which MGL is extracted (`llm_song_plan.cpp:280-305`, extractor `extractMgl` :324-351). JSON-schema decoding exists only for other structured calls (`src/qt/llm.cpp:241-242`, `src/qt/claude.cpp:83`). Checks run after the reply: parse/semantic checks plus MG-619 lint (`llm_song_plan.cpp:372-400`; rules in `src/mgl/lint.cpp:24-34`). There is one repair turn (`include/midigenesis/orchestration/llm_song_plan.h:59` `kMaxLlmPlanRepairTurns = 1`; `llm_song_plan.cpp:525-552`). Attempts and repair turns are recorded per plan (`llm_song_plan.cpp:502-503`). | Detection exists. Malformed, refusal and repair rates are recorded per attempt but never aggregated. There is no prevention path (no MGL grammar at decoding time). Legal but degenerate plans pass unless lint encodes the fault. | Malformed or inadmissible rate per provider is unmeasured (only P1a: Qwen 2/4 refused, `experiments.md` sec 4). The red team asks for the "post-hoc-validation vs decoding-time distinction" and an answer to legal-but-degenerate output (`lit/redteam-C01.json` reasons[1].must_answer). Untested: whether strict formats cost quality (Tam et al., in the C01 argument_note). | both | MG-619 lint (in tree), MG-625 full messages in the repair turn (in tree) and MG-624 keeping the refused MGL (`llm_song_plan.cpp:549,578`, in tree) make the rate measurable but do not measure it. |
-| R3 | Rescoped in round 5: the plan is the step where a prose brief becomes explicit, checkable targets. The step is lossy (Text2Score: planner quality governs delivered key match). | The brief's prose tempo and metre are parsed (`src/composer/brief.cpp:284-300`, fix 115ed397). When a plan is accepted, the plan's first TEMPO and METER replace the brief's values without any comparison (`llm_song_plan.cpp:414-421`). The key is kept only if the brief set it (`:413`). The draft check tests ranges only, not agreement with the brief (`src/orchestration/plan_editing.cpp:291-331`). The person then reviews the plan card (`src/composer/ai_song_flow.cpp:92-110`). | Nothing scores the LLM-written plan against the brief, so a P1a-type drift (plan tempo overriding the brief) is accepted silently whenever a brief value is overwritten. The step the reason names is not measured in the system. | "No study scores an LLM's music plan directly against the brief" (`lit/C01.json` reasons[2].argument_note). R3/R4 "have had no blind red team" (`argument-nodes/C01.md` open items; `lit/review-round5-C01.json` redteam_needed). Plan-vs-brief agreement rate per provider is unmeasured. | both | - (MG-628 defines a plan-quality A/B, not plan-vs-brief conformance) |
+| R3 | Rescoped in round 5: the plan is the step where a prose brief becomes explicit, checkable targets. The step is lossy (Text2Score: planner quality governs delivered key match). | The brief's prose tempo and metre are parsed (`src/composer/brief.cpp:284-300`, fix 08892d1e). When a plan is accepted, the plan's first TEMPO and METER replace the brief's values without any comparison (`llm_song_plan.cpp:414-421`). The key is kept only if the brief set it (`:413`). The draft check tests ranges only, not agreement with the brief (`src/orchestration/plan_editing.cpp:291-331`). The person then reviews the plan card (`src/composer/ai_song_flow.cpp:92-110`). | Nothing scores the LLM-written plan against the brief, so a P1a-type drift (plan tempo overriding the brief) is accepted silently whenever a brief value is overwritten. The step the reason names is not measured in the system. | "No study scores an LLM's music plan directly against the brief" (`lit/C01.json` reasons[2].argument_note). R3/R4 "have had no blind red team" (`argument-nodes/C01.md` open items; `lit/review-round5-C01.json` redteam_needed). Plan-vs-brief agreement rate per provider is unmeasured. | both | - (MG-628 defines a plan-quality A/B, not plan-vs-brief conformance) |
 | R4 | Learned realisers miss key and chords. A compiler that realises key, metre, tempo and chords deterministically is designed to remove that gap. This is unproven: X2 is a tie with no LLM. | Tempo, metre and key are set from the plan (`src/mgl/compiler.cpp:680-682`, projection). Chords and key go into every engine's context (`compiler.cpp:319-321`). Note-level chord fit is left to each engine and is measured afterwards (`src/analysis/metric_registry.cpp:64` chord_tone_ratio; `src/analysis/metric_song.cpp:278-290` guards). The adherence check compares the declared key with itself (`src/analysis/analysis.cpp:567-570`). The realised key is only a soft estimate (`src/analysis/structure_adherence.cpp:166,177`). `promptAdherence` and `evaluateStructureAdherence` are called only from test tools (`tests/tools/hybrid_run_lib.cpp:172-178`, `tests/tools/metric_tool.cpp:276`), not from the CLI, MCP or GUI. | Tempo and metre hold by construction. Chords do not: they hold only for FOLLOW HARMONY themes or snapped engines. Key adherence checks are circular, because they check the declared field. No same-brief comparison with a learned realiser exists. | "No study compares a deterministic compiler with a learned realiser on the same brief" (`lit/C01.json` reasons[3].no_direct_search). X2 "tie at ceiling with no LLM" (`experiments.md` X2). The rate at which the realised notes fit the plan's key and chords, per field, is unmeasured. Extractor error is unmeasured. Red team (`redteam-C01.json` reasons[3], drop): regional regeneration may break form at the edit; preservation outside the span and seam quality at regenerated regions are unmeasured. | both | MG-620 FOLLOW HARMONY (pop hook 0.486 to 1.000) and MG-621 chord snap (lab songs 0.941), both in tree, partly close the chord-field gap. Neither measures it per field against a learned realiser. |
 
 **Claim-level gaps:**
@@ -339,9 +339,9 @@ are partly satisfied by the schema itself.
 
 ## Pillar P2 - Musical control surfaces (C15, C16, C18)
 
-Helper notes (read-only pass at 089194fa):
+Helper notes (read-only pass at f008bc68):
 
-> Read-only inventory at worktree HEAD 089194fa. Paths relative to the repo root. Code facts below were read at HEAD.
+> Read-only inventory at worktree HEAD f008bc68. Paths relative to the repo root. Code facts below were read at HEAD.
 > Important cross-cutting fact: several Round 5 features already have code on this branch's ancestry while their ledger
 > records are still `pending` (MG-615, 617, 619, 620, 621, 622, 629, 630, 635, 637 tags appear in src/; MG-638 does not).
 > Column (f) marks these "code present, ledger pending" where it matters.
@@ -459,13 +459,13 @@ RQ19 deferred.
 
 ## Pillar P3 - Grounded collaboration (C04, C05, C06)
 
-Helper notes (read-only pass at 089194fa):
+Helper notes (read-only pass at f008bc68):
 
 > Read-only inventory, 2026-12-03, worktree research-round6-plan-582249. All repo paths are relative to the worktree root.
 > Round 5 note: code for many Round 5 features is already merged on this branch (e.g. MG-614 at
 > `src/orchestration/coordinator.cpp:35`, MG-619 lint, MG-625 critic diff), but the ledger records only MG-612/618/623/641
 > as pass. Column (f) gives the MG ID that closes or partly closes the gap; "(merged, unrecorded)" marks code present here.
-> Update 2026-12-03 (`origin/main` 85739b61): Round 5 status 29/32 pass at 85739b61 (MG-638, MG-639, MG-643
+> Update 2026-12-03 (`origin/main` b7fdcf55): Round 5 status 29/32 pass at b7fdcf55 (MG-638, MG-639, MG-643
 > pending); every other feature named here is pass (see the gate status update at the top).
 > Cross-cutting code facts used below (all read):
 > - Role list: `src/orchestration/coordinator.cpp:29-43` (lead composer, 3 analysts, theorist, 5 MG-614 specialists,
@@ -576,9 +576,9 @@ depend on the model, resampling is a competitive baseline, and musical quality i
 
 ## Pillar P4 - Safe, recorded state (C07, C08, C09, C20)
 
-Helper notes (read-only pass at 089194fa):
+Helper notes (read-only pass at f008bc68):
 
-> Read-only inventory of the research worktree at HEAD 089194fa. Every file:line below was read. "Read, not tested"
+> Read-only inventory of the research worktree at HEAD f008bc68. Every file:line below was read. "Read, not tested"
 > means a code fact found by reading the code, with no run behind it. Paper sources: argument-nodes/CXX.md,
 > lit/CXX.json, lit/review-round4-CXX.json (highest round), lit/redteam-CXX.json, experiments.md, deviations.md,
 > preregistration.json, researchquestions.md, artifact-manifest.json.
@@ -767,13 +767,13 @@ reproducible. Repetition is not replication or correctness.
 
 ## Pillar P5 - Bounded operation: privacy, providers, budget (C10, C11, C12)
 
-Helper notes (read-only pass at 089194fa):
+Helper notes (read-only pass at f008bc68):
 
-> Read-only inventory of worktree `research-round6-plan-582249` (HEAD 089194fa). I read every file:line cited here.
+> Read-only inventory of worktree `research-round6-plan-582249` (HEAD f008bc68). I read every file:line cited here.
 > "Library only" means no caller in src/ outside the defining file (checked with grep). Round 5 status: brief says all but
 > MG-612/618/623/641 are pending in the ledger. Where Round 5 code is already merged on this branch (git log shows
 > feature commits, ledger state still `pending`), the cell says "merged, unrecorded".
-> Update 2026-12-03 (`origin/main` 85739b61): Round 5 status 29/32 pass at 85739b61 (MG-638, MG-639, MG-643
+> Update 2026-12-03 (`origin/main` b7fdcf55): Round 5 status 29/32 pass at b7fdcf55 (MG-638, MG-639, MG-643
 > pending); every other feature named here is pass (see the gate status update at the top).
 
 ### C10 - Explicit offline and remote boundaries (RP-127)
@@ -902,7 +902,7 @@ No net predictability gain has been measured.
 
 ## Pillar P5 - Honest evaluation: metrics, selection, provenance (C13, C14, C19)
 
-Helper notes (read-only pass at 089194fa):
+Helper notes (read-only pass at f008bc68):
 
 > Read-only inventory, 2026-12-03. Repo: research-round6-plan-582249 worktree. All file:line cites were read in this pass.
 > Round 5 column: MG-622, MG-634, MG-635 code is already in the tree (`src/evolution/melody_guards.cpp`, `src/cli/main.cpp:237-257`,

@@ -71,7 +71,7 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 
 ## Phase 10: Code alignment (paper-code-mismatches item(s) 1, 17, 2026-12-03)
 
-**Goal**: paper text for C18 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C18 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T034 Verify the code facts of paper-code-mismatches item(s) 1, 17 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/composer/album.cpp:254, :266-284; src/composer/album_metrics.cpp; src/cli_ws/ws_cli.cpp:994-1001; tests/fixtures/album/; MG-629/630 pending in the engineering ledger
 - [X] T035 Correct `docs/lab/paper/lit/C18.json` to match the code, neutrally and without product promises: `revised_claim` (album layer exists, merged not gated; RQ18 runnable offline), `counterargument`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
@@ -85,7 +85,7 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 
 ## Phase 12: Round 6 review (review-round6-C18, 2026-12-03)
 
-**Goal**: apply review-round6-C18 fixes 1-7 (wording and code status only; counts unchanged). **Independent test**: node <= 275 words by `wc -w` (heading included); every changed C18.json text field has a wording_log entry with its previous wording; each code fact has a file:line on origin/main a3408665.
+**Goal**: apply review-round6-C18 fixes 1-7 (wording and code status only; counts unchanged). **Independent test**: node <= 275 words by `wc -w` (heading included); every changed C18.json text field has a wording_log entry with its previous wording; each code fact has a file:line on origin/main ef73eb90.
 
 - [X] T040 Replace argument-nodes/C18.md with review-round6-C18 node_review.proposed_node_275_words (Qualifiers drop the album-layer sentence; Response names what the unevaluated album layer checks; Experiments 'RQ18 offline arms runnable, not run'); confirm 275 words by wc -w, per review-round6-C18 issue 1 and FR-007 (contradicts)
 - [X] T041 Replace lit/C18.json revised_claim sentence 2 and last clause with the review's wording (gated on main, MG-629/630 pass; tempo band, key set and neighbour distinctness checked; no similarity-based duplication screen in the album layer; 'Since the build pinned ... has gained'; offline arms only, LLM-planned arm needs a provider cap); keep the old text in revised_claim_before_round6; wording_log, per issues 2-6 (contradicts)

@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round16-daw",
  "date": "2026-12-05",
- "scope": "RP-180 T018 independent verification of the DAW/production referee's 11 candidates (docs/lab/paper/review2/daw.json) against their target reasons (lit/C07.json, C09.json, C12.json, C16.json, C17.json, C19.json revised_text), and code checks of the major objections daw-01..03 at pin 6e97dd06.",
- "method": "Identity by free OpenAlex get lookups (python -I -X utf8 tools/oa.py --pass review2 --who verifier-a get, 25 calls for both lenses: 14 law, 11 daw, no searches) plus one free Crossref works lookup for a DOI printed in a PDF. Full text downloaded independently into out/rp180/verify/ from the OpenAlex OA URLs or arXiv (arXiv requests 4 s apart; no paywall or bot-check bypass; the referees' own downloads were not used) and read with pdftotext -layout at the cited locators, numbers checked against the text. Code statements of the major objections checked with git show 6e97dd06:<path> from the worktree root; data statements against docs/lab/paper/exp/x8-results.json and manuscript.md. Target reasons read in lit/CXX.json (revised_text). No paid calls, no edits outside this file.",
+ "scope": "RP-180 T018 independent verification of the DAW/production referee's 11 candidates (docs/lab/paper/review2/daw.json) against their target reasons (lit/C07.json, C09.json, C12.json, C16.json, C17.json, C19.json revised_text), and code checks of the major objections daw-01..03 at pin f30c9b8d.",
+ "method": "Identity by free OpenAlex get lookups (python -I -X utf8 tools/oa.py --pass review2 --who verifier-a get, 25 calls for both lenses: 14 law, 11 daw, no searches) plus one free Crossref works lookup for a DOI printed in a PDF. Full text downloaded independently into out/rp180/verify/ from the OpenAlex OA URLs or arXiv (arXiv requests 4 s apart; no paywall or bot-check bypass; the referees' own downloads were not used) and read with pdftotext -layout at the cited locators, numbers checked against the text. Code statements of the major objections checked with git show f30c9b8d:<path> from the worktree root; data statements against docs/lab/paper/exp/x8-results.json and manuscript.md. Target reasons read in lit/CXX.json (revised_text). No paid calls, no edits outside this file.",
  "full_text": [
   {
    "work_key": "doi:10.5334/tismir.100",
@@ -237,25 +237,25 @@
   {
    "objection": "daw-01",
    "code_check": "partly",
-   "evidence": "src/workspace/service.cpp:491-496@6e97dd06; include/midigenesis/workspace/service.h:2-11@6e97dd06; include/midigenesis/workspace/workbench_bridge.h:5-10@6e97dd06; include/midigenesis/workspace/candidate_promotion.h:4-7@6e97dd06; include/midigenesis/workspace/writer_queue.h:11@6e97dd06",
+   "evidence": "src/workspace/service.cpp:491-496@f30c9b8d; include/midigenesis/workspace/service.h:2-11@f30c9b8d; include/midigenesis/workspace/workbench_bridge.h:5-10@f30c9b8d; include/midigenesis/workspace/candidate_promotion.h:4-7@f30c9b8d; include/midigenesis/workspace/writer_queue.h:11@f30c9b8d",
    "note": "Holds: every mutation, manual edits included, goes through one compare-and-commit path; the token of the whole branch head is compared (service.cpp:493-496) and any difference is refused as ws.service.stale; the writer queue 'never retries or rebases'. Wrong in part: agents may not commit to main (service.cpp:489-490), so agent work lives on its own draft branch (workbench candidates fork at the preview's base) rather than on 'the same branch'; a workbench accept prepared against the old base is refused stale after a human commit, as daw-01 says, but the code also has a re-apply path: candidate promotion stages a candidate against a moved target branch with the MG-384 three-way merge (stagePromotion/commitPromotion). So 'no rebase or re-apply path' is wrong for the code; whether the manuscript describes that path is a separate wording question."
   },
   {
    "objection": "daw-02",
    "code_check": "partly",
-   "evidence": "src/midi/smf.cpp:300-321@6e97dd06; docs/lab/paper/manuscript.md lines 295, 462, 763",
+   "evidence": "src/midi/smf.cpp:300-321@f30c9b8d; docs/lab/paper/manuscript.md lines 295, 462, 763",
    "note": "Holds: velocity is written as 7-bit (clamped 1..127, smf.cpp:320); same-key overlaps are resolved at SMF v2 export (resolveSameKeyOverlaps, smf.cpp:317; the manuscript says 'without a count'); 2,505 of 57,529 events in 22 of 24 projects and the unrun export/re-import (limitation 6) match the manuscript. Qualify: the 2,505 count is of overlaps the engines emitted, not a measured export rewrite (export was not run); the rewrite applies only to v2 (v1 writes overlaps unchanged). The score model and exporter do carry controller events (CC, pitch bend, channel and poly pressure; smf.cpp:300-311), so controllers are representable and exported, though C16 does not claim or measure them."
   },
   {
    "objection": "daw-03",
    "code_check": "partly",
-   "evidence": "src/mgl/compiler.cpp:73-75,105-107,242,264-266,282,558-560@6e97dd06; src/mgl/arrangement.cpp:295-299@6e97dd06; src/mgl/coverage.cpp:59-61,105-111@6e97dd06; docs/lab/paper/exp/x8-results.json m6_constructs",
+   "evidence": "src/mgl/compiler.cpp:73-75,105-107,242,264-266,282,558-560@f30c9b8d; src/mgl/arrangement.cpp:295-299@f30c9b8d; src/mgl/coverage.cpp:59-61,105-111@f30c9b8d; docs/lab/paper/exp/x8-results.json m6_constructs",
    "note": "Holds: per-section MUTE skips the cell (compiler.cpp:242), DENSITY thins engine output (thinByDensity, compiler.cpp:282) and IN overrides set engine, density, params and mute per section (arrangement.cpp:295-299; coverage marks them Compiled, only VARIATION is Recorded); ENERGY ramp ends are recorded only (compiler.cpp:105-107; coverage.cpp:60); section TENSION is stored and read only by the tension metric, by no generator (manuscript lines 226-227, 1348-1350); plan counts MUTE 22-51, DENSITY 22-54, ENERGY ramp 3-20 per arm match x8-results.json. Wrong: 'the constructs that name section energy change no notes' - a static section ENERGY value is compiled and passed to every engine that has an energy parameter (compiler.cpp:264-266; coverage.cpp:59 'Compiled'), so only the ramp end, not section energy as such, is unrealised. The proposed wording 'energy targets are stated, not realised' should be narrowed to energy ramps."
   }
  ],
  "claims": [],
  "false_statements": [
-  "daw-03: 'the constructs that name section energy change no notes' - static section ENERGY is passed to engines with an energy parameter (src/mgl/compiler.cpp:264-266@6e97dd06); only ENERGY ... TO ramp ends are recorded only.",
+  "daw-03: 'the constructs that name section energy change no notes' - static section ENERGY is passed to engines with an energy parameter (src/mgl/compiler.cpp:264-266@f30c9b8d); only ENERGY ... TO ramp ends are recorded only.",
   "daw-01: 'with no rebase or re-apply path' - the pinned workspace has a three-way-merge candidate promotion path (candidate_promotion.h, MG-384/MG-388); also agent proposals sit on draft branches, not on the person's branch.",
   "daw-07: attributes to Deruty et al. 2022 that production collisions are mainly spectral masking; the paper speaks of tuning coordination of a pitched 808 kick with other pitched elements."
  ],

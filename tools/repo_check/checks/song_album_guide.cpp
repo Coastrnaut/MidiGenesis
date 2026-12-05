@@ -1,8 +1,8 @@
 // song-album-guide (CTest docs.song_album_guide_mg640, docs.song_album_guide_negative; batch R6-273, MG-849): MG-640
-// check of the song and album guide (docs/guides/song-and-album.md) against the live product catalogues. Port of the
-// former scripts/song_album_guide_check.py with the same rules, defect lines and exit codes. The product tools are
-// started by tests/repo_check/r6-273/song_album_driver.cmake (cmake -P), which writes their output into a catalogue
-// folder; this subcommand reads only those files and the guide (it starts no process).
+// check of the song and album guide (docs/lab/reference/guides/song-and-album.md since RP-186) against the live
+// product catalogues. Port of the former scripts/song_album_guide_check.py with the same rules, defect lines and exit
+// codes. The product tools are started by tests/repo_check/r6-273/song_album_driver.cmake (cmake -P), which writes
+// their output into a catalogue folder; this subcommand reads only those files and the guide (it starts no process).
 //   mg_repo_check song-album-guide --catalogue DIR [--guide PATH] [--write]
 //   mg_repo_check song-album-guide --catalogue DIR self-test          (the old --self-test on the live catalogues)
 //   mg_repo_check song-album-guide --plant DIR [--guide PATH]         (writes the planted guides, parity record)
@@ -33,7 +33,7 @@
 namespace mg::repo_check {
 namespace {
 
-const char* kGuideRel = "docs/guides/song-and-album.md";
+const char* kGuideRel = "docs/lab/reference/guides/song-and-album.md";  // RP-186: moved from docs/guides/
 const std::vector<std::string> kTools = {"midigenesis", "midigenesis_ws", "midigenesis_mcp", "midigenesis_ws_mcp"};
 const std::string kGenStart = "<!-- mg640:generated:start -->";
 const std::string kGenEnd = "<!-- mg640:generated:end -->";

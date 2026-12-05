@@ -1,4 +1,4 @@
-# What exists for AI song and album production (map, main at 44a746e0)
+# What exists for AI song and album production (map, main at a52136ad)
 
 Research map (2026-12-02), compiled by reading the source; paths for engineering to verify. Inputs to the
 [production strategy](production-strategy.md) and the [engineering plan](engineering-plan.md).

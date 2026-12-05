@@ -6,9 +6,9 @@ contracts/finding-format.md). You audit ONE area and write ONE file.
 
 ## Tree and programs
 - Worktree (read source, docs and tests here, read-only): C:/GIT/MidiGenesis/.claude/worktrees/research-paper
-  (branch research/paper; current main merged in at 78e708ea; origin/main = 7ab065e2). Use absolute paths; never cd to
+  (branch research/paper; current main merged in at b12537c8; origin/main = f75e3cb3). Use absolute paths; never cd to
   C:/GIT/MidiGenesis itself and never write there.
-- Programs: copies of the Release build (main 04c1082c, built 2026-12-04 11:19) in
+- Programs: copies of the Release build (main 3c6faaa9, built 2026-12-04 11:19) in
   C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp178/bin/ :
   midigenesis.exe (legacy CLI), midigenesis_studio.exe (the studio WINDOW, Qt Widgets, WIN32 subsystem),
   midigenesis_ws.exe (workspace CLI), midigenesis_mcp.exe and midigenesis_ws_mcp.exe (MCP servers over stdio),
@@ -63,7 +63,7 @@ Unverified suspicions go under `### L<area>-<nn>` with: suspicion, why not verif
 ## Area file layout (docs/lab/eng-support/bug-audit/area-<n>-<slug>.md)
 ```
 # RP-178 area <n>: <name>
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release 04c1082c | Date: 2026-12-04 | Auditor: area <n>
+Tree: research/paper b12537c8 (main f75e3cb3) | Programs: Release 3c6faaa9 | Date: 2026-12-04 | Auditor: area <n>
 ## Flows walked
 | id | flow | walked (yes/code-only/not exercisable) | coverage (covered/partial/none) | tests / proposed test |
 ## Findings

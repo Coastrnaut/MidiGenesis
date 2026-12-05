@@ -4,7 +4,7 @@ Merged list of the 49 second-wave objections (20 major) from five simulated refe
 not people). Answer types as RP-179: a rebuttal with verified evidence, b narrower wording, c stated concession; "already
 answered" items are recorded with the type of the existing answer. Evidence enters a claim only through an independent
 `lit/review-round16-<lens>.json` verdict "supports"; partial verdicts are context or contrary entries. Code facts follow
-the verifiers' code checks at 6e97dd06. Lead decisions are reversible lead defaults (autonomous run, 2026-12-05).
+the verifiers' code checks at f30c9b8d. Lead decisions are reversible lead defaults (autonomous run, 2026-12-05).
 
 Groups: H1 C01 C02 C05 C08; H2 C03 C06 C13 C15; H3 C14 C16 C17 C18; H4 C04 C07 C09 C12; H5 C10 C11; H6 C19 C20; lead = manuscript-only items.
 

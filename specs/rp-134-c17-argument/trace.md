@@ -43,7 +43,7 @@
 
 | Field | Statement | Source |
 |---|---|---|
-| Qualifiers R4 | no engine realises our TENSION | lit/C17.json C17-R4 argument_note and gaps: no engine reads TENSION; the compose-request projection reports it lossy (src/mgl/compiler.cpp:693); the direct compile only stores it (src/mgl/arrangement.cpp:332); origin/main a3408665 |
+| Qualifiers R4 | no engine realises our TENSION | lit/C17.json C17-R4 argument_note and gaps: no engine reads TENSION; the compose-request projection reports it lossy (src/mgl/compiler.cpp:693); the direct compile only stores it (src/mgl/arrangement.cpp:332); origin/main ef73eb90 |
 
 ## Checklist-review node fixes (2026-12-03)
 

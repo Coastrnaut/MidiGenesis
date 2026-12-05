@@ -1,6 +1,6 @@
 # RP-176 fixes for C04
 
-Source audit: docs/lab/paper/audit/reread-C04.json (pin bedb6b5b). lit/C04.json was unchanged since the pin for every
+Source audit: docs/lab/paper/audit/reread-C04.json (pin 541a5aa6). lit/C04.json was unchanged since the pin for every
 defect field, so every record fix is `applied`. Numbers and locators were checked against the cached full texts
 (MapCoder acl-2024.acl-long.269.pdf p.8-9 printed 4919/4920; self-planning arxiv-2303.06689 Table 1, Sec 3, Sec 4.4
 Table 5; AECP arxiv-2610.06481 Sec 5 lines 0.471/0.521/28.2%/46%; Stechly arxiv-2402.08115v2 Table 1 Blocksworld 40%

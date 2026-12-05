@@ -33,7 +33,7 @@ Mercurial vulnerabilities, Sec 4.2.2) and Zheng et al. 2014, "Torturing Database
 
 Round-2 review verdict on the R1 argument note: minor revision. Zheng et al. also found durability violations for a
 commercial database on Windows NTFS (SQLite was tested only on ext3/XFS), and the WAL atomicity error occurred without
-a power fault. The current note (revised in f274dff4) already states both points (see Clarifications).
+a power fault. The current note (revised in 560379dd) already states both points (see Clarifications).
 
 Open candidates for this reason:
 
@@ -58,7 +58,7 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: How is Rebello et al. (no DOI) identified? → A: Via OpenAlex title search and the USENIX ATC 2020 proceedings page
   (title, authors, venue); the cached `usenix-atc20-rebello.pdf` sha256 is compared with the scout value.
 - Q: Is the round-2 reviewer fix (NTFS durability violation; WAL atomicity error without a power fault) already in the
-  note? → A: Yes, the current note (after f274dff4) states both; implement keeps them and only rewrites to add the
+  note? → A: Yes, the current note (after 560379dd) states both; implement keeps them and only rewrites to add the
   Rebello concession, within 4 sentences.
 - Q: Which contrary work is the strongest? → A: Zheng et al. (SQLite, the workspace's engine family, lost committed
   transactions under power faults); Rebello et al. is named second (fsync-failure handling in SQLite and four other

@@ -752,7 +752,7 @@
     },
     {
      "finding": "review-round6-C15: R2 argument_note '(MG-630, merged, not yet gated)' stale; capital after semicolon ('; Within')",
-     "response": "Accepted: origin/main a3408665 .autonomy/ledger.json records MG-630 state pass (batch gate 20261203T181655Z); qualifier now '(MG-630)'; '; Within' -> '; within'. No count or verdict change.",
+     "response": "Accepted: origin/main ef73eb90 .autonomy/ledger.json records MG-630 state pass (batch gate 20261203T181655Z); qualifier now '(MG-630)'; '; Within' -> '; within'. No count or verdict change.",
      "action": "argument_note corrected; wording_log entry",
      "answer_type": "c"
     },
@@ -1536,7 +1536,7 @@
   "2026-12-03 RP-096 (round 5, review-round5-C15): C15-R3 revised_text \"(Music Transformer vs MAIA Markov in Yin et al.)\" -> \"(Music Transformer vs MAIA Markov in Yin et al., 30 s string-quartet excerpts)\"",
   "2026-12-03 RP-097 (round 5, review-round5-C15): no C15-R4 wording change; answer_type added to every redteam_response item; DeepBach directness_note \"Awaiting re-review.\" removed",
   "2026-12-03 RP-132 (round 5, review-round5-C15): claim-level strongest_counterargument response band sentence \"the pop chord-tone band (0.81-0.97) sits above Choi's 71.42% and NCT's about 89% (compared like for like; MPB MAI is not a chord-tone ratio, corrected per review-round4-C15).\" -> proposed_r1_band_response; answer_type c added",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-132 item 17 C15-R2.argument_note: replaced; previous wording: \"(MG-630)\"",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main e0efad1c) RP-132 item 17 C15-R2.argument_note: replaced; previous wording: \"(MG-630)\"",
   "2026-12-03 RP-095/RP-096 (round 6, review-round6-C15): C15-R2 argument_note '(MG-630, merged, not yet gated)' -> '(MG-630)' (gated 20261203T181655Z) and '; Within' -> '; within'; C15-R3 Chen locator 'Sec III-B and IV-D' -> 'Sec IV-B to IV-D'; C15-R3 round-5 redteam_response response 'Chen locator adds Sec III-B/IV-D, Table I' -> 'Chen locator adds Sec IV-B to IV-D, Table I (Sec III-B corrected per review-round6-C15)'; C15-R3 round-4 redteam_response response 'Chen re-read (Sec III-B, IV-D Table I, IV-E Fig. 10, Sec V)' -> 'Chen re-read (Sec IV-B to IV-D, Table I, IV-E Fig. 10, Sec V; III-B corrected per review-round6-C15)'",
   "2026-12-04 RP-152 T015: Koops et al. 2018 (indirect, R1) and Tomasevic et al. 2021 (direct, R2) read in open full text and merged as contraries; R1 and R2 red-team responses, gaps and unread_leads updated; verdicts unchanged",
   "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] doi:10.1080/09298215.2021.1873392 version was: 'published'; now: 'preprint (arXiv:2001.02360v3, author version of the JNMR article) read'",

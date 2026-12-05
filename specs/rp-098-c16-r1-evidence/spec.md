@@ -24,7 +24,7 @@ matrix is authoritative and the difference is reported to the lead (ledger basel
 items: Syncopation and the Score (doi:10.1371/journal.pone.0074692), Theme Transformer (doi:10.1109/tmm.2022.3161851)
 and Pop Music Transformer's own Sec 5.3 (grid over-regularises timing). The round-2 review judged the argument note
 "sound with edit" (say "removing the meta-information tokens, including time signature and density"; all three
-links are learned models); the review-fix pass (commit f274dff4) appears to have applied that wording.
+links are learned models); the review-fix pass (commit 560379dd) appears to have applied that wording.
 
 Scout round 3 offered one candidate (`candidates/scout-music/C16-R1.json`; `scout-contra/C16.json` targets C16-R3):
 - BEAT (arxiv:2604.19532, Qian et al., ICML 2026), proposed supports, direct: a uniform beat-step tokenization gave

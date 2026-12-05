@@ -41,8 +41,8 @@ Every statement of these kinds:
    `preregistration.json`, `deviations.md`, `experiments.md`, `artifact-manifest.json`. Recompute a statistic from the
    raw rows when the summary file does not hold it (stdlib Python, `python -I`; do not run the product or the run
    scripts).
-2. Code at the pin: `git show 6e97dd06:<path>` and `git grep -n <pattern> 6e97dd06 -- <paths>` from the worktree root.
-   Never check code statements against the current main; the paper describes 6e97dd06 (Appendix A lists later
+2. Code at the pin: `git show f30c9b8d:<path>` and `git grep -n <pattern> f30c9b8d -- <paths>` from the worktree root.
+   Never check code statements against the current main; the paper describes f30c9b8d (Appendix A lists later
    changes, which are checked against their named commits).
 3. Literature: the verified findings in `lit/CXX.json` (links: finding, locator, limitations; contrary entries), the
    review files `lit/review-*.json`, `evidence-register.json`, `bibliography.bib`, `sources.json`. If a manuscript
@@ -56,7 +56,7 @@ Every statement of these kinds:
 ## Verdicts
 
 - `verified`: matches its source; name the source precisely (`out/paper-exp/run1/x3_results.json#arms.T.mean`,
-  `src/workspace/foo.cpp:123@6e97dd06`, `lit/C05.json links[3].finding`).
+  `src/workspace/foo.cpp:123@f30c9b8d`, `lit/C05.json links[3].finding`).
 - `wrong`: does not match; give `correct_value` and the source. Rounding that changes the stated digits is wrong;
   rounding within the stated precision is verified.
 - `unverifiable`: no source in the repository or open access settles it; say what is missing.

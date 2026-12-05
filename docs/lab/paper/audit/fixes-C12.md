@@ -1,7 +1,7 @@
 # RP-176 fixes for C12
 
 Source audit: docs/lab/paper/audit/reread-C12.json (29 links, 0 major, 9 minor links, 13 defects, 0 counted changes).
-Record: docs/lab/paper/lit/C12.json. The current record equalled the pin (bedb6b5b) for every field touched, so every
+Record: docs/lab/paper/lit/C12.json. The current record equalled the pin (541a5aa6) for every field touched, so every
 record fix is "applied". Page and wording fixes were checked against the cached PDFs (pdftotext): FrugalGPT Table 1 on
 p. 7; Kapoor et al. Sec 2.3 on p. 3, Fig. 1 on p. 4; arXiv:2609.28585 byline "Jinqian Zhang ... Bibo Tu", Sec 7.1 on
 p. 10, "17 of 95" on p. 13; HPCA paper Sec III Methodology, Sec IV/V figures on pp. 5, 6, 9; Ahia et al. "5 times" on

@@ -4,7 +4,7 @@
 **Feature directory**: specs/rp-169-cli-scriptability
 **Created**: 2026-12-03
 **Status**: Draft
-**Input**: Research ledger feature RP-169. The owner wants every Round 6 experiment run by a Claude desktop app session that writes scripts against a studio CLI. Inventory the command lines that exist (pinned build 6e97dd06 and origin/main), break each of the 42 preregistered experiments into its steps, mark each step exists-at-pin / main-only / missing, and consolidate the gaps into a minimal studio CLI contract mapped to Round 6 feature ids. Research-only: no product code, no MG ids, no provider calls.
+**Input**: Research ledger feature RP-169. The owner wants every Round 6 experiment run by a Claude desktop app session that writes scripts against a studio CLI. Inventory the command lines that exist (pinned build f30c9b8d and origin/main), break each of the 42 preregistered experiments into its steps, mark each step exists-at-pin / main-only / missing, and consolidate the gaps into a minimal studio CLI contract mapped to Round 6 feature ids. Research-only: no product code, no MG ids, no provider calls.
 
 ## Clarifications
 
@@ -64,7 +64,7 @@ The lead wants a short list of experiment steps that no Round 6 feature provides
 
 ### Functional Requirements
 
-- **FR-001**: The study MUST run every probed command on the pinned binaries (build/windows-msvc/Release, build 6e97dd06) offline, on temp files under out/eng-support/rp169/, and record argv, exit code and whether stdout is one JSON document in out/eng-support/rp169/probe.json.
+- **FR-001**: The study MUST run every probed command on the pinned binaries (build/windows-msvc/Release, build f30c9b8d) offline, on temp files under out/eng-support/rp169/, and record argv, exit code and whether stdout is one JSON document in out/eng-support/rp169/probe.json.
 - **FR-002**: The study MUST read the command-line source on origin/main (src/cli, src/cli_ws, src/workspace/commands.cpp) and list the commands added after the pin.
 - **FR-003**: The study MUST cover all 42 experiments of docs/lab/round6/experiments-r6.md, each broken into steps from the fixed step vocabulary (load, generate, mgl, replay, metrics, instrument, export, compare, record), and give each step exactly one status: exists-at-pin, main-only, or missing; one row per (experiment, step kind), worst status of the capabilities it needs, plus a `studio form` column (yes/no) and the class `runner` for steps the R6-002 runner does itself.
 - **FR-004**: Each exists-at-pin step MUST name the probe step (command) and its exit code; each step MUST state JSON output (yes/no) and exit codes documented (yes/no, with the document); documents that count: the command's own `--help`/usage text, docs/guides/troubleshooting.md (legacy `midigenesis` codes) and docs/guides/workspace-cli.md (`midigenesis_ws` codes).
@@ -91,7 +91,7 @@ The lead wants a short list of experiment steps that no Round 6 feature provides
 
 ## Assumptions
 
-- The pinned binaries in this worktree are build 6e97dd06 as stated by the lead; the probe records their version line.
+- The pinned binaries in this worktree are build f30c9b8d as stated by the lead; the probe records their version line.
 - "Through the studio CLI" in the preregistration means the `studio` command family of R6-061 (`midigenesis_ws studio ...` and `midigenesis_studio_core`); legacy commands that do the same work are reported as exists-at-pin with a note that the runner contract still needs the studio form.
 - Runner-side analysis (statistics, Holm, manifest, result JSON) belongs to R6-002/R6-127 and is not a CLI gap; it is classed `runner`.
 - Ownership of a command by a feature is read from prompts.md: a feature owns a command when its block names it.

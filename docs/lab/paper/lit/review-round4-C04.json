@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round4-C04",
  "date": "2026-12-03",
- "scope": "Round-4 independent re-review of C04 (RP-050..RP-053, RP-121) after commit 52a2cdc0 (reconciliation of red team RP-141): every entry with merged_from 'redteam-RP-141' (CooperBench in R1/R2 contrary and R4 links, OneFlow, single-agent code review, Spark to Fire, Valmeekam, Robotouille, PARTNR, AECP, Zhang, Choi, ReaLMistake, Panickssery, Xu, MAST cross-listing, Owhadi-Kareshk); removal of AgentVerse and Du et al.; Wu 2026 left unverified; the conceded revised_claim and its 'on average'; all 49 redteam_response entries against lit/redteam-C04.json; the four revised_text 'why?'/'because' tests; argument_notes; argument-nodes/C04.md. Also re-confirms MapCoder (C04-R2), whose round-3 word fix was applied but never re-reviewed, so integrate.py still did not count it. File name sorts after review-round3-*, so its verdicts override earlier ones per reason and work_key.",
+ "scope": "Round-4 independent re-review of C04 (RP-050..RP-053, RP-121) after commit b4244055 (reconciliation of red team RP-141): every entry with merged_from 'redteam-RP-141' (CooperBench in R1/R2 contrary and R4 links, OneFlow, single-agent code review, Spark to Fire, Valmeekam, Robotouille, PARTNR, AECP, Zhang, Choi, ReaLMistake, Panickssery, Xu, MAST cross-listing, Owhadi-Kareshk); removal of AgentVerse and Du et al.; Wu 2026 left unverified; the conceded revised_claim and its 'on average'; all 49 redteam_response entries against lit/redteam-C04.json; the four revised_text 'why?'/'because' tests; argument_notes; argument-nodes/C04.md. Also re-confirms MapCoder (C04-R2), whose round-3 word fix was applied but never re-reviewed, so integrate.py still did not count it. File name sorts after review-round3-*, so its verdicts override earlier ones per reason and work_key.",
  "method": "Identity: DataCite for all 14 arXiv DOIs (10.48550) and the Wu 2026 Zenodo DOI; Crossref for 10.18653/v1/2024.acl-long.826 (ACL 2024 pp.15474-15492) and 10.1109/ESEM.2019.8870173 (ESEM 2019). OpenAlex NOT called: the daily budget is exhausted, so the OpenAlex IDs in the records are unverified by this review (W7133237860 for a 2023 paper, Valmeekam, looks like a late-registered location and should be checked). arXiv API used once (2611.23283 date check). sha256 of all 17 docs/pdf copies recomputed: every one matches its record (also CoComposer, Kim et al., MapCoder, Self-Planning). Text extracted with pdftotext -layout; every locator below read by the reviewer. C04 directness = mechanism tested in LLM agents or applications.",
  "links": [
   {
@@ -260,7 +260,7 @@
    "comment": "NP-Bench (direct), Brun et al. (indirect, contrast half), CooperBench (direct, spatial half; countable by this review). Matches the record's counting.counted_now (3). Passes the why test for the spatial scope only, as worded."
   }
  ],
- "matrix_check": "claim-evidence-matrix.csv is stale (last regenerated bf370120, 09:12, before 52a2cdc0): it still lists Du et al. as counted under C04-R3 and lacks the round-3 links. Simulating integrate.py on the current C04.json and reviews gives R1 7/1, R2 6/1, R3 4/1, R4 2/1 (countable/direct) before this file and R1 7/1, R2 7/2, R3 4/1, R4 3/2 with it. Regenerate after the lead's edits.",
+ "matrix_check": "claim-evidence-matrix.csv is stale (last regenerated 97301b95, 09:12, before b4244055): it still lists Du et al. as counted under C04-R3 and lacks the round-3 links. Simulating integrate.py on the current C04.json and reviews gives R1 7/1, R2 6/1, R3 4/1, R4 2/1 (countable/direct) before this file and R1 7/1, R2 7/2, R3 4/1, R4 3/2 with it. Regenerate after the lead's edits.",
  "argument_notes": [
   {
    "reason": "C04-R1",
@@ -329,7 +329,7 @@
   {
    "reason": "C04-R2",
    "verdict": "adequate",
-   "comment": "String unchanged by 52a2cdc0; 4 RP-051 queries (search-log lines 33-36) plus 2 earlier match '6 queries'; spot-checked."
+   "comment": "String unchanged by b4244055; 4 RP-051 queries (search-log lines 33-36) plus 2 earlier match '6 queries'; spot-checked."
   },
   {
    "reason": "C04-R4",

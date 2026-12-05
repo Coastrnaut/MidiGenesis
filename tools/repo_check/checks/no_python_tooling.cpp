@@ -138,8 +138,12 @@ bool isPyOrPs(const std::string& rel) {
 
 bool guardedDoc(const std::string& rel) {
     if (rel == "CLAUDE.md" || rel == "CONTRIBUTING.md" || rel == "README.md") return true;
+    // RP-186 (owner 2026-12-05): docs/process/speckit.md moved to docs/lab/process/speckit.md (the folder is gone);
+    // docs/cli/ and docs/mcp/ hold public pages now.
+    if (rel == "docs/lab/process/speckit.md") return true;
     if (!endsWith(asciiLower(rel), ".md")) return false;
-    return startsWith(rel, "docs/guides/") || startsWith(rel, "docs/process/") || startsWith(rel, "docs/architecture/");
+    return startsWith(rel, "docs/guides/") || startsWith(rel, "docs/cli/") || startsWith(rel, "docs/mcp/") ||
+           startsWith(rel, "docs/architecture/");
 }
 
 bool wordChar(char c) {
@@ -344,12 +348,16 @@ void selfTest(Cases& c, const Context&) {
     // User story 3: docs and README.
     {
         const auto o = runTree({{"docs/guides/x.md", "intro\nrun `scripts/run-gates.ps1 -Feature MG-1`\n"},
-                                {"CLAUDE.md", "prepare with agent_slot.ps1 -Slot 2\n"}});
+                                {"CLAUDE.md", "prepare with agent_slot.ps1 -Slot 2\n"},
+                                {"docs/lab/process/speckit.md", "run scripts/run-gates.ps1\n"}});
         c.expect("docs-hit-guide", o.exit == kExitDefects &&
                                        o.contains("DEFECT docs/guides/x.md:2 [deleted-script-in-docs] names deleted script run-gates.ps1"),
                  "a guide naming a deleted script fails");
         c.expect("docs-hit-claude", o.contains("DEFECT CLAUDE.md:1 [deleted-script-in-docs] names deleted script agent_slot.ps1"),
                  "CLAUDE.md naming a deleted script fails");
+        c.expect("docs-hit-speckit",
+                 o.contains("DEFECT docs/lab/process/speckit.md:1 [deleted-script-in-docs] names deleted script run-gates.ps1"),
+                 "the Spec Kit process page (moved to docs/lab/process by RP-186) naming a deleted script fails");
     }
     {
         const auto o = runTree({{"docs/guides/z.md", "validate with python -I scripts/ledger.py validate\n"},
@@ -368,7 +376,7 @@ void selfTest(Cases& c, const Context&) {
     {
         const auto o = runTree({{"docs/guides/x.md", "cmake -P cmake/agent_slot.cmake; mg_repo_check workspace-adr; my-repo_files.pyx\n"},
                                 {"docs/lab/x.md", "scripts/run-gates.ps1\n"},
-                                {"docs/process/y.md", "my_run-gates.ps1 and myrepo_files.py\n"}});
+                                {"docs/lab/process/speckit.md","my_run-gates.ps1 and myrepo_files.py\n"}});
         c.expect("docs-non-hits", o.exit == kExitOk, "successor names, docs/lab pages and longer words are not hits");
     }
     {

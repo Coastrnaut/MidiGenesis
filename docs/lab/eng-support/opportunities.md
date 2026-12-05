@@ -3,9 +3,9 @@
 Feature: RP-177 (research, doc-only; specs/rp-177-engineering-opportunities). Lead merge of the four theme files
 docs/lab/eng-support/opportunities-a.md, -b.md, -c.md and -d.md (T008-T013), 2026-12-04.
 
-Tree read by the lead: 8ac89b98 (research/paper worktree HEAD). `git diff --stat 67611a81 8ac89b98 -- src include` is
-empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) with src/ and include/ identical to
-67611a81, so every code reference below resolves to the same line at 8ac89b98.
+Tree read by the lead: 8bcfcbb1 (research/paper worktree HEAD). `git diff --stat 8bd65cb9 8bcfcbb1 -- src include` is
+empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) with src/ and include/ identical to
+8bd65cb9, so every code reference below resolves to the same line at 8bcfcbb1.
 
 ## Summary
 
@@ -77,9 +77,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.1007/s10462-022-10149-w | p.1 abstract; section 4 "Brief review and simple explanation of QX" (PDF p.8) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/rodler2022-quickxplain.pdf | open | "an irreducible subset with a particular (monotone) property"
   - doi:10.31224/7995 | p.1 abstract; Table 4 (PDF p.9) and repair-effect results (PDF p.11) | C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf | counted | "localized counterexamples improved strict repair success by 10.83 percentage points"
   - arxiv:2402.08115 | p.9 section 5.2 "Critique consideration" and Table 1 (binary vs first-error vs all-errors feedback) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2402.08115.pdf | red-team | "very little difference between these three conditions"
-- Code gap: `src/generators/melody_search.cpp:19` (f0b25b99) - every solver reports infeasibility through one
+- Code gap: `src/generators/melody_search.cpp:19` (a1ce75bd) - every solver reports infeasibility through one
   `search.infeasible` message with no constraint identities.
-- Code gap: `src/mcp/melody_tools.cpp:203` (f0b25b99) - `melody.constrained` forwards that error unchanged; the
+- Code gap: `src/mcp/melody_tools.cpp:203` (a1ce75bd) - `melody.constrained` forwards that error unchanged; the
   caller learns neither which of register, max_leap, chord_tones_on_strong_beats, end_pitch_class or bars conflict
   nor a minimal relaxation.
 - Change: name every constraint of a MelodyProblem/SearchConstraints request (per-slot anchors, register bounds,
@@ -123,9 +123,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.1023/a:1009897225381 | p.8 section 2.3 "Problem Structuring" (harmonisation plan, then a simple constraint realisation) | C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1023_A_1009897225381.pdf | counted | "This plan represents the harmonic intention of the piece"
   - arxiv:2608.12426 | p.1 abstract; p.2 findings 1-3 (all-k success 5.7% at k=8; planning does not move the threshold) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2608.12426.pdf | counted | "Only raising the per-constraint pass rate helps."
   - doi:10.31224/7995 | p.1 abstract (symbolic-first variant used 78.7% fewer model calls; a contract placed before generation lowered first-attempt satisfaction) | C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf | counted
-- Code gap: `src/mgl/parser.cpp:20` (f0b25b99) - theme items are MOTIF, RHYTHM, DEVELOPMENT, INTERVALS and TRANSFORM;
+- Code gap: `src/mgl/parser.cpp:20` (a1ce75bd) - theme items are MOTIF, RHYTHM, DEVELOPMENT, INTERVALS and TRANSFORM;
   MOTIF accepts only pitch names or R (line 968).
-- Code gap: `src/orchestration/prompt_kit.cpp:205` (f0b25b99) - the songwriter guide has to warn that a written
+- Code gap: `src/orchestration/prompt_kit.cpp:205` (a1ce75bd) - the songwriter guide has to warn that a written
   THEME ignores chord changes and must match the loop length.
 - Change: add a theme item `DEGREES` (name open) whose tokens are category letters with optional direction and
   size hints (C, L, A, S, X, R; `+`/`-` contour; `^`/`v` leap) aligned with RHYTHM; the compiler realises each
@@ -168,11 +168,11 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.1109/tmm.2022.3161851 | p.8 section VII, discussion of Table III (theme gap; the model mistimes theme reuse) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2111.04093.pdf | counted | "difficulty learning the timing to reuse a theme"
   - zhou2024-can-W4401306660 | p.2 section 1, Figure 1 discussion (models copy the motif or miss form AB) | C:/GIT/MidiGenesis/docs/lab/pdf/2407.21531.pdf | red-team | "merely replicates the provided motif, adding no new elements"
   - doi:10.14746/ism.2021.21.4 | p.5 (journal p.61) on thematic concept albums (recurring musical elements across songs) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/ism2021-concept-albums.pdf | open | "leitmotifs or other kinds of recurring musical elements"
-- Code gap: `src/mgl/compiler.cpp:464` (f0b25b99) - DEVELOPMENT develops every second statement with one fixed
+- Code gap: `src/mgl/compiler.cpp:464` (a1ce75bd) - DEVELOPMENT develops every second statement with one fixed
   transform; no per-section choice, no similarity target.
-- Code gap: `include/midigenesis/composer/album.h:70` (f0b25b99) - Track has key, tempo, energy and slot but no motif
+- Code gap: `include/midigenesis/composer/album.h:70` (a1ce75bd) - Track has key, tempo, energy and slot but no motif
   use plan; Motif (line 42) is only a name and an MGL body.
-- Code gap: `src/orchestration/prompt_kit.cpp:201` (f0b25b99) - the model guide says DEVELOPMENT is not generated.
+- Code gap: `src/orchestration/prompt_kit.cpp:201` (a1ce75bd) - the model guide says DEVELOPMENT is not generated.
 - Change: (1) MGL `DEVELOP <theme> IN <section> AS <transform|auto> SIMILARITY lo..hi` (several per theme): the
   compiler picks, per statement, the transform chain from the existing motif_transforms catalogue whose result falls
   inside the band under one frozen similarity measure from the shared detector library, seeded and deterministic,
@@ -212,11 +212,11 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - arxiv:2611.10063 | p.1 abstract (98% claimed completion, 14.1% silently wrong; measure-then-claim 3.2%, claim precision 64% to 96%; ablation attributes it to the claim contract) | C:/GIT/MidiGenesis/docs/lab/pdf/2611.10063.pdf | counted | "attributes the change to the claim contract rather than to the feedback"
   - arxiv:2606.09863 | p.1 abstract and section 1 (judges <= 0.65 AUROC; anchoring on confident closing language) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2606.09863.pdf | counted
   - arxiv:2503.13657 | p.2 Figure 1 taxonomy (3.1 premature termination, 3.2 no or incomplete verification) | C:/GIT/MidiGenesis/docs/lab/pdf/2503.13657.pdf | counted
-- Code gap: `src/orchestration/result_ingestion.cpp:259` (9f3cac6e) - the role result schema has summary, findings and
+- Code gap: `src/orchestration/result_ingestion.cpp:259` (9299b8e3) - the role result schema has summary, findings and
   patch only; no claim field.
-- Code gap: `src/orchestration/prompt_kit.cpp:610` (9f3cac6e) - the critic diff's `expected` effect is checked for
+- Code gap: `src/orchestration/prompt_kit.cpp:610` (9299b8e3) - the critic diff's `expected` effect is checked for
   presence and length, never measured after the change is applied.
-- Code gap: `src/orchestration/genre_specialist.cpp:165` (9f3cac6e) - an offline met/missed pattern already exists
+- Code gap: `src/orchestration/genre_specialist.cpp:165` (9299b8e3) - an offline met/missed pattern already exists
   for genre targets and can be reused as the claim checker.
 - Change: add an optional `claims` array to the role result and critic diff schemas, drawn from a closed vocabulary of
   measurable properties (per track and bar range: note count delta, chord-tone share, register span, density,
@@ -258,7 +258,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - arxiv:2610.03589 | Abstract; Sec. 5.1 (single-evaluator preference optimisation on MusicGen-small) | C:/GIT/MidiGenesis/docs/lab/pdf/2610.03589.pdf | red-team | "the targeted evaluator improves while other independent evaluators deteriorate"
   - doi:10.1007/s00521-018-3849-7 | Sec. 2.2.2, p. 4 (danger of custom metrics) | C:/GIT/MidiGenesis/docs/lab/pdf/yang-lerch2020.pdf | counted | "evaluating with a metric that is part of the system design"
   - arxiv:1511.01844 | Abstract; Sec. 3 (criteria largely independent) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1511.01844.pdf | counted
-- Code gap: `src/mcp/evaluation_tools.cpp:270` (67611a81) - evaluate.metrics returns every computeSymbolicMetrics value to any caller, role subsets included; `src/evolution/campaign.cpp:160` - campaigns optimise the composite over computeMetrics; precedent: `src/evolution/comparative_benchmark.cpp:704` keeps primaries out of the fitness
+- Code gap: `src/mcp/evaluation_tools.cpp:270` (8bd65cb9) - evaluate.metrics returns every computeSymbolicMetrics value to any caller, role subsets included; `src/evolution/campaign.cpp:160` - campaigns optimise the composite over computeMetrics; precedent: `src/evolution/comparative_benchmark.cpp:704` keeps primaries out of the fitness
 - Change: add an `exposure` field (`optimisable` / `audit`) to the R6-006 MetricCard and freeze an audit set by a seeded draw (at least
   one metric per family, none in the default composite weights or benchmark fitness), recorded with its hash. Loop-facing surfaces (role
   tool subsets of evaluate.metrics and evaluate.compare, critique prompt metric summaries, campaign and refine fitness, autonomous loop
@@ -292,7 +292,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - arxiv:2010.07518 | Sec. 3.1 (structure string, Eq. 1 SDL), Sec. 3.3 (pair matching, cliques, search; 92% of human labels), Sec. 4.2 (sections from separators) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf | counted | "we model structural description as a form of data compression"
   - arxiv:2209.00182 | Sec. 3.3 (more than half of phrases repeat immediately; 79% of songs have 15-35% new material; Fig. 7 left) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted
   - url:colinraffel.com/publications/ismir2014mir_eval.pdf | Sec. 3.4 (boundary P/R/F within a window, pairwise label P/R/F, normalized conditional entropy) | C:/GIT/MidiGenesis/docs/lab/pdf/raffel2014.pdf | counted
-- Code gap: `src/analysis/metric_form.cpp:116` (67611a81) - form metrics reduce the bar self-similarity matrix to scalars (repeated-block coverage, boundary novelty) and return no phrase labels or sections; `src/analysis/structure_adherence.cpp:1` - sections are matched by order against the declared sections, never against a structure detected from the notes
+- Code gap: `src/analysis/metric_form.cpp:116` (8bd65cb9) - form metrics reduce the bar self-similarity matrix to scalars (repeated-block coverage, boundary novelty) and return no phrase labels or sections; `src/analysis/structure_adherence.cpp:1` - sections are matched by order against the declared sections, never against a structure detected from the notes
 - Change: add `analysis::detectStructure` in mg_core: from the existing transposition-normalized bar similarity (formSelfSimilarityMatrix)
   find matching phrase pairs of 2..16 bars, merge them into phrase sets, choose the labelling with the smallest structure description
   length (Dai et al. Eq. 1, h and g as documented defaults) by dynamic programming plus bounded search, and infer sections from
@@ -329,7 +329,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.1007/s00521-018-3849-7 | Sec. 3.4.1-3.4.3 (intra-set and inter-set distances, Gaussian KDE with Scott's rule, KLD and overlapped area) | C:/GIT/MidiGenesis/docs/lab/pdf/yang-lerch2020.pdf | counted
   - arxiv:2610.34477 | Abstract; Sec. 1 (at 780 samples per side default kernels rarely detect rotations, always detect mean shifts) | C:/GIT/MidiGenesis/docs/lab/pdf/2610.34477.pdf | counted | "a reported kernel distance state its sample budget"
   - arxiv:2511.07268 | Sec. 3.1 and Table 1 (KLD and OA ranked model checkpoints as listener ratings did) | C:/GIT/MidiGenesis/docs/lab/pdf/2511.07268.pdf | red-team | "FMD, KLD, and OA closely align with human judgments in ranking model quality"
-- Code gap: `include/midigenesis/analysis/diversity.h:99` (67611a81) - analyzeBatchDiversity reports duplicates, nearest-neighbour distances and coverage for one batch; `absent: grep -rniE "inter.?set|two.?sample|permutation test" src/analysis include/midigenesis/analysis` (only a comment in diversity.cpp:3)
+- Code gap: `include/midigenesis/analysis/diversity.h:99` (8bd65cb9) - analyzeBatchDiversity reports duplicates, nearest-neighbour distances and coverage for one batch; `absent: grep -rniE "inter.?set|two.?sample|permutation test" src/analysis include/midigenesis/analysis` (only a comment in diversity.cpp:3)
 - Change: add `analysis::compareSets(A, B, features)` in mg_core and `studio compare-sets` (JSON): per registered symbolic metric, the
   Yang-Lerch intra/inter-set distance densities with overlap area and KLD; one permutation two-sample test (energy distance on
   standardized metric vectors, fixed seed, 9,999 permutations); and a sensitivity profile computed at the given n by planting three
@@ -361,7 +361,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - arxiv:2010.05388 | Huang et al. 2020, Fig. 1 caption and Sec. 4 | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.05388.pdf | counted | "musician composed, AI generated then human curated, or both"
   - doi:10.1145/3313831.3376739 | Louie et al. 2020, Results ownership ratings (PDF p.7) and Novice Up-Leveling, Agency, and Collaboration (PDF p.9) | C:/GIT/MidiGenesis/docs/lab/pdf/louie2020-chi-cococo-authorcopy.pdf | counted | "the less I personally compose, the less ownership I felt"
   - doi:10.1007/s10723-006-9055-3 | Miles et al. 2007, Sec. 4.2.2 Use Case 3 and Technical Requirements 2-3, p.10-11 | C:/GIT/MidiGenesis/docs/lab/pdf/miles2007.pdf | counted | "PASOA should provide for referencing of individual data elements"
-- Code gap: `include/midigenesis/core/score.h:18` (9f3cac6e) - notes carry a StableId but no origin; revisions carry author labels (history_search) yet `absent: rg -i "blame|noteAuthor|authorship share" src include` (9f3cac6e) finds no per-note attribution, and `absent: rg -i "provenance|credit|author" src/export/package.cpp src/export/production_midi.cpp` shows exports carry no authorship.
+- Code gap: `include/midigenesis/core/score.h:18` (9299b8e3) - notes carry a StableId but no origin; revisions carry author labels (history_search) yet `absent: rg -i "blame|noteAuthor|authorship share" src include` (9299b8e3) finds no per-note attribution, and `absent: rg -i "provenance|credit|author" src/export/package.cpp src/export/production_midi.cpp` shows exports carry no authorship.
 - Change: (a) a Qt-free function walks the first-parent revision history and attributes every note of the head (by StableId) to the revision that created it and to any later revision that modified it, giving one of: person, model kind (Claude, Qwen, local model), algorithmic, model then person-edited, mock or replay (never upgraded to a model); (b) `studio provenance authorship --json` prints per-note, per-track and per-section shares; package export writes an opt-in `authorship.json` sidecar of labels and shares only; (c) a piano-roll overlay layer marks authorship with glyph or hatch (noncolor cue) and an accessible text summary.
 - Acceptance test: a scripted history fixture (person writes melody; Claude bass candidate promoted; person edits 3 bass notes; algorithmic drums; one mock candidate promoted) gives the answer-key label for 100% of notes; shares per track sum to 1 within 1e-9; mock and replay notes are never labelled as a model; output is byte-identical on repeat; a planted secret and the prompt text in the history are absent from `authorship.json`.
 - Size: L (parts: core attribution over the revision graph with fixture, M; CLI command and export sidecar, M; piano-roll overlay layer and accessible summary, M)
@@ -381,7 +381,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.18653/v1/2025.findings-acl.1343 | Ngong et al. 2025, Abstract, Sec. 1 and Sec. 2 contextual privacy definition | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2502.18509.pdf | counted | "identifying and reformulating out-of-context information in user prompts"
   - arxiv:2407.11438 | Mireshghallah et al. 2024 (Trust No Bot), Sec. 4.3 conversational contexts of sensitive topics | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.11438.pdf | counted | "These patterns can help designers develop context-specific nudges"
   - doi:10.1145/3613904.3642385 | Zhang et al. 2024, Sec. 1 Introduction (disclosure of other people's data) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2309.11653.pdf | counted
-- Code gap: `src/ai/privacy.cpp:205` (9f3cac6e) - personal data is replaced only for terms in the policy list; `include/midigenesis/ai/privacy.h:24` (9f3cac6e) - personalTerms must be listed in advance, so an unlisted name or illness in a brief is sent as typed.
+- Code gap: `src/ai/privacy.cpp:205` (9299b8e3) - personal data is replaced only for terms in the policy list; `include/midigenesis/ai/privacy.h:24` (9299b8e3) - personalTerms must be listed in advance, so an unlisted name or illness in a brief is sent as typed.
 - Change: (a) an offline detector over the brief marks non-musical spans likely to be personal (person names outside the music vocabulary, kinship words with names, a health and life-event word list, dates, place names from a small gazetteer, phone-like numbers), using the existing parser to mark which spans carry musical fields; (b) before the first send of a brief, the consent and payload inspector shows the flagged spans with three explicit choices: send as written, send with flagged spans abstracted to categories (for example a family member, an illness), or send musical fields only; the choice is recorded with the request; nothing is changed silently and nothing is sent before the choice.
 - Acceptance test: on a project-written fixture of 60 briefs with 120 planted personal spans and 40 clean musical briefs: span recall at least 0.9, at most 4 false flags in total on the clean briefs, the offline parser extracts identical musical fields from raw and abstracted briefs on 100/100, the recorded payload differs from the raw brief only inside flagged spans, and the test makes zero outbound connections.
 - Size: L (parts: detector, word lists and fixture, M; inspector choices, recorded decision and abstracted send path, M)
@@ -409,9 +409,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.1007/s10601-010-9101-4 | p.5 section 1.3 "Controlling Markov chain generation" (non-local constraints violate the Markov/Bellman assumption; combinatorial search required) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/pachet2011-markov-constraints.pdf | open | "imposing that the first and last elements are equal obviously violates the Markovian hypothesis"
   - arxiv:2209.00182 | p.1 section 1 (long-term repetition does not emerge by itself; pasting phrases into a template cannot reproduce real songs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted | "long-term repetition structure, does not seem to emerge automatically"
   - doi:10.24963/ijcai.2025/1130 | p.1 section 1 (a CP model guarantees the rules in every solution) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/ijcai2025-1130-cp-chords.pdf | open
-- Code gap: `include/midigenesis/generators/melody_search.h:29` (f0b25b99) - MelodyProblem holds only per-slot
+- Code gap: `include/midigenesis/generators/melody_search.h:29` (a1ce75bd) - MelodyProblem holds only per-slot
   domains, a leap limit and a repeat flag; there is no way to declare that slot j equals slot i plus a transposition.
-- Code gap: `src/generators/melody_search.cpp:81` (f0b25b99) - transitionOk checks only slot i against slot i+1;
+- Code gap: `src/generators/melody_search.cpp:81` (a1ce75bd) - transitionOk checks only slot i against slot i+1;
   backwardReach, suffixCounts and solveMinCost all assume this chain structure.
 - Change: add `ties` to MelodyProblem: a list of (source slot range, target slot start, transposition in scale
   steps or semitones, optional rhythm-equal flag). Solve by variable elimination (tied slots become views of their
@@ -452,9 +452,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.30535/mto.28.3.8 | p.2 paragraphs [0.1] and [1.1] (tonic in verse, pre-dominant to dominant in prechorus, cadence at chorus onset) | C:/GIT/MidiGenesis/docs/lab/pdf/mto-nobile2022-teleology.pdf | counted | "a cadential arrival on tonic at the beginning of the chorus"
   - arxiv:2010.07518 | p.6 section on harmony by position (Fig. 6; V-I transition 0.94 at section ends vs 0.47 elsewhere) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf | counted
   - doi:10.30535/mto.17.1.8 | pp.4-5 paragraph [2.9] and Table 4 (118 of 200 songs have sectional cadences; V-I 32%, IV-I 18.5%) | C:/GIT/MidiGenesis/docs/lab/pdf/mto-temperley2011-cadential-iv.pdf | counted | "Out of the 200 songs in the list, 118 have cadences"
-- Code gap: `src/generators/song.cpp:183` (f0b25b99) - endCadence is Half only for `build`/`rise`; every other
+- Code gap: `src/generators/song.cpp:183` (a1ce75bd) - endCadence is Half only for `build`/`rise`; every other
   non-final section, including `prechorus`, gets Authentic; nothing constrains the first chord of the next section.
-- Code gap: `src/generators/rhythm_arrangement.cpp:533` (f0b25b99) - energyFor has no `prechorus` entry, so a
+- Code gap: `src/generators/rhythm_arrangement.cpp:533` (a1ce75bd) - energyFor has no `prechorus` entry, so a
   prechorus gets the 0.5 default (same as a verse) instead of a build level.
 - Change: introduce section form functions (initiation, buildup, arrival, plateau, closing) derived from section
   types (prechorus/build/rise = buildup, chorus after a buildup = arrival) and a per-form option
@@ -494,7 +494,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:2209.00182 | Sec. 3.1.3 (song-specific foreground model beats background), Sec. 3.3 and Fig. 7 right, Sec. 4.1.3 (Music Transformer below 1 bit for the last 30% of songs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted
   - arxiv:2607.25787 | Sec. 2 (LTM vs STM, PPM over orders, IC and entropy, Eq. 1); Sec. 1 (querying predictions while a sequence is built) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-2607.25787.pdf | open | "short-term model (STM), updated as the current sequence unfolds"
-- Code gap: `src/analysis/analysis.cpp:354` (67611a81) - melody.pitch_entropy is an order-0, position-free histogram entropy; `absent: grep -rniE "surpris|information content|ppm|variable.order|cross.entropy" src/analysis src/evolution include/midigenesis/analysis` (no hit)
+- Code gap: `src/analysis/analysis.cpp:354` (8bd65cb9) - melody.pitch_entropy is an order-0, position-free histogram entropy; `absent: grep -rniE "surpris|information content|ppm|variable.order|cross.entropy" src/analysis src/evolution include/midigenesis/analysis` (no hit)
 - Change: add an expectancy family in mg_core (`src/analysis/metric_expectancy.cpp`): a count-based variable-order model (PPM with a
   fixed escape method, orders 0..5) over the melody line's pitch, interval and inter-onset viewpoints, fitted online on the analysed song
   only (no corpus, no stored model, no training step), returning per-note information content and entropy. Registry metrics (neutral
@@ -526,7 +526,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - doi:10.1145/3313831.3376739 | Louie et al. 2020 (Cococo), Discussion, novice self-blame and over-constraint warning, author copy PDF p.9-10 | C:/GIT/MidiGenesis/docs/lab/pdf/louie2020-chi-cococo-authorcopy.pdf | counted
   - doi:10.24963/ijcai.2021/601 | Gupta, Genc and O'Sullivan 2021, Sec. 1 Introduction and Sec. 2 Definitions 1-9 (relaxation, MUS, MCS), Sec. 3.1 QuickXplain | https://www.ijcai.org/proceedings/2021/0601.pdf (cached C:/GIT/MidiGenesis/docs/lab/pdf/rp177/d/ijcai2021-601.pdf) | open | "a minimal conflict does not necessarily give an intuitive explanation"
-- Code gap: `src/orchestration/variant_jobs.cpp:582` (9f3cac6e) - only an exact candidate-hash match sets sameAs; near duplicates pass silently; `src/gui/variant_generation_panel.cpp:30` (9f3cac6e) - the only variety feedback is the text stored (same as variant N), with no cause.
+- Code gap: `src/orchestration/variant_jobs.cpp:582` (9299b8e3) - only an exact candidate-hash match sets sameAs; near duplicates pass silently; `src/gui/variant_generation_panel.cpp:30` (9299b8e3) - the only variety feedback is the text stored (same as variant N), with no cause.
 - Change: after a variant job on the native offline route, compute pairwise musical distance of the stored variants with the existing detector library (src/analysis/diversity.cpp Jaccard); when the median similarity is above a stated threshold or a no-change refusal occurs, run a bounded deletion filter over the person-facing hard settings of the request (region locks inside the range, chosen-notes scope, fixed chord map, key and scale, track restriction, region length): re-run the deterministic generator with each setting relaxed (then pairs, cap 2k+1 runs), and report the minimal relaxations that restore variety, worded as the constraint, not the person (for example: variants match because 11 of 12 notes in bars 5-6 are locked; unlocking bar 6 gives distinct variants). Shown in the variant panel and as `studio variants explain --json`. Nothing is relaxed automatically.
 - Acceptance test: 10 offline fixtures each with one planted binding constraint (all-but-one-note locked, one-bar region, fixed chord on every beat, single-pitch scale restriction, and so on) plus 10 unconstrained fixtures: the report names exactly the planted constraint on at least 9 of 10 and raises 0 warnings on the 10 unconstrained ones; reruns stay within the 2k+1 cap; the output is byte-identical on repeat; the song and the stored variants are unchanged (hashes).
 - Size: M
@@ -550,7 +550,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - url:colinraffel.com/publications/ismir2016extracting.pdf | Sec 2.4 (PDF p.3); Table 1 (PDF p.5: MIDI key events 0.400 overall, 0.167 when C major) | C:/GIT/MidiGenesis/docs/lab/pdf/raffel2016.pdf | counted | "automatically insert a C major key change at the beginning of the file"
   - arxiv:2008.01951 | Sec 4 Dataset analysis and Fig. 6 (PDF p.4: initial-tempo peaks at 100 and 120 qpm in LMD) | C:/GIT/MidiGenesis/docs/lab/pdf/ismir2020-muspy.pdf | counted | "often set as the default tempo values in music notation programs"
-- Code gap: `src/midi/smf.cpp:312` (8ac89b98) - export writes a key signature at tick 0 for every song from the
+- Code gap: `src/midi/smf.cpp:312` (8bcfcbb1) - export writes a key signature at tick 0 for every song from the
   composition key, whose default is C major (`include/midigenesis/core/score.h:99`); `src/midi/smf.cpp:397` - import
   keeps that default when the file has no key event at tick 0; `src/core/time.cpp:28` - every TimeMap starts with a
   500000 us (120 qpm) tempo, which export writes at `src/midi/smf.cpp:305`.
@@ -585,7 +585,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.1145/3313831.3376739 | Louie et al. 2020, Results, Proxy Controls (PDF p.8) and Discussion, Bridging User Strategies (PDF p.10) | C:/GIT/MidiGenesis/docs/lab/pdf/louie2020-chi-cococo-authorcopy.pdf | counted
   - arxiv:2201.10936 | von Ruette et al. 2023 (FIGARO), Sec. 5.2 Description fidelity | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2201.10936.pdf | counted | "We also quantitatively evaluate the fidelity of generated sequences to the given condition."
   - arxiv:2010.05388 | Huang et al. 2020, Sec. 5.1 ML is not directly steerable | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.05388.pdf | counted
-- Code gap: `src/gui/panels.cpp:175` (9f3cac6e) - CompositionWizard::request() builds the constraint set from genre, tempo, key, duration and instruments only; the sliders created at `src/gui/panels.cpp:76` and `src/gui/panels.cpp:80` are never read; `src/ai/ai.cpp:599` (9f3cac6e) - complexity is parsed from the prompt but has no consumer; creativity acts only as a step above 0.7 at `src/ai/ai.cpp:649`.
+- Code gap: `src/gui/panels.cpp:175` (9299b8e3) - CompositionWizard::request() builds the constraint set from genre, tempo, key, duration and instruments only; the sliders created at `src/gui/panels.cpp:76` and `src/gui/panels.cpp:80` are never read; `src/ai/ai.cpp:599` (9299b8e3) - complexity is parsed from the prompt but has no consumer; creativity acts only as a step above 0.7 at `src/ai/ai.cpp:649`.
 - Change: (a) a control-effect registry: every person-facing steering control (wizard sliders, energy targets, density, mood words) declares its target metric ids from the metric registry, the expected sign and the off-target fields that must not move; controls without a wired effect are either wired to the generator parameters they name or removed from the UI; (b) an offline dose-response sweep (5 settings x 8 seeds x 3 genre presets) writes a committed report; (c) each control's tooltip and the studio CLI show the measured effect from that report (for example: Complexity 0 to 100 raises note density by the reported amount; key and tempo unchanged), never an unmeasured claim.
 - Acceptance test: for every registered control the median Spearman rho between setting and its target metric over the sweep is at least 0.8 and every off-target field (key, tempo, metre, section count) is identical across settings; a control registered with no effect fails the test (planted inert control caught); the GUI test finds no visible steering control missing from the registry; the sweep is byte-identical on repeat.
 - Size: L (parts: control-effect registry (wiring the two wizard sliders is the handed chore), M; sweep harness and committed report, M; tooltip and CLI disclosure, S)
@@ -610,9 +610,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:2608.12426 | p.1 abstract (k=8: 41% per constraint, 5.7% all); p.9 deployment implications (90% target: most models 1-2 constraints) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2608.12426.pdf | counted
   - doi:10.48550/arxiv.2609.23665 | p.1 abstract and Figure 1 (all-satisfied rate against k) | C:/GIT/MidiGenesis/docs/lab/pdf/2609.23665.pdf | counted | "satisfies 0.630 of single-constraint items but only 0.044 of four-constraint ones"
-- Code gap: `src/orchestration/llm_song_plan.cpp:312` (9f3cac6e) - one user turn carries the full brief and asks for
+- Code gap: `src/orchestration/llm_song_plan.cpp:312` (9299b8e3) - one user turn carries the full brief and asks for
   the complete plan; every stated brief attribute is a model obligation.
-- Code gap: `src/orchestration/llm_song_plan.cpp:483` (9f3cac6e) - tempo and metre from the model are compared with the
+- Code gap: `src/orchestration/llm_song_plan.cpp:483` (9299b8e3) - tempo and metre from the model are compared with the
   brief and announced as divergences instead of being fixed before the request.
 - Change: an obligation counter classifies each brief attribute as engine-enforceable (tempo, metre, key and mode,
   section order and bar counts, target length, final cadence target) or model-required (melodic idea, harmony
@@ -651,7 +651,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:1306.1461 | Sec. 2.3 (exact, recording, artist and version repetitions); Sec. 4.2 (artist filtering lowers reported accuracy) | C:/GIT/MidiGenesis/docs/lab/pdf/repro-sturm-gtzan-1306.1461.pdf | counted | "repetitions, mislabelings, and distortions"
   - doi:10.1007/978-3-030-58595-2_41 | Sec. 2.3 (training with test set feedback) | C:/GIT/MidiGenesis/docs/lab/pdf/2003.08505.pdf | counted | "Training with test set feedback leads to overfitting on the test set"
-- Code gap: `src/analysis/calibration.cpp:210` (67611a81) - split by `v % 4 == 3`; `src/analysis/calibration.cpp:128` and `:142` - electronic varies only by v % 3, v % 2 and tonic; `src/analysis/calibration.cpp:99` and `:103` - pop_rock progression, tempo and rhythm from v % 3 and (v / 3) % 3; `src/analysis/calibration.cpp:312` - held-out coverage computed on these pieces
+- Code gap: `src/analysis/calibration.cpp:210` (8bd65cb9) - split by `v % 4 == 3`; `src/analysis/calibration.cpp:128` and `:142` - electronic varies only by v % 3, v % 2 and tonic; `src/analysis/calibration.cpp:99` and `:103` - pop_rock progression, tempo and rhythm from v % 3 and (v / 3) % 3; `src/analysis/calibration.cpp:312` - held-out coverage computed on these pieces
 - Change: (1) add a split-leakage check (mg_core function plus `studio splits check`): for any declared split (calibration bands, E04/E32
   folds, sealed holdout vs tuning prompts and fixture sets) report cross-split pairs by transposition-invariant similarity (diversity
   fingerprints, R6-219 representations once present) and by shared generator rule inputs; a freeze refuses a split with an undeclared
@@ -680,7 +680,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.5281/zenodo.10265291 | Malandro 2023 (Composer's Assistant), Sec. 1 p.1 and App. C Using our model in REAPER | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2301.12525.pdf | counted | "the model output is written back into the user's project"
   - arxiv:2010.05388 | Huang et al. 2020 (AI Song Contest), Sec. 6.3 Support for parallel music and ML exploration | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.05388.pdf | counted
   - arxiv:2611.29225 | Lu et al. 2026 (IteraSong), System Design, State Control and App. A | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2611.29225.pdf | counted | "Each accepted edit becomes the starting state for the next interaction round."
-- Code gap: `src/midi/smf.cpp:426` (9f3cac6e) - import skips marker meta events (0x06) without reading them, although export writes every section label as a marker at `src/midi/smf.cpp:314`; `src/cli_ws/ws_cli.cpp:600` (9f3cac6e) - import refuses any non-empty target (imports go only into a new workspace), so there is no path from a DAW edit back to the song it came from.
+- Code gap: `src/midi/smf.cpp:426` (9299b8e3) - import skips marker meta events (0x06) without reading them, although export writes every section label as a marker at `src/midi/smf.cpp:314`; `src/cli_ws/ws_cli.cpp:600` (9299b8e3) - import refuses any non-empty target (imports go only into a new workspace), so there is no path from a DAW edit back to the song it came from.
 - Change: (a) SMF import reads 0x06 markers into sections (label, start bar; length to the next marker), reported as recovered sections; (b) new `midigenesis_ws import --into-existing DIR --base <revision> --as-candidate` and a studio action Import DAW edit as candidate: tracks matched by track name then channel, notes matched by (track, onset, pitch), the result stored as a candidate on a non-main branch with a note diff against the base; locked notes that changed are named and kept at their locked values; (c) marker texts starting with `mg:` (for example `mg: brighter chorus`) become region instructions spanning to the next marker, queued for the person, never run automatically.
 - Acceptance test: offline fixture set of 20 exported songs, each rewritten by a scripted SMF editor with 6 planted DAW edits (velocity change, moved note, deleted bar, renamed track, tempo change, `mg:` marker): the candidate diff lists exactly the planted note edits (precision and recall 1.0), recovered sections equal the exported labels and bars on 20/20, every planted locked-note change is reported and not applied, `mg:` markers yield one pending region instruction each with the right bar range, and the main branch content hash is unchanged.
 - Size: L (parts: marker read and section recovery in smf import, M; into-existing candidate import with diff and lock check, M; mg: marker instructions plus studio action, M)
@@ -699,7 +699,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - doi:10.1007/s12193-016-0217-8 | Metatla et al. 2016, Sec. 3.4.1 Point estimation in automation graphs (PDF p.5) and Sec. 3.5.1 User feedback (PDF p.8, journal p.254) | https://link.springer.com/content/pdf/10.1007%2Fs12193-016-0217-8.pdf (cached C:/GIT/MidiGenesis/docs/lab/pdf/rp177/d/metatla2016.pdf) | open | "replacing the speech element with non-spoken output"
   - doi:10.1080/10447318.2025.2464899 | Karpodini et al. 2025, Abstract (PDF p.1) and Sec. 2 Related Work, screen-reader barriers in DAWs (PDF p.4) | https://www.open-access.bcu.ac.uk/16223/ (cached C:/GIT/MidiGenesis/docs/lab/pdf/rp177/d/bcu2025-haptic-daw.pdf) | open | "sixteen participants are using at least one hardware device"
-- Code gap: `src/gui/energy_curve_panel.cpp:31` (9f3cac6e) - the energy arc is described to assistive technology only as a static sentence about dashed and solid lines; `absent: rg -i "sonif|earcon|reference tone" src include` (9f3cac6e) finds no sonification; `src/gui/midi_devices_dialog.h:5` (9f3cac6e) - received MIDI is never used for navigation or editing.
+- Code gap: `src/gui/energy_curve_panel.cpp:31` (9299b8e3) - the energy arc is described to assistive technology only as a static sentence about dashed and solid lines; `absent: rg -i "sonif|earcon|reference tone" src include` (9299b8e3) finds no sonification; `src/gui/midi_devices_dialog.h:5` (9299b8e3) - received MIDI is never used for navigation or editing.
 - Change: (a) a Qt-free sonification builder turns a curve (intended and measured energy, velocity lane, expression lane, any per-bar metric) into a deterministic event list: value mapped to pitch on a fixed scale, low and high reference tones, a short earcon at bars where measured deviates from intended by more than a stated threshold; (b) Listen to curve and keyboard scrub actions in the energy curve panel and the lanes, played through the shared transport owner, never editing the song; (c) MIDI learn for a hardware encoder and two buttons: move the lane cursor by bar, change the value at the cursor (one undo step), play the point tone.
 - Acceptance test: for fixture curves the event-list pitch is monotone in value (Spearman rho 1.0), reference tones sit at the fixed pitches, deviation earcons fall exactly on the planted deviation bars (precision and recall 1.0), output is byte-identical on repeat, playing changes no song hash; a keyboard-only test reaches and runs every new action through the accessibility tree; simulated CC input moves the cursor one bar per detent and a value change is one undo step.
 - Size: L (parts: sonification builder and fixtures, M; panel and lane actions with keyboard scrub, M; MIDI learn mapping for encoder and buttons, M)
@@ -724,9 +724,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
   - doi:10.1109/taffc.2017.2737984 | p.7 sections 5.4 and 6.1 (move types, first descent, backtrack 4 slices); p.9 Fig. 8-9 (objective over moves) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf | counted
   - doi:10.1016/j.eswa.2013.05.071 | p.9 section 4 (VNS vs GA, 100 paired runs, p = 0.016 and 5.4e-15) | C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf | counted | "VNS is able to find a better solution than the GA"
   - bhandari2024-motifs-W4395093993 | p.4 section 2 "Symbolic Methods" (MorpheuS limits: patterns repeat without development, no structure evaluation) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2403.07995.pdf | red-team
-- Code gap: `src/evolution/local_refinement.cpp:56` (f0b25b99) - refine() draws random catalog mutations; the four
+- Code gap: `src/evolution/local_refinement.cpp:56` (a1ce75bd) - refine() draws random catalog mutations; the four
   methods (line 33 onward) have no neighbourhood structures, no neighbourhood switching and no tie preservation.
-- Code gap: `src/generators/song.cpp:278` (f0b25b99) - TENSION is applied once per section by applyTension; no step
+- Code gap: `src/generators/song.cpp:278` (a1ce75bd) - TENSION is applied once per section by applyTension; no step
   checks or improves the realised curve against the declared one.
 - Change: add `RefinementMethod::Vns` with three neighbourhoods (change1, swap, slice) applied in first-descent order
   over pitch only (onsets and durations frozen), a seeded perturbation on local optima and a move filter that
@@ -764,9 +764,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:2601.06007 | p.1 abstract (41-80% cost, 13-31% TTFT); p.5 section 5.1 strategic cache boundary control | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2601.06007.pdf | counted | "naive full-context caching, which can paradoxically increase latency"
   - arxiv:2407.01502 | p.1-2 contributions 1 and 2 (cost-controlled evaluation; accuracy-cost Pareto) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf | counted
-- Code gap: `src/qt/claude.cpp:71` (9f3cac6e) - buildMessagesBody sends tools, system and messages without any
+- Code gap: `src/qt/claude.cpp:71` (9299b8e3) - buildMessagesBody sends tools, system and messages without any
   cache_control breakpoint.
-- Code gap: `src/orchestration/role_context.cpp:97` (9f3cac6e) - the role context carries the base revision token and
+- Code gap: `src/orchestration/role_context.cpp:97` (9299b8e3) - the role context carries the base revision token and
   content revision; where such volatile fields land in the prompt decides whether the prefix can be reused.
 - Change: (1) a request-layout rule for every provider request class: tools (sorted, frozen per role tool-set
   version) -> system (frozen kit text, no ids, dates or revision tokens) -> messages, with all volatile fields
@@ -803,7 +803,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:1512.04922 | Abstract; Sec. 1 and Fig. 1 (A/A test crosses the 95% line under continuous monitoring) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-1512.04922.pdf | open | "wholly unreliable if users endogenously choose samples sizes by continuously monitoring"
   - arxiv:2210.01948 | Abstract; Sec. 2.5-2.6 (Ville's inequality, sequential tests from e-processes) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-2210.01948.pdf | open | "remain valid at all stopping times"
-- Code gap: `include/midigenesis/analysis/paired_stats.h:31` (67611a81) - only fixed-n tests (Wilcoxon signed-rank, Holm, bootstrap); `specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md:65` - the A/B stop rule is a budget stop (80% of the cap), not an evidence stop
+- Code gap: `include/midigenesis/analysis/paired_stats.h:31` (8bd65cb9) - only fixed-n tests (Wilcoxon signed-rank, Holm, bootstrap); `specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md:65` - the A/B stop rule is a budget stop (80% of the cap), not an evidence stop
 - Change: add a paired sign e-process (betting on per-brief win/loss with a fixed grid mixture of bets) and a confidence sequence for the
   win probability to the one statistics package (R6-002's package; a mirror in paired_stats only if a product caller needs it); let a
   protocol or runner entry declare `Stopping rule: e-process (reject at E >= 1/alpha; stop for futility at the budget cap)`, used only by
@@ -835,11 +835,11 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:2609.29095 | p.1 abstract; p.4 Proposition 2; p.19 harness instruction list | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2609.29095.pdf | counted | "agents reported success in 90% of the episodes in which they had duplicated"
   - arxiv:2611.23307 | p.1 section 1; p.2 section 2.1 (idempotentHint is a description, not a ledger) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2611.23307.pdf | counted | "Reusing an object identifier has not created an operation-deduplication protocol."
-- Code gap: `src/mcp/song_workspace_tools.cpp:106` (9f3cac6e) - song.propose takes no operation id; a retried call with
+- Code gap: `src/mcp/song_workspace_tools.cpp:106` (9299b8e3) - song.propose takes no operation id; a retried call with
   the same base and score after a lost reply stores a second candidate on a new draft branch.
-- Code gap: `src/workspace/workbench_bridge.cpp:69` (9f3cac6e) - saveCandidate reuses only an empty leftover draft
+- Code gap: `src/workspace/workbench_bridge.cpp:69` (9299b8e3) - saveCandidate reuses only an empty leftover draft
   (MG-560); a committed duplicate is not detected.
-- Code gap: `src/mcp/tool_registry.cpp:65` (9f3cac6e) - idempotentHint is false for every mutating tool and nothing
+- Code gap: `src/mcp/tool_registry.cpp:65` (9299b8e3) - idempotentHint is false for every mutating tool and nothing
   backs a retry; (orchestration candidate_store.cpp:87 dedups by result hash inside one task only).
 - Change: add an optional `operation_key` (client-chosen, 16..64 chars) to every state-changing MCP tool, studio CLI
   command and in-app tool-loop call that writes to the Song Workspace Service. The service records key -> (argument
@@ -877,9 +877,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:2305.05176 | p.1 abstract (up to 98% cost reduction); section 3, Strategy 3 LLM cascade (generation scoring function plus sequential APIs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.05176.pdf | counted
   - arxiv:2404.14618 | p.1 abstract (up to 40% fewer large-model calls); p.2 cost advantage definition and Llama-2 13b case | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2404.14618.pdf | counted | "make up to 40% fewer calls to the large model"
-- Code gap: `src/orchestration/routing.cpp:26` (9f3cac6e) - a route target is offline or one provider profile; there is
+- Code gap: `src/orchestration/routing.cpp:26` (9299b8e3) - a route target is offline or one provider profile; there is
   no ordered list with an acceptance gate.
-- Code gap: `src/ai/failover_policy.cpp:78` (9f3cac6e) - SwitchProvider is offered only as a pause choice on
+- Code gap: `src/ai/failover_policy.cpp:78` (9299b8e3) - SwitchProvider is offered only as a pause choice on
   rate/spend/overload, never on a failed check.
 - Change: a per-role cascade policy (opt-in, stored in the workspace): ordered targets, for example offline engine ->
   loopback Qwen -> Claude, each step gated by the deterministic acceptance checks the role already has. When a step's
@@ -916,7 +916,7 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:2103.03098 | Sec. 4.1 (criteria to conclude: P(A > B) with percentile bootstrap, significant and meaningful); Sec. 4.2 (error rates of the criteria) | C:/GIT/MidiGenesis/docs/lab/pdf/2103.03098.pdf | counted | "statistically significant and meaningful"
   - arxiv:2606.20536 | Abstract (protocol); Sec. 4.1 (between-seed vs within-seed spread, CoV about 1.3%) | C:/GIT/MidiGenesis/docs/lab/pdf/2606.20536.pdf | counted | "treat any FID gap below the empirically measured"
-- Code gap: `src/mcp/evaluation_tools.cpp:474` (67611a81) - compare computes one metric vector per version and the relation from raw deltas, with no noise floor
+- Code gap: `src/mcp/evaluation_tools.cpp:474` (8bd65cb9) - compare computes one metric vector per version and the relation from raw deltas, with no noise floor
 - Change: add optional `reseed: k` to evaluate.compare and `studio compare` (default 0 keeps today's output, now labelled `single
   realisation`): realise each version's plan k times with distinct engine seeds (plan replay, R6-009), report per metric P(A > B) over the
   k x k pairs with a percentile bootstrap interval, label rows `indistinguishable` when the interval contains 0.5, and compute dominance
@@ -948,9 +948,9 @@ empty, and the theme agents read f0b25b99 (A), 9f3cac6e (B, D) and 67611a81 (C) 
 - Sources:
   - arxiv:2407.01502 | p.1 contribution 1 (cost-controlled evaluation); p.2 contribution 2 (joint accuracy-cost optimisation) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf | counted | "AI agent evaluations must be cost-controlled"
   - arxiv:2510.11977 | p.1 abstract (higher reasoning effort reducing accuracy in most runs); p.3 Pareto frontiers of accuracy versus dollar and token cost | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2510.11977.pdf | counted
-- Code gap: `include/midigenesis/workspace/cost_token_view.h:56` (9f3cac6e) - the view has attempts, totals, caps and
+- Code gap: `include/midigenesis/workspace/cost_token_view.h:56` (9299b8e3) - the view has attempts, totals, caps and
   provider shares; no link from spend to approved candidates.
-- Code gap: `src/ai/model_parameters.cpp:66` (9f3cac6e) - effort levels are discovered per model, but nothing records
+- Code gap: `src/ai/model_parameters.cpp:66` (9299b8e3) - effort levels are discovered per model, but nothing records
   which effort produced which accepted output.
 - Change: attribute every settled attempt (including repairs, refusals and rejected candidates) to its task and role,
   join with the person's approvals, and report per role x provider x model x effort: spend, approved candidates,
@@ -1201,7 +1201,7 @@ locator in the cached full text, a code gap was found at a real path:line and an
 
 - Checker: `python -I docs/lab/eng-support/tools/check_opportunities.py docs/lab/eng-support/opportunities.md` exits 0:
   entries=26, new_entries=26, source_lines=70, quotes=76, r6_refs=557, path_refs=80, handoff_tasks=8, failures=0.
-- Code-gap spot checks (tree 8ac89b98, lines opened by the lead):
+- Code-gap spot checks (tree 8bcfcbb1, lines opened by the lead):
   1. `src/generators/song.cpp:183` (OPP-11): the endCadence assignment gives Half only to build and rise; every other
      non-final section, prechorus included, gets Authentic. Confirmed.
   2. `src/gui/panels.cpp:175` (OPP-15): CompositionWizard::request() fills genre, tempo, key, duration and instruments

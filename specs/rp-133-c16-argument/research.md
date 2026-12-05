@@ -136,7 +136,7 @@ Six field bodies: 265 words (whitespace split, labels and **Response:** excluded
 |---|---|
 | Claim: by construction, cross-part alignment is rule conformance, not coordination | redteam-C16-R2 claim_level_comment; Jacoby, Polak and London 2021 (C16-R2 contrary) |
 | Claim: cross-part metrics respond to setup (chord-condition adherence; audio beat alignment; one symbolic fit rating), none part-to-part, unvalidated without shuffled and real references | C16-R2 revised_text (RP-099 T045); PopMAG, BandCondiNet (Sec 3.1.1 Eq. 1), JukeDrummer, Makris 2022 Table 4; contrary MuseGAN, Salem 2025, COCOLA, APA |
-| Claim: 'soft in generation; genre specialist checks tempo hard' | main 9f61236b: song.cpp:105, ai.cpp:345-347, genre_specialist.cpp:55-70 and 495-545 |
+| Claim: 'soft in generation; genre specialist checks tempo hard' | main 7d54b2d0: song.cpp:105, ai.cpp:345-347, genre_specialist.cpp:55-70 and 495-545 |
 | Warrant: 'timing statistics (R1)'; 'cross-part metrics are computable and responsive (R2)' | review-round6 node_review issue 2; R1 and R2 revised_text |
 | Qualifiers: '(MIDI numbers)' and Response wording trimmed to keep the limit; meaning unchanged | word budget |
 | Open items: Counted 18, 11 direct; R2 4 (3); BandCondiNet counted; supplementary red team answered, 5 merges | review-round6 matrix_check and node_review issue 3; RP-099 T046-T047 |
@@ -148,7 +148,7 @@ Six field bodies: 275 words (whitespace split, labels and **Response:** excluded
 
 | Node or record element | Source |
 |---|---|
-| Claim: 'genre specialist checks tempo hard, exceptions honoured' | review-round7 node_review issue 2; main 9f61236b genre_specialist.cpp:56-71 (met/missed), 181-200 and 327-343 (hard user tempo or stated exception -> 'excepted'), 497-545 (staged clamp candidate) |
+| Claim: 'genre specialist checks tempo hard, exceptions honoured' | review-round7 node_review issue 2; main 7d54b2d0 genre_specialist.cpp:56-71 (met/missed), 181-200 and 327-343 (hard user tempo or stated exception -> 'excepted'), 497-545 (staged clamp candidate) |
 | Warrant 'measurable performance parameters' and Response 'the claim is trivial' (2 words trimmed so the Claim fits) | word budget; meaning unchanged |
 | Open items: 5 redteam-RP-153-R2 merges reviewed in round 7; tempo line with exact line ranges and the exception path | review-round7 node_review issue 5, code_check items 1-2 |
 | C16.json revised_claim: head, Salem clause, tempo clause (staged, not applied), 'with overlapping intervals' | review-round7 wording_proposals revised_claim_head, revised_claim_salem, revised_claim_tempo; claim_wording issue 1; Makris 2022 Table 4 |

@@ -10,7 +10,7 @@ Scratch: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-
 - [X] T001 Create the scratch subdir sk-c13/r2/ for extracted PDF text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [X] T002 After "proceed", re-read lit/C13.json (state at or after commit f274dff4) and save a snapshot of C13-R2 (links: Yang and Lerch, MusPy, McKay and Fujinaga; contrary: empty; removed_links: Pop Music Transformer; argument_note) to sk-c13/r2/pre.json
+- [X] T002 After "proceed", re-read lit/C13.json (state at or after commit 560379dd) and save a snapshot of C13-R2 (links: Yang and Lerch, MusPy, McKay and Fujinaga; contrary: empty; removed_links: Pop Music Transformer; argument_note) to sk-c13/r2/pre.json
 
 ## Phase 3: User Story 1 - Evidence complete and verified (P1)
 Goal: Kumar and Sarmento verified and merged, Pop Music Transformer screened out, McKay directness aligned with the review.

@@ -79,7 +79,7 @@ audit). Abstract and §1 thesis wording are left to T029.
    tools itself gave more wrong answers" (Llama-3.1-8B GSM8K) and C04 "parity or loss at matched budgets"
    (CooperBench, Tran and Kiela, OneFlow). Lead: add the counted links to the bibliography or keep them uncited.
 5. C06 code facts: "studio runs one pass, multi-round loop test-only" is the node's origin/main code alignment
-   (coordinator.cpp:39, 122-127, 641-657), not re-verified at the pin 6e97dd06; the reseed and self-median lines were
+   (coordinator.cpp:39, 122-127, 641-657), not re-verified at the pin f30c9b8d; the reseed and self-median lines were
    verified at the pin.
 6. Table 2 and §3.9 keep the product component name "Originality screening"; C19's title says the screen is not an
    overlap-risk assessment. Wording kept because it names a component; the §9 bullet now carries C19's limits.

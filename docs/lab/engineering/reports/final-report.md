@@ -95,7 +95,7 @@ All 15 steps passed from an empty build tree. Evidence: `.autonomy/evidence/MG-1
 - **Studio:** the studio is functional (timeline, piano roll, chords, tracks, transport, variations, library, extensions, local-LLM gating). A first-time-user usability review has not been done.
 - **Testing order:** for GUI-only features MG-107–109, 114–119 and 122, the tests were written after the widgets. The ledger records this as a test-first divergence.
 - **Wiring gaps, now fixed:** the MG-126 documentation review found studio wiring gaps (recovery prompt, variations, library, export request, LLM path, extensions UI). They were fixed and re-gated in MG-134.
-- **Platforms:** Windows x64 MSVC is the only built and tested platform. See [portability.md](../../../architecture/portability.md).
+- **Platforms:** Windows x64 MSVC is the only built and tested platform. See [portability.md](../../reference/architecture/portability.md).
 
 ## 6. Owner actions (consolidated)
 
