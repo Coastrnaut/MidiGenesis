@@ -66,7 +66,7 @@ no src/ code
 - `mg_repo_check role-toolsets-doc check|write --table FILE [--doc PATH]`: FILE is the JSON printed by
   `role_tool_use_check --json`; same `FAIL: <role>: no rationale` / `offline role with tools` /
   `rationale for an unknown role` lines, `FAIL: <doc> is stale; run ...`, `FAIL: <doc> unreadable (...)`,
-  `role toolsets doc: OK`; exit 0/1, 2 for usage or an unreadable table. The kind texts and per-role rationale move
+  `role toolsets doc: OK`; exit 0 or 1 (an unreadable or malformed table prints `role toolsets doc: cannot read table <file>` and exits 1, as the Python script exited 1 when the table could not be produced), 2 for usage errors. The kind texts and per-role rationale move
   verbatim into the C++ file. `<doc>` prints as the path given (default `<root>/docs/lab/engineering/rounds/round4/role-toolsets.md`
   in native form, as Python's `str(Path)`).
 - `mg_repo_check daw-reaper-reports RUN_ROOT_OR_RUN [--write]` and
@@ -130,6 +130,21 @@ start with `FAIL`, contain ` DIFFER`, ` finding`, `differs`, `missing`, `no REAP
 
 `ctest --preset windows-msvc-release -N` saved before the switch and after; the diff (empty) goes to
 `.autonomy/evidence/MG-862/ctest-names.diff`.
+
+## Traceability
+
+| Spec scenario | Named test | Evidence |
+|---|---|---|
+| US1 AS1 (current tree) | the four named tests | ctest logs, parity.md current-tree cases |
+| US1 AS2 (side by side) | - (evidence run) | parity.md, tests/repo_check/parity/r6-280.json |
+| US1 AS3 (metric plants) | governance.r6_metric_validity_table (built-in self-checks), governance.r6_repo_check_helpers | parity.md metric cases |
+| US1 AS4 (role doc plants) | governance.r6_repo_check_helpers (role-toolsets-doc self-test) | parity.md role cases |
+| US1 AS5 (REAPER plants) | governance.r6_repo_check_helpers (daw-reaper-reports self-test) | parity.md REAPER cases |
+| US1 AS6 (Ableton plants) | governance.r6_repo_check_helpers (daw-ableton-reports self-test) | parity.md Ableton cases |
+| US2 AS1-AS3 (byte identity) | governance.r6_metric_validity_table, core.role_toolsets_doc, governance.daw_reaper_reports (stored records) | parity.md write cases |
+| US3 AS1, AS4 | governance.r6_repo_check_batch_parity | ctest log |
+| US3 AS2 | - | git-ls-files.txt |
+| US3 AS3 | - | ctest-names.diff |
 
 ## Files
 
