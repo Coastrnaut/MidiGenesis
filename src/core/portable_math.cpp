@@ -1,0 +1,150 @@
+// Portable, bit-reproducible sin, cos and log (RP-179, claim C20); see include/midigenesis/core/portable_math.h.
+// Algorithms and coefficients follow fdlibm 5.3 (Sun Microsystems, freely redistributable) as kept in musl libc
+// (__rem_pio2 medium-size Cody-Waite reduction, __sin, __cos, log); this is an original transcription restricted to
+// IEEE basic operations, std::frexp and std::floor, all of which are exact or correctly rounded.
+#include "midigenesis/core/portable_math.h"
+
+#include <cfloat>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+
+#if defined(_MSC_VER) && !defined(__clang__)
+#pragma fp_contract(off)
+#elif defined(__clang__)
+#pragma STDC FP_CONTRACT OFF
+#endif
+
+static_assert(std::numeric_limits<double>::is_iec559, "portable_math needs IEEE 754 binary64 doubles");
+static_assert(FLT_EVAL_METHOD == 0, "portable_math needs binary64 evaluation (no x87 extended precision)");
+
+namespace mg::pmath {
+namespace {
+
+// pi/2 split into 33-bit pieces (pio2_k) with tails (pio2_kt); k * pio2_k is exact for |k| <= 2^20 (fdlibm).
+constexpr double kInvPio2 = 6.36619772367581382433e-01;
+constexpr double kPio2_1 = 1.57079632673412561417e+00;
+constexpr double kPio2_2 = 6.07710050630396597660e-11;
+constexpr double kPio2_2t = 2.02226624879595063154e-21;
+constexpr double kPio2_3 = 2.02226624871116645580e-21;
+constexpr double kPio2_3t = 8.47842766036889956997e-32;
+
+constexpr double kS1 = -1.66666666666666324348e-01;
+constexpr double kS2 = 8.33333333332248946124e-03;
+constexpr double kS3 = -1.98412698298579493134e-04;
+constexpr double kS4 = 2.75573137070700676789e-06;
+constexpr double kS5 = -2.50507602534068634195e-08;
+constexpr double kS6 = 1.58969099521155010221e-10;
+
+constexpr double kC1 = 4.16666666666666019037e-02;
+constexpr double kC2 = -1.38888888888741095749e-03;
+constexpr double kC3 = 2.48015872894767294178e-05;
+constexpr double kC4 = -2.75573143513906633035e-07;
+constexpr double kC5 = 2.08757232129817482790e-09;
+constexpr double kC6 = -1.13596475577881948265e-11;
+
+constexpr double kLn2Hi = 6.93147180369123816490e-01;
+constexpr double kLn2Lo = 1.90821492927058770002e-10;
+constexpr double kLg1 = 6.666666666666735130e-01;
+constexpr double kLg2 = 3.999999999940941908e-01;
+constexpr double kLg3 = 2.857142874366239149e-01;
+constexpr double kLg4 = 2.222219843214978396e-01;
+constexpr double kLg5 = 1.818357216161805012e-01;
+constexpr double kLg6 = 1.531383769920937332e-01;
+constexpr double kLg7 = 1.479819860511658591e-01;
+constexpr double kSqrtHalf = 7.07106781186547524401e-01;
+
+constexpr double kTwoPi = 6.283185307179586476925286766559;
+
+// sin on [-pi/4, pi/4] of the reduced argument x + y (y the tail).
+double kernelSin(double x, double y) {
+    const double z = x * x;
+    const double w = z * z;
+    const double r = kS2 + z * (kS3 + z * kS4) + z * w * (kS5 + z * kS6);
+    const double v = z * x;
+    return x - ((z * (0.5 * y - v * r) - y) - v * kS1);
+}
+
+// cos on [-pi/4, pi/4] of the reduced argument x + y.
+double kernelCos(double x, double y) {
+    const double z = x * x;
+    double w = z * z;
+    const double r = z * (kC1 + z * (kC2 + z * kC3)) + w * w * (kC4 + z * (kC5 + z * kC6));
+    const double hz = 0.5 * z;
+    w = 1.0 - hz;
+    return w + (((1.0 - w) - hz) + (z * r - x * y));
+}
+
+// x = n * pi/2 + (y0 + y1), |y0 + y1| <= pi/4 (about); returns n mod 4. Three Cody-Waite steps (about 151 bits of pi/2)
+// for |x| <= kTrigExactRange; beyond it the same steps run and the result stays deterministic but loses accuracy.
+int reduce(double x, double& y0, double& y1) {
+    const double fn = std::floor(x * kInvPio2 + 0.5);
+    // kPio2_1t is not used: kPio2_2 + kPio2_2t carry the same bits further (fdlibm's second and third rounds).
+    double r = x - fn * kPio2_1;
+    double t = r;
+    double w = fn * kPio2_2;
+    r = t - w;
+    w = fn * kPio2_2t - ((t - r) - w);
+    t = r;
+    w = fn * kPio2_3;
+    r = t - w;
+    w = fn * kPio2_3t - ((t - r) - w);
+    y0 = r - w;
+    y1 = (r - y0) - w;
+    // fn is an exact integer; its low two bits give the quadrant (fmod of an exact integer by 4 is exact).
+    const double q = std::fmod(fn, 4.0);
+    return static_cast<int>(q < 0 ? q + 4.0 : q);
+}
+
+}  // namespace
+
+double sin(double x) {
+    if (!std::isfinite(x)) return x - x;
+    double y0 = 0, y1 = 0;
+    switch (reduce(x, y0, y1)) {
+        case 0: return kernelSin(y0, y1);
+        case 1: return kernelCos(y0, y1);
+        case 2: return -kernelSin(y0, y1);
+        default: return -kernelCos(y0, y1);
+    }
+}
+
+double cos(double x) {
+    if (!std::isfinite(x)) return x - x;
+    double y0 = 0, y1 = 0;
+    switch (reduce(x, y0, y1)) {
+        case 0: return kernelCos(y0, y1);
+        case 1: return -kernelSin(y0, y1);
+        case 2: return -kernelCos(y0, y1);
+        default: return kernelSin(y0, y1);
+    }
+}
+
+double log(double x) {
+    if (std::isnan(x)) return x;
+    if (x < 0) return std::numeric_limits<double>::quiet_NaN();
+    if (x == 0) return -std::numeric_limits<double>::infinity();
+    if (std::isinf(x)) return x;
+    int e = 0;
+    double m = std::frexp(x, &e);  // exact: x = m * 2^e, m in [0.5, 1)
+    if (m < kSqrtHalf) {
+        m = m + m;  // exact
+        e -= 1;
+    }
+    const double f = m - 1.0;  // exact (Sterbenz), m in [sqrt(1/2), sqrt(2))
+    const double hfsq = 0.5 * f * f;
+    const double s = f / (2.0 + f);
+    const double z = s * s;
+    const double w = z * z;
+    const double t1 = w * (kLg2 + w * (kLg4 + w * kLg6));
+    const double t2 = z * (kLg1 + w * (kLg3 + w * (kLg5 + w * kLg7)));
+    const double rr = t2 + t1;
+    const double dk = static_cast<double>(e);
+    return s * (hfsq + rr) + dk * kLn2Lo - hfsq + f + dk * kLn2Hi;
+}
+
+double boxMuller(double u1, double u2) {
+    return std::sqrt(-2.0 * log(u1)) * cos(kTwoPi * u2);
+}
+
+}  // namespace mg::pmath

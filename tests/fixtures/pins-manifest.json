@@ -73,6 +73,11 @@
       "why": "SHA-256 known-answer vectors (empty string, abc): never change"
     },
     {
+      "glob": "tests/core_standalone/portable_math_check.cpp",
+      "class": "determinism",
+      "why": "RP-179 (C20) portable-math strategy fingerprints (gaussian_brownian_melody and the four transcendental ds_* engines): platform-independent byte-exact generator output"
+    },
+    {
       "glob": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
       "why": "the 118 baseline strategies frozen before round 2: fixture output hashes keep their ids and bytes"

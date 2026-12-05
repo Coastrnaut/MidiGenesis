@@ -98,6 +98,11 @@ target_include_directories(mg_core PUBLIC
 target_compile_features(mg_core PUBLIC cxx_std_20)
 target_compile_definitions(mg_core PUBLIC MIDIGENESIS_VERSION="${PROJECT_VERSION}")
 mg_apply_flags(mg_core)
+# RP-179 (C20): no fused multiply-add contraction in mg_core, so seeded floating-point generation (portable_math, the
+# dynamical-system integrators) rounds identically on every compiler. MSVC /fp:precise does not contract by default.
+if(NOT MSVC)
+    target_compile_options(mg_core PRIVATE -ffp-contract=off)
+endif()
 
 # MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag, source commit)
 # is generated at configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the

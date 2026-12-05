@@ -1,5 +1,7 @@
 #include "midigenesis/core/random.h"
 
+#include "midigenesis/core/portable_math.h"
+
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -70,7 +72,8 @@ double RandomStream::gaussian(double mean, double stddev) {
     double u1 = uniform();
     double u2 = uniform();
     if (u1 < 1e-300) u1 = 1e-300;
-    return mean + stddev * std::sqrt(-2.0 * std::log(u1)) * std::cos(6.283185307179586 * u2);
+    // RP-179 (C20): portable log/cos so the same seed gives the same samples on every conforming platform.
+    return mean + stddev * pmath::boxMuller(u1, u2);
 }
 
 int RandomStream::weighted(const std::vector<double>& w) {
