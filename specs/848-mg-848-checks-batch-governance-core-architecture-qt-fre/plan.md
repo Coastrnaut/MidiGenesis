@@ -67,7 +67,7 @@ specs/848-mg-848-checks-batch-governance-core-architecture-qt-fre/
 
 ```text
 tools/repo_check/checks/
-├── gov_text.h / gov_text.cpp      # shared helpers of this batch: universal-newline reading, Python sorted(rglob)
+├── gov_text.h (header-only)      # shared helpers of this batch: universal-newline reading, Python sorted(rglob)
 │                                   # order, Python str.strip/[:n] on UTF-8, the three C++ comment/string strippers,
 │                                   # plant-writer support (no subcommand)
 ├── architecture.cpp               # subcommand architecture (+ the 41 cases of test_arch_check.py)
