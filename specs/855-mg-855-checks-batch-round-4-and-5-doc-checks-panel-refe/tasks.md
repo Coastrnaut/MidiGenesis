@@ -4,7 +4,7 @@
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/cli.md, quickstart.md
 
 **Tests**: required (test-first). Each subcommand's planted cases are written and seen failing (subcommand missing or
-stubbed: `unknown subcommand`, exit 2) before the port; the CTest names stay those of the Python registrations.
+stubbed: `unknown subcommand`, exit 2) before the port, run through the binary directly until the switch commit; the CTest names stay those of the Python registrations.
 
 Phases 3-7 each port one check and serve US1 (live verdict) and US2 (planted defects) for that check; Phase 8 is US3.
 
@@ -16,7 +16,7 @@ Phases 3-7 each port one check and serve US1 (live verdict) and US2 (planted def
 ## Phase 2: Foundational
 
 - [ ] T003 Create tools/repo_check/checks/ab_protocol_text.h: `re.M` section scanner and section replace, table rows, pin parser, case-insensitive word-list search with Python word boundaries, line-wise `re.sub` helper
-- [ ] T004 Create tests/repo_check/batches/r6-279.cmake with the ten registrations (names and pass expressions of plan §Registrations; TIMEOUT 120 for the A/B tests) while the Python registrations still exist only in their old files (registrations moved in T024)
+- [ ] T004 Draft tests/repo_check/batches/r6-279.cmake with the ten registrations (names and pass expressions of plan §Registrations; TIMEOUT 120 for the A/B tests); the file lands in the T023/T024 switch commit, because a registration beside the still-present Python one would duplicate the CTest name; until then the planted cases run through `mg_repo_check <sub> --self-test` directly
 
 ## Phase 3: panel-reference (US1, US2)
 

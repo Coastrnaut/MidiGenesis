@@ -83,7 +83,7 @@ A developer who breaks one of the five documents sees the matching negative test
 
 **Why this priority**: a port that silently stops detecting defects is worse than no port.
 
-**Independent Test**: `ctest --preset windows-msvc-release -R "_negative$" -R "panel_reference|prompt_kit_ab|songwriter_guide_ab|round4_scripted|round4_accessibility"`
+**Independent Test**: `ctest --preset windows-msvc-release -R "^(docs\.panel_reference|docs\.prompt_kit_ab|docs\.songwriter_guide_ab|docs\.round4_scripted_journeys|governance\.round4_accessibility_gate)_negative$"`
 passes.
 
 **Acceptance Scenarios**:
