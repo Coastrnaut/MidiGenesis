@@ -1,0 +1,544 @@
+{
+ "command": "help",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "command_count": 3,
+  "commands": [
+   {
+    "complete": true,
+    "examples": [
+     {
+      "args": [
+       "studio",
+       "info",
+       "--input",
+       "{song}",
+       "--json"
+      ],
+      "description": "identity, branches and head of the song loaded from a file",
+      "exit": 0
+     }
+    ],
+    "exit_codes": [
+     {
+      "code": 0,
+      "key": "ok",
+      "meaning": "success; a check that ran reports its verdict in result.outcome"
+     },
+     {
+      "code": 1,
+      "key": "internal",
+      "meaning": "internal error (a bug, never a verdict)"
+     },
+     {
+      "code": 2,
+      "key": "usage",
+      "meaning": "usage error: unknown command, bad option or parameter"
+     },
+     {
+      "code": 3,
+      "key": "io",
+      "meaning": "I/O error: file or folder missing or unreadable, store not openable"
+     },
+     {
+      "code": 4,
+      "key": "parse",
+      "meaning": "parse error: request or input document is not valid"
+     },
+     {
+      "code": 5,
+      "key": "validation",
+      "meaning": "validation error: content fails a workspace or plan check"
+     },
+     {
+      "code": 7,
+      "key": "refused",
+      "meaning": "refused: stale, locked, in use, read-only, existing target or no persistent store"
+     }
+    ],
+    "group": "info",
+    "id": "info",
+    "missing": [],
+    "needs": {
+     "base_revision": "optional",
+     "budget": false,
+     "consent": false,
+     "persistent_store": false
+    },
+    "outcomes": [],
+    "output_schema": {
+     "properties": {
+      "branches": {
+       "items": {
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "kind": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "name",
+         "kind"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "head": {
+       "properties": {
+        "branch": {
+         "type": "string"
+        },
+        "content_hash": {
+         "type": "string"
+        },
+        "revision": {
+         "type": "string"
+        },
+        "sequence": {
+         "minimum": 0,
+         "type": "integer"
+        }
+       },
+       "required": [
+        "branch",
+        "revision",
+        "sequence",
+        "content_hash"
+       ],
+       "type": "object"
+      },
+      "workspace": {
+       "properties": {
+        "createdAt": {
+         "type": "string"
+        },
+        "id": {
+         "type": "string"
+        },
+        "schemaVersion": {
+         "type": "integer"
+        },
+        "title": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "title",
+        "createdAt",
+        "schemaVersion"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "workspace",
+      "branches",
+      "head"
+     ],
+     "type": "object"
+    },
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "branch": {
+       "description": "branch name or id, default main",
+       "maxLength": 256,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "side_effect": "read",
+    "summary": "workspace identity, branches and the head of the addressed branch",
+    "words": [
+     "info"
+    ]
+   },
+   {
+    "complete": true,
+    "examples": [
+     {
+      "args": [
+       "studio",
+       "snapshot",
+       "--input",
+       "{song}",
+       "--out",
+       "{outdir}/song.mid",
+       "--json"
+      ],
+      "description": "realise the head as a Standard MIDI File in a new output file",
+      "exit": 0
+     }
+    ],
+    "exit_codes": [
+     {
+      "code": 0,
+      "key": "ok",
+      "meaning": "success; a check that ran reports its verdict in result.outcome"
+     },
+     {
+      "code": 1,
+      "key": "internal",
+      "meaning": "internal error (a bug, never a verdict)"
+     },
+     {
+      "code": 2,
+      "key": "usage",
+      "meaning": "usage error: unknown command, bad option or parameter"
+     },
+     {
+      "code": 3,
+      "key": "io",
+      "meaning": "I/O error: file or folder missing or unreadable, store not openable"
+     },
+     {
+      "code": 4,
+      "key": "parse",
+      "meaning": "parse error: request or input document is not valid"
+     },
+     {
+      "code": 5,
+      "key": "validation",
+      "meaning": "validation error: content fails a workspace or plan check"
+     },
+     {
+      "code": 6,
+      "key": "export",
+      "meaning": "export error: an export or generation produced no usable output"
+     },
+     {
+      "code": 7,
+      "key": "refused",
+      "meaning": "refused: stale, locked, in use, read-only, existing target or no persistent store"
+     }
+    ],
+    "group": "snapshot",
+    "id": "snapshot",
+    "missing": [],
+    "needs": {
+     "base_revision": "optional",
+     "budget": false,
+     "consent": false,
+     "persistent_store": false
+    },
+    "outcomes": [],
+    "output_schema": {
+     "properties": {
+      "branch": {
+       "type": "string"
+      },
+      "content_hash": {
+       "type": "string"
+      },
+      "notes": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "output": {
+       "properties": {
+        "bytes": {
+         "minimum": 0,
+         "type": "integer"
+        },
+        "format": {
+         "type": "string"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "written": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "format",
+        "bytes",
+        "sha256",
+        "written"
+       ],
+       "type": "object"
+      },
+      "revision": {
+       "type": "string"
+      },
+      "score_hash": {
+       "type": "string"
+      },
+      "sequence": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "tracks": {
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "branch",
+      "revision",
+      "sequence",
+      "content_hash",
+      "score_hash",
+      "tracks",
+      "notes"
+     ],
+     "type": "object"
+    },
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "branch": {
+       "description": "branch name or id, default main",
+       "maxLength": 256,
+       "minLength": 1,
+       "type": "string"
+      },
+      "format": {
+       "description": "output format, default from the file name",
+       "enum": [
+        "mid",
+        "mgproj",
+        "json"
+       ],
+       "type": "string"
+      },
+      "out": {
+       "description": "output file outside the project",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "overwrite": {
+       "description": "replace an existing output file",
+       "type": "boolean"
+      },
+      "revision": {
+       "description": "revision token instead of a branch head",
+       "maxLength": 256,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "side_effect": "read",
+    "summary": "head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file",
+    "words": [
+     "snapshot"
+    ]
+   },
+   {
+    "complete": true,
+    "examples": [
+     {
+      "args": [
+       "studio",
+       "do",
+       "branch.list",
+       "--input",
+       "{song}",
+       "--json"
+      ],
+      "description": "run the read-only workspace command branch.list",
+      "exit": 0
+     }
+    ],
+    "exit_codes": [
+     {
+      "code": 0,
+      "key": "ok",
+      "meaning": "success; a check that ran reports its verdict in result.outcome"
+     },
+     {
+      "code": 1,
+      "key": "internal",
+      "meaning": "internal error (a bug, never a verdict)"
+     },
+     {
+      "code": 2,
+      "key": "usage",
+      "meaning": "usage error: unknown command, bad option or parameter"
+     },
+     {
+      "code": 3,
+      "key": "io",
+      "meaning": "I/O error: file or folder missing or unreadable, store not openable"
+     },
+     {
+      "code": 4,
+      "key": "parse",
+      "meaning": "parse error: request or input document is not valid"
+     },
+     {
+      "code": 5,
+      "key": "validation",
+      "meaning": "validation error: content fails a workspace or plan check"
+     },
+     {
+      "code": 7,
+      "key": "refused",
+      "meaning": "refused: stale, locked, in use, read-only, existing target or no persistent store"
+     }
+    ],
+    "group": "do",
+    "id": "do",
+    "missing": [],
+    "needs": {
+     "base_revision": "optional",
+     "budget": false,
+     "consent": false,
+     "persistent_store": false
+    },
+    "outcomes": [],
+    "output_schema": {
+     "description": "the workspace command's result object",
+     "type": "object"
+    },
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "args": {
+       "items": {
+        "maxLength": 256,
+        "type": "string"
+       },
+       "maxItems": 16,
+       "type": "array"
+      },
+      "branch": {
+       "description": "branch whose head the envelope reports",
+       "maxLength": 256,
+       "minLength": 1,
+       "type": "string"
+      },
+      "command": {
+       "description": "mg.workspace.command/1 command name, e.g. branch.list",
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "params": {
+       "description": "that command's own params",
+       "type": "object"
+      }
+     },
+     "required": [
+      "command"
+     ],
+     "type": "object"
+    },
+    "side_effect": "write",
+    "summary": "run one mg.workspace.command/1 command as the person (--params: its params)",
+    "words": [
+     "do"
+    ]
+   }
+  ],
+  "exit_codes": [
+   {
+    "code": 0,
+    "key": "ok",
+    "meaning": "success; a check that ran reports its verdict in result.outcome"
+   },
+   {
+    "code": 1,
+    "key": "internal",
+    "meaning": "internal error (a bug, never a verdict)"
+   },
+   {
+    "code": 2,
+    "key": "usage",
+    "meaning": "usage error: unknown command, bad option or parameter"
+   },
+   {
+    "code": 3,
+    "key": "io",
+    "meaning": "I/O error: file or folder missing or unreadable, store not openable"
+   },
+   {
+    "code": 4,
+    "key": "parse",
+    "meaning": "parse error: request or input document is not valid"
+   },
+   {
+    "code": 5,
+    "key": "validation",
+    "meaning": "validation error: content fails a workspace or plan check"
+   },
+   {
+    "code": 6,
+    "key": "export",
+    "meaning": "export error: an export or generation produced no usable output"
+   },
+   {
+    "code": 7,
+    "key": "refused",
+    "meaning": "refused: stale, locked, in use, read-only, existing target or no persistent store"
+   },
+   {
+    "code": 8,
+    "key": "consent_required",
+    "meaning": "consent required before a provider may be contacted"
+   },
+   {
+    "code": 9,
+    "key": "budget",
+    "meaning": "budget limit reached; nothing further was sent"
+   },
+   {
+    "code": 10,
+    "key": "provider_failure",
+    "meaning": "provider failure without fallback (no silent switch, no automatic resend)"
+   }
+  ],
+  "host": {
+   "persistent_store": true,
+   "program": "midigenesis_ws"
+  },
+  "invalid_params": {
+   "code": "studio.usage.params",
+   "exit": 2
+  },
+  "placeholders": [
+   {
+    "meaning": "an existing song file: .mgl, MGL plan .json, .mid, .midi or .mgproj",
+    "name": "{song}"
+   },
+   {
+    "meaning": "an existing empty folder outside any song workspace (outputs are written there)",
+    "name": "{outdir}"
+   },
+   {
+    "meaning": "a song workspace folder; create it first with the setup arguments (midigenesis_ws only; hosts without a persistent store cannot run such examples)",
+    "name": "{project}",
+    "setup": [
+     "create",
+     "{project}",
+     "--title",
+     "catalog example"
+    ],
+    "setup_host": "midigenesis_ws"
+   }
+  ],
+  "schema": "mg.studio.catalog/1",
+  "version": {
+   "major": 1,
+   "minor": 3
+  }
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
