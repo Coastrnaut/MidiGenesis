@@ -1,0 +1,599 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 1042: core.r6_mgl_grammar_export
+    Start 1043: core.r6_mgl_grammar_conformance
+    Start 1044: governance.r6_mgl_grammar_fresh
+1/3 Test #1044: governance.r6_mgl_grammar_fresh ...***Failed  Required regular expression not found. Regex=[r6_mgl_grammar_fresh: OK
+]  0.01 sec
+FAIL: missing docs/mgl/grammar/mgl-1.ebnf: generate with midigenesis mgl grammar --out docs/mgl/grammar/mgl-1.ebnf
+FAIL: missing docs/mgl/grammar/mgl-1.grammar.json: generate with midigenesis mgl grammar --json --out docs/mgl/grammar/mgl-1.grammar.json
+FAIL: missing docs/mgl/grammar/mgl-1.grammar.schema.json: generate with midigenesis mgl grammar --schema --out docs/mgl/grammar/mgl-1.grammar.schema.json
+FAIL: no pointer to docs/mgl/grammar/mgl-1.ebnf in specs/149-mg-149-parser-and-ast/contracts/text-grammar.md
+FAIL: no pointer to docs/mgl/grammar/mgl-1.ebnf in docs/mgl/grammar.md
+FAIL: planted one-byte difference not detected
+r6_mgl_grammar_fresh: 6 failure(s)
+
+2/3 Test #1043: core.r6_mgl_grammar_conformance ...***Failed  Required regular expression not found. Regex=[r6_mgl_grammar_conformance: OK
+]  0.09 sec
+FAIL: C1 missing keyword ARTICULATION
+FAIL: C1 missing keyword AT
+FAIL: C1 missing keyword BAR
+FAIL: C1 missing keyword BARS
+FAIL: C1 missing keyword BEAT
+FAIL: C1 missing keyword BEND
+FAIL: C1 missing keyword BPM
+FAIL: C1 missing keyword CADENCE
+FAIL: C1 missing keyword CC
+FAIL: C1 missing keyword CHANNEL
+FAIL: C1 missing keyword CLEAR
+FAIL: C1 missing keyword COMPOSITION
+FAIL: C1 missing keyword DENSITY
+FAIL: C1 missing keyword DEVELOPMENT
+FAIL: C1 missing keyword ENERGY
+FAIL: C1 missing keyword ENGINE
+FAIL: C1 missing keyword FOLLOW
+FAIL: C1 missing keyword FROM
+FAIL: C1 missing keyword HARMONY
+FAIL: C1 missing keyword IN
+FAIL: C1 missing keyword INSTRUMENT
+FAIL: C1 missing keyword INTERVALS
+FAIL: C1 missing keyword KEY
+FAIL: C1 missing keyword LENGTH
+FAIL: C1 missing keyword LOCK
+FAIL: C1 missing keyword METER
+FAIL: C1 missing keyword MGL
+FAIL: C1 missing keyword MODULATE
+FAIL: C1 missing keyword MOTIF
+FAIL: C1 missing keyword MUTE
+FAIL: C1 missing keyword NOTE
+FAIL: C1 missing keyword PARAM
+FAIL: C1 missing keyword PATCH
+FAIL: C1 missing keyword PHRASE
+FAIL: C1 missing keyword PICKUP
+FAIL: C1 missing keyword PPQ
+FAIL: C1 missing keyword PROGRAM
+FAIL: C1 missing keyword REGISTER
+FAIL: C1 missing keyword REST
+FAIL: C1 missing keyword RHYTHM
+FAIL: C1 missing keyword ROLE
+FAIL: C1 missing keyword SECTION
+FAIL: C1 missing keyword SECTIONS
+FAIL: C1 missing keyword TEMPO
+FAIL: C1 missing keyword TENSION
+FAIL: C1 missing keyword THEME
+FAIL: C1 missing keyword TO
+FAIL: C1 missing keyword TRACK
+FAIL: C1 missing keyword TRANSFORM
+FAIL: C1 missing keyword TYPE
+FAIL: C1 missing keyword VARIATION
+FAIL: C1 missing keyword VELOCITY
+FAIL: C1 missing keyword VOICING
+FAIL: C10 statement keyword MGL of main-01.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-01.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-01.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-01.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-01.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-01.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-01.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-01.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-01.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-01.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-01.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-01.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-01.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-01.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-01.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-01.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-01.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-01.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-02.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-02.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-02.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-02.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-02.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-02.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-02.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-02.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-02.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-02.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-02.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-02.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-02.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-02.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-02.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-02.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-02.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-02.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-02.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-03.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-03.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-03.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-03.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-03.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-03.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-03.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-03.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-03.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-03.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-03.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-03.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-03.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-03.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-03.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-03.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-03.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-03.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-04.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-04.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-04.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-04.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-04.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-04.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-04.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-04.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-04.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-04.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-04.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-04.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-05.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-05.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-05.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-05.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-05.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-05.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-05.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-05.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-05.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-05.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-05.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-05.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-06.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-06.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-06.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-06.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-06.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-06.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-06.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-06.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-06.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-06.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-06.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-06.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-07.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-07.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-07.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-07.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-07.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-07.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-07.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-07.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-07.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-07.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-07.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-07.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-07.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-07.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-07.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-07.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-08.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-08.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-08.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-08.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-08.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-08.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-08.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-08.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-08.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-08.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-08.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-08.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-08.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-08.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-08.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-08.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-09.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-09.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-09.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-09.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-09.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-09.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-09.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-09.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-09.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-09.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-09.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-09.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-09.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-09.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-09.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-09.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-10.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-10.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-10.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-10.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-10.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-10.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-10.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-10.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-10.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-10.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-10.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-10.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-10.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-10.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-10.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-10.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-10.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-11.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-11.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-11.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-11.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-11.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-11.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-11.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-11.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-11.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-11.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-11.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-11.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-11.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-11.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-11.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-11.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-12.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-12.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-12.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-12.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-12.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-12.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-12.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-12.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-12.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-12.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-12.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-12.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-12.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-12.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-12.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-12.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-13.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-13.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-13.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-13.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-13.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-13.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-13.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-13.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-13.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-13.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-13.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-13.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-13.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-13.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-14.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-14.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-14.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-14.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-14.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-14.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-14.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-14.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-14.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-14.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-14.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-14.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-14.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-15.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-15.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-15.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-15.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-15.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-15.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-15.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-15.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-15.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-15.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-15.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-15.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-15.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-16.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-16.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-16.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-16.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-16.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-16.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-16.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-16.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-16.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-16.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-16.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-16.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-16.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-16.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-16.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-16.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-16.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-17.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-17.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-17.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-17.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-17.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-17.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-17.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-17.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-17.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-17.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-17.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-17.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-17.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-17.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-17.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-18.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-18.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-18.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-18.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-18.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-18.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-18.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-18.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-18.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-18.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-18.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-18.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-18.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-18.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-18.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-19.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-19.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-19.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-19.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-19.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-19.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-19.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-19.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-19.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-19.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-19.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-19.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-19.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-19.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-19.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-19.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-20.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-20.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-20.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-20.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-20.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-20.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-20.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-20.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-20.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-20.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-20.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-20.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-20.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-20.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-20.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-20.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-21.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-21.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-21.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-21.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-21.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-21.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-21.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-21.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-21.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-21.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-21.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-21.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-21.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-21.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-21.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-21.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-22.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-22.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-22.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-22.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-22.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-22.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-22.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-22.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-22.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-22.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-22.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-22.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-22.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-22.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-22.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-22.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-23.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-23.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-23.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-23.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-23.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-23.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-23.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-23.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-23.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-23.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-23.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-23.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-23.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-23.mgl leads no statement production
+FAIL: C10 statement keyword MGL of main-24.mgl leads no statement production
+FAIL: C10 statement keyword COMPOSITION of main-24.mgl leads no statement production
+FAIL: C10 statement keyword KEY of main-24.mgl leads no statement production
+FAIL: C10 statement keyword TEMPO of main-24.mgl leads no statement production
+FAIL: C10 statement keyword METER of main-24.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-24.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-24.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-24.mgl leads no statement production
+FAIL: C10 statement keyword SECTION of main-24.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-24.mgl leads no statement production
+FAIL: C10 statement keyword HARMONY of main-24.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-24.mgl leads no statement production
+FAIL: C10 statement keyword THEME of main-24.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-24.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-24.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-24.mgl leads no statement production
+FAIL: C10 statement keyword TRACK of main-24.mgl leads no statement production
+FAIL: planted defect not detected: production without sentence
+FAIL: planted defect not detected: sentence that does not parse
+FAIL: planted defect not detected: keyword not exercised
+FAIL: planted defect not detected: dangling non-terminal
+r6_mgl_grammar_conformance: 448 failure(s)
+
+3/3 Test #1042: core.r6_mgl_grammar_export ........***Failed  Required regular expression not found. Regex=[r6_mgl_grammar_export: OK
+]  0.93 sec
+FAIL: EBNF is empty, has CR or lacks the final LF
+FAIL: JSON is empty, has CR or lacks the final LF
+FAIL: schema is empty, has CR or lacks the final LF
+FAIL: table sha256 is not 64 hex characters: ''
+FAIL: EBNF header line missing: (* grammar midigenesis.mgl.grammar.v1 revision 1 table_sha256  *)
+FAIL: EBNF does not start with the generated-file comment
+FAIL: JSON grammar id differs
+FAIL: JSON revision differs
+FAIL: mglGrammarJsonText is not the canonical dump of mglGrammarJson
+FAIL: JSON grammar has no productions
+FAIL: JSON grammar text does not parse
+FAIL: table_sha256 is not sha256 of the compact dump without table_sha256
+FAIL: schema text is not the dump of mglGrammarJsonSchema
+r6_mgl_grammar_export_check: 13 failure(s)
+
+FAIL: in-process export check exit 1
+FAIL: mgl grammar  exit 2: error: unknown subcommand 'grammar'
+usage:
+  midigenesis mgl validate PLAN
+  midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+  midigenesis mgl inspect PLAN [--base FILE.mgproj]
+  midigenesis mgl revision PLAN PROJECT.mgproj
+  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+  midigenesis mgl schema [--out FILE]
+  midigenesis mgl examples [--out FILE]
+  midigenesis mgl coverage [--out FILE]
+  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+
+FAIL: mgl grammar  printed nothing
+FAIL: mgl grammar  --out exit 2: error: unknown subcommand 'grammar'
+usage:
+  midigenesis mgl validate PLAN
+  midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+  midigenesis mgl inspect PLAN [--base FILE.mgproj]
+  midigenesis mgl revision PLAN PROJECT.mgproj
+  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+  midigenesis mgl schema [--out FILE]
+  midigenesis mgl examples [--out FILE]
+  midigenesis mgl coverage [--out FILE]
+  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+
+FAIL: mgl grammar : --out bytes differ from stdout bytes
+FAIL: mgl grammar --json exit 2: error: unknown subcommand 'grammar'
+usage:
+  midigenesis mgl validate PLAN
+  midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+  midigenesis mgl inspect PLAN [--base FILE.mgproj]
+  midigenesis mgl revision PLAN PROJECT.mgproj
+  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+  midigenesis mgl schema [--out FILE]
+  midigenesis mgl examples [--out FILE]
+  midigenesis mgl coverage [--out FILE]
+  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+
+FAIL: mgl grammar --json printed nothing
+FAIL: mgl grammar --json --out exit 2: error: unknown subcommand 'grammar'
+usage:
+  midigenesis mgl validate PLAN
+  midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+  midigenesis mgl inspect PLAN [--base FILE.mgproj]
+  midigenesis mgl revision PLAN PROJECT.mgproj
+  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+  midigenesis mgl schema [--out FILE]
+  midigenesis mgl examples [--out FILE]
+  midigenesis mgl coverage [--out FILE]
+  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+
+FAIL: mgl grammar --json: --out bytes differ from stdout bytes
+FAIL: mgl grammar --schema exit 2: error: unknown option --schema
+usage:
+  midigenesis mgl validate PLAN
+  midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+  midigenesis mgl inspect PLAN [--base FILE.mgproj]
+  midigenesis mgl revision PLAN PROJECT.mgproj
+  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+  midigenesis mgl schema [--out FILE]
+  midigenesis mgl examples [--out FILE]
+  midigenesis mgl coverage [--out FILE]
+  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+
+FAIL: mgl grammar --schema printed nothing
+FAIL: mgl grammar --schema --out exit 2: error: unknown option --schema
+usage:
+  midigenesis mgl validate PLAN
+  midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+  midigenesis mgl inspect PLAN [--base FILE.mgproj]
+  midigenesis mgl revision PLAN PROJECT.mgproj
+  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+  midigenesis mgl schema [--out FILE]
+  midigenesis mgl examples [--out FILE]
+  midigenesis mgl coverage [--out FILE]
+  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+
+FAIL: mgl grammar --schema: --out bytes differ from stdout bytes
+FAIL: default form is not the EBNF text
+FAIL: --json is not the JSON grammar
+FAIL: --schema is not a JSON Schema
+FAIL: mgl grammar --out into a missing directory: expected exit 3, got 2
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/r6/mgl/grammar/export_cli.cmake:83 (message):
+  r6_mgl_grammar_export: 17 failure(s)
+
+
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   1.12 sec
+
+The following tests FAILED:
+	1042 - core.r6_mgl_grammar_export (Failed)
+	1043 - core.r6_mgl_grammar_conformance (Failed)
+	1044 - governance.r6_mgl_grammar_fresh (Failed)
+Errors while running CTest
