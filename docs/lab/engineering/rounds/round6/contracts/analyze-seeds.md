@@ -32,7 +32,8 @@ midigenesis_studio_core studio analyze seeds --spec PLAN.mgl|PLAN.json --n N [--
 Per-metric rules: statistics over the normalized value (0..1) of known seeds only; `mean` null when `known` = 0;
 `sd` (sample, n-1), `ci_low`, `ci_high` null when `known` < 2; `unknown_all` true when `known` = 0. An unknown value is
 never reported or aggregated as 0. Same arguments give byte-identical `result`; with `--clock` and `--seed` the whole
-envelope is byte-identical and both hosts print the same bytes.
+envelope is byte-identical and both hosts print the same bytes. The statistics are data, not verdicts: a completed run exits 0
+whatever the values are; only the errors below change the exit code.
 
 ## Errors (exit codes of the R6-061 table; no new code)
 

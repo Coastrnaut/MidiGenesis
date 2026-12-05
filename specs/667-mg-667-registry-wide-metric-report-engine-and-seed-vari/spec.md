@@ -38,7 +38,9 @@ the number of registered metrics, in registry order.
 legacy `midigenesis analyze --all`) depends on this one engine; a dropped metric would silently bias every experiment.
 
 **Independent Test**: `core.r6_registry_report` evaluates the bundled fixture songs and an empty song, compares the
-entry count and order with the registry, and checks the unknown labels.
+entry count and order with the registry, checks the unknown labels and scans the host sources (scenarios 1-3 and 5);
+`cli.r6_studio_analyze_seeds` compares the legacy `analyze --all` output with goldens captured before the change
+(scenario 4).
 
 **Acceptance Scenarios**:
 
@@ -89,8 +91,8 @@ each other and with a committed golden envelope; `core.r6_seed_variance` checks 
 6. **Given** `--n 0`, `--n 101`, a non-numeric `--n` or a missing `--spec`, **When** the command runs, **Then** it exits 2
    (usage) with a `studio.usage.*` error and evaluates nothing.
 7. **Given** a `--spec` file that does not exist, is not an MGL plan or does not compile, **When** the command runs,
-   **Then** it exits with the existing studio code for that error (3 I/O, 2 usage for a wrong file type, 4 parse or 5
-   validation) and prints no partial statistics.
+   **Then** it exits with the existing studio code for that error (3 I/O for an unreadable file, 2 usage for a wrong
+   file type, 5 validation for a plan that does not parse or compile) and prints no partial statistics.
 
 ---
 
@@ -118,19 +120,21 @@ each other and with a committed golden envelope; `core.r6_seed_variance` checks 
 - **FR-005**: No CLI, workspace CLI or MCP host MUST evaluate the whole registry except through the engine; the scan in
   `core.r6_registry_report` fails when another host source calls the registry-wide computation directly.
 - **FR-006**: The system MUST provide a seed-variance aggregation that, for N realisations of one generator spec,
-  reports per metric the known count, unknown count, mean, sample standard deviation (n-1) and a 95% percentile
-  bootstrap interval of the mean (bootstrap seed 20261203, 10,000 resamples, quantile type 7), using known values only.
+  reports per metric, over its normalized value (0..1), the known count, unknown count, mean, sample standard
+  deviation (n-1) and a 95% percentile bootstrap interval of the mean (bootstrap seed 20261203, 10,000 resamples, quantile type 7), using known values only.
 - **FR-007**: The aggregation MUST be deterministic: identical inputs give identical numbers and identical rendered
   bytes on every run.
 - **FR-008**: The studio command `studio analyze seeds --spec FILE --n N` MUST realise the MGL plan FILE with seeds 1..N
   (1 <= N <= 100), evaluate the registry for each realisation through the engine and answer in the studio JSON envelope
-  (`mg.studio.cli/1`) with the result schema of docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md.
+  (`mg.studio.cli/1`) with the result schema of docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md. The
+  statistics are data in `result`: a completed run exits 0 whatever the values are; only the errors of FR-009 change
+  the exit code.
 - **FR-009**: The command MUST use only the existing studio exit codes and error-code families (usage 2, I/O 3, parse 4,
   validation 5); it MUST introduce no new exit code.
 - **FR-010**: The command MUST be available in both studio hosts (`midigenesis_ws` and `midigenesis_studio_core`) with
   identical results, and `--spec FILE` MUST open the song envelope when neither `--project` nor `--input` is given.
-- **FR-011**: The result MUST carry the label `diagnostic, not quality` and MUST contain no personal path (only the file
-  name and sha256 of the spec).
+- **FR-011**: The result MUST carry the label `diagnostic, not quality` and MUST contain no personal path and no credential
+  (only the file name and sha256 of the spec).
 - **FR-012**: The feature MUST stay offline: no provider call, zero outbound connections, no file written, 0 USD; offline behaviour does not change.
 - **FR-013**: No `analyze --all` alias or second registry-wide command is added to the legacy `midigenesis` binary; experiments call only `midigenesis_ws studio ...`.
 
