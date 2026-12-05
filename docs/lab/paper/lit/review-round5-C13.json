@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round5-C13",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C13 (RP-086..RP-089, RP-130, red team RP-150): every change to lit/C13.json and argument-nodes/C13.md since review-round4-C13 (commit 525b01b5), i.e. commit 58ef5ce0 (round-4 fixes: Lehmkuhl, Grotschla, MuQ-Eval, Gui in R1/R2/R4, Zhang, SMART, ReaLchords, rubric, MusicRLVR, Khattar, Radzikowski; Dufour moved from contrary into R4 links; RT1-14, RT2-09, RT3-13 rewrite, RT3-14, RT4-11, claim-level CL-01..CL-04; revised_claim, counterargument, gaps, node) and commit 1d809e76 (code alignment: MG-622 coverage, CLI campaign unguarded, CLI metric count, unknown-value rules). Sorts after review-round4-C13, so its verdicts override earlier ones per reason+work_key.",
- "method": "Identity via OpenAlex with the bearer header (12 arXiv DOIs: OpenAlex ids, author counts, first and last authors and years all match the records). Every revision-3 cached PDF in C:/GIT/MidiGenesis/docs/pdf re-hashed: all match. Text extracted with pdftotext -layout; Lehmkuhl Table 1 and App. Table 4, Grotschla Fig. 5 and Radzikowski Table 1 read on rendered pages. Code statements checked with git show origin/main (a3408665), including .autonomy/ledger.json. Node words counted per field. Counting simulated with tools/integrate.py (load_reviews, countable and its per-link rule) on a copy of lit/ including this file.",
+ "scope": "Round-5 independent re-review of C13 (RP-086..RP-089, RP-130, red team RP-150): every change to lit/C13.json and argument-nodes/C13.md since review-round4-C13 (commit cf7ad654), i.e. commit 4ad63271 (round-4 fixes: Lehmkuhl, Grotschla, MuQ-Eval, Gui in R1/R2/R4, Zhang, SMART, ReaLchords, rubric, MusicRLVR, Khattar, Radzikowski; Dufour moved from contrary into R4 links; RT1-14, RT2-09, RT3-13 rewrite, RT3-14, RT4-11, claim-level CL-01..CL-04; revised_claim, counterargument, gaps, node) and commit b58910aa (code alignment: MG-622 coverage, CLI campaign unguarded, CLI metric count, unknown-value rules). Sorts after review-round4-C13, so its verdicts override earlier ones per reason+work_key.",
+ "method": "Identity via OpenAlex with the bearer header (12 arXiv DOIs: OpenAlex ids, author counts, first and last authors and years all match the records). Every revision-3 cached PDF in C:/GIT/MidiGenesis/docs/pdf re-hashed: all match. Text extracted with pdftotext -layout; Lehmkuhl Table 1 and App. Table 4, Grotschla Fig. 5 and Radzikowski Table 1 read on rendered pages. Code statements checked with git show origin/main (ef73eb90), including .autonomy/ledger.json. Node words counted per field. Counting simulated with tools/integrate.py (load_reviews, countable and its per-link rule) on a copy of lit/ including this file.",
  "links": [
   {
    "reason": "C13-R2",
@@ -211,7 +211,7 @@
   {
    "reason": "C13-R3",
    "verdict": "follows; answers the must_answer honestly; one stale code fact",
-   "comment": "The false premise is withdrawn and the replacement text matches the code on origin/main a3408665: src/evolution has evolution.cpp, local_refinement.cpp (line 1: hill climbing, bounded beam, simulated annealing, Pareto acceptance), diversity_search.cpp, campaign.cpp, staged_campaign.cpp; MG-622 guards are used only by src/mcp/evolution_tools.cpp (include at line 30, guard schema at line 965, refine call at line 844) and by tests; CLI campaign scores with analysis::compositeScore(analysis::computeMetrics(c), w) at src/evolution/campaign.cpp:160 and calls evolve at :164 with no guard, reached from src/cli/main.cpp:383. docs/lab/mcp-trial.md:22-23 records the gamed evolve_search winner (i22, contour_flat, A4/G4 69/67 oscillation, every objective in band). Stale: '(merged, not yet gated ...)': the origin/main ledger records MG-622 state pass on batch gate 20261203T181655Z (source revision ce8d55a2, commit a3408665). Minor: ReaLchords entropy clause (issue 9)."
+   "comment": "The false premise is withdrawn and the replacement text matches the code on origin/main ef73eb90: src/evolution has evolution.cpp, local_refinement.cpp (line 1: hill climbing, bounded beam, simulated annealing, Pareto acceptance), diversity_search.cpp, campaign.cpp, staged_campaign.cpp; MG-622 guards are used only by src/mcp/evolution_tools.cpp (include at line 30, guard schema at line 965, refine call at line 844) and by tests; CLI campaign scores with analysis::compositeScore(analysis::computeMetrics(c), w) at src/evolution/campaign.cpp:160 and calls evolve at :164 with no guard, reached from src/cli/main.cpp:383. docs/lab/mcp-trial.md:22-23 records the gamed evolve_search winner (i22, contour_flat, A4/G4 69/67 oscillation, every objective in band). Stale: '(merged, not yet gated ...)': the origin/main ledger records MG-622 state pass on batch gate 20261203T181655Z (source revision b337d5f6, commit ef73eb90). Minor: ReaLchords entropy clause (issue 9)."
   },
   {
    "reason": "C13-R4",
@@ -233,7 +233,7 @@
   {
    "statement": "MG-622 'merged, not yet gated' (C13-R3.argument_note; gaps)",
    "verdict": "stale",
-   "evidence": "origin/main .autonomy/ledger.json: MG-622 state 'pass', source_revision ce8d55a2, gate run 20261203T181655Z (commit a3408665, 2026-12-03 18:45 UTC); it was true at 753a1b38 when 1d809e76 was written"
+   "evidence": "origin/main .autonomy/ledger.json: MG-622 state 'pass', source_revision b337d5f6, gate run 20261203T181655Z (commit ef73eb90, 2026-12-03 18:45 UTC); it was true at e0efad1c when b58910aa was written"
   },
   {
    "statement": "an evolve_search winner was recorded gaming the metrics (docs/lab/mcp-trial.md)",
@@ -243,7 +243,7 @@
   {
    "statement": "CLI analyze reports 39 of about 110 registered metrics, src/cli/main.cpp:204-235 (gaps)",
    "verdict": "incomplete",
-   "evidence": "origin/main src/cli/main.cpp:204-209 emits computeMetrics (39 metric ids in src/analysis/analysis.cpp:238-559) and :219-226 also emits songMetrics from computeSongDescriptors (8 song.* metrics, src/analysis/metric_song.cpp:266-311, MG-623), present at 753a1b38 too. So the CLI reports 39 baseline plus 8 song-level metrics; '39' holds only for the pinned X6 build (experiments.md line 113, deviations.md item 5)."
+   "evidence": "origin/main src/cli/main.cpp:204-209 emits computeMetrics (39 metric ids in src/analysis/analysis.cpp:238-559) and :219-226 also emits songMetrics from computeSongDescriptors (8 song.* metrics, src/analysis/metric_song.cpp:266-311, MG-623), present at e0efad1c too. So the CLI reports 39 baseline plus 8 song-level metrics; '39' holds only for the pinned X6 build (experiments.md line 113, deviations.md item 5)."
   },
   {
    "statement": "unknown values: Pareto ranking incomparable or pessimistic (src/analysis/ranking.cpp); the composite differs (gaps)",
@@ -340,7 +340,7 @@
    "n": 6,
    "field": "reasons[2].argument_note; gaps",
    "severity": "fix",
-   "problem": "'which is why MG-622 melody guards exist (merged, not yet gated; ...)' and 'the MG-622 guards (merged, not yet gated)' are stale: the origin/main ledger records MG-622 pass on batch gate 20261203T181655Z (commit a3408665).",
+   "problem": "'which is why MG-622 melody guards exist (merged, not yet gated; ...)' and 'the MG-622 guards (merged, not yet gated)' are stale: the origin/main ledger records MG-622 pass on batch gate 20261203T181655Z (commit ef73eb90).",
    "wording": "argument_note: '(gated 2026-12-03; they cover the MCP evolve tools, while CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164)'; gaps: 'the MG-622 guards (gated 2026-12-03)'."
   },
   {

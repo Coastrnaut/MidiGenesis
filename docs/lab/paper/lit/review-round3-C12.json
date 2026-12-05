@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round3-C12",
  "date": "2026-12-03",
- "scope": "Round-3 independent re-review of C12 (RP-082..RP-085, RP-129), commit 095eb58f. Covers all 19 scout-merged items (12 links, 7 new contrary works); the revision-3 entries carried over from round 2 where relabelled or re-scored (FairServe, Li 2026); the dropped ICPE study; every argument_note; the absent no_direct_search strings; the search-log additions; and argument-nodes/C12.md. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason and work_key.",
+ "scope": "Round-3 independent re-review of C12 (RP-082..RP-085, RP-129), commit 4c430f5d. Covers all 19 scout-merged items (12 links, 7 new contrary works); the revision-3 entries carried over from round 2 where relabelled or re-scored (FairServe, Li 2026); the dropped ICPE study; every argument_note; the absent no_direct_search strings; the search-log additions; and argument-nodes/C12.md. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason and work_key.",
  "method": "Identity via OpenAlex with the bearer header (19 work IDs), Crossref (5 DOIs) and DataCite (16 arXiv DOIs). The OpenAlex title search for the USENIX paper hit HTTP 429 and was not retried; the USENIX PDF header was used instead. sha256 was recomputed for every docs/pdf copy named in the revision-3 entries (30 entry-file pairs, all match). Text was extracted with pdftotext -layout, and the reviewer read every locator for the new items. Directness for C12 = mechanism tested in LLM agents/applications or in LLM serving.",
  "links": [
   {

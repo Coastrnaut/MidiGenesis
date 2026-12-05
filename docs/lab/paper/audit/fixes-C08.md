@@ -1,7 +1,7 @@
 # RP-176 fixes for C08
 
 Source: audit/reread-C08.json (15 links, 20 defects: 1 major, 19 minor; 0 changes_counted). lit/C08.json was
-byte-identical to the pin bedb6b5b, so every fix was applied as written. Checks against cached texts: Hajic et al. 2016
+byte-identical to the pin 541a5aa6, so every fix was applied as written. Checks against cached texts: Hajic et al. 2016
 (hajic2016-ismir.pdf, Sec 3) gives the Spearman consensus bound as 0.814 (0.816 is the Pearson bound); Partitura
 (2206.01071.pdf) has the score-structure sentence in the unnumbered Introduction on p.2, Sec 2.4 on p.5 ("fill in
 missing information with plausible values, for instance, when loading a score from a MIDI file") and Sec 3.1 on p.6;

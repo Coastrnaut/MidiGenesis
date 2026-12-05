@@ -1,6 +1,6 @@
 # RP-176 fixes for C05
 
-Source audit: docs/lab/paper/audit/reread-C05.json. lit/C05.json was byte-identical to the pin bedb6b5b before the
+Source audit: docs/lab/paper/audit/reread-C05.json. lit/C05.json was byte-identical to the pin 541a5aa6 before the
 fixes, so every link-record fix below was applied as written.
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |

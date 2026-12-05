@@ -1,7 +1,7 @@
 # Research: RP-158 Round 6 inventory
 
 ## D1 - Pinned revision for citations
-- **Decision**: cite `path:line` at the branch base `089194fa`.
+- **Decision**: cite `path:line` at the branch base `f008bc68`.
 - **Rationale**: the worktree is clean at that commit; line numbers stay checkable after `main` moves.
 - **Alternatives**: cite `origin/main` head (moves under concurrent engineering merges; rejected).
 

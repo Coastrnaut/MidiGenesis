@@ -27,10 +27,10 @@
 
 ## Phase 4: User Story 2 - Know why governance.owner_scripts fails in CI (P2)
 
-**Independent test**: 2-3 run ids, one short evidence line each, a cause class, and whether it persists after 483cd629.
+**Independent test**: 2-3 run ids, one short evidence line each, a cause class, and whether it persists after 47579a21.
 
 - [X] T011 [P] [US2] `gh run list --workflow windows-ci --status failure` and `gh run view <id> --log-failed` into out/eng-support/rp172/ci/; grep governance.owner_scripts
-- [X] T012 [US2] Classify the cause (ps51-vs-7 | timeout | environment | other), check ancestry of 483cd629 in failing and passing heads, write section 4 of docs/lab/eng-support/python-check-profile.md
+- [X] T012 [US2] Classify the cause (ps51-vs-7 | timeout | environment | other), check ancestry of 47579a21 in failing and passing heads, write section 4 of docs/lab/eng-support/python-check-profile.md
 
 ## Phase 5: User Story 3 - Get a concrete fix per check (P3)
 

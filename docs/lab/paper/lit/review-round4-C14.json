@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round4-C14",
  "date": "2026-12-03",
- "scope": "Round-4 independent re-review of C14 (RP-090..RP-093, RP-131) as changed in commit a694d832, which answered red team RP-151 (lit/redteam-C14.json): the eight revision-3 merges (links Hu et al. 2023 for R2 and Nordmoen et al. 2021 for R3; contrary entries Yang et al. 2025 and Astolfi et al. 2024 for R1, Astolfi et al. again for R3, Kurin et al. 2022, Jakob and Blume 2014 and Royer et al. 2023 for R2, Stavseth et al. 2019 for R4), every red-team response (RT1-01..RT4-08, RTC-01..04), the dual directness fields (directness = widened C14 rule; directness_music_rule = round-2 music convention), the reason statuses, all four argument_note fields, both no_direct_search strings, revised_claim, counterargument and argument-nodes/C14.md. Sorts after review-round3-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "scope": "Round-4 independent re-review of C14 (RP-090..RP-093, RP-131) as changed in commit 3f54e213, which answered red team RP-151 (lit/redteam-C14.json): the eight revision-3 merges (links Hu et al. 2023 for R2 and Nordmoen et al. 2021 for R3; contrary entries Yang et al. 2025 and Astolfi et al. 2024 for R1, Astolfi et al. again for R3, Kurin et al. 2022, Jakob and Blume 2014 and Royer et al. 2023 for R2, Stavseth et al. 2019 for R4), every red-team response (RT1-01..RT4-08, RTC-01..04), the dual directness fields (directness = widened C14 rule; directness_music_rule = round-2 music convention), the reason statuses, all four argument_note fields, both no_direct_search strings, revised_claim, counterargument and argument-nodes/C14.md. Sorts after review-round3-*, so its verdicts override earlier ones for the same reason+work_key.",
  "method": "Identity via Crossref (7 DOIs: 10.52202/085713-3757, 10.52202/075280-2106, 10.52202/068431-0884, 10.3390/a7010166, 10.52202/075280-0740, 10.3389/frobt.2021.639173, 10.1177/2050312118822912), DataCite (10.48550/arXiv.2406.10429), OpenAlex with the bearer header (all 8 resolved by DOI: W4407422994, W7133252856, W7133242594, W2156900292, W7133241239, W3111726204, W2909282283, W4399794198; a later title search returned no results object and was not retried) and the arXiv API (2406.10429, 2012.04375, 2203.02697). sha256 of all 8 cached files in C:/GIT/MidiGenesis/docs/pdf recomputed: all match the recorded cache_sha256. Text extracted with pdftotext -layout (Europe PMC JATS XML stripped of tags) and every locator read by the reviewer, plus the surrounding sections where a finding depended on them (Hu Sec 4.2 and App. D.3; Kurin Sec 4.1.3; Royer Sec 5 Tables 1-2 and Sec 6; Nordmoen Sec III-B and Sec IV; Stavseth Results and Tables 1-3; Shadbahr Methods for missingness rates). Counts recomputed with the integrate.py countable() and provenance rule against all lit/review-*.json (scratch script; integrate.py not run, no shared artifact written).",
  "links": [
   {
@@ -104,7 +104,7 @@
    "direct_links": 1,
    "direct_links_music_rule_as_recorded": 0,
    "direct_links_music_domain_restriction": 1,
-   "comment": "Unchanged by a694d832 (only contrary entries added): Freitas and Guimaraes (indirect) and Jaques et al. (direct under the C14 rule). Yang and Astolfi are contrary and correctly not linked. Countable 2, direct 1."
+   "comment": "Unchanged by 3f54e213 (only contrary entries added): Freitas and Guimaraes (indirect) and Jaques et al. (direct under the C14 rule). Yang and Astolfi are contrary and correctly not linked. Countable 2, direct 1."
   },
   {
    "id": "C14-R2",
@@ -151,7 +151,7 @@
   {
    "reason": "C14-R3",
    "status": "narrowed",
-   "comment": "Consistent. R3 has been 'narrowed' since round 2, and a694d832 added more qualifiers to revised_text (valid region measure, cost of diversity, no music test). The red-team verdict 'stands' means no further narrowing was required. Add one line to note: 'red-team RP-151 verdict stands; status narrowed since round 2'. RT3-04's 'three independent groups' should read two (the Mouret/Clune/Stanley cluster with QDAIF; the Oslo group)."
+   "comment": "Consistent. R3 has been 'narrowed' since round 2, and 3f54e213 added more qualifiers to revised_text (valid region measure, cost of diversity, no music test). The red-team verdict 'stands' means no further narrowing was required. Add one line to note: 'red-team RP-151 verdict stands; status narrowed since round 2'. RT3-04's 'three independent groups' should read two (the Mouret/Clune/Stanley cluster with QDAIF; the Oslo group)."
   }
  ],
  "redteam_answers_review": {
@@ -169,7 +169,7 @@
   "verdict": "ok",
   "comment": "All revision>=3 links in C14.json (R1: Cideron, MetaCompose, Wu, Caccia; R2: Chen and Li, Emmerich and Deutz, Hu; R3: QDAIF, Kulesza and Taskar, Neumann, Nordmoen; R4: Gelbart, Bussemaker, Shadbahr) have source_url and cache_sha256, so integrate.py does not drop any on provenance. Revision-2 and unrevisioned links (Freitas and Guimaraes, Jaques, Akhter, Kapoor, Mouret and Clune, Pugh, Le Digabel and Wild, Sterne) have no source_url but pass the revision<3 rule. Contrary entries are not provenance-checked by integrate.py; all eight new ones carry source_url and sha256 anyway. Cache paths are now docs/pdf/..., not out/paper-cache as WORKER-BRIEF.md says; harmless."
  },
- "matrix_check": "claim-evidence-matrix.csv is stale. It predates both the round-3 merges and a694d832: no rows for the 11 round-3 links, Hu or Nordmoen, and it still lists arxiv:2606.09780 as an R3 link, though the link was moved to removed_links. Recomputed with integrate.py's rule against all reviews including this one: R1 2/1, R2 5/2, R3 3/1 (4/1 after the Nordmoen finding fix), R4 4/0 (countable/direct, C14 rule). Run tools/integrate.py.",
+ "matrix_check": "claim-evidence-matrix.csv is stale. It predates both the round-3 merges and 3f54e213: no rows for the 11 round-3 links, Hu or Nordmoen, and it still lists arxiv:2606.09780 as an R3 link, though the link was moved to removed_links. Recomputed with integrate.py's rule against all reviews including this one: R1 2/1, R2 5/2, R3 3/1 (4/1 after the Nordmoen finding fix), R4 4/0 (countable/direct, C14 rule). Run tools/integrate.py.",
  "argument_notes": [
   {
    "reason": "C14-R1",
@@ -195,7 +195,7 @@
  "no_direct_search_review": [
   {
    "reason": "C14-R3",
-   "verdict": "adequate; unchanged in a694d832",
+   "verdict": "adequate; unchanged in 3f54e213",
    "comment": "Nordmoen et al. is not music and does not change the closure. Round-3 assessment stands."
   },
   {
@@ -242,7 +242,7 @@
  "claims": [
   {
    "id": "C14",
-   "comment": "Round 4 (commit a694d832, red team RP-151): all 8 merged items verified (OpenAlex, Crossref or DataCite; sha256 match; locators read). Hu et al. becomes countable for R2 (indirect). Nordmoen et al. stays uncounted: its transfer result is misread (it favours MAP-Elites), inherited from the red team. Stavseth's finding repeats the abstract and misstates the condition: missingness level, not sample size, drives bias. The node and R4 note misattribute Shadbahr to low missingness (it used 25-50%). Astolfi's locator is Sec 3.1, not Sec 4. Directness: integrate.py counts the C14-rule review label; directness_music_rule is not a consistent second rule (Jaques and Freitas-R2 music studies labelled indirect) and should be recomputed as a music_domain restriction. The R2 concession should appear in revised_claim and the node explicitly. Counts R1 2/1, R2 5/2, R3 3/1 (4/1 after the Nordmoen fix), R4 4/0."
+   "comment": "Round 4 (commit 3f54e213, red team RP-151): all 8 merged items verified (OpenAlex, Crossref or DataCite; sha256 match; locators read). Hu et al. becomes countable for R2 (indirect). Nordmoen et al. stays uncounted: its transfer result is misread (it favours MAP-Elites), inherited from the red team. Stavseth's finding repeats the abstract and misstates the condition: missingness level, not sample size, drives bias. The node and R4 note misattribute Shadbahr to low missingness (it used 25-50%). Astolfi's locator is Sec 3.1, not Sec 4. Directness: integrate.py counts the C14-rule review label; directness_music_rule is not a consistent second rule (Jaques and Freitas-R2 music studies labelled indirect) and should be recomputed as a music_domain restriction. The R2 concession should appear in revised_claim and the node explicitly. Counts R1 2/1, R2 5/2, R3 3/1 (4/1 after the Nordmoen fix), R4 4/0."
   }
  ],
  "totals": {

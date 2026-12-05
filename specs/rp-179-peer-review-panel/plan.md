@@ -27,7 +27,7 @@ rules with a fake response, and JSON validation of every new review and report f
 **Project Type**: research documentation.
 **Performance Goals**: pass spend at or below 0.60 USD; each reviewer at or below 0.10 USD.
 **Constraints**: key only as bearer header, never logged; floor 0.03 USD of the daily budget kept; open access only;
-quotes under 15 words; results stay attributed to pin 6e97dd06; no product, spec-of-product or MG changes; no paid
+quotes under 15 words; results stay attributed to pin f30c9b8d; no product, spec-of-product or MG changes; no paid
 model calls; no T10 terms; no attribution lines.
 **Scale/Scope**: 20 claims, 80 reasons, 6 reviewer reports, expected 30-80 candidate links.
 

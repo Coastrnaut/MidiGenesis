@@ -8,7 +8,7 @@ FAccT / AIES / TISMIR ethics-track referee with a background in music, musicolog
 
 ## Claims covered
 
-C03, C05, C10, C14, C18, C19, framing: Abstract, sec 1, sec 9, Statement on AI assistance. Results are read as from the pinned build 6e97dd06.
+C03, C05, C10, C14, C18, C19, framing: Abstract, sec 1, sec 9, Statement on AI assistance. Results are read as from the pinned build f30c9b8d.
 
 ## Summary
 
@@ -26,7 +26,7 @@ The paper is unusually careful about what it does not claim (no quality, no priv
 
 ### ethics-01 (major; ethics; target C19, C03 and framing (Abstract, sec 1 Thesis, sec 3.2, sec 9))
 
-The plan language carries literal melodies written by the language model. MGL's THEME clause takes a MOTIF (a pitch sequence in scientific notation, e.g. `MOTIF D5 F5 A5`) with a RHYTHM, which the compiler realises and develops (docs/mgl/coverage-matrix.md at 6e97dd06: theme.motif 'compiled'). In X8, THEME appears in 54/54 Claude-direct, 40/55 Claude-tools, 26/46 Qwen-direct and 17/28 Qwen-tools plans (Table G8c): 137 of the 183 replayed plans contain model-written melodic material. That is the channel through which melodies memorised from Claude's or Qwen's training data can enter the notes, and the paper leaves it unexamined. C19 concedes that provenance does not trace training-data material, but the only screen offered compares a track's top line with a user-approved reference library, a set chosen for another purpose. Work on copying in generation measures against the training repertoire (Yin et al. 2022: trained symbolic models copied excerpts of training pieces in later epochs); memorisation is a property of the model that the system must guard at generation time (Cooper and Grimmelmann 2025); and screens on inputs or on lexical overlap miss memorised output (Roh et al., preprint: 91% similarity to originals through text filters). The framing 'training-free procedural generators' (C03) and 'seeded engines write the notes' (sec 1) reads as if the training-data question did not arise; for 137 plans the notes begin with an LLM's melody.
+The plan language carries literal melodies written by the language model. MGL's THEME clause takes a MOTIF (a pitch sequence in scientific notation, e.g. `MOTIF D5 F5 A5`) with a RHYTHM, which the compiler realises and develops (docs/mgl/coverage-matrix.md at f30c9b8d: theme.motif 'compiled'). In X8, THEME appears in 54/54 Claude-direct, 40/55 Claude-tools, 26/46 Qwen-direct and 17/28 Qwen-tools plans (Table G8c): 137 of the 183 replayed plans contain model-written melodic material. That is the channel through which melodies memorised from Claude's or Qwen's training data can enter the notes, and the paper leaves it unexamined. C19 concedes that provenance does not trace training-data material, but the only screen offered compares a track's top line with a user-approved reference library, a set chosen for another purpose. Work on copying in generation measures against the training repertoire (Yin et al. 2022: trained symbolic models copied excerpts of training pieces in later epochs); memorisation is a property of the model that the system must guard at generation time (Cooper and Grimmelmann 2025); and screens on inputs or on lexical overlap miss memorised output (Roh et al., preprint: 91% similarity to originals through text filters). The framing 'training-free procedural generators' (C03) and 'seeded engines write the notes' (sec 1) reads as if the training-data question did not arise; for 137 plans the notes begin with an LLM's melody.
 
 - Basis: doi:10.1007/s42979-022-01220-y (Yin 2022, full_text); arxiv:2404.12590 (Cooper 2025, full_text); arxiv:2507.17937 (Roh 2025, full_text)
 - Prior status: answer_insufficient. lit/C19.json revised_claim ('neither traces material a language model imports from its training data'); manuscript sec 9 bullet 'Not originality or legal non-infringement'; C19-R1 contrary entry (Extracting memorized pieces of (copyrighted) books). None names the MOTIF channel or its frequency in X8, and C03 does not mention it.
@@ -164,7 +164,7 @@ No refusals.
   as off-target (in-context copying in trained models; platform rhetoric).
 - Not read: AI-tribution (Barnett et al., AIES 2026) and the AIES version of record of Missing Melodies: the AAAI OJS
   download returned a bot-check page, which was not bypassed. AI-tribution is not listed as a candidate.
-- Repository facts checked at the pin (read-only, `git show 6e97dd06:...`): MGL `theme.motif` is compiled
+- Repository facts checked at the pin (read-only, `git show f30c9b8d:...`): MGL `theme.motif` is compiled
   (docs/mgl/coverage-matrix.md); genre profile names (src/generators/genre_profiles.cpp); scale tables
   (src/theory/scales_chords.cpp); `song.notes` returns pitch, timing and velocity per note
   (src/orchestration/song_tools.cpp). X8 THEME counts are from manuscript Table G8c.

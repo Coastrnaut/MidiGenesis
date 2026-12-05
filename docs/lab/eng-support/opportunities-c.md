@@ -1,6 +1,6 @@
 # RP-177 opportunities, theme C: evaluation, metrics, listening-free validity and statistics
 
-Tree read: 67611a81 (research/paper worktree, 2026-12-04)
+Tree read: 8bd65cb9 (research/paper worktree, 2026-12-04)
 RP-176 reread files read: none present (docs/lab/paper/audit/ held only manifest.json at read time and at write time)
 Literature queries: arXiv API; all:IDyOM; 2026-12-04; 3 hits, 1 kept (arxiv:2607.25787)
 Literature queries: arXiv API; all:"musical expectation" AND all:surprisal; 2026-12-04; 4 hits, 0 new kept (duplicate of the above)
@@ -27,7 +27,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 - Sources:
   - arxiv:2209.00182 | Sec. 3.1.3 (song-specific foreground model beats background), Sec. 3.3 and Fig. 7 right, Sec. 4.1.3 (Music Transformer below 1 bit for the last 30% of songs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted | "repetition is not random but follows a plan in which novelty is revealed"
   - arxiv:2607.25787 | Sec. 2 (LTM vs STM, PPM over orders, IC and entropy, Eq. 1); Sec. 1 (querying predictions while a sequence is built) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-2607.25787.pdf | open | "short-term model (STM), updated as the current sequence unfolds"
-- Code gap: `src/analysis/analysis.cpp:354` (67611a81) - melody.pitch_entropy is an order-0, position-free histogram entropy; `absent: grep -rniE "surpris|information content|ppm|variable.order|cross.entropy" src/analysis src/evolution include/midigenesis/analysis` (no hit)
+- Code gap: `src/analysis/analysis.cpp:354` (8bd65cb9) - melody.pitch_entropy is an order-0, position-free histogram entropy; `absent: grep -rniE "surpris|information content|ppm|variable.order|cross.entropy" src/analysis src/evolution include/midigenesis/analysis` (no hit)
 - Change: add an expectancy family in mg_core (`src/analysis/metric_expectancy.cpp`): a count-based variable-order model (PPM with a
   fixed escape method, orders 0..5) over the melody line's pitch, interval and inter-onset viewpoints, fitted online on the analysed song
   only (no corpus, no stored model, no training step), returning per-note information content and entropy. Registry metrics (neutral
@@ -60,7 +60,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   - arxiv:2010.07518 | Sec. 3.1 (structure string, Eq. 1 SDL), Sec. 3.3 (pair matching, cliques, search; 92% of human labels), Sec. 4.2 (sections from separators) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf | counted | "we model structural description as a form of data compression"
   - arxiv:2209.00182 | Sec. 3.3 (more than half of phrases repeat immediately; 79% of songs have 15-35% new material; Fig. 7 left) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted
   - url:colinraffel.com/publications/ismir2014mir_eval.pdf | Sec. 3.4 (boundary P/R/F within a window, pairwise label P/R/F, normalized conditional entropy) | C:/GIT/MidiGenesis/docs/lab/pdf/raffel2014.pdf | counted
-- Code gap: `src/analysis/metric_form.cpp:116` (67611a81) - form metrics reduce the bar self-similarity matrix to scalars (repeated-block coverage, boundary novelty) and return no phrase labels or sections; `src/analysis/structure_adherence.cpp:1` - sections are matched by order against the declared sections, never against a structure detected from the notes
+- Code gap: `src/analysis/metric_form.cpp:116` (8bd65cb9) - form metrics reduce the bar self-similarity matrix to scalars (repeated-block coverage, boundary novelty) and return no phrase labels or sections; `src/analysis/structure_adherence.cpp:1` - sections are matched by order against the declared sections, never against a structure detected from the notes
 - Change: add `analysis::detectStructure` in mg_core: from the existing transposition-normalized bar similarity (formSelfSimilarityMatrix)
   find matching phrase pairs of 2..16 bars, merge them into phrase sets, choose the labelling with the smallest structure description
   length (Dai et al. Eq. 1, h and g as documented defaults) by dynamic programming plus bounded search, and infer sections from
@@ -95,7 +95,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   - doi:10.1007/s00521-018-3849-7 | Sec. 3.4.1-3.4.3 (intra-set and inter-set distances, Gaussian KDE with Scott's rule, KLD and overlapped area) | C:/GIT/MidiGenesis/docs/lab/pdf/yang-lerch2020.pdf | counted
   - arxiv:2610.34477 | Abstract; Sec. 1 (at 780 samples per side default kernels rarely detect rotations, always detect mean shifts) | C:/GIT/MidiGenesis/docs/lab/pdf/2610.34477.pdf | counted | "a reported kernel distance state its sample budget"
   - arxiv:2511.07268 | Sec. 3.1 and Table 1 (KLD and OA ranked model checkpoints as listener ratings did) | C:/GIT/MidiGenesis/docs/lab/pdf/2511.07268.pdf | red-team | "FMD, KLD, and OA closely align with human judgments in ranking model quality"
-- Code gap: `include/midigenesis/analysis/diversity.h:99` (67611a81) - analyzeBatchDiversity reports duplicates, nearest-neighbour distances and coverage for one batch; `absent: grep -rniE "inter.?set|two.?sample|permutation test" src/analysis include/midigenesis/analysis` (only a comment in diversity.cpp:3)
+- Code gap: `include/midigenesis/analysis/diversity.h:99` (8bd65cb9) - analyzeBatchDiversity reports duplicates, nearest-neighbour distances and coverage for one batch; `absent: grep -rniE "inter.?set|two.?sample|permutation test" src/analysis include/midigenesis/analysis` (only a comment in diversity.cpp:3)
 - Change: add `analysis::compareSets(A, B, features)` in mg_core and `studio compare-sets` (JSON): per registered symbolic metric, the
   Yang-Lerch intra/inter-set distance densities with overlap area and KLD; one permutation two-sample test (energy distance on
   standardized metric vectors, fixed seed, 9,999 permutations); and a sensitivity profile computed at the given n by planting three
@@ -126,7 +126,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 - Sources:
   - arxiv:1512.04922 | Abstract; Sec. 1 and Fig. 1 (A/A test crosses the 95% line under continuous monitoring) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-1512.04922.pdf | open | "wholly unreliable if users endogenously choose samples sizes by continuously monitoring"
   - arxiv:2210.01948 | Abstract; Sec. 2.5-2.6 (Ville's inequality, sequential tests from e-processes) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-2210.01948.pdf | open | "remain valid at all stopping times"
-- Code gap: `include/midigenesis/analysis/paired_stats.h:31` (67611a81) - only fixed-n tests (Wilcoxon signed-rank, Holm, bootstrap); `specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md:65` - the A/B stop rule is a budget stop (80% of the cap), not an evidence stop
+- Code gap: `include/midigenesis/analysis/paired_stats.h:31` (8bd65cb9) - only fixed-n tests (Wilcoxon signed-rank, Holm, bootstrap); `specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md:65` - the A/B stop rule is a budget stop (80% of the cap), not an evidence stop
 - Change: add a paired sign e-process (betting on per-brief win/loss with a fixed grid mixture of bets) and a confidence sequence for the
   win probability to the one statistics package (R6-002's package; a mirror in paired_stats only if a product caller needs it); let a
   protocol or runner entry declare `Stopping rule: e-process (reject at E >= 1/alpha; stop for futility at the budget cap)`, used only by
@@ -157,7 +157,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   - arxiv:2610.03589 | Abstract; Sec. 5.1 (single-evaluator preference optimisation on MusicGen-small) | C:/GIT/MidiGenesis/docs/lab/pdf/2610.03589.pdf | red-team | "the targeted evaluator improves while other independent evaluators deteriorate"
   - doi:10.1007/s00521-018-3849-7 | Sec. 2.2.2, p. 4 (danger of custom metrics) | C:/GIT/MidiGenesis/docs/lab/pdf/yang-lerch2020.pdf | counted | "evaluating with a metric that is part of the system design"
   - arxiv:1511.01844 | Abstract; Sec. 3 (criteria largely independent) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1511.01844.pdf | counted
-- Code gap: `src/mcp/evaluation_tools.cpp:270` (67611a81) - evaluate.metrics returns every computeSymbolicMetrics value to any caller, role subsets included; `src/evolution/campaign.cpp:160` - campaigns optimise the composite over computeMetrics; precedent: `src/evolution/comparative_benchmark.cpp:704` keeps primaries out of the fitness
+- Code gap: `src/mcp/evaluation_tools.cpp:270` (8bd65cb9) - evaluate.metrics returns every computeSymbolicMetrics value to any caller, role subsets included; `src/evolution/campaign.cpp:160` - campaigns optimise the composite over computeMetrics; precedent: `src/evolution/comparative_benchmark.cpp:704` keeps primaries out of the fitness
 - Change: add an `exposure` field (`optimisable` / `audit`) to the R6-006 MetricCard and freeze an audit set by a seeded draw (at least
   one metric per family, none in the default composite weights or benchmark fitness), recorded with its hash. Loop-facing surfaces (role
   tool subsets of evaluate.metrics and evaluate.compare, critique prompt metric summaries, campaign and refine fitness, autonomous loop
@@ -189,7 +189,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 - Sources:
   - arxiv:1306.1461 | Sec. 2.3 (exact, recording, artist and version repetitions); Sec. 4.2 (artist filtering lowers reported accuracy) | C:/GIT/MidiGenesis/docs/lab/pdf/repro-sturm-gtzan-1306.1461.pdf | counted | "repetitions, mislabelings, and distortions"
   - doi:10.1007/978-3-030-58595-2_41 | Sec. 2.3 (training with test set feedback) | C:/GIT/MidiGenesis/docs/lab/pdf/2003.08505.pdf | counted | "Training with test set feedback leads to overfitting on the test set"
-- Code gap: `src/analysis/calibration.cpp:210` (67611a81) - split by `v % 4 == 3`; `src/analysis/calibration.cpp:128` and `:142` - electronic varies only by v % 3, v % 2 and tonic; `src/analysis/calibration.cpp:99` and `:103` - pop_rock progression, tempo and rhythm from v % 3 and (v / 3) % 3; `src/analysis/calibration.cpp:312` - held-out coverage computed on these pieces
+- Code gap: `src/analysis/calibration.cpp:210` (8bd65cb9) - split by `v % 4 == 3`; `src/analysis/calibration.cpp:128` and `:142` - electronic varies only by v % 3, v % 2 and tonic; `src/analysis/calibration.cpp:99` and `:103` - pop_rock progression, tempo and rhythm from v % 3 and (v / 3) % 3; `src/analysis/calibration.cpp:312` - held-out coverage computed on these pieces
 - Change: (1) add a split-leakage check (mg_core function plus `studio splits check`): for any declared split (calibration bands, E04/E32
   folds, sealed holdout vs tuning prompts and fixture sets) report cross-split pairs by transposition-invariant similarity (diversity
   fingerprints, R6-219 representations once present) and by shared generator rule inputs; a freeze refuses a split with an undeclared
@@ -217,7 +217,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 - Sources:
   - arxiv:2103.03098 | Sec. 4.1 (criteria to conclude: P(A > B) with percentile bootstrap, significant and meaningful); Sec. 4.2 (error rates of the criteria) | C:/GIT/MidiGenesis/docs/lab/pdf/2103.03098.pdf | counted | "statistically significant and meaningful"
   - arxiv:2606.20536 | Abstract (protocol); Sec. 4.1 (between-seed vs within-seed spread, CoV about 1.3%) | C:/GIT/MidiGenesis/docs/lab/pdf/2606.20536.pdf | counted | "treat any FID gap below the empirically measured"
-- Code gap: `src/mcp/evaluation_tools.cpp:474` (67611a81) - compare computes one metric vector per version and the relation from raw deltas, with no noise floor
+- Code gap: `src/mcp/evaluation_tools.cpp:474` (8bd65cb9) - compare computes one metric vector per version and the relation from raw deltas, with no noise floor
 - Change: add optional `reseed: k` to evaluate.compare and `studio compare` (default 0 keeps today's output, now labelled `single
   realisation`): realise each version's plan k times with distinct engine seeds (plan replay, R6-009), report per metric P(A > B) over the
   k x k pairs with a percentile bootstrap interval, label rows `indistinguishable` when the interval contains 0.5, and compute dominance
@@ -246,7 +246,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 - Sources:
   - doi:10.1007/s42979-022-01220-y | Use cases 1-2 and Eq. 1 (originality score OS = 1 - max similarity; baseline from the corpus; originality as a function of time) | C:/GIT/MidiGenesis/docs/lab/pdf/yin2022-originality-report.pdf | counted
   - arxiv:2509.13658 | Abstract; Sec. 1-2 (binary piano roll, search over shifts, transpositions and duration ratios; no model training) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2509.13658.pdf | counted
-- Code gap: `src/analysis/analysis.cpp:641` (67611a81) - the screen flags at a fixed threshold on maximum n-gram overlap, with no baseline distribution and no time profile
+- Code gap: `src/analysis/analysis.cpp:641` (8bd65cb9) - the screen flags at a fixed threshold on maximum n-gram overlap, with no baseline distribution and no time profile
 - Change: hand to R6-219/R6-020 as added evidence: a within-reference baseline (leave-one-out originality scores) reported beside every
   screen result, an originality-over-time curve, and an optional piano-roll representation for polyphonic tracks.
 - Acceptance test: offline: on R6-018 planted copies the piano-roll representation reaches similarity 1.0 for exact and time-scaled

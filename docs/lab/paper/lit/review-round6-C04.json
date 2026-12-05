@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round6-C04",
  "date": "2026-12-03",
- "scope": "Round-6 narrow confirmation pass for C04 (RP-050..RP-053, RP-121), as review-round5-C04.json asked: check that its issues 1-14 were applied correctly by commit eece28c3 (diff f0b3dc10..eece28c3, f0b3dc10 being the commit that added review-round5-C04.json; no C04 file changed after eece28c3). Focus: the two new source_url pins (AECP arXiv 2610.06481, CooperBench arXiv 2601.13295), Zhang et al. Table 4 counts, AECP and CooperBench wording, CoComposer scale attribution, the node (<=275 words) and the claimed counts R1 7/2, R2 8/3, R3 4/1, R4 3/2. File name sorts after review-round5-*, so its link verdicts override earlier ones per reason and work_key.",
- "method": "Diff: git diff --word-diff f0b3dc10 eece28c3 -- lit/C04.json, argument-nodes/C04.md, search-log-C04.jsonl. Identity: arXiv API (export.arxiv.org id_list) for 2610.06481, 2601.13295, 2509.00132, 2502.08788 and DataCite for 10.48550/arXiv.2610.06481 and 10.48550/arXiv.2601.13295; OpenAlex NOT called this round (it returns HTTP 429; no keyless call), so the OpenAlex identity checks were deferred during this review; follow-up openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries (round 5 had checked W7220709587 and W7125231248 with the bearer key, both 200). Provenance: fetched https://arxiv.org/pdf/2610.06481 and https://arxiv.org/pdf/2601.13295 (HTTP 200, application/pdf, generic User-Agent) and recomputed sha256 of the served bytes and of the docs/pdf copies of 7 files. Text via pdftotext -layout; every locator below read by this reviewer. Counting simulated with tools/integrate.py (load_reviews, countable, norm_key and the revision>=3 provenance rule) over all lit/review-*.json with this file added. Code facts re-checked against origin/main 85739b61.",
+ "scope": "Round-6 narrow confirmation pass for C04 (RP-050..RP-053, RP-121), as review-round5-C04.json asked: check that its issues 1-14 were applied correctly by commit 6b3f0b32 (diff f00f16d8..6b3f0b32, f00f16d8 being the commit that added review-round5-C04.json; no C04 file changed after 6b3f0b32). Focus: the two new source_url pins (AECP arXiv 2610.06481, CooperBench arXiv 2601.13295), Zhang et al. Table 4 counts, AECP and CooperBench wording, CoComposer scale attribution, the node (<=275 words) and the claimed counts R1 7/2, R2 8/3, R3 4/1, R4 3/2. File name sorts after review-round5-*, so its link verdicts override earlier ones per reason and work_key.",
+ "method": "Diff: git diff --word-diff f00f16d8 6b3f0b32 -- lit/C04.json, argument-nodes/C04.md, search-log-C04.jsonl. Identity: arXiv API (export.arxiv.org id_list) for 2610.06481, 2601.13295, 2509.00132, 2502.08788 and DataCite for 10.48550/arXiv.2610.06481 and 10.48550/arXiv.2601.13295; OpenAlex NOT called this round (it returns HTTP 429; no keyless call), so the OpenAlex identity checks were deferred during this review; follow-up openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries (round 5 had checked W7220709587 and W7125231248 with the bearer key, both 200). Provenance: fetched https://arxiv.org/pdf/2610.06481 and https://arxiv.org/pdf/2601.13295 (HTTP 200, application/pdf, generic User-Agent) and recomputed sha256 of the served bytes and of the docs/pdf copies of 7 files. Text via pdftotext -layout; every locator below read by this reviewer. Counting simulated with tools/integrate.py (load_reviews, countable, norm_key and the revision>=3 provenance rule) over all lit/review-*.json with this file added. Code facts re-checked against origin/main b7fdcf55.",
  "links": [
   {
    "reason": "C04-R2",
@@ -171,7 +171,7 @@
    "comment": "Simulated: NP-Bench (direct), Brun et al. (indirect), CooperBench (direct, now counted). Matches the claimed 3/2."
   }
  ],
- "matrix_check": "claim-evidence-matrix.csv in the worktree still shows AECP (row 79) and CooperBench R4 (row 90) as counted False, i.e. it was not regenerated after eece28c3; the lead should rerun python -I tools/integrate.py. Simulation with all review files including this one: R1 7/2, R2 8/3, R3 4/1, R4 3/2, the counts eece28c3 claims. Every reason has >=2 counted links.",
+ "matrix_check": "claim-evidence-matrix.csv in the worktree still shows AECP (row 79) and CooperBench R4 (row 90) as counted False, i.e. it was not regenerated after 6b3f0b32; the lead should rerun python -I tools/integrate.py. Simulation with all review files including this one: R1 7/2, R2 8/3, R3 4/1, R4 3/2, the counts 6b3f0b32 claims. Every reason has >=2 counted links.",
  "argument_notes": [
   {
    "reason": "C04-R1",
@@ -198,7 +198,7 @@
   "files": [
    "lit/redteam-C04.json (the only lit/redteam-C04*.json file)"
   ],
-  "count": "49 responses, all with answer_type; unchanged by eece28c3 apart from the issue-13 'Superseded' prefixes and the RT1-08 and RT3-12 round4_completion rewordings.",
+  "count": "49 responses, all with answer_type; unchanged by 6b3f0b32 apart from the issue-13 'Superseded' prefixes and the RT1-08 and RT3-12 round4_completion rewordings.",
   "remaining_issues": [
    {
     "id": "RT2-01 round4_completion",
@@ -216,13 +216,13 @@
   "comment": "Head of the claim (four mechanisms can structure a task within one agent or several) follows from R1-R4, each with >=3 counted links; the qualifier 'gained over one agent only under specific conditions' is now consistent with AECP and Kim et al. Finance."
  },
  "code_alignment": {
-  "changed_in_eece28c3": "No code facts added or changed; the X4 and lock/revision statements are as in round 5.",
-  "checked_against": "origin/main 85739b61",
+  "changed_in_6b3f0b32": "No code facts added or changed; the X4 and lock/revision statements are as in round 5.",
+  "checked_against": "origin/main b7fdcf55",
   "facts": [
    {
     "text": "stale edits refused (R2/R4 notes, node X4 line)",
     "verdict": "matches",
-    "source": "src/workspace/service.cpp:495 (ws.service.stale; line moved by one since round 5's a3408665); src/cli_ws/ws_cli.h:21 kExitRefused = 7"
+    "source": "src/workspace/service.cpp:495 (ws.service.stale; line moved by one since round 5's ef73eb90); src/cli_ws/ws_cli.h:21 kExitRefused = 7"
    },
    {
     "text": "lock checks (R2/R4 notes, node)",
@@ -244,7 +244,7 @@
  "claims": [
   {
    "id": "C04",
-   "comment": "Round 6 narrow confirmation (eece28c3): all 14 round-5 issues applied; both source_url pins verified (served arXiv PDF sha256 = cache_sha256 for AECP and CooperBench, both v2); Zhang Table 4 counts exact; AECP Sec 4.3/5.1 and CooperBench Sec 5 wording verified; CoComposer predictor attribution, n = 20 and GPT-4o backbone verified. Counts after this review R1-R4 7/2, 8/3, 4/1, 3/2 (simulated). Three minor leftovers (R6-1..R6-3) and one optional (R6-4); none affects counting or the node. OpenAlex identity for AECP and CooperBench: 429 during this review (arXiv API and DataCite agree); openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries. No new red team needed."
+   "comment": "Round 6 narrow confirmation (6b3f0b32): all 14 round-5 issues applied; both source_url pins verified (served arXiv PDF sha256 = cache_sha256 for AECP and CooperBench, both v2); Zhang Table 4 counts exact; AECP Sec 4.3/5.1 and CooperBench Sec 5 wording verified; CoComposer predictor attribution, n = 20 and GPT-4o backbone verified. Counts after this review R1-R4 7/2, 8/3, 4/1, 3/2 (simulated). Three minor leftovers (R6-1..R6-3) and one optional (R6-4); none affects counting or the node. OpenAlex identity for AECP and CooperBench: 429 during this review (arXiv API and DataCite agree); openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries. No new red team needed."
   }
  ],
  "issues": [
@@ -299,7 +299,7 @@
   "code_facts_checked": 2,
   "code_facts_mismatched": 0,
   "count_changes": [
-   "none vs the eece28c3 claim: R2 8/3 and R4 3/2 confirmed by simulation"
+   "none vs the 6b3f0b32 claim: R2 8/3 and R4 3/2 confirmed by simulation"
   ]
  }
 }

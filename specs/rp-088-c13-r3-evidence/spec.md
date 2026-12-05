@@ -44,7 +44,7 @@ Standing lead decisions (recorded, not re-asked):
 - `no_direct_search` is a one-line string; the full query trail goes in `lit/search-log-C13.jsonl`, tagged RP-088.
 - The reviewer checklist (`checklists/evidence.md`) stays open for the independent reviewer; when implement flags it,
   note it and proceed.
-- `lit/C13.json` was updated by the review-fix pass (commit f274dff4); re-read it immediately before any edit.
+- `lit/C13.json` was updated by the review-fix pass (commit 560379dd); re-read it immediately before any edit.
 - Closure counts only reviewed (counted) links; merged links end "awaiting re-review". Audit trace tables stay inside
   this feature directory.
 

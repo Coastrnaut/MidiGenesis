@@ -1,6 +1,6 @@
 # RP-176 fixes for C17
 
-Source audit: docs/lab/paper/audit/reread-C17.json (pin bedb6b5b). lit/C17.json was unchanged since the pin, so every
+Source audit: docs/lab/paper/audit/reread-C17.json (pin 541a5aa6). lit/C17.json was unchanged since the pin, so every
 record fix was applied as written. 12 defects: 9 record fixes applied (plus the arXiv version field of the
 arxiv:2010.07518 link under R2 and R3, per brief rule 6), 3 manuscript/reference items passed to the lead.
 

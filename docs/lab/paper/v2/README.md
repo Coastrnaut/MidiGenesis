@@ -2,7 +2,7 @@
 
 Built before the Round 6 evidence pack (R6-090) exists, so that the Paper v2 update after results land is
 substitution and branch selection, and so that the grading rules were fixed before any result was seen. Nothing here
-contains a Round 6 result. The manuscript (`../manuscript.md`, pinned to build 6e97dd06) is not changed by this
+contains a Round 6 result. The manuscript (`../manuscript.md`, pinned to build f30c9b8d) is not changed by this
 pre-build.
 
 ## Contents
@@ -81,3 +81,13 @@ strengthen a claim:
   (step 2) before substitution.
 - **R-11 Reason grades.** claim-strength.md grades claims only; reason grades are derived with the same rubric and
   the derivation is calibrated to reproduce all 20 claim grades (G-4).
+
+## Commit ids after the 2026-12-05 history rewrite (RP-187)
+
+2026-12-05: engineering rewrote the repository history (owner-directed), so every commit has a new id; file content
+is identical at the new ids except `.autonomy/evidence`, `.autonomy/checkpoints` and `.autonomy/logs`, which left the
+history and are kept local only. RP-187 re-pointed the commit ids in research-owned files to the new ids at the same
+length. Later the same day the owner directed that the frozen files be re-pointed too and the map deleted:
+`docs/lab/paper/preregistration.json` and `docs/lab/paper/exp/x8-plan.md` changed only in their commit ids (one each;
+map-substituted old bytes equal the new bytes) and their hashes were updated in `artifact-manifest.json` and
+`exp/x8-results.json`. `decision-rules.md` cites no commit and keeps its sha256. Counts: `specs/rp-187-commit-repoint/status.md`.

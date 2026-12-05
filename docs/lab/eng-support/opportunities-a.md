@@ -1,7 +1,7 @@
 # RP-177 opportunities, theme A: symbolic generation, constraint solving and search
 
-Tree read: f0b25b99 (research/paper worktree; `git diff --stat 67611a81 f0b25b99 -- src include` is empty, so every
-code reference below holds at 67611a81 too)
+Tree read: a1ce75bd (research/paper worktree; `git diff --stat 8bd65cb9 a1ce75bd -- src include` is empty, so every
+code reference below holds at 8bd65cb9 too)
 RP-176 reread files read: reread-C11.json (arrived while writing; its three engineering_opportunities concern
 prompt variants, reasoning-effort mapping and token/cost frontiers, all theme B/C, none theme A); no other reread file
 present at the final check, 2026-12-04
@@ -45,9 +45,9 @@ compiled. The guide steers models away from the only development device MGL has.
   - doi:10.1007/s10601-010-9101-4 | p.5 section 1.3 "Controlling Markov chain generation" (non-local constraints violate the Markov/Bellman assumption; combinatorial search required) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/pachet2011-markov-constraints.pdf | open | "imposing that the first and last elements are equal obviously violates the Markovian hypothesis"
   - arxiv:2209.00182 | p.1 section 1 (long-term repetition does not emerge by itself; pasting phrases into a template cannot reproduce real songs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted | "long-term repetition structure, does not seem to emerge automatically"
   - doi:10.24963/ijcai.2025/1130 | p.1 section 1 (a CP model guarantees the rules in every solution) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/ijcai2025-1130-cp-chords.pdf | open
-- Code gap: `include/midigenesis/generators/melody_search.h:29` (f0b25b99) - MelodyProblem holds only per-slot
+- Code gap: `include/midigenesis/generators/melody_search.h:29` (a1ce75bd) - MelodyProblem holds only per-slot
   domains, a leap limit and a repeat flag; there is no way to declare that slot j equals slot i plus a transposition.
-- Code gap: `src/generators/melody_search.cpp:81` (f0b25b99) - transitionOk checks only slot i against slot i+1;
+- Code gap: `src/generators/melody_search.cpp:81` (a1ce75bd) - transitionOk checks only slot i against slot i+1;
   backwardReach, suffixCounts and solveMinCost all assume this chain structure.
 - Change: add `ties` to MelodyProblem: a list of (source slot range, target slot start, transposition in scale
   steps or semitones, optional rhythm-equal flag). Solve by variable elimination (tied slots become views of their
@@ -86,9 +86,9 @@ compiled. The guide steers models away from the only development device MGL has.
   - doi:10.1007/s10462-022-10149-w | p.1 abstract; section 4 "Brief review and simple explanation of QX" (PDF p.8) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/rodler2022-quickxplain.pdf | open | "an irreducible subset with a particular (monotone) property"
   - doi:10.31224/7995 | p.1 abstract; Table 4 (PDF p.9) and repair-effect results (PDF p.11) | C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf | counted | "localized counterexamples improved strict repair success by 10.83 percentage points"
   - arxiv:2402.08115 | p.9 section 5.2 "Critique consideration" and Table 1 (binary vs first-error vs all-errors feedback) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2402.08115.pdf | red-team | "very little difference between these three conditions"
-- Code gap: `src/generators/melody_search.cpp:19` (f0b25b99) - every solver reports infeasibility through one
+- Code gap: `src/generators/melody_search.cpp:19` (a1ce75bd) - every solver reports infeasibility through one
   `search.infeasible` message with no constraint identities.
-- Code gap: `src/mcp/melody_tools.cpp:203` (f0b25b99) - `melody.constrained` forwards that error unchanged; the
+- Code gap: `src/mcp/melody_tools.cpp:203` (a1ce75bd) - `melody.constrained` forwards that error unchanged; the
   caller learns neither which of register, max_leap, chord_tones_on_strong_beats, end_pitch_class or bars conflict
   nor a minimal relaxation.
 - Change: name every constraint of a MelodyProblem/SearchConstraints request (per-slot anchors, register bounds,
@@ -126,9 +126,9 @@ compiled. The guide steers models away from the only development device MGL has.
   - doi:10.1109/taffc.2017.2737984 | p.7 sections 5.4 and 6.1 (move types, first descent, backtrack 4 slices); p.9 Fig. 8-9 (objective over moves) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf | counted
   - doi:10.1016/j.eswa.2013.05.071 | p.9 section 4 (VNS vs GA, 100 paired runs, p = 0.016 and 5.4e-15) | C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf | counted | "VNS is able to find a better solution than the GA"
   - bhandari2024-motifs-W4395093993 | p.4 section 2 "Symbolic Methods" (MorpheuS limits: patterns repeat without development, no structure evaluation) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2403.07995.pdf | red-team | "Morpheus is restricted in developing motifs, primarily repeating patterns"
-- Code gap: `src/evolution/local_refinement.cpp:56` (f0b25b99) - refine() draws random catalog mutations; the four
+- Code gap: `src/evolution/local_refinement.cpp:56` (a1ce75bd) - refine() draws random catalog mutations; the four
   methods (line 33 onward) have no neighbourhood structures, no neighbourhood switching and no tie preservation.
-- Code gap: `src/generators/song.cpp:278` (f0b25b99) - TENSION is applied once per section by applyTension; no step
+- Code gap: `src/generators/song.cpp:278` (a1ce75bd) - TENSION is applied once per section by applyTension; no step
   checks or improves the realised curve against the declared one.
 - Change: add `RefinementMethod::Vns` with three neighbourhoods (change1, swap, slice) applied in first-descent order
   over pitch only (onsets and durations frozen), a seeded perturbation on local optima and a move filter that
@@ -167,9 +167,9 @@ compiled. The guide steers models away from the only development device MGL has.
   - doi:10.1023/a:1009897225381 | p.8 section 2.3 "Problem Structuring" (harmonisation plan, then a simple constraint realisation) | C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1023_A_1009897225381.pdf | counted | "This plan represents the harmonic intention of the piece"
   - arxiv:2608.12426 | p.1 abstract; p.2 findings 1-3 (all-k success 5.7% at k=8; planning does not move the threshold) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2608.12426.pdf | counted | "Only raising the per-constraint pass rate helps."
   - doi:10.31224/7995 | p.1 abstract (symbolic-first variant used 78.7% fewer model calls; a contract placed before generation lowered first-attempt satisfaction) | C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf | counted
-- Code gap: `src/mgl/parser.cpp:20` (f0b25b99) - theme items are MOTIF, RHYTHM, DEVELOPMENT, INTERVALS and TRANSFORM;
+- Code gap: `src/mgl/parser.cpp:20` (a1ce75bd) - theme items are MOTIF, RHYTHM, DEVELOPMENT, INTERVALS and TRANSFORM;
   MOTIF accepts only pitch names or R (line 968).
-- Code gap: `src/orchestration/prompt_kit.cpp:205` (f0b25b99) - the songwriter guide has to warn that a written
+- Code gap: `src/orchestration/prompt_kit.cpp:205` (a1ce75bd) - the songwriter guide has to warn that a written
   THEME ignores chord changes and must match the loop length.
 - Change: add a theme item `DEGREES` (name open) whose tokens are category letters with optional direction and
   size hints (C, L, A, S, X, R; `+`/`-` contour; `^`/`v` leap) aligned with RHYTHM; the compiler realises each
@@ -208,9 +208,9 @@ compiled. The guide steers models away from the only development device MGL has.
   - doi:10.30535/mto.28.3.8 | p.2 paragraphs [0.1] and [1.1] (tonic in verse, pre-dominant to dominant in prechorus, cadence at chorus onset) | C:/GIT/MidiGenesis/docs/lab/pdf/mto-nobile2022-teleology.pdf | counted | "a cadential arrival on tonic at the beginning of the chorus"
   - arxiv:2010.07518 | p.6 section on harmony by position (Fig. 6; V-I transition 0.94 at section ends vs 0.47 elsewhere) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf | counted | "the V is a more common ending within a section"
   - doi:10.30535/mto.17.1.8 | pp.4-5 paragraph [2.9] and Table 4 (118 of 200 songs have sectional cadences; V-I 32%, IV-I 18.5%) | C:/GIT/MidiGenesis/docs/lab/pdf/mto-temperley2011-cadential-iv.pdf | counted | "Out of the 200 songs in the list, 118 have cadences"
-- Code gap: `src/generators/song.cpp:183` (f0b25b99) - endCadence is Half only for `build`/`rise`; every other
+- Code gap: `src/generators/song.cpp:183` (a1ce75bd) - endCadence is Half only for `build`/`rise`; every other
   non-final section, including `prechorus`, gets Authentic; nothing constrains the first chord of the next section.
-- Code gap: `src/generators/rhythm_arrangement.cpp:533` (f0b25b99) - energyFor has no `prechorus` entry, so a
+- Code gap: `src/generators/rhythm_arrangement.cpp:533` (a1ce75bd) - energyFor has no `prechorus` entry, so a
   prechorus gets the 0.5 default (same as a verse) instead of a build level.
 - Change: introduce section form functions (initiation, buildup, arrival, plateau, closing) derived from section
   types (prechorus/build/rise = buildup, chorus after a buildup = arrival) and a per-form option
@@ -253,11 +253,11 @@ compiled. The guide steers models away from the only development device MGL has.
   - doi:10.1109/tmm.2022.3161851 | p.8 section VII, discussion of Table III (theme gap; the model mistimes theme reuse) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2111.04093.pdf | counted | "difficulty learning the timing to reuse a theme"
   - zhou2024-can-W4401306660 | p.2 section 1, Figure 1 discussion (models copy the motif or miss form AB) | C:/GIT/MidiGenesis/docs/lab/pdf/2407.21531.pdf | red-team | "merely replicates the provided motif, adding no new elements"
   - doi:10.14746/ism.2021.21.4 | p.5 (journal p.61) on thematic concept albums (recurring musical elements across songs) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/ism2021-concept-albums.pdf | open | "leitmotifs or other kinds of recurring musical elements"
-- Code gap: `src/mgl/compiler.cpp:464` (f0b25b99) - DEVELOPMENT develops every second statement with one fixed
+- Code gap: `src/mgl/compiler.cpp:464` (a1ce75bd) - DEVELOPMENT develops every second statement with one fixed
   transform; no per-section choice, no similarity target.
-- Code gap: `include/midigenesis/composer/album.h:70` (f0b25b99) - Track has key, tempo, energy and slot but no motif
+- Code gap: `include/midigenesis/composer/album.h:70` (a1ce75bd) - Track has key, tempo, energy and slot but no motif
   use plan; Motif (line 42) is only a name and an MGL body.
-- Code gap: `src/orchestration/prompt_kit.cpp:201` (f0b25b99) - the model guide says DEVELOPMENT is not generated.
+- Code gap: `src/orchestration/prompt_kit.cpp:201` (a1ce75bd) - the model guide says DEVELOPMENT is not generated.
 - Change: (1) MGL `DEVELOP <theme> IN <section> AS <transform|auto> SIMILARITY lo..hi` (several per theme): the
   compiler picks, per statement, the transform chain from the existing motif_transforms catalogue whose result falls
   inside the band under one frozen similarity measure from the shared detector library, seeded and deterministic,

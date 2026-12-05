@@ -11,7 +11,7 @@
 ## Phase 2: Foundational
 
 - [x] T003 Write the format checker specs/rp-158-round6-inventory/contracts/check_inventory.py (20 claims, 4 rows each, no empty cell, type in {software-missing, experiment-missing, both, none, literature-only}, roll-up equals recount)
-- [x] T004 [P] Write the inventory header in docs/lab/round6/inventory.md: pinned revision 089194fa, sources, gap-type legend, Round 5 status snapshot from origin/main .autonomy/ledger.json (4 of 32 passed on 2026-12-03)
+- [x] T004 [P] Write the inventory header in docs/lab/round6/inventory.md: pinned revision f008bc68, sources, gap-type legend, Round 5 status snapshot from origin/main .autonomy/ledger.json (4 of 32 passed on 2026-12-03)
 
 ## Phase 3: User Story 1 - every paper-vs-software gap (P1)
 
@@ -24,7 +24,7 @@
 - [x] T009 [P] [US1] Gather P5a rows (C10, C11, C12) into scratchpad inv/P5a.md
 - [x] T010 [P] [US1] Gather P5b rows (C13, C14, C19) into scratchpad inv/P5b.md
 - [x] T011 [US1] Assemble claim sections in pillar order into docs/lab/round6/inventory.md, normalising column (e) to the five types
-- [x] T012 [US1] Spot-check >=20 cited `path:line` (>=1 per claim) at 089194fa and record results in the "Citation spot-check" section of docs/lab/round6/inventory.md
+- [x] T012 [US1] Spot-check >=20 cited `path:line` (>=1 per claim) at f008bc68 and record results in the "Citation spot-check" section of docs/lab/round6/inventory.md
 
 - [x] T012a [US1] Cross-check SC-005: every red-team reason with verdict not "stands" and every latest-review missing-measurement finding about the system maps to a row of docs/lab/round6/inventory.md; record the mapping count in the Citation spot-check section
 
@@ -61,8 +61,8 @@ MVP = US1 (rows). US2 and US3 are document passes over the same file.
 
 - [x] T017 Verify SC-005 reason by reason: each red-team reason with a verdict other than "stands" is reflected in its own reason row (d) or the claim-level gaps of docs/lab/round6/inventory.md, and record the count per SC-005 (partial)
 
-## Phase 8: Gate status refresh (2026-12-03, origin/main a3408665)
+## Phase 8: Gate status refresh (2026-12-03, origin/main ef73eb90)
 
-- [x] T018 [US2] Verify MG-612..643 states in `.autonomy/ledger.json` at origin/main a3408665 (28 of 32 pass; MG-638, MG-639, MG-643 pending; MG-642 in progress) and add a dated gate status update to docs/lab/round6/inventory.md (top bullet plus a note under each helper-note block that uses "in tree" or "merged, unrecorded"), keeping the historical text and every "not evaluated"/"unmeasured" gap unchanged
-- [x] T019 [US2] Append a dated note to the Baseline line of docs/lab/round6/round6-plan.md that "merged-not-gated" is superseded by the a3408665 gate (note only; the file is rendered by docs/lab/round6/tools/build_proposal.py, so the note must be carried into the generator before the next re-render)
+- [x] T018 [US2] Verify MG-612..643 states in `.autonomy/ledger.json` at origin/main ef73eb90 (28 of 32 pass; MG-638, MG-639, MG-643 pending; MG-642 in progress) and add a dated gate status update to docs/lab/round6/inventory.md (top bullet plus a note under each helper-note block that uses "in tree" or "merged, unrecorded"), keeping the historical text and every "not evaluated"/"unmeasured" gap unchanged
+- [x] T019 [US2] Append a dated note to the Baseline line of docs/lab/round6/round6-plan.md that "merged-not-gated" is superseded by the ef73eb90 gate (note only; the file is rendered by docs/lab/round6/tools/build_proposal.py, so the note must be carried into the generator before the next re-render)
 - [x] T020 Run `python -I specs/rp-158-round6-inventory/contracts/check_inventory.py docs/lab/round6/inventory.md`, `python -I docs/lab/round6/tools/validate_round6.py` and `python -I scripts/quality_gate.py scan` (all clean)

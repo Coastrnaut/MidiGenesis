@@ -20,8 +20,8 @@ Checks
 - Finding fields: every `### F` block has Impact, Reproduction, Expected, Actual, Location, Fix, Acceptance test, Dedup
   (6 polish fields in area 6 completed by the lead from the auditor's reproductions, marked "lead completion")
 - Quality gate scan: 0 wording hits, 0 secret hits
-- Scope (first-parent commits on research/paper since 090a03a2~1; src/tests files in the range came only from the main merge of 7ab065e2): changes only under docs/lab/eng-support/bug-audit/, specs/rp-178-end-user-bug-audit/, docs/lab/paper/ledger.json
-  (plus the separate MG-665 paper commit efd02e1d); no product, build, test or spec change; no network, provider or spend
+- Scope (first-parent commits on research/paper since 5d921bfc~1; src/tests files in the range came only from the main merge of f75e3cb3): changes only under docs/lab/eng-support/bug-audit/, specs/rp-178-end-user-bug-audit/, docs/lab/paper/ledger.json
+  (plus the separate MG-665 paper commit d2ffc247); no product, build, test or spec change; no network, provider or spend
 - Checklists: 0 unticked
 - Incident: the lead's first probe ran `midigenesis_studio.exe --help` without the off-screen setting; it opened the start
   dialog on the owner's desktop (PID 74780; the process had exited by the time it was found). The studio keeps settings in HKCU\Software\MidiGenesis

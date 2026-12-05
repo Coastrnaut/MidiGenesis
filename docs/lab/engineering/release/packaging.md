@@ -45,7 +45,7 @@ transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 
 ### Staged package check (2026-12-05)
 
-The Round 3 known gaps are closed. A package was staged from main `81d9f14af` (Qt 6.11.1, MSVC x64) on the development
+The Round 3 known gaps are closed. A package was staged from main `abe6b4e40` (Qt 6.11.1, MSVC x64) on the development
 host and checked with the commands of section 1:
 
 - **All six programs are installed** and start: `midigenesis.exe --version` and `catalog`, `midigenesis_ws.exe`,

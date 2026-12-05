@@ -31,7 +31,7 @@ intent).
 
 Round-2 review verdict on the R4 argument note: revise. The ReproZip half of the cross-OS statement is unsupported
 (tool description; hypothetical example). R4 rests on RO-Crate and CDE (2 countable, both indirect). The current note
-(after f274dff4) applies this (ReproZip named as partial, not as support); it is rewritten here only to add the
+(after 560379dd) applies this (ReproZip named as partial, not as support); it is rewritten here only to add the
 merged items.
 
 Open candidates (`lit/candidates/scout-repro/C09-R4.json`):

@@ -17,7 +17,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - Features: 226 (placeholder ids R6-001..R6-293; ids need not be contiguous), 42 experiment features and 170 build features, in 32 themes and 56 batches.
 - Experiments: 42 preregistered entries, all offline (0 USD).
 - Baseline: Round 5 merged code, snapshot 2026-12-04 (UTC); refresh at owner start; root predecessor MG-643.
-- Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at d6ed945d (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 03d7afbf; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (c7f9ed1c). Two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 0770f7e8: 30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze by R6-246, and fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and `prompt_tempo_parser_fix: merged` or `excluded` with the commit checked (copied from docs/lab/engineering/rounds/round6/parser-inputs.json of R6-246), and the freeze refuses while either branch is neither merged nor excluded. Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
+- Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at 0a590456 (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 8473fc76; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (dde52f17), audit v2 with latency (791e516d), the notes-only key estimate (b95cdac8) and engine_version per revision (99d77469). Two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 4effd7d0: 30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze by R6-246, and fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and `prompt_tempo_parser_fix: merged` or `excluded` with the commit checked (copied from docs/lab/engineering/rounds/round6/parser-inputs.json of R6-246), and the freeze refuses while either branch is neither merged nor excluded. Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
 - Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), `prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four are rendered from one set of tables (`tools/r6_*.py` plus `tools/blocks/*.py`) by `tools/build_proposal.py` and checked by `tools/validate_round6.py`.
 
 ## Golden principles (binding for every Round 6 feature)
@@ -52,7 +52,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - **Claims and reasons served**: C01-R3, C01-R4, C04-R2, C17-R3, C03-R3, C20-R2, C13-R1, C13-R4, C19-R2, C19-R3, C14-R3
 - **Hypothesis**: Capabilities the paper cites (adherence, screen, full registry, seed variance, validity status) work from the shipped studio CLI (`midigenesis_ws studio ...`) and MCP, not only from library calls or tests.
 - **Falsifier**: A planted mismatch passes the adherence check, the key check reads the declared field, or a screen report omits detector or threshold.
-- **Baselines and ablations**: The current mg_core API without a CLI or MCP surface (adherence is reachable from CLI and MCP since Round 5, ae422378 evaluate.adherence; lab capabilities are reachable only from tests), on the same planted fixtures.
+- **Baselines and ablations**: The current mg_core API without a CLI or MCP surface (adherence is reachable from CLI and MCP since Round 5, c6c4fc05 evaluate.adherence; lab capabilities are reachable only from tests), on the same planted fixtures.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: Closes G2 (library- and test-only capabilities) and makes the X-series experiments runnable by any user through the one studio command table.
 - **Results back to the paper**: Support: claims may say the checks are product features. Null: claims say library or test-harness only. Contrary: a check fails planted cases and the claim is narrowed.
@@ -75,7 +75,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 
 - **Claims and reasons served**: C06-R1..R4, C02-R4, C05-R1, C12-R4, C01-R3
 - **Hypothesis**: Provider faults end in documented states on a scripted mock (E14 uses R6-032), revisions cannot silently undo satisfied brief constraints (R6-017), and the loop's revision strategies (located repair and resample, R6-037) and the seeded-fault answer key (R6-036) exist for the E29 loop and the fault locator.
-- **Falsifier**: A breaking revision commits, a plan tempo overrides the brief without the Round 5 divergence notice (ae422378), or the revision strategies are not budget-matched.
+- **Falsifier**: A breaking revision commits, a plan tempo overrides the brief without the Round 5 divergence notice (c6c4fc05), or the revision strategies are not budget-matched.
 - **Baselines and ablations**: Scripted mock provider with a declared fault schedule; resampling as the baseline strategy.
 - **Cost class**: offline (0 USD); the former readiness entries E18-E22 and their mock arms are removed (no recorded responses exist for them, so they could only report not estimable); recorded LLM evidence lives in T31
 - **Why worth building**: G1 is addressed by T31 on recorded data; this theme keeps only the infrastructure the loop and the fault-grid census need.
@@ -232,7 +232,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - **Claims and reasons served**: C10-R1, C11-R2, C13-R1, C16-R1, C18-R1, C19-R1, C20-R1
 - **Hypothesis**: User-facing statements (README, guides, usage text, header comments, historical spec text) say what the shipped code does, and a governance check keeps the README status in step with the ledger.
 - **Falsifier**: A statement the RP-168 audit listed still differs from the code after the round, or the README status check passes while the README and the ledger disagree.
-- **Baselines and ablations**: The RP-168 audit on origin/main fc24fa1b (items 1, 3, 5, 8, 9 and findings N5, N6, N8, N9, N10) as the baseline list.
+- **Baselines and ablations**: The RP-168 audit on origin/main 1e7fa694 (items 1, 3, 5, 8, 9 and findings N5, N6, N8, N9, N10) as the baseline list.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: Round 5 is frozen; the remaining claims-code gaps are small and user-visible, and the paper cites several of these statements.
 - **Results back to the paper**: Support: the paper may quote the README and guides as current. Null: not applicable (alignment features). Contrary: a statement cannot be aligned and is narrowed in the paper by the research lead.
@@ -244,7 +244,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - **Claims and reasons served**: C07-R3, C08-R1, C08-R4, C09-R3, C10-R1, C11-R3, C12-R1, C12-R3, C12-R4, C19-R1, C20-R4
 - **Hypothesis**: The failure, cancel and recovery paths a person meets in the studio, the workspace CLI and the tool servers behave as the owner rules and the guides say, and each one is held by a test that fails when it regresses.
 - **Falsifier**: A finding of the RP-178 audit still reproduces with its own reproduction after the round, or its named test passes with the defect planted back.
-- **Baselines and ablations**: The RP-178 audit on research/paper 78e708ea (main 7ab065e2): 103 verified findings, area files and the lead's verification table as the baseline list; the full suite (1187 studio tests) passed with all of them present.
+- **Baselines and ablations**: The RP-178 audit on research/paper b12537c8 (main f75e3cb3): 103 verified findings, area files and the lead's verification table as the baseline list; the full suite (1187 studio tests) passed with all of them present.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: The owner asked for the software to be easy and fully tested for end users (2026-12-04); the audit found the failure paths mostly untested (45 of 117 covered) and several owner-rule gaps on cancel, spend and drafts.
 - **Results back to the paper**: Support: the paper may describe the cancel, spend, lock and draft guarantees as tested on the shipped paths. Null: not applicable (fix features). Contrary: a guarantee cannot be met and is narrowed in the guides and the paper.
@@ -256,7 +256,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - **Claims and reasons served**: C20-R3
 - **Hypothesis**: Every repository check and engineering tool runs as portable C++ built by CMake and registered with CTest, so a developer needs only cmake --preset, cmake --build, ctest and cmake --workflow, plus mg_ledger for bookkeeping.
 - **Falsifier**: A ported check gives a different verdict from the script it replaces on the current tree or on a planted defect, a test name disappears, or the new tooling uses a Windows API.
-- **Baselines and ablations**: The inventory at research/paper 51d73805 (main bf9b838a): 96 Python and 15 PowerShell files under scripts/, about 24,000 lines of Python under tests/, every CTest name listed by ctest -N.
+- **Baselines and ablations**: The inventory at research/paper 7c75bc08 (main e6e3e50a): 96 Python and 15 PowerShell files under scripts/, about 24,000 lines of Python under tests/, every CTest name listed by ctest -N.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: The owner asked for fewer scripts and a C++ repository with standard CMake commands, portable to Linux later (2026-12-04), and placed the work in Round 6 to start at once.
 - **Results back to the paper**: Support: not a paper claim; the paper's methods section may say the checks are C++ CTest tests. Null: not applicable (tooling features). Contrary: a check cannot be ported without a Windows API and stays an owner tool.
@@ -630,4 +630,4 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 - Mock-arm results check the pipeline only and are never reported as model results.
 - Detector error rates are against planted transforms from our own fixtures, not human-annotated corpora.
 - Human-reference bands use published statistics with their own definitions; mismatched measures are refused, so some metrics will have no band.
-- The plan assumes main as of d6ed945d (snapshot 2026-12-04 (UTC); refresh at owner start); any later Round 5 change is a divergence to note.
+- The plan assumes main as of 0a590456 (snapshot 2026-12-04 (UTC); refresh at owner start); any later Round 5 change is a divergence to note.

@@ -69,7 +69,7 @@ MVP = US1. Then the note, then the honest closure statement. Stop and report on 
 ## Phase 7: Convergence
 
 - [X] T016 Lead's independent re-review of the 3 merged C12-R2 links (arxiv:2609.18112, arxiv:2611.23558, arxiv:2603.00356) and 2 merged contrary entries; C12-R2 stays at counted 2 until at least one passes, so the 3-link acceptance is not yet met per FR-001, FR-010, SC-002 (partial)
-- [X] T017 Lead's re-review of FairServe (arxiv:2411.15997) wording after f274dff4, so the already-merged direct LLM-serving link can count per FR-001 (partial)
+- [X] T017 Lead's re-review of FairServe (arxiv:2411.15997) wording after 560379dd, so the already-merged direct LLM-serving link can count per FR-001 (partial)
 
 ## Phase 8: Convergence
 

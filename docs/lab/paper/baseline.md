@@ -10,41 +10,41 @@ statement below is labelled **observed** (I ran it or read its output evidence),
 
 | Item | Value |
 |---|---|
-| Pinned SHA (this worktree, branch `research/paper`) | `6e97dd06f563ef370748d0d44026196355d76552` (record(mg-610)) |
-| Program baseline in `docs/research.md` | `00e82f9b` (14 commits behind the pin) |
-| Baseline in `docs/lab/paper/ledger.json` | `aa2f8a9c` (inconsistent with docs/research.md; the pin above supersedes both for RP-001) |
-| Last full gate at a known SHA | MG-610 run `20261203T033829Z` on `10d1e791` (clean tree): Release suite 1059/1059 passed, core-only 468/468 |
+| Pinned SHA (this worktree, branch `research/paper`) | `f30c9b8df05c47f5569f60d12fd0d29c05294b0a` (record(mg-610)) |
+| Program baseline in `docs/research.md` | `c1506e00` (14 commits behind the pin) |
+| Baseline in `docs/lab/paper/ledger.json` | `5367ddd1` (inconsistent with docs/research.md; the pin above supersedes both for RP-001) |
+| Last full gate at a known SHA | MG-610 run `20261203T033829Z` on `8e738030` (clean tree): Release suite 1059/1059 passed, core-only 468/468 |
 | Binary used for the commands below | `C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis.exe` 0.1.0, sha256 `560c493b8a3c140cfa90a1db8167ee2d46755dcb4a27896e60f23c64281ad010`, built 2026-12-02 23:22 -0500 |
 
-**Caveat on the binary (important for every "reproduced" value).** The main checkout's HEAD is `6e97dd06` (+ a
-`.gitignore` commit `76bc04f3`), but its working tree carries uncommitted engineering edits
+**Caveat on the binary (important for every "reproduced" value).** The main checkout's HEAD is `f30c9b8d` (+ a
+`.gitignore` commit `d3ad89ad`), but its working tree carries uncommitted engineering edits
 (`src/composer/brief.cpp`, `include/midigenesis/composer/brief.h`, a test and a script; EP-25-style brief parsing).
-Running `scripts/docs_check.py` against this binary gives 7 defects that the gate at `10d1e791` did not have: three
+Running `scripts/docs_check.py` against this binary gives 7 defects that the gate at `8e738030` did not have: three
 sample-hash mismatches (ambient_piano, folk_waltz, cool_jazz), the MCP tool count (below) and two `midigenesis_ws`
 "not supplied" items (my invocation omitted `--ws`). So this binary is **not proven to be a build of the pinned SHA**.
 The paper's frozen manifest needs its own clean Release build of the pinned SHA in an isolated build directory (RP
 follow-up), with its executable hashes recorded.
 
-### Commits since 00e82f9b (`git log 00e82f9b..HEAD --oneline`)
+### Commits since c1506e00 (`git log c1506e00..HEAD --oneline`)
 
 | Commit | Subject (abridged) | Relevance to the paper |
 |---|---|---|
-| 6e97dd06 | record(mg-610): gate pass, final reconciliation, release HOLD | Pin; ledger shows 609 pass / 2 blocked; release still held |
-| 10d1e791 | docs(mg-610): Round 4 handoff, MG-607/609 results, backlog EP-1..EP-26 | Summarizes MG-607 real runs and open engineering proposals; context only |
-| e4ab7e68 | Merge build/test-consolidation | Test topology changed (see 72276ead); test names stay |
-| 64c5e13b | docs(lab): pilot P1a Qwen results | Exploratory evidence for RQ01/RQ17 (refusal rate, tempo override) |
-| b09bc0ee | evidence(mg-609): native screenshot re-capture | GUI only; not relevant (owner visual review pending) |
-| 50db0628 | Merge main from GitHub | None |
-| c9a38f24 | Merge worktree agent | None by itself |
-| c9fd2206 | docs(research): initialize computational-only paper program | Creates docs/research.md and docs/lab/paper/* (this program) |
-| aa2f8a9c | Merge worktree agent | None by itself |
-| 427008da | fix(gui): stale dock tab strips | GUI only; not relevant |
-| 9bd84998 | Merge origin/main into build/test-consolidation | None |
-| 72276ead | build(tests): consolidate 732 test programs into three runners | Reproducibility: test executables differ from those named in older evidence; CTest names preserved |
-| 10161eef | fix(ci): print QTest log of failed Qt tests | CI only |
-| 655c0a9b | fix(ci): hyperv-clean-vm SecureString | CI/packaging only |
+| f30c9b8d | record(mg-610): gate pass, final reconciliation, release HOLD | Pin; ledger shows 609 pass / 2 blocked; release still held |
+| 8e738030 | docs(mg-610): Round 4 handoff, MG-607/609 results, backlog EP-1..EP-26 | Summarizes MG-607 real runs and open engineering proposals; context only |
+| 1026d9ed | Merge build/test-consolidation | Test topology changed (see 48614f65); test names stay |
+| bf22ee74 | docs(lab): pilot P1a Qwen results | Exploratory evidence for RQ01/RQ17 (refusal rate, tempo override) |
+| 47b09270 | evidence(mg-609): native screenshot re-capture | GUI only; not relevant (owner visual review pending) |
+| 421ca57a | Merge main from GitHub | None |
+| 1a8dd62d | Merge worktree agent | None by itself |
+| ba67d563 | docs(research): initialize computational-only paper program | Creates docs/research.md and docs/lab/paper/* (this program) |
+| 5367ddd1 | Merge worktree agent | None by itself |
+| 29db3740 | fix(gui): stale dock tab strips | GUI only; not relevant |
+| ffabd281 | Merge origin/main into build/test-consolidation | None |
+| 48614f65 | build(tests): consolidate 732 test programs into three runners | Reproducibility: test executables differ from those named in older evidence; CTest names preserved |
+| 8a9285df | fix(ci): print QTest log of failed Qt tests | CI only |
+| 718aa013 | fix(ci): hyperv-clean-vm SecureString | CI/packaging only |
 
-No product behaviour that the 20 claims depend on changed between 00e82f9b and the pin, apart from test packaging.
+No product behaviour that the 20 claims depend on changed between c1506e00 and the pin, apart from test packaging.
 
 ## 2. Counts: reported vs reproduced
 
@@ -62,7 +62,7 @@ No product behaviour that the 20 claims depend on changed between 00e82f9b and t
 
 **MCP discrepancy.** README and `docs/guides/api-mcp-setup.md` say 69; the generated `docs/mcp/tool-catalog.md` and the
 live server say 70 (`guide.read`, present in source since MG-197, 2026-11-30). The gate's `docs.check` passed at
-`10d1e791`, so either the gate binary reported 69 or the difference comes from the dirty main-checkout build. Unresolved;
+`8e738030`, so either the gate binary reported 69 or the difference comes from the dirty main-checkout build. Unresolved;
 re-check on the clean pinned build before citing any MCP count. Cite 70 contracts / 65 distinct operations only after
 that.
 
@@ -113,11 +113,11 @@ was produced under a paper preregistration.
 | Study | What was measured | Key result (metrics are guards, not quality) |
 |---|---|---|
 | P0 EP pilot (`docs/lab/ep-pilot/REPORT.md`) | 4 hand-written MGL plans (the session itself as planner), 3 seeds, guards + album checks | All 4 tracks pass all guards after <=3 revision rounds (11 plan edits); half the failures were deterministic (role gate ranges, engine register minimums); guard values identical across seeds 1-3 (seeds give no selection signal). Plans written by Claude Code, not an in-app provider: not a matched LLM arm |
-| P1a (`docs/lab/p1/RESULTS.md`) | Product `real_validation aisong` with local Qwen on the 4 P0 briefs, 0 USD | 2 of 4 plans refused after one repair (`mgl.sem.duplicate_name` x7; `mgl.arr.too_many_tracks`); both accepted songs at 120 BPM instead of 92/84 (brief tempo overridden); no bass; 94% of output tokens were reasoning; 0 role tool calls. Claude arm (C1, C2) ran 2026-12-03 after the EP-25 fix (115ed397): 1.211896 USD of the approved 1.50 (main commits 3f71c7e7 and 5ec88740) |
+| P1a (`docs/lab/p1/RESULTS.md`) | Product `real_validation aisong` with local Qwen on the 4 P0 briefs, 0 USD | 2 of 4 plans refused after one repair (`mgl.sem.duplicate_name` x7; `mgl.arr.too_many_tracks`); both accepted songs at 120 BPM instead of 92/84 (brief tempo overridden); no bass; 94% of output tokens were reasoning; 0 role tool calls. Claude arm (C1, C2) ran 2026-12-03 after the EP-25 fix (08892d1e): 1.211896 USD of the approved 1.50 (main commits b5474266 and 4fd52255) |
 | Parameter sweep (`docs/lab/params/REPORT.md`) | 2,592 + 96 offline runs of 7 lead engines in 4 songs | Only `search_cadence_target` (phrase_bars 4, density 0.55-0.6) meets the target; 5 engines are chord-blind (strong-beat chord tones 0.50-0.60); fractional integer params silently truncated; `phrase_bars=3` in 3/4 fails deterministically |
 | Song trial 1 (`docs/lab/songs/TRIAL.md`) | 4 songs x (AI-written THEME vs engine lead), seeds 1-3 | AI-written themes: strong-beat chord tones 0.99-1.00 vs engine 0.44-0.77; analyzer reads only first lead track; `theme_recurrence` reads 0 for MGL songs. **Contains a mention of owner ratings: excluded (4.4)** |
 | MCP trial (`docs/lab/mcp-trial.md`) | One agent session improving 4 corpus songs via MCP only | 7-9 calls suffice when primed (16-30 cold); a gamed candidate scored "in band" on every objective (A4/G4 oscillation); `evolve_refine` results cannot be kept; 12 tool defects listed |
-| Pipeline map (`docs/lab/pipeline-map.md`) | Source reading at 44a746e0 | 9 of 20 roles run in the AI song flow; no album layer; unrealized constructs |
+| Pipeline map (`docs/lab/pipeline-map.md`) | Source reading at a52136ad | 9 of 20 roles run in the AI song flow; no album layer; unrealized constructs |
 
 ### 4.2 MG-287 metric validity study (negative results; `docs/metrics/validity-study.md`, data `validity-study.json`, CTest `metrics.validity_report`)
 
@@ -161,7 +161,7 @@ input 4 / output 20 USD per MTok (official page, read 2026-12-01). Models: `clau
 | MG-607 connect + AI song | 1 models request + 23 | 0.530 | Claude: 22 role calls, 35 tool calls, 1 proposal applied, **20 bars** for a 60 s brief, 7 tracks. Qwen: 10 requests, 0 tool calls, 2 proposals applied, 30 bars, 5 tracks; 7,524 of 8,208 output tokens reasoning |
 | **Total Claude** | ~1,425 | **62.24** (62.207 from reported usage + 0.034 worst case) | Cap history: 10 -> 30 -> 79.23 USD; MG-607 cap 71.71 |
 
-The research P1 cap (total 63.741685 USD, i.e. +1.50) was used after this baseline was written: P1 Claude runs C1/C2 ran on 2026-12-03 for 1.211896 USD (main commits 3f71c7e7 and 5ec88740; summary in experiments.md §4). All runs:
+The research P1 cap (total 63.741685 USD, i.e. +1.50) was used after this baseline was written: P1 Claude runs C1/C2 ran on 2026-12-03 for 1.211896 USD (main commits b5474266 and 4fd52255; summary in experiments.md §4). All runs:
 single model version, one run per variant (two for MG-375 reduced Claude), no quality claim, explicitly exploratory
 in their own notes. They can be cited only as exploratory system observations (feasibility, failure modes, cost, tool
 use rates), not as confirmatory comparisons.
@@ -225,12 +225,12 @@ no album layer in the product).
 > MG-629/630) has since been merged on `main` (not yet gated, not evaluated), so RQ18's offline arm no longer needs a
 > product change; see deviations.md item 17.
 >
-> Update 2026-12-03 (later): the "not yet gated" status above is superseded. On `origin/main` a3408665 the
+> Update 2026-12-03 (later): the "not yet gated" status above is superseded. On `origin/main` ef73eb90 the
 > engineering ledger records 28 of 32 Round 5 features (MG-612..643) as pass, MG-629/630 among them, at the batch gate
 > of 2026-12-03; MG-638, MG-639 and MG-643 are pending and MG-642 is in progress. Passing a gate is not an evaluation:
 > the album layer is still not evaluated here.
 >
-> Update 2026-12-03 (latest): on `origin/main` 85739b61 the engineering ledger records 29 of 32 Round 5 features as
+> Update 2026-12-03 (latest): on `origin/main` b7fdcf55 the engineering ledger records 29 of 32 Round 5 features as
 > pass (MG-642 recorded pass); MG-638, MG-639 and MG-643 are pending.
 >
 > Update 2026-12-03 (node alignment): RQ19 is held to node C19. The library screen flags near-literal overlap of a

@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round3-C01",
  "date": "2026-12-03",
- "scope": "Round-3 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 8ce325d7: the five revision-3 merges (NotaGen and Grammar-Aligned Decoding as contrary entries on R1 and R2; Music Atelier on R3; Composer's Assistant and MusIAC on R4), the Yuan et al. directness relabel, the RP-040 query trail, all four argument_note fields and argument-nodes/C01.md, including its edges and word count. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "scope": "Round-3 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 70d8b377: the five revision-3 merges (NotaGen and Grammar-Aligned Decoding as contrary entries on R1 and R2; Music Atelier on R3; Composer's Assistant and MusIAC on R4), the Yuan et al. directness relabel, the RP-040 query trail, all four argument_note fields and argument-nodes/C01.md, including its edges and word count. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
  "method": "Identity via Crossref (4 DOIs), DataCite (zenodo 10265291, IsVersionOf concept 10265290) and OpenAlex with bearer header (6 IDs: W4414359717, W4415798509, W7213429028, W4318752072, W6930077522, W4225570023). Every cached PDF's sha256 recomputed in docs/pdf and matched the record (all five). Text extracted with pdftotext -layout and per page; every locator read by the reviewer. Directness for C01 = measured on symbolic music or music generation. X numbers checked against experiments.md Sec 3 (X1, X2). Counts checked against claim-evidence-matrix.csv.",
  "links": [
   {

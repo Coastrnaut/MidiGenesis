@@ -16,7 +16,7 @@ listed twice); writes only lit/C07.json, lit/search-log-C07.jsonl, lit/screening
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2`. Baseline in `docs/lab/paper/lit/C07.json` (after f274dff4): C07-R4 status
+Umbrella: `specs/rp-001-evidence-round2`. Baseline in `docs/lab/paper/lit/C07.json` (after 560379dd): C07-R4 status
 `narrowed` (original "Because rejection preserves previous state" was judged near-tautological). Matrix rows: Kung and
 Robinson 1981 (indirect, counted), Haerder and Reuter 1983 (indirect, partial, not counted), Berenson et al. 1995
 (indirect, partial, not counted), Bernstein, Hadzilacos and Goodman 1987 Ch. 6 (indirect, counted: intentions lists and
@@ -51,9 +51,9 @@ Recorded while closing the feature. These resolve wording gaps found by the requ
 the spec with what later review rounds did; they do not change what this feature delivered.
 
 - Q (checklist review 2026-12-03): How do the ledger baseline (2 verified, 0 direct) and the context (4 counted, 2
-  direct) differ? → A: The ledger baseline predates evidence round 2 (`679a2d61`) and its re-review (`d82f4f41`),
+  direct) differ? → A: The ledger baseline predates evidence round 2 (`6d3568b1`) and its re-review (`3560f14d`),
   which added Bernstein et al. Ch. 6 and counted SeraEdit and IteraSong as direct; the context is the state after
-  f274dff4.
+  560379dd.
 - Q (checklist review 2026-12-03): Are SeraEdit and IteraSong "independent" if R4 is derivative? → A: Yes; the two
   statements are about different things. The groups and systems are independent of each other (independent
   replication of the property), while the reason is derivative of R1/R2 in logic (rejection preserves state because

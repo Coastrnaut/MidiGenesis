@@ -1,6 +1,6 @@
 # RP-176 fixes for C10
 
-Source audit: docs/lab/paper/audit/reread-C10.json (24 links, 0 major, 4 minor, 0 counted changes). Pin bedb6b5b.
+Source audit: docs/lab/paper/audit/reread-C10.json (24 links, 0 major, 4 minor, 0 counted changes). Pin 541a5aa6.
 Record fixed: docs/lab/paper/lit/C10.json (one wording_log entry per change).
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |

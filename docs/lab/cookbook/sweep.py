@@ -1,13 +1,18 @@
 """Engine cookbook sweep: per preset, per role present, every engine serving that role x 3 seeds.
-Generates with the Release CLI, analyzes the .mgproj, records metrics. Offline only."""
+Generates with the Release CLI, analyzes the .mgproj, records metrics. Offline only.
+Every song is kept for DAW import in out/experiments/cookbook-sweep/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py)."""
 import json, os, subprocess, sys, tempfile, csv
 from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from keep_songs import Songs, command_of  # noqa: E402
 
 B = r"C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis.exe"
 OUT = sys.argv[1]
 PRESETS = ["progressive_trance", "techno", "ambient", "synthwave", "classical", "cinematic", "jazz",
            "progressive_rock", "piano_solo", "house", "downtempo", "boom_bap", "singer_songwriter", "funk", "bossa_nova"]
 SEEDS = [1, 2, 3]
+SONGS = None  # set in main(): this run's kept songs
 ROLE_QUERY = {"drums": "drums", "percussion": "drums", "bass": "bass", "chords": "chords", "piano": "piano",
               "pad": "pad", "strings": "strings", "lead": "lead", "arpeggio": "arpeggio", "guitar": "guitar"}
 
@@ -50,7 +55,8 @@ def one(job):
             rec["err"] = str(e)[:200]
     else:
         rec["err"] = (g.stderr or g.stdout)[-200:]
-    for f in (mid, proj):
+    SONGS.keep(mid, preset, f"{role}-{engine or 'default'}", seed, command=command_of([B] + args), sources=[proj])
+    for f in (mid, proj):  # temporary copies; the song was kept above
         if os.path.exists(f):
             os.remove(f)
     os.rmdir(d)
@@ -58,12 +64,15 @@ def one(job):
 
 
 def main():
+    global SONGS
     os.makedirs(OUT, exist_ok=True)
+    SONGS = Songs("cookbook-sweep")
     cache = {}
     jobs = []
     for preset in PRESETS:
         tmp = os.path.join(OUT, "base.mgproj")
         run(["generate", "--preset", preset, "--seed", "1", "--out", os.path.join(OUT, "base.mid"), "--project", tmp])
+        SONGS.keep(os.path.join(OUT, "base.mid"), preset, "base", 1, sources=[tmp])
         roles = sorted({t.get("role") for t in load_proj(tmp)["tracks"]})
         for seed in SEEDS:
             jobs.append((preset, roles[0], None, seed))

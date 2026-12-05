@@ -28,7 +28,7 @@ windows-msvc-release -R "^(governance|docs)\."` unaffected
 **Project Type**: research documentation (evidence record)
 **Performance Goals**: n/a (3 candidates; <= 9 registry calls)
 **Constraints**: open access only; quotes < 15 words; no git writes; `.specify/feature.json` untouched; writes wait for
-the lead's "proceed"; re-read `lit/C11.json` (review-fix pass f274dff4 and sibling RP-079..RP-081 edits) before every
+the lead's "proceed"; re-read `lit/C11.json` (review-fix pass 560379dd and sibling RP-079..RP-081 edits) before every
 write; no arXiv fetch expected (PDFs cached), otherwise >= 3 s between fetches and 60 s on HTTP 429
 **Scale/Scope**: 1 reason, 3 candidates, 3 counted links unchanged
 

@@ -120,7 +120,7 @@ melody_guards.cpp cites the docs/lab/mcp-trial.md evolve_search gaming case (rea
 
 | Field | Statement | Source |
 |---|---|---|
-| Qualifiers | MG-622 guards cover MCP evolve tools only; CLI campaign unguarded | lit/C13.json gaps and C13-R3 argument_note (code alignment 2026-12-03; src/evolution/campaign.cpp:160-164; MG-622 gated 2026-12-03, pass at origin/main a3408665) |
+| Qualifiers | MG-622 guards cover MCP evolve tools only; CLI campaign unguarded | lit/C13.json gaps and C13-R3 argument_note (code alignment 2026-12-03; src/evolution/campaign.cpp:160-164; MG-622 gated 2026-12-03, pass at origin/main ef73eb90) |
 
 ## Round 5 (review-round5-C13, 2026-12-03)
 

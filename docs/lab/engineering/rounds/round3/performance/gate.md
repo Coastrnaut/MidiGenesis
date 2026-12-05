@@ -1,6 +1,6 @@
 # Performance gate: recorded runs (MG-551)
 
-Host: Intel Core i9-14900K, 32 logical processors, 64 GiB, Windows 11 (26H2, kernel 10.0.26300), Qt 6.11.1, MSVC Release build of revision fd10a1a8 plus the MG-551 working tree. Not a designated reference host: every result holds for this host and these settings only. Other agents were building on the host throughout (load near 1.0 in most reports).
+Host: Intel Core i9-14900K, 32 logical processors, 64 GiB, Windows 11 (26H2, kernel 10.0.26300), Qt 6.11.1, MSVC Release build of revision 8c44571e plus the MG-551 working tree. Not a designated reference host: every result holds for this host and these settings only. Other agents were building on the host throughout (load near 1.0 in most reports).
 
 Manifest: `gate-manifest.json` (60 metrics, baselines from the reports of MG-542, MG-544, MG-545, MG-546, MG-548 and MG-550). Rule: time regresses above baseline x 1.5 + 5 ms, memory above baseline x 1.25 + 16 MiB, only on the same host and the same settings.
 
@@ -84,7 +84,7 @@ Rerun of the two contaminated reports with no other benchmark running (host stil
 
 ## Follow-up 2026-12-02: 1,000,000-note path (owner "Optimize 1M-note path")
 
-Same host, same settings for every pair below (offscreen interaction and startup, windows platform with the widget off the desktop for frames, hardware NVIDIA RTX A6000 OpenGL). "Before" executables are built from main at fba6c869 (with the 1M .mgproj import fix), "after" from this follow-up; both were run through `scripts/run-performance-gate.ps1 -Only frame,interaction,startup` (and `-Build` for the before executables) into `.autonomy/evidence/MG-551/followup-perf-20261201/{before,after}/`. Other agents built on the host throughout; every run's CPU load (before/after the benchmark) is given, and runs with load above about 0.3 are labelled loaded. The earlier MG-551 runs above are not compared with these (different load and revision).
+Same host, same settings for every pair below (offscreen interaction and startup, windows platform with the widget off the desktop for frames, hardware NVIDIA RTX A6000 OpenGL). "Before" executables are built from main at 0c98beca (with the 1M .mgproj import fix), "after" from this follow-up; both were run through `scripts/run-performance-gate.ps1 -Only frame,interaction,startup` (and `-Build` for the before executables) into `.autonomy/evidence/MG-551/followup-perf-20261201/{before,after}/`. Other agents built on the host throughout; every run's CPU load (before/after the benchmark) is given, and runs with load above about 0.3 are labelled loaded. The earlier MG-551 runs above are not compared with these (different load and revision).
 
 Changes (see `docs/lab/engineering/rounds/round3/migration.md`): one head read per open (the recovery scan and Recover reuse the verified head), identical-result validation speedups (no million-node id trees, errors-only envelope check, current score read in place), incremental roll scene with identity-table reuse, lazy proposal fingerprint, draw-list batch memo, and exact border-strip outlines on the raster paint engine.
 

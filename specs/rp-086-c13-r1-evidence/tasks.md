@@ -10,7 +10,7 @@ Scratch: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-
 - [X] T001 Create the scratch subdir sk-c13/r1/ for extracted PDF text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [X] T002 After "proceed", re-read lit/C13.json (state at or after commit f274dff4) and save a snapshot of C13-R1 (links: Lerch et al. 2025, Yang and Lerch 2020, Theis et al. 2016; contrary: Sequence Tutor, Jazz Transformer; argument_note) to sk-c13/r1/pre.json
+- [X] T002 After "proceed", re-read lit/C13.json (state at or after commit 560379dd) and save a snapshot of C13-R1 (links: Lerch et al. 2025, Yang and Lerch 2020, Theis et al. 2016; contrary: Sequence Tutor, Jazz Transformer; argument_note) to sk-c13/r1/pre.json
 
 ## Phase 3: User Story 1 - Evidence complete and verified (P1)
 Goal: each of the 3 scout works verified and merged into C13-R1 links, or dropped with a logged reason.

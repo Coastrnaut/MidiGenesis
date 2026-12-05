@@ -9,10 +9,10 @@ Spec: `specs/rp-170-golden-churn/`.
 
 ## Window and definitions
 
-- origin/main at `6ddeb8b0` has 1,929 commits (1,586 non-merge). Rerun with
-  `--ref 6ddeb8b0e1f9e4240af4114debce01147f2188ce` to reproduce these numbers. The window is the whole history, because the
+- origin/main at `df460547` has 1,929 commits (1,586 non-merge). Rerun with
+  `--ref df46054791f9765aa760c8e73476a0a656a199a2` to reproduce these numbers. The window is the whole history, because the
   repository starts at a squashed import on 2026-11-30.
-- The Rounds 3-5 subset starts at `c33f5354` (2026-11-30 18:00) and runs to 2026-12-03 20:55, about 75 hours. It has
+- The Rounds 3-5 subset starts at `fe955903` (2026-11-30 18:00) and runs to 2026-12-03 20:55, about 75 hours. It has
   146 feature merges. All headline numbers below use this subset.
 - **Fixture class**:
   - files under `tests/fixtures/**`;

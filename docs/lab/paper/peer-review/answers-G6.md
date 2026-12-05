@@ -1,15 +1,15 @@
 # RP-179 answers, G6 (C10, C11, C12, C20)
 
 Applied 2026-12-04 against the final verifier files `lit/review-round15-systems.json`, `-agents.json`,
-`-ethics.json` and `-stats.json`. Code facts are the verifiers' checks at the pin 6e97dd06. Claims describe the
+`-ethics.json` and `-stats.json`. Code facts are the verifiers' checks at the pin f30c9b8d. Claims describe the
 pinned build; post-pin fixes are noted as planned (Round 6 chores) or, where Table A1 records them, as landed after
 the pin. Files written: `lit/C10.json`, `lit/C11.json`, `lit/C12.json`, `lit/C20.json`, this log.
 
 | Objection | Claim/reason | Answer | Fields changed | New links (work_key, reason) | Contrary entries | Note |
 |---|---|---|---|---|---|---|
-| ethics-05 | C10 (claim), C10-R2 | b | C10.revised_claim; C10-R2.revised_text, argument_note; C10.gaps (two edits) | - | doi:10.1007/s00146-025-02601-6 (Herington et al.), C10-R2 | Fewer content categories now limited to prompt and turn text; song.notes (11 of 20 role tool sets, not every role) sent bar, tick, duration, pitch, velocity and track name, up to 200 notes per call, unredacted; provider retention and training terms are outside MidiGenesis's control and consent covers only agreement to send. Post-pin 926478c7 (tool-result redaction, track-name aliases) noted in gaps |
+| ethics-05 | C10 (claim), C10-R2 | b | C10.revised_claim; C10-R2.revised_text, argument_note; C10.gaps (two edits) | - | doi:10.1007/s00146-025-02601-6 (Herington et al.), C10-R2 | Fewer content categories now limited to prompt and turn text; song.notes (11 of 20 role tool sets, not every role) sent bar, tick, duration, pitch, velocity and track name, up to 200 notes per call, unredacted; provider retention and training terms are outside MidiGenesis's control and consent covers only agreement to send. Post-pin 6a3fe843 (tool-result redaction, track-name aliases) noted in gaps |
 | systems-07 | C10-R1 | c (already answered) | none | - | - | Recorded only; the egress-capture sentence is a manuscript future-work item |
-| agents-05 | C11 (claim) | c | C11.revised_claim; C11.gaps; C11-R1.argument_note; C11-R2.argument_note | doi:10.48550/arxiv.2506.09501 (Yuan et al.), C11-R1; openalex:W7202357543 (Abraham and Bucknall), C11-R2 | openalex:W7242029918 (Tan et al.), C11-R1, context | Kept as design rationale with no evaluation (owner rule); recorded names can be aliases; by owner decision connect picks the newest Opus though Anthropic names pinned snapshots; comparisons over time need the served version recorded; benefit untested without a crossed design. Post-pin 3196e3e5 pin option noted in gaps |
+| agents-05 | C11 (claim) | c | C11.revised_claim; C11.gaps; C11-R1.argument_note; C11-R2.argument_note | doi:10.48550/arxiv.2506.09501 (Yuan et al.), C11-R1; openalex:W7202357543 (Abraham and Bucknall), C11-R2 | openalex:W7242029918 (Tan et al.), C11-R1, context | Kept as design rationale with no evaluation (owner rule); recorded names can be aliases; by owner decision connect picks the newest Opus though Anthropic names pinned snapshots; comparisons over time need the served version recorded; benefit untested without a crossed design. Post-pin dde52f17 pin option noted in gaps |
 | systems-11 | C11 (claim) | c (merged with agents-05) | via agents-05 | - | - | "Recorded" is no longer readable as "fixed" |
 | agents-06 | C12 (claim), C12-R1 | b | C12.revised_claim; C12-R1.revised_text, argument_note (two edits) | - | openalex:W7241633487 (Zhang et al.), C12-R1 | Request count and declared max_tokens bounded by construction; money bound an estimate (heuristic input bound budget.cpp:78-90, base input rate :251-255, no bound without price :256-257, approver :269, output term 0 without max_tokens :235); Zhang not counted (relays do not apply to direct API calls) |
 | systems-04 | C12 (claim), C12-R1 | b (merged with agents-06) | as agents-06 | - | - | Overrun recorded after the call (provider_budget.cpp:283-284) and counted by later admissions (:103-110); spend can exceed the cap by in-flight overruns; overrun rate unmeasured |
@@ -51,7 +51,7 @@ check): C10 6/3, 6/2, 8/6, 4/2; C11 5/2, 5/4, 4/3, 4/3; C12 10/5, 6/4, 6/2, 7/5;
 
 ## Manuscript items for the lead (claim text the manuscript repeats, if any; line and fix)
 
-Line numbers are at HEAD 2bdffaae9 (the working copy is being edited by the lead).
+Line numbers are at HEAD 2c17857de (the working copy is being edited by the lead).
 
 1. Line 993 (C.3): "fewer requests, content categories and destinations" -> "fewer requests, fewer content categories
    in prompt and turn text and fewer destinations; at the pin, tool-using role tasks also sent note content and track

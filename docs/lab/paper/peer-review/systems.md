@@ -4,7 +4,7 @@
 
 Simulated referee for an ICSE / FSE / EuroSys / VLDB-style venue: software systems, data integrity, versioned storage
 and LLM-integrated systems. This is one report of the RP-179 simulated review panel, not a real review. Results are
-read against the pinned build 6e97dd06; code locations below are at that pin.
+read against the pinned build f30c9b8d; code locations below are at that pin.
 
 ## Claims covered
 
@@ -205,5 +205,5 @@ drop, and a cross-runtime hash). None requires new paid runs.
   - Abstract and the relevant section: Glatard 2015; Monniaux 2008 (HAL author copy, Sec 4.1).
   - Abstract only: AgentRoom, listed as `abstract_only`.
 - **Not read.** The ACM PDF of Monniaux returned a bot-check page, so the HAL author copy was used instead.
-- **Code checks.** Read at 6e97dd06 with `git grep` and `git show`: workspace service, commands, provider budget,
+- **Code checks.** Read at f30c9b8d with `git grep` and `git show`: workspace service, commands, provider budget,
   random, dynamical systems, llm.cpp and the SQLite store.

@@ -45,7 +45,7 @@ Standing lead decisions (2026-12-03, recorded here, not re-asked):
   tagged with the RP id.
 - The reviewer checklist (`checklists/evidence.md`) stays open for the independent reviewer; when implement flags it,
   note it and proceed.
-- `lit/C18.json` was updated by the review-fix pass (commit f274dff4); re-read it before any edit.
+- `lit/C18.json` was updated by the review-fix pass (commit 560379dd); re-read it before any edit.
 - Closure counts only reviewed (counted) links: merged links end "implemented, awaiting re-review" and the report
   reads "counted N + merged pending M". Ledger baselines are lead-owned: report, do not edit.
 

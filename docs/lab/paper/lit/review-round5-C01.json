@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round5-C01",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 2b45789a, which applied review-round4-C01 plus four lead decisions. Covers every changed or new link and contrary entry, the four argument_notes, the R3/R4 round-4 search trails and argument-nodes/C01.md. Sorts after review-round4-C01, so its verdicts override earlier ones for the same reason and work_key.",
- "method": "Diffed C01.json between 2b45789a^ and 2b45789a (20 entry changes). Identity via OpenAlex with bearer header (4 W-IDs) and DataCite (6 DOIs). Recomputed sha256 of every cached PDF in C:/GIT/MidiGenesis/docs/pdf; all 8 revision-3 hashes match. Text extracted with pdftotext -layout; every locator read and page-checked by the reviewer. Spot-checked the trails with 5 arXiv API queries. Directness for C01: measured on symbolic music = direct.",
+ "scope": "Round-5 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 22492ad3, which applied review-round4-C01 plus four lead decisions. Covers every changed or new link and contrary entry, the four argument_notes, the R3/R4 round-4 search trails and argument-nodes/C01.md. Sorts after review-round4-C01, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "Diffed C01.json between 22492ad3^ and 22492ad3 (20 entry changes). Identity via OpenAlex with bearer header (4 W-IDs) and DataCite (6 DOIs). Recomputed sha256 of every cached PDF in C:/GIT/MidiGenesis/docs/pdf; all 8 revision-3 hashes match. Text extracted with pdftotext -layout; every locator read and page-checked by the reviewer. Spot-checked the trails with 5 arXiv API queries. Directness for C01: measured on symbolic music = direct.",
  "links": [
   {
    "reason": "C01-R1",
@@ -333,7 +333,7 @@
  ],
  "redteam_needed": {
   "needed": true,
-  "scope": "C01-R3 and C01-R4 as reworded in 2b45789a (blind, opposing literature review)",
+  "scope": "C01-R3 and C01-R4 as reworded in 22492ad3 (blind, opposing literature review)",
   "why": "Both reasons were replaced and then reworded after RP-138; no red team has seen them. Points a red team should get (without this review's conclusions): PICARD's scope; overlap with C06 and C02-R4; MuseCoco tempo and metre near ceiling; Table 6 enforced by design; X2 tie. RP-118 should not close before it runs."
  },
  "fixes_needed": [

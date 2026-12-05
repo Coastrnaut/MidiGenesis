@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round4-C12",
  "date": "2026-12-03",
- "scope": "Round-4 independent re-review of C12 (RP-082..RP-085, RP-129) after commit a9847296, which answered red team RP-149 (lit/redteam-C12.json). Covers the 10 entries merged from redteam-RP-149 (1 link: arxiv:2507.02076; 9 contrary: R1 2611.26172, 2604.07931, 2607.05316; R2 2604.05164; R3 doi:10.1145/3676151.3719372, 2512.16959; R4 2608.23623, doi:10.18653/v1/2024.trustnlp-1.13, 2502.11028), the new directness_note, redteam_note and adversarial_maximum fields, every redteam_response against the red-team file, the four argument_notes (revision 6), revised_claim, counterargument, gaps, the code facts cited in the responses, and argument-nodes/C12.md. The commit merged 10 red-team entries, not 12. Sorts after review-round3-C12.json, so its link verdict for C12-R1 arxiv:2507.02076 is the one integrate.py reads; all other round-3 link verdicts stand unchanged.",
+ "scope": "Round-4 independent re-review of C12 (RP-082..RP-085, RP-129) after commit d16d0480, which answered red team RP-149 (lit/redteam-C12.json). Covers the 10 entries merged from redteam-RP-149 (1 link: arxiv:2507.02076; 9 contrary: R1 2611.26172, 2604.07931, 2607.05316; R2 2604.05164; R3 doi:10.1145/3676151.3719372, 2512.16959; R4 2608.23623, doi:10.18653/v1/2024.trustnlp-1.13, 2502.11028), the new directness_note, redteam_note and adversarial_maximum fields, every redteam_response against the red-team file, the four argument_notes (revision 6), revised_claim, counterargument, gaps, the code facts cited in the responses, and argument-nodes/C12.md. The commit merged 10 red-team entries, not 12. Sorts after review-round3-C12.json, so its link verdict for C12-R1 arxiv:2507.02076 is the one integrate.py reads; all other round-3 link verdicts stand unchanged.",
  "method": "Identity: OpenAlex refused (HTTP 429, daily budget exhausted; bearer header only, no keyless retry), so identity rests on DataCite for all ten arXiv DOIs (10.48550/arxiv.2507.02076, 2611.26172, 2604.07931, 2607.05316, 2604.05164, 2512.16959, 2608.23623, 2502.11028, 2405.02917, 2501.12469; titles, years and author counts match the records; DataCite links 2512.16959 IsVersionOf 10.1109/icicyta68677.2025.11362635 and 2501.12469 IsVersionOf 10.1145/3676151.3719372) and Crossref for 10.1145/3676151.3719372 (ICPE 2025 pp. 69-80, Chu, Talluri, Lu, Iosup), 10.18653/v1/2024.trustnlp-1.13 (TrustNLP 2024 pp. 145-171, Groot, Valdenegro-Toro) and 10.1109/icicyta68677.2025.11362635 (ICICyTA 2025 pp. 630-636, Mohammad). The OpenAlex W-ids recorded by the worker were not re-verified. sha256 of all ten C:/GIT/MidiGenesis/docs/pdf copies recomputed: all equal the records (also arxiv-2501.12469.pdf equals 2501.12469.pdf; arxiv-2603.00356.pdf 4e335f79... equals the record). Text extracted with pdftotext -layout; every locator read by the reviewer. Code facts read in the worktree: src/ai/model_parameters.cpp, include/midigenesis/ai/model_parameters.h, src/orchestration/role.cpp, coordinator.cpp, parallel_roles.cpp, ai_activity.cpp, llm_song_plan.cpp, src/gui/queue_controls_panel.cpp, src/ai/resilience.cpp, budget.cpp, ai.cpp, structured.cpp, provider.cpp, src/qt/provider_factory.cpp, src/workspace/retry_policy.cpp, src/gui/mainwindow.cpp. Counts simulated with the integrate.py rules on the current files (read-only script in the scratch directory).",
  "links": [
   {
@@ -120,7 +120,7 @@
    "id": "C12-R2",
    "countable_links": 6,
    "direct_links": 4,
-   "comment": "Unchanged. The four direct links are direct for the mechanism only: every one measures serving latency or throughput between tenants (directness_note added in a9847296). For R2's outcome (spend between roles of one application) direct links = 0; the revised_text now says so, which is honest."
+   "comment": "Unchanged. The four direct links are direct for the mechanism only: every one measures serving latency or throughput between tenants (directness_note added in d16d0480). For R2's outcome (spend between roles of one application) direct links = 0; the revised_text now says so, which is honest."
   },
   {
    "id": "C12-R3",
@@ -188,7 +188,7 @@
  "no_direct_search_review": [
   {
    "reason": "C12-R1..R4",
-   "verdict": "none present; no change in a9847296",
+   "verdict": "none present; no change in d16d0480",
    "comment": "C12.json has no no_direct_search field on any reason; the absence of direct studies is carried in note, gaps and revised_text ('no study ... measures'). The 12 new search-log lines are identity lookups and full-text reads, not new searches; two misstate what was read (2607.05316 'Sec 4', 2502.11028 'Sec 5') and should be corrected with the locators."
   }
  ],

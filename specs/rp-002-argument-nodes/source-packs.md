@@ -1,6 +1,6 @@
 # Source packs: argument nodes (RP-002 T003)
 
-Generated 2026-12-03 from the committed inputs (claim-evidence-matrix.csv at 4edc693b, counterarguments.md,
+Generated 2026-12-03 from the committed inputs (claim-evidence-matrix.csv at 3dc20cd6, counterarguments.md,
 lit/C##.json, lit/redteam-C##.json, argument-nodes/C##.md Experiments line). Index only: it points a node author or
 auditor at the sources a node may cite (spec.md Clarifications: no new literature in WP2). Paths are relative to
 docs/lab/paper/. Counts are counted/direct links per reason in the matrix.

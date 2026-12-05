@@ -124,7 +124,7 @@ C12.json: `counterargument` carries the same forcing fix; `wording_log` entry. W
 
 | Field | Statement | Source |
 |---|---|---|
-| Warrant R3 | a tests-only policy retries HTTP 500/502/503 twice (was "5xx") | lit/C12.json gaps (W2c); src/workspace/retry_policy.cpp:60-63, :94 at origin/main a3408665 |
+| Warrant R3 | a tests-only policy retries HTTP 500/502/503 twice (was "5xx") | lit/C12.json gaps (W2c); src/workspace/retry_policy.cpp:60-63, :94 at origin/main ef73eb90 |
 | Counterargument | forcing an answer recovered little on AIME, most on GPQA (was "only part") | lit/C12.json counterargument (W1d); Budget Internalization App. Table 7 |
 | Check | round-6 re-review applied | - |
 

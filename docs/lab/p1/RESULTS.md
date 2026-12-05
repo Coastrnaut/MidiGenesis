@@ -93,7 +93,7 @@ When the plan was refused there was no offline fallback, so nothing silent happe
 - **Supports EP-23 (prompt kit)**: the plan prompt must ask for a bass track, REGISTER on every melodic track, a hook
   THEME as long as its loop, and section lengths of 8-16 bars rather than one long pad.
 
-## Claude runs (C1, C2), 2026-12-03, after the EP-25 fix (115ed397)
+## Claude runs (C1, C2), 2026-12-03, after the EP-25 fix (08892d1e)
 - Harness: a copy of `mg_qt_tests.exe real_validation aisong` (built 23:32:46 with the fix, sha256 `89022c13…`),
   run with `--provider claude --effort medium` and the shared `--spend-file`.
 - Cap: `--cap 63.741685`, which is the spend.jsonl total of 62.241685 at run time plus the approved 1.50.

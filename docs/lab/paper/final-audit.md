@@ -1,12 +1,12 @@
 # RP-035 citation review and RP-036 final audit
 
-Research lead, 2026-12-03. Scope: `manuscript.md` after the adversarial-review revision (commit 35123221) and the
+Research lead, 2026-12-03. Scope: `manuscript.md` after the adversarial-review revision (commit aee01525) and the
 second closest-work reading (`novelty-matrix.md`, 16 works). Offline only: no network, no provider calls, no product
 binary runs. All run numbers were re-read from `out/paper-exp/run1/*.json(l)` and `out/paper-exp/run1/posthoc/*`
 with `python -I`. Files edited in this pass: `manuscript.md`, `baseline.md` (one sentence), `novelty-matrix.md` (one
 inconsistency), and this file.
 
-> Update 2026-12-03 (later; this audit is kept as written): it describes the manuscript at commit 35123221. The
+> Update 2026-12-03 (later; this audit is kept as written): it describes the manuscript at commit aee01525. The
 > manuscript was afterwards aligned to the 20 argument nodes (`manuscript-node-audit.md`: 52 locations, 16 ok, 20
 > narrowed, 16 concessions added), and the combined thesis in `argument-map.md` is a scoped draft until C13 closes.
 > The counts in §3 (88 entries, 72 literature entries, the per-reason citation list) were not re-run after that
@@ -80,7 +80,7 @@ inconsistency), and this file.
 ### 1.4 Other files
 
 - `baseline.md` §4.1 (P1a row): "Claude arm (C1, C2) **not run**" replaced by "ran 2026-12-03 after the EP-25 fix
-  (115ed397): 1.211896 USD of the approved 1.50 (main commits 3f71c7e7 and 5ec88740)". Both commits exist locally;
+  (08892d1e): 1.211896 USD of the approved 1.50 (main commits b5474266 and 4fd52255)". Both commits exist locally;
   the amount matches `docs/lab/p1/RESULTS.md` on main (0.682152 + 0.529744).
 - `novelty-matrix.md` §4.1 (role-specialization row, formerly l.112 in the reviewed version) now reads: single GPT-4o
   above ComposerX on all four AudioBox-Aesthetics axes and close to CoComposer on all except PC, where CoComposer is
@@ -96,7 +96,7 @@ done from those files.
 
 | Location | Items checked | Status |
 |---|---|---|
-| Abstract | 11 min (prereg commit d45e6eb6 at 04:36:45 UTC; first attempt 04:47:16 UTC; 10 min 31 s, rounds to 11); X1 72/72, 60/60; X2 6/24, 24/24; X3 levels 1,2,2,3, 6/6, energy 1-19%; X4 240/240, 56/80, 80/80, 8 workspaces, 0.68; X5 19/20, 2/24, 2,521; X6 5/5, 11/24; X7 0.68, 0.70, 0.66-0.74, τ 0.42, 0.56 | 24 checked, all match |
+| Abstract | 11 min (prereg commit 8e671c2c at 04:36:45 UTC; first attempt 04:47:16 UTC; 10 min 31 s, rounds to 11); X1 72/72, 60/60; X2 6/24, 24/24; X3 levels 1,2,2,3, 6/6, energy 1-19%; X4 240/240, 56/80, 80/80, 8 workspaces, 0.68; X5 19/20, 2/24, 2,521; X6 5/5, 11/24; X7 0.68, 0.70, 0.66-0.74, τ 0.42, 0.56 | 24 checked, all match |
 | Abstract, baseline-sourced | 110 metrics, 39 via CLI, MG-287 11 failures | match `baseline.md`/deviation 5 (not in run1) |
 | §4.6 / §8.13 | 1,096 logged commands (336 + 144 + 616), all exit 0; 26.8 s (11.13 + 3.28 + 12.40); about 25 ms each; 360 unlogged analyze runs; X4 2,387 requests, 132.0 s; X4 exit codes 0 × 2,147, 4 × 56, 5 × 24, 7 × 160 | 8 checked, all match |
 | §5.1 | 72/72 (Wilson 0.949-1.00), 60/60 (0.940-1.00), events identical, 24/24 briefs with 3 distinct outputs | 4, match |
@@ -243,7 +243,7 @@ excluded).
 ## §3 recount 2026-12-03
 
 Research lead, 2026-12-03 (later). The §3 citation check re-run on the current `manuscript.md` (after the
-argument-node alignment, RP-002 T026/T060); §3 above is kept as history for commit 35123221. Offline, `python -I`.
+argument-node alignment, RP-002 T026/T060); §3 above is kept as history for commit aee01525. Offline, `python -I`.
 Same method as §3: every reference entry was parsed (first-author surname, year, DOI/arXiv/URL); the flattened body
 (Abstract up to References) was searched for "surname ... year"; a second pass listed every author-year token in the
 body (HTML comments stripped) and checked it against the entries. Each entry was resolved to `bibliography.bib`
@@ -252,7 +252,7 @@ links were read from `claim-evidence-matrix.csv` (verdict `supports`, counted `T
 mapped to reasons by the nearest `<!-- node: Cxx -->` markers and, where no marker was adjacent, by reading the
 sentence against the reason wording.
 
-- **Resolution:** 88 entries (84 at 35123221 plus M6(GPT)3, StruSpec, Okuda and Jo, Decomposer; MusicAgent entry
+- **Resolution:** 88 entries (84 at aee01525 plus M6(GPT)3, StruSpec, Okuda and Jo, Decomposer; MusicAgent entry
   reworded); 88 cited. **1 in-text author-year citation without an entry: Khatua et al. 2026** (§2.2, C04-R4; the
   work is in `bibliography.bib` as `Khatua2026cooperbench` and is a counted link, but the reference list has no
   entry). Add the entry.

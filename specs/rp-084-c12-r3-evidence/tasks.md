@@ -119,4 +119,4 @@ MVP = US1. Then the note, then the directness statement. Stop and report on any 
 - [X] T049 C12-R3 redteam_response[7] response: key-file failover clause and mainwindow.cpp:1410 (not :1412) verbatim per review-round6-C12 W2b (contradicts)
 - [X] T050 C12 `gaps` code-alignment sentence: "retryable HTTP 500/502/503" and the include/ path verbatim per review-round6-C12 W2c (partial)
 - [X] T051 Add `openalex` W4410049399 to contrary doi:10.1145/3676151.3719372 (Chu et al.) after own OpenAlex check (bearer header) per review-round6-C12 W5 (partial)
-- [X] T052 Verify each code fact read-only at origin/main a3408665, log wording_log entries with previous wording, append search-log lines and a round-6 section to `specs/rp-084-c12-r3-evidence/verification.md` (counts 6/2 unchanged) per plan: audit trace (missing)
+- [X] T052 Verify each code fact read-only at origin/main ef73eb90, log wording_log entries with previous wording, append search-log lines and a round-6 section to `specs/rp-084-c12-r3-evidence/verification.md` (counts 6/2 unchanged) per plan: audit trace (missing)

@@ -28,7 +28,7 @@ Reason C12-R2 (status narrowed) has 2 counted full-text links, 0 counted direct 
 | FairServe (arxiv:2411.15997, preprint) | direct | no (finding to be reworded: simulator replaying traces, flooding premise motivational) | Sec 1; Sec 3.4, Takeaway 4; Sec 5.1, Fig. 8 |
 
 Contrary items recorded: Sheng et al. Sec 2.2 and FairServe (fixed per-user RPM limits throttle benign users and waste
-tokens mid-interaction). The review-fix pass (commit f274dff4) rewrote the note (argument_note_revision 3) with the
+tokens mid-interaction). The review-fix pass (commit 560379dd) rewrote the note (argument_note_revision 3) with the
 "simulator replaying production traces" wording.
 
 Open candidates (`lit/candidates/scout-sys/C12-R2.json`, all scout-labelled direct, revision 3, unreviewed):

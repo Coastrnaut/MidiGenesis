@@ -3,7 +3,7 @@
 **Feature Directory**: `specs/rp-182-experiments-paths`
 **Created**: 2026-12-05
 **Status**: Draft
-**Input**: Engineering request (2026-12-05) after main d1175cdc0 renamed `scripts/r6` to `scripts/experiments`: five flat
+**Input**: Engineering request (2026-12-05) after main 4a585afd5 renamed `scripts/r6` to `scripts/experiments`: five flat
 modules (`run_experiment.py`, `corpus.py`, `citations.py`, `stats.py`, `freeze.py`), data files `frozen.json`,
 `corpus_sources.json` (was `corpus/sources.json`), `prompt_attributes.json`, `holdout_attributes.json`; per-experiment
 analyses at `scripts/experiments/eNN/analysis.py`; validated methods at `scripts/experiments/validated_methods.json`; a
@@ -94,7 +94,7 @@ table with a new path and a reason.
 ### Functional Requirements
 
 - **FR-001**: A mapping table MUST list every distinct `scripts/r6` path named in research-owned files (everything under
-  `docs/lab` except `docs/lab/engineering`) at research/paper commit 46411ebe3, each with its new path (or "kept: frozen" / "kept: record") and a one-line reason.
+  `docs/lab` except `docs/lab/engineering`) at research/paper commit ec3710900, each with its new path (or "kept: frozen" / "kept: record") and a one-line reason.
 - **FR-002**: New paths MUST follow the clarified rule: existing module first, `eNN/analysis.py` for per-experiment
   scripts, `tests/r6/` for tests, and at most three new flat modules in `scripts/experiments/`.
 - **FR-003**: The plan generator sources MUST be switched so that regenerated `prompts.md`, `ledger-proposal.json` and
@@ -131,6 +131,6 @@ table with a new path and a reason.
 
 ## Assumptions
 
-- main d1175cdc0 is the reference for the new layout; `scripts/experiments/README.md` there describes the modules.
+- main 4a585afd5 is the reference for the new layout; `scripts/experiments/README.md` there describes the modules.
 - Engineering applies the same mapping to the engineering-owned plan at its amendment window.
 - No native build is needed; the round6 validator is the check.

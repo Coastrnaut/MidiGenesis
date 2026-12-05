@@ -10,7 +10,7 @@ generated reports ([final reconciliation](../../release/final-reconciliation.md)
 
 ## Status
 
-- **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Written on source revision `e4ab7e68` (main after the MG-607 and MG-609
+- **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Written on source revision `1026d9ed` (main after the MG-607 and MG-609
   records, the stale dock tab strip fix, the CI fixes, the build speedups and the test consolidation, 2026-12-03).
 - **Release: HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release, no publication.
 - Ledger: 611 records. Every Round 4 record passes once MG-610 is recorded from the gate run on this revision; MG-607

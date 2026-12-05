@@ -19,7 +19,7 @@
 
 ## D5 Closure reporting
 - **Decision**: report "counted 2, merged N (awaiting re-review)"; do not write any count as closed. FairServe's
-  rewording (already applied by f274dff4) is checked, not redone.
+  rewording (already applied by 560379dd) is checked, not redone.
 
 ## D6 no_direct_search
 - **Decision**: only if 0 of 3 candidates verify as direct; then >= 6 queries over OpenAlex and Crossref (for example

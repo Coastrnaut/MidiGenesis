@@ -2,7 +2,7 @@
 
 ## Reviewer and venue lens
 
-Methods and statistics referee with a reproducibility focus (TISMIR methods reviewer / TMLR reproducibility reviewer). Simulated referee (RP-179 task T009); the report reads the manuscript at the pinned build 6e97dd06 as a methods and reproducibility reviewer would: construct validity of symbolic metrics, circularity, deterministic tests presented as experiments, sample sizes and multiplicity, preregistration versus deviations, multi-objective selection evidence, and what "reproducible" means for one machine.
+Methods and statistics referee with a reproducibility focus (TISMIR methods reviewer / TMLR reproducibility reviewer). Simulated referee (RP-179 task T009); the report reads the manuscript at the pinned build f30c9b8d as a methods and reproducibility reviewer would: construct validity of symbolic metrics, circularity, deterministic tests presented as experiments, sample sizes and multiplicity, preregistration versus deviations, multi-objective selection evidence, and what "reproducible" means for one machine.
 
 ## Claims covered
 
