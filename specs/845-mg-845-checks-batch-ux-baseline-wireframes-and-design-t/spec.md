@@ -160,7 +160,10 @@ tests/scripts/test_design_tokens.py tests/scripts/pianoroll_palette_oracle.py` p
 ### Measurable Outcomes
 
 - **SC-001**: The 4 named tests (`ux.usability_baseline`, `ux.wireframes`, `design.tokens`,
-  `governance.r6_repo_check_batch_parity`) are listed by the count check (Total Tests: 4) and pass in windows-msvc-release.
+  `governance.r6_repo_check_batch_parity`) pass in windows-msvc-release. The count check with the section regex
+  `^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)` lists all 4 plus the 3
+  kept `_negative` tests whose names share those prefixes (Total Tests: 7, unchanged from before the feature); the same
+  regex anchored with `$` lists exactly 4. Both counts are recorded.
 - **SC-002**: 100% of parity cases (current tree plus every planted case of the three checks) show identical exit codes
   and defect lines; 0 differing verdicts.
 - **SC-003**: `git ls-files` lists 0 of the 7 replaced files.

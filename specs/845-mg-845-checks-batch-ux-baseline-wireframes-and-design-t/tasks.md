@@ -42,7 +42,7 @@ Goal: `ux.usability_baseline`, `ux.usability_baseline_negative` unchanged. Indep
 ## Phase 6: User Story 3 - parity, switch and delete (P2)
 
 - [ ] T013 [US3] Reconfigure and build Release; run the named and kept tests still on Python (green) and every new self-test
-- [ ] T014 [US3] Parity runner `.autonomy/evidence/MG-845/parity_run.py`: old vs new on the current tree and every planted harness case; writes `parity.md` and `tests/repo_check/parity/r6-269.json`
+- [ ] T014 [US3] Parity runner `.autonomy/evidence/MG-845/parity_run.py`: old vs new on the current tree and every planted harness case; writes `parity.md` and `tests/repo_check/parity/r6-269.json` with repository-relative paths only (no personal paths or credentials, FR-013)
 - [ ] T015 [US3] Red test: a parity record with one differing verdict makes `governance.r6_repo_check_batch_parity` fail (log `.autonomy/evidence/MG-845/red-batch-parity.log`)
 - [ ] T016 [US3] Switch commit: registrations in `tests/repo_check/batches/r6-269.cmake`, `tests/round3_ux.cmake`, `tests/qt/CMakeLists.txt`, `tests/pianoroll.cmake`; delete the 7 Python files; parity record; same commit
 - [ ] T017 [US3] Reconfigure; `ctest -N` names after as `ctest-names-after.txt`, `ctest-names.diff` empty; current-tree `ux.usability_baseline` new verdict from `ctest -V`
@@ -51,9 +51,9 @@ Goal: `ux.usability_baseline`, `ux.usability_baseline_negative` unchanged. Indep
 ## Phase 7: Polish
 
 - [ ] T019 Portability scan of the new files (no windows.h, Win32, COM, cmd, powershell) logged in `.autonomy/evidence/MG-845/portability.log`
-- [ ] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 4 (prefix match also lists the kept `_negative` tests; record exact names)
+- [ ] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)"` lists the 4 named tests plus the 3 kept `_negative` tests (Total Tests: 7); the `$`-anchored regex gives Total Tests: 4; record both (SC-001)
 - [ ] T021 Run the named tests plus kept harness tests (Release); core-release build and tests skipped (B6, gate covers)
-- [ ] T022 Merge main, Release build, full Release ctest `-j 8` below normal; evidence summary `.autonomy/evidence/MG-845/summary.md` (command, exit, log sha256, revision)
+- [ ] T022 Merge main, Release build, full Release ctest `-j 8` below normal; evidence summary `.autonomy/evidence/MG-845/summary.md` (command, exit, log sha256, revision); scan evidence for personal paths (FR-013)
 - [ ] T023 Checklist count 0 for every file; P9 report
 
 ## Dependencies
