@@ -155,7 +155,7 @@ gate.
 3. **Given** older drops, **When** the drop runs with `--keep 3` and `--keep 0`, **Then** the newest are kept, the
    current drop is never pruned and non-drop folders stay.
 4. **Given** an executable older than HEAD's commit time, **When** the drop runs, **Then** it exits 2 (refused) and
-   writes nothing; with `--allow-stale` it publishes and lists the stale executable; a missing executable exits 2.
+   writes nothing; with `--allow-stale` it publishes and lists the stale executable; a missing executable exits 2 and writes nothing.
 5. **Given** `--dry-run`, **When** the drop runs, **Then** it prints the plan (short sha, DLLs, `LATEST.txt -> <short>`)
    and writes nothing; a rerun on the same commit replaces the drop.
 6. **Given** a real Windows executable, **When** its imports are read, **Then** DLL names are listed; a non-PE file
@@ -189,6 +189,8 @@ nor their harnesses; the before/after `ctest -N` name lists are identical.
 - The pins class runs on a tree without the manifest: `update_goldens: FAIL` (exit 1), as before.
 - A captured command that hangs: stopped by the per-capture timeout and recorded as unavailable.
 - windeployqt fails: the failure text is recorded and the env-script fallback is announced.
+- An MCP session, the regression tool or the journeys tool fails: `update_goldens: FAIL` with the tool output, exit
+  1; files written by classes that ran before stay written (as before) and no report is written.
 
 ## Requirements *(mandatory)*
 
@@ -213,9 +215,12 @@ nor their harnesses; the before/after `ctest -N` name lists are identical.
   forwarder MUST be deleted in the commit that switches the registrations; `git ls-files` lists none of them.
 - **FR-008**: The parity record `tests/repo_check/parity/r6-284.json` and `.autonomy/evidence/MG-859/parity.md` MUST
   record old and new verdicts (exit code and defect lines) on the current tree and every planted case, plus the
-  before/after sha256 of the goldens the update writes; the `ctest -N` name list diff MUST be empty.
+  before/after sha256 of the goldens the update writes; the `ctest -N` name list diff MUST be empty and recorded in
+  `.autonomy/evidence/MG-859/ctest-names.diff`; each named test run MUST be logged under `.autonomy/evidence/MG-859/`
+  with command, exit code, log sha256 and revision.
 - **FR-009**: The new code and its CMake MUST be standard C++20, CMake and CTest only (no Windows-only headers or calls,
-  no cmd or powershell), Qt-free, offline, with no download; programs, timeouts and logs run through CMake.
+  no cmd or powershell), Qt-free, offline, with no download; programs, timeouts and logs run through CMake. No src/ or
+  include/ file changes. Evidence holds no home path and no credential (temporary roots redacted).
 - **FR-010**: Every caller (docs/guides/build.md, docs/mcp/protocol.md, tests/cmake/mcp_stdio_test.cmake comments and
   the pin manifest's regeneration notes) MUST name the new commands.
 
