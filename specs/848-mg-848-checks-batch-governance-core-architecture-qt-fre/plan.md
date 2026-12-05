@@ -71,7 +71,7 @@ tools/repo_check/checks/
 │                                   # order, Python str.strip/[:n] on UTF-8, the three C++ comment/string strippers,
 │                                   # plant-writer support (no subcommand)
 ├── architecture.cpp               # subcommand architecture (+ the 41 cases of test_arch_check.py)
-├── qt_free_core.cpp               # subcommand qt-free-core (+ its 18 built-in self-test cases)
+├── qt_free_core.cpp               # subcommand qt-free-core (+ its 18 built-in self-test cases, plus one per extra core module)
 ├── qt_forward_decl.cpp            # subcommand qt-forward-decl (+ the fixture self-test)
 ├── workspace_access.cpp           # subcommand workspace-access (+ planted cases mirroring the two fixtures)
 ├── accessibility_claims.cpp       # subcommand accessibility-claims (+ its 12 built-in cases)
@@ -164,3 +164,4 @@ tests/fixtures/qt_forward_decl/*.h.txt, tests/fixtures/workspace/access_negative
   them.
 - The generated threat model names the deleted script in its header until a later feature regenerates it with a new
   header.
+- Analyze C1 (LOW): the inert-future-layer edge case has no task of its own; T004 ports the rule loop unchanged.
