@@ -42,7 +42,7 @@ private slots:
         const auto hold = promptJson("holdout");
         const auto h = promptSetSha256(hold);
         QCOMPARE(h.size(), std::size_t(64));
-        // CRLF and LF give the same hash (as scripts/protocol_check.py)
+        // CRLF and LF give the same hash (as `mg_repo_check protocol`)
         std::string crlf;
         for (char ch : hold) { if (ch == '\n') crlf += '\r'; crlf += ch; }
         QCOMPARE(promptSetSha256(crlf), h);

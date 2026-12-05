@@ -33,7 +33,7 @@ inline constexpr std::size_t kMaxAuditRecords = 1000;
 // transcript (RecordingProvider recordTranscript = true) does a record also carry a "transcript" object with exactly
 // the fields of kAuditTranscriptFields: the MG-179-redacted request and answer text, tool calls, stop reason, usage
 // and the redaction flag. latency_ms is omitted when unknown (format 1). docs/guides/privacy-security.md
-// ("Recorded fields") lists the same fields; scripts/audit_fields_doc_check.py (CTest docs.audit_fields) keeps the
+// ("Recorded fields") lists the same fields; `mg_repo_check audit-fields` (CTest docs.audit_fields) keeps the
 // lists equal, and core.provider_ops checks that auditToJson writes exactly these fields.
 inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",      "provider_kind",   "mock",           "model",
                                                      "schema_hash",  "request_hash",  "response_hash",   "tools",          "stop_reason",

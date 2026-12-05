@@ -142,7 +142,7 @@ int cmdCiEvidence(const fs::path& repo, const std::vector<std::string>& args) {
         return 0;
     } catch (const PythonError& e) {
         std::fflush(stdout);
-        std::fprintf(stderr, "mg_ledger: %s (ci_evidence.py raises here)\n", e.what());
+        std::fprintf(stderr, "mg_ledger ci-evidence: %s\n", e.what());
         return 1;
     }
 }
