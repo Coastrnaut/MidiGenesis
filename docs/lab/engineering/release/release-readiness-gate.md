@@ -11,9 +11,10 @@ all-go engineering verdict still reads "release: HOLD".
 ## Running it
 
 ```powershell
-python -I scripts/release_readiness.py verify   # print; exit 1 on an integrity error, 2 on a missing input
-python -I scripts/release_readiness.py write    # docs/lab/engineering/release/release-readiness.json and .md
-python -I scripts/release_readiness.py check    # committed report equals a recomputation
+build/windows-msvc/Release/mg_repo_check.exe release-readiness verify   # print; exit 1 on an integrity error, 2 on a missing input
+build/windows-msvc/Release/mg_repo_check.exe release-readiness write    # docs/lab/engineering/release/release-readiness.json and .md
+build/windows-msvc/Release/mg_repo_check.exe release-readiness check    # committed report equals a recomputation
+build/windows-msvc/Release/mg_repo_check.exe release-readiness summary  # one JSON line (scripts/final_reconcile.py)
 ```
 
 CTest: `governance.release_readiness` (live `verify`) and `governance.release_readiness_negative` (33 planted cases on

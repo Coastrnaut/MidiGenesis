@@ -23,7 +23,7 @@ REQUIRED = {
         "no automatic switch", "uncertain requests", "**Version**: 2.2.0", "Amendment 2.2.0 (2026-12-01)",
     ],
     "docs/guides/privacy-security.md": [
-        COMMON, "before you accept", "always announced", "offline_probe.py pre-acceptance",
+        COMMON, "before you accept", "always announced", "offline-probe pre-acceptance",
         "ai/onlineOffer/choice",
     ],
     "docs/guides/provider-operations.md": [
@@ -33,7 +33,7 @@ REQUIRED = {
         COMMON, "always announced", "no automatic switch",
     ],
     "docs/lab/engineering/release/offline-regression.md": [
-        "offline_probe.py pre-acceptance", "release.offline_pre_acceptance",
+        "offline-probe pre-acceptance", "release.offline_pre_acceptance",
     ],
 }
 FORBIDDEN = re.compile(r"offline\s+(is|by)\s+(the\s+)?default|offline[- ]only\s+by\s+default", re.IGNORECASE)
