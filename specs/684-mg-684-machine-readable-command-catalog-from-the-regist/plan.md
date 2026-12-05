@@ -245,6 +245,10 @@ globs studio_*.cpp, so studio_catalog.cpp needs no CMake source edit (re-configu
 - Word-prefix matching treats `studio analyze seeds` as covered by a registered `analyze` (positional arguments cannot be
   told from sub-command words in prose).
 
+- Analyze LOW E1: offline and no-path guarantees hold by construction (no network code; catalog and page carry no
+  paths); only the evidence step redacts.
+- Analyze LOW D1: slot skips Debug and core builds (owner speed rules, B6); the lead gate builds Debug and the core.
+
 ## Complexity Tracking
 
 No constitution violations.
