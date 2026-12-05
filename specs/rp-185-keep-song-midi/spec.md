@@ -38,6 +38,24 @@ decompiler messages and decompiled text of songs x567 already keeps, no new song
 output: report, audit, git and governance tools). No research script calls `run_experiment.py` or `real_validation`,
 so none needs engineering's `--experiment` option.
 
+## Clarifications
+
+### Session 2026-12-05
+
+Autonomous run: every question resolved with the recommended default (reversible research-lead decision).
+
+- Q: May a script still remove its own temporary working copy of a song after the song is kept? → A: Yes. A
+  working copy made in the same run may be removed only after it was kept (cookbook `sweep.py` temporary folder,
+  `listening_pairs.py` project file); the kept copy is the durable one.
+- Q: What happens to a work folder a script used to wipe at start (`rp169_probe.py`)? → A: It is renamed to
+  `<folder>.<utc>` (never overwriting) instead of deleted, so songs from runs made before this feature survive.
+- Q: Are duplicate songs made for determinism checks (x12 `_rerun`, mgl `_a`/`_b`, x8 `_a`/`_b`/`_rt`) kept too? →
+  A: Yes, every generated song is kept; the unit name carries the suffix so they do not collide.
+- Q: Are rendered audio files (.wav) kept? → A: No. The rule covers songs as MIDI; audio renders stay where the
+  scripts write them.
+- Q: Is any songs index or kept file committed? → A: No. Kept songs and indexes stay in the gitignored `out/`; a
+  later report may cite a path and the index sha256 only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Listen to any song a research run made (Priority: P1)
@@ -100,6 +118,8 @@ each changed script still writes its working outputs to the same paths as before
 
 - Scripts run songs in parallel threads: keeping must be safe when several threads keep songs at once (one index,
   no lost rows, no name clash).
+- A temporary working copy made in the same run may be removed only after it was kept.
+- Determinism duplicates (`_rerun`, `_a`/`_b`, `_rt`) are kept as separate units; .wav renders are not kept.
 - A song produced only as a project file (a Python rewrite of a project: `x567_run.py` X6 perturbations,
   `sentence_lab.py` variants) has no .mid: the project is kept as the song with kind `source`; no extra CLI command is
   added to make MIDI (that would change the run's command logs).
@@ -123,7 +143,8 @@ each changed script still writes its working outputs to the same paths as before
 - **FR-004**: Nothing MUST overwrite or delete a kept file or an earlier run folder: a new run claims a new folder
   (suffix `-2`, `-3` if taken), a taken file name gets `_2`, `_3`.
 - **FR-005**: `x8_run.py` MUST NOT delete earlier jsonl logs; it renames each to `<name>.<utc>.jsonl` (never
-  overwriting) before writing new ones.
+  overwriting) before writing new ones. `rp169_probe.py` MUST rename an earlier work folder to `<folder>.<utc>`
+  instead of deleting it.
 - **FR-006**: `ep-pilot/build.py` MUST NOT write into the committed `docs/lab/ep-pilot/midi/` folder; the committed
   files stay unchanged.
 - **FR-007**: Every in-scope script MUST keep writing its existing working outputs to the same paths with the same
