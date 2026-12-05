@@ -14,6 +14,14 @@ file under scripts/ is named in CLAUDE.md's ledger lines, the R6-250 tests keep 
 finishes in under 10 s on a clean branch; tests named here pass. Failure that must be detectable: a ledger command
 differs from its Python output, or a doc still names a deleted script."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Who edits CLAUDE.md? → A: Engineering, in its own sections, command names only; any rule wording change needs the owner's own words.
+- Q: What if a gate runs during the cutover? → A: The cutover is scheduled between gates; the gate worktree pins its commit, so a running gate keeps the old tools.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead and the feature agents who keep the execution ledger, bind features to their Spec
@@ -153,6 +161,7 @@ lines for `scripts/`.
 - CRLF checkouts: plan documents and the id map are compared as the Python tools read them (LF-normalised where they
   normalise).
 - A Python file still imported by a kept check cannot be deleted; it stays and is named in parity.md with the reason.
+- A gate running while the cutover merges keeps the old tools, because the gate worktree pins its commit.
 
 ## Requirements *(mandatory)*
 
