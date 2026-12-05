@@ -148,6 +148,18 @@ deleted: scripts/gate_evidence_check.py, scripts/quality_gate.py, tests/scripts/
    lines (`REFUSED`/`ERROR`/scan hits) and the first 16 hex digits of the sha256 of the sorted defect lines. Writes
    `parity.md` and `tests/repo_check/parity/r6-283.json`.
 
+## Traceability
+
+| Acceptance | CTest | Evidence |
+|---|---|---|
+| US1 1 | governance.gate_evidence | parity.md case gate-evidence/current-tree |
+| US1 2-4 | governance.gate_evidence_negative (+ governance.r6_repo_check_helpers planted cases) | parity.md planted gate-evidence cases |
+| US2 1-2 | governance.quality_gate | parity.md quality-gate/current-tree, scan cases |
+| US3 1-7 | governance.quality_gate_negative | parity.md tamper and scan cases |
+| US4 1 | (list diff) | .autonomy/evidence/MG-858/ctest-names-before.txt, ctest-names-after.txt, ctest-names.diff |
+| US4 2 | governance.r6_repo_check_batch_parity | tests/repo_check/parity/r6-283.json |
+| US4 3 | (search) | final report list of remaining mentions; .autonomy/evidence/MG-858/callers.txt |
+
 ## Assumptions
 
 - The 26 planted cases plus clean, flaky and no-list fixtures are the gate-evidence negatives; the summary line still

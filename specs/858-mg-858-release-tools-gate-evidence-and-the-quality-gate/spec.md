@@ -68,7 +68,8 @@ parity record shows equal verdicts on the current tree and every planted defect.
    `governance.gate_evidence_negative` runs, **Then** every defect is refused, the clean fixture is verified, a test
    that failed once and passed on the `--repeat until-pass:2` retry is accepted and listed as known-flaky, a
    verification without a list and without CI is refused, and the test prints
-   `gate_evidence_check self-test: OK (27 planted defects detected, 1 flaky pass accepted)`.
+   `gate_evidence_check self-test: OK (27 planted defects detected, 1 flaky pass accepted)` (the old line counts the 26
+   planted defects plus one, and stays unchanged).
 3. **Given** a manifest whose step failed, **When** `gate-evidence manifests --manifest <path>` runs, **Then** it exits
    1 with one `REFUSED <reason>` line per finding, the same lines the Python checker printed for the same manifest.
 4. **Given** an unreadable ledger, **When** `gate-evidence manifests` runs, **Then** it exits 2 with an `ERROR ledger
@@ -121,6 +122,11 @@ accepted.
    marked as fake in `fixture.txt`, **When** the scan runs, **Then** it exits 1, names `config.txt:1` and the
    credential file name, never names `fixture.txt` and never prints the key.
 5. **Given** the unmodified committed report, **When** it is checked as a copy, **Then** the check passes.
+6. **Given** the repository's tracked files and commit messages, **When** the negative suite runs its repository scan
+   case, **Then** the scan exits 0 (no forbidden wording, no secret).
+7. **Given** all 13 cases above (1 committed copy, 8 tampers, 1 stale case, 2 planted scan folders, 1 repository
+   scan), **When** `governance.quality_gate_negative` runs, **Then** it passes only if every case behaves as stated;
+   without a build tree the stale case is reported as skipped, as the unittest harness did.
 
 ### User Story 4 - The scripts are gone and nothing is lost (Priority: P2)
 
@@ -155,6 +161,9 @@ tests/scripts/test_quality_gate.py` prints nothing; `governance.r6_repo_check_ba
 - A scan root that is not the top of a git work tree is walked instead (build, out, .git, node_modules, __pycache__
   pruned at any depth), as before.
 - The quality report check without a build tree skips the stale-test check and says so, as before.
+- An unreadable or non-JSON gate manifest is a `REFUSED <path>: unreadable manifest (...)` finding (exit 1); an
+  unreadable ledger, `ctest -N` list or CI JSON is an `ERROR ...` line with exit 2. An unreadable quality report or
+  JUnit file is an `ERROR cannot read ...` line with exit 2.
 
 ## Requirements *(mandatory)*
 
@@ -162,14 +171,15 @@ tests/scripts/test_quality_gate.py` prints nothing; `governance.r6_repo_check_ba
 
 - **FR-001**: `mg_repo_check gate-evidence` MUST provide the `manifests` and `verify` modes and `--self-test` of the
   old checker with the same options (`--manifest`, `--latest`, `--root`, `--ctest-list`, `--ci-json`, `--ci-log`,
-  `--out`), the same exit codes (0 verified, 1 refused, 2 unreadable input) and the same output lines (`manifest
+  `--out`), the same exit codes (0 verified, 1 refused, 2 unreadable input or a missing commit-lookup input; no new
+  exit code or verdict category) and the same output lines (`manifest
   ...`, `FLAKY ...`, `REFUSED ...`, `gate_evidence_check manifests: OK (...)`, `gate_evidence_check verify: OK`).
 - **FR-002**: The program-starting parts of the old checker MUST remain available as one-line commands through a
   CMake script driver: the commit lookups of `manifests`/`verify`, the `ctest-list` export (`git archive`, configure
   only, `ctest -N` per preset, temporary tree removed) and the read-only hosted CI query (`--ci`).
 - **FR-003**: `mg_repo_check quality-gate` MUST provide `run`, `check` and `scan` with the same options (`--build-dir`
   via driver, `--config`, `--junit`, `--probe`/`--probe-program` via driver, `--jobs` via driver, `--file`, `--root`),
-  exit codes (0 ok, 1 violations, 2 tool error), criteria, report schema and rejection texts as the old gate.
+  exit codes (0 ok, 1 violations, 2 tool error; no new exit code or verdict category), criteria, report schema and rejection texts as the old gate.
 - **FR-004**: The report written by `quality-gate run` and the summary page MUST be byte-identical in layout to the old
   output (JSON with one-space indent and non-ASCII kept, LF line ends); only the two evidence strings and the summary
   header that named the old script name the new command instead. The committed report and summary are updated for
