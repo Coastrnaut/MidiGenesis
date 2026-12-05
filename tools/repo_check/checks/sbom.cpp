@@ -367,9 +367,11 @@ py::Value build(const fs::path& root, const std::optional<fs::path>& packageDir,
     const py::Value& deps = *depsOpt;
     const std::string version = projectVersion(root);
     std::map<std::string, py::Value> runtime;
-    for (const auto& d : deps.get("runtime", py::Value::array()).items()) runtime[py::str(d["name"])] = d;
+    const py::Value runtimeList = deps.get("runtime", py::Value::array());
+    for (const auto& d : runtimeList.items()) runtime[py::str(d["name"])] = d;
     std::string vendored;
-    for (const auto& v : deps.get("vendored_code", py::Value::array()).items()) {
+    const py::Value vendoredList = deps.get("vendored_code", py::Value::array());
+    for (const auto& v : vendoredList.items()) {
         if (!vendored.empty()) vendored += "; ";
         vendored += py::str(v["name"]);
     }
@@ -389,7 +391,8 @@ py::Value build(const fs::path& root, const std::optional<fs::path>& packageDir,
             b.addFile(bytes, "./" + r, "MIT", src);
         }
     }
-    for (const auto& t : deps.get("build_tools", py::Value::array()).items()) {
+    const py::Value toolList = deps.get("build_tools", py::Value::array());
+    for (const auto& t : toolList.items()) {
         const std::string name = py::str(t["name"]);
         const std::string lic = b.freeTextLicense(py::str(t["license"]));
         const py::Value scope = t.get("scope", rel::str(""));
@@ -413,7 +416,8 @@ py::Value build(const fs::path& root, const std::optional<fs::path>& packageDir,
         std::string comment = meta.comment;
         if (key == "qt" && runtime.count("Qt")) {
             std::string mods;
-            for (const auto& m : runtime["Qt"].get("modules", py::Value::array()).items()) mods += (mods.empty() ? "" : ", ") + py::str(m);
+            const py::Value modules = runtime["Qt"].get("modules", py::Value::array());
+            for (const auto& m : modules.items()) mods += (mods.empty() ? "" : ", ") + py::str(m);
             comment = "Modules linked: " + mods + ". " + py::str(runtime["Qt"].get("license", rel::str("")));
         }
         std::size_t pkg;

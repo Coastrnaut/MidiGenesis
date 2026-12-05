@@ -65,8 +65,8 @@ $steps = [ordered]@{
     'core-build'     = { @('cmake', '--build', '--preset', 'windows-msvc-core-debug', '-j', "$Jobs") }
     'core-test'      = { @('ctest', '--preset', 'windows-msvc-core-debug') }
     'package'        = { @('cpack', '--config', 'build/windows-msvc/CPackConfig.cmake', '-C', 'Release', '-B', $cpackDir) }
-    'package-check'  = { $z = Get-Zip; @('python', '-I', 'scripts/check_package.py', '--zip', $(if ($z) { $z.FullName } else { 'package-zip-missing.zip' }),
-                                        '--manifest', (Join-Path $OutDir 'package-manifest.json'), '--launch') }
+    'package-check'  = { $z = Get-Zip; @('cmake', "-DMG_PKG_ZIP=$(if ($z) { $z.FullName } else { 'package-zip-missing.zip' })",
+                                        "-DMG_PKG_MANIFEST=$(Join-Path $OutDir 'package-manifest.json')", '-DMG_PKG_LAUNCH=ON', '-P', 'cmake/check_package.cmake') }
     'offline-smoke'  = { $z = Get-Zip; @('python', '-I', 'scripts/offline_probe.py', 'smoke', '--package-zip', $(if ($z) { $z.FullName } else { 'package-zip-missing.zip' }),
                                         '--mcp', (Get-McpExe), '--qt-bin', (Get-CacheValue 'MG_QT_BIN_DIR'), '--out', (Join-Path $OutDir 'offline-smoke.json')) }
     'evidence-map'   = { $mapArgs }
