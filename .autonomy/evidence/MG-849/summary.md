@@ -1,19 +1,19 @@
 # MG-849 (R6-273) evidence summary
 
-Revision tested: `dbb511e50` (branch feat/mg-849-checks-user-guides, after the final `git merge main`, which brought in MG-865
-and the studio-pages flake fix). An earlier merge (34adcc243) resolved scripts/guide_facts_check.py (deletion kept; see
-parity.md, post-merge re-check). Build: `cmake --preset windows-msvc` then `cmake --build --preset windows-msvc-release
--j 8` at below-normal priority: exit 0, 0 compiler warnings. Core presets: skipped (B6, gate covers).
+Revision tested: `2bd400488` (branch feat/mg-849-checks-user-guides, after the final `git merge main`, which brought in MG-850;
+the conflict in tests/governance/CMakeLists.txt kept both pointer comments). An earlier merge (34adcc243) resolved
+scripts/guide_facts_check.py (deletion kept; see parity.md, post-merge re-check). Build: `cmake --preset windows-msvc` then
+`cmake --build --preset windows-msvc-release -j 8` at below-normal priority: exit 0, 0 compiler warnings. Core presets:
+skipped (B6, gate covers).
 
 | Log | Command | Exit | Result | sha256 |
 |---|---|---|---|---|
-| named-tests.log | `ctest --preset windows-msvc-release -R "<10 named tests + docs.guide_facts_negative + governance.r6_repo_check_helpers>" -j 8` | 0 | 12/12 passed | d6260bccb19afb9632f673d2ff3e8a7ed90b6bc9b48ec4675c27ea7d0e5f31cc |
-| full-release-ctest.log | `ctest --preset windows-msvc-release -j 8` (below normal) | 8 | 1329/1330 passed; 1 failure due to load (below) | 6d0c7829f6a42c38b209ae55df68c0bd5718a30ab8a84adbe8edb64f23688030 |
-| rerun-load-failures.log | `ctest --preset windows-msvc-release -R "^governance\.r6_premerge_freshness$"` | 0 | 1/1 passed alone | 5b588b6ee4ff5d93f81ec7cfaa9ec7768c7d0afa9f50deaf4e5c0ce9d0731e73 |
+| named-tests.log | `ctest --preset windows-msvc-release -R "<10 named tests + docs.guide_facts_negative + governance.r6_repo_check_helpers>" -j 8` | 0 | 12/12 passed | ae569e5a7d606509a8c7401b561c3beb141f3d78f483f730f711e378f87743de |
+| full-release-ctest.log | `ctest --preset windows-msvc-release -j 8` (below normal) | 0 | 1330/1330 passed | b6d63e4c0d9189489c966405838d4874a9e21273b15740ffc74f151fe8ae7180 |
 
-Failure due to load in the full run (outside this batch; passes alone): governance.r6_premerge_freshness, timing case
-`repository_head_fast` took 12 s against its 10 s limit under -j 8. (The run before the final merge showed the same test plus
-governance.r6_ledger_cpp_record_diff case 17-extend-append, which also passed alone.)
+Earlier full runs, before the last two merges, had failures due to load in tests outside this batch, each passing alone:
+governance.r6_premerge_freshness (a timing case over its 10 s limit) and governance.r6_ledger_cpp_record_diff (case
+17-extend-append).
 
 Count check: `ctest --preset windows-msvc-release -N -R "<10 named tests>"` gives Total Tests: 10.
 CTest names: this change adds and removes none (ctest-names-before.txt vs ctest-names-after.txt: ctest-names.diff
