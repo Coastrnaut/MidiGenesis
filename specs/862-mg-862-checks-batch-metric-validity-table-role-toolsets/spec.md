@@ -161,8 +161,8 @@ The lead merges the batch and checks the porting record.
   calls, no `cmd` or `powershell`; running the core program that prints the role tool table goes through CMake.
 - **FR-010**: The new subcommands MUST carry planted self-test cases that run under the existing
   `governance.r6_repo_check_helpers` test (no new test name).
-- **FR-011**: The feature MUST stay offline: zero outbound connections, no provider call, 0 USD, no download; the
-  Qt-free core is untouched (no src/ change).
+- **FR-011**: The feature MUST stay offline: zero outbound connections, no provider call, 0 USD, no download; no credentials or personal data in evidence or fixtures; the Qt-free core is untouched (no src/
+  change).
 
 ### Key Entities
 
