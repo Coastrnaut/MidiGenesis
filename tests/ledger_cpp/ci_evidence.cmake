@@ -4,7 +4,8 @@
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
 #   [-DPARITY=ON -DPYTHON=<python> -DPARITY_REPORT=<md>]: also run scripts/ci_evidence.py on every case and compare
-#   exit codes, verdict lines and the written evidence (all fields but recorded_by)
+#   exit codes, verdict lines and the written evidence (all fields but recorded_by); used once to record parity in
+#   .autonomy/evidence/MG-839/parity.md before scripts/ci_evidence.py was deleted
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")

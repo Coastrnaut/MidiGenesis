@@ -14,7 +14,7 @@ namespace {
 const char kHex[] = "0123456789abcdef";
 
 void escU(std::string& out, unsigned v) {
-    out += "\u";
+    out += "\\u";
     for (int k = 3; k >= 0; --k) out.push_back(kHex[(v >> (4 * k)) & 0xF]);
 }
 
@@ -24,12 +24,12 @@ void encodeString(std::string& out, const std::string& s, bool ascii) {
     for (char32_t cp : u) {
         switch (cp) {
         case U'"': out += "\\\""; continue;
-        case U'\': out += "\\\\"; continue;
-        case U'\n': out += "\n"; continue;
-        case U'\r': out += "\r"; continue;
-        case U'\t': out += "\t"; continue;
-        case U'\b': out += "\b"; continue;
-        case U'\f': out += "\f"; continue;
+        case U'\\': out += "\\\\"; continue;
+        case U'\n': out += "\\n"; continue;
+        case U'\r': out += "\\r"; continue;
+        case U'\t': out += "\\t"; continue;
+        case U'\b': out += "\\b"; continue;
+        case U'\f': out += "\\f"; continue;
         default: break;
         }
         if (cp < 0x20) {
