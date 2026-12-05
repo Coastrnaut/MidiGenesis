@@ -380,28 +380,14 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
     mg_apply_flags(ux_inventory)
-    # MG-302/MG-431: native on-screen screenshot inventory (shows real windows; run by a person on purpose through
-    # scripts/screenshot_inventory.py capture, never as a CTest). governance.screenshot_inventory checks the committed
-    # manifest (completeness against inventory.json, hashes of the committed PNGs) without a display.
+    # MG-302/MG-431: native on-screen screenshot inventory tool (shows real windows; run by a person on purpose through
+    # tests/repo_check/r6-271/screenshot_driver.cmake -DMODE=capture, never as a CTest).
     mg_test_program(mg_studio_tests screenshot_inventory tools/screenshot_inventory.cpp)
     target_link_libraries(screenshot_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(screenshot_inventory PROPERTIES AUTOMOC ON)
     mg_apply_flags(screenshot_inventory)
-    find_package(Python3 3.10 COMPONENTS Interpreter)
-    if(Python3_EXECUTABLE)
-        add_test(NAME governance.screenshot_inventory COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" check)
-        set_tests_properties(governance.screenshot_inventory PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "screenshot_inventory: OK")
-        # MG-609: synthetic MG-609 manifests (built by the script) pass the check; each injected defect fails it.
-        add_test(NAME governance.screenshot_inventory_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" self-test)
-        set_tests_properties(governance.screenshot_inventory_selftest PROPERTIES TIMEOUT 120
-            PASS_REGULAR_EXPRESSION "screenshot_inventory selftest: all [0-9]+ defects detected")
-        # MG-609: the tool's dry-run (forces the offscreen platform before the application starts; never shows a window,
-        # writes plan.json and no image) over the Round 4 pass, then plan-check. The native capture is never a CTest.
-        add_test(NAME ux.screenshot_inventory_plan COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" plan-run
-                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan")
-        set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endif()
+    # governance.screenshot_inventory(_selftest) and ux.screenshot_inventory_plan: mg_repo_check screenshot-inventory,
+    # tests/repo_check/batches/r6-271.cmake (MG-847).
     # ux.inventory_drift and ux.inventory_negative: tests/repo_check/batches/r6-268.cmake (MG-844).
 
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
