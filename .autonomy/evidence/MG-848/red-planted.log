@@ -79,3 +79,55 @@ Total Test time (real) =   2.23 sec
 ```
 
 The configure-time mg_core link check (cmake/MidiGenesisQtFreeGuard.cmake) is unchanged; its negative test build.qt_free_core_guard runs in the full Release ctest.
+
+```text
+## Mutation step: one detection per subcommand disabled on purpose (if (false)), mg_repo_check rebuilt, --self-test run, then restored
+### architecture (mutated)
+FAIL architecture/core_includes_qt: exit 0 (want 1), missing 'QString'
+FAIL architecture/core_includes_network: exit 0 (want 1), missing 'winsock2.h'
+FAIL architecture/core_includes_service_header: exit 0 (want 1), missing 'midigenesis/qt/llm.h'
+FAIL architecture/service_includes_studio_header: exit 0 (want 1), missing 'midigenesis/gui/panels.h'
+exit 1
+### qt-free-core (mutated)
+FAIL qt-free-core/src/core #include <QString>: rc=0 (want 1), findings:
+FAIL qt-free-core/src/midi #include <QtCore/QObject>: rc=0 (want 1), findings:
+FAIL qt-free-core/src/theory #  include <QtGui/QColor>: rc=0 (want 1), findings:
+FAIL qt-free-core/src/generators #include <qglobal.h>: rc=0 (want 1), findings:
+exit 1
+### qt-forward-decl (mutated)
+FAIL qt-forward-decl/bad-fixture-reports-expect-lines: bad fixture reported lines, expected 11 12 14 21 35
+FAIL qt-forward-decl/extern-c-in-namespace: extern C inside a namespace is still a namespace scope
+FAIL qt-forward-decl/digit-separator: a digit separator must not start a character literal
+qt-forward-decl self-test: 3 of 6 cases failed
+exit 1
+### workspace-access (mutated)
+FAIL workspace-access/spliced_sql_fixture: exit 1 (want 1), missing 'spliced.cpp:6 '
+FAIL workspace-access/arg_spliced_prepare: exit 0 (want 1), missing 'a.cpp:3 '
+workspace-access self-test: 2 of 8 cases failed
+exit 1
+### accessibility-claims (mutated)
+FAIL accessibility-claims/doc_compliance: exit 0 (want 1)
+FAIL accessibility-claims/doc_full: exit 0 (want 1)
+FAIL accessibility-claims/doc_narrator: exit 0 (want 1)
+FAIL accessibility-claims/doc_conforms: exit 0 (want 1)
+exit 1
+### provider-privacy (mutated)
+FAIL provider-privacy/unattributed_zero_retention: exit 0 (want 1)
+FAIL provider-privacy/unattributed_fully_private: exit 0 (want 1)
+FAIL provider-privacy/never_stored_without_source: exit 0 (want 1)
+FAIL provider-privacy/source_id_but_no_attribution: exit 0 (want 1)
+exit 1
+### threat-model (mutated)
+FAIL threat-model/missing_test_named: exit 0 (want 1), missing 'test_nothere'
+FAIL threat-model/missing_test_function_named: exit 0 (want 1), missing 'test_foo::gone'
+threat-model self-test: 2 of 25 cases failed
+exit 1
+### restored
+architecture self-test: OK (41 cases)
+qt-free-core self-test: OK (27 cases)
+qt-forward-decl self-test: OK (6 cases)
+workspace-access self-test: OK (8 cases)
+accessibility-claims self-test: OK (12 cases)
+provider-privacy self-test: OK (23 cases)
+threat-model self-test: OK (25 cases)
+```
