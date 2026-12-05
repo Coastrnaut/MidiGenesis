@@ -1,5 +1,5 @@
 # CTest governance.r6_install_without_python (MG-856, R6-281): the install-time Qt attribution step, the package check
-# and the SBOM run with Python removed from PATH and write byte for byte what the former Python tools wrote for the
+# and the SBOM run with Python removed from PATH (PATH = the CMake folder and the system folder) and write byte for byte what the former Python tools wrote for the
 # same synthetic tree (golden files in tests/repo_check/r6-281/golden/, made by those tools before their deletion).
 # Also covers the ZIP path (one top-level folder, unsafe member refused) and the clean-PATH launch path with a stand-in
 # program (no real Qt program starts). Offline; everything is written under MG_WORK.
@@ -29,45 +29,33 @@ function(same_file got want label)
     endif()
 endfunction()
 
-# 1. Python removed from PATH (and its environment variables), then proven absent.
+# 1. PATH = the CMake program folder plus the system folder only (FR-008); Python variables unset; then proven
+#    absent. The launch checks of cmake/check_package.cmake set their own PATH (package bin, System32, SystemRoot).
 if(CMAKE_HOST_WIN32)
     set(_sep ";")
 else()
     set(_sep ":")
 endif()
-set(_path "$ENV{PATH}")
-if(NOT CMAKE_HOST_WIN32)
-    string(REPLACE ":" ";" _path "${_path}")
+get_filename_component(_cmake_dir "${CMAKE_COMMAND}" DIRECTORY)
+file(TO_NATIVE_PATH "${_cmake_dir}" _cmake_dir_native)
+if(CMAKE_HOST_WIN32)
+    if(DEFINED ENV{SystemRoot} AND NOT "$ENV{SystemRoot}" STREQUAL "")
+        file(TO_CMAKE_PATH "$ENV{SystemRoot}" _sysroot)
+    else()
+        set(_sysroot "C:/Windows")
+    endif()
+    file(TO_NATIVE_PATH "${_sysroot}/System32" _system_native)
+else()
+    set(_system_native "/usr/bin${_sep}/bin")
 endif()
-set(_clean "")
-foreach(_dir IN LISTS _path)
-    if(_dir STREQUAL "")
-        continue()
-    endif()
-    set(_has_python OFF)
-    foreach(_exe python.exe python3.exe py.exe python python3)
-        if(EXISTS "${_dir}/${_exe}" AND NOT IS_DIRECTORY "${_dir}/${_exe}")
-            set(_has_python ON)
-        endif()
-    endforeach()
-    string(TOLOWER "${_dir}" _low)
-    if(_low MATCHES "python")
-        set(_has_python ON)
-    endif()
-    if(NOT _has_python)
-        list(APPEND _clean "${_dir}")
-    endif()
-endforeach()
-list(JOIN _clean "${_sep}" _clean_path)
-set(ENV{PATH} "${_clean_path}")
+set(ENV{PATH} "${_cmake_dir_native}${_sep}${_system_native}")
 unset(ENV{PYTHONHOME})
 unset(ENV{PYTHONPATH})
-unset(_py CACHE)
 find_program(_py NAMES python python3 py PATHS ENV PATH NO_DEFAULT_PATH NO_CACHE)
 if(_py)
     problem("Python still reachable on PATH: ${_py}")
 else()
-    message("python on PATH: none")
+    message("python on PATH: none (PATH = CMake folder and the system folder)")
 endif()
 
 # 2. The synthetic package (every file holds "synthetic <path>", as in make_golden.py).

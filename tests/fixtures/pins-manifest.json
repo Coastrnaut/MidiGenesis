@@ -225,6 +225,16 @@
       "glob": "tests/r6/gate_workflow/fixtures/run-gates-ps1-gate-manifest.json",
       "class": "input",
       "why": "MG-841: byte copy of a recorded run-gates.ps1 gate manifest (MG-663); its log hashes are provenance, only its key order is compared (input)"
+    },
+    {
+      "glob": "tests/repo_check/r6-281/golden/*",
+      "class": "determinism",
+      "why": "MG-856: golden page, package report and SBOM written by the former Python release tools for the synthetic tree; governance.r6_install_without_python compares the C++ outputs byte for byte (a change is a new golden with a reason)"
+    },
+    {
+      "glob": "tests/repo_check/r6-281/repo/docs/licenses/dependencies.json",
+      "class": "input",
+      "why": "MG-856: frozen copy of docs/licenses/dependencies.json used as the SBOM source of the install-without-python fixture (input)"
     }
   ],
   "files": [
