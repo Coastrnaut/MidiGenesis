@@ -117,6 +117,13 @@ target_link_libraries(r6_audit_fields_check PRIVATE mg_core)
 mg_apply_flags(r6_audit_fields_check)
 add_test(NAME core.r6_audit_fields COMMAND mg_core_tests r6_audit_fields_check)
 set_tests_properties(core.r6_audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_fields_check: OK")
+# MG-725 (R6-176): Qt-free check core.r6_theory_fixtures_load: every committed development passage of the constructed
+# theory fixtures reads the same through the SMF reader, the MGL compiler and the JSON parser (tests/r6/theory/).
+mg_test_program(mg_core_tests r6_theory_fixtures_load_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/theory_fixtures_load_check.cpp)
+target_link_libraries(r6_theory_fixtures_load_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_fixtures_load_check)
+add_test(NAME core.r6_theory_fixtures_load COMMAND mg_core_tests r6_theory_fixtures_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev")
+set_tests_properties(core.r6_theory_fixtures_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_load_check: OK")
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
