@@ -51,6 +51,14 @@ is complete. `/speckit-implement` reads these markers and does not change them.
 - [x] CHK021 Are the dependencies MG-725 (fixtures, definitions), MG-651 (pins manifest) and MG-652 named with what is used from each? [Dependency, Gap]
 - [x] CHK022 Is the later-change rule (new MG id, never a reopen) stated? [Assumption, Spec §FR-011]
 
+## Red-team fold-in (research blind red team, 2026-12-05)
+
+- [x] CHK023 Is a blind-first procedure required, with the blind version's hash and per-rule counts recorded before any label-driven change? [Completeness, Spec §FR-008a]
+- [x] CHK024 Is the pass condition free of contradiction with "label defects are reported, not patched" (0 unadjudicated mismatches, known-defects list by id)? [Consistency, Spec §FR-008, §SC-002]
+- [x] CHK025 Is independence required in both directions (successors never open the reference; the author writes no successor)? [Coverage, Spec §FR-005, contracts/reference-cli.md]
+- [x] CHK026 Are the reading decisions the definitions leave open pinned in the spec before the freeze? [Clarity, Spec §Reading decisions]
+- [x] CHK027 Is every red-team finding either folded in or listed as deferred with a reason? [Traceability, Spec §Red-team fold-in]
+
 ## Notes
 
 - Items are evaluated right after generation (CLAUDE.md lesson 2026-12-03); unmet items are fixed in spec or plan
