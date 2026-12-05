@@ -54,3 +54,7 @@ MVP = US1 (all non-generated text). Then notes, generator, manuscript, status.
 ## Analyze (2026-12-05)
 
 Coverage FR 13/13, SC 6/6, 0 critical. Fixed: A1 SC-005 length check added to T014; A2 audit pin equality added to T004.
+
+## Phase 8: Convergence
+
+- [ ] T016 Resolve a random sample of re-pointed tokens with `git cat-file -t` (each must name a commit reachable from HEAD or origin/main) and record the result in specs/rp-187-commit-repoint/status.md per US1 independent test (partial)
