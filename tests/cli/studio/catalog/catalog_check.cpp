@@ -226,9 +226,11 @@ int modeSchema(const fs::path& schemaFile, const std::string& song, const fs::pa
             const std::string id = e["id"].asString();
             EXPECT(e["complete"].asBool(), id + " complete");
             EXPECT(e["params_schema"].isObject() && e["output_schema"].isObject(), id + " schemas");
-            EXPECT(mg::mcp::checkSchema(e["params_schema"]).empty(), id + " params schema in subset with bounds");
             mg::mcp::SchemaRules loose;
             loose.requireBounds = false;
+            EXPECT(mg::mcp::checkSchema(e["params_schema"], loose).empty() && e["params_schema"]["additionalProperties"].isBool() &&
+                       !e["params_schema"]["additionalProperties"].asBool(),
+                   id + " params schema in subset, closed root");
             EXPECT(mg::mcp::checkSchema(e["output_schema"], loose).empty(), id + " output schema in subset");
             EXPECT(e["outcomes"].isArray(), id + " outcomes listed");
             const std::string se = e["side_effect"].asString();

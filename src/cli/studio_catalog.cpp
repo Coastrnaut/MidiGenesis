@@ -1,14 +1,298 @@
-// Studio command catalog (MG-684, R6-062): stub, implemented in the next step (test-first).
+// Studio command catalog (MG-684, R6-062): mg.studio.catalog/1 built at run time from the registration table, its
+// completeness check, the group filter, the generated documentation page and parameter validation. See studio_catalog.h.
+// Qt-free and network-free: mg_core JSON plus the mg_mcp schema validator (draft 2020-12 subset).
 #include "studio_catalog.h"
+
+#include <set>
+#include <sstream>
+
+#include "midigenesis/mcp/schema_validator.h"
 
 namespace mg::studio {
 
-Json catalogJson(const Registry&, const HostInfo&) { return Json::object(); }
-Result<Json> catalogForWords(const Registry&, const HostInfo&, const std::vector<std::string>&) { return Json::object(); }
-int catalogMinor(const Registry&) { return 0; }
-std::vector<std::string> catalogDefects(const Registry&) { return {}; }
-std::vector<std::string> entryProblems(const CommandRow&) { return {}; }
-std::string catalogMarkdown(const Registry&) { return {}; }
-Status validateParams(const CommandRow&, const Json&) { return okStatus(); }
+namespace {
+
+std::vector<std::string> wordsOf(const std::string& name) {
+    std::vector<std::string> w;
+    std::istringstream ss(name);
+    for (std::string x; ss >> x;) w.push_back(x);
+    return w;
+}
+
+const ExitRow* exitRow(int code) {
+    for (const auto& r : exitTable())
+        if (r.code == code) return &r;
+    return nullptr;
+}
+
+Json exitRowJson(int code) {
+    Json j = Json::object();
+    j["code"] = code;
+    const ExitRow* r = exitRow(code);
+    j["key"] = r ? std::string(r->key) : std::string("unknown");
+    j["meaning"] = r ? std::string(r->meaning) : std::string("not in the studio exit-code table");
+    return j;
+}
+
+std::vector<int> declaredCodes(const CommandRow& row) {
+    std::set<int> s(row.exitCodes.begin(), row.exitCodes.end());
+    return {s.begin(), s.end()};
+}
+
+struct Placeholder {
+    const char* name;
+    const char* meaning;
+    std::vector<std::string> setup;  // arguments for the persistent host (empty: none)
+};
+
+const std::vector<Placeholder>& placeholders() {
+    static const std::vector<Placeholder> p = {
+        {"{song}", "an existing song file: .mgl, MGL plan .json, .mid, .midi or .mgproj", {}},
+        {"{outdir}", "an existing empty folder outside any song workspace (outputs are written there)", {}},
+        {"{project}",
+         "a song workspace folder; create it first with the setup arguments (midigenesis_ws only; hosts without a persistent "
+         "store cannot run such examples)",
+         {"create", "{project}", "--title", "catalog example"}},
+    };
+    return p;
+}
+
+bool knownPlaceholders(const std::string& arg) {
+    for (std::size_t a = arg.find('{'); a != std::string::npos; a = arg.find('{', a + 1)) {
+        const auto b = arg.find('}', a);
+        if (b == std::string::npos) return false;
+        const std::string name = arg.substr(a, b - a + 1);
+        bool ok = false;
+        for (const auto& p : placeholders()) ok = ok || name == p.name;
+        if (!ok) return false;
+    }
+    return true;
+}
+
+// Parameter schemas: the validator subset, an object root that refuses unknown parameters (additionalProperties false);
+// nested objects may stay open (for example the workspace command params of `do`).
+bool paramsSchemaOk(const Json& s) {
+    mcp::SchemaRules loose;
+    loose.requireBounds = false;
+    return s.isObject() && mcp::checkSchema(s, loose).empty() && s["type"].asString() == "object" && s["additionalProperties"].isBool() &&
+           !s["additionalProperties"].asBool();
+}
+
+Json entryJson(const CommandRow& row) {
+    const CatalogInfo& c = row.catalog;
+    Json e = Json::object();
+    e["id"] = row.name;
+    Json w = Json::array();
+    const auto words = wordsOf(row.name);
+    for (const auto& x : words) w.push(x);
+    e["words"] = w;
+    e["group"] = words.empty() ? std::string() : words[0];
+    e["summary"] = row.summary;
+    e["params_schema"] = c.params;
+    e["output_schema"] = c.output;
+    Json outcomes = Json::array();
+    for (const auto& o : c.outcomes) outcomes.push(o);
+    e["outcomes"] = outcomes;
+    e["side_effect"] = c.sideEffect;
+    Json needs = Json::object();
+    needs["consent"] = c.needsConsent;
+    needs["budget"] = c.needsBudget;
+    needs["base_revision"] = c.baseRevision;
+    needs["persistent_store"] = row.needsPersistentStore;
+    e["needs"] = needs;
+    Json codes = Json::array();
+    for (int code : declaredCodes(row)) codes.push(exitRowJson(code));
+    e["exit_codes"] = codes;
+    Json examples = Json::array();
+    for (const auto& x : c.examples) {
+        Json ex = Json::object();
+        Json args = Json::array();
+        for (const auto& a : x.args) args.push(a);
+        ex["args"] = args;
+        ex["exit"] = x.exit;
+        ex["description"] = x.description;
+        examples.push(ex);
+    }
+    e["examples"] = examples;
+    if (!c.deprecated.empty()) e["deprecated"] = c.deprecated;
+    const auto problems = entryProblems(row);
+    e["complete"] = problems.empty();
+    Json missing = Json::array();
+    for (const auto& p : problems) missing.push(p);
+    e["missing"] = missing;
+    return e;
+}
+
+Json catalogOf(const Registry& registry, const HostInfo& host, const std::vector<const CommandRow*>& rows) {
+    Json j = Json::object();
+    j["schema"] = kCatalogSchema;
+    Json v = Json::object();
+    v["major"] = 1;
+    v["minor"] = catalogMinor(registry);
+    j["version"] = v;
+    Json h = Json::object();
+    h["program"] = host.program;
+    h["persistent_store"] = host.persistentStore;
+    j["host"] = h;
+    Json codes = Json::array();
+    for (const auto& r : exitTable()) codes.push(exitRowJson(r.code));
+    j["exit_codes"] = codes;
+    Json ph = Json::array();
+    for (const auto& p : placeholders()) {
+        Json x = Json::object();
+        x["name"] = p.name;
+        x["meaning"] = p.meaning;
+        if (!p.setup.empty()) {
+            Json s = Json::array();
+            for (const auto& a : p.setup) s.push(a);
+            x["setup"] = s;
+            x["setup_host"] = "midigenesis_ws";
+        }
+        ph.push(x);
+    }
+    j["placeholders"] = ph;
+    Json inv = Json::object();
+    inv["code"] = kInvalidParamsCode;
+    inv["exit"] = static_cast<int>(kExitUsage);
+    j["invalid_params"] = inv;
+    Json cmds = Json::array();
+    for (const CommandRow* r : rows) cmds.push(entryJson(*r));
+    j["command_count"] = static_cast<std::uint64_t>(rows.size());
+    j["commands"] = cmds;
+    return j;
+}
+
+}  // namespace
+
+int catalogMinor(const Registry& registry) { return static_cast<int>(registry.rows().size()); }
+
+std::vector<std::string> entryProblems(const CommandRow& row) {
+    std::vector<std::string> out;
+    auto add = [&](const std::string& f) {
+        for (const auto& x : out)
+            if (x == f) return;
+        out.push_back(f);
+    };
+    const CatalogInfo& c = row.catalog;
+    if (row.summary.empty()) add("summary");
+    if (!paramsSchemaOk(c.params)) add("params_schema");
+    mcp::SchemaRules loose;
+    loose.requireBounds = false;
+    if (!c.output.isObject() || !mcp::checkSchema(c.output, loose).empty()) add("output_schema");
+    if (c.sideEffect != "read" && c.sideEffect != "propose" && c.sideEffect != "write" && c.sideEffect != "provider") add("side_effect");
+    if (c.baseRevision != "none" && c.baseRevision != "optional" && c.baseRevision != "required") add("base_revision");
+    for (const auto& o : c.outcomes)
+        if (o.empty()) add("outcomes");
+    const auto codes = declaredCodes(row);
+    std::set<int> codeSet(codes.begin(), codes.end());
+    bool codesOk = codeSet.count(kExitOk) && codeSet.count(kExitInternal) && codeSet.count(kExitUsage);
+    for (int code : codes) codesOk = codesOk && inExitTable(code);
+    if (!codesOk) add("exit_codes");
+    if (c.examples.empty()) add("examples");
+    const auto words = wordsOf(row.name);
+    for (const auto& x : c.examples) {
+        bool ok = x.args.size() > words.size() && x.args[0] == "studio" && codeSet.count(x.exit) && !x.description.empty();
+        for (std::size_t i = 0; ok && i < words.size(); ++i) ok = x.args[i + 1] == words[i];
+        bool json = false;
+        for (const auto& a : x.args) {
+            json = json || a == "--json";
+            ok = ok && knownPlaceholders(a);
+        }
+        if (!ok || !json) add("examples");
+    }
+    return out;
+}
+
+std::vector<std::string> catalogDefects(const Registry& registry) {
+    std::vector<std::string> out;
+    for (const auto& r : registry.rows())
+        for (const auto& p : entryProblems(r)) out.push_back(r.name + ": " + p + " missing or invalid");
+    return out;
+}
+
+Json catalogJson(const Registry& registry, const HostInfo& host) {
+    std::vector<const CommandRow*> rows;
+    for (const auto& r : registry.rows()) rows.push_back(&r);
+    return catalogOf(registry, host, rows);
+}
+
+Result<Json> catalogForWords(const Registry& registry, const HostInfo& host, const std::vector<std::string>& words) {
+    std::vector<const CommandRow*> rows;
+    for (const auto& r : registry.rows()) {
+        const auto w = wordsOf(r.name);
+        bool prefix = words.size() <= w.size();
+        for (std::size_t i = 0; prefix && i < words.size(); ++i) prefix = w[i] == words[i];
+        if (prefix) rows.push_back(&r);
+    }
+    if (rows.empty())
+        if (const CommandRow* m = registry.match(words)) rows.push_back(m);
+    if (rows.empty()) {
+        std::string joined;
+        for (const auto& w : words) joined += (joined.empty() ? "" : " ") + w;
+        return Result<Json>::fail("studio.usage.unknown_command", "no studio command or group '" + joined + "'; run studio --help --json");
+    }
+    return catalogOf(registry, host, rows);
+}
+
+Status validateParams(const CommandRow& row, const Json& params) {
+    const Json& schema = row.catalog.params;
+    if (!paramsSchemaOk(schema)) return okStatus();  // incomplete rows: reported elsewhere
+    const auto issues = mcp::validate(schema, params);
+    if (issues.empty()) return okStatus();
+    return Status::fail(kInvalidParamsCode, "params" + issues[0].path + ": " + issues[0].message + " (see studio " + row.name +
+                                                " --help --json); nothing was run");
+}
+
+std::string catalogMarkdown(const Registry& registry) {
+    std::ostringstream o;
+    o << "# Studio command catalog\n\n"
+      << "Generated from the studio registration table by `mg_core_tests r6_studio_catalog_check docs "
+         "docs/cli/command-catalog.md --write` (MG-684, R6-062); do not edit by hand. "
+         "`governance.r6_studio_catalog_docs` fails when this page is stale.\n\n"
+      << "The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio "
+         "--help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema "
+         "[studio-catalog.schema.json](schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.\n\n"
+      << "Catalog version: " << kCatalogSchema << " minor " << catalogMinor(registry) << "\n\n"
+      << "Commands: " << registry.rows().size() << ". Parameters that do not match a command's parameter schema are refused "
+      << "with `" << kInvalidParamsCode << "` (exit 2) before anything runs.\n\n"
+      << "## Exit codes\n\n| Code | Key | Meaning |\n|------|-----|---------|\n";
+    for (const auto& r : exitTable()) o << "| " << r.code << " | " << r.key << " | " << r.meaning << " |\n";
+    o << "\n## Placeholders in examples\n\n| Placeholder | Meaning | Setup |\n|-------------|---------|-------|\n";
+    for (const auto& p : placeholders()) {
+        std::string setup;
+        for (const auto& a : p.setup) setup += (setup.empty() ? "midigenesis_ws " : " ") + a;
+        o << "| `" << p.name << "` | " << p.meaning << " | " << (setup.empty() ? "-" : "`" + setup + "`") << " |\n";
+    }
+    for (const auto& r : registry.rows()) {
+        const Json e = entryJson(r);
+        o << "\n## studio " << r.name << "\n\n" << r.summary << "\n\n";
+        if (!r.catalog.deprecated.empty()) o << "**Deprecated**: " << r.catalog.deprecated << "\n\n";
+        if (!e["complete"].asBool()) {
+            o << "**Incomplete catalog record**: missing or invalid";
+            for (const auto& m : e["missing"].asArray()) o << " " << m.asString();
+            o << "\n\n";
+        }
+        o << "- Side effect: " << (r.catalog.sideEffect.empty() ? "-" : r.catalog.sideEffect) << "\n"
+          << "- Needs: consent " << (r.catalog.needsConsent ? "yes" : "no") << ", budget " << (r.catalog.needsBudget ? "yes" : "no")
+          << ", base revision " << r.catalog.baseRevision << ", persistent project " << (r.needsPersistentStore ? "yes" : "no") << "\n"
+          << "- Exit codes:";
+        for (int c : declaredCodes(r)) {
+            const ExitRow* x = exitRow(c);
+            o << " " << c << " (" << (x ? std::string(x->key) : std::string("unknown")) << ")";
+        }
+        o << "\n- Outcomes (`result.outcome`): ";
+        if (r.catalog.outcomes.empty()) o << "none (no verdict field)";
+        for (std::size_t i = 0; i < r.catalog.outcomes.size(); ++i) o << (i ? ", " : "") << "`" << r.catalog.outcomes[i] << "`";
+        o << "\n\nExamples:\n\n";
+        for (const auto& x : r.catalog.examples) {
+            o << "- `";
+            for (std::size_t i = 0; i < x.args.size(); ++i) o << (i ? " " : "") << x.args[i];
+            o << "` -> exit " << x.exit << ": " << x.description << "\n";
+        }
+        o << "\nParameter schema:\n\n```json\n" << r.catalog.params.dump(2) << "\n```\n\n"
+          << "Output schema (`result`):\n\n```json\n" << r.catalog.output.dump(2) << "\n```\n";
+    }
+    return o.str();
+}
 
 }  // namespace mg::studio
