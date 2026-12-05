@@ -50,7 +50,8 @@ the commands on this page are the only ones a contributor needs.
 
 Every product change is a ledger feature with an `MG-NNN` id and a Spec Kit folder under `specs/`.
 
-1. Bind the feature: `python -I scripts/speckit_feature.py MG-NNN`.
+1. Bind the feature: `mg_ledger bind MG-NNN` (`mg_ledger` is `build/windows-msvc/Release/mg_ledger.exe`, built by the Release build or
+   `cmake --build --preset windows-msvc-release --target mg_ledger`).
 2. Run the eight Spec Kit steps in order: specify, clarify, plan, checklist, tasks, analyze, implement, converge
    (`.specify/` holds the templates and scripts). Review every checklist item before implementing; the ledger
    refuses a feature with unticked items.
@@ -58,9 +59,9 @@ Every product change is a ledger feature with an `MG-NNN` id and a Spec Kit fold
 4. After a ledger change, validate and regenerate the reports:
 
    ```powershell
-   python scripts/ledger.py validate
-   python -I scripts/feature_evidence.py
-   python scripts/ledger.py owner-review --write
+   build/windows-msvc/Release/mg_ledger.exe validate
+   build/windows-msvc/Release/mg_ledger.exe evidence
+   build/windows-msvc/Release/mg_ledger.exe owner-review --write
    ```
 
 The execution ledger is `.autonomy/ledger.json`; the per-feature state is in
