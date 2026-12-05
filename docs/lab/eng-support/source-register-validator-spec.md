@@ -8,7 +8,8 @@ Status 2026-12-04 (UTC): implemented on main at 4c4a5adf (chore/source-register-
 Later on 2026-12-04, MG-850 replaced `round3_research_check.py`, `round4_research_check.py`, `round5_research_check.py`
 and `round3_guides_check.py` (and their harnesses) with `mg_repo_check round3-research|round4-research|round5-research|
 round3-guides`, which read the register through `tools/repo_check/helpers/source_register.h`; `scripts/source_register.py`
-stays while other scripts import it. The caller tables below list the Python callers as audited.
+stays while other scripts import it. MG-867 then retired `research_backlog.py` without a port (verdicts in
+`docs/lab/engineering/rounds/round6/retired-checks.md`). The caller tables below list the Python callers as audited.
 
 ## 1. Current state
 
