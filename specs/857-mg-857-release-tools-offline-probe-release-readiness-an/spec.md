@@ -182,6 +182,8 @@ statuses (failed step, later steps skipped, verdict failed) as the PowerShell ru
   requires the pre-acceptance command text MUST require the new text.
 - **FR-013**: The new code MUST stay Qt-free, offline (zero outbound connections, no provider contact, 0 USD) and
   download-free; the probe touches only loopback addresses; its CMake MUST use no `cmd` or `powershell`.
+- **FR-014**: Evidence and parity records MUST contain no credentials, environment values or user home paths (paths
+  under the user profile are redacted to `%USERPROFILE%` before commit); exit codes stay 0/1/2 with no new codes.
 
 ### Key Entities
 
