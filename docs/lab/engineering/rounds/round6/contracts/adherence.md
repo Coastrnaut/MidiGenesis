@@ -1,6 +1,6 @@
 # Contract: adherence instrument (MG-668, R6-007)
 
-Command family `mg.studio.cli/1` (R6-061, docs/cli/studio-cli.md) and the read-only MCP tool `evaluate.adherence`.
+Command family `mg.studio.cli/1` (R6-061, docs/lab/reference/cli/studio-cli.md) and the read-only MCP tool `evaluate.adherence`.
 Offline, read-only, deterministic, 0 USD. One builder in mg_core (`adherenceInstrumentJson`,
 include/midigenesis/analysis/brief_adherence.h) serves both routes; it wraps `promptAdherence`,
 `evaluateStructureAdherence`, `estimateKey` and `melodyChordFitByTrack` and changes none of them.

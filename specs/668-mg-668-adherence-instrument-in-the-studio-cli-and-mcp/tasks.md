@@ -43,7 +43,7 @@
 ## Phase 6: Polish & cross-cutting
 
 - [X] T014 [P] Write docs/lab/engineering/rounds/round6/contracts/adherence.md (per-field tolerances, margins, key rule, chord fit threshold status)
-- [X] T015 [P] Add the command row to docs/cli/studio-cli.md and regenerate docs/cli/command-catalog.md (`r6_studio_catalog_check docs ... --write`)
+- [X] T015 [P] Add the command row to docs/lab/reference/cli/studio-cli.md and regenerate docs/lab/reference/cli/command-catalog.md (`r6_studio_catalog_check docs ... --write`)
 - [X] T016 Test-count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_adherence|mcp\.r6_evaluate_adherence|core\.r6_adherence_planted)"` gives Total Tests: 3; run them
 - [ ] T017 Run existing adherence and catalog suites (`core.brief_adherence`, `cli.adherence`, `core.r6_studio_catalog_schema`, `cli.r6_studio_catalog_sufficiency`, `governance.`, `docs.`) and the full Release ctest through the build token
 - [ ] T018 Write evidence under .autonomy/evidence/MG-668/ (command, exit code, log sha256, revision)

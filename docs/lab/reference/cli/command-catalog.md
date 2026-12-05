@@ -839,12 +839,7 @@ Output schema (`result`):
       "type": "string"
     },
     "chord_fit": {
-      "required": [
-        "threshold",
-        "threshold_status",
-        "in_outcome",
-        "tracks"
-      ],
+      "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks",
       "type": "object"
     },
     "declared_key": {
@@ -857,9 +852,7 @@ Output schema (`result`):
       "type": "array"
     },
     "inputs": {
-      "required": [
-        "plan"
-      ],
+      "description": "plan and brief: {file, sha256}",
       "type": "object"
     },
     "interpretation": {
@@ -880,12 +873,7 @@ Output schema (`result`):
       "type": "object"
     },
     "realised_key": {
-      "required": [
-        "evidence",
-        "key",
-        "confidence",
-        "rule"
-      ],
+      "description": "evidence notes_only, key, confidence, rule",
       "type": "object"
     },
     "schema": {
@@ -896,23 +884,10 @@ Output schema (`result`):
     },
     "score_vs_plan": {
       "description": "each field {given, requested, actual, pass (bool or null), margin (actual - requested, or null), unit, tolerance}",
-      "required": [
-        "tempo",
-        "metre",
-        "key",
-        "length",
-        "sections",
-        "chords"
-      ],
       "type": "object"
     },
     "shipped": {
-      "required": [
-        "evidence",
-        "key",
-        "confidence",
-        "label"
-      ],
+      "description": "evidence notes_and_final_chord, key, confidence, label shipped",
       "type": "object"
     }
   },

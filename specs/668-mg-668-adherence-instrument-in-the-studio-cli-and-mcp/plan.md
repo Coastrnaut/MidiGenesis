@@ -76,7 +76,7 @@ src/cli/studio_adherence.cpp                     # studio command handler + cata
 src/cli/studio_core.cpp, studio_core.h           # forward --brief/--plan; --score opens the song; register command
 src/mcp/evaluation_tools.cpp                     # evaluate.adherence: optional `plan`, output `instrument`
 docs/lab/engineering/rounds/round6/contracts/adherence.md   # tolerances per field (Q1)
-docs/cli/studio-cli.md, docs/cli/command-catalog.md         # command row; regenerated catalog page
+docs/lab/reference/cli/studio-cli.md, docs/lab/reference/cli/command-catalog.md         # command row; regenerated catalog page
 tests/r6_adherence.cmake                         # core.r6_adherence_planted, mcp.r6_evaluate_adherence
 tests/core_standalone/r6_adherence_planted_check.cpp
 tests/core_standalone/r6_evaluate_adherence_check.cpp
