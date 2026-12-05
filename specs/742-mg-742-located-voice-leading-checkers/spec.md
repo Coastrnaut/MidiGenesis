@@ -11,10 +11,12 @@
 ## Predecessor status (divergence note)
 
 This specification was written in the pipelined spec phase (owner schedule rule 2026-12-05) while its predecessor
-MG-728 (reference theory checkers, R6-178) was still in progress. It is based on MG-728's plan and its contract
-`contracts/reference-cli.md` as fixed at commit `b94d0e26`. MG-728's contract may still gain red-team fold-ins:
-the implementer re-reads that contract (and only that contract and the plan) before `/speckit-implement`, and
-implementation does not start until MG-728 is reported done. MG-725 (frozen definitions
+MG-728 (reference theory checkers, R6-178) was still in progress. It is based on MG-728's contract
+`contracts/reference-cli.md` and spec as of commit `695fa545` (after MG-728's red-team fold-ins: the B5 independence
+rule, the input-validation list with exits 5 and 1, the B4 scoring reading and the `no_upper_pair` not-applicable
+reason); an earlier draft cited `b94d0e26`. MG-728's contract may still change before it closes: the implementer
+re-reads that contract (and only the contract and the spec's requirement text, never its reading-decision table)
+before `/speckit-implement`, and implementation does not start until MG-728 is reported done. MG-725 (frozen definitions
 `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`, sha256
 `c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8`, finding schema in its section 15) is on main.
 
@@ -23,7 +25,7 @@ implementation does not start until MG-728 is reported done. MG-725 (frozen defi
 ### Session 2026-12-05
 
 - Q: Does this feature change existing metrics? → A: No; the checkers sit beside them and a test proves equal rates (FR-006, FR-008, User Story 2).
-- Q: May the product side read the reference checkers? → A: Allowed only as a black box (their outputs on the development split, through the `check` command); the reference code is frozen and is not edited, and its code and reading-decision notes are never opened (FR-011, User Story 3).
+- Q: May the product side read the reference checkers? → A: Allowed only as a black box (their outputs on the development split, through the `check` command); the reference code is frozen and is not edited, and its code, reading decisions (RD table) and adjudication notes are never opened (FR-011, User Story 3).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-012).
 - Q: Which voice.* metrics must equal a rate derived from located findings? → A: The four that are rates of a rule this feature checks (`voice.parallel_perfect_rate`, `voice.crossing_rate`, `voice.spacing_wide_rate`, `voice.unresolved_tendency`); `voice.assignment_cost` (a mean displacement) and `voice.outer_contrary_motion` (a share of contrary motion, not a violation) are not rates of any rule and are only checked unchanged (lead decision, reversible).
 - Q: Does this feature add the performed-MIDI preprocessing step that definitions section 16 defers (snapping onsets, bridging short rests before D5)? → A: No; exact ticks are compared as the definitions' input-scope convention states, and the preprocessing step goes to a follow-up MG id in the next amendment window (lead decision, reversible; recorded in plan Known issues).
@@ -52,7 +54,8 @@ construction labels.
 1. **Given** a development-split positive passage of a voice-leading rule (for example `pf.step`, planted parallel
    fifths at a stated bar, beat, tick and voice pair), **When** the product checker checks it, **Then** it reports
    exactly the planted finding (rule id, subtype, voices and tick equal to the label) and no finding of any rule in
-   the label's `expected_absent` list.
+   the label's `expected_absent` list (a rule present in `expected` is scored by `expected` only; `expected_absent`
+   applies to the other rules, as the MG-728 contract's scoring reading states).
 2. **Given** a development-split hard negative (for example `hn.contrary_fifths`, `hn.fifths_across_rest`,
    `hn.octave_shift_fifth`, `hn.crossing_one_onset`, `hn.spacing_exact_octave`, `hn.range_on_bound`,
    `hn.inner_lt_descends`, `hn.seventh_rising_43`), **When** it is checked, **Then** no voice-leading finding is
@@ -64,8 +67,9 @@ construction labels.
    **Then** every field is present with the stated type, `definitions_sha256` equals the frozen hash, `label_source`
    is `checker`, and `tick` equals the bar/beat formula of definitions section 2 for a 4/4, 480-PPQ passage.
 5. **Given** a passage with no chord map or no key, **When** the leading-tone and seventh rules are asked to check it,
-   **Then** they report no finding and a rule-level not-applicable entry with reason `no_chord_map` or `no_key`; and
-   a boundary touching an unknown chord span gives a location-level not-applicable entry `unknown_chord`.
+   **Then** they report no finding and a rule-level not-applicable entry with reason `no_chord_map` or `no_key`; a
+   passage with fewer than three voices gives `vl.spacing_upper` the rule-level entry `no_upper_pair`; and a boundary
+   touching an unknown chord span gives a location-level not-applicable entry `unknown_chord`.
 6. **Given** a voice whose notes overlap (not a monophonic line), **When** the definitions reading is asked to check
    it, **Then** the check is refused with the named diagnostic `theory.voice_not_monophonic` naming the voice, and no
    partial findings are returned.
@@ -127,6 +131,9 @@ are compared with the product's by the matching key of definitions section 15.
 3. **Given** the reference cannot be run (no Python interpreter configured for the build), **When** the test runs,
    **Then** it still checks the labels and prints `oracle=skipped` in its result line (never a silent skip); with an
    interpreter it prints `oracle=ran` and the number of passages compared.
+4. **Given** the reference `check` command exits non-zero on a passage (1 internal error, 2 usage, 3 io, 5 validation),
+   **When** the test runs, **Then** the passage is reported as an oracle failure with the exit code and stderr, the
+   test fails, and the passage is never counted as agreement.
 
 ---
 
@@ -159,8 +166,12 @@ are compared with the product's by the matching key of definitions section 15.
   without the lowest voice, inclusive range bounds, the leading-tone and seventh procedures with their one-beat window,
   line-ends reading and exceptions), with voices in the role order the input declares (never recomputed from pitch).
 - **FR-004**: The leading-tone and seventh rules MUST take the key and the chord map as inputs and report rule-level
-  not-applicable (`no_chord_map`, `no_key`) and location-level not-applicable (`unknown_chord`) as definitions
+  not-applicable (`no_chord_map`, `no_key`; `no_upper_pair` for `vl.spacing_upper` below three voices) and location-level not-applicable (`unknown_chord`) as definitions
   section 2 and the MG-728 contract describe; every finding of these rules reports the key used.
+- **FR-004a**: When a development-split label contradicts the frozen definitions, the product test MUST NOT bend the
+  checker to the label: the passage goes to a product-side known-label-defects list in the test (passage id and the
+  deciding definitions sentence, written from the definitions alone, never copied from MG-728's adjudication), is
+  reported to the lead, and is the only allowed mismatch.
 - **FR-005**: The range rule MUST compare each note with its voice's profile: the passage's declared range for a
   fixture, and for a song track the instrument profile the product already resolves for that track (role and program),
   using the same bounds the existing instrument check uses.
@@ -174,11 +185,16 @@ are compared with the product's by the matching key of definitions section 15.
 - **FR-009**: Output MUST be deterministic: the same input gives byte-identical findings in a fixed order (tick, then
   rule id, then voices, then subtype).
 - **FR-010**: The definitions reading MUST refuse an input whose declared voice is not monophonic with the named
-  diagnostic `theory.voice_not_monophonic` (naming the voice) and return no partial findings.
+  diagnostic `theory.voice_not_monophonic` (naming the voice) and return no partial findings. A plain note list is
+  validated with the same field list the MG-728 contract names for exit 5 (schema, ppq 480, meter 4/4, voices present,
+  typed fields, tick >= 0, dur > 0, pitch 0..127, sorted non-overlapping notes, unique voice names, low <= high,
+  sorted non-overlapping chord spans, phrase ends on span onsets, mode major or minor) and refused with
+  `theory.notes_invalid` naming the field.
 - **FR-011**: Independence (research red-team B5, binding): the product checker and its tests MUST NOT be written from,
   and its author MUST NOT open, `tests/r6/theory/reference/**` or MG-728's reading-decision notes; the reference is
   consulted only through its `check` command as an external oracle in tests. The product checker is written from the
-  frozen definitions and the existing product code only.
+  frozen definitions and the existing product code only. MG-728's reading-decision table, its protocol's
+  reading-decisions and adjudication sections and the `blind-v1` copy under its spec directory are also never opened.
 - **FR-012**: The feature MUST make zero outbound connections, cost 0 USD and use no provider.
 
 ### Key Entities
@@ -187,7 +203,7 @@ are compared with the product's by the matching key of definitions section 15.
   (spans with roman, root, pitch classes, seventh pitch class), optional phrase ends; built from a plain note list
   `mg.theory.notes/1` or from a song.
 - **Located finding**: one `mg.theory.finding/1` object (definitions section 15).
-- **Not-applicable entry**: rule id, tick or none, reason (`no_chord_map`, `no_key`, `unknown_chord`).
+- **Not-applicable entry**: rule id, tick or none, reason (`no_chord_map`, `no_key`, `no_upper_pair`, `unknown_chord`).
 - **Metric observation count**: per rate metric of the metric reading, the number of observations the formula counts.
 
 ## Success Criteria *(mandatory)*
@@ -196,13 +212,14 @@ are compared with the product's by the matching key of definitions section 15.
 
 - **SC-001**: 100% of the voice-leading positive passages of the development split are found at their planted
   location (rule, subtype, voices and tick), and 0 voice-leading findings are reported on its voice-leading hard
-  negatives.
+  negatives; the only allowed mismatches are passages on the product-side known-label-defects list (FR-004a), each
+  reported to the lead.
 - **SC-002**: 100% of the hand-worked voice-leading examples of the definitions give their stated result.
 - **SC-003**: On all 24 R6-004 songs, 4 of 4 rate metrics equal the rate derived from the located findings (96 of 96
   comparisons), and a planted disagreement is reported in 100% of the perturbation cases.
 - **SC-004**: 0 changed metric values or golden files across the existing test suites.
 - **SC-005**: When the reference oracle runs, product and reference agree on 100% of the development-split
-  voice-leading passages.
+  voice-leading passages, with 0 oracle failures (non-zero exits).
 - **SC-006**: `ctest --preset windows-msvc-release -R "^(core\.r6_theory_voice_checkers|core\.r6_theory_voice_consistency)"`
   lists exactly 2 tests and both pass; evidence (command, exit code, log sha256, revision) is written under
   `.autonomy/evidence/MG-742/`.
