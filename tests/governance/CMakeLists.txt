@@ -19,6 +19,7 @@ if(Python3_FOUND)
     # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
     # tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-137 governance.baseline_negative / baseline_integrity: mg_ledger baseline, tests/ledger_cpp/CMakeLists.txt (MG-839).
+    # MG-860 governance.r6_musicxml_xsd_skip_reason: cmake -P guard, registered beside export.musicxml_xsd in tests/cli/CMakeLists.txt.
     # MG-138 governance.active_scope(_negative): mg_repo_check active-scope, tests/repo_check/batches/r6-260.cmake (MG-836).
     # MG-142 governance.ci_evidence: mg_ledger ci-evidence, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-568 governance.keyboard_journey(_negative): mg_repo_check keyboard-journey, tests/repo_check/batches/r6-270.cmake (MG-846).

@@ -14,11 +14,19 @@ set_tests_properties(core.musicxml_fidelity_standalone PROPERTIES PASS_REGULAR_E
 mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
 target_link_libraries(mcp_export_dump PRIVATE mg_mcp)
 mg_apply_flags(mcp_export_dump)
+# MG-860 (R6-285): validated with mg_musicxml_xsd (libxml2, offline); without a usable libxml2 the test is skipped with
+# the configure-time reason (exit 77), never passed.
+get_property(_mg860_mcp_skip GLOBAL PROPERTY MG_MUSICXML_XSD_SKIP_REASON)
+if(TARGET mg_musicxml_xsd)
+  set(_mg860_mcp_arg "-DVALIDATOR=$<TARGET_FILE:mg_musicxml_xsd>")
+else()
+  set(_mg860_mcp_arg "-DSKIP_REASON=${_mg860_mcp_skip}")
+endif()
 add_test(NAME mcp.export_musicxml_xsd
     COMMAND ${CMAKE_COMMAND} "-DDUMP=$<TARGET_FILE:mg_core_tests>" "-DPROGRAM=mcp_export_dump" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
-            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mcp_musicxml_xsd"
+            "${_mg860_mcp_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mcp_musicxml_xsd"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_musicxml_xsd_test.cmake")
-set_tests_properties(mcp.export_musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "mcp_musicxml_xsd: OK")
+set_tests_properties(mcp.export_musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "mcp_musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
 # MG-195: only export.render can be granted on the command line; anything else is a usage error (exit 2, nothing on stdout).
 add_test(NAME mcp.stdio_bad_grant
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${MG_FIXTURE_DIR}/mcp/interop/modern_2026-07-28.in.jsonl
