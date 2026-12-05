@@ -41,10 +41,10 @@ only stay green.
 
 ## Phase 5: Polish & Cross-Cutting
 
-- [ ] T016 Merge main (committed at once), rebuild Release, test-count check `ctest --preset windows-msvc-release -N -R "^(core\.r6_audit_fields|cli\.r6_audit_export)"` = Total Tests: 2
-- [ ] T017 Run the named tests (`R6RX='^^(core\.r6_audit_fields^|cli\.r6_audit_export)'`) and the full Release ctest (`-j 8`, below normal, `--timeout 900`); core-release build/tests skipped (B6, gate covers)
-- [ ] T018 Write evidence under .autonomy/evidence/MG-677/<stamp>/ (commands, exit codes, log sha256, revision, golden sha256; no user home paths)
-- [ ] T019 Checklist count 0 (`grep -c "\- \[ \]" specs/677-mg-677-audit-telemetry-fields-and-audit-export/checklists/*.md`) and final P9 report
+- [X] T016 Merge main (committed at once), rebuild Release, test-count check `ctest --preset windows-msvc-release -N -R "^(core\.r6_audit_fields|cli\.r6_audit_export)"` = Total Tests: 2
+- [X] T017 Run the named tests (`R6RX='^^(core\.r6_audit_fields^|cli\.r6_audit_export)'`) and the full Release ctest (`-j 8`, below normal, `--timeout 900`); core-release build/tests skipped (B6, gate covers)
+- [X] T018 Write evidence under .autonomy/evidence/MG-677/<stamp>/ (commands, exit codes, log sha256, revision, golden sha256; no user home paths)
+- [X] T019 Checklist count 0 (`grep -c "\- \[ \]" specs/677-mg-677-audit-telemetry-fields-and-audit-export/checklists/*.md`) and final P9 report
 
 ## Dependencies
 
