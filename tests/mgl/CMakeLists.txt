@@ -150,3 +150,24 @@ add_test(NAME core.r6_mgl_pickup_sounds COMMAND mg_core_tests r6_mgl_pickup_soun
 add_test(NAME docs.r6_model_reference_pickup COMMAND mg_core_tests r6_model_reference_pickup "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_mgl_pickup_sounds PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_pickup_sounds: OK" TIMEOUT 300)
 set_tests_properties(docs.r6_model_reference_pickup PROPERTIES PASS_REGULAR_EXPRESSION "r6_model_reference_pickup: OK" TIMEOUT 300)
+
+# MG-724 (R6-166): machine-readable MGL grammar generated from one Qt-free table (mg_core only; every preset).
+#   core.r6_mgl_grammar_export      in-process export check + `midigenesis mgl grammar` CLI cases (script driver)
+#   core.r6_mgl_grammar_conformance grammar table vs lexer keywords, parser sentences, AST, codes, R6-004 songs
+#   governance.r6_mgl_grammar_fresh committed docs/mgl/grammar/* equal the export; superseded docs point to it
+foreach(_mg724 r6_mgl_grammar_export_check:export_check r6_mgl_grammar_conformance:conformance_check r6_mgl_grammar_fresh:fresh_check)
+    string(REPLACE ":" ";" _mg724 "${_mg724}")
+    list(GET _mg724 0 _mg724_prog)
+    list(GET _mg724 1 _mg724_src)
+    mg_test_program(mg_core_tests ${_mg724_prog} "${PROJECT_SOURCE_DIR}/tests/r6/mgl/grammar/${_mg724_src}.cpp")
+    target_link_libraries(${_mg724_prog} PRIVATE mg_core)
+    mg_apply_flags(${_mg724_prog})
+endforeach()
+add_test(NAME core.r6_mgl_grammar_export COMMAND ${CMAKE_COMMAND} "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
+         "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_BINARY_DIR}/r6_mgl_grammar_export"
+         -P "${PROJECT_SOURCE_DIR}/tests/r6/mgl/grammar/export_cli.cmake")
+add_test(NAME core.r6_mgl_grammar_conformance COMMAND mg_core_tests r6_mgl_grammar_conformance "${PROJECT_SOURCE_DIR}")
+add_test(NAME governance.r6_mgl_grammar_fresh COMMAND mg_core_tests r6_mgl_grammar_fresh "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_mgl_grammar_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_export: OK" TIMEOUT 300)
+set_tests_properties(core.r6_mgl_grammar_conformance PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_conformance: OK" TIMEOUT 300)
+set_tests_properties(governance.r6_mgl_grammar_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_fresh: OK" TIMEOUT 300)

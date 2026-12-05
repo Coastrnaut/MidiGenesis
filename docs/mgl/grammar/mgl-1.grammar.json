@@ -1,0 +1,1231 @@
+{
+  "grammar": "midigenesis.mgl.grammar.v1",
+  "keywords": [
+    "ARTICULATION",
+    "AT",
+    "BAR",
+    "BARS",
+    "BEAT",
+    "BEND",
+    "BPM",
+    "CADENCE",
+    "CC",
+    "CHANNEL",
+    "CLEAR",
+    "COMPOSITION",
+    "DENSITY",
+    "DEVELOPMENT",
+    "ENERGY",
+    "ENGINE",
+    "FOLLOW",
+    "FROM",
+    "HARMONY",
+    "IN",
+    "INSTRUMENT",
+    "INTERVALS",
+    "KEY",
+    "LENGTH",
+    "LOCK",
+    "METER",
+    "MGL",
+    "MODULATE",
+    "MOTIF",
+    "MUTE",
+    "NOTE",
+    "PARAM",
+    "PATCH",
+    "PHRASE",
+    "PICKUP",
+    "PPQ",
+    "PROGRAM",
+    "REGISTER",
+    "REST",
+    "RHYTHM",
+    "ROLE",
+    "SECTION",
+    "SECTIONS",
+    "TEMPO",
+    "TENSION",
+    "THEME",
+    "TO",
+    "TRACK",
+    "TRANSFORM",
+    "TYPE",
+    "VARIATION",
+    "VELOCITY",
+    "VOICING"
+  ],
+  "language": "MGL 1",
+  "notation": {
+    "alternation": "|",
+    "concatenation": ",",
+    "grouping": "( )",
+    "identifier_value": "'WORD' (an Identifier token with that value, any case, stored lowercase)",
+    "option": "[ ]",
+    "repetition": "{ }",
+    "standard": "ISO/IEC 14977",
+    "terminal": "\"KEYWORD\" or \"punctuation\" (reserved, exact case)",
+    "token_class": "Integer Decimal Fraction String Identifier Symbol Keyword"
+  },
+  "productions": [
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.missing_header",
+        "mgl.parse.unsupported_version",
+        "mgl.parse.unexpected_token",
+        "mgl.parse.expected"
+      ],
+      "context": "%s",
+      "follow": [
+        "mgl.compile.no_sections",
+        "mgl.sem.duplicate_name"
+      ],
+      "kind": "start",
+      "limits": {
+        "MGL": "once_per_document"
+      },
+      "name": "document",
+      "note": "A plan: the header MGL 1 first, then statements separated by line breaks or ';'.",
+      "rhs": "\"MGL\" , Integer , { \";\" | statement }",
+      "sentences": [
+        "MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS",
+        "MGL 1;"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.unexpected_token",
+        "mgl.parse.duplicate_statement"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [],
+      "kind": "statement",
+      "limits": {},
+      "name": "statement",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | ppq | pickup | tempo | key | meter | section | harmony | theme | phrase | track | patch",
+      "sentences": [
+        "PPQ 480",
+        "TEMPO 120"
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.schema.string_length"
+      ],
+      "kind": "statement",
+      "limits": {
+        "COMPOSITION": "once_per_document"
+      },
+      "name": "composition",
+      "note": "The title (1..256 bytes).",
+      "rhs": "\"COMPOSITION\" , String",
+      "sentences": [
+        "COMPOSITION \"Night Bus\""
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.time.ppq",
+        "mgl.time.ppq_indivisible"
+      ],
+      "kind": "statement",
+      "limits": {
+        "PPQ": "once_per_document"
+      },
+      "name": "ppq",
+      "note": "Pulses per quarter note.",
+      "rhs": "\"PPQ\" , Integer",
+      "sentences": [
+        "PPQ 960"
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.bad_duration"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.time.pickup_too_long",
+        "mgl.time.pickup_unrepresentable",
+        "mgl.compile.pickup_empty"
+      ],
+      "kind": "statement",
+      "limits": {
+        "PICKUP": "once_per_document"
+      },
+      "name": "pickup",
+      "note": "Anacrusis before bar 1 (bar 0).",
+      "rhs": "\"PICKUP\" , duration",
+      "sentences": [
+        "PICKUP 1/8"
+      ]
+    },
+    {
+      "ast": "TempoStmt",
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.time.tempo_range"
+      ],
+      "kind": "statement",
+      "limits": {
+        "TEMPO": "repeatable"
+      },
+      "name": "tempo",
+      "note": "Without AT the starting tempo; BPM is an optional unit word.",
+      "rhs": "\"TEMPO\" , number , [ \"BPM\" ] , [ \"AT\" , position ]",
+      "sentences": [
+        "TEMPO 96 BPM",
+        "TEMPO 104 AT BAR 3 BEAT 3"
+      ]
+    },
+    {
+      "ast": "KeySpec",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.bad_key"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.unknown_scale",
+        "mgl.sem.unknown_pitch_class"
+      ],
+      "kind": "statement",
+      "limits": {
+        "KEY": "once_per_document"
+      },
+      "name": "key",
+      "note": "Tonic and mode joined by '_'.",
+      "rhs": "\"KEY\" , tonic_mode",
+      "sentences": [
+        "KEY F#_DORIAN"
+      ]
+    },
+    {
+      "ast": "MeterStmt",
+      "codes": [
+        "mgl.parse.bad_meter",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.time.meter_range",
+        "mgl.time.meter_bar"
+      ],
+      "kind": "statement",
+      "limits": {
+        "METER": "repeatable"
+      },
+      "name": "meter",
+      "note": "Digits only (6/8, not 6/8.).",
+      "rhs": "\"METER\" , Fraction , [ \"AT\" , \"BAR\" , Integer ]",
+      "sentences": [
+        "METER 4/4",
+        "METER 7/8 AT BAR 5"
+      ]
+    },
+    {
+      "ast": "SectionStmt",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.unclosed_block",
+        "mgl.parse.unexpected_token"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.duplicate_name",
+        "mgl.sem.range",
+        "mgl.compile.locked_section"
+      ],
+      "kind": "statement",
+      "limits": {
+        "SECTION": "repeatable"
+      },
+      "name": "section",
+      "note": "Sections run in order from bar 1 and define the form.",
+      "rhs": "\"SECTION\" , name , Integer , ( \"BARS\" | \"BAR\" ) , [ \"{\" , { \";\" | section_item } , \"}\" ]",
+      "sentences": [
+        "SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6 }",
+        "SECTION OUTRO 1 BAR"
+      ]
+    },
+    {
+      "ast": "SectionStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS { %s }\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.sem.unknown_reference"
+      ],
+      "kind": "item",
+      "limits": {
+        "ENERGY": "once",
+        "HARMONY": "once",
+        "TENSION": "once",
+        "TYPE": "once"
+      },
+      "name": "section_item",
+      "note": "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); HARMONY selects a named harmony (default main).",
+      "rhs": "\"TYPE\" , word | \"ENERGY\" , number , [ \"TO\" , number ] | \"TENSION\" , number | \"HARMONY\" , name",
+      "sentences": [
+        "TYPE VERSE",
+        "ENERGY 0.2 TO 0.6",
+        "TENSION 0.7",
+        "HARMONY main"
+      ]
+    },
+    {
+      "ast": "HarmonyStmt",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.bad_identifier"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.duplicate_name",
+        "mgl.sem.unknown_chord",
+        "mgl.compile.locked_chord"
+      ],
+      "kind": "statement",
+      "limits": {
+        "HARMONY": "repeatable"
+      },
+      "name": "harmony",
+      "note": "The default harmony name is main; a keyword names a harmony only when '{' follows.",
+      "rhs": "\"HARMONY\" , [ name ] , \"{\" , harmony_bars , { \";\" , [ harmony_item ] } , \"}\"",
+      "sentences": [
+        "HARMONY { C | Am | F G | C }",
+        "HARMONY loop { Dm7 | G7; VOICING DROP2; }"
+      ]
+    },
+    {
+      "ast": "HarmonyBar",
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nHARMONY { %s }\n",
+      "follow": [
+        "mgl.sem.unknown_chord"
+      ],
+      "kind": "operand",
+      "limits": {},
+      "name": "harmony_bars",
+      "note": "Bars separated by '|'; several chords in one bar split it evenly.",
+      "rhs": "harmony_element , { \"|\" , harmony_element }",
+      "sentences": [
+        "C | Am | F G | C",
+        "[ C | Am ] x2 | F"
+      ]
+    },
+    {
+      "ast": "HarmonyBar",
+      "codes": [
+        "mgl.parse.too_deep",
+        "mgl.parse.bad_repeat",
+        "mgl.parse.bad_chord",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nHARMONY { %s }\n",
+      "follow": [],
+      "kind": "operand",
+      "limits": {},
+      "name": "harmony_element",
+      "note": "Repeat groups nest at most 8 deep.",
+      "rhs": "chord , { chord } | \"[\" , harmony_bars , \"]\" , [ repeat_count ]",
+      "sentences": [
+        "F G",
+        "[ C | [ Dm | G ] x2 ] x3"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_chord"
+      ],
+      "context": "MGL 1\nHARMONY { %s }\n",
+      "follow": [
+        "mgl.sem.unknown_chord"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "chord",
+      "note": "A chord symbol (root A-G, accidental, quality, /bass) or a roman numeral.",
+      "rhs": "Identifier | Symbol",
+      "sentences": [
+        "Dm7",
+        "Bb/D",
+        "V7/V",
+        "bVII",
+        "Bm7b5"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_repeat"
+      ],
+      "context": "MGL 1\nHARMONY { [ C | G ] %s }\n",
+      "follow": [],
+      "kind": "value",
+      "limits": {},
+      "name": "repeat_count",
+      "note": "x1..x999999 after a repeat group (default x1).",
+      "rhs": "Identifier",
+      "sentences": [
+        "x2",
+        "x4"
+      ]
+    },
+    {
+      "ast": "HarmonyStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.bad_enum",
+        "mgl.parse.bad_key",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nKEY C_MAJOR\nHARMONY { C | F | G | C; %s }\n",
+      "follow": [
+        "mgl.compile.no_effect",
+        "mgl.sem.range"
+      ],
+      "kind": "item",
+      "limits": {
+        "CADENCE": "repeatable",
+        "LOCK": "repeatable",
+        "MODULATE": "repeatable",
+        "VOICING": "once"
+      },
+      "name": "harmony_item",
+      "note": "Harmony bar numbers count the expanded progression from 1.",
+      "rhs": "\"VOICING\" , voicing | \"CADENCE\" , cadence , [ \"AT\" , \"BAR\" , Integer ] | \"MODULATE\" , tonic_mode , \"AT\" , \"BAR\" , Integer | \"LOCK\" , bar_range",
+      "sentences": [
+        "VOICING DROP2",
+        "CADENCE AUTHENTIC AT BAR 4",
+        "MODULATE G_MAJOR AT BAR 3",
+        "LOCK BARS 1..2"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\nHARMONY { C; VOICING %s }\n",
+      "follow": [
+        "mgl.compile.no_effect"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "voicing",
+      "note": "Recorded; engines voice the chords.",
+      "rhs": "'CLOSE' | 'OPEN' | 'DROP2' | 'DROP3' | 'SPREAD'",
+      "sentences": [
+        "OPEN",
+        "drop3"
+      ]
+    },
+    {
+      "ast": "CadenceGoal",
+      "codes": [
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\nHARMONY { C | G; CADENCE %s }\n",
+      "follow": [
+        "mgl.compile.no_effect"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "cadence",
+      "note": "Default goal bar: the last bar.",
+      "rhs": "'AUTHENTIC' | 'HALF' | 'PLAGAL' | 'DECEPTIVE'",
+      "sentences": [
+        "HALF",
+        "plagal"
+      ]
+    },
+    {
+      "ast": "KeySpec",
+      "codes": [
+        "mgl.parse.bad_key"
+      ],
+      "context": "MGL 1\nKEY %s\n",
+      "follow": [
+        "mgl.sem.unknown_scale",
+        "mgl.sem.unknown_pitch_class"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "tonic_mode",
+      "note": "TONIC_MODE, e.g. D_MINOR, F#_HARMONIC_MINOR.",
+      "rhs": "Identifier | Symbol",
+      "sentences": [
+        "D_MINOR",
+        "F#_DORIAN",
+        "Bb_MAJOR"
+      ]
+    },
+    {
+      "ast": "LockRange",
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nHARMONY { C | F | G | C; LOCK %s }\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.patch.region"
+      ],
+      "kind": "operand",
+      "limits": {},
+      "name": "bar_range",
+      "note": "One bar or an inclusive range (LOCK and PATCH).",
+      "rhs": "\"BAR\" , Integer | \"BARS\" , Integer , \"..\" , Integer",
+      "sentences": [
+        "BAR 1",
+        "BARS 2..4"
+      ]
+    },
+    {
+      "ast": "BeatPosition",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.bad_beat"
+      ],
+      "context": "MGL 1\nTEMPO 90 AT %s\n",
+      "follow": [
+        "mgl.time.beat_out_of_bar",
+        "mgl.time.beyond_end",
+        "mgl.time.before_start"
+      ],
+      "kind": "operand",
+      "limits": {},
+      "name": "position",
+      "note": "1-based bar and beat.",
+      "rhs": "\"BAR\" , Integer , [ \"BEAT\" , beat ]",
+      "sentences": [
+        "BAR 3",
+        "BAR 2 BEAT 3"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_beat"
+      ],
+      "context": "MGL 1\nTEMPO 90 AT BAR 2 BEAT %s\n",
+      "follow": [
+        "mgl.time.beat_out_of_bar"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "beat",
+      "note": "1-based; a fraction has no dots or tuplet.",
+      "rhs": "Integer | Fraction",
+      "sentences": [
+        "3",
+        "5/2"
+      ]
+    },
+    {
+      "ast": "Duration",
+      "codes": [
+        "mgl.parse.bad_duration"
+      ],
+      "context": "MGL 1\nPICKUP %s\n",
+      "follow": [
+        "mgl.time.inexact"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "duration",
+      "note": "N/D with a power-of-two D, optional dots and tuplet (1/8t, 1/8t3:2).",
+      "rhs": "Fraction",
+      "sentences": [
+        "1/4",
+        "1/8.",
+        "1/2..",
+        "1/8t3:2"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nTEMPO %s\n",
+      "follow": [
+        "mgl.sem.range"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "number",
+      "note": "Integer or decimal.",
+      "rhs": "Integer | Decimal",
+      "sentences": [
+        "120",
+        "88.5"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_identifier",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION %s 4 BARS\n",
+      "follow": [
+        "mgl.sem.unknown_reference"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "name",
+      "note": "1..64 ASCII letters, digits or '_'; a keyword may stand where a name is expected.",
+      "rhs": "Identifier | Keyword",
+      "sentences": [
+        "VERSE_1",
+        "bridge"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS { TYPE %s }\n",
+      "follow": [
+        "mgl.sem.unknown_role"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "word",
+      "note": "Stored lowercase.",
+      "rhs": "Identifier | Keyword",
+      "sentences": [
+        "CHORUS",
+        "verse"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_pitch"
+      ],
+      "context": "MGL 1\nTHEME T { MOTIF %s }\n",
+      "follow": [
+        "mgl.sem.range"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "pitch",
+      "note": "Scientific pitch, C4 = MIDI 60.",
+      "rhs": "Identifier | Symbol",
+      "sentences": [
+        "C4",
+        "F#3",
+        "Bb2"
+      ]
+    },
+    {
+      "ast": "ThemeStmt",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.unclosed_block",
+        "mgl.parse.unexpected_token"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.duplicate_name",
+        "mgl.sem.cycle",
+        "mgl.sem.unknown_reference",
+        "lint.theme.bar_sum"
+      ],
+      "kind": "statement",
+      "limits": {
+        "THEME": "repeatable"
+      },
+      "name": "theme",
+      "note": "FROM derives a theme from another; TRANSFORM steps apply in order.",
+      "rhs": "\"THEME\" , name , [ \"FROM\" , name ] , \"{\" , { \";\" | theme_item } , \"}\"",
+      "sentences": [
+        "THEME MAIN { MOTIF D5 F5 R A5; RHYTHM 1/4 1/8 1/8 1/2 }",
+        "THEME VAR FROM MAIN { TRANSFORM TRANSPOSE -2 }"
+      ]
+    },
+    {
+      "ast": "ThemeStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.bad_pitch",
+        "mgl.parse.bad_interval",
+        "mgl.parse.bad_duration",
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\nTHEME T { %s }\n",
+      "follow": [
+        "lint.theme.bar_sum",
+        "mgl.compile.no_effect"
+      ],
+      "kind": "item",
+      "limits": {
+        "DEVELOPMENT": "once",
+        "INTERVALS": "once",
+        "MOTIF": "once",
+        "RHYTHM": "once",
+        "TRANSFORM": "repeatable"
+      },
+      "name": "theme_item",
+      "note": "RHYTHM gives one duration per motif item.",
+      "rhs": "\"MOTIF\" , motif_element , { motif_element } | \"INTERVALS\" , pitch , interval_step , { interval_step } | \"RHYTHM\" , duration , { duration } | \"DEVELOPMENT\" , development | \"TRANSFORM\" , transform",
+      "sentences": [
+        "MOTIF D5 F5 R A5",
+        "INTERVALS D5 3 R -4 2",
+        "RHYTHM 1/4 1/8 1/8",
+        "DEVELOPMENT SEQUENTIAL",
+        "TRANSFORM INVERT D5"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_pitch"
+      ],
+      "context": "MGL 1\nTHEME T { MOTIF %s }\n",
+      "follow": [],
+      "kind": "value",
+      "limits": {},
+      "name": "motif_element",
+      "note": "'R' is a rest.",
+      "rhs": "pitch | 'R'",
+      "sentences": [
+        "R",
+        "G4"
+      ]
+    },
+    {
+      "ast": "IntervalMotif",
+      "codes": [
+        "mgl.parse.bad_interval"
+      ],
+      "context": "MGL 1\nTHEME T { INTERVALS C4 %s }\n",
+      "follow": [],
+      "kind": "value",
+      "limits": {},
+      "name": "interval_step",
+      "note": "Semitones -127..127 from the previous sounding pitch; 'R' is a rest.",
+      "rhs": "Integer | 'R'",
+      "sentences": [
+        "-5",
+        "R"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\nTHEME T { MOTIF C4 D4; RHYTHM 1/4 1/4; DEVELOPMENT %s }\n",
+      "follow": [
+        "mgl.compile.no_effect"
+      ],
+      "kind": "value",
+      "limits": {},
+      "name": "development",
+      "note": "Develops every second statement of the theme.",
+      "rhs": "'NONE' | 'SEQUENTIAL' | 'INVERSION' | 'RETROGRADE' | 'RETROGRADE_INVERSION' | 'AUGMENTATION' | 'DIMINUTION' | 'FRAGMENTATION'",
+      "sentences": [
+        "inversion",
+        "FRAGMENTATION"
+      ]
+    },
+    {
+      "ast": "MotifTransform",
+      "codes": [
+        "mgl.parse.bad_enum",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nTHEME T FROM S { TRANSFORM %s }\n",
+      "follow": [
+        "mgl.sem.range"
+      ],
+      "kind": "operand",
+      "limits": {},
+      "name": "transform",
+      "note": "Transform words are identifier values, not keywords.",
+      "rhs": "'TRANSPOSE' , Integer | 'INVERT' , pitch | 'RETROGRADE' | 'AUGMENT' , ratio | 'DIMINISH' , ratio | 'FRAGMENT' , Integer , \"..\" , Integer",
+      "sentences": [
+        "TRANSPOSE -2",
+        "AUGMENT 3/2",
+        "FRAGMENT 1..3",
+        "RETROGRADE"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_beat"
+      ],
+      "context": "MGL 1\nTHEME T FROM S { TRANSFORM DIMINISH %s }\n",
+      "follow": [],
+      "kind": "value",
+      "limits": {},
+      "name": "ratio",
+      "note": "Positive; no dots or tuplet.",
+      "rhs": "Integer | Fraction",
+      "sentences": [
+        "2",
+        "3/2"
+      ]
+    },
+    {
+      "ast": "PhraseStmt",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.unclosed_block"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.cycle",
+        "mgl.sem.unknown_reference",
+        "mgl.sem.duplicate_name"
+      ],
+      "kind": "statement",
+      "limits": {
+        "PHRASE": "repeatable"
+      },
+      "name": "phrase",
+      "note": "Concatenates themes and phrases with REST gaps; at least one item.",
+      "rhs": "\"PHRASE\" , name , \"{\" , { \";\" } , phrase_item , { \";\" , [ phrase_item ] } , \"}\"",
+      "sentences": [
+        "PHRASE LINE { MAIN; REST 1/4; CELL TRANSPOSE 5 RETROGRADE }"
+      ]
+    },
+    {
+      "ast": "PhraseItem",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.bad_duration"
+      ],
+      "context": "MGL 1\nPHRASE P { %s }\n",
+      "follow": [
+        "mgl.sem.unknown_reference"
+      ],
+      "kind": "item",
+      "limits": {
+        "REST": "repeatable"
+      },
+      "name": "phrase_item",
+      "note": "Transform words follow the name without TRANSFORM.",
+      "rhs": "\"REST\" , duration | name , { transform }",
+      "sentences": [
+        "REST 1/2",
+        "MAIN INVERT C5",
+        "MAIN"
+      ]
+    },
+    {
+      "ast": "TrackStmt",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.unclosed_block",
+        "mgl.parse.unexpected_token"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.duplicate_name",
+        "mgl.sem.unknown_engine",
+        "mgl.compile.empty_track",
+        "mgl.compile.locked_track",
+        "lint.register.missing"
+      ],
+      "kind": "statement",
+      "limits": {
+        "TRACK": "repeatable"
+      },
+      "name": "track",
+      "note": "A track plays an ENGINE, a THEME (theme or phrase) or stays empty unless patched.",
+      "rhs": "\"TRACK\" , name , \"{\" , { \";\" | track_item } , \"}\"",
+      "sentences": [
+        "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }"
+      ]
+    },
+    {
+      "ast": "TrackStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected",
+        "mgl.parse.bad_pitch"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n",
+      "follow": [
+        "mgl.sem.unknown_engine",
+        "mgl.sem.unknown_role",
+        "mgl.sem.role_mismatch",
+        "mgl.sem.range",
+        "mgl.sem.unknown_reference",
+        "lint.range.role_gate",
+        "lint.register.engine_minimum"
+      ],
+      "kind": "item",
+      "limits": {
+        "CHANNEL": "once",
+        "DENSITY": "once",
+        "ENGINE": "once",
+        "FOLLOW": "once",
+        "IN": "repeatable",
+        "INSTRUMENT": "once",
+        "PARAM": "repeatable",
+        "PROGRAM": "once",
+        "REGISTER": "once",
+        "ROLE": "once",
+        "SECTIONS": "once",
+        "THEME": "once",
+        "VARIATION": "once"
+      },
+      "name": "track_item",
+      "note": "CHANNEL 1..16, PROGRAM 0..127; IN <section> overrides one section; PARAM names appear once each.",
+      "rhs": "\"ENGINE\" , Identifier | \"ROLE\" , word | \"FOLLOW\" , follow | \"REGISTER\" , pitch , \"..\" , pitch | \"THEME\" , name | \"VARIATION\" , number | \"PARAM\" , param | \"SECTIONS\" , name , { \",\" , name } | \"CHANNEL\" , Integer | \"PROGRAM\" , Integer | \"INSTRUMENT\" , name | \"DENSITY\" , number | \"IN\" , name , \"{\" , { \";\" | override_item } , \"}\"",
+      "sentences": [
+        "ENGINE pad_voice_led",
+        "ROLE BASS",
+        "FOLLOW HARMONY",
+        "REGISTER C3..C5",
+        "THEME MAIN",
+        "VARIATION 0.3",
+        "PARAM density = 2",
+        "SECTIONS A, B",
+        "CHANNEL 10",
+        "PROGRAM 33",
+        "INSTRUMENT electric_bass",
+        "DENSITY 0.5",
+        "IN A { MUTE }"
+      ]
+    },
+    {
+      "ast": "FollowSpec",
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nTRACK T { FOLLOW %s }\n",
+      "follow": [
+        "mgl.sem.unknown_reference",
+        "mgl.compile.unrealized"
+      ],
+      "kind": "operand",
+      "limits": {},
+      "name": "follow",
+      "note": "FOLLOW TRACK and FOLLOW on engine tracks are recorded only.",
+      "rhs": "\"HARMONY\" , [ Identifier , [ follow_mode ] ] | \"TRACK\" , name",
+      "sentences": [
+        "HARMONY",
+        "HARMONY main SNAP",
+        "TRACK BASS"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nTRACK T { FOLLOW HARMONY main %s }\n",
+      "follow": [],
+      "kind": "value",
+      "limits": {},
+      "name": "follow_mode",
+      "note": "Only after an explicit harmony name.",
+      "rhs": "'SNAP' | 'TRANSPOSE'",
+      "sentences": [
+        "SNAP",
+        "transpose"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nTRACK T { ENGINE bass_octave; PARAM %s }\n",
+      "follow": [
+        "mgl.sem.unknown_param",
+        "mgl.sem.param_range",
+        "mgl.sem.param_integer",
+        "mgl.sem.param_truncated",
+        "mgl.sem.params_without_engine"
+      ],
+      "kind": "operand",
+      "limits": {},
+      "name": "param",
+      "note": "An engine parameter.",
+      "rhs": "Identifier , \"=\" , number",
+      "sentences": [
+        "octave_jump = 0.5",
+        "length = 4"
+      ]
+    },
+    {
+      "ast": "SectionOverride",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
+      "follow": [
+        "mgl.sem.unknown_engine",
+        "mgl.sem.unknown_reference"
+      ],
+      "kind": "item",
+      "limits": {
+        "DENSITY": "once",
+        "ENGINE": "once",
+        "MUTE": "once",
+        "PARAM": "repeatable",
+        "THEME": "once",
+        "VARIATION": "once"
+      },
+      "name": "override_item",
+      "note": "MUTE silences the track in that section.",
+      "rhs": "\"ENGINE\" , Identifier | \"THEME\" , name | \"DENSITY\" , number | \"VARIATION\" , number | \"PARAM\" , param | \"MUTE\"",
+      "sentences": [
+        "ENGINE arp_up",
+        "THEME HOOK",
+        "DENSITY 0.4",
+        "VARIATION 0.2",
+        "PARAM rate = 2",
+        "MUTE"
+      ]
+    },
+    {
+      "ast": "PatchStmt",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.unclosed_block"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.patch.region",
+        "mgl.patch.unknown_track",
+        "mgl.patch.locked_track",
+        "mgl.patch.locked_note",
+        "mgl.patch.overlap"
+      ],
+      "kind": "start",
+      "limits": {
+        "PATCH": "repeatable"
+      },
+      "name": "patch",
+      "note": "Exact events in a whole-bar region after generation; also a statement of document. At least one operation.",
+      "rhs": "\"PATCH\" , \"TRACK\" , name , bar_range , \"{\" , { \";\" } , patch_op , { \";\" , [ patch_op ] } , \"}\"",
+      "sentences": [
+        "PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 }",
+        "PATCH TRACK LEAD BAR 3 { CLEAR }"
+      ]
+    },
+    {
+      "ast": "PatchOp",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.bad_enum",
+        "mgl.parse.bad_pitch",
+        "mgl.parse.bad_duration"
+      ],
+      "context": "MGL 1\nPATCH TRACK LEAD BARS 1..2 { %s }\n",
+      "follow": [
+        "mgl.patch.argument",
+        "mgl.patch.outside_region",
+        "mgl.patch.boundary_note",
+        "mgl.sem.range"
+      ],
+      "kind": "item",
+      "limits": {
+        "ARTICULATION": "repeatable",
+        "BEND": "repeatable",
+        "CC": "repeatable",
+        "CLEAR": "repeatable",
+        "NOTE": "repeatable",
+        "VELOCITY": "repeatable"
+      },
+      "name": "patch_op",
+      "note": "VELOCITY 1..127; CC n = v with 0..127; BEND -8192..8191.",
+      "rhs": "\"CLEAR\" , [ clear_target ] | \"NOTE\" , pitch , \"AT\" , position , \"LENGTH\" , duration , [ \"VELOCITY\" , Integer ] , [ \"ARTICULATION\" , articulation ] | \"VELOCITY\" , Integer | \"ARTICULATION\" , articulation | \"CC\" , Integer , \"=\" , Integer , \"AT\" , position | \"BEND\" , Integer , \"AT\" , position",
+      "sentences": [
+        "CLEAR CONTROLS",
+        "NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2 VELOCITY 96 ARTICULATION ACCENT",
+        "VELOCITY 80",
+        "ARTICULATION LEGATO",
+        "CC 64 = 127 AT BAR 2",
+        "BEND -512 AT BAR 2 BEAT 3"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\nPATCH TRACK L BAR 1 { CLEAR %s }\n",
+      "follow": [],
+      "kind": "value",
+      "limits": {},
+      "name": "clear_target",
+      "note": "Default ALL.",
+      "rhs": "'NOTES' | 'CONTROLS' | 'ALL'",
+      "sentences": [
+        "NOTES",
+        "all"
+      ]
+    },
+    {
+      "ast": null,
+      "codes": [
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\nPATCH TRACK L BAR 1 { ARTICULATION %s }\n",
+      "follow": [],
+      "kind": "value",
+      "limits": {},
+      "name": "articulation",
+      "note": "Note articulation.",
+      "rhs": "'NORMAL' | 'STACCATO' | 'LEGATO' | 'ACCENT' | 'TENUTO' | 'MARCATO'",
+      "sentences": [
+        "STACCATO",
+        "tenuto"
+      ]
+    }
+  ],
+  "punctuation": [
+    "{",
+    "}",
+    "[",
+    "]",
+    ";",
+    ",",
+    "|",
+    "=",
+    ".."
+  ],
+  "revision": 1,
+  "semantics": "docs/mgl/README.md",
+  "start": [
+    "document",
+    "patch"
+  ],
+  "table_sha256": "498711d09a5d894ced0b85723697539b52051f0836d6b29dccb14358f70b218f",
+  "terminals": [
+    {
+      "codes": [
+        "mgl.lex.number_too_long",
+        "mgl.lex.malformed_number"
+      ],
+      "examples": [
+        "128",
+        "-2"
+      ],
+      "limit": "at most 18 digits",
+      "name": "Integer",
+      "pattern": "-?[0-9]{1,18}"
+    },
+    {
+      "codes": [
+        "mgl.lex.number_too_long",
+        "mgl.lex.malformed_number"
+      ],
+      "examples": [
+        "0.35",
+        "-1.5"
+      ],
+      "limit": "at most 18 digits per part",
+      "name": "Decimal",
+      "pattern": "-?[0-9]{1,18}\\.[0-9]{1,18}"
+    },
+    {
+      "codes": [
+        "mgl.lex.malformed_number",
+        "mgl.lex.number_too_long"
+      ],
+      "examples": [
+        "1/4",
+        "1/8.",
+        "1/8t3:2",
+        "6/8",
+        "1/8t"
+      ],
+      "limit": "not negative; the parser checks dots and tuplets per context",
+      "name": "Fraction",
+      "pattern": "[0-9]{1,18}/[0-9]{1,18}\\.*(t([0-9]{1,18}(:[0-9]{1,18})?)?)?"
+    },
+    {
+      "codes": [
+        "mgl.lex.unterminated_string",
+        "mgl.lex.invalid_escape",
+        "mgl.lex.string_too_long",
+        "mgl.lex.control_char"
+      ],
+      "examples": [
+        "\"Night Bus\"",
+        "\"tab\\there\""
+      ],
+      "limit": "one line, decoded at most 4096 bytes",
+      "name": "String",
+      "pattern": "\"([^\"\\\\\\r\\n]|\\\\[ntr\"\\\\]|\\\\u\\{[0-9A-Fa-f]{1,6}\\})*\""
+    },
+    {
+      "codes": [
+        "mgl.lex.word_too_long",
+        "mgl.lex.non_ascii"
+      ],
+      "examples": [
+        "VERSE_1",
+        "bass_octave",
+        "Dm7"
+      ],
+      "limit": "1..64 characters, not a keyword",
+      "name": "Identifier",
+      "pattern": "[A-Za-z_][A-Za-z0-9_]{0,63}"
+    },
+    {
+      "codes": [
+        "mgl.lex.word_too_long"
+      ],
+      "examples": [
+        "F#4",
+        "Bb/D",
+        "V7/V",
+        "Bb-1",
+        "#iv"
+      ],
+      "limit": "1..64 characters with at least one of # + ( ) /X -digit",
+      "name": "Symbol",
+      "pattern": "(?=.*([#+()]|/[A-GIViv]|-[0-9]))[A-Za-z_#]([A-Za-z0-9_#+()]|/[A-GIViv]|-[0-9])*"
+    },
+    {
+      "codes": [],
+      "examples": [
+        "TRACK",
+        "PATCH"
+      ],
+      "limit": "one of the reserved keywords (uppercase exactly)",
+      "name": "Keyword",
+      "pattern": "[A-Z]+"
+    }
+  ]
+}

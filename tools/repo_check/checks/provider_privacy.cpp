@@ -45,7 +45,7 @@ const char* const kReviewSections[] = {"## Scope and non-goals", "## Divergence"
 constexpr const char* kExempt = "## Forbidden claims";
 constexpr const char* kMarker =
     "No statement in this review is observed provider behaviour; all provider facts are the providers' own statements.";
-// The blanket phrase list (also copied verbatim into scripts/guide_facts_check.py until MG-849 ports it).
+// The blanket phrase list (also copied verbatim into guide_facts.cpp by MG-849).
 const char* const kBlanket[] = {
     "zero retention", "zero data retention", "zero-retention", "zero-data-retention", "never stored", "never retained",
     "never logged", "never kept", "never saved", "fully private", "completely private", "100% private",

@@ -3,7 +3,7 @@
 // The colour values live only in docs/lab/engineering/rounds/round3/design/tokens.json; the build embeds that file and this module parses it.
 // Rule (tokens.trackPalette.rule): colour index = track ID mod 12, pattern index = (ID div 12) mod 4, label = ID.
 // Contrast: WCAG 2.2 relative luminance and ratio. Colour vision: Machado et al. (2009) severity 1.0 on linearised
-// sRGB, CIELAB D65, delta E 1976 - the same formulas as scripts/design_tokens.py (the reference checker).
+// sRGB, CIELAB D65, delta E 1976 - the same formulas as `mg_repo_check design-tokens` (the reference checker).
 #include <array>
 #include <cstdint>
 #include <optional>

@@ -1,0 +1,19 @@
+MGL 1
+// MG-707 (R6-136) metamorphic fixture, written for the project (no copied music): engine-free; tempo 100 (600000 us,
+// divisible by 2 and 3 so every tempo factor is exactly invertible), a later tempo change, a 3/4 to 4/4 meter change
+// and notes off the beat, for tempo scaling and time shift.
+COMPOSITION "Tempo Map Study"
+PPQ 480
+TEMPO 100
+TEMPO 120 AT BAR 5
+KEY G_MAJOR
+METER 3/4
+METER 4/4 AT BAR 5
+SECTION OPEN 4 BARS
+SECTION MOVE 4 BARS
+HARMONY main { G | C | D | G }
+THEME WALTZ { MOTIF G4 B4 D5 C5 A4 F#4; RHYTHM 1/4 1/8 1/8 1/4 1/8 1/8 }
+THEME RUN { MOTIF D5 E5 F#5 G5 A5 R B5 G5; RHYTHM 1/8 1/8 1/16 1/16 1/8 1/8 1/4 1/4 }
+TRACK MEL { ROLE LEAD; THEME WALTZ; CHANNEL 1; PROGRAM 0; IN MOVE { THEME RUN } }
+TRACK LOW { ROLE BASS; CHANNEL 2; PROGRAM 32 }
+PATCH TRACK LOW BARS 1..8 { NOTE G2 AT BAR 1 LENGTH 1/4 VELOCITY 90; NOTE D2 AT BAR 2 BEAT 3/2 LENGTH 1/8 VELOCITY 80; NOTE C2 AT BAR 6 BEAT 5/2 LENGTH 1/4 VELOCITY 85; CC 64 = 127 AT BAR 5; BEND 300 AT BAR 7 BEAT 2 }
