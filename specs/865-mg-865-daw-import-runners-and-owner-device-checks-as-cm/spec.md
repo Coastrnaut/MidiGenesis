@@ -29,6 +29,14 @@ Today these are Windows PowerShell scripts (plus a shared PowerShell helper file
 owner-only exception and stays PowerShell. The REAPER Lua script and the Live Remote Script stay in the languages the
 DAWs run.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Who runs the real DAW and device checks? → A: The owner, as today; agents only dry-run them.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Owner runs the DAW import runners from CMake (Priority: P1)
@@ -177,6 +185,8 @@ A repository check keeps the owner tooling honest: CTest `governance.owner_scrip
   identical before and after (diff recorded).
 - **FR-014**: The guides (`docs/guides/daw-compatibility.md`, `docs/lab/owner/owner-validation.md`) and the release
   packaging table MUST name the new commands.
+- **FR-015**: Real DAW and device runs stay with the owner; agents and CTest run only dry runs and stand-in runs.
+  No script contacts a provider or the network, and the feature spends 0 USD.
 
 ### Key Entities
 
