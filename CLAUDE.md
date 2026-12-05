@@ -112,6 +112,17 @@ Engineering plans, round folders, release, security, research register and repor
   - When an agent fails (limit, crash), the lead records the slot state in the roster immediately (`git status`,
     MERGING or not, last commit). It retries a limit failure at the next natural checkpoint instead of waiting for
     the date in the error message.
+- **Heartbeat for silent stalls (lesson 2026-12-05)**: the last tooling agent (MG-867) reported "waiting on its own
+  background work" after that work had already ended; nothing ran in its slot and nothing woke the agent or the lead
+  for about 8 hours, until the owner asked whether something was hung. The lead is only re-invoked by notifications,
+  so:
+  - While agents or gates run and no other wake-up is certain, the lead keeps one background heartbeat (`sleep 1800`
+    as a background task, renewed each time it fires).
+  - At every heartbeat and notification the lead checks each running agent's slot: last commit time, `git status`,
+    and whether its ctest/cmake/cl processes are alive. No commit and no live process for 45 minutes means stalled:
+    resume it at once with SendMessage (commit WIP, stop waiting on dead background work, rerun in the foreground).
+  - Agents never wait on a background build or test without a bound: long steps run in the foreground or with
+    `ctest --timeout 900`, and a step hung for 30 minutes is stopped and reported instead of waited on.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
