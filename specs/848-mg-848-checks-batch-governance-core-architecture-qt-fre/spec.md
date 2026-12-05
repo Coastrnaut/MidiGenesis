@@ -228,7 +228,8 @@ All evidence files live under `.autonomy/evidence/MG-848/`.
   `governance.accessibility_claims`, `governance.provider_privacy`, `governance.threat_model`,
   `governance.r6_repo_check_batch_parity`) pass in the Release suite, and the other four negative tests of the batch
   (`governance.workspace_access_negative_sql`, `governance.accessibility_claims_negative`,
-  `governance.provider_privacy_negative`, `governance.threat_model_negative`) pass too.
+  `governance.provider_privacy_negative`, `governance.threat_model_negative`) pass too: the 15 batch tests of the
+  Context table plus `governance.r6_repo_check_batch_parity`, 16 in total.
 - **SC-002**: 100% of parity cases (current tree plus every planted fixture) show identical exit codes and defect lines
   for old and new.
 - **SC-003**: 0 differing bytes between the C++ and the Python threat model rendering of the committed register.
