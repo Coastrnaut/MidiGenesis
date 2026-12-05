@@ -14,7 +14,8 @@ visual, tempo and nine statistics oracles under `tests/oracles/`; MG-862 (5248d5
 `metric_validity_table.py`, `role_toolsets_doc.py`, `daw/reaper_report_compare.py`, `daw/ableton_report_compare.py`
 and `tests/oracles/smf_reader_independent.py` (the comparers use the C++ SMF oracle of MG-861); MG-865 replaced `owner_scripts_check.py`, the PowerShell
 owner runners in `scripts/owner/` and `daw/run_*_import.ps1` with `cmake -P` scripts under `cmake/owner/` and
-`mg_repo_check owner-scripts`. CTest names are
+`mg_repo_check owner-scripts`; MG-850 replaced `round3_research_check.py`, `round4_research_check.py`,
+`round5_research_check.py` and `round3_guides_check.py` with `mg_repo_check` subcommands. CTest names are
 unchanged. The current state is in `docs/lab/process/scripts-consolidation-plan.md`.
 
 ## Summary
