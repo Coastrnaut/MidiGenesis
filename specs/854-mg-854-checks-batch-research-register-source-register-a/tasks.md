@@ -52,9 +52,9 @@ research.review_gate_negative, governance.protocol_negative.
 - [X] T019 Portability grep of the new files (no windows.h, Win32, COM, cmd, powershell) into .autonomy/evidence/MG-854/portability.log
 - [X] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.research_register|governance\.source_register_duplicates|research\.review_gate|governance\.protocol|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5
 - [X] T021 Run the named tests and the three preserved negative tests (named-tests.log); core-release build/tests skipped (B6, the gate covers)
-- [ ] T022 Merge main, Release build, full Release ctest (-j 8, below normal) into full-release-ctest.log
-- [ ] T023 Write .autonomy/evidence/MG-854/summary.md (command, exit code, log sha256, revision per log; no home paths)
-- [ ] T024 Checklist count 0 for every file under checklists/ and the final P9 report
+- [X] T022 Merge main, Release build, full Release ctest (-j 8, below normal) into full-release-ctest.log
+- [X] T023 Write .autonomy/evidence/MG-854/summary.md (command, exit code, log sha256, revision per log; no home paths)
+- [X] T024 Checklist count 0 for every file under checklists/ and the final P9 report
 
 ## Dependencies
 
