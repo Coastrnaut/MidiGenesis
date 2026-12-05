@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE score-partwise [
+<!ENTITY remote SYSTEM "http://example.invalid/mg860-must-not-be-fetched.xml">
+]>
+<!-- MG-860 planted invalid fixture: an external entity with a remote system id; the validator must not fetch it and must not accept the document. -->
+<score-partwise version="4.0">
+<part-list>
+<score-part id="P1"><part-name>&remote;</part-name></score-part>
+</part-list>
+<part id="P1">
+<measure number="1">
+<attributes><divisions>1</divisions></attributes>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+</part>
+</score-partwise>
