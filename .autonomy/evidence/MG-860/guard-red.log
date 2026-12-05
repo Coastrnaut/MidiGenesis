@@ -1,0 +1,28 @@
+Test project <slot>/build/windows-msvc
+    Start 887: governance.r6_musicxml_xsd_skip_reason
+1/1 Test #887: governance.r6_musicxml_xsd_skip_reason ...***Failed  Required regular expression not found. Regex=[r6_musicxml_xsd_skip_reason: OK
+]113.28 sec
+FAIL: skip path of musicxml_xsd_test.cmake: exit 1 instead of 77; reason not printed; 
+FAIL: skip path of mcp_musicxml_xsd_test.cmake: exit 1 instead of 77; reason not printed; 
+planted negative (pass on the skip path) rejected: exit 0 instead of 77; reason not printed; pass line printed on the skip path; 
+FAIL: registration: export.musicxml_xsd has SKIP_RETURN_CODE '' (want 77); mcp.export_musicxml_xsd has SKIP_RETURN_CODE '' (want 77); 
+FAIL: export.musicxml_xsd_dotnet is still registered (retired by MG-860)
+planted negative (no SKIP_RETURN_CODE) rejected: export.musicxml_xsd has SKIP_RETURN_CODE '' (want 77); mcp.export_musicxml_xsd has SKIP_RETURN_CODE '' (want 77); 
+FAIL: portability: musicxml_xsd_test.cmake contains 'powershell'; mcp_musicxml_xsd_test.cmake contains 'powershell'; 
+planted negative (PowerShell call) rejected: planted_driver.cmake contains 'powershell'; 
+FAIL: scripts/validate_musicxml.ps1 still exists
+FAIL: dependencies.json has no build_tools entry libxml2 with license MIT and a 'not shipped' scope
+validator checks: not applicable (SKIPPED: )
+CMake Error at <slot>/tests/cmake/musicxml_xsd_skip_reason_check.cmake:239 (message):
+  r6_musicxml_xsd_skip_reason: 15 failure(s)
+
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) = 113.47 sec
+
+The following tests FAILED:
+	887 - governance.r6_musicxml_xsd_skip_reason (Failed)
+Errors while running CTest

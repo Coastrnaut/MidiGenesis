@@ -1,14 +1,17 @@
-# MG-102: generate projects with several presets, export MusicXML, validate against the MusicXML 4.0 XSD (MSXML 6),
-# and check that a deliberately invalid copy is rejected (negative control).
-# Inputs: -DEXE=<midigenesis> -DXSD=<xsd dir> -DSCRIPT=<validate_musicxml.ps1> -DWORK=<scratch dir>
-foreach(v EXE XSD SCRIPT WORK)
+# MG-102 / MG-860 (R6-285): generate projects with several presets, export MusicXML, validate every score against the
+# vendored MusicXML 4.0 XSD with mg_musicxml_xsd (libxml2, offline), and check that invalid documents are rejected with
+# the offending element named (a copy of the first export with a planted element, and the committed planted fixture).
+# Inputs: -DEXE=<midigenesis> -DXSD=<xsd dir> -DVALIDATOR=<mg_musicxml_xsd> -DWORK=<scratch dir>
+#     or: -DSKIP_REASON=<why libxml2 is unavailable>: prints the reason and exits 77 (CTest SKIP_RETURN_CODE), never a pass.
+if(DEFINED SKIP_REASON)
+  message("musicxml_xsd: SKIPPED: ${SKIP_REASON}")
+  cmake_language(EXIT 77)
+endif()
+foreach(v EXE XSD VALIDATOR WORK)
   if(NOT DEFINED ${v})
     message(FATAL_ERROR "missing -D${v}")
   endif()
 endforeach()
-if(NOT DEFINED ENGINE)
-  set(ENGINE msxml)
-endif()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(_files "")
@@ -47,14 +50,13 @@ foreach(_needle "<sound tempo=\"120\"/>" "<offset sound=\"yes\">" "<attributes><
   endif()
 endforeach()
 list(APPEND _files ${_x})
-list(JOIN _files ";" _joined)
-execute_process(COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${SCRIPT}" -Xsd "${XSD}" -Files "${_joined}" -Engine ${ENGINE}
+execute_process(COMMAND "${VALIDATOR}" --xsd "${XSD}" ${_files}
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}")
 if(NOT rc EQUAL 0)
-  message(FATAL_ERROR "MusicXML XSD validation failed: ${out}${err}")
+  message(FATAL_ERROR "MusicXML XSD validation failed (${rc}): ${out}${err}")
 endif()
-# negative control: an element the schema does not allow must be rejected
+# negative controls: an element the schema does not allow must be rejected, and the rejection must name it
 list(GET _files 0 _first)
 file(READ "${_first}" _xml)
 string(REPLACE "<divisions>" "<not-a-musicxml-element/><divisions>" _bad "${_xml}")
@@ -62,10 +64,16 @@ if(_bad STREQUAL _xml)
   message(FATAL_ERROR "negative control could not be constructed")
 endif()
 file(WRITE "${WORK}/negative.musicxml" "${_bad}")
-execute_process(COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${SCRIPT}" -Xsd "${XSD}" -Files "${WORK}/negative.musicxml" -Engine ${ENGINE}
-                RESULT_VARIABLE rc OUTPUT_VARIABLE out)
-if(rc EQUAL 0)
-  message(FATAL_ERROR "negative control was accepted: ${out}")
-endif()
-message("negative control rejected as expected: ${out}")
-message("musicxml_xsd: OK (${ENGINE})")
+get_filename_component(_planted "${XSD}/../invalid/unknown_element.musicxml" ABSOLUTE)
+foreach(_neg "${WORK}/negative.musicxml" "${_planted}")
+  execute_process(COMMAND "${VALIDATOR}" --xsd "${XSD}" "${_neg}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+  if(NOT rc EQUAL 1)
+    message(FATAL_ERROR "negative control ${_neg} was not rejected (exit ${rc}): ${out}${err}")
+  endif()
+  string(FIND "${out}" "not-a-musicxml-element" _named)
+  if(_named EQUAL -1)
+    message(FATAL_ERROR "negative control ${_neg} rejected without naming the element: ${out}")
+  endif()
+  message("negative control rejected as expected: ${out}")
+endforeach()
+message("musicxml_xsd: OK (libxml2)")

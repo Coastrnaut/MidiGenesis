@@ -1,0 +1,10 @@
+Qt bin folder: none (inherited PATH)
+frame: 0 (0.1 s)
+interaction: 0 (0.1 s)
+memory: 0 (0.1 s)
+scale: 0 (0.5 s)
+startup: 0 (0.1 s)
+studio: 0 (0.4 s)
+performance_gate: run run-20261205T061114Z: 60 metrics, regressions 0, missing 0, complete True
+performance_gate: OK metrics=60 regressions=0
+gate folder: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/new-ct/run-20261205T061114Z (run exit 0, check exit 0)

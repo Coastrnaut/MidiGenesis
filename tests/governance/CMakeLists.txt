@@ -19,18 +19,13 @@ if(Python3_FOUND)
     # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
     # tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-137 governance.baseline_negative / baseline_integrity: mg_ledger baseline, tests/ledger_cpp/CMakeLists.txt (MG-839).
+    # MG-860 governance.r6_musicxml_xsd_skip_reason: cmake -P guard, registered beside export.musicxml_xsd in tests/cli/CMakeLists.txt.
     # MG-138 governance.active_scope(_negative): mg_repo_check active-scope, tests/repo_check/batches/r6-260.cmake (MG-836).
     # MG-142 governance.ci_evidence: mg_ledger ci-evidence, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-568 governance.keyboard_journey(_negative): mg_repo_check keyboard-journey, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-569 governance.owner_walkthrough(_negative): mg_repo_check owner-walkthrough, tests/repo_check/batches/r6-271.cmake (MG-847).
     # CI fix (Qt 6.8) governance.qt_forward_decl(_negative): mg_repo_check qt-forward-decl, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-570: recorded gate evidence (exact commit, clean tree, log hashes, Release + Qt-free core steps, complete test
-    # logs) for the latest recorded gate, offline; the self-test plants every refusal class including missing tests and
-    # hosted-CI failures. The full verify (same-commit ctest -N list and hosted CI) is a lead step, not run here.
-    add_test(NAME governance.gate_evidence COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/gate_evidence_check.py" manifests)
-    set_tests_properties(governance.gate_evidence PROPERTIES PASS_REGULAR_EXPRESSION "gate_evidence_check manifests: OK")
-    add_test(NAME governance.gate_evidence_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/gate_evidence_check.py" --self-test)
-    set_tests_properties(governance.gate_evidence_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-570 governance.gate_evidence(_negative): mg_repo_check gate-evidence, tests/repo_check/batches/r6-283.cmake (MG-858).
     # MG-143 governance.architecture(_negative): mg_repo_check architecture, tests/repo_check/batches/r6-272.cmake (MG-848).
     # B6 governance.qt_free_core(_selftest): mg_repo_check qt-free-core, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-336 governance.edit_paths(_negative): mg_repo_check edit-paths, tests/repo_check/batches/r6-260.cmake (MG-836).
@@ -43,6 +38,8 @@ if(Python3_FOUND)
     # daw-reaper-reports / daw-ableton-reports, tests/repo_check/batches/r6-280.cmake (MG-862).
     # governance.owner_scripts / governance.owner_scripts_selftest: mg_repo_check owner-scripts (cmake/owner/*.cmake and
     # hyperv-clean-vm.ps1), tests/repo_check/batches/r6-289.cmake (MG-865).
+    # MG-868 governance.r6_tooling_portable(_selftest): mg_repo_check tooling-portable (portability guard for tools/,
+    # tests/oracles/, cmake/*.cmake and the CTest drivers), tests/repo_check/batches/r6-292.cmake (MG-868).
     # MG-137 governance.baseline_report: mg_ledger baseline report --check-stale, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-867 (R6-291): the Round 3, 4 and 5 migration audits (MG-578, MG-582, MG-612) are retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
     add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")

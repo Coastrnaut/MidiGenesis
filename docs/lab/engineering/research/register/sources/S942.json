@@ -17,7 +17,7 @@
   "provenance_license": "Documentation paraphrased; nothing copied.",
   "design_hypothesis": "Reading the run of the exact gated commit read-only gives a verifiable CI verdict without tokens in scripts.",
   "alternatives": "REST calls with a token in the script (credential handling); web scraping.",
-  "test": "scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/",
+  "test": "mg_repo_check gate-evidence selftest (CTest governance.gate_evidence_negative) (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/",
   "decision": "MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.",
   "informs": [
     "MG-570"

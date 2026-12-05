@@ -10,18 +10,33 @@ set_tests_properties(cli.generate PROPERTIES FIXTURES_SETUP cli_song PASS_REGULA
 add_test(NAME cli.validate_generated COMMAND midigenesis validate "${MG_CLI_OUT}/ref.mid")
 add_test(NAME cli.analyze COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 add_test(NAME cli.render COMMAND midigenesis render "${MG_CLI_OUT}/ref.mgproj" --out "${MG_CLI_OUT}/ref.wav")
-# MG-102: exported MusicXML validates against the vendored MusicXML 4.0 XSD (MSXML 6, offline; negative control included).
+# MG-102 / MG-860 (R6-285): exported MusicXML validates against the vendored MusicXML 4.0 XSD with mg_musicxml_xsd
+# (libxml2, offline; negative controls included). Without a usable libxml2 the test is skipped with the configure-time
+# reason (exit 77), never passed. The MG-142 .NET variant export.musicxml_xsd_dotnet was retired by MG-860 (one libxml2
+# engine replaces MSXML and .NET; see .autonomy/evidence/MG-860/parity.md).
+get_property(_mg860_skip GLOBAL PROPERTY MG_MUSICXML_XSD_SKIP_REASON)
+if(TARGET mg_musicxml_xsd)
+  set(_mg860_validator_arg "-DVALIDATOR=$<TARGET_FILE:mg_musicxml_xsd>")
+else()
+  set(_mg860_validator_arg "-DSKIP_REASON=${_mg860_skip}")
+endif()
 add_test(NAME export.musicxml_xsd
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
-            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
+            "${_mg860_validator_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
-set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK")
-# MG-142: the same exports validated by a second, independent validator (.NET System.Xml.Schema; offline).
-add_test(NAME export.musicxml_xsd_dotnet
-    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0" -DENGINE=dotnet
-            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd_dotnet"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
-set_tests_properties(export.musicxml_xsd_dotnet PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK \\(dotnet\\)")
+set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
+# MG-860 (R6-285): guard that a missing libxml2 makes the two MusicXML schema tests a skip with a reason, never a pass;
+# also scans the validator and drivers for non-portable calls, checks the license records and, when the validator was
+# built, runs it on the planted fixtures under tests/fixtures/musicxml/.
+add_test(NAME governance.r6_musicxml_xsd_skip_reason
+    COMMAND ${CMAKE_COMMAND} "-DCLI_DRIVER=${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake"
+            "-DMCP_DRIVER=${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_musicxml_xsd_test.cmake" "-DCTEST=${CMAKE_CTEST_COMMAND}"
+            "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DSRC=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd_skip_reason" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/musicxml" "${_mg860_validator_arg}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_skip_reason_check.cmake")
+set_tests_properties(governance.r6_musicxml_xsd_skip_reason PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_musicxml_xsd_skip_reason: OK" TIMEOUT 300)
 # MG-250: `generate --preset <genre profile>` uses the profile's metre (3/4 waltz, 6/8 jig), historical presets stay 4/4.
 if(Python3_EXECUTABLE)
   foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")

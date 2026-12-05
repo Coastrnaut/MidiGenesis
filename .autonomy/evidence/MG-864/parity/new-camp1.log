@@ -1,0 +1,4 @@
+job synthwave-1 done 1/4 score=0.694731 generations=2 wall_s=0.0096028 best_sha256=7534b793a6a5dedbc012f71ef10d146713e5c21b700d16e952d34783f2626c2e
+campaign status=interrupted stop=max_jobs completed=1/4 ran=1 wall_s=0.0119686 cpu_user_s=0.015625 cpu_kernel_s=0 cpu_source=GetProcessTimes total_wall_s=0.0119686 sessions=1
+measurement summary: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/meas-new/phase1-summary.json
+wall_s=0.136 exit=0
