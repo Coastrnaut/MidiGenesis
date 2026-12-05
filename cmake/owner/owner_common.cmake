@@ -13,6 +13,26 @@ cmake_minimum_required(VERSION 3.25)
 
 get_filename_component(OWNER_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
+# owner_paths(<var>...): rewrites each defined path option with forward slashes (a native path such as C:\a\b
+# given on the command line must not reach JSON or regex text with its backslashes).
+macro(owner_paths)
+    foreach(_owner_v ${ARGN})
+        if(DEFINED ${_owner_v} AND NOT "${${_owner_v}}" STREQUAL "")
+            file(TO_CMAKE_PATH "${${_owner_v}}" ${_owner_v})
+        endif()
+    endforeach()
+endmacro()
+
+# owner_json_string(<out> <text>): <text> as a quoted JSON string (backslash, quote and control characters escaped).
+function(owner_json_string out text)
+    string(REPLACE "\\" "\\\\" t "${text}")
+    string(REPLACE "\"" "\\\"" t "${t}")
+    string(REPLACE "\n" "\\n" t "${t}")
+    string(REPLACE "\r" "\\r" t "${t}")
+    string(REPLACE "\t" "\\t" t "${t}")
+    set(${out} "\"${t}\"" PARENT_SCOPE)
+endfunction()
+
 # One console line (message(NOTICE) prints the text unchanged, without a prefix).
 function(owner_say text)
     message(NOTICE "${text}")

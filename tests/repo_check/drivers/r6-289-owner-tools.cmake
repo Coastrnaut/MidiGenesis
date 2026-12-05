@@ -157,6 +157,16 @@ run_owner(ableton_import.cmake ENV ${LIVE_ENV}
 check(live.not_installed_skipped 4 "ableton_import: SKIPPED" ABSENT "${TARGET}" "${W}/proj5")
 run_owner(ableton_import.cmake ENV ${LIVE_ENV} DEFS -DACTION=wait -DTIMEOUT=1801 ${LIVE_DEFS})
 check(live.timeout_cap 1 "capped at 1800")
+# Native (backslash) paths on the command line, as an owner types them in a Windows console.
+file(TO_NATIVE_PATH "${W}/live-native" n_out)
+file(TO_NATIVE_PATH "${W}/inputs" n_in)
+file(TO_NATIVE_PATH "${W}/proj-native" n_proj)
+file(TO_NATIVE_PATH "${W}/DefaultLiveSet.als" n_set)
+run_owner(ableton_import.cmake ENV ${LIVE_ENV}
+    DEFS -DACTION=stage "-DOUT_DIR=${n_out}" "-DDEFAULT_SET=${n_set}" "-DINPUTS=${n_in}" "-DPROJECT_DIR=${n_proj}")
+check(live.stage_native_paths 0 "staged script and config.json" PRESENT "${TARGET}/config.json" "${W}/live-native/ableton-stage.json")
+run_owner(ableton_import.cmake ENV ${LIVE_ENV} DEFS -DACTION=cleanup "-DOUT_DIR=${n_out}" "-DPROJECT_DIR=${n_proj}")
+check(live.cleanup_native_paths 0 "project folder present: false" ABSENT "${TARGET}" "${W}/proj-native" "${REMOTE}")
 
 # ---- GPU console and MIDI device checks (User Story 2, User Story 3) ---------------------------------------------
 file(MAKE_DIRECTORY "${W}/emptybuild")
