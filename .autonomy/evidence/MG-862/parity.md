@@ -2,6 +2,8 @@
 
 Old: the Python script (`python -I scripts/...`). New: the `mg_repo_check` subcommand (`--root` the repository). Run by `.autonomy/evidence/MG-862/parity_run.py` on the branch before the Python files were deleted. Defect lines: every output line except per-check `agree` lines and `== <run>` headers, compared sorted. `Same output` compares all output lines sorted (stdout and stderr). `Bytes equal` compares the files the write modes produced. The Python scripts run with `-X utf8` so their console output is UTF-8 (without it Windows prints non-ASCII defect text in the console code page, an output-encoding difference, not a verdict difference).
 
+Scratch paths are shown as `<TEMP>` (the user temp folder, redacted after the run; the digests in the parity record were computed on the unredacted lines, identical for old and new).
+
 Result: 70/70 cases equal (exit, defect lines, full output and written bytes).
 
 ## metric-validity-table (replaces scripts/metric_validity_table.py)
@@ -287,14 +289,14 @@ New last line: `role toolsets doc: OK`
 
 Old defect lines:
 ```text
-wrote C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md
+wrote <TEMP>\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md
 ```
 New defect lines:
 ```text
-wrote C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md
+wrote <TEMP>\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md
 ```
-Old last line: `wrote C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md`  
-New last line: `wrote C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md`
+Old last line: `wrote <TEMP>\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md`  
+New last line: `wrote <TEMP>\mg862_parity_jderxmsk\rtd\write-bytes\X\role-toolsets.md`
 
 ### role-toolsets-doc / clean
 
@@ -313,27 +315,27 @@ New last line: `role toolsets doc: OK`
 
 Old defect lines:
 ```text
-FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...`
+FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...`
 ```
 New defect lines:
 ```text
-FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...`
+FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...`
 ```
-Old last line: `FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...``  
-New last line: `FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...``
+Old last line: `FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...``  
+New last line: `FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\stale_doc\X\role-toolsets.md is stale; run `python -I scripts/role_toolsets_doc.py write --exe ...``
 
 ### role-toolsets-doc / missing_doc
 
 Old defect lines:
 ```text
-FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')
+FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: '<TEMP>\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')
 ```
 New defect lines:
 ```text
-FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')
+FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: '<TEMP>\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')
 ```
-Old last line: `FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')`  
-New last line: `FAIL: C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')`
+Old last line: `FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: '<TEMP>\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')`  
+New last line: `FAIL: <TEMP>\mg862_parity_jderxmsk\rtd\missing_doc\X\role-toolsets.md unreadable ([Errno 2] No such file or directory: '<TEMP>\\mg862_parity_jderxmsk\\rtd\\missing_doc\\X\\role-toolsets.md')`
 
 ### role-toolsets-doc / provider_role_without_rationale
 
@@ -1078,14 +1080,14 @@ New last line: `daw_reaper_reports: FAILED`
 
 Old defect lines:
 ```text
-no REAPER run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\reaper\no_runs
+no REAPER run directories under <TEMP>\mg862_parity_jderxmsk\reaper\no_runs
 ```
 New defect lines:
 ```text
-no REAPER run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\reaper\no_runs
+no REAPER run directories under <TEMP>\mg862_parity_jderxmsk\reaper\no_runs
 ```
-Old last line: `no REAPER run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\reaper\no_runs`  
-New last line: `no REAPER run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\reaper\no_runs`
+Old last line: `no REAPER run directories under <TEMP>\mg862_parity_jderxmsk\reaper\no_runs`  
+New last line: `no REAPER run directories under <TEMP>\mg862_parity_jderxmsk\reaper\no_runs`
 
 ## daw-ableton-reports (replaces scripts/daw/ableton_report_compare.py)
 
@@ -1371,12 +1373,12 @@ New last line: `ableton reports: files=2 unexplained_disagreements=1`
 
 Old defect lines:
 ```text
-no Ableton run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\abl\no_runs
+no Ableton run directories under <TEMP>\mg862_parity_jderxmsk\abl\no_runs
 ```
 New defect lines:
 ```text
-no Ableton run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\abl\no_runs
+no Ableton run directories under <TEMP>\mg862_parity_jderxmsk\abl\no_runs
 ```
-Old last line: `no Ableton run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\abl\no_runs`  
-New last line: `no Ableton run directories under C:\Users\rpanc\AppData\Local\Temp\mg862_parity_jderxmsk\abl\no_runs`
+Old last line: `no Ableton run directories under <TEMP>\mg862_parity_jderxmsk\abl\no_runs`  
+New last line: `no Ableton run directories under <TEMP>\mg862_parity_jderxmsk\abl\no_runs`
 
