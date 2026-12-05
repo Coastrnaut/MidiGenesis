@@ -425,3 +425,20 @@ add_test(NAME governance.r6_gate_workflow_resume
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/resume_test.cmake")
 set_tests_properties(governance.r6_gate_workflow_resume PROPERTIES TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r6_gate_workflow_resume: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# MG-842 (R6-266): warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
+# The refusals test runs the default pre-merge command (scripts/premerge_check.py) through MG_PYTHON; without a Python
+# it exits 77 and CTest reports it as skipped, never as passed.
+if(Python3_EXECUTABLE)
+    set(_mg842_env "MG_PYTHON=${Python3_EXECUTABLE}")
+else()
+    set(_mg842_env "MG_PYTHON=")
+endif()
+foreach(_mg842_t cmake refusals)
+    add_test(NAME governance.r6_agent_slot_${_mg842_t}
+             COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_agent_slot_${_mg842_t}"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/agent_slot/slot_${_mg842_t}_test.cmake")
+    set_tests_properties(governance.r6_agent_slot_${_mg842_t} PROPERTIES TIMEOUT 300 ENVIRONMENT "${_mg842_env}"
+                         SKIP_RETURN_CODE 77
+                         PASS_REGULAR_EXPRESSION "r6_agent_slot_${_mg842_t}: OK"
+                         FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
+endforeach()
