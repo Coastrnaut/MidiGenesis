@@ -3,7 +3,7 @@
 Checks batch: docs check, MGL grammar reference, release docs and online-offer docs ported to `mg_repo_check`
 subcommands `docs-check`, `mgl-grammar-doc`, `release-docs` and `online-offer-docs`. Programs the docs check and the
 grammar check run go through the job driver `tests/repo_check/drivers/r6-277-jobs.cmake` (`execute_process`), because
-mg_repo_check starts no process. Revision: merge commit 3274b6210 (branch feat/mg-853-checks-docs-mgl-release, contains main).
+mg_repo_check starts no process. Revision: merge commit 5d54f06db (branch feat/mg-853-checks-docs-mgl-release, contains main).
 Offline only, no provider, 0 USD.
 
 | Step | Command | Exit | Log | sha256 |
@@ -15,7 +15,7 @@ Offline only, no provider, 0 USD.
 | Names diff | `diff before after` (empty) | 0 | ctest-names.diff | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
 | Portability | grep for windows.h, Win32, COM, cmd, powershell, process calls in the new files (one hit: the driver comment stating the rule) | 0 | portability.log | d9ace752edb9b9ed24b7acf49184c83b31e05d02b2263c5228006147c1e249f4 |
 | Count and named tests | prompt regex gives 8 (7 named + docs.check_negative, prefix match); 9/9 pass with governance.r6_repo_check_helpers | 0 | named-tests.log | b50bff44a628017aecd5e138145f769dcdead89c214bf7abfa54f156e5aaebb5 |
-| Full Release ctest | `ctest --preset windows-msvc-release -j 8` below normal after the final merge of main (contains MG-849, MG-852, MG-854): 1330/1330 (earlier merges: 1330/1330, and 1329/1330 with governance.r6_premerge_freshness load timing passing alone) | 0 | full-release-ctest.log | 2cf7d255d792abc0184f97d43bc54945d0c466e75c81b3570e02b95bcb181b37 |
+| Full Release ctest | `ctest --preset windows-msvc-release -j 8` below normal after the final merge of main (contains MG-849, MG-852, MG-854, MG-855): 1330/1330 (earlier merges: 1330/1330 twice, and 1329/1330 with governance.r6_premerge_freshness load timing passing alone) | 0 | full-release-ctest.log | 8fa1fafed84aa1664c8e9e529a718aa3325d4c02612de63b3ec5608b6b6da211 |
 | Core Release | skipped (B6, gate covers) | - | - | - |
 
 Deleted in the switch commit: scripts/docs_check.py, scripts/check_mgl_grammar_doc.py, scripts/release_docs_check.py,
