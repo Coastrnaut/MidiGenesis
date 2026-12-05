@@ -584,7 +584,10 @@ int run(const Context& ctx) {
     const fs::path pp = ctx.root / pathFromUtf8(kProto);
     const auto text = py::readText(pp);
     if (!text) {
-        std::cout << "ERROR cannot read inputs: [Errno 2] No such file or directory: '" << kProto << "'\n";
+        // the OSError text of Path.read_text: the joined path in native form, as repr()
+        std::string native = utf8(pp);
+        if (fs::path::preferred_separator == '\\') std::replace(native.begin(), native.end(), '/', '\\');
+        std::cout << "ERROR cannot read inputs: [Errno 2] No such file or directory: " << py::reprString(native) << "\n";
         return kExitError;
     }
     Register reg;
