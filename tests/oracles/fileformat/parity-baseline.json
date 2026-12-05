@@ -1,0 +1,29 @@
+{
+ "note": "MG-861 (R6-286): verdicts of the Python reference oracles recorded at port time (.autonomy/evidence/MG-861/parity.md). Exact lines for committed planted inputs; line patterns (regular expressions) for product reference exports, whose counts move with product changes. Read by OracleSmfParity.cmake (governance.r6_oracle_smf_parity).",
+ "selftest": "smf_reader_selftest: OK (9 corrupt inputs rejected)",
+ "corrupt": {
+  "corrupt_bad_magic": "missing MThd header",
+  "corrupt_data_after_eot": "data after End Of Track",
+  "corrupt_five_byte_vlq": "variable-length quantity longer than 4 bytes",
+  "corrupt_missing_data_byte": "truncated channel message",
+  "corrupt_no_end_of_track": "track without End Of Track",
+  "corrupt_no_running_status": "running status without a previous channel status",
+  "corrupt_smpte": "SMPTE division not supported by this oracle",
+  "corrupt_track_count": "header declares 3 tracks, found 1",
+  "corrupt_truncated_chunk": "chunk overruns file"
+ },
+ "tempo_clean": "tempo_map_oracle: OK cases=5 probes=35 inverse=18",
+ "tempo_mutated": "ERROR constant_120_ppq480 tick 2407: us 7521875/3 != 7521876/3\nERROR ppq960_many_changes us 900000: tick 1920 != 1921",
+ "visual_fixture": "fixture ok: v1 beats=16 sections=2 onsets=22 frames@30=281",
+ "visual_refused": {
+  "visual_v2": "FAIL: Refused: unsupported version 2",
+  "visual_v1_string": "FAIL: Refused: unsupported version '1'",
+  "visual_schema_x": "FAIL: Refused: unknown schema"
+ },
+ "production_clean": "^production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ mismatches=0$",
+ "production_note_count": "^MISMATCH stem [0-9]+\\.note_count: got [0-9]+ want [0-9]+;production FAILED: files=[0-9]+ notes=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ mismatches=1$",
+ "feed_clean": "^alignment ok: frames=[0-9]+ section_cues=[0-9]+ beat_cues=[0-9]+ mismatches=0$",
+ "feed_frames": "^MISMATCH frames [0-9]+ != [0-9]+;alignment FAILED: mismatches=1$",
+ "bundle_clean": "^bundle oracle OK: [0-9]+ tracks, [0-9]+ notes, [0-9]+\\.[0-9][0-9] BPM, wav [0-9]+\\.[0-9][0-9][0-9]s$",
+ "bundle_note_count": "bundle oracle FAILED: note count mismatch"
+}
