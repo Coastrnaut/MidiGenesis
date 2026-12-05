@@ -23,6 +23,7 @@
 include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 
 owner_bool(DRY_RUN "${DRY_RUN}")
+owner_paths(BUILD_DIR EVIDENCE_ROOT)
 if(NOT DEFINED BUILD_DIR OR BUILD_DIR STREQUAL "")
     set(BUILD_DIR "${OWNER_REPO_ROOT}/build/windows-msvc")
 endif()
