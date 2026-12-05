@@ -71,7 +71,7 @@ every parameter value of its declared grid followed by its inverse, exports both
    **Then** the exported SMF is byte-identical to the SMF of the original song, for every parameter value that is
    applicable to that song.
 2. **Given** a relation parameter that is not applicable to a song (for example a transposition leaving MIDI 0..127,
-   or a tempo factor that cannot be represented exactly), **When** the round trip is attempted, **Then** the case is
+   or a tempo factor whose rounded tempo cannot be restored exactly), **When** the round trip is attempted, **Then** the case is
    counted as `inapplicable` with its reason, never as a pass, and the counts per relation are printed in the test log.
 3. **Given** an MGL song, **When** every note name and every absolute chord symbol in it is respelled enharmonically
    (for example C#4 as Db4, Bb as A#), **Then** the respelled song compiles to an SMF byte-identical to the original's
@@ -88,8 +88,9 @@ every parameter value of its declared grid followed by its inverse, exports both
 
 - A transposition that pushes any pitched note outside 0..127 is `inapplicable` for that song and amount, counted,
   never clamped.
-- A tempo scaling whose new tempo is not an exact whole number of microseconds per quarter note, or exceeds the MIDI
-  tempo limit, is `inapplicable` for that song and factor (an inexact tempo could not round-trip byte-identically).
+- A tempo scaling whose scaled tempo (rounded to the whole microsecond per quarter note a MIDI file stores) cannot be
+  restored exactly by the inverse factor, or falls outside the MIDI tempo range, is `inapplicable` for that song and
+  factor (it could not round-trip byte-identically).
 - A negative time shift that would move any event before the song start is `inapplicable`.
 - A song with one track, one section or no free channel makes the corresponding reorder or remap the identity; the
   case is reported as identity, not as a pass of a non-trivial permutation.
@@ -114,7 +115,8 @@ every parameter value of its declared grid followed by its inverse, exports both
   amount, leave the drum track unchanged, and report `inapplicable` (counted, never clamped) when a note would leave
   MIDI 0..127.
 - **FR-005**: Tempo scaling MUST accept the factors x0.5, x0.75, x1.5 and x2, change only the tempo map, keep every tick
-  position, and report `inapplicable` when a scaled tempo is not exactly representable.
+  position, and report `inapplicable` when a scaled tempo (rounded to the whole microsecond per quarter note) cannot be
+  restored exactly by the inverse factor or leaves the MIDI tempo range.
 - **FR-006**: Time shift MUST support whole-bar shifts and sub-beat offsets, and report `inapplicable` when a shift
   would move an event before the song start. A sub-beat shift MUST declare metre-position values `known-change` and
   pitch-only values `invariant`; a whole-bar shift MUST declare bar-relative values `invariant`.
