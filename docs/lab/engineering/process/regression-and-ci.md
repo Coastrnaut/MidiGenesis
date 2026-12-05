@@ -2,7 +2,8 @@
 
 How a batch of features is regression-tested on native Windows, on the Qt-free core and on hosted CI, and how the
 recorded evidence is checked so that nothing passes on a missing test. The checker is read-only:
-`scripts/gate_evidence_check.py` never runs a gate, never writes the ledger and never triggers or re-runs CI.
+`mg_repo_check gate-evidence` (driven by `cmake/GateEvidence.cmake`, which runs git and, with `-DCI=ON`, `gh`; MG-858
+ported it from Python) never runs a gate, never writes the ledger and never triggers or re-runs CI.
 
 ## 1. Native gate (lead)
 
@@ -56,8 +57,10 @@ powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -
 ## 2. Check the recorded gate offline
 
 ```powershell
-python -I scripts/gate_evidence_check.py manifests            # latest gate referenced by a passing ledger record
-python -I scripts/gate_evidence_check.py manifests --manifest .autonomy/evidence/MG-XXX/<run>/manifest.json
+$rc = "build/windows-msvc/Release/mg_repo_check.exe"
+cmake -DMG_RC_EXE="$rc" -DROOT="$PWD" -DMODE=manifests -P cmake/GateEvidence.cmake   # latest gate of a passing ledger record
+cmake -DMG_RC_EXE="$rc" -DROOT="$PWD" -DMODE=manifests -DARGC=2 -DARG0=--manifest `
+    -DARG1=.autonomy/evidence/MG-XXX/<run>/manifest.json -P cmake/GateEvidence.cmake
 ```
 
 Refused when: the commit is not a full 40-hex commit in the history; the tree was dirty; a step exited non-zero; a log
@@ -69,7 +72,8 @@ every Release test run (`governance.gate_evidence`), so a bad recorded gate fail
 ## 3. No pass on missing tests
 
 ```powershell
-python -I scripts/gate_evidence_check.py ctest-list --revision <gated commit> --out list.txt
+cmake -DMG_RC_EXE="$rc" -DROOT="$PWD" -DMODE=ctest-list -DARGC=4 -DARG0=--revision -DARG1=<gated commit> `
+    -DARG2=--out -DARG3=list.txt -P cmake/GateEvidence.cmake
 ```
 
 This exports the gated commit with `git archive` into a new temporary folder, configures the `windows-msvc` and
@@ -81,12 +85,13 @@ registered, refuses; a list made at another commit refuses; no list refuses.
 ## 4. Hosted CI of the same commit
 
 ```powershell
-python -I scripts/gate_evidence_check.py verify --manifest .autonomy/evidence/MG-XXX/<run>/manifest.json `
-    --ctest-list list.txt --ci --out report.json
+cmake -DMG_RC_EXE="$rc" -DROOT="$PWD" -DMODE=verify -DCI=ON -DARGC=6 -DARG0=--manifest `
+    -DARG1=.autonomy/evidence/MG-XXX/<run>/manifest.json -DARG2=--ctest-list -DARG3=list.txt -DARG4=--out `
+    -DARG5=report.json -P cmake/GateEvidence.cmake
 ```
 
-`--ci` reads the `windows-ci` workflow for the gated commit with `gh run list` / `gh run view --json` (read-only,
-the owner's authenticated `gh`); `--ci-json FILE` reads saved data instead. The newest completed run must be
+`-DCI=ON` reads the `windows-ci` workflow for the gated commit with `gh run list` / `gh run view --json` (read-only,
+the owner's authenticated `gh`); `--ci-json FILE` (as an ARG) reads saved data instead. The newest completed run must be
 `success`, every job successful and the step "Test Release (headless)" successful; a missing, unfinished, cancelled or
 failed run refuses, and other runs of the commit are listed in the report. With `--ci-log FILE` (the build-test job
 log from `gh run view <id> --log --job <job>`) the CI test log is checked against the Release list as well.
