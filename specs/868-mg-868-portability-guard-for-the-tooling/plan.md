@@ -91,6 +91,25 @@ See [contracts/tooling-portable.md](contracts/tooling-portable.md).
 - `tests/governance/CMakeLists.txt` (pointer comment to the batch file, as for the other moved governance tests)
 - `.autonomy/evidence/MG-868/portability.md` (evidence)
 
+## Traceability
+
+| Spec item | Named test / case | Evidence |
+|---|---|---|
+| US1-1 windows.h include in tools/ | governance.r6_tooling_portable_selftest case `win-header-tools` | portability.md (self-test log hash) |
+| US1-2 Win32/COM call | self-test cases `win32-call-createprocess`, `win32-call-cocreate` | portability.md |
+| US1-3 shell-launching call | self-test cases `shell-launch-system`, `shell-launch-popen`, `shell-launch-wpopen-oracles` | portability.md |
+| US1-4 #import / pragma lib | self-test cases `import-directive`, `msvc-pragma-lib` | portability.md |
+| US2-1 powershell in a CTest driver | self-test case `shell-command-powershell-driver` | portability.md |
+| US2-2 cmd /c, cmd.exe | self-test cases `shell-command-cmd-c`, `shell-command-cmd-exe` | portability.md |
+| US2-3 registry / msproject | self-test cases `win-cmake-registry`, `win-cmake-msproject` | portability.md |
+| US2-4 import library | self-test case `win-import-lib` | portability.md |
+| US2-5 script file | self-test cases `shell-script-file-ps1`, `shell-script-file-bat` | portability.md |
+| US3-1 current tree passes | governance.r6_tooling_portable | portability.md (scan log hash) |
+| US3-2/3 rule statements and data are not hits | self-test cases `nonhit-comments`, `nonhit-data` | portability.md |
+| US3-4 allowlist allowed / other rule | self-test cases `allow-used`, `allow-other-rule` | portability.md |
+| US3-5 stale permanent entry; resolved temporary | self-test cases `allow-stale`, `allow-temporary-resolved` | portability.md |
+| Edge: out-of-scope files, member calls, `cmd` variable, line numbers, unreadable file | self-test cases `nonhit-scope`, `nonhit-member`, `line-numbers`, `unreadable` | portability.md |
+
 ## Assumptions
 
 - Lead decisions (reversible), recorded in spec Assumptions and the allowlist reasons: offline_probe_os.cpp and its
