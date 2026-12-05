@@ -14,10 +14,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 FIX = HERE / "fixtures"
-RUNNER = REPO / "scripts" / "r6" / "run_experiment.py"
-sys.path.insert(0, str(REPO / "scripts" / "r6"))
-from runner import entry as E  # noqa: E402
-from runner import freeze  # noqa: E402
+RUNNER = REPO / "scripts" / "experiments" / "run_experiment.py"
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
+import freeze  # noqa: E402
 
 GIT_ID = ["-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "core.autocrlf=false",
           "-c", "commit.gpgsign=false"]
@@ -61,16 +60,16 @@ class Planted:
         self.bins = bins or {}
         r = self.root
         text = (FIX / "entries.md").read_text(encoding="utf-8").replace("\r\n", "\n")
-        for eid, body in E.entry_texts(text).items():
-            text = text.replace("{" + eid + "}", E.sha256_text(body))
+        for eid, body in freeze.entry_texts(text).items():
+            text = text.replace("{" + eid + "}", freeze.sha256_text(body))
         write(r / "docs/lab/round6/experiments-r6.md", text)
         if rules:
             shutil.copyfile(REPO / "docs/lab/engineering/rounds/round6/claim-table-rules.md",
                             self._mk(r / "docs/lab/engineering/rounds/round6/claim-table-rules.md"))
         if validated:
-            write(r / "scripts/r6/stats/validated_methods.json", VALIDATED)
+            write(r / "scripts/experiments/validated_methods.json", VALIDATED)
         for a in FIX.glob("analyses/e*.py"):
-            d = r / "scripts/r6" / a.stem
+            d = r / "scripts/experiments" / a.stem
             shutil.copyfile(a, self._mk(d / "analysis.py"))
             shutil.copyfile(FIX / "analyses/_common.py", d / "_common.py")
         shutil.copyfile(REPO / "tests/fixtures/r6/manifest.json", self._mk(r / "tests/fixtures/r6/manifest.json"))

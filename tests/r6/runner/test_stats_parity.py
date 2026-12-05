@@ -1,4 +1,4 @@
-"""MG-666 governance.r6_stats_parity: the Python statistics package scripts/r6/stats equals the shipped C++ reference
+"""MG-666 governance.r6_stats_parity: the Python statistics module scripts/experiments/stats.py equals the shipped C++ reference
 (include/midigenesis/analysis/paired_stats.h, run through `mg_core_tests r6_stats_parity write`) on the shared parity
 vectors, reproduces the published worked examples, and a planted perturbation is reported.
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "scripts" / "r6"))
+sys.path.insert(0, str(ROOT / "scripts" / "experiments"))
 import stats as S  # noqa: E402
 
 FIX = HERE / "fixtures"

@@ -1,15 +1,640 @@
-"""MG-666 (R6-002) preregistered experiment runner: `python -I scripts/r6/run_experiment.py Exx [options]`.
+"""Preregistered experiment runner: `python -I scripts/experiments/run_experiment.py Exx [options]`.
 
-Runs one frozen Round 6 experiment entry of docs/lab/round6/experiments-r6.md: refuses a changed entry hash,
-unvalidated methods before confirmatory runs, and registered runs on any build other than the R6-230 evidence build;
-calls product behaviour only through the studio CLI; writes manifest.json, attempts.jsonl, deviations.md, result.json
-and result.md. See specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md."""
+Runs one frozen entry of docs/lab/round6/experiments-r6.md through its analysis (scripts/experiments/eNN/analysis.py,
+which calls the product only through the studio CLI) and writes manifest.json, attempts.jsonl, deviations.md,
+result.json and result.md. The checks run in this order; the first failure ends the run as `not_run: <code>`
+(exit 7, run files still written):
+
+  entry hash = Index hash = frozen hash (freeze_mismatch); analysis present (analysis_missing);
+  registered runs only: claim-table rules frozen (rules_not_frozen), evidence build (wrong_build),
+  fixture set (fixture_mismatch), clean driving tree (dirty_tree);
+  contrast entries: every named method validated (method_not_validated); then the analysis and its result check
+  (an invalid result exits 5). The runner records raw p only; Holm runs once, in the evidence pack (R6-090).
+Contract: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md.
+"""
+import argparse
+import datetime
+import hashlib
+import importlib.util
+import json
+import math
 import os
+import re
+import shutil
+import subprocess
 import sys
+import traceback
+from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # freeze, and stats for the analyses
 
-from runner.cli import main  # noqa: E402
+import freeze  # noqa: E402
+from freeze import CONFIGURATIONS, EXPERIMENTS, RULES, RUNNER_VERSION  # noqa: E402
+
+EXIT_OK, EXIT_USAGE, EXIT_IO, EXIT_VALIDATION, EXIT_REFUSED = 0, 2, 3, 5, 7  # the R6-061 exit codes
+OUTCOMES = ("support", "null", "contrary", "not_estimable", "not_run")
+STUDIO_PROGRAMS = ("midigenesis_ws", "midigenesis_studio_core")   # the programs an analysis may call
+STUDIO_CLIS = ("midigenesis", "midigenesis_ws", "midigenesis_ws_mcp", "midigenesis_studio_core")
+VERSION_FIELDS = (("sourceCommit", "source_commit"), ("buildType", "build_type"), ("fpMode", "fp_mode"),
+                  ("qt", "qt"), ("compiler", "compiler"))  # (--version --json key, evidence-build record key)
+RUN_FILES = ("manifest.json", "attempts.jsonl", "deviations.md", "result.json", "result.md")
+VALIDATED_METHODS = "scripts/experiments/validated_methods.json"
+EVIDENCE_BUILD = "docs/lab/engineering/rounds/round6/evidence-build.json"
+FIXTURE_MANIFEST = "tests/fixtures/r6/manifest.json"
+RESULTS = "docs/lab/engineering/rounds/round6/results"
+DRY_RESULTS = "out/r6-dry"
+
+
+# ---------------------------------------------------------------------------------------------------------- helpers
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_lf(path: Path) -> str:
+    return sha256(path.read_bytes().replace(b"\r\n", b"\n"))
+
+
+def read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def write_json(path: Path, doc):
+    path.write_bytes((json.dumps(doc, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8"))
+
+
+def git(root: Path, *args):
+    try:
+        p = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return p.stdout if p.returncode == 0 else None
+
+
+def scripts_sha256(root: Path):
+    """sha256 over `<sha256>  <path>` lines of every file under scripts/experiments (sorted, CRLF normalised,
+    __pycache__ skipped)."""
+    base = root / "scripts" / "experiments"
+    if not base.is_dir():
+        return None
+    lines = [f"{sha256_lf(f)}  {f.relative_to(root).as_posix()}" for f in sorted(base.rglob("*"))
+             if f.is_file() and "__pycache__" not in f.parts and not f.name.endswith(".pyc")]
+    return sha256("\n".join(lines).encode("utf-8"))
+
+
+def exe(folder: Path, name: str) -> Path:
+    return folder / (name + ".exe" if os.name == "nt" else name)
+
+
+def qt_path_env(folder: Path):
+    """Environment with the Qt bin folder on PATH when the build tree's CMakeCache.txt names Qt6_DIR (slot builds;
+    the evidence tree has the Qt runtime beside the binaries)."""
+    env = dict(os.environ)
+    for cache in (folder.parent / "CMakeCache.txt", folder / "CMakeCache.txt"):
+        if cache.is_file():
+            for line in cache.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith("Qt6_DIR:"):
+                    qt_bin = Path(line.split("=", 1)[1].strip()).parents[2] / "bin"
+                    env["PATH"] = env.get("PATH", "") + os.pathsep + str(qt_bin)
+                    return env
+    return env
+
+
+def version_json(path: Path, env=None):
+    """(parsed `--version --json` of a CLI or None, detail)."""
+    try:
+        proc = subprocess.run([str(path), "--version", "--json"], capture_output=True, text=True, timeout=60, env=env)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return None, f"could not run: {type(e).__name__}"
+    if proc.returncode != 0:
+        return None, f"exit {proc.returncode}"
+    try:
+        doc = json.loads(proc.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return None, "output is not JSON"
+    return (doc, "ok") if isinstance(doc, dict) else (None, "output is not a JSON object")
+
+
+def cli_record(path: Path, doc):
+    return {"version_json": doc, "binary_sha256_informational": sha256(path.read_bytes())}
+
+
+def check_evidence_build(record, bin_root: Path, configurations):
+    """(ok, reason, provenance): every CLI the record lists for a used configuration must report the recorded source
+    commit, build type, /fp mode, Qt flag and compiler (never compared on binary sha256)."""
+    if not isinstance(record, dict) or not isinstance(record.get("configurations"), dict):
+        return False, "wrong_build: evidence-build record missing or without configurations", {}
+    prov = {}
+    for cfg in configurations:
+        rec = record["configurations"].get(cfg)
+        if not isinstance(rec, dict):
+            return False, f"wrong_build: configuration {cfg} not in the evidence-build record", prov
+        folder = bin_root / cfg
+        if not folder.is_dir():
+            return False, f"wrong_build: configuration folder {cfg} missing under --bin-root", prov
+        if not rec.get("clis"):
+            return False, f"wrong_build: configuration {cfg} lists no CLI", prov
+        entry = {k: rec.get(k) for k in ("preset", "build_type", "fp_mode", "qt", "compiler", "engine_version")}
+        entry["clis"] = {}
+        want = dict(rec, source_commit=record.get("source_commit"))
+        for name in rec["clis"]:
+            p = exe(folder, name)
+            if not p.is_file():
+                return False, f"wrong_build: {name} missing in {cfg}", prov
+            doc, detail = version_json(p)
+            if doc is None:
+                return False, f"wrong_build: {name} {cfg} --version --json {detail}", prov
+            for got_key, rec_key in VERSION_FIELDS:
+                if doc.get(got_key) != want.get(rec_key):
+                    return (False, f"wrong_build: {name} {cfg} {rec_key} {doc.get(got_key)!r} != "
+                                   f"{want.get(rec_key)!r}", prov)
+            entry["clis"][name] = cli_record(p, doc)
+        prov[cfg] = entry
+    return True, "ok", prov
+
+
+# ---------------------------------------------------------------------------------------------------------- context
+class Context:
+    """What an analysis gets: the entry, mode, seeds, the studio CLI caller and the attempt log."""
+
+    def __init__(self, root, entry, mode, mock, seeds, out_dir, bin_dirs, fixture_manifest):
+        self.root, self.entry, self.mode, self.mock, self.seeds = root, entry, mode, mock, list(seeds)
+        self.out_dir, self.bin_dirs, self.fixture_manifest = out_dir, bin_dirs, fixture_manifest
+        self.fallback_active, self.methods_refused = False, []
+        self.attempts = out_dir / "attempts.jsonl"
+        self.attempts.write_bytes(b"")
+        self.seq = self.calls = self.exclusions = 0
+        self.notes = []
+
+    def _append(self, rec):
+        self.seq += 1
+        with self.attempts.open("ab") as f:
+            f.write((json.dumps(dict(rec, seq=self.seq), sort_keys=True) + "\n").encode("utf-8"))
+
+    def check(self, step, status, detail=""):
+        self._append({"kind": "check", "step": step, "status": status, "detail": detail})
+
+    def exclude(self, unit, reason):
+        self.exclusions += 1
+        self._append({"kind": "exclusion", "unit": unit, "reason": reason})
+
+    def log(self, note):
+        self.notes.append(note)
+
+    def rel(self, value: str) -> str:
+        """A path inside the root, relative to it (no home-directory path in the outputs)."""
+        try:
+            p = Path(value)
+            if p.is_absolute():
+                return p.resolve().relative_to(self.root).as_posix()
+        except (ValueError, OSError):
+            pass
+        return value
+
+    def studio(self, config, program, args, request=None, timeout=300):
+        """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope)."""
+        if program not in STUDIO_PROGRAMS:
+            raise ValueError(f"program {program!r} is not a studio CLI program")
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(folder, program)), "studio", *[str(a) for a in args]]
+        if "--json" not in cmd:
+            cmd.append("--json")
+        data = None
+        if request is not None:
+            if "--request" not in cmd:
+                cmd += ["--request", "-"]
+            data = json.dumps(request, sort_keys=True).encode("utf-8")
+        self.calls += 1
+        try:
+            proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        try:
+            envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
+        except (ValueError, UnicodeDecodeError):
+            envelope = None
+        self._append({"kind": "call", "program": program, "config": config, "args": [self.rel(str(a)) for a in args],
+                      "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
+                      "error_code": ((envelope or {}).get("error") or {}).get("code"),
+                      "envelope_sha256": sha256(stdout) if stdout else None})
+        return code, envelope
+
+
+# ---------------------------------------------------------------------------------------------------------- result
+def is_number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def all_keys(obj, prefix=""):
+    """(dotted path, key) of every key in a nested dict/list."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield prefix + str(k), k
+            yield from all_keys(v, prefix + str(k) + ".")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from all_keys(v, f"{prefix}{i}.")
+
+
+def validate(res, entry) -> list:
+    """Problems of an analysis result (empty means valid). An adjusted (Holm) p in the primary block is refused."""
+    if not isinstance(res, dict):
+        return ["result is not an object"]
+    outcome = res.get("outcome")
+    if outcome not in OUTCOMES:
+        return [f"outcome {outcome!r} not in {', '.join(OUTCOMES)}"]
+    out = []
+    primary = res.get("primary")
+    if isinstance(primary, dict):
+        out += [f"primary.{path}: adjusted p is not recorded by the runner (raw p only; Holm runs in R6-090)"
+                for path, k in all_keys(primary) if re.search(r"holm|adjust", str(k), re.I)]
+    if outcome in ("not_estimable", "not_run"):
+        if not isinstance(res.get("reason"), str) or not res["reason"].strip():
+            out.append(f"{outcome} needs a reason")
+        if outcome == "not_estimable" and not (isinstance(res.get("coverage"), list) and res["coverage"]):
+            out.append("not_estimable needs a non-empty coverage table")
+        return out
+    if not isinstance(primary, dict):
+        return out + ["primary block missing"]
+    if not is_number(primary.get("estimate")):
+        out.append("primary.estimate missing or not a number")
+    mde = primary.get("mde")
+    if entry.confirmatory:
+        iv, p = primary.get("interval"), primary.get("p_raw")
+        if not is_number(mde):
+            out.append("primary.mde missing or not a number")
+        if not (isinstance(iv, (list, tuple)) and len(iv) == 2 and all(is_number(v) for v in iv)):
+            out.append("primary.interval missing (two numbers required for a contrast entry)")
+        if not (is_number(p) and 0.0 <= p <= 1.0):
+            out.append("primary.p_raw missing or outside [0, 1]")
+    elif not (is_number(mde) or (isinstance(mde, str) and mde.startswith("not_applicable"))):
+        out.append("primary.mde missing (a number or a 'not_applicable ...' statement)")
+    return out
+
+
+def fmt(x):
+    return f"{x:.6g}" if isinstance(x, float) else str(x)
+
+
+def render_md(result: dict) -> str:
+    """result.md. not_estimable and not_run are never worded as a null result."""
+    outcome = result["outcome"]
+    lines = [f"# Result {result['entry']} ({result['mode']} run)", "",
+             f"- Entry sha256: `{result['entry_sha256']}`",
+             f"- Evidence weight: {result.get('weight') or '-'}; claim family: {result.get('family') or '-'}; "
+             f"moves: {', '.join(result.get('moves') or []) or '-'}",
+             f"- Support predicate: {result.get('support_rule') or '-'}"]
+    if outcome == "not_run":
+        lines += [f"- Outcome: not run ({result.get('reason')})", "",
+                  "The runner refused the analysis; no estimate was computed. This is a blocker naming what is "
+                  "missing, not a finding about the effect."]
+    elif outcome == "not_estimable":
+        lines += ["- Outcome: not estimable", f"- Reason: {result.get('reason')}", "",
+                  "The data the primary needs do not exist; no estimate was computed and no effect size is implied.",
+                  "", "Coverage:", ""]
+        cov = result.get("coverage") or []
+        cols = sorted({k for row in cov if isinstance(row, dict) for k in row})
+        if cols:
+            lines += ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+            lines += ["| " + " | ".join(fmt(row.get(c, "")) for c in cols) + " |" for row in cov]
+        else:
+            lines += [f"- {fmt(row)}" for row in cov]
+    else:
+        p = result.get("primary") or {}
+        iv = p.get("interval")
+        interval = f"[{fmt(iv[0])}, {fmt(iv[1])}]" if iv else "none (census or check)"
+        if iv and p.get("interval_method"):
+            interval += f" ({p.get('interval_method')})"
+        raw_p = fmt(p["p_raw"]) if p.get("p_raw") is not None else "-"
+        if p.get("test"):
+            raw_p += f" ({p.get('test')}, {p.get('sided')})"
+        mde = fmt(p.get("mde")) + (f" {p.get('mde_unit')}" if p.get("mde_unit") else "")
+        if p.get("n") is not None:
+            mde += f" (n = {p.get('n')})"
+        lines += [f"- Outcome: {outcome} (support predicate evaluated on the raw p; Holm is applied once in R6-090)",
+                  f"- Primary metric: {p.get('metric', '-')}", f"- Estimate: {fmt(p.get('estimate'))}",
+                  f"- Interval: {interval}", f"- Raw p: {raw_p}", f"- MDE at the achieved n: {mde}"]
+        if result.get("paper_consequence"):
+            lines += ["", f"Back to the paper: \"{result['paper_consequence']}\""]
+    lines += ["", f"Exclusions: {result.get('exclusions', 0)} (attempts.jsonl). Deviations: deviations.md.", ""]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------------------------- run
+class Refusal(Exception):
+    def __init__(self, code, detail=""):
+        super().__init__(code)
+        self.reason = f"{code}: {detail}" if detail else code
+
+
+class Run:
+    def __init__(self, a, root, entry, mode, out_dir, seeds, tree):
+        self.a, self.root, self.entry, self.mode, self.out_dir = a, root, entry, mode, out_dir
+        self.driving_commit, self.driving_clean, self.tree_state = tree
+        self.registered = mode == "registered"
+        self.started = a.clock or utc_now()
+        self.deviations, self.checks, self.provenance = [], [], {}
+        self.evidence_source_commit, self.record = None, None
+        self.method_gate, self.methods_refused, self.fallback_used = "skipped", [], None
+        frozen = freeze.read_frozen(root) or {}
+        self.frozen_entry = (frozen.get("entries") or {}).get(entry.id)
+        self.rules_want = (frozen.get("claim_table_rules") or {}).get("sha256")
+        self.rules_sha256 = freeze.rules_sha256(root)
+        self.rules_frozen = self.rules_sha256 is not None and self.rules_want == self.rules_sha256
+        fm = root / FIXTURE_MANIFEST
+        self.fixture_manifest = read_json(fm)
+        self.fixture_manifest_sha256 = sha256_lf(fm) if fm.is_file() else None
+        self.fixture_set_sha256 = (self.fixture_manifest or {}).get("set_sha256")
+        default_seeds = (self.fixture_manifest or {}).get("run_seeds") or []
+        self.seeds = seeds if seeds is not None else list(default_seeds)
+        if seeds is not None and self.registered:
+            self.deviations.append(f"seeds overridden on the command line: {seeds} (default {default_seeds})")
+        self.bin_dirs = {}
+        for cfg in CONFIGURATIONS:
+            if a.bin_root and (Path(a.bin_root) / cfg).is_dir():
+                self.bin_dirs[cfg] = (Path(a.bin_root) / cfg).resolve()
+            elif not a.bin_root and a.dev_bin:
+                self.bin_dirs[cfg] = Path(a.dev_bin).resolve()
+        self.analysis = root / "scripts" / "experiments" / f"e{entry.number.zfill(2)}" / "analysis.py"
+        self.ctx = Context(root, entry, mode, a.mock, self.seeds, out_dir, self.bin_dirs, self.fixture_manifest)
+
+    def step(self, name, status, detail=""):
+        self.checks.append({"step": name, "status": status, "detail": detail})
+        self.ctx.check(name, status, detail)
+
+    def passed(self, name, detail):
+        self.step(name, "pass", detail)
+
+    def fail(self, name, detail, code, reason):
+        self.step(name, "fail", detail)
+        raise Refusal(code, reason)
+
+    def check_freeze(self):
+        e = self.entry
+        if e.index_sha256 != e.sha256 or self.frozen_entry != e.sha256:
+            self.fail("entry_hash", f"computed {e.sha256}, Index {e.index_sha256}, frozen {self.frozen_entry}",
+                      "freeze_mismatch", f"{e.id} computed {e.sha256} registered {e.index_sha256} "
+                                         f"frozen {self.frozen_entry}")
+        self.passed("entry_hash", e.sha256)
+
+    def check_analysis(self):
+        if not self.analysis.is_file():
+            self.fail("analysis_module", "missing", "analysis_missing", self.analysis.relative_to(self.root).as_posix())
+        self.passed("analysis_module", self.analysis.relative_to(self.root).as_posix())
+
+    def check_rules(self):
+        if not self.registered:
+            return self.step("claim_table_rules", "skipped", f"dry run (frozen: {self.rules_frozen})")
+        if not self.rules_frozen:
+            self.fail("claim_table_rules", f"file {self.rules_sha256}, frozen {self.rules_want}", "rules_not_frozen",
+                      f"{RULES} sha256 {self.rules_sha256} != frozen {self.rules_want}")
+        self.passed("claim_table_rules", self.rules_sha256)
+
+    def check_build(self):
+        if not self.registered:  # dry run: describe the binaries, check nothing
+            for cfg in self.entry.configurations:
+                if cfg in self.bin_dirs:
+                    folder, env = self.bin_dirs[cfg], qt_path_env(self.bin_dirs[cfg])
+                    self.provenance[cfg] = {"clis": {name: cli_record(exe(folder, name),
+                                                                      version_json(exe(folder, name), env)[0])
+                                                     for name in STUDIO_CLIS if exe(folder, name).is_file()}}
+            detail = "dry run (binaries not checked)" if self.bin_dirs else "dry run without binaries"
+            return self.step("evidence_build", "skipped", detail)
+        self.record = read_json(self.root / EVIDENCE_BUILD)
+        if self.record is None:
+            self.fail("evidence_build", "record missing", "wrong_build", f"{EVIDENCE_BUILD} missing")
+        self.evidence_source_commit = self.record.get("source_commit")
+        ok, reason, self.provenance = check_evidence_build(self.record, Path(self.a.bin_root).resolve(),
+                                                           self.entry.configurations)
+        if not ok:
+            code, _, detail = reason.partition(": ")
+            self.fail("evidence_build", reason, code, detail)
+        self.passed("evidence_build", f"source commit {self.evidence_source_commit}")
+
+    def check_fixture(self):
+        if not self.registered:
+            detail = (f"{FIXTURE_MANIFEST} missing (recorded as null)" if self.fixture_manifest is None
+                      else f"dry run (set {self.fixture_set_sha256})")
+            return self.step("fixture_manifest", "skipped", detail)
+        want = (self.record or {}).get("fixture_set_sha256")
+        if self.fixture_manifest is None or self.fixture_set_sha256 != want:
+            self.fail("fixture_manifest", f"set {self.fixture_set_sha256}, record {want}", "fixture_mismatch",
+                      f"fixture set {self.fixture_set_sha256} != evidence build {want}")
+        self.passed("fixture_manifest", self.fixture_set_sha256)
+
+    def check_clean(self):
+        if not self.registered:
+            return self.step("clean_tree", "skipped", f"dry run (clean: {self.driving_clean})")
+        if not self.driving_clean:
+            self.fail("clean_tree", self.tree_state, "dirty_tree",
+                      "the driving tree has uncommitted changes or is not a git tree")
+        self.passed("clean_tree", self.driving_commit)
+
+    def check_methods(self):
+        e = self.entry
+        if not e.confirmatory:
+            return self.step("method_gate", "skipped", f"weight {e.weight or '-'} (no inferential primary)")
+        self.method_gate = "checked"
+        methods = (read_json(self.root / VALIDATED_METHODS) or {})
+        methods = methods.get("methods") if isinstance(methods, dict) else None
+        methods = methods if isinstance(methods, dict) else {}
+
+        def validated(mid):
+            return isinstance(methods.get(mid), dict) and methods[mid].get("status") == "validated"
+
+        refused = self.methods_refused = [m for m in e.methods if not validated(m)]
+        if not refused:
+            return self.passed("method_gate", ", ".join(e.methods) or "no methods named")
+        if self.a.use_fallback and e.fallback and (e.fallback == "descriptive" or validated(e.fallback)):
+            self.fallback_used = e.fallback
+            self.deviations.append(f"method {', '.join(refused)} refused (not validated in {VALIDATED_METHODS}); "
+                                   f"pre-named fallback {e.fallback} used")
+            self.passed("method_gate", f"refused {', '.join(refused)}; fallback {e.fallback} used")
+            self.ctx.fallback_active, self.ctx.methods_refused = True, refused
+            return
+        self.fail("method_gate", f"not validated: {', '.join(refused)}", "method_not_validated", ", ".join(refused))
+
+    def analyze(self):
+        spec = importlib.util.spec_from_file_location(f"r6_analysis_e{self.entry.number}", self.analysis)
+        mod = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, str(self.analysis.parent))  # an analysis may import modules beside it
+        try:
+            spec.loader.exec_module(mod)
+            return mod.analyze(self.ctx)
+        finally:
+            sys.path.remove(str(self.analysis.parent))
+
+    def manifest(self, outcome, exit_code):
+        e = self.entry
+        first = next(iter(self.provenance.values()), {})
+        versions = [c.get("version_json") or {} for cfg in self.provenance.values()
+                    for c in (cfg.get("clis") or {}).values()]
+        v0 = versions[0] if versions else {}
+        return {
+            "schema": "midigenesis.r6.run_manifest.v1",
+            "entry": e.id, "entry_sha256": e.sha256, "entry_index_sha256": e.index_sha256,
+            "mode": self.mode, "mock": bool(self.a.mock), "of_record": self.registered,
+            # the key keeps its historical name; it hashes scripts/experiments/** (formerly scripts/r6/**)
+            "runner_version": RUNNER_VERSION, "scripts_r6_sha256": scripts_sha256(self.root),
+            "driving_commit": self.driving_commit, "driving_clean": self.driving_clean,
+            "evidence_source_commit": self.evidence_source_commit if self.registered else v0.get("sourceCommit"),
+            "preset": first.get("preset"),
+            "compiler": first.get("compiler") or v0.get("compiler"),
+            "compiler_flags": {"fp": first.get("fp_mode") or v0.get("fpMode")},
+            "build_type": first.get("build_type") or v0.get("buildType"),
+            "qt": first.get("qt") if "qt" in first else v0.get("qt"),
+            "engine_version": first.get("engine_version") or v0.get("engineVersion"),
+            "configurations": self.provenance,
+            "binary_sha256": "informational only (never used in a check; MSVC binaries embed paths and timestamps)",
+            "seeds": self.seeds,
+            "fixture_set_sha256": self.fixture_set_sha256, "fixture_manifest_sha256": self.fixture_manifest_sha256,
+            "weight": e.weight, "family": e.family, "moves": e.moves, "methods": e.methods, "fallback": e.fallback,
+            "support_rule": e.support_rule, "configurations_declared": e.configurations,
+            "method_gate": self.method_gate, "methods_refused": self.methods_refused,
+            "fallback_used": self.fallback_used,
+            "claim_table_rules_sha256": self.rules_sha256, "claim_table_rules_frozen": self.rules_frozen,
+            "checks": self.checks, "studio_calls": self.ctx.calls, "exclusions": self.ctx.exclusions,
+            "started_utc": self.started, "ended_utc": self.a.clock or utc_now(),
+            "outcome": outcome, "exit_code": exit_code,
+            "reuse_key": ["entry_sha256", "evidence_source_commit", "preset", "compiler", "seeds",
+                          "fixture_set_sha256", "driving_commit", "scripts_r6_sha256", "runner_version"],
+        }
+
+    def finish(self, res, exit_code):
+        e, out = self.entry, self.out_dir
+        paper_key = {"support": "supported", "null": "null", "contrary": "contrary"}.get(res.get("outcome"))
+        res = dict(res, schema="midigenesis.r6.result.v1", entry=e.id, entry_sha256=e.sha256, mode=self.mode,
+                   of_record=self.registered, weight=e.weight, family=e.family, moves=e.moves,
+                   support_rule=e.support_rule, exclusions=self.ctx.exclusions,
+                   paper_consequence=e.paper.get(paper_key) if paper_key else None)
+        if self.fallback_used:
+            res["fallback_used"] = self.fallback_used
+        write_json(out / "result.json", res)
+        (out / "result.md").write_bytes(render_md(res).encode("utf-8"))
+        dev = [f"# Deviations {e.id}", ""] + ([f"- {d}" for d in self.deviations] or ["none"])
+        if self.ctx.notes:
+            dev += ["", "## Notes", ""] + [f"- {n}" for n in self.ctx.notes]
+        (out / "deviations.md").write_bytes(("\n".join(dev) + "\n").encode("utf-8"))
+        write_json(out / "manifest.json", self.manifest(res["outcome"], exit_code))
+        if self.a.evidence_dir:  # copy the run files and record the command
+            ev = Path(self.a.evidence_dir).resolve()
+            ev.mkdir(parents=True, exist_ok=True)
+            for name in RUN_FILES:
+                shutil.copyfile(out / name, ev / name)
+            write_json(ev / "runner-run.json", {
+                "command": "python -I scripts/experiments/run_experiment.py " + " ".join(self.printable_argv()),
+                "exit_code": exit_code, "outcome": res["outcome"],
+                "files_sha256": {name: sha256((ev / name).read_bytes()) for name in RUN_FILES},
+                "revision": self.driving_commit})
+        reason = f": {res['reason']}" if res.get("reason") and res["outcome"] in ("not_run", "not_estimable") else ""
+        print(f"outcome: {res['outcome']}{reason}")
+        return exit_code
+
+    def printable_argv(self):
+        a = self.a
+        out = [self.entry.id]
+        for flag, val in (("--bin-root", a.bin_root), ("--dev-bin", a.dev_bin)):
+            if val:
+                out += [flag, self.ctx.rel(val)]
+        if a.seeds:
+            out += ["--seeds", a.seeds]
+        out += [flag for flag, on in (("--dry-run", a.dry_run), ("--mock", a.mock), ("--use-fallback", a.use_fallback))
+                if on]
+        return out
+
+    def execute(self):
+        try:
+            for check in (self.check_freeze, self.check_analysis, self.check_rules, self.check_build,
+                          self.check_fixture, self.check_clean, self.check_methods):
+                check()
+        except Refusal as r:
+            return self.finish({"outcome": "not_run", "reason": r.reason}, EXIT_REFUSED)
+        try:
+            res = self.analyze()
+        except Exception as ex:  # an analysis crash is recorded as a refusal with its type
+            self.deviations.append("analysis raised " + type(ex).__name__ + ": " +
+                                   traceback.format_exception_only(type(ex), ex)[-1].strip())
+            return self.finish({"outcome": "not_run", "reason": f"analysis_error: {type(ex).__name__}"}, EXIT_REFUSED)
+        problems = validate(res, self.entry)
+        if problems:
+            for p in problems:
+                print(f"error: invalid analysis result: {p}", file=sys.stderr)
+            self.deviations.append("analysis result rejected: " + "; ".join(problems))
+            return self.finish({"outcome": "not_run", "reason": "invalid_result: " + "; ".join(problems)},
+                               EXIT_VALIDATION)
+        return self.finish(res, EXIT_REFUSED if res["outcome"] == "not_run" else EXIT_OK)
+
+
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def main(argv) -> int:
+    ap = argparse.ArgumentParser(prog="run_experiment.py")
+    ap.add_argument("entry")
+    for opt in ("--bin-root", "--dev-bin", "--dry-run", "--mock", "--use-fallback", "--seeds", "--out",
+                "--evidence-dir", "--root", "--clock"):
+        if opt in ("--dry-run", "--mock", "--use-fallback"):
+            ap.add_argument(opt, action="store_true")
+        else:
+            ap.add_argument(opt)
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    eid = a.entry.upper()
+    if not freeze.ENTRY_ID.match(eid):
+        print(f"error: entry id {a.entry!r} is not of the form Exx", file=sys.stderr)
+        return EXIT_USAGE
+    if a.bin_root and a.dev_bin:
+        print("error: --bin-root and --dev-bin exclude each other", file=sys.stderr)
+        return EXIT_USAGE
+    seeds = None
+    if a.seeds:
+        try:
+            seeds = [int(s) for s in a.seeds.split(",") if s.strip()]
+        except ValueError:
+            print("error: --seeds takes a comma-separated list of integers", file=sys.stderr)
+            return EXIT_USAGE
+    mode = "registered" if (a.bin_root and not a.dry_run and not a.mock) else "dry"
+    try:
+        entries, _ = freeze.load(root)
+    except OSError as e:
+        print(f"error: cannot read {EXPERIMENTS}: {e}", file=sys.stderr)
+        return EXIT_IO
+    entry = entries.get(eid)
+    if entry is None:
+        print(f"error: entry {eid} is not registered in {EXPERIMENTS}", file=sys.stderr)
+        return EXIT_USAGE
+    nn = entry.number.zfill(2)
+    # read the driving tree's state before writing anything (a registered result folder lives in it)
+    head, status = git(root, "rev-parse", "HEAD"), git(root, "status", "--porcelain")
+    tree = (head.strip() if head else None, status is not None and status.strip() == "",
+            "not a git tree" if status is None else ("uncommitted changes" if status.strip() else "clean"))
+    if mode == "registered":
+        out_dir = root / RESULTS / f"E-{nn}"
+        if (out_dir / "result.json").is_file():
+            print(f"error: a recorded result exists in {RESULTS}/E-{nn}; a recorded outcome is never re-run",
+                  file=sys.stderr)
+            return EXIT_REFUSED
+    else:
+        out_dir = Path(a.out).resolve() if a.out else root / DRY_RESULTS / f"E-{nn}"
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name in RUN_FILES:
+            if (out_dir / name).exists():
+                (out_dir / name).unlink()
+    except OSError as e:
+        print(f"error: output folder not writable: {e}", file=sys.stderr)
+        return EXIT_IO
+    return Run(a, root, entry, mode, out_dir, seeds, tree).execute()
+
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
