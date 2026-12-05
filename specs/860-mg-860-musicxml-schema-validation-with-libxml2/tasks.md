@@ -38,10 +38,10 @@
 ## Phase 6: Polish and evidence
 
 - [x] T014 Complete .autonomy/evidence/MG-860/parity.md: new verdicts (skip path on this host), `_dotnet` retirement note, ctest -N before/after diff (only `export.musicxml_xsd_dotnet` removed, guard added)
-- [ ] T015 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` (governance.distribution, governance.sbom stay green)
-- [ ] T016 Merge main (commit at once), configure, Release build; test-count check `ctest --preset windows-msvc-release -N -R "^(export\.musicxml_xsd|mcp\.export_musicxml_xsd|governance\.r6_musicxml_xsd_skip_reason)"` = 3; run the named tests; full Release ctest -j 8 below normal; core-release build/tests skipped (B6, gate covers)
-- [ ] T017 Write evidence under .autonomy/evidence/MG-860/ (commands, exit codes, log sha256, revision); grep committed files for home paths
-- [ ] T018 Checklist count 0 for every file in checklists/; final report (P9)
+- [x] T015 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` (governance.distribution, governance.sbom stay green)
+- [x] T016 Merge main (commit at once), configure, Release build; test-count check `ctest --preset windows-msvc-release -N -R "^(export\.musicxml_xsd|mcp\.export_musicxml_xsd|governance\.r6_musicxml_xsd_skip_reason)"` = 3; run the named tests; full Release ctest -j 8 below normal; core-release build/tests skipped (B6, gate covers)
+- [x] T017 Write evidence under .autonomy/evidence/MG-860/ (commands, exit codes, log sha256, revision); grep committed files for home paths
+- [x] T018 Checklist count 0 for every file in checklists/; final report (P9)
 
 ## Dependencies
 

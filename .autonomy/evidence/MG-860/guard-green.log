@@ -1,0 +1,7 @@
+Test project <slot>/build/windows-msvc
+    Start 886: governance.r6_musicxml_xsd_skip_reason
+1/1 Test #886: governance.r6_musicxml_xsd_skip_reason ...   Passed    0.81 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.96 sec

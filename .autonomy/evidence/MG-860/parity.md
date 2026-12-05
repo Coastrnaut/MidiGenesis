@@ -68,3 +68,7 @@ exports and negatives through `export.musicxml_xsd` and `mcp.export_musicxml_xsd
 `ctest -N` before (`ctest-N-before.txt`, 1330 names) vs after (`ctest-N-after.txt`): see `ctest-N-diff.txt`. Expected
 and observed: `export.musicxml_xsd_dotnet` removed, `governance.r6_musicxml_xsd_skip_reason` added, every other name
 unchanged.
+
+The deliberate removal of `export.musicxml_xsd_dotnet` is also recorded in `tests/r6/process/test-names-before-split.txt`
+(1207 -> 1206 names), as docs/lab/engineering/rounds/round6/process-rules.md section 3 requires, so
+`governance.r6_test_lists_per_area` stays green.
