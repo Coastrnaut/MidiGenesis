@@ -40,3 +40,5 @@ tests/oracles/fileformat/planted/*.json -text
 tests/oracles/fileformat/parity-baseline.json -text
 # MG-856 install-without-python fixture: golden outputs of the former Python tools are compared byte for byte
 tests/repo_check/r6-281/** -text
+# MG-677 audit export golden: compared byte-for-byte with the LF export (sha256 recorded in the evidence)
+tests/r6/audit/export.golden.jsonl -text
