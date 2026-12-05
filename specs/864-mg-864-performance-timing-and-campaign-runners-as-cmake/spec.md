@@ -143,7 +143,8 @@ verdicts equal on the current tree); CTest `docs.check` keeps the guides' links 
 
 **Acceptance Scenarios**:
 
-1. **Given** the guides `docs/guides/build.md` and `docs/guides/campaigns.md` and the performance gate notes, **When**
+1. **Given** the guides `docs/guides/build.md` and `docs/guides/campaigns.md` and the performance gate notes
+   `docs/lab/engineering/rounds/round3/research/performance-gate.md`, **When**
    the runner test reads them, **Then** each names its `cmake -P cmake/<runner>.cmake` command, states the dropped host
    sampling, and none names `run-performance-gate.ps1`, `build_timing.ps1` or `run-campaign.ps1`.
 2. **Given** the batch parity record for this feature, **When** `governance.r6_repo_check_batch_parity` runs, **Then**
