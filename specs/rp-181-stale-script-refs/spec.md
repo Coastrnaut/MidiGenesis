@@ -88,6 +88,8 @@ listed with its file and line.
 - A script name appears inside a research tool's code (not a comment or usage text): history; behaviour is not edited.
 - One line holds both history and an instruction: treated as an instruction for its instruction part only.
 - A successor exists only as a CTest name: the note names the CTest name and the preset command to run it.
+- A named script never existed on main (a planned name in a Round 6 plan or prompt): plan text is history; an
+  instruction to run it gets the note "(2026-12-05: `x` was planned but never built)".
 - A file is protected (manuscript, `lit/`, results, fixtures, JSON data, engineering-owned): classified, never edited.
 
 ## Requirements *(mandatory)*
