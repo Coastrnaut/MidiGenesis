@@ -3,7 +3,7 @@
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
  "current": "RP-181",
- "next_action": "RP-181: Spec Kit flow, classify lines, update instructions, table, checks",
+ "next_action": "RP-179 chores and RP-180 follow-ups; add Table A1 / mismatch rows as engineering sends commit ids",
  "features": [
   {
    "id": "RP-001",
@@ -3475,8 +3475,11 @@
    "kind": "cleanup",
    "priority": "P2",
    "acceptance": "specs/rp-181-stale-script-refs: docs/lab/process/stale-script-refs-rp181.md classifying every listed line (historical/updated/noted) with per-file counts; every run-instruction for a deleted script names its successor; no change to the manuscript, lit/, measured results or fixtures; governance/docs ctest passes or is stated as not run; 0 unticked checklist items",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "done",
+   "evidence": [
+    "docs/lab/process/stale-script-refs-rp181.md",
+    "specs/rp-181-stale-script-refs/"
+   ],
    "blockers": [],
    "spec": "specs/rp-181-stale-script-refs"
   }
@@ -4231,6 +4234,11 @@
    "date": "2026-12-05",
    "feature": "RP-181",
    "event": "started: engineering list of stale script references in research-owned docs/lab (owner: do it here)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-181",
+   "event": "done: 1086 scanned lines classified (history 845, protected 241, updated 0, noted 0, gone 0); no research-owned line instructs a reader to run a deleted script, so no document was edited; 1086/1086 lines byte-identical to eac7a8875; governance/docs ctest not run (no Release build in the research worktree)"
   }
  ]
 }
