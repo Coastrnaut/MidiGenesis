@@ -48,7 +48,12 @@ change, and nowhere else.
    track stays on channel 10 and no other track is moved onto channel 10.
 4. **Given** a transposition whose result would put a note outside MIDI 0..127, **When** it is applied, **Then** the case
    is reported `inapplicable` with a reason and counted, and no note is clamped.
-5. **Given** a deliberately faulty transform that also changes something it does not declare (for example it alters
+5. **Given** a score with tempo changes, several tracks and notes off the beat, **When** tempo scaling (each factor of
+   the grid), time shift (whole bars and sub-beat offsets, positive and negative) and track reorder are applied,
+   **Then** the tempo map is scaled and nothing else changes, every event moves by exactly the stated shift (or the case
+   is `inapplicable` when an event would move before the song start), and the tracks appear in the permuted order with
+   unchanged content.
+6. **Given** a deliberately faulty transform that also changes something it does not declare (for example it alters
    note velocities or transposes the drum track), **When** the declared-change check runs on its output, **Then** the
    check reports a violation naming the changed component.
 
@@ -117,7 +122,8 @@ every parameter value of its declared grid followed by its inverse, exports both
 - **FR-005**: Tempo scaling MUST accept the factors x0.5, x0.75, x1.5 and x2, change only the tempo map, keep every tick
   position, and report `inapplicable` when a scaled tempo (rounded to the whole microsecond per quarter note) cannot be
   restored exactly by the inverse factor or leaves the MIDI tempo range.
-- **FR-006**: Time shift MUST support whole-bar shifts and sub-beat offsets, and report `inapplicable` when a shift
+- **FR-006**: Time shift MUST support whole-bar shifts and sub-beat offsets (a non-zero offset shorter than one beat
+  of the song's first meter), and report `inapplicable` when a shift
   would move an event before the song start. A sub-beat shift MUST declare metre-position values `known-change` and
   pitch-only values `invariant`; a whole-bar shift MUST declare bar-relative values `invariant`.
 - **FR-007**: Track reorder MUST permute the order of tracks without changing any track's content.
@@ -128,7 +134,9 @@ every parameter value of its declared grid followed by its inverse, exports both
 - **FR-010**: Section reorder MUST permute the SECTION order of an MGL plan while keeping the first section first, and
   its inverse MUST restore the original order.
 - **FR-011**: Every relation that has an inverse MUST round-trip to a byte-identical SMF on every applicable case of the
-  24 R6-004 songs over its whole parameter grid; inapplicable cases MUST be counted and reported with a reason.
+  24 R6-004 songs over its whole parameter grid; inapplicable cases MUST be counted and reported with a reason. Across
+  the R6-004 songs and the constructed fixtures, every relation and every value of its parameter grid MUST have at
+  least one applied (non-identity) case, so no relation passes on inapplicable cases alone.
 - **FR-012**: A declared-change check MUST compare a transform's input and output and report every component that
   changed outside the relation's footprint.
 - **FR-013**: The library MUST be deterministic (same input and parameters give the same output), part of the Qt-free
@@ -163,6 +171,13 @@ every parameter value of its declared grid followed by its inverse, exports both
 - **SC-006**: Both named tests pass in the Release build; the library builds in the Qt-free core configuration.
 
 ## Assumptions
+
+- "SMF" means the Standard MIDI File written by the product's current MIDI export version; the comparison is on the
+  written bytes.
+- The feature adds no exit code, CLI command or MCP tool and no new diagnostic codes for users; experiments that use the
+  relations report their verdicts in their own result.outcome.
+- Constructed fixtures are written for the project (no copied music, no artist imitation); evidence logs contain no
+  credentials and no user home paths.
 
 - The R6-004 songs are the 24 MGL songs under tests/fixtures/r6/main/songs (MG-659); they are read, never changed.
 - "Engine-free case" means songs whose tracks play only written material (themes, phrases, patches), with no
