@@ -3,7 +3,7 @@
 Checks batch: docs check, MGL grammar reference, release docs and online-offer docs ported to `mg_repo_check`
 subcommands `docs-check`, `mgl-grammar-doc`, `release-docs` and `online-offer-docs`. Programs the docs check and the
 grammar check run go through the job driver `tests/repo_check/drivers/r6-277-jobs.cmake` (`execute_process`), because
-mg_repo_check starts no process. Revision: merge commit 9a4baf826 (branch feat/mg-853-checks-docs-mgl-release, contains main).
+mg_repo_check starts no process. Revision: merge commit 103d23151 (branch feat/mg-853-checks-docs-mgl-release, contains main).
 Offline only, no provider, 0 USD.
 
 | Step | Command | Exit | Log | sha256 |
@@ -15,7 +15,7 @@ Offline only, no provider, 0 USD.
 | Names diff | `diff before after` (empty) | 0 | ctest-names.diff | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
 | Portability | grep for windows.h, Win32, COM, cmd, powershell, process calls in the new files (one hit: the driver comment stating the rule) | 0 | portability.log | d9ace752edb9b9ed24b7acf49184c83b31e05d02b2263c5228006147c1e249f4 |
 | Count and named tests | prompt regex gives 8 (7 named + docs.check_negative, prefix match); 9/9 pass with governance.r6_repo_check_helpers | 0 | named-tests.log | b50bff44a628017aecd5e138145f769dcdead89c214bf7abfa54f156e5aaebb5 |
-| Full Release ctest | `ctest --preset windows-msvc-release -j 8` below normal after the final merge: 1329/1330; governance.r6_premerge_freshness timing budget under load (known-flaky, gate AA) passed alone: 1330/1330 | 8, rerun 0 | full-release-ctest.log | d6940d4ca5353979b78223f9a65422fdf03e112a97c26c732bc5a247f978fd43 |
+| Full Release ctest | `ctest --preset windows-msvc-release -j 8` below normal after the final merge of main (contains MG-849): 1330/1330 (the run after the previous merge had 1329/1330, governance.r6_premerge_freshness load timing, passing alone) | 0 | full-release-ctest.log | f0db63ff4d639278a8bc983c74638b387cc54a66d948224d52800d1bc01d70bd |
 | Core Release | skipped (B6, gate covers) | - | - | - |
 
 Deleted in the switch commit: scripts/docs_check.py, scripts/check_mgl_grammar_doc.py, scripts/release_docs_check.py,
