@@ -149,9 +149,11 @@ two reports before and after.
    byte-identical in canonical form.
 2. **Given** the same pair, **When** the chord-map mode runs on both, **Then** the chord-map reports differ at the
    perturbed phrase ends (sensitivity check: the test would notice a mode that ignores its own input).
-3. **Given** a song and a copy that differs only in the notes of the final span at one phrase end (for example the
-   bass moved from the dominant root to another chord tone), **When** the realised mode runs on both, **Then** the
-   realised finding at that phrase end changes while the chord-map report stays byte-identical.
+3. **Given** a song and a copy that differs only in inner-voice notes (neither the highest nor the lowest voice) of
+   the final span at one phrase end, changed so that the sounding chord is a different chord (for example the third
+   of the final tonic replaced by a non-chord pitch class in every inner voice that holds it), **When** both modes run
+   on both, **Then** the realised finding at that phrase end changes while the chord-map report stays byte-identical
+   (the chord-map mode reads only the chord map, the declared key and the bass and top pitches).
 4. **Given** any song, **When** both modes run, **Then** the result holds two separate reports named `realised_notes`
    and `chord_map`, each with its own key, key source, findings and not-applicable entries, and no finding mixes the
    two.
@@ -176,8 +178,8 @@ on the planted ambiguous spans.
 1. **Given** every unambiguous development-split span (penultimate and final span at each phrase end of the dev
    cadence passages and worked examples) and the construction key, **When** the labeller runs, **Then** it returns the
    planted roman numeral on every span (100%, no exception list).
-2. **Given** each planted ambiguous span (FR-008: open fifth without a third, a fully diminished seventh over a bass
-   outside the chord, a chromatic cluster, an empty span, an augmented triad over a bass outside the chord), **When**
+2. **Given** each planted ambiguous span (FR-008: open fifth without a third, a fully diminished seventh with no root
+   in the key's vocabulary over a bass outside the chord, a chromatic cluster, an empty span, an augmented triad over a bass outside the chord), **When**
    the labeller runs, **Then** it returns `unlabelled` with the reason the span plants (`no_template`, `tie`,
    `low_coverage`, `empty`).
 3. **Given** a cadential six-four span (tonic triad with the fifth in the bass), **When** the labeller runs, **Then**
@@ -245,17 +247,18 @@ on the planted ambiguous spans.
   quality among major, minor, diminished and augmented triads and dominant, major, minor, half-diminished and fully
   diminished seventh chords; a candidate is eligible when its root and third sound in the span (and, for a seventh
   chord, its seventh too); its coverage is the summed duration of its pitch classes over the span's total; the best
-  candidate has the highest coverage (ties within 1e-9). Ties between different candidates are broken by the bass: the
-  candidate whose root is the span's bass pitch class wins; if none or more than one remains, the answer is
-  `unlabelled` with reason `tie`. Other `unlabelled` reasons: `empty` (nothing sounds), `no_template` (no eligible
+  candidate has the highest coverage (ties within 1e-9). Ties between different candidates are broken in two steps:
+  first by the key (when exactly one tied candidate has a roman in the frozen vocabulary, it wins; this names an
+  inverted leading-tone seventh as viio7), then by the bass (the candidate whose root is the span's bass pitch class
+  wins); if none or more than one remains, the answer is `unlabelled` with reason `tie`. Other `unlabelled` reasons: `empty` (nothing sounds), `no_template` (no eligible
   candidate), `low_coverage` (best coverage below the coverage floor, default 2/3). The reasons are checked in the order `empty`,
   `no_template`, `low_coverage`, `tie`, so each span has exactly one reason. A labelled chord is named as a roman
   numeral of the key in the frozen vocabulary (section 2); a chord outside that vocabulary is `unknown`. The labeller
   never returns a chord it did not select by this rule.
 - **FR-008** (planted ambiguous spans): The feature MUST ship a planted set of ambiguous spans for the labeller test,
   at least one per `unlabelled` reason (`empty`, `no_template`, `tie`, `low_coverage`), including an open fifth, a
-  fully diminished seventh over a bass outside the chord, an augmented triad over a bass outside the chord and a
-  chromatic cluster, each with its expected reason; and at least one span whose best chord is outside the vocabulary
+  fully diminished seventh with no root in the key's vocabulary over a bass outside the chord, an augmented triad over
+  a bass outside the chord and a chromatic cluster, each with its expected reason; and at least one span whose best chord is outside the vocabulary
   (expected `unknown`).
 - **FR-009** (realised classification): In the realised mode the labeller's romans take the place of the chord map's:
   a penultimate or final span that is `unlabelled` gives the location-level not-applicable entry `unlabelled_span`
