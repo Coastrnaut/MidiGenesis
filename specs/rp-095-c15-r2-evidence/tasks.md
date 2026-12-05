@@ -71,8 +71,8 @@ lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/featur
 
 ## Phase 11: Round-6 review (review-round6-C15)
 
-**Goal**: C15-R2 argument_note carries the current engineering status and no text slip. **Independent test**: `lit/C15.json` C15-R2 argument_note contains "(MG-630);" and "; within a song"; MG-630 state is pass on origin/main a3408665.
+**Goal**: C15-R2 argument_note carries the current engineering status and no text slip. **Independent test**: `lit/C15.json` C15-R2 argument_note contains "(MG-630);" and "; within a song"; MG-630 state is pass on origin/main ef73eb90.
 
-- [X] T028 Verify MG-630 state pass on origin/main:.autonomy/ledger.json (a3408665) and change the C15-R2 argument_note "(MG-630, merged, not yet gated)" to "(MG-630)", per review-round6-C15 fix 1 (stale)
+- [X] T028 Verify MG-630 state pass on origin/main:.autonomy/ledger.json (ef73eb90) and change the C15-R2 argument_note "(MG-630, merged, not yet gated)" to "(MG-630)", per review-round6-C15 fix 1 (stale)
 - [X] T029 Change "; Within a song" to "; within a song" in the C15-R2 argument_note, per review-round6-C15 fix 2 (partial)
 - [X] T030 Add a round-6 C15-R2 redteam_response item (answer_type c) and a wording_log entry with the previous wording; validate JSON and confirm 3 counted / 3 direct with integrate.py on a scratch copy (missing)

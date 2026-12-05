@@ -53,7 +53,7 @@ MVP = US2 (the logged closure is the only new evidence). US1 and US3 are consist
 
 ## Phase 7: Convergence
 
-- [X] T013 Lead: independent re-review of the C07-R2 changes in `docs/lab/paper/lit/C07.json` (dated C09 note sentence, argument note without IteraSong, one-line `no_direct_search` for the crash-time sub-question; the string form follows the standing lead decision and supersedes the object form in T009 and data-model.md), then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead) — done: lit/review-round3-C07.json (C07-R2 no_direct_search string and RP-063 trail, dated note sentences, argument notes), re-checked in review-round4/5-C07.json; ledger RP-063 done ef1b3dff
+- [X] T013 Lead: independent re-review of the C07-R2 changes in `docs/lab/paper/lit/C07.json` (dated C09 note sentence, argument note without IteraSong, one-line `no_direct_search` for the crash-time sub-question; the string form follows the standing lead decision and supersedes the object form in T009 and data-model.md), then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead) — done: lit/review-round3-C07.json (C07-R2 no_direct_search string and RP-063 trail, dated note sentences, argument notes), re-checked in review-round4/5-C07.json; ledger RP-063 done ac8ee31f
 
 ## Phase 8: Convergence
 

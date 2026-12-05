@@ -16,7 +16,7 @@ filter. Writes only lit/C14.json, search-log-C14.jsonl, screening-C14.csv; merge
 ## Context and baseline
 
 Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C14.json`
-(after f274dff4): C14-R3 status `narrowed`. Counted links in `claim-evidence-matrix.csv`: Mouret and Clune 2015
+(after 560379dd): C14-R3 status `narrowed`. Counted links in `claim-evidence-matrix.csv`: Mouret and Clune 2015
 (MAP-Elites, arXiv 1504.04909, indirect), Pugh et al. 2016 (Quality Diversity, Frontiers in Robotics and AI, indirect),
 Bradley et al. 2024 (QDAIF, arXiv 2310.13032, creative text; review lowered it to indirect; shares Clune and Stanley
 with the first two, so at most two independent sources). Jonsson et al. 2026 (arXiv 2606.09780, QD in sound generation)

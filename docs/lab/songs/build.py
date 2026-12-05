@@ -2,11 +2,14 @@
 H = melody written by the AI as THEMEs whose length equals the harmony loop and whose strong beats sit on chord tones.
 E = the same plan with the melody given to the top cookbook lead engine (with a REGISTER).
 Writes NAME_H.mgl / NAME_E.mgl here, compiles seeds 1-3 into OUT, analyzes and fit-checks; prints a summary.
+Every compiled song is also kept in out/experiments/lab-songs/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py).
 Usage: python -I build.py OUT_DIR"""
 import json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.join(HERE, "..", "..", "..", "build", "windows-msvc", "Release", "midigenesis.exe")
+sys.path.insert(0, os.path.join(HERE, ".."))
+from keep_songs import Songs, command_of  # noqa: E402
 SEEDS = [1, 2, 3]
 
 SONGS = {
@@ -120,6 +123,7 @@ def run(args):
 
 def main(out):
     os.makedirs(out, exist_ok=True)
+    songs = Songs("lab-songs")
     summary = {}
     for name, s in SONGS.items():
         for ver in ("H", "E"):
@@ -136,6 +140,7 @@ def main(out):
                 c = run(["mgl", "compile", path, "--seed", str(seed), "--out", mid, "--project", proj])
                 if c.returncode:
                     print(name, ver, seed, "COMPILE FAILED", c.stdout[-300:], c.stderr[-300:]); continue
+                songs.keep(mid, ver, name, seed, command=command_of(c.args), sources=[path, proj])
                 a = json.loads(run(["analyze", proj] + (["--weights", s["weights"]] if s["weights"] else [])).stdout)
                 f = json.loads(subprocess.run([sys.executable, "-I", os.path.join(HERE, "fit.py"), proj], capture_output=True, text=True).stdout)
                 leads = {k: x for k, x in f.items() if x["role"] == "lead"}

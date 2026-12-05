@@ -36,6 +36,6 @@ recomputed hash of a file in `docs/pdf/` (Huang et al. -> `arxiv-2503.16669.pdf`
 - **Rationale**: owner's counterargument rule; reviewer judged the current note sound, so changes are additive.
 
 ## D6 Concurrency on `lit/C13.json`
-- **Decision**: Phase B only after "proceed"; re-read the file (commit f274dff4 state or later) immediately before each
+- **Decision**: Phase B only after "proceed"; re-read the file (commit 560379dd state or later) immediately before each
   edit and change only C13-R1 keys.
 - **Rationale**: another agent edits the file in Phase A; sibling features edit other reasons.

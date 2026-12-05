@@ -6,7 +6,7 @@
 
 ## Summary
 
-Map every `scripts/r6` path named in research-owned files to the flat `scripts/experiments` layout of main d1175cdc0
+Map every `scripts/r6` path named in research-owned files to the flat `scripts/experiments` layout of main 4a585afd5
 (research.md D1, table in `docs/lab/round6/experiments-path-map.md`), rewrite the Round 6 plan generator sources with
 that map outside frozen experiment entry text, dedupe file lists, regenerate the plan, add a dated preamble note for
 frozen entries, switch the two eng-support lines, and check entry hashes, the validator and determinism.

@@ -1,6 +1,6 @@
 # RP-176 fixes for C16
 
-Source audit: docs/lab/paper/audit/reread-C16.json (pin bedb6b5b). lit/C16.json was unchanged since the pin, so every
+Source audit: docs/lab/paper/audit/reread-C16.json (pin 541a5aa6). lit/C16.json was unchanged since the pin, so every
 record fix compared current == pinned. Each change has one wording_log entry dated 2026-12-04.
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |

@@ -140,7 +140,7 @@ the claim(s) it serves and what result would falsify the hypothesis.
 
 ## Assumptions
 
-- The pinned revision is the branch base `089194fa` (research/paper line); source locations refer to it.
+- The pinned revision is the branch base `f008bc68` (research/paper line); source locations refer to it.
 - "Latest review" means the highest-numbered `review-round*-CXX.json` plus any grouped review or re-review file that
   includes CXX; red-team files are `redteam-CXX.json`.
 - Round 5 status is read from `.autonomy/ledger.json` on `origin/main` (4 of 32 passed on 2026-12-03); pending features

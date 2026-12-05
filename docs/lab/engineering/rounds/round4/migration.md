@@ -1,13 +1,13 @@
 # Round 4 activation (MG-582)
 
 The owner started Round 4 (AI-first studio) in chat on 2026-12-01 with the plan `docs/lab/engineering/rounds/round4/round4-plan.md`
-(MG-582..MG-610). Baseline [04ae2f5](https://github.com/Coastrnaut/MidiGenesis/commit/fbfda16b65e1ec5d287486946077a092e0eec02a):
+(MG-582..MG-610). Baseline [fbfda16](https://github.com/Coastrnaut/MidiGenesis/commit/fbfda16b65e1ec5d287486946077a092e0eec02a):
 581 records, 579 pass, 2 blocked (owner holds MG-010 and MG-135).
 
 ## What MG-582 changed
 
 - The Round 3 AutoCreator is archived byte for byte as `docs/lab/engineering/rounds/archive/autocreator-round3.md` (same committed bytes as
-  `autocreator.md` at 04ae2f5). The root `autocreator.md` is now the Round 4 specification: owner decisions, baseline,
+  `autocreator.md` at fbfda16). The root `autocreator.md` is now the Round 4 specification: owner decisions, baseline,
   design principles, the cumulative rules still in force, gate targets, the feature index and the 29 owner entries
   with their Spec Kit prompts. Only the heading separator changed (`-` to the em dash used by every earlier plan, so
   the cumulative parsers read it); `scripts/round4_migration_check.py` proves the entries equal the owner plan.

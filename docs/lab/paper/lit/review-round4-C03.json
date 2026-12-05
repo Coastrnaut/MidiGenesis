@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round4-C03",
  "date": "2026-12-03",
- "scope": "Round-4 independent re-review of C03 (RP-046..RP-049, RP-120) after commit a5904a33 (reconciliation of red team RP-140): the 13 entries with merged_from redteam-RP-140 (9 reason contrary, 4 claim_contrary), the AffectMachine unit-of-analysis fix, the directness of the single weak cases (MorpheuS R1/R2, Aspromallis and Gold, Brown 2004), the why/because tests for the conceded R3, every redteam_response against lit/redteam-C03.json, revised_claim, wording_log and argument-nodes/C03.md. Sorts after review-round3-C03.json, so its link verdicts override round 3 for the same reason+work_key.",
+ "scope": "Round-4 independent re-review of C03 (RP-046..RP-049, RP-120) after commit c02dbf64 (reconciliation of red team RP-140): the 13 entries with merged_from redteam-RP-140 (9 reason contrary, 4 claim_contrary), the AffectMachine unit-of-analysis fix, the directness of the single weak cases (MorpheuS R1/R2, Aspromallis and Gold, Brown 2004), the why/because tests for the conceded R3, every redteam_response against lit/redteam-C03.json, revised_claim, wording_log and argument-nodes/C03.md. Sorts after review-round3-C03.json, so its link verdicts override round 3 for the same reason+work_key.",
  "method": "Identity: Crossref (Anticipation-RNN, Wiafe-Franti, Dash-Agres, Yin 2023, ChatMusician, MorpheuS, AffectMachine, Brown; MusicAgent EMNLP demo DOI 10.18653/v1/2023.emnlp-demo.21 found by bibliographic query) and DataCite (arXiv DOIs 2402.14285, 1606.05572, 2010.06230, 2310.11954, 2408.04667, 2511.03942, 2404.18081, 2407.21531; Zenodo 851176, 849860). OpenAlex not used: daily budget exhausted. sha256 of all 13 docs/pdf copies recomputed: all equal to the records (also MorpheuS 7d00aaa2..., Aspromallis 767b3b5e..., Brown f242c808..., Wallis 50efd38e...; AffectMachine publisher PDF 49be481a..., the record's hash is the PMC XML). Text extracted with pdftotext -layout; every locator read by the reviewer; Dash-Agres Table 1 re-counted from the extracted rows; AffectMachine F values checked against R2.",
  "links": [
   {
@@ -277,7 +277,7 @@
   {
    "reason": "C03-R2",
    "verdict": "unchanged since round 3 (adequate)",
-   "comment": "Commit a5904a33 did not change either no_direct_search string; its 14 new search-log lines are identity lookups and one full-text check, each with the OpenAlex-budget note. Wiafe Sec 5 (structure manipulated in none of 18 studies) independently supports the R2 'no form study' conclusion."
+   "comment": "Commit c02dbf64 did not change either no_direct_search string; its 14 new search-log lines are identity lookups and one full-text check, each with the OpenAlex-budget note. Wiafe Sec 5 (structure manipulated in none of 18 studies) independently supports the R2 'no form study' conclusion."
   },
   {
    "reason": "C03-R4",

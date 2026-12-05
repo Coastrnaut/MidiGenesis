@@ -2,7 +2,7 @@
  "reviewer": "independent-review-round15-agents",
  "date": "2026-12-04",
  "scope": "RP-179 T014 independent verification of the 14 candidates in docs/lab/paper/peer-review/agents.json (field agents; claims C01, C04, C05, C06, C11, C12) and of the objection checks named in the launch message (agents-01..06).",
- "method": "Identity via python -I tools/oa.py --who verifier-agents get (14 free lookups). Full text: each arXiv PDF downloaded myself into out/rp179/verify/agents/ at least 3 s apart, sha256 recorded, text with pdftotext -layout; locators and numbers checked against tables and text. Code checks read-only via git show 6e97dd06:<path>. Manuscript checks by line in docs/lab/paper/manuscript.md and docs/lab/round6/paper-code-mismatches.md. No keyword searches, no paid calls.",
+ "method": "Identity via python -I tools/oa.py --who verifier-agents get (14 free lookups). Full text: each arXiv PDF downloaded myself into out/rp179/verify/agents/ at least 3 s apart, sha256 recorded, text with pdftotext -layout; locators and numbers checked against tables and text. Code checks read-only via git show f30c9b8d:<path>. Manuscript checks by line in docs/lab/paper/manuscript.md and docs/lab/round6/paper-code-mismatches.md. No keyword searches, no paid calls.",
  "full_text": [
   {
    "work_key": "doi:10.48550/arxiv.2211.10435",
@@ -310,17 +310,17 @@
   },
   {
    "objection": "agents-04",
-   "check": "Does the shipped reviser accept or reject by the critic's metrics (pin 6e97dd06, read only)",
+   "check": "Does the shipped reviser accept or reject by the critic's metrics (pin f30c9b8d, read only)",
    "result": "Yes. proposeRevisions takes the guarded objectives from critique.metrics when the request gives none (src/orchestration/revision_specialist.cpp:66-75), rejects a candidate that does not reduce the finding metric's deviation (:238-249) or that regresses any guarded objective beyond maxRegression (:252-268), and accepts otherwise (:282-285). The default critic metric list is melody.stepwise_ratio, melody.leap_recovery, interval.gap_fill, harmony.dissonance_rate, harmony.chord_tone_ratio, rhythm.accent_alignment (src/evolution/critic_guided.cpp:290-291, used by src/orchestration/independent_critic.cpp:68, :75). Both metrics the paper reports as gameable, melody.leap_recovery and rhythm.accent_alignment (manuscript.md:1892-1894), are in this default list; accent alignment is also misassigned in X6 (manuscript.md:445) and gap fill is reported inflatable (manuscript.md:1893-1894), so the shipped default loop does gate on metrics the paper's own audit flags.",
    "holds": "holds",
-   "file_line": "6e97dd06:src/orchestration/revision_specialist.cpp:66-75, 238-268; 6e97dd06:src/evolution/critic_guided.cpp:290-291; 6e97dd06:src/orchestration/independent_critic.cpp:68,75"
+   "file_line": "f30c9b8d:src/orchestration/revision_specialist.cpp:66-75, 238-268; f30c9b8d:src/evolution/critic_guided.cpp:290-291; f30c9b8d:src/orchestration/independent_critic.cpp:68,75"
   },
   {
    "objection": "agents-06",
-   "check": "budget.cpp input bound, worst-case cost, no configured price, over-cap approver (pin 6e97dd06)",
+   "check": "budget.cpp input bound, worst-case cost, no configured price, over-cap approver (pin f30c9b8d)",
    "result": "estimateInputTokensUpperBound (lines 78-90) sums characters of system text, turns, tool calls and results, tool definitions and output schema, then returns (chars+1)/2 + 16 per turn (+1 turn for the preamble) at line 89: a heuristic, not a tokenizer count. Preflight cost (lines 251-255) sets worst.inputTokens = that estimate and worst.outputTokens = maxTokens with no cache tokens, so all input is priced at the base input rate; estimateCost (lines 40-70) would add cache-write prices only for reported cache tokens. With a cost limit set and no configured price, preflight raises a Cost crossing 'the cost limit cannot be enforced' (lines 256-257), which is refused unless an approver approves (line 269); with no cost limit (maxCost 0) no money check runs. Any crossing, including cost, is sent if the approver returns true (line 269) and is recorded as approvedOverCap. Additional finding: when maxTokens <= 0 the output term is 0 (line 235), so the per-call output bound holds only for a declared max_tokens.",
    "holds": "holds",
-   "file_line": "6e97dd06:src/ai/budget.cpp:40-70, 78-90, 234-235, 251-257, 269"
+   "file_line": "f30c9b8d:src/ai/budget.cpp:40-70, 78-90, 234-235, 251-257, 269"
   },
   {
    "objection": "agents-01",
@@ -348,7 +348,7 @@
    "check": "Newest Opus rather than a dated snapshot (pin source); Silent Updates Table 6",
    "result": "selectNewestOpus (src/ai/claude_connect.cpp:229-243) picks the non-retired Opus-line model with the newest created_at from the key's model list ('newest Opus model available to this key'), called at :390; the choice is remade at each connect, so nothing pins one version. The selected id is whatever the list returns; the recorded id is claude-opus-5-5 (manuscript.md:469, :1225). The served model is read from the response (src/qt/claude.cpp:130) but no runtime check compares it with the request; the only comparison found is in smoke evidence and only for local models (src/ai/smoke_evidence.cpp:232-233). manuscript.md:1225-1227 already concedes 'versions are recorded, not pinned, and no check compares the requested with the served model'. Silent Updates Table 6 caption: Anthropic alone names a pinned evaluated snapshot (M1); no provider supports the round-trip (M2) or version-binds policy (M6). Holds; the agents-05 sub-claim 'at least 20-28 runs for one clean contrast' misreads Tan et al. (counts are for every top-20 entry of a board).",
    "holds": "holds",
-   "file_line": "6e97dd06:src/ai/claude_connect.cpp:229-243, 390; 6e97dd06:src/qt/claude.cpp:130; 6e97dd06:src/ai/smoke_evidence.cpp:232-233; docs/lab/paper/manuscript.md:1225-1227; out/rp179/verify/agents/2608.11803.txt:326-330"
+   "file_line": "f30c9b8d:src/ai/claude_connect.cpp:229-243, 390; f30c9b8d:src/qt/claude.cpp:130; f30c9b8d:src/ai/smoke_evidence.cpp:232-233; docs/lab/paper/manuscript.md:1225-1227; out/rp179/verify/agents/2608.11803.txt:326-330"
   }
  ],
  "claims": [],

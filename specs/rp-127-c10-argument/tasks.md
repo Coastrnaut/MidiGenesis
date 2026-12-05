@@ -98,7 +98,7 @@ adversarial check"; the lead merges the node into argument-map.md.
 
 ## Phase 10: Code alignment (paper-code-mismatches item(s) 9, 2026-12-03)
 
-**Goal**: paper text for C10 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C10 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T033 Verify the code facts of paper-code-mismatches item(s) 9 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/ai/privacy.cpp:250-258 (tool-result content not redacted), include/midigenesis/ai/provider.h:47-51; no loopback-bind check
 - [X] T034 Correct `docs/lab/paper/lit/C10.json` to match the code, neutrally and without product promises: C10-R1 and C10-R2 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files

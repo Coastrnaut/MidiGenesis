@@ -8,6 +8,8 @@ usage: python -I x8_run.py BINDIR OUTDIR
   OUTDIR  raw output directory (gitignored), e.g. out/paper-exp/x8
 Writes OUTDIR/attempts.jsonl (every command, full stdout/stderr), rows.jsonl (one per plan file),
 proxy_rows.jsonl (parser-only proxy cells), cells.jsonl (all recorded cells used), manifest.json.
+Earlier jsonl files in OUTDIR are renamed to <name>.<utc>.jsonl, never deleted; every compiled song is also kept in
+out/experiments/paper-x8/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py).
 """
 import json
 import os
@@ -17,7 +19,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # docs/lab: keep_songs
 from common import canonical_events, load_project, sha256, summary  # noqa: E402
+from keep_songs import Songs, command_of, set_aside  # noqa: E402
 
 PINNED = {"midigenesis.exe": "d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7",
           "midigenesis_ws.exe": "69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371"}
@@ -66,8 +70,8 @@ def main() -> int:
     exe = os.path.join(bindir, "midigenesis.exe")
     os.makedirs(out, exist_ok=True)
     for name in ("attempts.jsonl", "rows.jsonl", "proxy_rows.jsonl", "cells.jsonl"):
-        if os.path.exists(os.path.join(out, name)):
-            os.remove(os.path.join(out, name))
+        set_aside(os.path.join(out, name))  # keep an earlier run's logs (RP-185)
+    songs = Songs("paper-x8")
     log = os.path.join(out, "attempts.jsonl")
     inputs = {PROMPTS: sha256(PROMPTS), REPORT: sha256(REPORT)}
     prompts = {p["id"]: p for p in json.load(open(PROMPTS, encoding="utf-8"))["prompts"]}
@@ -99,6 +103,10 @@ def main() -> int:
             os.makedirs(d, exist_ok=True)
             a_ok, a = compile_plan(exe, plan, c["seed"], os.path.join(d, cid + "_a"), log)
             row["compile_rc"] = a["rc"]
+            arm, model = f"{provider}-{c['arm']}", c.get("model") or provider
+            if a_ok:
+                songs.keep(os.path.join(d, cid + "_a.mid"), arm, f"{c['prompt']}_a", c["seed"], model,
+                           command_of(a["argv"]), [plan, os.path.join(d, cid + "_a.mgproj")])
             row["compile_stdout"] = a["stdout"]
             row["compile_diag_codes"] = sorted(set(re.findall(r": (?:warning|note|error) ([a-z0-9_.]+):", a["stderr"])))
             row["fallback_lines"] = sum(1 for l in a["stdout"].splitlines() if "fallback" in l.lower())
@@ -109,12 +117,14 @@ def main() -> int:
                 b_ok, b = compile_plan(exe, plan, c["seed"], os.path.join(d, cid + "_b"), log)
                 row["second_ok"] = b_ok
                 if b_ok:
+                    songs.keep(os.path.join(d, cid + "_b.mid"), arm, f"{c['prompt']}_b", c["seed"], model,
+                               command_of(b["argv"]), [plan, os.path.join(d, cid + "_b.mgproj")])
                     row["midi_sha256_b"] = sha256(os.path.join(d, cid + "_b.mid"))
                     row["identical_bytes"] = row["midi_sha256_a"] == row["midi_sha256_b"]
                     row["identical_events"] = canonical_events(pa) == canonical_events(load_project(os.path.join(d, cid + "_b.mgproj")))
                 rt = os.path.join(d, cid + "_rt")
                 r1 = run([exe, "mgl", "decompile", os.path.join(d, cid + "_a.mgproj"), "--out", rt + ".mgl"], log)
-                # Counts mentions of the code; on builds from main 7ab065e2 (MG-665) it reports notes moved to overflow
+                # Counts mentions of the code; on builds from main f75e3cb3 (MG-665) it reports notes moved to overflow
                 # lanes, not dropped (x8_analyze.py splits dropped from moved).
                 row["rt_overlap_warnings_text"] = (r1["stdout"] + r1["stderr"]).count("mgl.decompile.overlap")
                 row["rt_decompile_rc"] = r1["rc"]
@@ -123,6 +133,8 @@ def main() -> int:
                               "--project", rt + ".mgproj"], log)
                     row["rt_compile_rc"] = r2["rc"]
                     if r2["rc"] == 0:
+                        songs.keep(rt + ".mid", arm, f"{c['prompt']}_rt", c["seed"], model, command_of(r2["argv"]),
+                                   [rt + ".mgl", rt + ".mgproj"])
                         from collections import Counter
                         ea, eb = canonical_events(pa), canonical_events(load_project(rt + ".mgproj"))
                         ca, cb = Counter(ea), Counter(eb)
@@ -162,6 +174,7 @@ def main() -> int:
                 req = json.loads(pj.get("metadata", {}).get("request", "{}") or "{}")
                 row["request_preset"] = req.get("preset")
                 row["mid_sha256"] = sha256(base + ".mid")
+                songs.keep(base + ".mid", arm, prompt, seed, command=command_of(rec["argv"]), sources=[base + ".mgproj"])
             pout.write(json.dumps(row) + "\n")
     pout.close()
 

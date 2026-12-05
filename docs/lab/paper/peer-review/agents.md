@@ -1,6 +1,6 @@
 # RP-179 referee report: LLM agents, planning, tool use, self-correction and multi-agent systems (field `agents`)
 
-Simulated referee for the RP-179 peer-review panel; not a real review. Results refer to the pinned build 6e97dd06.
+Simulated referee for the RP-179 peer-review panel; not a real review. Results refer to the pinned build f30c9b8d.
 
 ## Reviewer and venue lens
 
@@ -66,7 +66,7 @@ C11 declares itself design rationale with no evaluation, and no counted study ev
 
 ### agents-06 (C12-R1; overclaim; prior status: new)
 
-C12 says reservation and caps 'bound LLM spend by construction'. At the pin, the preflight bound is a heuristic, not a construction: the input upper bound is (characters + 1)/2 plus 16 tokens per turn (src/ai/budget.cpp:78-90 at 6e97dd06), which is not guaranteed to cover provider-side tokens (tool-use preambles, the served model's tokenizer, which C11 itself says differs across models) and is not validated against reported usage; the worst-case cost prices all input at the base input rate (budget.cpp:251-255), so cache-write pricing is outside the preflight if caching is ever enabled; a request with no configured price cannot be bounded in money, and an over-cap approver may approve a crossing. Billed hidden reasoning cannot be verified by the client, and relays can alter effort and usage fields without errors (Zhang et al. 2026, preprint: six of seven commercial relays failed an effort audit). What holds by construction is the request count and the declared max_tokens per call; the input and money bounds are estimates.
+C12 says reservation and caps 'bound LLM spend by construction'. At the pin, the preflight bound is a heuristic, not a construction: the input upper bound is (characters + 1)/2 plus 16 tokens per turn (src/ai/budget.cpp:78-90 at f30c9b8d), which is not guaranteed to cover provider-side tokens (tool-use preambles, the served model's tokenizer, which C11 itself says differs across models) and is not validated against reported usage; the worst-case cost prices all input at the base input rate (budget.cpp:251-255), so cache-write pricing is outside the preflight if caching is ever enabled; a request with no configured price cannot be bounded in money, and an over-cap approver may approve a crossing. Billed hidden reasoning cannot be verified by the client, and relays can alter effort and usage fields without errors (Zhang et al. 2026, preprint: six of seven commercial relays failed an effort audit). What holds by construction is the request count and the declared max_tokens per call; the input and money bounds are estimates.
 
 - Basis: openalex:W7241633487
 - Prior answer: red team RP-149 (assertionoutline.md C12 counterargument) called the claim near-tautological for spend; it did not test whether the bound is constructed or estimated
@@ -92,7 +92,7 @@ C06-R3 recommends a small fixed round limit with resampling as the alternative u
 
 ### agents-09 (C01-R3; method; prior status: answer_insufficient)
 
-X8's 30 prompts are the benchmark's tuning prompts (Appendix A row on 7e3a7591: after the pin 'the parser reads the stated key in all 30 tuning prompts'; Appendix B: 'matched subset of tuning prompts'). The post-pin parser fix was therefore made on the evaluation prompts, and the plan prompt and repair hints may have been developed on them too. Any later LLM-versus-parser or plan-versus-brief contrast on these prompts measures fit to the tuning set. The debate re-analysis by Lian (2026) shows how parser coverage alone can create or remove an apparent effect, which X8's key contrast already concedes.
+X8's 30 prompts are the benchmark's tuning prompts (Appendix A row on 1fe09d72: after the pin 'the parser reads the stated key in all 30 tuning prompts'; Appendix B: 'matched subset of tuning prompts'). The post-pin parser fix was therefore made on the evaluation prompts, and the plan prompt and repair hints may have been developed on them too. Any later LLM-versus-parser or plan-versus-brief contrast on these prompts measures fit to the tuning set. The debate re-analysis by Lian (2026) shows how parser coverage alone can create or remove an apparent effect, which X8's key contrast already concedes.
 
 - Basis: openalex:W7242542998
 - Prior answer: manuscript.md Sec 7 External validity ('30 development prompts') and Sec 5.8 (key contrast is parser coverage); neither names the overlap between tuning and evaluation prompts
@@ -162,4 +162,4 @@ Findings, locators and URLs are in peer-review/agents.json. Full texts are under
 - Keyword searches (2 of the 12 allowed): 'grammar constrained decoding music ABC notation language model' (no music constrained-decoding study found); 'multi-agent music composition single agent baseline LLM' (no new budget-matched music study; ComposerX first). No further searches, to save the shared daily budget.
 - Known-item lookups (free `get` for identity): PAL, Logic-LM, LLM-Modulo, Grammar-Constrained Decoding, SCoRe, Yuan et al. (numerical nondeterminism).
 - Full text: all 14 candidates downloaded from arXiv (3 s between requests) and read with pdftotext; none is abstract-only. Seen in the chase but not read in full and not listed as candidates: 'Mighty Models, Terrible Teammates' (arXiv 2612.01514), 'Language model teams as distributed systems' (PNAS 2026), 'Scaling Inference-Time Compute with Teams of Coding Agents' (arXiv 2610.17471), 'How Far Can Pretrained LLMs Go in Symbolic Music?' (arXiv 2601.22764), 'API-TAIL' (arXiv 2610.36801).
-- Code read (no change): src/ai/budget.cpp at the pin 6e97dd06 (lines 78-90 input estimate; 234-275 preflight; 300-325 charging).
+- Code read (no change): src/ai/budget.cpp at the pin f30c9b8d (lines 78-90 input estimate; 234-275 preflight; 300-325 charging).

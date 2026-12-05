@@ -11,7 +11,7 @@ Sources: S380, S327, S310, S396, S397, S398 (docs/lab/engineering/research/sourc
 | S327 Louie et al. 2020 | Non-deterministic generative output frustrates users when it does not match intent | Results that fail checks are kept as candidates with a reason, not silently dropped or applied | Hide failed candidates | candidate-failed-checks message |
 | S380 Nielsen heuristic 9 | Help users recognise, diagnose and recover from errors | Every message names the next step | Error codes | Parts check |
 
-## Today's studio (source at e637254)
+## Today's studio (source at de63700)
 
 - Close: "Save changes before closing?" with Save, Discard, Cancel; no statement of what is safe.
 - Start: "A recovery journal was found. Restore the last autosaved state?" yes/no; Studio 2.0 replaces this with the

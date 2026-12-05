@@ -5431,7 +5431,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Only provenance fields changed in baf9e8dc. Verdict unchanged."
+    "notes": "Only provenance fields changed in 84c300fe. Verdict unchanged."
    },
    "counted": true
   },
@@ -5512,7 +5512,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged in baf9e8dc; restated so this file is complete for R1."
+    "notes": "Unchanged in 84c300fe; restated so this file is complete for R1."
    },
    "counted": true
   },
@@ -6021,7 +6021,7 @@
    "review": {
     "reviewer": "independent-review-round7-C01",
     "identity": "ok (DataCite; OpenAlex W7168327706 as recorded)",
-    "locator_checked": "yes (unchanged in 69c574b4)",
+    "locator_checked": "yes (unchanged in ef7b6272)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
@@ -7105,7 +7105,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Changed in 5ed78eda: entailment now restricted to surface families (length, metre, range, leaps, literal repetition) with key only through a calibrated hybrid rule (0.750 literal-profile agreement, 0.890 hybrid; Sec 3.2, Table 19), and 'whose output is checked' became 'that holds written constraints'. This is the round-7 proposed text verbatim and matches the source; previous_entailment kept. Verification marker cleared. Verdict supports, directness direct for the narrowed reason (restated). Residual, not a counting issue: the link limitations still say 'two authors, unreviewed'; 'non-peer-reviewed' would match the argument_note and contrary note."
+    "notes": "Changed in a4db57e2: entailment now restricted to surface families (length, metre, range, leaps, literal repetition) with key only through a calibrated hybrid rule (0.750 literal-profile agreement, 0.890 hybrid; Sec 3.2, Table 19), and 'whose output is checked' became 'that holds written constraints'. This is the round-7 proposed text verbatim and matches the source; previous_entailment kept. Verification marker cleared. Verdict supports, directness direct for the narrowed reason (restated). Residual, not a counting issue: the link limitations still say 'two authors, unreviewed'; 'non-peer-reviewed' would match the argument_note and contrary note."
    },
    "counted": true
   },
@@ -7186,7 +7186,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Changed in 5ed78eda: finding now 'Averaged over 15 LLMs, per-constraint pass was about 41% at k = 8 but all eight held only 5.7%' with Fig. 1 p.6 added to the locator; Fig. 1 caption gives 40.7% vs 5.7% over the 15-model pool. Accurate. Limitations now carry the author's conclusion that only raising per-constraint reliability helps, but phrase it as bearing 'on the realiser only by analogy'; the round-7 point was that this conclusion also points toward the training route (raising per-constraint reliability is what verifier training does). Not false, but the training-route reading is dropped; wording proposal below. Verdict supports, directness indirect, music_domain false (restated). review_status and the verification marker cleared."
+    "notes": "Changed in a4db57e2: finding now 'Averaged over 15 LLMs, per-constraint pass was about 41% at k = 8 but all eight held only 5.7%' with Fig. 1 p.6 added to the locator; Fig. 1 caption gives 40.7% vs 5.7% over the 15-model pool. Accurate. Limitations now carry the author's conclusion that only raising per-constraint reliability helps, but phrase it as bearing 'on the realiser only by analogy'; the round-7 point was that this conclusion also points toward the training route (raising per-constraint reliability is what verifier training does). Not false, but the training-route reading is dropped; wording proposal below. Verdict supports, directness indirect, music_domain false (restated). review_status and the verification marker cleared."
    },
    "counted": true
   },
@@ -9643,7 +9643,7 @@
     "finding_accurate": "partly (unchanged since round 2: serialisation and derivation-time filtering, not commit-time stale detection)",
     "verdict": "partial",
     "directness": "direct",
-    "notes": "Not changed by 298a419f; restated so the R1 partial verdict is explicit next to the R3 decision below."
+    "notes": "Not changed by bf51c2f3; restated so the R1 partial verdict is explicit next to the R3 decision below."
    },
    "counted": false
   },
@@ -15552,11 +15552,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (Crossref ACM MM 2020; prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15579,11 +15579,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15606,11 +15606,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15633,11 +15633,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15660,11 +15660,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15687,11 +15687,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15714,11 +15714,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": false
   },
@@ -15741,11 +15741,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": false
   },
@@ -15772,7 +15772,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated: supports, direct. df6e4176 added to limitations the two Correctness ratings where generated drums were rated below real: Rhythm 3.56 vs 3.59 and Pitch 3.39 vs 3.42 (Table 4, Ours vs Real rows by cell position): exact. Grooviness 3.31 (0.15) vs CNSL-Seq 3.01 (0.15) and Real 3.17 (0.16) unchanged and exact; 3.31-0.15 = 3.01+0.15 = 3.16, so the intervals touch as stated."
+    "notes": "Restated: supports, direct. d00087cb added to limitations the two Correctness ratings where generated drums were rated below real: Rhythm 3.56 vs 3.59 and Pitch 3.39 vs 3.42 (Table 4, Ours vs Real rows by cell position): exact. Grooviness 3.31 (0.15) vs CNSL-Seq 3.01 (0.15) and Real 3.17 (0.16) unchanged and exact; 3.31-0.15 = 3.01+0.15 = 3.16, so the intervals touch as stated."
    },
    "counted": true
   },
@@ -15795,11 +15795,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (OpenAlex W4415445931 and Crossref 10.1016/j.eswa.2025.130059 in round 6; arXiv v2 re-downloaded this round, hash-identical)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15822,11 +15822,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15849,11 +15849,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15876,11 +15876,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15903,11 +15903,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15930,11 +15930,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15957,11 +15957,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -15984,11 +15984,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -16011,11 +16011,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -16038,11 +16038,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -16065,11 +16065,11 @@
    "review": {
     "reviewer": "independent-review-round8-C16",
     "identity": "ok (prior rounds)",
-    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in d00087cb except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in d00087cb."
    },
    "counted": true
   },
@@ -16096,7 +16096,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16123,7 +16123,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16150,7 +16150,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16177,7 +16177,7 @@
     "finding_accurate": "partly (carried forward) (carried forward)",
     "verdict": "partial",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16204,7 +16204,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16231,7 +16231,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16312,7 +16312,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16339,7 +16339,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16366,7 +16366,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16393,7 +16393,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16420,7 +16420,7 @@
     "finding_accurate": "partly (carried forward) (carried forward)",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16447,7 +16447,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16501,7 +16501,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16528,7 +16528,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16555,7 +16555,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16582,7 +16582,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16636,7 +16636,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16663,7 +16663,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16690,7 +16690,7 @@
     "finding_accurate": "partly (carried forward) (carried forward)",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16744,7 +16744,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16771,7 +16771,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16798,7 +16798,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": true
   },
@@ -16825,7 +16825,7 @@
     "finding_accurate": "yes (carried forward)",
     "verdict": "partial",
     "directness": "direct",
-    "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+    "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits c67a4978 or b58910aa."
    },
    "counted": false
   },
@@ -16852,7 +16852,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Supports the first clause of the rewritten R1 (within-album sound consistency is measurable: smaller timbral transitions within albums than in DJ sets or random EDM selections). Its baseline is DJ sets and random selections, not a same-artist baseline, so it does not support the 'more similar than the same artist's other albums' clause; indirect (mix-level, one author's collection)."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Supports the first clause of the rewritten R1 (within-album sound consistency is measurable: smaller timbral transitions within albums than in DJ sets or random EDM selections). Its baseline is DJ sets and random selections, not a same-artist baseline, so it does not support the 'more similar than the same artist's other albums' clause; indirect (mix-level, one author's collection)."
    },
    "counted": true
   },
@@ -16906,7 +16906,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 directly in its audio sense: same-album train/test beats separate-album for artist ID (the album effect). Direct only under the C18 R1-audio rule; for the MIDI-plan claim 0 direct."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 directly in its audio sense: same-album train/test beats separate-album for artist ID (the album effect). Direct only under the C18 R1-audio rule; for the MIDI-plan claim 0 direct."
    },
    "counted": true
   },
@@ -16933,7 +16933,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 (album split far below song split). Overlaps Mandel's uspop2002/artist20 material, so not fully independent. Direct under the R1-audio rule only."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 (album split far below song split). Overlaps Mandel's uspop2002/artist20 material, so not fully independent. Direct under the R1-audio rule only."
    },
    "counted": true
   },
@@ -16987,7 +16987,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. No change in c715c590; verdict and indirect label carried. Single untested run (weaker support), as the node says."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. No change in b9819a6b; verdict and indirect label carried. Single untested run (weaker support), as the node says."
    },
    "counted": true
   },
@@ -17014,7 +17014,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. No change; opera audio, indirect. Node now says 'Krause on opera audio' (round-4 fix applied)."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. No change; opera audio, indirect. Node now says 'Krause on opera audio' (round-4 fix applied)."
    },
    "counted": true
   },
@@ -17041,7 +17041,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Argument_note figures verified (best F1 0.73 vs annotator F1 0.75-0.78, kappa 0.51). The paper's other kappa of 0.73 is annotator agreement on phrase labels, not an F1; the note uses the right figures."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Argument_note figures verified (best F1 0.73 vs annotator F1 0.75-0.78, kappa 0.51). The paper's other kappa of 0.73 is annotator agreement on phrase labels, not an F1; the note uses the right figures."
    },
    "counted": true
   },
@@ -17068,7 +17068,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged since round 4; countable."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged since round 4; countable."
    },
    "counted": true
   },
@@ -17095,7 +17095,7 @@
     "finding_accurate": "partly (listener memory within one work)",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged; qualifier only, not counted."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged; qualifier only, not counted."
    },
    "counted": false
   },
@@ -17122,7 +17122,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Round-4 entailment fix applied ('can be measured against random orders'; 17% vs 9%). Indirect (audio features; R3 is not an audio reason)."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Round-4 entailment fix applied ('can be measured against random orders'; 17% vs 9%). Indirect (audio features; R3 is not an audio reason)."
    },
    "counted": true
   },
@@ -17149,7 +17149,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Node now cites it only for a checkable transition objective (round-4 fix applied)."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Node now cites it only for a checkable transition objective (round-4 fix applied)."
    },
    "counted": true
   },
@@ -17176,7 +17176,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
    },
    "counted": true
   },
@@ -17203,7 +17203,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
    },
    "counted": true
   },
@@ -17230,7 +17230,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
    },
    "counted": true
   },
@@ -17257,7 +17257,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged. Counted direct link, but the node warrant for R4 lists Yin, Choi and Batlle-Roca and omits SSIMuse; harmless, the warrant can name it."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged. Counted direct link, but the node warrant for R4 lists Yin, Choi and Batlle-Roca and omits SSIMuse; harmless, the warrant can name it."
    },
    "counted": true
   },
@@ -17284,7 +17284,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Indirect restated so the round-2 'direct' label does not return."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Indirect restated so the round-2 'direct' label does not return."
    },
    "counted": true
   },
@@ -17311,7 +17311,7 @@
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. source_url now points to the PDF file (round-4 fix applied)."
+    "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. source_url now points to the PDF file (round-4 fix applied)."
    },
    "counted": true
   },

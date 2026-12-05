@@ -1,5 +1,5 @@
 # RP-178 area 2: song workspace
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 2
+Tree: research/paper b12537c8 (main f75e3cb3) | Programs: Release build of 2026-12-04 11:19 (reports source a77af73-dirty; main was 3c6faaa9) | Date: 2026-12-04 | Auditor: area 2
 
 All runs: Git Bash, `PATH=/c/Qt/6.11.1/msvc2022_64/bin:out/rp178/bin:$PATH`, scratch profile
 (`APPDATA`, `LOCALAPPDATA`, `USERPROFILE`, `HOME`, `TEMP`, `TMP` under out/rp178/area2/profile/), `QT_QPA_PLATFORM=offscreen`,

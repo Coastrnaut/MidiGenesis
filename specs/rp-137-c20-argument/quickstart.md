@@ -55,6 +55,6 @@ lit/redteam-C20.json exists.
 ## Results (2026-12-03, RP-137 round 5, review-round5-C20)
 
 - gaps: W4 (counts after review-round5-C20), W5 (store.h:265-289; transcripts.h:40; transcripts.cpp:63-64, verified at
-  origin/main a3408665), W6 (deviations.md item 18); wording_log entry with previous text. Node Check line updated (W7).
+  origin/main ef73eb90), W6 (deviations.md item 18); wording_log entry with previous text. Node Check line updated (W7).
 - Claim-level round5_review_response (5 items, answer_type c). Node 269 words (trace.md rule). quality_gate scan: 0
   wording hits. argument-map.md flag carried to the lead.

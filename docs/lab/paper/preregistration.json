@@ -4,7 +4,7 @@
   "frozen_utc": "2026-12-03",
   "frozen_before_any_run": true,
   "scope": "computational-only; no human participants, listening or ratings; no aesthetic, creativity, coherence or legal-originality endpoints",
-  "source": {"repo": "Coastrnaut/MidiGenesis", "sha": "6e97dd06f563ef370748d0d44026196355d76552", "build": "clean worktree build, preset windows-msvc, configuration Release, target midigenesis (and midigenesis_ws for X4); executable sha256 recorded in artifact-manifest.json"},
+  "source": {"repo": "Coastrnaut/MidiGenesis", "sha": "f30c9b8df05c47f5569f60d12fd0d29c05294b0a", "build": "clean worktree build, preset windows-msvc, configuration Release, target midigenesis (and midigenesis_ws for X4); executable sha256 recorded in artifact-manifest.json"},
   "environment": "Windows 11 x64, MSVC (version from CMake cache recorded in manifest), Qt 6.11.1; offline: no provider, no network",
   "units": "Independent unit = brief (24 held-out briefs from exp/briefs.py, seed 20261203). Seeds 1,2,3 are nested within brief and averaged per brief before paired tests.",
   "multiple_comparisons": "Holm-Bonferroni within each experiment family at alpha 0.05 (two-sided).",

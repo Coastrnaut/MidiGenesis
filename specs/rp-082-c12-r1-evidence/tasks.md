@@ -15,7 +15,7 @@ the audit trace lives in `specs/rp-082-c12-r1-evidence/verification.md`.
 ## Phase 1: Setup
 
 - [X] T001 Back up `docs/lab/paper/lit/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv` to `sk-c12/backup-rp082/` and record their sha256
-- [X] T002 Re-read the current C12-R1 object in `docs/lab/paper/lit/C12.json` (changed by f274dff4 and possibly by the other agent) and list existing `work_key`s (links and contrary) in `sk-c12/rp082-existing.txt`
+- [X] T002 Re-read the current C12-R1 object in `docs/lab/paper/lit/C12.json` (changed by 560379dd and possibly by the other agent) and list existing `work_key`s (links and contrary) in `sk-c12/rp082-existing.txt`
 - [X] T003 Create `specs/rp-082-c12-r1-evidence/verification.md` with the audit-trace table header (work key, identity source and result, cache file, sha256 match, locator read, decision, destination, note)
 
 ## Phase 2: Foundational
