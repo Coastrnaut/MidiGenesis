@@ -88,8 +88,9 @@ each other and with a committed golden envelope; `core.r6_seed_variance` checks 
    mean is 3, the sample SD is sqrt(2.5), and the interval lies inside [min, max] and is identical on every run.
 5. **Given** a metric with a single known seed, **When** the statistics are computed, **Then** the mean is that value
    and SD and interval are absent (`null`), because a spread needs at least two values.
-6. **Given** `--n 0`, `--n 101`, a non-numeric `--n` or a missing `--spec`, **When** the command runs, **Then** it exits 2
-   (usage) with a `studio.usage.*` error and evaluates nothing.
+6. **Given** `--n 0`, `--n 101`, a non-numeric `--n`, a missing `--n` or a missing `--spec`, **When** the command runs,
+   **Then** it exits 2 (usage) with a `studio.usage.*` error (`studio.usage.params` for a missing required parameter,
+   checked against the command's catalog schema) and evaluates nothing.
 7. **Given** a `--spec` file that does not exist, is not an MGL plan or does not compile, **When** the command runs,
    **Then** it exits with the existing studio code for that error (3 I/O for an unreadable file, 2 usage for a wrong
    file type, 5 validation for a plan that does not parse or compile) and prints no partial statistics.

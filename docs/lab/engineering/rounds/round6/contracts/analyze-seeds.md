@@ -12,7 +12,9 @@ midigenesis_studio_core studio analyze seeds --spec PLAN.mgl|PLAN.json --n N [--
 - `--spec FILE` (required): an MGL plan, realised with the MGL compile seed s for s = 1..N. When neither `--project` nor
   `--input` is given, the spec also opens the envelope song (seed `--seed`, default 1), so `revision` and `content_hash`
   are that realisation's. Request form: `{"command":"analyze seeds","params":{"spec":"PLAN.mgl","n":"5"}}` (`n` as a
-  decimal string or a JSON integer).
+  decimal string). The catalog record (MG-684, `studio analyze seeds --help --json`) holds the closed params schema
+  (`spec`, `n` required; `branch` optional); params outside it are refused with `studio.usage.params` (exit 2) before
+  anything opens.
 - `--n N` (required): decimal integer 1..100.
 
 ## Result (`result` of the envelope; keys sorted by the canonical JSON writer)
@@ -39,8 +41,8 @@ whatever the values are; only the errors below change the exit code.
 
 | condition | error code | exit |
 |---|---|---|
-| `--spec` missing (with `--input` or `--project`; with no song source at all the opener answers `studio.usage.song`) | `studio.usage.spec` | 2 |
-| `--n` missing, not a decimal integer, or outside 1..100 | `studio.usage.n` | 2 |
+| `--spec` or `--n` missing, an unknown parameter, `n` longer than 3 characters or not a string | `studio.usage.params` (catalog schema) | 2 |
+| `--n` not a decimal integer or outside 1..100 | `studio.usage.n` | 2 |
 | spec not `.mgl`/`.json` (e.g. `.mid`, `.mgproj`) | `studio.usage.spec_format` (or `studio.usage.input_format` from the song opener) | 2 |
 | spec unreadable | `ws.import.read` | 3 |
 | plan has errors / does not compile | `ws.import.plan` | 5 |

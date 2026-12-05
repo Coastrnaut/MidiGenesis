@@ -80,6 +80,9 @@ Re-check after design: unchanged, pass.
 - `addAnalyzeSeedsCommand(Registry&)` adds row `analyze seeds` (writes never, no persistent store needed, exit codes
   {0,1,2,3,4,5}); one call line in `addBuiltinCommands` (src/cli/studio_commands.cpp) and the declaration in
   `studio_core.h`.
+- Catalog record (MG-684, merged from main): closed params schema (`spec`, `n` required as strings, `branch` optional),
+  output schema of the result, side effect `read`, two `--json` examples on `{song}`; missing or unknown params are
+  refused with `studio.usage.params` before anything opens; docs/cli/command-catalog.md regenerated.
 - Handler: `params.spec` (string, required: `studio.usage.spec`), `params.n` (decimal 1..100: `studio.usage.n`), the spec
   must be an MGL plan by extension (`studio.usage.spec_format`); each seed realised with `ws::readLegacy(spec, Mgl, seed)`
   (errors: `ws.import.read` 3, `ws.import.plan` 5, `ws.envelope.*` 5), score hash = `LegacyRead::scoreHash`; result

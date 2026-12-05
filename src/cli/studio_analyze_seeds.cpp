@@ -71,14 +71,14 @@ Json schemaOf(const char* text) {
 // Catalog record (MG-684 convention): closed params schema, result schema, side effect, examples.
 CatalogInfo analyzeSeedsCatalog() {
     CatalogInfo c;
-    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "required": ["n", "spec"], "properties": {
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["n", "spec"], "properties": {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head the envelope reports"},
-        "n": {"type": ["string", "integer"], "minLength": 1, "maxLength": 3, "minimum": 1, "maximum": 100,
-              "description": "number of seeds, 1..100 (seeds 1..N)"},
-        "spec": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "generator spec: an MGL plan (.mgl or .json)"}}})");
-    c.output = schemaOf(R"({"type": "object", "required": ["schema", "interpretation", "spec", "seeds", "realisations", "bootstrap",
+        "n": {"type": "string", "minLength": 1, "maxLength": 3, "pattern": "^[0-9]+$",
+              "description": "number of seeds as a decimal string, 1..100 (seeds 1..N)"},
+        "spec": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "generator spec: an MGL plan (.mgl or .json)"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "spec", "seeds", "realisations", "bootstrap",
         "registry_size", "metric_count", "metrics"], "properties": {
-        "schema": {"type": "string", "const": "mg.analyze_seeds.v1"},
+        "schema": {"type": "string", "enum": ["mg.analyze_seeds.v1"]},
         "interpretation": {"type": "string"},
         "spec": {"type": "object", "required": ["file", "sha256"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}}},
         "seeds": {"type": "array", "items": {"type": "integer", "minimum": 1}},
@@ -90,9 +90,8 @@ CatalogInfo analyzeSeedsCatalog() {
         "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "known", "unknown", "unknown_all",
             "mean", "sd", "ci_low", "ci_high"], "properties": {
             "id": {"type": "string"}, "family": {"type": "string"}, "kind": {"type": "string"},
-            "known": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0}, "unknown_all": {"type": "boolean"},
-            "mean": {"type": ["number", "null"]}, "sd": {"type": ["number", "null"]},
-            "ci_low": {"type": ["number", "null"]}, "ci_high": {"type": ["number", "null"]}}}}}})");
+            "known": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0},
+            "unknown_all": {"type": "boolean"}}}}}})js");  // mean, sd, ci_low, ci_high: a number or null (required, untyped)
     c.sideEffect = "read";  // reads the spec file only; writes nothing
     c.examples = {{{"studio", "analyze", "seeds", "--spec", "{song}", "--n", "2", "--json"}, 0,
                    "seed variance of every registered metric over seeds 1 and 2 of an MGL plan"},

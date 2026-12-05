@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 3
+Catalog version: mg.studio.catalog/1 minor 4
 
-Commands: 3. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 4. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -324,6 +324,208 @@ Output schema (`result`):
 ```json
 {
   "description": "the workspace command's result object",
+  "type": "object"
+}
+```
+
+## studio analyze seeds
+
+seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze seeds --spec {song} --n 2 --json` -> exit 0: seed variance of every registered metric over seeds 1 and 2 of an MGL plan
+- `studio analyze seeds --spec {song} --n 0 --json` -> exit 2: N outside 1..100 is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "n": {
+      "description": "number of seeds, 1..100 (seeds 1..N)",
+      "maxLength": 3,
+      "maximum": 100,
+      "minLength": 1,
+      "minimum": 1,
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "spec": {
+      "description": "generator spec: an MGL plan (.mgl or .json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "n",
+    "spec"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "bootstrap": {
+      "required": [
+        "seed",
+        "resamples",
+        "level",
+        "quantile",
+        "statistic"
+      ],
+      "type": "object"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "metric_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "metrics": {
+      "items": {
+        "properties": {
+          "ci_high": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ci_low": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "family": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "known": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mean": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unknown": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unknown_all": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "kind",
+          "known",
+          "unknown",
+          "unknown_all",
+          "mean",
+          "sd",
+          "ci_low",
+          "ci_high"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "realisations": {
+      "items": {
+        "properties": {
+          "score_hash": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed",
+          "score_hash"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "registry_size": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "mg.analyze_seeds.v1",
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "spec": {
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "interpretation",
+    "spec",
+    "seeds",
+    "realisations",
+    "bootstrap",
+    "registry_size",
+    "metric_count",
+    "metrics"
+  ],
   "type": "object"
 }
 ```

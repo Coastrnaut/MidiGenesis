@@ -2,7 +2,8 @@
 #  - determinism: two midigenesis_ws runs and one midigenesis_studio_core run with --clock/--seed print identical bytes
 #    equal to the golden; without --clock/--seed (and with --dry-run) the `result` object is identical;
 #  - result: metric_count == registry_size, seeds 1..5, spec file name only (no path);
-#  - negative cases: usage (2), I/O (3), validation (5), each with ok false and no statistics;
+#  - negative cases: usage (2; a missing required parameter or one outside the catalog schema is studio.usage.params,
+#    MG-684), I/O (3), validation (5), each with ok false and no statistics;
 #  - legacy `midigenesis analyze --all` output equals the goldens captured before this feature.
 # Inputs: -DWS= -DCORE= -DLEGACY= -DFIXTURES=<tests/fixtures> -DGOLDEN_DIR=<tests/fixtures/r6_registry_report> -DWORK=
 # Optional -DUPDATE=1 rewrites the analyze-seeds golden (never used by the test). The golden holds "<spec-sha256>"
@@ -103,9 +104,10 @@ set(_cases
     "2|studio.usage.n|--spec,${_plan},--n,0"
     "2|studio.usage.n|--spec,${_plan},--n,101"
     "2|studio.usage.n|--spec,${_plan},--n,x"
-    "2|studio.usage.n|--spec,${_plan}"
-    "2|studio.usage.spec|--input,${_plan},--n,5"
-    "2|studio.usage.song|--n,5"
+    "2|studio.usage.params|--spec,${_plan}"
+    "2|studio.usage.params|--input,${_plan},--n,5"
+    "2|studio.usage.params|--spec,${_plan},--n,1000"
+    "2|studio.usage.params|--n,5"
     "3|ws.import.read|--spec,${WORK}/missing.mgl,--n,5"
     "2|studio.usage.spec_format|--spec,${WORK}/song.mid,--n,5"
     "5|ws.import.plan|--spec,${FIXTURES}/mgl/invalid/bad_pitch.json,--n,5")
