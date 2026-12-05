@@ -1,0 +1,1123 @@
+{
+  "batch": "R6-273",
+  "mg": "MG-849",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines (output lines other than the summary line; LF joined); full lines in .autonomy/evidence/MG-849/parity.md",
+  "checks": [
+    {
+      "check": "guide-facts",
+      "tests": [
+        "docs.guide_ai_composer",
+        "docs.guide_privacy_security",
+        "docs.guide_developer_architecture",
+        "docs.guide_facts_negative"
+      ],
+      "replaces": [
+        "scripts/guide_facts_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-privacy-security",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-developer-architecture",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "self-test",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "planted-ai-composer-01-section",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "38bef486084b9eff"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "38bef486084b9eff"
+          }
+        },
+        {
+          "case": "planted-ai-composer-02-file",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "94da03e9b96f81ef"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "94da03e9b96f81ef"
+          }
+        },
+        {
+          "case": "planted-ai-composer-03-symbol",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cdd065f61d478112"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cdd065f61d478112"
+          }
+        },
+        {
+          "case": "planted-ai-composer-04-test",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "63f0745c266b3887"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "63f0745c266b3887"
+          }
+        },
+        {
+          "case": "planted-ai-composer-05-code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8c8135413e2dbf46"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8c8135413e2dbf46"
+          }
+        },
+        {
+          "case": "planted-ai-composer-06-required-code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8c3cba17b9982c26"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8c3cba17b9982c26"
+          }
+        },
+        {
+          "case": "planted-ai-composer-07-path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cdd0b2d1b7fe248b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cdd0b2d1b7fe248b"
+          }
+        },
+        {
+          "case": "planted-ai-composer-08-link",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7600845626a3c5c8"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7600845626a3c5c8"
+          }
+        },
+        {
+          "case": "planted-ai-composer-09-adr",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dc39fc2a7ce58f66"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dc39fc2a7ce58f66"
+          }
+        },
+        {
+          "case": "planted-ai-composer-10-claim",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8a26149622d52ec3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8a26149622d52ec3"
+          }
+        },
+        {
+          "case": "planted-ai-composer-11-secret",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "72d4ffe01ef19aa3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "72d4ffe01ef19aa3"
+          }
+        },
+        {
+          "case": "planted-ai-composer-12-wording",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7353b2ec5045a438"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7353b2ec5045a438"
+          }
+        },
+        {
+          "case": "planted-privacy-security-01-section",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "883ff8a0905c58c0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "883ff8a0905c58c0"
+          }
+        },
+        {
+          "case": "planted-privacy-security-02-file",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "bac1ace24bdee992"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "bac1ace24bdee992"
+          }
+        },
+        {
+          "case": "planted-privacy-security-03-symbol",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "502e478fbe1d79ae"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "502e478fbe1d79ae"
+          }
+        },
+        {
+          "case": "planted-privacy-security-04-test",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e5e2fa7103e4bca7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e5e2fa7103e4bca7"
+          }
+        },
+        {
+          "case": "planted-privacy-security-05-code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6f4e734a84577b67"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6f4e734a84577b67"
+          }
+        },
+        {
+          "case": "planted-privacy-security-06-required-code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e1d1a73f0b9ebd0a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e1d1a73f0b9ebd0a"
+          }
+        },
+        {
+          "case": "planted-privacy-security-07-path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "08c7021618e28c1e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "08c7021618e28c1e"
+          }
+        },
+        {
+          "case": "planted-privacy-security-08-link",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1a85b69595ca1893"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1a85b69595ca1893"
+          }
+        },
+        {
+          "case": "planted-privacy-security-09-adr",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e20a4d87d473da5c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e20a4d87d473da5c"
+          }
+        },
+        {
+          "case": "planted-privacy-security-10-claim",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "9952b77e7877030e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "9952b77e7877030e"
+          }
+        },
+        {
+          "case": "planted-privacy-security-11-secret",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "615ba6d0cf529c2b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "615ba6d0cf529c2b"
+          }
+        },
+        {
+          "case": "planted-privacy-security-12-wording",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b6d62c3a58045290"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b6d62c3a58045290"
+          }
+        },
+        {
+          "case": "planted-privacy-security-13-threat",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "1fe82404042fc927"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "1fe82404042fc927"
+          }
+        },
+        {
+          "case": "planted-privacy-security-14-threat",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6555860d82eed5a5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6555860d82eed5a5"
+          }
+        },
+        {
+          "case": "planted-privacy-security-15-threat",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b00b39354d82f8ae"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b00b39354d82f8ae"
+          }
+        },
+        {
+          "case": "planted-privacy-security-16-retention",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "64d6264edf03e41a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "64d6264edf03e41a"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-01-section",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ecf073572c7e6483"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ecf073572c7e6483"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-02-file",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "93810d86971f1064"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "93810d86971f1064"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-03-symbol",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ceb46dc5b2b5a0c5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ceb46dc5b2b5a0c5"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-04-test",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "31ad1af56e34dcb3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "31ad1af56e34dcb3"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-05-code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ed72eba7244f6ecd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ed72eba7244f6ecd"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-06-required-code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cc91c54bcb699b6f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cc91c54bcb699b6f"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-07-path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1bd64cb23f269f7a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1bd64cb23f269f7a"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-08-link",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c07cf88d7357e827"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c07cf88d7357e827"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-09-adr",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3b6e786de7e85b13"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3b6e786de7e85b13"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-10-claim",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7803bdd47e7600ee"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7803bdd47e7600ee"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-11-secret",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "108acca66645ca68"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "108acca66645ca68"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-12-wording",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1345e3c4147a2d8c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1345e3c4147a2d8c"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-13-dependency",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "89450871c7d06647"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "89450871c7d06647"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-14-dependency",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b3129b571b0a253f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b3129b571b0a253f"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-15-dependency",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "abc2967c8835a7d9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "abc2967c8835a7d9"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-16-dependency",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5f2f4a7f0f2b1c45"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5f2f4a7f0f2b1c45"
+          }
+        },
+        {
+          "case": "planted-developer-architecture-17-adr-index",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a0974404c62bbe03"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a0974404c62bbe03"
+          }
+        }
+      ]
+    },
+    {
+      "check": "guide-audit-facts",
+      "tests": [
+        "docs.guide_audit_facts",
+        "docs.guide_audit_facts_negative"
+      ],
+      "replaces": [
+        "scripts/guide_audit_facts_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "self-test",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "planted-01-uncited_run_record",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2b43b3fc232ed8b3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2b43b3fc232ed8b3"
+          }
+        },
+        {
+          "case": "planted-02-old_per-song_estimate",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2b20a5c05fd69b1c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2b20a5c05fd69b1c"
+          }
+        },
+        {
+          "case": "planted-03-recorded_cost_above_the_guide_figure",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "27f04366ad18ceda"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "27f04366ad18ceda"
+          }
+        },
+        {
+          "case": "planted-04-missing_run_record",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cd037f3c5789196e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cd037f3c5789196e"
+          }
+        },
+        {
+          "case": "planted-05-no_real_run_sentence",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b9c51aa8439658c3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b9c51aa8439658c3"
+          }
+        },
+        {
+          "case": "planted-06-no_Budget_section",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "56c92f6094a8c30d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "56c92f6094a8c30d"
+          }
+        },
+        {
+          "case": "planted-07-cannot_recover_text",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "91039dfc998f911b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "91039dfc998f911b"
+          }
+        },
+        {
+          "case": "planted-08-missing_workspace_recovery_link",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4eac283f9ac47b45"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4eac283f9ac47b45"
+          }
+        },
+        {
+          "case": "planted-09-missing_After_a_crash_heading",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5b1512b80eefce84"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5b1512b80eefce84"
+          }
+        },
+        {
+          "case": "planted-10-uncited_recovery_test",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7d5469f001c85c13"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7d5469f001c85c13"
+          }
+        },
+        {
+          "case": "planted-11-missing_recovery_test_source",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "11e8d5553998b4d6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "11e8d5553998b4d6"
+          }
+        },
+        {
+          "case": "planted-12-prompt_not_in_code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2d686d9d81663ef6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2d686d9d81663ef6"
+          }
+        }
+      ]
+    },
+    {
+      "check": "audit-fields",
+      "tests": [
+        "docs.audit_fields",
+        "docs.audit_fields_selftest"
+      ],
+      "replaces": [
+        "scripts/audit_fields_doc_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "self-test",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "planted-01-documented_list_lacks_a_field",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f82ff7b7271f6702"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f82ff7b7271f6702"
+          }
+        },
+        {
+          "case": "planted-02-documented_extra_field",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "edd3c343cd5355b8"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "edd3c343cd5355b8"
+          }
+        },
+        {
+          "case": "planted-03-missing_row",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8f52b6b19263b706"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8f52b6b19263b706"
+          }
+        },
+        {
+          "case": "planted-04-missing_source",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6f32f3dd96ffbff2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6f32f3dd96ffbff2"
+          }
+        }
+      ]
+    },
+    {
+      "check": "song-album-guide",
+      "tests": [
+        "docs.song_album_guide_mg640",
+        "docs.song_album_guide_negative"
+      ],
+      "replaces": [
+        "scripts/song_album_guide_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "self-test",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "planted-01-UNKNOWN-COMMAND",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "09f3bdbb14ad7f3c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "09f3bdbb14ad7f3c"
+          }
+        },
+        {
+          "case": "planted-02-UNKNOWN-OPTION",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "34aba533dd2e6a8e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "34aba533dd2e6a8e"
+          }
+        },
+        {
+          "case": "planted-03-UNKNOWN-TOOL",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "371016372cf1c9f0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "371016372cf1c9f0"
+          }
+        },
+        {
+          "case": "planted-04-UNKNOWN-METRIC",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "45f0d16300165576"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "45f0d16300165576"
+          }
+        },
+        {
+          "case": "planted-05-UNKNOWN-PRESET",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f70b9b80165b0918"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f70b9b80165b0918"
+          }
+        },
+        {
+          "case": "planted-06-STEP-NO-COMMAND",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7af14954cd10e638"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7af14954cd10e638"
+          }
+        },
+        {
+          "case": "planted-07-POLICY-MISSING",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c879a3b9102f9b4b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c879a3b9102f9b4b"
+          }
+        },
+        {
+          "case": "planted-08-QUALITY-CLAIM",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "daf53b430bf8bc86"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "daf53b430bf8bc86"
+          }
+        },
+        {
+          "case": "planted-09-PENDING-OUTSIDE",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5df397396b3b516f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5df397396b3b516f"
+          }
+        },
+        {
+          "case": "planted-10-GENERATED-STALE",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2231cdc64b7b3cd0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2231cdc64b7b3cd0"
+          }
+        },
+        {
+          "case": "planted-11-GENERATED-MISSING",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "367710d4e33ff523"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "367710d4e33ff523"
+          }
+        }
+      ]
+    }
+  ]
+}
