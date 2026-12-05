@@ -1,6 +1,6 @@
 # Batch R6-289 (MG-865): owner tooling in CMake. The owner scripts live in cmake/owner/ (cmake -P); only
-# scripts/owner/hyperv-clean-vm.ps1 stays PowerShell. Parity record tests/repo_check/parity/r6-289.json (full lines in
-# .autonomy/evidence/MG-865/parity.md).
+# docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1 (moved from scripts/owner by MG-869) stays PowerShell. Parity
+# record tests/repo_check/parity/r6-289.json (full lines in .autonomy/evidence/MG-865/parity.md).
 #
 # Stand-in for REAPER and the test runners in governance.r6_owner_tools_cmake: records every start in a marker file so
 # a dry run that starts a program is detected (standard C++ only, no window, no network).

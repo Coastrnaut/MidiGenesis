@@ -1,6 +1,6 @@
 # Batch R6-274 (MG-850): Round 3-5 research note checks and the Round 3/4 user guide checks; parity record
 # tests/repo_check/parity/r6-274.json. The source register reader is tools/repo_check/helpers/source_register.h
-# (scripts/source_register.py stays for its other importers).
+# (the Python source register reader was removed by MG-869).
 # MG-304..MG-308: Round 3 human-factors research notes (structure, sources, traceability, no observed-user claims)
 # (was scripts/round3_research_check.py); the negative test is the former tests/scripts/test_round3_research_check.py.
 # The literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list.

@@ -60,7 +60,7 @@ struct Exclusion {
 };
 const Exclusion kExclusions[] = {
     {"cmake/owner/", "owner-only scripts with their own portability check (governance.owner_scripts, MG-865)"},
-    {"scripts/owner/hyperv-clean-vm.ps1", "the one PowerShell exception: Hyper-V has no portable interface (MG-865)"},
+    {"docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1", "the one PowerShell exception: Hyper-V has no portable interface (MG-865)"},
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -770,7 +770,7 @@ void selfTest(Cases& c, const Context&) {
     {
         const Scan s = plantScan({
             {"src/core/x.cpp", "#include <windows.h>\n"},
-            {"scripts/owner/hyperv-clean-vm.ps1", "Stop-VM\n"},
+            {"docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1", "Stop-VM\n"},
             {"cmake/owner/owner_common.cmake", "execute_process(COMMAND powershell)\n"},
             {"cmake/sub/deep.cmake", "execute_process(COMMAND powershell)\n"},
             {"tests/unit/x.cpp", "int r = std::system(\"x\");\n"},

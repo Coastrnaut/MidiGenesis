@@ -1,4 +1,4 @@
-# Warm build slots in CMake (MG-842, R6-266): the portable successor of scripts/agent_slot.ps1.
+# Warm build slots in CMake (MG-842, R6-266): the portable successor of the former PowerShell slot script (removed by MG-869).
 #
 # A slot is a persistent git worktree under .claude/worktrees/slot-<N> whose build trees are kept between agents.
 # The next agent checks out its branch in the same slot, so git rewrites only the files that differ from the previous
@@ -11,11 +11,12 @@
 #
 # Options: BASE (default main), NO_CONFIGURE=ON (skip the configure step), CORE=ON (deprecated: B6 warning only, the
 # core preset is never configured here; gates and CI build the core), CONFIGURE_PRESET (default windows-msvc; tests
-# only), PREMERGE_COMMAND (program and leading arguments of the pre-merge check; default
-# `<python>;-I;<slot>/scripts/premerge_check.py` with <python> from the MG_PYTHON environment variable or PATH). The
+# only), PREMERGE_COMMAND (program and leading arguments of the pre-merge check; default `<mg_ledger>;premerge` (MG-869)
+# with <mg_ledger> from the MG_LEDGER variable or environment variable, else the repository's Release build
+# (build/windows-msvc/Release/mg_ledger[.exe]), else the PATH; none found: refused before any git change). The
 # script appends `check --repo <slot> --branch HEAD --base <BASE>` and `--feature MG-NNN` for a feat/mg-NNN-... branch.
 #
-# Same refusals, messages, exit codes and git state as agent_slot.ps1 (parity: .autonomy/evidence/MG-842/parity.md):
+# Same refusals, messages, exit codes and git state as the former PowerShell script (parity: .autonomy/evidence/MG-842/parity.md):
 # a slot with uncommitted or untracked changes is refused, never cleaned; release refuses when the pre-merge check
 # fails and the slot stays on its branch. Exit codes: 0 success, 1 refusal, `check` returns the check's own code.
 #
@@ -142,20 +143,40 @@ if(NOT DEFINED SLOT OR NOT SLOT MATCHES "^[0-9]+$" OR SLOT LESS 1 OR SLOT GREATE
 endif()
 set(_path "${_slots_dir}/slot-${SLOT}")
 
+# mg_ledger for the default pre-merge check (MG-869): MG_LEDGER (variable, then environment), the repository's Release
+# build, then the PATH. Refuses (exit 1, nothing changed) when none is found.
+function(_slot_find_ledger out)
+    set(cands "")
+    if(DEFINED MG_LEDGER AND NOT MG_LEDGER STREQUAL "")
+        list(APPEND cands "${MG_LEDGER}")
+    elseif(NOT "$ENV{MG_LEDGER}" STREQUAL "")
+        list(APPEND cands "$ENV{MG_LEDGER}")
+    else()
+        list(APPEND cands "${_root}/build/windows-msvc/Release/mg_ledger.exe" "${_root}/build/windows-msvc/Release/mg_ledger")
+    endif()
+    foreach(c IN LISTS cands)
+        if(EXISTS "${c}" AND NOT IS_DIRECTORY "${c}")
+            set(${out} "${c}" PARENT_SCOPE)
+            return()
+        endif()
+    endforeach()
+    if(DEFINED MG_LEDGER OR NOT "$ENV{MG_LEDGER}" STREQUAL "")
+        _slot_fail("agent_slot: no mg_ledger for the pre-merge check at '${cands}' (MG_LEDGER)")
+    endif()
+    find_program(_SLOT_MG_LEDGER NAMES mg_ledger)
+    if(NOT _SLOT_MG_LEDGER)
+        _slot_fail("agent_slot: no mg_ledger for the pre-merge check (build it with cmake --build --preset windows-msvc-release --target mg_ledger, or set MG_LEDGER or PREMERGE_COMMAND)")
+    endif()
+    set(${out} "${_SLOT_MG_LEDGER}" PARENT_SCOPE)
+endfunction()
+
 # Runs the pre-merge check in the slot; output passes through; returns its exit code in <out>.
 function(_slot_premerge out path)
     if(DEFINED PREMERGE_COMMAND AND NOT PREMERGE_COMMAND STREQUAL "")
         set(pm_cmd ${PREMERGE_COMMAND})
     else()
-        set(py "$ENV{MG_PYTHON}")
-        if(py STREQUAL "")
-            find_program(_SLOT_PYTHON NAMES python python3)
-            if(NOT _SLOT_PYTHON)
-                _slot_fail("agent_slot: no Python for the pre-merge check (set MG_PYTHON or PREMERGE_COMMAND)")
-            endif()
-            set(py "${_SLOT_PYTHON}")
-        endif()
-        set(pm_cmd "${py}" -I "${path}/scripts/premerge_check.py")
+        _slot_find_ledger(ledger)
+        set(pm_cmd "${ledger}" premerge)
     endif()
     _slot_git(branch -C "${path}" rev-parse --abbrev-ref HEAD)
     list(APPEND pm_cmd check --repo "${path}" --branch HEAD --base "${BASE}")
