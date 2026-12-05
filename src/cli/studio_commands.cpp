@@ -203,6 +203,7 @@ void addBuiltinCommands(Registry& r) {
                       doCatalog()));
     addAnalyzeSeedsCommand(r);  // MG-667
     addAuditCommands(r);
+    addProviderCommands(r);  // MG-685
 }
 
 }  // namespace mg::studio

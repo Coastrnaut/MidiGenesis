@@ -1,0 +1,1 @@
+{"format":"mg.mock_script","version":1,"name":"timeout","replies":{"format":"mg.authored_replies","version":1,"replies":[{"text":"{\"answer\":\"ok\"}"}]},"faults":{"format":"mg.fault_schedule","version":1,"id":"timeout","faults":[{"call":1,"fault":"timeout","latency_ms":100}]}}

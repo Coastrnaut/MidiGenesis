@@ -133,6 +133,7 @@ void addBuiltinCommands(Registry& r);
 // MG-667 (R6-005): analyze seeds (src/cli/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
+void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio_provider.cpp)
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.
@@ -143,6 +144,9 @@ public:
     bool dryRun = false;
     std::string projectDir;  // empty in --input mode
     std::vector<std::string> warnings;
+    // MG-685: the run's id generator and clock (--seed, --clock), for records a command writes outside a commit.
+    ws::IdGenerator* ids = nullptr;
+    std::function<ws::UtcTime()> now;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".

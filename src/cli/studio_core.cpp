@@ -88,6 +88,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.output.exists", kExitRefused},
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},
+        {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -104,7 +105,8 @@ int exitCodeFor(std::string_view codeView) {
     // Studio family (MG-662).
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
-        if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store")
+        if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
+            code == "studio.provider.unavailable_in_cli")
             return kExitRefused;
         if (startsWith(code, "studio.usage.")) return kExitUsage;
         if (startsWith(code, "studio.io.")) return kExitIo;
@@ -252,7 +254,7 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
 namespace {
 
 // Options that never take a value.
-const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help"};
+const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "i-agree"};  // i-agree: MG-685
 
 struct Parsed {
     std::vector<std::string> words;
@@ -283,6 +285,31 @@ Parsed parse(const std::vector<std::string>& args) {
         }
     }
     return p;
+}
+
+// MG-685 (R6-063): provider, consent and budget options. Strings as given; whole-number options as integers when they
+// are all digits and the cost as a number when it parses (otherwise the string, which the command's schema refuses).
+void addProviderOptions(const std::map<std::string, std::string>& opts, Json& params) {
+    auto get = [&](const char* k) -> const std::string* {
+        auto it = opts.find(k);
+        return it == opts.end() ? nullptr : &it->second;
+    };
+    for (const char* k : {"provider", "scope", "session", "prompt", "model"})
+        if (const auto* v = get(k)) params[k] = *v;
+    for (const char* k : {"max-tokens", "max-requests", "max-input-tokens", "max-output-tokens"}) {
+        const auto* v = get(k);
+        if (!v) continue;
+        std::string key(k);
+        for (auto& ch : key) ch = ch == '-' ? '_' : ch;
+        bool digits = !v->empty() && v->size() <= 15;
+        for (char ch : *v) digits = digits && ch >= '0' && ch <= '9';
+        params[key] = digits ? Json(static_cast<std::int64_t>(std::stoll(*v))) : Json(*v);
+    }
+    if (const auto* v = get("max-cost-usd")) {
+        auto j = Json::parse(*v);
+        params["max_cost_usd"] = j.ok() && j.value().isNumber() ? j.value() : Json(*v);
+    }
+    if (get("i-agree")) params["i_agree"] = true;
 }
 
 // splitmix64: a small, fully specified generator so ids derive from --seed alone.
@@ -450,6 +477,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
+            addProviderOptions(p.opts, params);  // MG-685
         }
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
@@ -540,6 +568,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         Invocation inv(*svc, params);
         inv.dryRun = o.dryRun;
+        inv.ids = &ids;
+        inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
         inv.projectDir = projectDir;
 
         // ---- base revision (compare-and-run) ----
