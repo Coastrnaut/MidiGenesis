@@ -88,20 +88,20 @@ endif()
 
 # Owner decision OD-3 (2026-12-01, "Generate full page"): after every deployment step, generate the complete Qt
 # third-party attribution page from the deployed tree and the Qt documentation installed with Qt (no download).
-# An unmapped Qt DLL or plugin stops the install so that a new module always gets a license review.
+# An unmapped Qt DLL or plugin stops the install so that a new module always gets a license review. MG-856 (R6-281):
+# the page is written by `mg_repo_check qt-attribution generate` through cmake/qt_attribution.cmake, so installing and
+# packaging need CMake and the C++ tools only.
 if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
-    find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
     set(_mg_qt_docs "${_mg_qt_root}/Docs/Qt-${Qt6_VERSION}")
-    if(Python3_FOUND AND EXISTS "${_mg_qt_docs}")
+    if(TARGET mg_repo_check AND EXISTS "${_mg_qt_docs}")
         install(CODE "
-            execute_process(COMMAND \"${Python3_EXECUTABLE}\" -I \"${PROJECT_SOURCE_DIR}/scripts/qt_attribution.py\" generate
-                    --qt-docs \"${_mg_qt_docs}\" --package \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\"
-                RESULT_VARIABLE _mg_attr_rc)
-            if(NOT _mg_attr_rc EQUAL 0)
-                message(FATAL_ERROR \"Qt third-party attribution page could not be generated (OD-3)\")
-            endif()")
+            set(MG_QT_ATTRIBUTION_TOOL \"$<TARGET_FILE:mg_repo_check>\")
+            set(MG_QT_DOCS \"${_mg_qt_docs}\")
+            set(MG_QT_PACKAGE \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\")
+            set(MG_QT_ROOT \"${PROJECT_SOURCE_DIR}\")
+            include(\"${PROJECT_SOURCE_DIR}/cmake/qt_attribution.cmake\")")
     else()
-        message(WARNING "Qt third-party attributions not generated: Python 3 or ${_mg_qt_docs} missing; the package check will fail")
+        message(WARNING "Qt third-party attributions not generated: mg_repo_check (MIDIGENESIS_BUILD_TESTS) or ${_mg_qt_docs} missing; the package check will fail")
     endif()
 endif()
 

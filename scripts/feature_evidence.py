@@ -67,7 +67,11 @@ def test_source(token: str) -> str | None:
     if token.startswith(("cli.", "studio.", "governance.", "policy.")):
         return "tests/CMakeLists.txt"
     if token == "package":
-        return "scripts/check_package.py" if (ROOT / "scripts/check_package.py").exists() else None
+        # MG-856 (R6-281): the package check is cmake/check_package.cmake (formerly scripts/check_package.py).
+        for cand in ("cmake/check_package.cmake", "scripts/check_package.py"):
+            if (ROOT / cand).exists():
+                return cand
+        return None
     for d in TEST_DIRS:
         for ext in (".cpp", ".py", ".cmake"):
             cand = f"{d}/{token}{ext}"
