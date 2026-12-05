@@ -1,0 +1,4 @@
+exit 0
+ledger changed: 155175 diff lines, sha256 ee7a6dc7cf1102d795fcbdd9db5a396404b6b010fe52779368c61711d87a01ea
+--- stdout
+MG-869: pending -> blocked

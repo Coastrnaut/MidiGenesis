@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-002: pass with predecessor MG-001 not passed (skipped dependency) and no divergence note
+1 violation(s)

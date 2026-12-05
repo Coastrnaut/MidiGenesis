@@ -1142,4 +1142,113 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
     return 0;
 }
 
+// ------------------------------------------------------------------------------- current, real, summary (MG-870)
+// MG-870 (MG-869b): the last ledger.py commands with a caller, ported when scripts/ledger.py was deleted. Same
+// behaviour as cmd_current, cmd_real and cmd_summary (messages, refusals, exit codes).
+
+int cmdCurrent(const Paths& P, const std::string& id) {
+    LoadedLedger L = loadLedger(P.ledger);
+    findFeature(L.doc, id);
+    L.doc.set("current", Value::str(id));
+    saveLedger(P.ledger, L.doc, L.crlf, nowIso());
+    return 0;
+}
+
+int cmdReal(const Paths& P, const RealArgs& a) {
+    LoadedLedger L = loadLedger(P.ledger);
+    Value& f = findFeature(L.doc, a.id);
+    Value* rv = f.find("real_validation");
+    if (!rv) throw PythonError("KeyError: 'real_validation'");
+    if (!rv->isObject()) throw PythonError("TypeError: real_validation is not a dict");
+    const Value* st = rv->find("state");
+    if (st && pyEq(*st, Value::str("not_applicable"))) throw PythonError(a.id + " has no real-validation sub-gate");
+    rv->set("state", Value::str(a.state));
+    if (a.note && !a.note->empty()) rv->set("note", Value::str(*a.note));
+    if (a.evidence && !a.evidence->empty()) {
+        std::error_code ec;
+        fs::path ev = fs::weakly_canonical(fs::absolute(pathFromUtf8(*a.evidence), ec), ec);
+        fs::path root = fs::weakly_canonical(fs::absolute(P.root, ec), ec);
+        fs::path rel = ev.lexically_relative(root);
+        const std::string relText = pathToUtf8(rel);
+        if (rel.empty() || relText == ".." || relText.rfind("..", 0) == 0)
+            throw PythonError("ValueError: " + *a.evidence + " is not in the subpath of the repository root");
+        std::string relPosix = relText;
+        std::replace(relPosix.begin(), relPosix.end(), '\\', '/');
+        auto digest = sha256File(ev);
+        if (!digest) throw PythonError("FileNotFoundError: " + *a.evidence);
+        Value* evs = rv->find("evidence");
+        if (!evs || !evs->isArray()) throw PythonError("KeyError: 'evidence'");
+        Value kept = emptyArray();
+        for (const Value& e : evs->arr) {
+            const Value* p = e.isObject() ? e.find("path") : nullptr;
+            if (p && pyEq(*p, Value::str(relPosix))) continue;
+            kept.arr.push_back(e);
+        }
+        Value entry = emptyObject();
+        entry.set("kind", Value::str(a.kind));
+        entry.set("path", Value::str(relPosix));
+        entry.set("sha256", Value::str(*digest));
+        kept.arr.push_back(std::move(entry));
+        rv->set("evidence", std::move(kept));
+    }
+    std::vector<std::string> errs;
+    const std::string prefix = a.id + ":";
+    for (auto& e : validateLedger(L.doc, P))
+        if (e.compare(0, prefix.size(), prefix) == 0) errs.push_back(e);
+    if (!errs.empty()) {
+        for (const auto& e : errs) printLine("REFUSED " + e);
+        return 1;
+    }
+    saveLedger(P.ledger, L.doc, L.crlf, nowIso());
+    return 0;
+}
+
+namespace {
+// json.dumps(counts, sort_keys=True) of a str -> int dict
+std::string countsJson(const std::map<std::string, long long>& counts) {
+    std::string s = "{";
+    bool first = true;
+    for (const auto& [k, n] : counts) {
+        s += (first ? "" : ", ") + dumpCompact(Value::str(k), false, true) + ": " + std::to_string(n);
+        first = false;
+    }
+    return s + "}";
+}
+std::string stateKey(const Value* v) {
+    if (!v) throw PythonError("KeyError: 'state'");
+    if (!v->isString()) throw PythonError("TypeError: '<' not supported between a state and a str");
+    return v->text;
+}
+}  // namespace
+
+int cmdSummary(const Paths& P) {
+    LoadedLedger L = loadLedger(P.ledger);
+    const Value& feats = pyItem(L.doc, "features");
+    if (!feats.isArray()) throw PythonError("TypeError: features is not a list");
+    std::map<std::string, long long> counts, real;
+    for (const Value& f : feats.arr) ++counts[stateKey(pyGet(f, "state"))];
+    for (const Value& f : feats.arr) {
+        const Value* rv = pyGet(f, "real_validation");
+        if (!rv) throw PythonError("KeyError: 'real_validation'");
+        ++real[stateKey(pyGet(*rv, "state"))];
+    }
+    printArgs({"current:", pyStr(pyItem(L.doc, "current"))});
+    const std::vector<PlanFeature> plan = parseSpec(P);
+    std::vector<std::string> planned;
+    for (size_t i = feats.arr.size(); i < plan.size(); ++i) planned.push_back(plan[i].id);
+    if (!planned.empty()) {
+        std::set<std::string> amended;
+        for (const auto& a : round6Amendments(P))
+            for (const auto& i : a.ids) amended.insert(i);
+        const bool allAmended =
+            std::all_of(planned.begin(), planned.end(), [&](const std::string& i) { return amended.count(i) > 0; });
+        printLine("planned, not appended: " + planned.front() + ".." + planned.back() + " (" +
+                  std::to_string(planned.size()) + "); the lead appends them with " +
+                  (allAmended ? "`amend-round6`" : "`extend`"));
+    }
+    printArgs({"states:", countsJson(counts)});
+    printArgs({"real-validation:", countsJson(real)});
+    return 0;
+}
+
 }  // namespace mgledger

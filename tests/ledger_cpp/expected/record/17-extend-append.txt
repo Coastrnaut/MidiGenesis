@@ -1,0 +1,5 @@
+exit 0
+ledger changed: 136145 diff lines, sha256 181936fdead9be8493702a5bdcc04d990ea330343a24f3fcd37371e0b2e2385f
+--- stdout
+extended round 6: 184 records appended (MG-644..MG-827); 643 prior records unchanged
+next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; ctest --preset windows-msvc-release -R governance.round6_migration

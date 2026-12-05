@@ -1,0 +1,4 @@
+exit 0
+ledger changed: 155174 diff lines, sha256 71359554daa9ab27148562e7c3b01da4f400c356c614c3d28af2b359951f84a2
+--- stdout
+MG-869: pending -> in_progress
