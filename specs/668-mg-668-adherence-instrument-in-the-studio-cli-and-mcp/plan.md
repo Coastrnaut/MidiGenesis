@@ -137,6 +137,11 @@ thin hosts, but two copies of the comparison would drift).
   cannot tell a mode from its relative major (documented in the contract).
 - `brief/1` prompt texts are compiled offline by the existing compiler; only the fields it extracts are compared.
 
+- Analyze U1 (MEDIUM): the baseline key verdict depends on the notes-only estimate being right for the chosen
+  fixture; the tests pin the estimate on the fixtures they use and never relax the rule to make a baseline pass.
+- Analyze I1, C1 (LOW): MCP errors carry the core codes `adherence.plan.*`/`adherence.brief.*`; byte identity across
+  hosts is checked by the CLI test only.
+
 ## Complexity Tracking
 
 None.
