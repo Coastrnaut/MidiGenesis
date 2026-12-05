@@ -38,7 +38,7 @@ governance.quality_gate, governance.r6_repo_check_batch_parity; kept name govern
 **Goal**: the 13 harness cases run in C++ under governance.quality_gate_negative.
 **Independent test**: `ctest --preset windows-msvc-release -R "^governance\.quality_gate_negative$"`.
 
-- [ ] T010 [US3] Implement the `negative` mode (13 cases with the old needles; stale case only with `--registered`) in tools/repo_check/checks/quality_gate.cpp
+- [ ] T010 [US3] Write the 13 negative cases first against stub check rules (red run appended to .autonomy/evidence/MG-858/red-planted.log), then implement the `negative` mode (13 cases with the old needles; stale case only with `--registered`) in tools/repo_check/checks/quality_gate.cpp
 
 ## Phase 6: User Story 4 - Switch, parity, deletion (P2)
 
@@ -47,14 +47,14 @@ governance.quality_gate, governance.r6_repo_check_batch_parity; kept name govern
 
 - [ ] T011 [US4] Write the parity runner .autonomy/evidence/MG-858/parity_run.py (phase old with the scripts present, phase new after the report-string rename; cases per plan Design 8) and run phase old
 - [ ] T012 [US4] Register the four tests in tests/repo_check/batches/r6-283.cmake (driver tests joining MG_REPO_CHECK_REGISTRATIONS; old pass expressions and timeouts) and remove the old registrations from tests/governance/CMakeLists.txt and tests/regression/CMakeLists.txt
-- [ ] T013 [US4] Rename the two evidence strings in docs/lab/engineering/release/quality-gate.json and the header of docs/lab/engineering/release/quality-gate.md; run parity phase new; write .autonomy/evidence/MG-858/parity.md and tests/repo_check/parity/r6-283.json
+- [ ] T013 [US4] Rename the two evidence strings in docs/lab/engineering/release/quality-gate.json and the header of docs/lab/engineering/release/quality-gate.md; run parity phase new; write .autonomy/evidence/MG-858/parity.md and tests/repo_check/parity/r6-283.json; record old/new wall times of governance.quality_gate and _negative in parity.md (SC-005, informational)
 - [ ] T014 [US4] Delete scripts/gate_evidence_check.py, scripts/quality_gate.py and tests/scripts/test_quality_gate.py in the switch commit; make scripts/final_reconcile.py define ATTRIBUTION/TERMS from its own fragments
 - [ ] T015 [P] [US4] Update live callers: docs/lab/engineering/process/regression-and-ci.md, docs/lab/engineering/release/release-readiness-gate.md, docs/lab/engineering/research/register/sources/S940.json, S941.json, S942.json, docs/lab/engineering/research/source-register.md, the comment in tools/repo_check/checks/handoff_text.h
 - [ ] T016 [US4] Record the Release test list after the switch in .autonomy/evidence/MG-858/ctest-names-after.txt and the diff in .autonomy/evidence/MG-858/ctest-names.diff (must be empty)
 
 ## Phase 7: Polish and final checks
 
-- [ ] T017 Grep the new files for Windows-only headers, `cmd`, `powershell` and process starts in C++ (FR-009); record in .autonomy/evidence/MG-858/portable-grep.txt
+- [ ] T017 Grep the new files for Windows-only headers, `cmd`, `powershell` and process starts in C++ (FR-009) and for network calls (FR-010: no socket/HTTP code; `gh` only under CI=ON in cmake/GateEvidence.cmake); record in .autonomy/evidence/MG-858/portable-grep.txt
 - [ ] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.gate_evidence|governance\.gate_evidence_negative|governance\.quality_gate|governance\.r6_repo_check_batch_parity)"` (named 4; the regex prefix also lists governance.quality_gate_negative) and run the named tests plus governance.quality_gate_negative and governance.r6_repo_check_helpers
 - [ ] T019 Core-release build and tests: skipped (B6, the lead's gate covers them)
 - [ ] T020 Merge main, Release build, full Release ctest (-j 8, below normal); evidence under .autonomy/evidence/MG-858/ (command, exit code, log sha256, revision)

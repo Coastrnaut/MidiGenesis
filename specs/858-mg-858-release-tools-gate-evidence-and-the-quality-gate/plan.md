@@ -179,4 +179,8 @@ deleted: scripts/gate_evidence_check.py, scripts/quality_gate.py, tests/scripts/
 
 - Unicode `\b`/`\s`/IGNORECASE are approximated by tables (design 3); Python's special case folds (dotless i, Kelvin
   sign, long s) are not reproduced. Parity on the current tree and planted edge inputs shows no difference.
+- Analyze A4 (MEDIUM, accepted): the live `gh` query (CI=ON) cannot run in an offline test; its parsing path is
+  covered through `--ci-json` parity cases and the driver's run pick is checked by hand only if the owner runs it.
+- Analyze A3/A5 (LOW): the count-check regex is a prefix and also lists governance.quality_gate_negative (5 listed
+  for 4 named, all present); FR-010 is verified by the T017 grep.
 - argparse usage error texts are not reproduced byte for byte; usage errors still exit 2.
