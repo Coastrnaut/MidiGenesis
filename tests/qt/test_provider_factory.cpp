@@ -212,6 +212,77 @@ private slots:
         QCOMPARE(resp.failure.kind, FailureKind::Offline);  // network mode Offline: refused before any connection
     }
 
+    // RP-179 C12-R1: the factory marks a real adapter at a non-loopback destination billable; without a price for the
+    // model its requests are refused before the adapter with budget.price_missing unless the person's recorded approval
+    // (ProviderChainOptions::unpricedApproved) is set. Loopback destinations and mock adapters are not billable.
+    void unpricedBillableRefusedUnlessApproved() {
+        struct RealFake : ModelProvider {
+            int* sends;
+            explicit RealFake(int* s) : sends(s) {}
+            std::string name() const override { return "real-fake"; }
+            bool isMock() const override { return false; }
+            ProviderCapabilities capabilities() const override { return localCompatibleCapabilities(false); }
+            StructuredResponse send(const StructuredRequest&) override {
+                ++*sends;
+                return okResponse();
+            }
+        };
+        int sends = 0;
+        ProviderFactory f;
+        f.setAdapterBuilder([&sends](const AdapterSpec&) -> std::unique_ptr<ModelProvider> { return std::make_unique<RealFake>(&sends); });
+        auto claudeOptions = [](bool approved, const QString& baseUrl) {
+            ProviderChainOptions o;
+            ClaudeConfig c;
+            c.model = "mock-model";
+            c.consent = [] { return true; };
+            if (!baseUrl.isEmpty()) c.baseUrl = baseUrl;
+            o.claude = c;
+            o.unpricedApproved = approved;
+            return o;
+        };
+        {  // Claude at its default (non-loopback) base URL, no price, no approval: refused, the adapter never called.
+            auto chain = f.build(claudeOptions(false, {}));
+            QVERIFY(chain.ok());
+            const auto r = chain.value()->send(simpleRequest());
+            QVERIFY(!r.ok);
+            QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.price_missing"));
+            QCOMPARE(sends, 0);
+            QCOMPARE(chain.value()->budgetLedger().totals().requestsSent, 0);
+        }
+        {  // The same with the recorded approval: sent once, marked approved-unpriced, cost unknown.
+            auto chain = f.build(claudeOptions(true, {}));
+            QVERIFY(chain.ok());
+            QVERIFY(chain.value()->send(simpleRequest()).ok);
+            QCOMPARE(sends, 1);
+            QVERIFY(chain.value()->budgetLedger().attempts().back().approvedUnpriced);
+            QVERIFY(!chain.value()->budgetLedger().attempts().back().cost.known);
+        }
+        {  // A complete price for the model admits it without the approval.
+            auto o = claudeOptions(false, {});
+            ModelPrice p;
+            p.model = "mock-model";
+            p.inputPerMTok = 3.0;
+            p.outputPerMTok = 15.0;
+            QVERIFY(o.prices.set(p).ok());
+            auto chain = f.build(std::move(o));
+            QVERIFY(chain.ok());
+            QVERIFY(chain.value()->send(simpleRequest()).ok);
+            QCOMPARE(sends, 2);
+        }
+        {  // A loopback destination is not billable.
+            auto chain = f.build(claudeOptions(false, "http://127.0.0.1:9"));
+            QVERIFY(chain.ok());
+            QVERIFY(chain.value()->send(simpleRequest()).ok);
+            QCOMPARE(sends, 3);
+            ProviderChainOptions o;
+            o.local = loopbackConfig();
+            auto local = f.build(o);
+            QVERIFY(local.ok());
+            QVERIFY(local.value()->send(simpleRequest()).ok);
+            QCOMPARE(sends, 4);
+        }
+    }
+
     void loopbackLocalNeedsNoConsent() {
         ProviderFactory f;  // real OpenAI-compatible adapter, loopback, offline network mode
         ProviderChainOptions o;
