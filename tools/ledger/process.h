@@ -19,4 +19,18 @@ struct ProcessResult {
 ProcessResult runGit(const std::filesystem::path& root, const std::vector<std::string>& args,
                      const std::optional<std::string>& stdinText = std::nullopt);
 
+struct ProgramResult {
+    int rc = -1;          // exit code; -1 when the program could not be run or an argument cannot be quoted safely
+    std::string out;      // raw stdout bytes
+    std::string err;      // raw stderr bytes (through a temporary file)
+};
+
+// Runs `program args...` with the working directory `cwd` (MG-840, R6-264: bind starts the Spec Kit scripts), stdin
+// text optional (otherwise inherited). Arguments are UTF-8; on Windows the command goes through the wide CRT popen so
+// non-ASCII arguments reach the child unchanged. The process working directory is switched for the call and restored
+// (mg_ledger is single-threaded).
+ProgramResult runProgram(const std::string& program, const std::vector<std::string>& args,
+                         const std::filesystem::path& cwd,
+                         const std::optional<std::string>& stdinText = std::nullopt);
+
 }  // namespace mgledger
