@@ -69,7 +69,8 @@ time re-derived from ticks.
 
 ## Sample adapter
 
-`tests/oracles/visual_adapter.py` (Python standard library only) is the reference consumer. It refuses
+The C++ oracle `mg_oracle_visual` (tests/oracles/fileformat, C++ standard library only, MG-861) is the reference
+consumer. It refuses
 unknown schema ids and versions, recomputes all times and the energy curve independently, and builds a
 30 fps frame plan (section index, beat phase, energy), which is what a visualizer bridge would drive.
 CTest: `oracle.visual_fixture`, `oracle.visual_av`, `oracle.visual_av_delayed`.
@@ -94,7 +95,7 @@ SHA-256 of `preview.wav` and `visual_events.json`, so a changed file is detected
 | `beatCues[]` | `index`, `tick`, `seconds`, `sample`, `frame`, `bar`, `beatInBar`, `downbeat`, `energy`. |
 
 All arithmetic is integer except the single rounding of `seconds * sampleRate`, so a consumer can re-derive every
-value exactly. **Timestamp alignment test:** `tests/oracles/visual_feed_oracle.py` (standard library only)
+value exactly. **Timestamp alignment test:** `mg_oracle_visual feed` (C++ standard library only)
 re-derives all frame ranges from the WAV header and every cue from `visual_events.json`, checks the frames tile
 the audio exactly and that section cues equal the `av_manifest.json` alignment points, with zero tolerance
 (CTest `cli.av_package` + `oracle.visual_feed_alignment`). `core.visual_feed` covers the rules and negative cases.

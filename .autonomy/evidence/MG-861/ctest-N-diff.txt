@@ -1,0 +1,5 @@
+# ctest -N name diff, before (main at branch start) vs after the MG-861 switch
+# command: ctest --preset windows-msvc-release -N | names sorted; before 1313, after 1314
+660a661
+> governance.r6_oracle_smf_parity
+# only governance.r6_oracle_smf_parity added; no name removed or renamed
