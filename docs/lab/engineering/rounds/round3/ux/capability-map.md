@@ -898,6 +898,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `soundFontRights` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | MG-514: rights as recorded by the musician |
 | `stopUsingKeyFile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `studioAccounts` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioAllowUnpriced` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | RP-179 C12-R1: off by default; the recorded approval to send to a billable model without a price |
 | `studioApplyPrices` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioCheck` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Explicit user action; the only control here that may contact a provider |
 | `studioConsent` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |

@@ -1,6 +1,7 @@
 # Baseline integrity negative cases (MG-839, R6-263; CTest governance.baseline_negative). Replaces the Python harness
 # tests/scripts/test_baseline_check.py case for case. One scratch evidence root holds the ledger, the frozen digest and
-# every evidence file MG-001..MG-136 cite (listed by `mg_ledger baseline evidence-paths`); each case plants one change,
+# every evidence file MG-001..MG-136 cite that is present locally (listed by `mg_ledger baseline evidence-paths`; owner
+# 2026-12-05: .autonomy/evidence/ is local only, not in git, so a fresh clone or CI has none); each case plants one change,
 # runs `mg_ledger baseline check --root <scratch> --no-git` (or report/freeze), checks the exit code and the expected
 # line, and restores the root. cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
@@ -141,8 +142,26 @@ file(WRITE "${LEDGER}" "${head}\n${rec},${tail}")
 _mg_run(inserted_record 1 "MG-020" ${CHECK})
 _mg_restore()
 
+# A present evidence file with a wrong hash still fails. Where the real log is not available locally, the case plants
+# a file that cannot match the recorded hash; _mg_put_back restores the scratch root (the real copy or no file).
+function(_mg_put_back log)
+    if(EXISTS "${REPO}/${log}")
+        file(COPY_FILE "${REPO}/${log}" "${R}/${log}")
+    else()
+        file(REMOVE "${R}/${log}")
+    endif()
+endfunction()
+function(_mg_ensure_present log)
+    if(NOT EXISTS "${R}/${log}")
+        get_filename_component(dir "${R}/${log}" DIRECTORY)
+        file(MAKE_DIRECTORY "${dir}")
+        file(WRITE "${R}/${log}" "planted by baseline_negative.cmake: not the recorded log, so its hash cannot match\n")
+    endif()
+endfunction()
+
 # one evidence byte altered (MG-099 first log)
 _mg_first_log(98 log)
+_mg_ensure_present("${log}")
 file(READ "${R}/${log}" body)
 string(LENGTH "${body}" len)
 math(EXPR mid "${len} / 2")
@@ -157,21 +176,23 @@ string(SUBSTRING "${body}" 0 ${mid} b1)
 string(SUBSTRING "${body}" ${after} -1 b2)
 file(WRITE "${R}/${log}" "${b1}${nch}${b2}")
 _mg_run(altered_evidence_byte 1 "EVIDENCE-HASH" ${CHECK})
-file(COPY_FILE "${REPO}/${log}" "${R}/${log}")
+_mg_put_back("${log}")
 
 # truncated evidence (MG-123 first log)
 _mg_first_log(122 log)
+_mg_ensure_present("${log}")
 file(READ "${R}/${log}" body)
 string(SUBSTRING "${body}" 0 10 body)
 file(WRITE "${R}/${log}" "${body}")
 _mg_run(truncated_evidence 1 "EVIDENCE-HASH" ${CHECK})
-file(COPY_FILE "${REPO}/${log}" "${R}/${log}")
+_mg_put_back("${log}")
 
-# deleted evidence (MG-001 first log)
+# evidence not available locally (MG-001 first log): owner 2026-12-05, .autonomy/evidence/ is not in git, so an absent
+# file is counted, not a failure
 _mg_first_log(0 log)
 file(REMOVE "${R}/${log}")
-_mg_run(deleted_evidence 1 "EVIDENCE-MISSING" ${CHECK})
-file(COPY_FILE "${REPO}/${log}" "${R}/${log}")
+_mg_run(absent_evidence_passes 0 "not available locally, 0 mismatched" ${CHECK})
+_mg_put_back("${log}")
 
 # digest snapshot mismatch
 string(JSON dg SET "${_digest0}" snapshot [=["0000000000000000000000000000000000000000"]=])

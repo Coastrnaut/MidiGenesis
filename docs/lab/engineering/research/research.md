@@ -1,6 +1,6 @@
 # MidiGenesis academic research — Claude research-session runbook
 
-Baseline: [00e82f9b](https://github.com/Coastrnaut/MidiGenesis/commit/00e82f9b77961cd4a0de1ad402637a116ea23bc4), reviewed 2026-12-02 US Eastern. This program is **computational research only: no human participant study, listening survey, owner ratings, interviews, usability experiments or recruitment**. Do not alter the existing human-study protocol; it is outside this paper. Evaluate technical properties, not perceived musical quality.
+Baseline: [00e82f9b](https://github.com/Coastrnaut/MidiGenesis/commit/c1506e00f2df1c7edcfaa3d50b5fc7f41fe9e34e), reviewed 2026-12-02 US Eastern. This program is **computational research only: no human participant study, listening survey, owner ratings, interviews, usability experiments or recruitment**. Do not alter the existing human-study protocol; it is outside this paper. Evaluate technical properties, not perceived musical quality.
 
 ## Thesis and scope
 Investigate a tool-grounded hybrid architecture for controllable, reproducible and editable multitrack symbolic music using general-purpose LLMs (Claude/local Qwen), deterministic C++20 algorithms, MGL, specialized agents, MCP, transactional workspace and computational analysis. No specialized neural music model training is required by this architecture; comparative benefit is a hypothesis. Candidate venue ISMIR or computational creativity/systems venue, subject to review of actual scope and current author policies.

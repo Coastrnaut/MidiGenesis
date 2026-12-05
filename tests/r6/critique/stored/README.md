@@ -1,7 +1,7 @@
 # Stored Round 5 critique subset (MG-672, R6-160)
 
 `manifest.json` freezes every stored Round 5 LLM critique that has the fact list it was given, selected through the
-R6-220 recorded-plan corpus loader (`scripts/r6/corpus/loader.py`, MG-664), the single reader of recorded LLM data.
+R6-220 recorded-plan corpus loader (`scripts/experiments/corpus.py`, MG-664), the single reader of recorded LLM data.
 It is the stored-critique arm of experiment E48 (R6-164): descriptive only, never tested against a threshold.
 
 - **Items (n = 6, from 2 critique texts, one MG-642 campaign):** the three findings of MG-642 stage S5a (first
@@ -20,7 +20,7 @@ It is the stored-critique arm of experiment E48 (R6-164): descriptive only, neve
 ## Reading an item (E48)
 
 ```python
-import stored_subset as S, loader as L      # tests/r6/critique/stored, scripts/r6/corpus on sys.path
+import stored_subset as S, corpus as L      # tests/r6/critique/stored, scripts/experiments on sys.path
 corpus = L.load()
 for item in json.load(open("tests/r6/critique/stored/manifest.json"))["items"]:
     finding = S.item_object(item, corpus)    # read from the loader-given path, both hashes verified

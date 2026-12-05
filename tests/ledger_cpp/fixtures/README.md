@@ -18,3 +18,8 @@ change it.
 
 `utf8-bom.bin` (MG-838) is the three bytes of the UTF-8 byte order mark (EF BB BF); record case 05 prefixes a gate
 manifest with it (CMake cannot write those bytes from a string literal).
+
+`gate-manifest-MG-828.json` and `gate-manifest-MG-137.json` (owner 2026-12-05) are byte copies of the recorded gate
+manifests `.autonomy/evidence/MG-828/20261204T213846Z/manifest.json` (MG-836's first evidence entry, used by the record,
+set and lint cases through `_mg838.cmake`) and `.autonomy/evidence/MG-137/20261130T154128Z/manifest.json` (MG-144's,
+used by validate cases 15-17). `.autonomy/evidence/` is local only (not in git), so the cases read these copies.

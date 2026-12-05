@@ -41,7 +41,7 @@ const char* const kHolds[] = {"MG-010", "MG-135"};
 // MG-867: the final reconciliation command is no longer required (retired; docs/lab/engineering/rounds/round6/
 // retired-checks.md).
 const char* const kResume[] = {"git pull --ff-only origin main", "python scripts/ledger.py validate",
-                               "python -I scripts/release_readiness.py verify", "python -I scripts/handoff_check.py"};
+                               "mg_repo_check release-readiness verify", "mg_repo_check handoff"};
 const char* const kPromptNames[] = {"CLAUDE.md", ".autonomy/ledger.json", ".autonomy/checkpoints/"};
 const std::vector<std::pair<std::string, std::string>> kTopics = {
     {"ci", R"(\bCI\b)"},
@@ -87,6 +87,8 @@ bool isCheckpointName(const std::string& n) {
 }
 
 bool exists(const fs::path& root, const std::string& rel) {
+    // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); a cited evidence path counts as present.
+    if (rel.rfind(".autonomy/evidence/", 0) == 0) return true;
     std::error_code ec;
     return fs::exists(root / pathFromUtf8(rel), ec);
 }
@@ -226,7 +228,7 @@ void checkRound4(const fs::path& root, const py::Value& data, const std::string&
     if (r3Text.find("round4/handoff.md") == std::string::npos)
         errs.push_back(std::string("ERROR H12 ") + kHandoff + " does not link the Round 4 handoff (" + kHandoff4 + ")");
     const fs::path cdir = root / kCheckpoints;
-    bool linked = false;
+    bool linked = cps.empty();  // owner 2026-12-05: checkpoints are no longer kept in git; checked where present
     for (const auto& n : cps) {
         const std::string t = readOrEmpty(cdir / n);
         if (links(t, kHandoff4) && t.find(kResume[0]) != std::string::npos) linked = true;
@@ -372,7 +374,8 @@ std::pair<std::vector<std::string>, std::vector<std::string>> check(const fs::pa
     std::sort(cps.begin(), cps.end());
     std::string ctext;
     if (cps.empty()) {
-        errs.push_back("ERROR H8 no checkpoint");
+        // Owner 2026-12-05: .autonomy/checkpoints/ is no longer kept in git (local only); H8/H12 apply where present.
+        info.push_back("info: no checkpoint files in this checkout (not kept in git); H8 and H12 not checked");
     } else {
         ctext = readOrEmpty(cdir / cps.back());
         bool next = false;
@@ -420,7 +423,16 @@ using Mutate = std::function<void(const fs::path&)>;
 void fixture(const fs::path& dst, const fs::path& repo) {
     gov::copyFile(repo / pathFromUtf8(kHandoff), dst / pathFromUtf8(kHandoff));
     gov::copyFile(repo / pathFromUtf8(kLedger), dst / pathFromUtf8(kLedger));
-    py::copyTree(repo / kCheckpoints, dst / kCheckpoints);
+    std::error_code ec0;
+    if (fs::is_directory(repo / kCheckpoints, ec0)) {
+        py::copyTree(repo / kCheckpoints, dst / kCheckpoints);
+    } else {
+        // Checkpoints are no longer kept in git (owner 2026-12-05): plant one valid checkpoint so the H8/H12 cases
+        // still have something to break.
+        py::writeText(dst / kCheckpoints / "2026-12-05-01.md",
+                      std::string("# Checkpoint\n\n**Next action**: resume.\n\nSee [handoff](../../") + kHandoff +
+                          ") and [Round 4 handoff](../../" + kHandoff4 + ").\n\n```\n" + kResume[0] + "\n```\n");
+    }
     std::vector<std::string> cited = ho::backticked(ho::sectionOr(readOrEmpty(repo / pathFromUtf8(kHandoff)), "## Known limitations"));
     std::error_code ec;
     if (fs::is_regular_file(repo / pathFromUtf8(kHandoff4), ec)) {

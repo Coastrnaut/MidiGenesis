@@ -1,0 +1,124 @@
+{
+ "schema": "midigenesis.r6.corpus_sources.v1",
+ "note": "MG-664 (R6-220): the only list of recorded LLM sources Round 6 reads, in precedence order (the first source that records an identity owns it; later copies are duplicate views). Read only by scripts/experiments/corpus.py.",
+ "sources": [
+  {
+   "id": "mg286-claude",
+   "kind": "mg286_run",
+   "path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z",
+   "provider": "claude",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg286-qwen",
+   "kind": "mg286_run",
+   "path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z",
+   "provider": "local",
+   "date": "2026-12-02"
+  },
+  {
+   "id": "mg286-report",
+   "kind": "mg286_report",
+   "path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json",
+   "date": "2026-12-02"
+  },
+  {
+   "id": "mg286-meta",
+   "kind": "run_meta",
+   "path": ".autonomy/evidence/MG-286/real-run-meta.json",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg375-claude-1630",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z",
+   "provider": "claude",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg375-qwen-1630",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z",
+   "provider": "local",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg375-full-claude",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z",
+   "provider": "claude",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg375-full-claude-effortmedium",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z",
+   "provider": "claude",
+   "date": "2026-12-02"
+  },
+  {
+   "id": "mg375-full-qwen-ctx66048",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z",
+   "provider": "local",
+   "date": "2026-12-02"
+  },
+  {
+   "id": "mg375-full-qwen-ctx8192",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z",
+   "provider": "local",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg375-comparison",
+   "kind": "run_meta",
+   "path": ".autonomy/evidence/MG-375/real-comparison-20261201.json",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg375-full-comparison",
+   "kind": "run_meta",
+   "path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "mg642-real-song",
+   "kind": "mg642_song",
+   "path": ".autonomy/evidence/MG-642/real-song",
+   "date": "2026-12-03"
+  },
+  {
+   "id": "mg201-real-client",
+   "kind": "client_session",
+   "path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json",
+   "provider": "claude",
+   "date": "2026-11-30"
+  }
+ ],
+ "scan_roots": [
+  ".autonomy/evidence/MG-286",
+  ".autonomy/evidence/MG-375",
+  ".autonomy/evidence/MG-642",
+  ".autonomy/evidence/MG-201"
+ ],
+ "default_output_caps": {
+  "claude": {
+   "tokens": 8192,
+   "source": "include/midigenesis/ai/model_parameters.h kClaudeDefaultRequestOutputTokens (shipped per-request default)"
+  },
+  "local": {
+   "tokens": 16384,
+   "source": "include/midigenesis/ai/model_parameters.h kLocalReasoningRequestOutputTokens (shipped default for a reasoning local model, context unknown; the recorded qwen/qwen3.8-27b reasons)"
+  }
+ },
+ "prompt_sets": {
+  "tuning": "docs/lab/engineering/protocol/prompts/tuning.json",
+  "holdout": "docs/lab/engineering/protocol/prompts/holdout.json",
+  "preregistration": "docs/lab/engineering/protocol/preregistration-v1.json"
+ },
+ "frozen": {
+  "prompt_attributes.json": "4059abe73dad8aba4b20c9d9ee05362e12cbadb6fa787a68f0898ed27284c2c7",
+  "holdout_attributes.json": "3703a384252120129736bd162d32215e0a7b58535786e3d2abc5750f701ad618"
+ }
+}

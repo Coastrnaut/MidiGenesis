@@ -1,6 +1,6 @@
 # Round 4 IA catalogue (MG-584)
 
-Generated from [ia-catalogue.json](ia-catalogue.json) by `python -I scripts/ia_catalogue_check.py --write-md`;
+Generated from [ia-catalogue.json](ia-catalogue.json) by `mg_repo_check ia-catalogue --write-md`;
 do not edit by hand. Design data, not built UI: homes are where Round 4 features MG-585..MG-602 move each item.
 Design document: [information-architecture.md](information-architecture.md). Checked by CTest `governance.ia_catalogue`.
 

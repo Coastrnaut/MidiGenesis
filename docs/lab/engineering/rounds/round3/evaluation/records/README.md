@@ -8,7 +8,7 @@ MG-540 Narrator and high-contrast runs use `NR<n>-<YYYY-MM-DD>.md` and `HC<n>-<Y
 MG-568 keyboard-only passes use `KB1-<YYYY-MM-DD>.md` with the record form in
 [keyboard-journey.md](../keyboard-journey.md#owner-record-form), checked by `mg_repo_check keyboard-journey`.
 
-Rules enforced by `python -I scripts/evaluation_protocol_check.py`:
+Rules enforced by `mg_repo_check evaluation-protocol`:
 
 - `performed` needs Date (YYYY-MM-DD), Source revision (commit hash) and Performer role (`owner` or `P<n>`).
 - `not performed (reason)` needs the reason in parentheses.

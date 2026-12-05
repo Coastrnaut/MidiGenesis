@@ -68,7 +68,14 @@ def anchor(f):
     return "r6-%03d" % f["n"]
 
 
+# RP-182: the shared experiment modules gather many small planned scripts; features add separate functions to them,
+# so a shared module alone is not a file conflict (the batches keep the order they had with one file per script).
+SHARED_MODULES = {"scripts/experiments/%s.py" % m for m in ("stats", "corpus", "evidence", "studio", "validity")}
+
+
 def conflicts(a, b):
+    a = [x for x in a if x not in SHARED_MODULES]
+    b = [y for y in b if y not in SHARED_MODULES]
     for x in a:
         for y in b:
             if x == y or x.startswith(y.rstrip("/") + "/") or y.startswith(x.rstrip("/") + "/"):
@@ -111,9 +118,9 @@ HARDENING = "R6-251"  # RP-173 test hardening, first batch its predecessors allo
 
 RELEASE_CORE = ["R6-076", "R6-078", "R6-080", "R6-081", "R6-083", "R6-086"]
 # D1 "Paper v2 evidence pack": besides the pipeline and every experiment, the pack needs the studio CLI shipped as a
-# product feature (R6-061), the recorded-plan corpus (R6-220) and the feature that owns scripts/r6/reproduce.py.
+# product feature (R6-061), the recorded-plan corpus (R6-220) and the feature that owns scripts/experiments/evidence.py
 PACK_CORE = ["R6-061", "R6-220"]
-REPRODUCE = "scripts/r6/reproduce.py"
+REPRODUCE_OWNER = "R6-243"  # owns `evidence.py reproduce` (RP-182: was the owner of scripts/r6/reproduce.py)
 
 
 def optional(f):
@@ -133,7 +140,7 @@ def _reaches(by, i, target, seen):
 def finalize_release(feats):
     """R6-090 (the Paper v2 evidence pack, lead decision D1) is computed centrally, after every block has loaded: its
     table predecessors, plus the pipeline features RELEASE_CORE, the studio CLI and the recorded-plan corpus (PACK_CORE),
-    the owner of scripts/r6/reproduce.py, plus every experiment feature that is not optional; any candidate that itself
+    the owner of scripts/experiments/evidence.py, plus every experiment feature that is not optional; any candidate that itself
     depends on R6-090 is left out (it would be a cycle). R6-060 is finalized afterwards and so follows R6-090. A claim
     reason counts as newly backed in the pack only through a contrast entry with a claim family that lists the reason in
     its moves and whose support predicate holds on the Holm-adjusted p computed once in R6-090."""
@@ -142,7 +149,7 @@ def finalize_release(feats):
         return
     cand = set(by["R6-090"]["preds"]) | {i for i in RELEASE_CORE + PACK_CORE if i in by}
     cand |= {i for i, f in by.items() if f["kind"] == "experiment"}
-    cand |= {i for i, f in by.items() if any(p == REPRODUCE for p in f["files"])}
+    cand |= {REPRODUCE_OWNER} if REPRODUCE_OWNER in by else set()
     cand = {i for i in cand if i == "MG-643" or (i in by and not optional(by[i]))}
     cand.discard("R6-090")
     by["R6-090"]["preds"] = sorted(i for i in cand if i == "MG-643" or not _reaches(by, i, "R6-090", set()))
@@ -416,6 +423,11 @@ def render_experiments():
          "feature's prompt); the R6-002 runner recomputes it and refuses a run whose entry hash differs; every later "
          "change is a logged deviation in `deviations.md` of the entry's result directory, reported with the result."
          % ENTRY_RULE,
+         "- Paths in frozen entries (RP-182, 2026-12-05): entries keep the `scripts/r6/...` paths they were frozen with; "
+         "main d1175cdc0 moved that folder to the flat `scripts/experiments/` layout, and "
+         "`docs/lab/round6/experiments-path-map.md` gives the current file for every old path (for example "
+         "`scripts/r6/corpus/loader.py` is `scripts/experiments/corpus.py`). A rename is not a deviation and is never "
+         "refrozen.",
          "- Evidence weight (lead decision D2, review 3): %s. A claim reason counts as newly backed in the Paper v2 "
          "evidence pack only through a `contrast` entry with a claim family that lists the reason in its `moves` field "
          "and whose support predicate holds on the Holm-adjusted p; census, check, by_construction and reanalysis "
@@ -661,7 +673,7 @@ def build_preamble():
         "- Read the entry verbatim before /speckit-plan. Copy its Primary metric, Analysis plan, Stopping rule, "
         "Exclusion rules and Seeds and pinning fields unchanged into plan.md section `Registered analysis`; an intended "
         "difference is a deviation in `%s/results/E-NN/deviations.md`, never a plan edit." % ENG,
-        "- Run with `python -I scripts/r6/run_experiment.py Exx --bin-root %s` (studio CLI only, JSON in and out). "
+        "- Run with `python -I scripts/experiments/run_experiment.py Exx --bin-root %s` (studio CLI only, JSON in and out). "
         "Registered runs happen only on the evidence binaries that %s built once from a detached worktree at the freeze "
         "commit and recorded in %s/evidence-build.json; evidence binaries built in a slot are forbidden. Each arm uses "
         "the configuration its entry declares (`Build configuration per arm`); the runner checks %s and refuses another commit, configuration or compiler version (`not_run: wrong_build`), "
@@ -669,7 +681,7 @@ def build_preamble():
         "tree after merging main (`git status --porcelain` empty). Mock and dry runs before the freeze are allowed and "
         "never of record. The manifest records the evidence source commit, preset, compiler full version, `git rev-parse "
         "HEAD` of the driving tree, seeds, the fixture manifest hash, the entry sha256 and the binary sha256 "
-        "(informational), the sha256 of scripts/r6/** and the runner version (the reuse key: %s). A run from a dirty "
+        "(informational), the sha256 of scripts/experiments/** and the runner version (the reuse key: %s). A run from a dirty "
         "tree or another build is a dry run and never the result." % (EVIDENCE_ROOT, FREEZE, ENG, TREE_CHECK, REUSE_KEY),
         "- Outcomes: `support`, `null`, `contrary` and `not_estimable` (with reason and coverage table) complete the "
         "feature; record the outcome, never re-run to change it, list every deviation. `not_run` (for example "
@@ -936,7 +948,7 @@ def prompts(f, ctx):
     lines.append('Count check: `ctest --preset windows-msvc-release -N -R "%s"` gives Total Tests: %s. Run with '
                  "`R6RX='%s'`." % (rx, want, cmd_escape(rx)))
     if exps:
-        lines.append("Experiment: `python -I scripts/r6/run_experiment.py %s --bin-root %s` (P6; %s)." % (
+        lines.append("Experiment: `python -I scripts/experiments/run_experiment.py %s --bin-root %s` (P6; %s)." % (
             " ".join(exps), EVIDENCE_ROOT, "recorded data and mock arm only, never a paid or live-local run" if recorded else
             "offline, zero outbound connections"))
     p["implement"] = "\n".join(lines)
@@ -1036,7 +1048,7 @@ def render_plan(feats, bl, gap):
          "C01..C20 (inventory.md rows C01-R1..C20-R4), before and after, where each entry states in machine-readable "
          "fields which claim reasons it can move (`moves`), its claim family (a claim reason) and its support predicate, "
          "and the claim-table rules (thresholds, how a reason aggregates several entries) are frozen in R6-002 before any "
-         "registered run; (c) `scripts/r6/reproduce.py`, which rebuilds every reported number from committed data and "
+         "registered run; (c) `scripts/experiments/evidence.py`, which rebuilds every reported number from committed data and "
          "fails on any difference; (d) the studio CLI (R6-061) shipped as a product feature with docs. " + BACKING_RULE +
          "; entries record raw p only and Holm is computed once, in R6-090, over each family's preregistered members (" +
          HOLM_M + "). " + HOLM_ROUND + ". Statistics: alpha 0.05; primaries one-sided in the registered direction; "

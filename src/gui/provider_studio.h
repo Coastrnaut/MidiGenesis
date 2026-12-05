@@ -81,6 +81,9 @@ public:
     void setSharing(bool title, bool trackNames);
     // MG-487: "Show the payload before sending" (persisted, off by default) and the inspector seam (tests).
     void setInspectPayload(bool on);
+    // RP-179 C12-R1: "Send to a billable model without a price" (persisted, off by default): the person's recorded approval;
+    // without it a billable request with no price is refused with budget.price_missing.
+    void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     int deleteAllTranscripts();
     const qt::StudioProviderPrefs& prefs() const { return prefs_; }
@@ -142,6 +145,7 @@ private:
     QCheckBox* shareTitle_ = nullptr;
     QCheckBox* shareTracks_ = nullptr;
     QCheckBox* inspectPayload_ = nullptr;  // MG-487
+    QCheckBox* allowUnpriced_ = nullptr;   // RP-179 C12-R1
     QPushButton* deleteTranscripts_ = nullptr;
     QLabel* transcriptNote_ = nullptr;
 

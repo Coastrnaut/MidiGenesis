@@ -1,6 +1,6 @@
 # Panel reference (MG-605)
 
-Generated from [ia-catalogue.json](ux/ia-catalogue.json) by `python -I scripts/panel_reference.py --write`;
+Generated from [ia-catalogue.json](ux/ia-catalogue.json) by `mg_repo_check panel-reference --write`;
 do not edit by hand. CTest `docs.panel_reference` fails when an entry is missing, extra or out of date.
 One entry for every page, window area, panel (dock or dock tab) and window of the studio: what it does, when
 you need it, where it lives on the Studio tab pages and in the Panels tab, and its keys. "Today" is the state

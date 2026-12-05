@@ -6,8 +6,8 @@ python -I scripts/round3_migration_check.py check
     [--manifest PATH]           default docs/round3/ledger-append.json
     [--baseline-ledger PATH]    default: git show c8955b1:.autonomy/ledger.json
     [--activation-ledger PATH]  default: git show e637254:.autonomy/ledger.json
-    [--baseline-rev REV]        default c8955b1bd484df3ac33ce64a580a2ddfeb4e15bc (used when --baseline-ledger absent)
-    [--activation-rev REV]      default e6372543a118af25b01db88145dc710e148ffac8 (used when --activation-ledger absent)
+    [--baseline-rev REV]        default 2aa68f9010aff5d81500ea148ff8e408392b360b (used when --baseline-ledger absent)
+    [--activation-rev REV]      default de63700c063321275f2438b0f6ac4f28ac1b3232 (used when --activation-ledger absent)
     [--plans R1 R2 ACTIVE]      default: docs/archive/autocreator-round1.md docs/archive/autocreator-round2.md autocreator.md
     [--migration-note PATH]     default docs/round3/migration.md (must name each documented wording edit)
     [--no-validators]           skip baseline_check.py check and ledger.py validate (for temp copies)

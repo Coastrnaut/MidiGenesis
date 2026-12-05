@@ -2,7 +2,7 @@
 
 The owner approved Round 5 (full songs and albums with Claude and Qwen) in chat ("approve round 5") with the plan
 `docs/lab/engineering/rounds/round5/round5-plan.md` (MG-612..MG-643). Baseline
-[9c03341](https://github.com/Coastrnaut/MidiGenesis/commit/9c033419bb86b5fd39d602dc07354ea3ec207d20): 611 records
+[9c03341](https://github.com/Coastrnaut/MidiGenesis/commit/52df08b1b2bd600f575e106e574e605f1cc2ab13): 611 records
 (MG-001..MG-611, the Round 4 owner amendment MG-611 included), 609 pass, 2 blocked (owner holds MG-010 and MG-135).
 
 ## What MG-612 changed

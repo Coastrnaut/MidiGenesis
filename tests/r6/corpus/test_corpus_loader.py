@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """MG-664 (R6-220) governance.r6_corpus_loader (standard library only, python -I).
 
-Runs the recorded-plan corpus loader (scripts/r6/corpus/loader.py) on a temporary fixture tree shaped like the MG-286
+Runs the recorded-plan corpus loader (scripts/experiments/corpus.py) on a temporary fixture tree shaped like the MG-286
 cell, plan, wire and result schemas, with planted defects:
   - an identical duplicate (collapsed and counted), a conflicting duplicate (refused, exit 2, nothing yielded),
   - a plan file whose bytes differ from the cell's mgl_sha256 (graded mgl_sha256_mismatch, listed in the census),
   - an unknown source kind and a missing source path (refused, exit 2, nothing yielded);
 checks record labels and grades; checks the frozen prompt attribute sidecars (counts, byte regeneration by the rule,
 sha256 pins, a planted hand edit, the holdout file hash against preregistration v1); and checks the single-reader rule
-(no scripts/r6 file other than the loader names .autonomy/evidence, with a planted violation).
+(no scripts/experiments file other than the loader names .autonomy/evidence, with a planted violation).
 Prints "corpus loader: OK" when every check passes.
 """
 import hashlib
@@ -23,8 +23,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-sys.path.insert(0, str(REPO / "scripts" / "r6" / "corpus"))
-import loader as L  # noqa: E402
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
+import corpus as L  # noqa: E402
 
 RUN = "ev/MG-286/real-claude-20261201T2103Z"
 
@@ -234,12 +234,12 @@ class SingleReader(unittest.TestCase):
     def test_planted_reader(self):
         tmp = Path(tempfile.mkdtemp(prefix="mg664-scan-"))
         try:
-            (tmp / "scripts/r6/corpus").mkdir(parents=True)
-            shutil.copyfile(REPO / "scripts/r6/corpus/loader.py", tmp / "scripts/r6/corpus/loader.py")
-            write(tmp / "scripts/r6/e13/mine.py", 'open("C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/x/cells.jsonl")\n')
-            write(tmp / "scripts/r6/e02/split.py", 'p = os.path.join(root, ".autonomy", "evidence")\n')
-            write(tmp / "scripts/r6/e07/ok.py", "import loader\n")
-            self.assertEqual(L.single_reader_violations(tmp), ["scripts/r6/e02/split.py", "scripts/r6/e13/mine.py"])
+            (tmp / "scripts/experiments").mkdir(parents=True)
+            shutil.copyfile(REPO / "scripts/experiments/corpus.py", tmp / "scripts/experiments/corpus.py")
+            write(tmp / "scripts/experiments/e13/mine.py", 'open("C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/x/cells.jsonl")\n')
+            write(tmp / "scripts/experiments/e02/split.py", 'p = os.path.join(root, ".autonomy", "evidence")\n')
+            write(tmp / "scripts/experiments/e07/ok.py", "import corpus\n")
+            self.assertEqual(L.single_reader_violations(tmp), ["scripts/experiments/e02/split.py", "scripts/experiments/e13/mine.py"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

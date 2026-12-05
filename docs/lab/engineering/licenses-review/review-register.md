@@ -57,7 +57,7 @@ and rows 3–5 and 7 have open notice/source-offer/terms obligations even though
   `Qt-LICENSE-LGPL3-GPL3.txt` (LGPL-3.0 + GPL-3.0 texts), `FFmpeg-LGPL-2.1-or-later.txt`,
   `Qt-third-party-attributions.html` (Qt's "licenses used in Qt" page, covering zlib, PCRE2, FreeType,
   HarfBuzz, libpng, libjpeg, md4c, FFmpeg parts, SQLite, …) and `GNU-FDL-1.3.txt` (the documentation
-  license of that page). `scripts/check_package.py` fails if any is missing or an excluded component returns.
+  license of that page). `cmake/check_package.cmake` fails if any is missing or an excluded component returns.
 - Re-run of `python -I scripts/sbom.py --package build/stage`: 81 package files, **0 unresolved**.
 
 Rows 3–5 remain **hold** only for the corresponding-source mechanism (action 3) and row 7 for the
@@ -73,7 +73,7 @@ owner's confirmation of the VC++ redistribution terms (action 5).
   `Qt6OpenGL.dll` and `Qt6OpenGLWidgets.dll` (optional accelerated roll surface, MG-429); the 2026-12-01 package
   ships 9 Qt DLLs, 5 FFmpeg DLLs and 14 Qt plugins (85 files).
 - **Qt third-party attributions** (owner, OD-3: "Generate full page"): `Qt-third-party-attributions.html` is no
-  longer a copy of Qt's overview page. The last install step generates it with `scripts/qt_attribution.py` from the
+  longer a copy of Qt's overview page. The last install step generates it with `mg_repo_check qt-attribution generate` from the
   deployed tree and the Qt documentation installed with Qt: every shipped Qt DLL and plugin, mapped to its Qt
   module (including Qt OpenGL / OpenGLWidgets, linked by MG-429), and every third-party component the Qt
   documentation lists for those modules, with its copyright notices and full license texts. An unmapped Qt DLL or
@@ -100,13 +100,13 @@ entry; otherwise the original oscillator is used. Shipping either component woul
    matches the deployed modules before release.
 5. Confirm the Visual C++ runtime redistribution terms for the exact files deployed (row 7).
 6. ~~Drop the unused SQL driver plugins~~ — done.
-7. Re-run `python -I scripts/sbom.py --package <install-prefix> --out sbom.spdx.json` on the final release
+7. Re-run `mg_repo_check sbom --package <install-prefix> --out sbom.spdx.json` on the final release
    tree; it must exit 0, and this register must be updated, before publication.
 
 ## MG-299 packaging and licensing review (2026-11-30)
 
 This register is preserved as the MG-133 history. The current distribution state is the claim register
-[distribution-claims.json](distribution-claims.json), checked by `python -I scripts/distribution_check.py`
+[distribution-claims.json](distribution-claims.json), checked by `mg_repo_check distribution`
 (CTest `governance.distribution`), with facts and the open owner decisions in
 [packaging-review.md](packaging-review.md): owner action 3 above is OD-1 (corresponding-source mechanism),
 action 5 is OD-2 (VC++ runtime terms), action 4 is OD-3 (attribution completeness); publication is OD-4 and the

@@ -688,7 +688,7 @@ Findings checkGuide(const Guide& cfg, const std::string& text, Repo& repo, Stats
             if (prefixed && p.find_first_of("*?<> {}") == std::string::npos) {
                 ++paths;
                 while (!p.empty() && p.back() == '/') p.pop_back();
-                if (!repo.exists(p)) err(i, "path", "'" + p + "' does not exist");
+                if (!repo.exists(p) && !localEvidenceAbsent(repo.root(), p)) err(i, "path", "'" + p + "' does not exist");
             }
         }
         if (!inFence) {

@@ -19,9 +19,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-sys.path.insert(0, str(REPO / "scripts" / "r6" / "corpus"))
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 sys.path.insert(0, str(HERE))
-import loader as L  # noqa: E402
+import corpus as L  # noqa: E402
 import stored_subset as S  # noqa: E402
 
 MANIFEST = HERE / "manifest.json"
@@ -157,6 +157,11 @@ class Offline(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    _missing = L.missing_local_sources()
+    if _missing:  # owner 2026-12-05: recorded evidence is local only (not in git)
+        print(f"critique stored corpus: SKIPPED (local evidence not available: {len(_missing)} recorded source(s), "
+              f"first {_missing[0]})")
+        sys.exit(0)
     res = unittest.main(exit=False, verbosity=1).result
     ok = res.wasSuccessful()
     if ok:

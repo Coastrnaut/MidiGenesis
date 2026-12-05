@@ -5,7 +5,9 @@
 // credential goes to a unique test-scoped Windows Credential Manager target and must be gone afterwards. Every result
 // of these runs is labelled mock; none is a real model result.
 #include "mg_test_main.h"
+#include <QCryptographicHash>
 #include <QDateTime>
+#include <QFileInfo>
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -220,6 +222,32 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     }
     QVERIFY(dispatches >= 2);
     QCOMPARE(results, dispatches);
+    // Kept songs (owner 2026-12-05): the final song as a type-1 SMF with its .mgproj and plan .mgl under
+    // <songs-root>/<experiment>/<run-utc>/songs/<arm>/, listed in index.csv with its sha256; a second run gets its own
+    // folder and leaves the first run's songs in place.
+    const QString songsRoot = path("songs");
+    QStringList rest = {"--work", path("work-local-songs"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+                        "--songs-root", songsRoot, "--experiment", "rv-songs"};
+    QCOMPARE(run(QStringList{"aisong", "--out", path("aisong-songs-1")} + rest), 0);
+    const Json r1 = readJson(QDir(path("aisong-songs-1")).filePath("result.json"));
+    QCOMPARE(r1["final"]["song_kept"].asBool(), true);
+    const QString songs1 = QDir(songsRoot).filePath(QString::fromStdString(r1["final"]["songs_folder"].asString()));
+    QVERIFY2(!QDir::isAbsolutePath(QString::fromStdString(r1["final"]["songs_folder"].asString())), "songs folder recorded relative");
+    QFile mid(QDir(songs1).filePath("local/aisong_s1.mid"));
+    QVERIFY2(mid.open(QIODevice::ReadOnly), qPrintable(mid.fileName()));
+    const QByteArray bytes = mid.readAll();
+    QVERIFY(bytes.startsWith("MThd") && bytes.at(9) == 1);  // format 1
+    QVERIFY(QFileInfo::exists(QDir(songs1).filePath("local/aisong_s1.mgproj")));
+    QVERIFY(QFileInfo::exists(QDir(songs1).filePath("local/aisong_s1.mgl")));
+    const QString sha = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());
+    const QStringList index = readLines(QDir(songs1).filePath("index.csv"));
+    QVERIFY(index.size() >= 4 && index.front().startsWith("file,kind,experiment,arm,unit,seed,model,sha256"));
+    QVERIFY2(index.filter("local/aisong_s1.mid,midi,rv-songs,local,aisong,1,").filter(sha).size() == 1, qPrintable(index.join('|')));
+    QCOMPARE(run(QStringList{"aisong", "--out", path("aisong-songs-2")} + rest), 0);
+    const Json r2 = readJson(QDir(path("aisong-songs-2")).filePath("result.json"));
+    QVERIFY(r2["final"]["songs_folder"].asString() != r1["final"]["songs_folder"].asString());
+    QCOMPARE(QDir(QDir(songsRoot).filePath("rv-songs")).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 2);
+    QVERIFY(QFileInfo::exists(mid.fileName()));
 }
 
 void TestRealValidationConnect::aisongPlanFailureIsRecordedNoFallback() {

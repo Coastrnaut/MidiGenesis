@@ -34,7 +34,7 @@ import repo_files  # noqa: E402
 HASH_FILE = "tests/fixtures/r6/holdout/sealed.sha256"
 HOLDOUT_DIR = "tests/fixtures/r6/holdout/"
 SCHEMA_FILE = "tests/fixtures/r6/brief-targets.schema.json"
-RECORD_FILE = ".autonomy/evidence/MG-649/holdout-authoring.json"
+RECORD_FILE = "tests/fixtures/records/MG-649/holdout-authoring.json"  # copy of the local-only evidence record (2026-12-05)
 ID_MAP = "docs/lab/engineering/rounds/round6/id-map.json"
 SCHEMA_ID = "midigenesis.r6.brief_targets.v1"
 RECORD_FORMAT = "midigenesis.r6.holdout_authoring.v1"
@@ -50,7 +50,7 @@ SET_RE = re.compile(r"^set ([0-9a-f]{64})$")
 SCAN_MAX_BYTES = 1 << 20
 BATCH_LIMIT = 5
 
-INSTRUMENT_PREFIXES = ("scripts/r6/", "src/analysis/", "src/evolution/", "tests/fixtures/r6/")
+INSTRUMENT_PREFIXES = ("scripts/experiments/", "scripts/r6/", "src/analysis/", "src/evolution/", "tests/fixtures/r6/")
 OWN_FIXTURES = ("tests/fixtures/r6/holdout/", SCHEMA_FILE)
 INSTRUMENT_FILES = ("docs/lab/round6/experiments-r6.md",)
 INSTRUMENT_WORDS = ("metric", "adherence", "theory")
@@ -559,7 +559,7 @@ def self_test() -> int:
     case("file under holdout dir", plant(HOLDOUT_DIR + "briefs/brief-01.md", data=b"other\n"),
          "holdout directory holds a file")
     # US4: authoring record and batch rule
-    for bad in ("scripts/r6/run_experiment.py", "src/analysis/x.cpp", "src/evolution/y.cpp",
+    for bad in ("scripts/experiments/run_experiment.py", "scripts/r6/run_experiment.py", "src/analysis/x.cpp", "src/evolution/y.cpp",
                 "tests/fixtures/r6/briefs/a.json", "docs/lab/round6/experiments-r6.md", "src/core/theory.cpp",
                 "src/ai/adherence.cpp", "src/generators/metrics.h"):
         case(f"instrument read {bad}", write_record(lambda r, b=bad: r["files_read"].append(b)),

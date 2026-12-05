@@ -25,13 +25,13 @@ the effective number descriptively on >=400 realisations. Review 3 (F2, F4): E41
 against a frozen threshold), E44 weight census (descriptive), E43 weight contrast with one aggregate primary on the
 sealed holdout songs in family C13-R1 (per-metric verdicts are exploratory secondaries); the former red-team cases RT-C15-2 (self-calibrated bands accept graded degradations)
 and RT-C16-1 (cross-part metrics vs shuffled pairings) are registered secondaries of E43. All paths under src/analysis/metamorphic*, src/analysis/transform_suite_
-constructs.cpp, src/cli/studio_validity*.cpp, tests/r6/metamorphic/ and scripts/r6/validity/ are new files; relation
+constructs.cpp, src/cli/studio_validity*.cpp, tests/r6/metamorphic/ and scripts/experiments/validity.py are new files; relation
 declarations and card result fields extend the one MetricCard struct in include/midigenesis/analysis/metric_registry.h
 (R6-006), and the one card command is R6-199's `studio metrics card` (review finding N11: no metric_cards.h, no
 `studio validity cards`).
 Review fixes: one command table (finding 2: `midigenesis_ws studio validity <verb>`, files src/cli/studio_validity*.cpp
 under the studio_*.cpp collection rule, finding 3); one exit-code table (finding 13: verdicts in `result.outcome`);
-one statistics package (finding 5: scripts/r6/stats/ from R6-002, R6-121 and R6-124); one planted-fixture generator
+one statistics package (finding 5: scripts/experiments/stats.py from R6-002, R6-121 and R6-124); one planted-fixture generator
 (R6-145 adds construct classes to the R6-018 planting library); E43 is a sensitivity check and E44 is descriptive,
 clustered by source song or prompt, on untouched realisations with planted levels reported separately (finding 8); R6-139 and R6-147 no
 longer reference each other (finding 7), and cards render through R6-199 (finding N11).
@@ -255,7 +255,7 @@ F(140, "Engine, analyzer and export metamorphic suite", "W", [R + "137"], "T24",
 
 F(141, "Deterministic brief paraphrase templates", "W", [R + "004"], "T24", "build", "offline",
   ["C01-R1", "C01-R3"], [],
-  ["scripts/r6/validity/paraphrase.py", "tests/r6/metamorphic/briefs/"],
+  ["scripts/experiments/validity.py", "tests/r6/metamorphic/briefs/"],
   "Generate paraphrases of the 24 R6-004 briefs with deterministic templates (no LLM) whose classes are taken from a "
   "published paraphrase typology, not enumerated ad hoc: the quasi-paraphrase classes of Bhagat and Hovy 2013 "
   "(Computational Linguistics 39(3), doi:10.1162/coli_a_00166). Only meaning-preserving classes that cannot change an "
@@ -289,7 +289,7 @@ F(141, "Deterministic brief paraphrase templates", "W", [R + "004"], "T24", "bui
    ("Why a published typology?", "Templates written by someone who has read the parser would test the forms the "
     "parser already handles; drawing the classes from Bhagat and Hovy 2013 and freezing them before the parser is "
     "read keeps the paraphrases independent of the implementation (review finding 8).")],
-  "Architecture: a `python -I` standard-library generator (scripts/r6/validity/paraphrase.py) applies template "
+  "Architecture: a `python -I` standard-library generator (scripts/experiments/validity.py) applies template "
   "tables tagged with Bhagat-Hovy paraphrase classes to the R6-004 briefs and writes 240 paraphrases with a sha256 "
   "manifest under tests/r6/metamorphic/briefs/. Qt-free boundary: no C++ or CMake beyond the governance ctest "
   "registration, and the feature reads no parser source. Tests: governance.r6_paraphrase_set (byte-identical "
@@ -299,7 +299,7 @@ F(141, "Deterministic brief paraphrase templates", "W", [R + "004"], "T24", "bui
 F(142, "Brief-perturbation robustness harness on the plan path", "W",
   [R + "141", R + "032", R + "061", R + "063", R + "064"], "T24", "build", "offline",
   ["C01-R1", "C01-R3", "C03-R3"], [],
-  ["scripts/r6/validity/brief_robustness.py", "tests/r6/metamorphic/plan_path/"],
+  ["scripts/experiments/validity.py", "tests/r6/metamorphic/plan_path/"],
   "Run original and paraphrased briefs through every plan path an experiment can reach headless, all through "
   "`midigenesis_ws studio song create --until plan` (R6-064): the offline prose parser (`compilePrompt` / "
   "`planFromConstraints`, src/ai/ai.cpp; default offline provider) as the measured path, and the mock provider "
@@ -322,8 +322,8 @@ F(142, "Brief-perturbation robustness harness on the plan path", "W",
     "paid or local model."),
    ("Field comparison?", "Exact for tempo, metre and section count; key by pitch class and mode; length within one "
     "bar; genre by catalog id.")],
-  "Architecture: a `python -I` driver (scripts/r6/validity/brief_robustness.py, explicit sys.path insert for "
-  "scripts/r6/) sends each original and paraphrased brief through `midigenesis_ws studio song create --until plan` "
+  "Architecture: a `python -I` driver (scripts/experiments/validity.py, explicit sys.path insert for "
+  "scripts/experiments/) sends each original and paraphrased brief through `midigenesis_ws studio song create --until plan` "
   "on the offline and mock providers and compares the extracted fields. Qt-free boundary: only studio "
   "commands from the R6-061 table with JSON in and out; mg_core untouched, no network. Tests: "
   "governance.r6_brief_robustness_selftest plants a parser defect and must report exactly the affected flips; "
@@ -345,7 +345,7 @@ F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
   "studio` commands from the R6-061 table, with JSON in and out (`studio validity metamorphic`) with the frozen "
   "R6-138 declarations; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e41/ and "
   "writes results to docs/lab/engineering/rounds/round6/results/E-41/ with manifest, attempts and deviations. Qt-free boundary: no "
-  "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
+  "product source, CMake or link change; the scripts insert scripts/experiments/ into sys.path explicitly and import the "
   "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
   "Tests: research.r6_e41 first runs the runner self-check and a dry run on a two-unit subset with the mock "
   "provider (manifest complete, outcome field present), then the full registered run; the identity transform must "
@@ -367,7 +367,7 @@ F(144, "E42 brief-paraphrase robustness of the offline parser", "W", [R + "002",
   "studio` commands from the R6-061 table, with JSON in and out (`studio song create --until plan`) on the frozen "
   "R6-141 paraphrase set; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e42/ and "
   "writes results to docs/lab/engineering/rounds/round6/results/E-42/ with manifest, attempts and deviations. Qt-free boundary: no "
-  "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
+  "product source, CMake or link change; the scripts insert scripts/experiments/ into sys.path explicitly and import the "
   "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
   "Tests: research.r6_e42 first runs the runner self-check and a dry run on a two-unit subset with the mock "
   "provider (manifest complete, outcome field present), then the full registered run.")
@@ -418,8 +418,8 @@ F(145, "Graded construct planting classes in the one planted-fixture generator (
 
 F(146, "Construct-validity statistics toolkit", "X", [R + "002", R + "121", R + "124"], "T25", "build", "offline",
   ["C13-R1", "C14-R1", "C13-R4"], [],
-  ["scripts/r6/validity/construct_stats.py", "scripts/r6/validity/mtmm.py", "tests/r6/metamorphic/stats/"],
-  "Standard-library statistics for construct validity built on the one package scripts/r6/stats/ (R6-002 resampling, "
+  ["scripts/experiments/validity.py", "scripts/experiments/validity.py", "tests/r6/metamorphic/stats/"],
+  "Standard-library statistics for construct validity built on the one package scripts/experiments/stats.py (R6-002 resampling, "
   "Holm and Spearman, parity-checked against paired_stats.h by R6-002; R6-124 cluster bootstrap; review finding 5: no second Holm or bootstrap): known-groups AUC "
   "(Mann-Whitney) and Cliff's delta with song-cluster bootstrap CI; monotonicity (Spearman rho across levels with "
   "cluster bootstrap by song, isotonic violation count, dead-zone detection); multitrait-multimethod matrix (traits = "
@@ -430,24 +430,24 @@ F(146, "Construct-validity statistics toolkit", "X", [R + "002", R + "121", R + 
   ["governance.r6_construct_stats", "governance.r6_mtmm_stats"],
   "Every function matches hand-computed values on small tables in tests/r6/metamorphic/stats/; the Jacobi eigen "
   "solver reproduces known eigenvalues to 1e-9; a table of k identical metrics gives effective number 1 and k "
-  "independent metrics give about k; no statistics function is defined twice across scripts/r6/ (checked)",
+  "independent metrics give about k; no statistics function is defined twice across scripts/experiments/ (checked)",
   ["tests/r6/metamorphic/stats/expected.json"],
   "Behaviour: construct validity and redundancy are computed by one tested, dependency-free toolkit on the shared "
   "statistics package (C13-R1, C14-R1). " + B_MTMM + ".",
   "Any statistic differs from its hand-computed value, or the toolkit re-implements a package function.",
   "Synthetic tables written for the tests.",
-  [("Reuse R6-002 stats?", "Yes: resampling, Holm and Spearman come from the package scripts/r6/stats/ (there is no "
-    "scripts/r6/stats.py module); this adds only AUC, Cliff's delta, Jacobi eigenvalues, clustering and the MTMM "
+  [("Reuse R6-002 stats?", "Yes: resampling, Holm and Spearman come from the package scripts/experiments/stats.py (there is no "
+    "scripts/experiments/stats.py module); this adds only AUC, Cliff's delta, Jacobi eigenvalues, clustering and the MTMM "
     "summaries."),
-   ("Imports under `python -I`?", "The scripts insert scripts/r6/ into sys.path explicitly before `from stats import "
+   ("Imports under `python -I`?", "The scripts insert scripts/experiments/ into sys.path explicitly before `from stats import "
     "...`, because `-I` leaves the script directory out."),
    ("Unknown metric values?", "Pairwise deletion with the count per pair reported; a metric unknown on more than "
     "20% of songs is excluded from the matrix and listed."),
    ("Correlation type?", "Spearman throughout (metrics have mixed scales); Pearson reported only as a secondary."),
    ("Effective-number definition?", "Primary: participation ratio (sum lambda)^2 / sum lambda^2; the other two "
     "reported beside it.")],
-  "Architecture: `python -I` standard-library modules (scripts/r6/validity/construct_stats.py, mtmm.py) built on "
-  "the one package scripts/r6/stats/ for resampling, Holm and Spearman, adding only AUC, Cliff's delta, Jacobi "
+  "Architecture: `python -I` standard-library modules (scripts/experiments/validity.py, mtmm.py) built on "
+  "the one package scripts/experiments/stats.py for resampling, Holm and Spearman, adding only AUC, Cliff's delta, Jacobi "
   "eigenvalues, clustering and MTMM summaries; they read the JSON tables of `studio validity levels|matrix`. "
   "Qt-free boundary: no numpy, no C++ or CMake. Tests: governance.r6_construct_stats and governance.r6_mtmm_stats "
   "compare every function with reference values on small tables and check no package function is redefined.")
@@ -516,7 +516,7 @@ F(148, "E43 known-groups and graded sensitivity of metrics to their constructs",
   "on the holdout songs (levels generated at run time, manifest hash recorded) and the hash-frozen R6-145 level "
   "set; the experiment adds only `python -I` scripts and frozen inputs under "
   "tests/r6/e43/ and writes results to docs/lab/engineering/rounds/round6/results/E-43/ with manifest, attempts and deviations. Qt-free "
-  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/experiments/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e43 first runs the runner self-check and a dry run on a two-unit subset with the "
   "mock provider (manifest complete, outcome field present), then the full registered run; the constant and random "
@@ -548,7 +548,7 @@ F(149, "E44 effective number of metrics on untouched realisations", "X",
   "on the untouched realisations, then the R6-146 toolkit; the recorded-plan stratum is read through the R6-220 "
   "corpus loader; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e44/ and writes "
   "results to docs/lab/engineering/rounds/round6/results/E-44/ with manifest, attempts and deviations. Qt-free boundary: no product "
-  "source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the one stats "
+  "source, CMake or link change; the scripts insert scripts/experiments/ into sys.path explicitly and import the one stats "
   "package, and every product action goes through the shipped Release binaries named in the manifest. Tests: "
   "research.r6_e44 first runs the runner self-check and a dry run on a two-unit subset (manifest complete, outcome "
   "field present), then the full registered run; the duplicated-metric control must cluster at |rho| = 1.")
@@ -556,7 +556,7 @@ F(149, "E44 effective number of metrics on untouched realisations", "X",
 F(150, "Validity results into metric cards and paper tables", "X",
   [R + "143", R + "148", R + "149", R + "147", R + "058"], "T25", "research-only", "offline",
   ["C13-R1", "C13-R2", "C14-R1"], [],
-  ["scripts/r6/validity/cards_from_results.py", "docs/lab/engineering/rounds/round6/validity-summary.md"],
+  ["scripts/experiments/validity.py", "docs/lab/engineering/rounds/round6/validity-summary.md"],
   "Fold E41, E43 and E44 results into the metric cards and the paper's metric tables through the R6-058 evidence "
   "bridge: per-metric relation, known-groups and monotonicity verdicts, redundancy clusters and the effective "
   "number; a summary page lists failing, redundant and undetermined metrics with their result files",
@@ -570,7 +570,7 @@ F(150, "Validity results into metric cards and paper tables", "X",
   [("Edit cards by hand?", "Never; regenerate from results."),
    ("Paper wording?", "The bridge supplies numbers; wording changes go through the research session."),
    ("Contrary results?", "Shown on the card and in the summary with the same prominence as passes.")],
-  "Architecture: a `python -I` script (scripts/r6/validity/cards_from_results.py) reads the E41, E43 and E44 "
+  "Architecture: a `python -I` script (scripts/experiments/validity.py) reads the E41, E43 and E44 "
   "result files through the R6-058 evidence bridge, writes the verdict fields that R6-147 renders through `studio "
   "metrics card`, and regenerates docs/lab/engineering/rounds/round6/validity-summary.md. Qt-free boundary: governance-only Python, no "
   "C++ or CMake. Tests: governance.r6_validity_cards_cite_results fails on a card verdict without a matching "

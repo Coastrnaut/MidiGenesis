@@ -13,9 +13,10 @@ macro(mg838_plant_pending index)
     string(JSON doc SET "${doc}" features ${index} attempts 0)
 endmacro()
 
-# MG838_MANIFEST: absolute path of the recorded gate manifest of MG-836 (its first evidence entry, committed).
-string(JSON _mg838_rel GET "${doc}" features 835 evidence 0)
-set(MG838_MANIFEST "${REPO}/${_mg838_rel}")
+# MG838_MANIFEST: absolute path of a byte copy of the recorded gate manifest of MG-836 (its first evidence entry,
+# .autonomy/evidence/MG-828/20261204T213846Z/manifest.json). Owner 2026-12-05: .autonomy/evidence/ is local only (not in
+# git), so the cases read the tracked copy in tests/ledger_cpp/fixtures/.
+set(MG838_MANIFEST "${REPO}/tests/ledger_cpp/fixtures/gate-manifest-MG-828.json")
 if(NOT EXISTS "${MG838_MANIFEST}")
     message(FATAL_ERROR "_mg838.cmake: the recorded gate manifest ${MG838_MANIFEST} does not exist")
 endif()

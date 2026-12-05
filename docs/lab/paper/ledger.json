@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-179",
- "next_action": "RP-179 done; next: add Table A1 / paper-code-mismatches rows when engineering reports commits for the six RP-179 chores (qnam-no-resend, cli-lock-actor, portable-math-determinism, budget-estimate-honesty, musicxml-fidelity)",
+ "current": null,
+ "next_action": "RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids; pause for the .autonomy history rewrite when engineering asks",
  "features": [
   {
    "id": "RP-001",
@@ -323,7 +323,7 @@
    "status": "blocked",
    "evidence": [],
    "blockers": [
-    "no paper provider cap; exploratory P1a/MG-286/MG-375/MG-607 logs analysed instead"
+    "waits for MG-871/872 (per-key caps) to pass their gate; owner approved 40 USD on 2026-12-05"
    ]
   },
   {
@@ -3447,6 +3447,99 @@
    ],
    "blockers": [],
    "spec": "specs/rp-179-peer-review-panel"
+  },
+  {
+   "id": "RP-180",
+   "title": "Second review wave and fact audit: citation-health data for every cited work from OpenAlex (retractions, versions of record for preprints, citation counts, newest citing works), an independent fact check of every number, citation-attributed finding and code statement in the manuscript, and five new referee lenses (computational creativity and composition practice, programming languages and DSL design, research software and reproducibility, music copyright and licensing, DAW and music-production practice) with forward-citation chasing seeded by the citation-health data; independent verifiers; answers, integration, regrading and manuscript update",
+   "kind": "review",
+   "priority": "P1",
+   "acceptance": "specs/rp-180-review-wave-fact-audit: docs/lab/paper/review2/ with citation-health.json/.md covering every work in sources.json (retracted 0 or flagged, preprints with a found version of record listed), fact-check reports covering every manuscript section with each wrong statement fixed or justified, five referee reports, lit/review-round16-*.json verifications, every new objection answered with a type, claim-strength.md round-2 grades, manuscript 7.1 updated, metered OpenAlex spend within the pass cap, 0 unticked checklist items",
+   "status": "done",
+   "evidence": [
+    "docs/lab/paper/review2/citation-health.json/.md: 665 register works, 644 looked up (21 without identifier or not indexed), 0 retracted, 58 versions of record found, 0 reference changes needed (citation-health-lead.md), 302 counted works with a citing page, 285 with citing works from 2025 on",
+    "docs/lab/paper/review2/fact-audit-{A..E}.json: 586 statements (531 verified, 30 wrong, 5 unverifiable); fact-fixes.md: every wrong or unverifiable statement fixed, softened or justified; no measured X1-X8 result changed",
+    "docs/lab/paper/review2/{cc,pl,rse,law,daw}.{md,json}: 49 objections (20 major), every claim read by two referees; lit/review-round16-*.json: 58 candidates verified, 14 false or overstated referee statements",
+    "docs/lab/paper/review2/objections.md and answers-H1..H6.md: all 49 answered (a 2, a+b 1, b 32, c 14); 7 counted links added (385 to 392), 31 contrary or context entries; 20 claims x 4 reasons kept",
+    "integrate.py, build_sources.py --offline, test_integrate_redteam.py and scripts/r6/paper/citation_integrity.py pass",
+    "docs/lab/paper/peer-review/claim-strength.md Round 2: A 0, B 15, C 5, D 0 (C06, C15, C16 A to B)",
+    "docs/lab/paper/manuscript.md: 7.1 covers both simulated waves (LLM agents, not people), citation health and the fact audit; lead items applied (validated-language wording, roundtrip as note serialisation, repair content, library reach, reproducibility and licence statements, AI marks, reference-overlap screening, production practice, limitations 13-14)",
+    "docs/lab/paper/review2/oa-calls.jsonl: 706 metered OpenAlex calls, 0.2842 USD of the 0.80 pass cap, 0 refused, no key in logs",
+    "Engineering handoff: 10 findings sent to the engineering session 2026-12-05 (chores #1 and #7, new Round 6 ids for the rest)"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-180-review-wave-fact-audit"
+  },
+  {
+   "id": "RP-181",
+   "title": "Stale script instructions in research-owned docs/lab: classify the 1086 lines naming 204 deleted scripts as historical (kept) or run-instructions (updated to the C++/CMake successor)",
+   "kind": "cleanup",
+   "priority": "P2",
+   "acceptance": "specs/rp-181-stale-script-refs: docs/lab/process/stale-script-refs-rp181.md classifying every listed line (historical/updated/noted) with per-file counts; every run-instruction for a deleted script names its successor; no change to the manuscript, lit/, measured results or fixtures; governance/docs ctest passes or is stated as not run; 0 unticked checklist items",
+   "status": "done",
+   "evidence": [
+    "docs/lab/process/stale-script-refs-rp181.md",
+    "specs/rp-181-stale-script-refs/"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-181-stale-script-refs"
+  },
+  {
+   "id": "RP-182",
+   "title": "Switch research-owned Round 6 plan text and tools from scripts/r6 to the flat scripts/experiments layout (main d1175cdc0): map every named existing and planned scripts/r6 path to an existing module or a minimal new flat file, regenerate the proposal, keep frozen experiment entries unchanged",
+   "kind": "cleanup",
+   "priority": "P1",
+   "acceptance": "specs/rp-182-experiments-paths: a mapping table docs/lab/round6/experiments-path-map.md covering every scripts/r6 path named in research-owned files; generator sources, prompts.md, ledger-proposal.json and round6-plan.md name only scripts/experiments paths outside frozen entries; frozen entry hashes unchanged (freeze check and validate_round6.py 0 errors); eng-support live paths switched; 0 unticked checklist items",
+   "status": "done",
+   "evidence": [
+    "docs/lab/round6/experiments-path-map.md",
+    "specs/rp-182-experiments-paths/"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-182-experiments-paths"
+  },
+  {
+   "id": "RP-183",
+   "title": "MG-725 research input: literature-sourced theory definitions (voice-leading rules, cadence types, key-finding profiles) with hand-worked examples, a hard-negative catalogue and proposed constructed-fixture cases with expected labels, for the Round 6 critical-path head (R6-176)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "specs/rp-183-theory-definitions-input: docs/lab/eng-support/theory-definitions/ with one definition per MG-725 rule and the key procedure, each citing an open-access or bibliographically verified source, >=1 hand-worked example per rule, the hard negatives MG-725 names, proposed fixture cases with expected labels; source register entries; no src/, specs/mg-*, MG ids or engineering-owned files; 0 unticked checklist items",
+   "status": "done",
+   "evidence": [
+    "docs/lab/eng-support/theory-definitions/ (definitions.md, fixture-cases.md, README.md with 14 sources)",
+    "specs/rp-183-theory-definitions-input/status.md",
+    "checklists 16/16 + 23/23, tasks 15/15, analyze 0 critical/high"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-183-theory-definitions-input"
+  },
+  {
+   "id": "RP-184",
+   "title": "Paper v2 pre-build before the R6-090 evidence pack: preregistered claim decision rules, 20x4 regrade worksheet keyed to frozen entries and Holm families, sections 5-7 drafted against the evidence-pack schema with marked placeholders, red-team and fact-check briefs",
+   "kind": "paper",
+   "priority": "P1",
+   "acceptance": "specs/rp-184-paper-v2-prebuild: docs/lab/paper/v2/ with decision rules committed before any Round 6 result exists, a worksheet covering all 80 reasons mapped to frozen entries/families or marked unmoved, section drafts whose every number is a placeholder tied to a schema field, red-team and fact-check briefs; manuscript.md unchanged; 0 unticked checklist items",
+   "status": "done",
+   "evidence": [
+    "docs/lab/paper/v2/ (decision-rules.md frozen sha256 0167073dc26c1ef423de0ee4e58a86adcf638d8fa4daf4c8d3d44017880babcd at 0422d85c8, before any R6-090 output)",
+    "specs/rp-184-paper-v2-prebuild/status.md",
+    "checklists 16/16 + 26/26, tasks 15/15, analyze 0 critical/high"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-184-paper-v2-prebuild"
+  },
+  {
+   "id": "RP-185",
+   "title": "Research scripts keep every song as .mid (owner keep-every-MIDI rule)",
+   "kind": "research",
+   "priority": "high",
+   "acceptance": "Every listed script writes each song to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid (sources kept) with songs/index.csv (arm, unit, seed, model, sha256); two reruns leave both runs intact; no script deletes .mid/.mgproj/.mgl or clears logs; nothing under out/ committed; checklists 0 unticked.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "starts after the 2026-12-05 history rewrite and the owner-confirmed worktree reset"
+   ],
+   "spec": "specs/rp-185-keep-song-midi",
+   "description": "Owner rule 2026-12-05 (relayed by engineering): every experiment keeps every song as .mid for DAW import. Engineering listed research-owned scripts that lose MIDI. Delete: docs/lab/cookbook/sweep.py (31-56), cookbook/listening_pairs.py (34), eng-support/tools/rp169_probe.py (rmtree line 52). Overwrite on rerun: paper/exp/x3_run.py, x8_run.py (also clears jsonl, line 70), x12_run.py, x567_run.py, posthoc_x3_levels.py, params/sweep.py, songs/build.py, songs2/build.py, ep-pilot/build.py, mg621-sentence/sentence_lab.py, reference_recurrence.py. Switch each to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid with sources and songs/index.csv (arm, unit, seed, model, sha256); never overwrite or delete; commit only paths and hashes. Starts after the 2026-12-05 history rewrite."
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -4184,6 +4277,91 @@
    "date": "2026-12-04",
    "feature": "RP-179",
    "event": "done: peer-review panel answered; grades 4/11/5/0 -> 3/12/5/0; 13 links, 30 contrary entries; manuscript 7.1"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-180",
+   "event": "started: second review wave and fact audit (owner request: more counterarguments, review the facts again, use OpenAlex to build more data)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-180",
+   "event": "done: citation health (0 retracted), fact audit (30 wrong fixed), five new referees (49 objections answered), 7 links, regrade A 0 B 15 C 5 D 0, manuscript 7.1"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-181",
+   "event": "started: engineering list of stale script references in research-owned docs/lab (owner: do it here)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-181",
+   "event": "done: 1086 scanned lines classified (history 845, protected 241, updated 0, noted 0, gone 0); no research-owned line instructs a reader to run a deleted script, so no document was edited; 1086/1086 lines byte-identical to eac7a8875; governance/docs ctest not run (no Release build in the research worktree)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-180",
+   "event": "post-pin: engineering merged RP-180 #1 (eol=lf .gitattributes) and #7 (regression.x1_census) at main 81d9f14a; research re-recorded 3 CRLF-hashed manifest entries as LF (c26270ad); Table A1 rows 20-21, mismatch item 27"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-182",
+   "event": "started: engineering request after main d1175cdc0 (scripts/r6 -> scripts/experiments)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-182",
+   "event": "done: 85 scripts/r6 paths mapped (3 new modules: evidence, studio, validity; grammar_diff to C++); generated plan names no scripts/r6 path outside frozen entries; 42/42 entry hashes unchanged and equal to main frozen.json; 56 batches and mg_order unchanged (shared modules not file conflicts); validator 0 errors; regeneration deterministic"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-179",
+   "event": "post-pin: portable math (RP-179 C20) merged on main 65f65e1d; Table A1 row 22, mismatch item 28"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-183",
+   "event": "started: Round 6 PM proposal (shorten the critical path and the post-R6-090 tail); research input only"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-184",
+   "event": "started: Round 6 PM proposal (shorten the critical path and the post-R6-090 tail); research input only"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-031",
+   "event": "owner (engineering session, relayed): one combined +400 USD cap for Round 6 paid experiments, engineering and research together; total hard cap 491.711733 USD for real_validation --cap; no paid run before MG-871/872 pass; per-arm split (PM proposal research 40 for RP-031 P2) not yet approved by the owner; model pinned per arm"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-031",
+   "event": "owner approved in the research session (\"yes approved\"): up to 40 USD of the combined Round 6 cap for RP-031 P2 (40 prompts x 3 seeds x 2 arms, about 29 USD central, model pinned); runs only after MG-871/872 pass and before the R6-230 freeze"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-031",
+   "event": "owner approved the Round 6 paid-cap split in the research session (\"approve split of funding\"): research 40 USD (RP-031 P2), engineering 160 USD (E29/E42/E50 paid arms), reserve 200 USD (needs a new owner decision to spend); total hard cap 491.711733 unchanged"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-184",
+   "event": "done: Paper v2 prebuild (frozen decision rules, regrade worksheet 80 reasons, sections 5-7 draft with 486 placeholders, red-team and fact-check briefs); tail after R6-090 about one working day"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-031",
+   "event": "owner rule (engineering session, relayed by the engineering lead): every experiment keeps every produced song as a .mid for DAW import; research runs (RP-031 P2, listening sets, paper experiments) write out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid with .mgl/.mgproj where present and songs/index.csv (arm, unit, seed, model, sha256); nothing overwritten or deleted; only paths and hashes committed"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-183",
+   "event": "done: MG-725 (R6-176) theory definitions input: 9 rules + cadence types with operational definitions, sources and worked examples, 7 hard negatives, key-profile tables and matching, fixture cases (6 key classes, 4,320 passages); Albrecht-Shanahan values a GAP for MG-736; 7 choices marked for engineering"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-185",
+   "event": "opened from the engineering list of research scripts that lose MIDI; starts after the history rewrite"
   }
  ]
 }

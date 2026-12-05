@@ -1,0 +1,2411 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.7793269230769231,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-552",
+            "gaps": [
+            ],
+            "goal": "From an empty song workspace to a created, heard and saved song (Compose page)",
+            "id": "first_song",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 631.8666,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "first song: 1 -> 2 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4970 notes",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "w1-2-440c2f2458d1f4403aff1b7e0e47ce2ccbf56939c65f36ed134a66c889420029",
+                            "name": "shown version is the committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 3,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 15,
+                        "primary": 2,
+                        "steps": 3,
+                        "typed_chars": 15
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 630.2709,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "first song: 1 -> 2 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4970 notes",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "w1-2-440c2f2458d1f4403aff1b7e0e47ce2ccbf56939c65f36ed134a66c889420029",
+                            "name": "shown version is the committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 3,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 15,
+                        "primary": 2,
+                        "steps": 3,
+                        "typed_chars": 15
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 625.512,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "first song: 1 -> 2 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4970 notes",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "w1-2-440c2f2458d1f4403aff1b7e0e47ce2ccbf56939c65f36ed134a66c889420029",
+                            "name": "shown version is the committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 3,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 15,
+                        "primary": 2,
+                        "steps": 3,
+                        "typed_chars": 15
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 9,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 3,
+                    "dialogs": 0,
+                    "key_chords": 0,
+                    "keystrokes": 15,
+                    "primary": 2,
+                    "steps": 3,
+                    "typed_chars": 15
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 631.8666,
+                    "median": 630.2709,
+                    "min": 625.512
+                }
+            },
+            "title": "First song"
+        },
+        {
+            "feature": "MG-552",
+            "gaps": [
+            ],
+            "goal": "Change one note of the active track in the layered piano roll",
+            "id": "edit",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 624.385,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit: 2 -> 3 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "changed 1, +1 semitone 1, added/removed 0",
+                            "name": "only the chosen note changed",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 track(s) touched",
+                            "name": "no inactive-track change",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit workspace",
+                            "id": "edit_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 3,
+                                "keystrokes": 5,
+                                "typed_chars": 0
+                            },
+                            "detail": "fit the song; active track 392",
+                            "id": "show_active_notes",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 393 of track 392 selected",
+                            "id": "select_note",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 2,
+                        "dialogs": 0,
+                        "key_chords": 5,
+                        "keystrokes": 8,
+                        "primary": 2,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 622.6315,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit: 2 -> 3 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "changed 1, +1 semitone 1, added/removed 0",
+                            "name": "only the chosen note changed",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 track(s) touched",
+                            "name": "no inactive-track change",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit workspace",
+                            "id": "edit_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 3,
+                                "keystrokes": 5,
+                                "typed_chars": 0
+                            },
+                            "detail": "fit the song; active track 392",
+                            "id": "show_active_notes",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 393 of track 392 selected",
+                            "id": "select_note",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 2,
+                        "dialogs": 0,
+                        "key_chords": 5,
+                        "keystrokes": 8,
+                        "primary": 2,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 702.0671,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit: 2 -> 3 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "changed 1, +1 semitone 1, added/removed 0",
+                            "name": "only the chosen note changed",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 track(s) touched",
+                            "name": "no inactive-track change",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit workspace",
+                            "id": "edit_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 3,
+                                "keystrokes": 5,
+                                "typed_chars": 0
+                            },
+                            "detail": "fit the song; active track 392",
+                            "id": "show_active_notes",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 393 of track 392 selected",
+                            "id": "select_note",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 2,
+                        "dialogs": 0,
+                        "key_chords": 5,
+                        "keystrokes": 8,
+                        "primary": 2,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 12,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 2,
+                    "dialogs": 0,
+                    "key_chords": 5,
+                    "keystrokes": 8,
+                    "primary": 2,
+                    "steps": 4,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 702.0671,
+                    "median": 624.385,
+                    "min": 622.6315
+                }
+            },
+            "title": "Edit a note"
+        },
+        {
+            "feature": "MG-552",
+            "gaps": [
+            ],
+            "goal": "Duplicate a section in the Arrange workspace with preview and commit",
+            "id": "arrangement",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 652.1056,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "arrangement: 2 -> 3 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4 -> 5 sections",
+                            "name": "section duplicated",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Arrange workspace",
+                            "id": "arrange_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 3,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Panels > Section inspector",
+                            "id": "show_section_inspector",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 3,
+                                "keystrokes": 3,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate after itself",
+                            "id": "choose_operation",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate section 'intro'",
+                            "id": "preview",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate section 'intro' (one undo step).",
+                            "id": "commit",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 6,
+                        "dialogs": 0,
+                        "key_chords": 4,
+                        "keystrokes": 5,
+                        "primary": 5,
+                        "steps": 5,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 684.7593,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "arrangement: 2 -> 3 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4 -> 5 sections",
+                            "name": "section duplicated",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Arrange workspace",
+                            "id": "arrange_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 3,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Panels > Section inspector",
+                            "id": "show_section_inspector",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 3,
+                                "keystrokes": 3,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate after itself",
+                            "id": "choose_operation",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate section 'intro'",
+                            "id": "preview",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate section 'intro' (one undo step).",
+                            "id": "commit",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 6,
+                        "dialogs": 0,
+                        "key_chords": 4,
+                        "keystrokes": 5,
+                        "primary": 5,
+                        "steps": 5,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 661.4118,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "arrangement: 2 -> 3 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4 -> 5 sections",
+                            "name": "section duplicated",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Arrange workspace",
+                            "id": "arrange_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 3,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Panels > Section inspector",
+                            "id": "show_section_inspector",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 3,
+                                "keystrokes": 3,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate after itself",
+                            "id": "choose_operation",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate section 'intro'",
+                            "id": "preview",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Duplicate section 'intro' (one undo step).",
+                            "id": "commit",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 6,
+                        "dialogs": 0,
+                        "key_chords": 4,
+                        "keystrokes": 5,
+                        "primary": 5,
+                        "steps": 5,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 15,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 6,
+                    "dialogs": 0,
+                    "key_chords": 4,
+                    "keystrokes": 5,
+                    "primary": 5,
+                    "steps": 5,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 684.7593,
+                    "median": 661.4118,
+                    "min": 652.1056
+                }
+            },
+            "title": "Arrange a section"
+        },
+        {
+            "feature": "MG-552",
+            "gaps": [
+            ],
+            "goal": "Generate offline alternatives, compare one with the song and accept it",
+            "id": "compare",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 319.1148,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "base version -> candidate 307d41bc8a18: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1187 characters",
+                            "name": "comparison named differences",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song changed by the approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "compare and approve: 3 -> 4 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_workbench",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "proposals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 offline proposals",
+                            "id": "generate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "p1 [harmony_specialist] Harmony 'main' bar 1: C -> Am (offline algorithmic (no model))",
+                            "id": "select_proposal",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "comparison shown (17 lines)",
+                            "id": "compare",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved exactly the previewed candidate as one version: Approve harmony_specialist: Harmony 'main' bar 1: C -> Am",
+                            "id": "approve",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate 307d41bc8a1803e4 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 14,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 11,
+                        "steps": 12,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 335.8818,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "base version -> candidate 18bb7332619f: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1187 characters",
+                            "name": "comparison named differences",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song changed by the approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "compare and approve: 3 -> 4 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_workbench",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "proposals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 offline proposals",
+                            "id": "generate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "p1 [harmony_specialist] Harmony 'main' bar 1: C -> Am (offline algorithmic (no model))",
+                            "id": "select_proposal",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "comparison shown (17 lines)",
+                            "id": "compare",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved exactly the previewed candidate as one version: Approve harmony_specialist: Harmony 'main' bar 1: C -> Am",
+                            "id": "approve",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate 18bb7332619fec12 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 14,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 11,
+                        "steps": 12,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 377.3849,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "base version -> candidate 59d09a3367fd: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1187 characters",
+                            "name": "comparison named differences",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song changed by the approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "compare and approve: 3 -> 4 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_workbench",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "proposals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 offline proposals",
+                            "id": "generate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "p1 [harmony_specialist] Harmony 'main' bar 1: C -> Am (offline algorithmic (no model))",
+                            "id": "select_proposal",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "comparison shown (17 lines)",
+                            "id": "compare",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved exactly the previewed candidate as one version: Approve harmony_specialist: Harmony 'main' bar 1: C -> Am",
+                            "id": "approve",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate 59d09a3367fdea10 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 14,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 11,
+                        "steps": 12,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 36,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 14,
+                    "dialogs": 0,
+                    "key_chords": 0,
+                    "keystrokes": 0,
+                    "primary": 11,
+                    "steps": 12,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 377.3849,
+                    "median": 335.8818,
+                    "min": 319.1148
+                }
+            },
+            "title": "Compare alternatives"
+        },
+        {
+            "feature": "MG-552",
+            "gaps": [
+            ],
+            "goal": "Restore the oldest version as a new version without losing history",
+            "id": "restore",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 171.7475,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "restored content equals the chosen version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "restore: 4 -> 5 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4 earlier versions still listed",
+                            "name": "no version lost",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 3,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "cancelled: song and history unchanged",
+                            "id": "restore_cancel_probe",
+                            "method": "menu",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "open_restore",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 4,
+                                "keystrokes": 4,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "choose_version",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "restored",
+                            "id": "confirm",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 8,
+                        "dialogs": 3,
+                        "key_chords": 4,
+                        "keystrokes": 4,
+                        "primary": 4,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 140.5045,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "restored content equals the chosen version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "restore: 4 -> 5 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4 earlier versions still listed",
+                            "name": "no version lost",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 3,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "cancelled: song and history unchanged",
+                            "id": "restore_cancel_probe",
+                            "method": "menu",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "open_restore",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 4,
+                                "keystrokes": 4,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "choose_version",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "restored",
+                            "id": "confirm",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 8,
+                        "dialogs": 3,
+                        "key_chords": 4,
+                        "keystrokes": 4,
+                        "primary": 4,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 120.6553,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "restored content equals the chosen version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "no pending edit after the debounce",
+                            "name": "edit stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "restore: 4 -> 5 versions (expected +1)",
+                            "name": "versions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song and committed token",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "4 earlier versions still listed",
+                            "name": "no version lost",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 3,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "cancelled: song and history unchanged",
+                            "id": "restore_cancel_probe",
+                            "method": "menu",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "open_restore",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 4,
+                                "keystrokes": 4,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "choose_version",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "restored",
+                            "id": "confirm",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 8,
+                        "dialogs": 3,
+                        "key_chords": 4,
+                        "keystrokes": 4,
+                        "primary": 4,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 12,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 8,
+                    "dialogs": 3,
+                    "key_chords": 4,
+                    "keystrokes": 4,
+                    "primary": 4,
+                    "steps": 4,
+                    "typed_chars": 0
+                },
+                "refused_expected": 3,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 171.7475,
+                    "median": 140.5045,
+                    "min": 120.6553
+                }
+            },
+            "title": "Restore a version"
+        },
+        {
+            "feature": "MG-552",
+            "gaps": [
+            ],
+            "goal": "Close the studio and continue the same song workspace",
+            "id": "resume",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 365.7744,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "w1-3-8c5fadfc64bc51e91263d5b51c5f655383339a1a41429421a13ce5eb9218322a -> w1-3-8c5fadfc64bc51e91263d5b51c5f655383339a1a41429421a13ce5eb9218322a",
+                            "name": "same committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "same song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "nothing pending",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q closed the studio",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened (launch counted as a primary step without pointer input)",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 0,
+                        "dialogs": 0,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 2,
+                        "steps": 2,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 311.8669,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "w1-3-8c5fadfc64bc51e91263d5b51c5f655383339a1a41429421a13ce5eb9218322a -> w1-3-8c5fadfc64bc51e91263d5b51c5f655383339a1a41429421a13ce5eb9218322a",
+                            "name": "same committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "same song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "nothing pending",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q closed the studio",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened (launch counted as a primary step without pointer input)",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 0,
+                        "dialogs": 0,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 2,
+                        "steps": 2,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 358.0243,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "w1-3-8c5fadfc64bc51e91263d5b51c5f655383339a1a41429421a13ce5eb9218322a -> w1-3-8c5fadfc64bc51e91263d5b51c5f655383339a1a41429421a13ce5eb9218322a",
+                            "name": "same committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "same song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "nothing pending",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q closed the studio",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened (launch counted as a primary step without pointer input)",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 0,
+                        "dialogs": 0,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 2,
+                        "steps": 2,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 6,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 0,
+                    "dialogs": 0,
+                    "key_chords": 1,
+                    "keystrokes": 2,
+                    "primary": 2,
+                    "steps": 2,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 365.7744,
+                    "median": 358.0243,
+                    "min": 311.8669
+                }
+            },
+            "title": "Resume later"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "f8706ffb47278a573490c60cc8760f9e9256fa4c"
+}

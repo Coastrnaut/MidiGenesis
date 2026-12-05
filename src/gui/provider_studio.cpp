@@ -187,6 +187,10 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
+    // RP-179 C12-R1: off by default; ticking it is the person's recorded approval to send without a price.
+    allowUnpriced_ = named(new QCheckBox(tr("Send to a billable model without a price (cost unknown)"), costBox), "studioAllowUnpriced",
+                           tr("Allow requests to a billable model that has no price; their cost is recorded as unknown"));
+    costForm->addRow(allowUnpriced_);
     cost_ = named(new QLabel(costBox), "studioCost", tr("Cost estimate and session usage"));
     cost_->setWordWrap(true);
     costForm->addRow(cost_);
@@ -230,6 +234,7 @@ void ProviderStudio::build() {
     connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, shareTracks_->isChecked()); });
     connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(shareTitle_->isChecked(), on); });
     connect(inspectPayload_, &QCheckBox::toggled, this, [this](bool on) { setInspectPayload(on); });
+    connect(allowUnpriced_, &QCheckBox::toggled, this, [this](bool on) { setAllowUnpricedBillable(on); });
     connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
 }
 
@@ -309,7 +314,12 @@ QString ProviderStudio::credentialText() const {
 
 QString ProviderStudio::costText() const {
     const auto& p = models_->providerSettings();
-    QString s = tr("Worst case per request: %1.").arg(qt::worstCaseCostText(prefs_, currentModel(), p.limits.maxOutputTokens));
+    // RP-179 C12-R1: the preflight figure is an estimate; the session figures come from the usage the provider reported.
+    QString s = tr("Preflight estimate per request (output side): %1.").arg(qt::worstCaseCostText(prefs_, currentModel(), p.limits.maxOutputTokens));
+    s += tr(" The preflight check uses token estimates and your prices, not a provider count; recorded spend uses the tokens "
+            "the provider reports, priced with your prices.");
+    if (!prefs_.allowUnpricedBillable)
+        s += tr(" A request to a billable model without a price is refused (budget.price_missing) unless you tick \"Send to a billable model without a price\".");
     s += tr(" Session: %1 requests sent, %2 tokens, known cost %3 %4%5.")
              .arg(usedRequests_)
              .arg(usedTokens_)
@@ -366,7 +376,7 @@ void ProviderStudio::refresh() {
     }
     {
         QSignalBlocker b1(priceModel_), b2(inputPrice_), b3(outputPrice_), b4(currency_), b5(maxRequests_), b6(maxTokens_), b7(maxCost_),
-            b8(retention_), b9(shareTitle_), b10(shareTracks_), b11(inspectPayload_);
+            b8(retention_), b9(shareTitle_), b10(shareTracks_), b11(inspectPayload_), b12(allowUnpriced_);
         priceModel_->setText(prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel);
         inputPrice_->setText(prefs_.inputPerMTok ? QString::number(*prefs_.inputPerMTok, 'g', 12) : QString());
         outputPrice_->setText(prefs_.outputPerMTok ? QString::number(*prefs_.outputPerMTok, 'g', 12) : QString());
@@ -378,6 +388,7 @@ void ProviderStudio::refresh() {
         shareTitle_->setChecked(prefs_.shareTitle);
         shareTracks_->setChecked(prefs_.shareTrackNames);
         inspectPayload_->setChecked(prefs_.inspectPayload);
+        allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
     }
     cost_->setText(costText());
     if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
@@ -437,6 +448,12 @@ bool ProviderStudio::setTranscriptRetention(int days) {
 void ProviderStudio::setSharing(bool title, bool trackNames) {
     prefs_.shareTitle = title;
     prefs_.shareTrackNames = trackNames;
+    persist();
+    refresh();
+}
+
+void ProviderStudio::setAllowUnpricedBillable(bool on) {
+    prefs_.allowUnpricedBillable = on;
     persist();
     refresh();
 }
@@ -579,6 +596,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     o.privacy = policy;
     o.budget = call;
     o.prices = qt::priceTableFor(prefs_);
+    o.unpricedApproved = prefs_.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval, never automatic
     o.approver = onThreadOf(this, approver_);  // MG-547: the request runs on a worker; approvals stay on this thread
     if (m == Mode::Claude) {
         auto cfg = models_->claudeConfig(check);

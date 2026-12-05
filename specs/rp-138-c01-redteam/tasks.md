@@ -3,7 +3,7 @@
 **Input**: Design documents from `specs/rp-138-c01-redteam/` (spec.md, plan.md, research.md, data-model.md, contracts/, quickstart.md)
 **Tests**: none requested (research-only); validation is the quickstart checks.
 
-Lit dir = `docs/lab/paper/lit/`. Scratch = `C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c01/`.
+Lit dir = `docs/lab/paper/lit/`. Scratch = `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c01/`.
 
 ## Phase 1: Setup
 

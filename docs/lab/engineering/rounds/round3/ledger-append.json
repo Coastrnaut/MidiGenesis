@@ -1,6 +1,6 @@
 {
   "format": "midigenesis.round3.ledger_append_provenance",
-  "baseline_commit": "c8955b1bd484df3ac33ce64a580a2ddfeb4e15bc",
+  "baseline_commit": "2aa68f9010aff5d81500ea148ff8e408392b360b",
   "historical_count": 301,
   "new_count": 280,
   "cumulative_count": 581,

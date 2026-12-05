@@ -81,3 +81,46 @@ Reading the change: the panel made claims narrower rather than weaker in evidenc
 link and none lost one; one claim (C12) dropped from A to B because two reasons now state what is only estimated or
 untested. C06 and C15 keep A only under the mechanical rule; a strict referee could put both at B (C06: soundness now
 limited to two checks; C15: claim-level scope concession).
+
+## Round 2 (RP-180, 2026-12-05, after the second review wave and the fact audit)
+
+Same rubric, with one stated tightening: a claim-level concession (answer type c written into the claim text) now
+counts like a conceded reason, so it caps the claim at B. Under round 1, C15 kept A with a claim-level scope
+concession; under this reading it would have been B. Counts are direct/counted per reason from
+`evidence-register.json` after `tools/integrate.py` (385 to 392 counted links). Seven links were added through
+round-16 "supports" verdicts with accurate findings: Lattner et al. 2018 (C02-R1, direct), Blinn et al. 2024 (C05-R1),
+Fu et al. 2026 (C11-R1) and four reproducibility studies (C20-R1 three, C20-R4 one), all indirect except Lattner. Two
+"supports" verdicts with a finding the verifier rated only partly accurate do not count: Chavan 2026 (C01-R2, kept as
+an uncounted link) and Sousa et al. 2018 (C04-R4 and C07-R1, kept as context). All 49 second-wave objections have a
+recorded answer (`review2/objections.md`, answer logs `review2/answers-H1..H6.md`); none is left unanswered, so no claim
+is D. The referees were LLM agents with assigned lenses, not people.
+
+| Claim | R1 | R2 | R3 | R4 | Round 1 | Round 2 | Strongest new objection | Answer | Remaining weakness |
+|---|---|---|---|---|---|---|---|---|---|
+| C01 | 5/5 | 2/5 | 1/5 | 4/4 | B | B | pl-01: "typed plan" overstates the discipline | b: "schema- and range-validated language"; what is checked is stated (syntax, names, ranges; P019 can fail after validation) | R3 conceded; Chavan uncounted; two preprints carry the comparison |
+| C02 | 5/5 | 3/3 | 4/5 | 6/7 | B | B | cc-10: rated structure evidence is narrow | a: Lattner et al. 2018 counted (direct) on R1 | studies few and unreplicated |
+| C03 | 1/7 | 4/4 | 1/4 | 0/6 | B | B | cc-06: how much of the music the plan determines is unmeasured | c: conceded in the claim; plan-sensitivity analysis named as future work; 137 model-written sequences unscreened (law-02) | R4 no direct link; the cc referee proposed C, the mechanical rule gives B |
+| C04 | 2/7 | 3/8 | 1/4 | 2/3 | B | B | daw-09: "coordination" undefined | b: onset alignment against shuffled pairings and pitch-range overlap; Sousa et al. as context on semantic conflicts | mostly indirect links |
+| C05 | 1/4 | 2/3 | 4/5 | 4/4 | B | B | pl-07: X8's repair turns sent more than the product sends | b: the product sends codes and locations only, so 125 of 183 does not transfer; Blinn counted on R1 | two conceded reasons |
+| C06 | 3/3 | 5/6 | 6/8 | 4/5 | A | **B** | cc-02: guards, reviser and ranking favour typical output | c: conceded in C06-R2 and limitation 13; a similarity screen is not a sound check (law-09) | selection pressure toward typicality unmeasured |
+| C07 | 1/4 | 1/5 | 0/3 | 2/4 | C | C | daw-01: whole-head refusal fails interleaved editing | b: guarantee stated for turn-taking or branch-based work; promotion by three-way merge untested under interleaving | R3 no direct link; locality from substreams untested (pl-06, c) |
+| C08 | 1/3 | 1/4 | 1/4 | 4/4 | B | B | pl-04: the roundtrip is not plan recovery | b: stated as note serialisation into an engine-free plan in the abstract, thesis, 5.5 and 5.8; quotient lenses as context | R4 conceded; export not opened in a DAW; no AI-involvement marks (law-03) |
+| C09 | 0/3 | 3/5 | 2/4 | 0/3 | C | C | daw-04: transfer means MidiGenesis to MidiGenesis only | b: stated; history, branches, locks and provenance do not survive DAW export; one machine (rse-09) | design rationale; R1 and R4 no direct link |
+| C10 | 3/6 | 2/6 | 6/8 | 2/4 | C | C | law-06: consent is not a rights check | b: consent records agreement to send, not rights to the material | no traffic capture; network field declared from code (rse-11) |
+| C11 | 2/6 | 4/5 | 3/4 | 3/4 | C | C | rse-07: run records lack sampling parameters, weights checksum and runtime version | c: conceded in the claim and R2; capability default "assumed" stated (pl-09); Fu counted | no evaluation of the benefit |
+| C12 | 5/10 | 4/6 | 2/6 | 5/7 | B | B | daw-06: interactive latency is a cost | c: added to the costs, unmeasured | money bound an estimate; transport resend untested |
+| C13 | 1/8 | 5/7 | 2/5 | 3/9 | B | B | cc-01: band-read metrics measure typicality, not novelty or value | b: stated as typicality diagnostics; Ritchie, Carnovalini and Roda, Rossignol as context; corpus-relative, not legal (law-07) | R1 conceded |
+| C14 | 1/2 | 2/5 | 1/4 | 0/4 | B | B | cc-07: no music selection test | b (already answered): missing clause added; X6/X7 rest on 360 unlogged runs (rse-10) | R4 no direct link; X7 uninformative |
+| C15 | 5/5 | 4/4 | 3/5 | 2/3 | A | **B** | cc-02: selection toward typicality, no novelty measure | c: conceded in the claim; "collisions" defined at score level (daw-07); Lattner and Deruty as context | claim-level concession |
+| C16 | 4/4 | 3/4 | 2/4 | 2/6 | A | **B** | pl-03: "settable by construction" hides undistinguished levels | c: deterministic mapping only; 6 of 21 PARAM energy and 468 of 899 section ENERGY values at 0.5 or lower give identical drums; articulation unmeasured, Cancino-Chacón et al. 2018 as a direct contrary entry (daw-02) | claim-level concession |
+| C17 | 4/5 | 1/3 | 5/7 | 3/3 | B | B | cc-03/daw-03: what section plans state | b: schematic plus arrangement targets; formal function, dramaturgy and automation outside; DEVELOPMENT and VARIATION intents change no notes | R2 conceded |
+| C18 | 3/4 | 2/4 | 0/4 | 4/5 | C | C | cc-08: album coherence also rests on thematic and lyrical threads | c: conceded in the claim; Burns 2016 as context | design proposal; R3 no direct link; RQ18 not run |
+| C19 | 0/3 | 3/3 | 1/4 | 4/7 | B | B | law-01/law-03: screen uncalibrated; exports carry no AI marks | b: calibration needs a commonness-weighted baseline, adjudicated cases and an operating point; both formats have fields for marks, none written; EU AI Act Art. 50 named as an open question | R1 no direct link; per-revision whole-score records (daw-05, c) |
+| C20 | 3/8 | 4/4 | 4/4 | 2/7 | B | B | rse-02/rse-01: cross-toolchain evidence and library reach | a+b: CI and study builds pass the same 21 corpus and 26 humanised hashes; humanisation and contour_wave named; four reproducibility studies counted; artifact gaps, CRLF fixtures and licence classes conceded (rse-03, rse-04, law-08) | one machine; artifact not yet ready for evaluation |
+
+Totals round 2: A 0, B 15, C 5, D 0 (round 1 after the panel: A 3, B 12, C 5, D 0).
+
+Reading the change: the three remaining A grades (C06, C15, C16) fell to B because each now states an unmeasured
+weakness of its own mechanism (typicality pressure, undistinguished control levels), not because evidence was lost; no
+reason lost a counted link, and five reasons gained one. The wave narrowed wording in 32 places and conceded 14 points;
+it rebutted 3 with verified evidence. Grades reflect evidence shape, not the merit of the design.

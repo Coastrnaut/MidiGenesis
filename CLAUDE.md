@@ -10,6 +10,9 @@ Engineering plans, round folders, release, security, research register and repor
   Claude Code" lines in commits, PRs, docs or code.
 - Native Windows x64 only: MSVC + CMake presets + Qt 6 (msvc20xx_64). No WSL, MinGW, Python GUI.
 - `mg_core` (src/core, midi, theory, generators, analysis, evolution, export) must never link Qt.
+- Tooling is C++ and CMake. The only Python tooling is the experiment and paper-evidence pipeline in
+  `scripts/experiments/` (owner 2026-12-05: renamed from `scripts/r6/`). Keep that Python brief and easy for a person
+  to read, in as few files as reasonable: add to an existing file unless a new one is clearly needed.
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
   offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is

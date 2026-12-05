@@ -2,7 +2,7 @@
 //   r6_stats_parity write <parity_vectors.json> <out.json>
 //       writes the include/midigenesis/analysis/paired_stats.h results for the shared vectors (Wilcoxon fields,
 //       rank-biserial r, quantile7, seeded bootstrap of r, Holm) as canonical JSON; governance.r6_stats_parity
-//       compares the Python package scripts/r6/stats with them.
+//       compares the Python module scripts/experiments/stats.py with them.
 //   r6_stats_parity reference <published_examples.json>
 //       checks paired_stats.h against published worked examples; prints "r6_stats_parity_reference: OK"
 //       (core.r6_stats_parity_reference).

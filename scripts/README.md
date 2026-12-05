@@ -17,7 +17,7 @@ on any guide that names a deleted script. What is still here, and why:
 
 | Path | Why it is here |
 |---|---|
-| `scripts/r6/` | Round 6 experiment and paper-evidence pipeline (owner's experiments exception); stays Python. |
+| `scripts/experiments/` | Round 6 experiment and paper-evidence pipeline (owner's experiments exception); stays Python, in five flat modules (renamed from `scripts/r6/` on 2026-12-05). |
 | `scripts/ledger.py` | Pending MG-869b (successor `mg_ledger`); the differential tests that compare against it move to fixtures there. |
 | `scripts/feature_evidence.py` | Pending MG-869b (successor `mg_ledger evidence`). |
 | `scripts/speckit_feature.py` | Pending MG-869b (successor `mg_ledger bind`). |
@@ -38,3 +38,21 @@ has no portable interface). `cmake/owner/*.cmake` stages the DAW scripts from th
 
 Do not add a new Python or PowerShell tool here: write a `mg_repo_check` subcommand, a `mg_ledger` command or a
 `cmake -P` script instead.
+
+## Gate evidence is local only (lead decision 2026-12-05, reversible)
+
+Owner request 2026-12-05: `.autonomy/evidence/`, `.autonomy/checkpoints/` and `.autonomy/logs/` are no longer kept in
+git (gitignored; the files stay on disk where they were written). The ledger (`.autonomy/ledger.json`),
+`.autonomy/baseline/` and `.autonomy/toolchain.json` stay tracked, and the ledger process is unchanged: the gate still
+writes `.autonomy/evidence/<MG>/<run>/` and `mg_ledger record MG-NNN .autonomy/evidence/MG-NNN/<run>/manifest.json`
+copies each check's command, exit code, log path and log SHA-256 into the ledger.
+
+Every check verifies an evidence file only where it is present: a recorded file that is absent (fresh clone, CI, another
+machine) is counted in an info line (`mg_ledger validate`: `info: local evidence not available for N ...`), while a
+present file with a wrong hash still fails, and an empty recorded path is still a defect. Generated pages
+(feature-evidence.md, owner-review.md, release-readiness.md) name local evidence without linking it, so they are the
+same in every checkout. Tests that read recorded reports use tracked byte copies under `tests/fixtures/records/` and
+`tests/ledger_cpp/fixtures/gate-manifest-*.json`; the release page reads CI verdicts from
+`docs/lab/engineering/release/ci-verdicts/` (copy a new `verify-*.json` there to publish it). Keep a local copy of
+`.autonomy/evidence/real-runs-20261201/spend.jsonl` wherever paid runs use `--spend-file`, since it is no longer in git.
+To undo: drop the three `.gitignore` lines and `git add` the folders again.

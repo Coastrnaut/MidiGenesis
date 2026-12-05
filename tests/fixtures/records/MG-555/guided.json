@@ -1,0 +1,1060 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.66650390625,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-555",
+            "gaps": [
+            ],
+            "goal": "Approve the plan, reject a candidate, close, reopen, approve a candidate, meet a stale one and reject it (MOCK agent)",
+            "id": "guided",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "main_only_when_authorized",
+                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "decisions_saved",
+                            "evidence": "after reopening: plan:approve:user, patch:reject:user, patch:approve:user, patch:reject:user",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 964.6877,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after plan approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after MOCK agent candidates",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after rejecting candidate 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged by closing and reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 item(s) waiting",
+                            "name": "waiting candidates kept across the reopen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "studio shows the approved version after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 3 versions",
+                            "name": "main advanced once after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "name": "refusal reason visible after the list refresh",
+                            "ok": true
+                        },
+                        {
+                            "detail": "3 -> 3 versions",
+                            "name": "main unchanged after the refused stale approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "3 -> 3 versions",
+                            "name": "main unchanged after rejecting candidate 3",
+                            "ok": true
+                        },
+                        {
+                            "detail": "plan:approve:user, patch:reject:user, patch:approve:user, patch:reject:user",
+                            "name": "all decisions stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "name": "main changed only with approvals",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Plan - whole plan",
+                            "id": "select_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Plan - whole plan. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 3 song-wide tasks done, 3 bass candidates stored and waiting for the person",
+                            "id": "mock_agent_candidates",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "3 item(s) waiting",
+                            "id": "refresh",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s02 - bars 5-12",
+                            "id": "select_candidate_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Rejected: Patch - bass_specialist - bass@s02 - bars 5-12. The decision is saved in the workspace. 2 item(s) waiting for your decision.",
+                            "id": "reject_candidate_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer_again",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_again",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s01 - bars 1-4",
+                            "id": "select_candidate_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Patch - bass_specialist - bass@s01 - bars 1-4. The decision is saved in the workspace. 1 item(s) waiting for your decision.",
+                            "id": "approve_candidate_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s03 - bars 13-20 - STALE (base changed)",
+                            "id": "select_candidate_3",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "refused: the candidate is listed as STALE (base changed); the studio says: Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "id": "approve_stale_candidate_3",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Rejected: Patch - bass_specialist - bass@s03 - bars 13-20 - STALE (base changed). The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "reject_candidate_3",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 14,
+                        "dialogs": 0,
+                        "key_chords": 15,
+                        "keystrokes": 30,
+                        "primary": 11,
+                        "steps": 17,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "main_only_when_authorized",
+                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "decisions_saved",
+                            "evidence": "after reopening: plan:approve:user, patch:reject:user, patch:approve:user, patch:reject:user",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 895.9675,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after plan approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after MOCK agent candidates",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after rejecting candidate 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged by closing and reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 item(s) waiting",
+                            "name": "waiting candidates kept across the reopen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "studio shows the approved version after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 3 versions",
+                            "name": "main advanced once after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "name": "refusal reason visible after the list refresh",
+                            "ok": true
+                        },
+                        {
+                            "detail": "3 -> 3 versions",
+                            "name": "main unchanged after the refused stale approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "3 -> 3 versions",
+                            "name": "main unchanged after rejecting candidate 3",
+                            "ok": true
+                        },
+                        {
+                            "detail": "plan:approve:user, patch:reject:user, patch:approve:user, patch:reject:user",
+                            "name": "all decisions stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "name": "main changed only with approvals",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Plan - whole plan",
+                            "id": "select_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Plan - whole plan. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 3 song-wide tasks done, 3 bass candidates stored and waiting for the person",
+                            "id": "mock_agent_candidates",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "3 item(s) waiting",
+                            "id": "refresh",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s02 - bars 5-12",
+                            "id": "select_candidate_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Rejected: Patch - bass_specialist - bass@s02 - bars 5-12. The decision is saved in the workspace. 2 item(s) waiting for your decision.",
+                            "id": "reject_candidate_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer_again",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_again",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s01 - bars 1-4",
+                            "id": "select_candidate_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Patch - bass_specialist - bass@s01 - bars 1-4. The decision is saved in the workspace. 1 item(s) waiting for your decision.",
+                            "id": "approve_candidate_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s03 - bars 13-20 - STALE (base changed)",
+                            "id": "select_candidate_3",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "refused: the candidate is listed as STALE (base changed); the studio says: Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "id": "approve_stale_candidate_3",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Rejected: Patch - bass_specialist - bass@s03 - bars 13-20 - STALE (base changed). The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "reject_candidate_3",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 14,
+                        "dialogs": 0,
+                        "key_chords": 15,
+                        "keystrokes": 30,
+                        "primary": 11,
+                        "steps": 17,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "main_only_when_authorized",
+                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "decisions_saved",
+                            "evidence": "after reopening: plan:approve:user, patch:reject:user, patch:approve:user, patch:reject:user",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 1116.3412,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after plan approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after MOCK agent candidates",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 2 versions",
+                            "name": "main unchanged after rejecting candidate 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged by closing and reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 item(s) waiting",
+                            "name": "waiting candidates kept across the reopen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "studio shows the approved version after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 -> 3 versions",
+                            "name": "main advanced once after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "name": "refusal reason visible after the list refresh",
+                            "ok": true
+                        },
+                        {
+                            "detail": "3 -> 3 versions",
+                            "name": "main unchanged after the refused stale approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "3 -> 3 versions",
+                            "name": "main unchanged after rejecting candidate 3",
+                            "ok": true
+                        },
+                        {
+                            "detail": "plan:approve:user, patch:reject:user, patch:approve:user, patch:reject:user",
+                            "name": "all decisions stored",
+                            "ok": true
+                        },
+                        {
+                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "name": "main changed only with approvals",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Plan - whole plan",
+                            "id": "select_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Plan - whole plan. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 3 song-wide tasks done, 3 bass candidates stored and waiting for the person",
+                            "id": "mock_agent_candidates",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "3 item(s) waiting",
+                            "id": "refresh",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s02 - bars 5-12",
+                            "id": "select_candidate_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Rejected: Patch - bass_specialist - bass@s02 - bars 5-12. The decision is saved in the workspace. 2 item(s) waiting for your decision.",
+                            "id": "reject_candidate_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer_again",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_again",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s01 - bars 1-4",
+                            "id": "select_candidate_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Patch - bass_specialist - bass@s01 - bars 1-4. The decision is saved in the workspace. 1 item(s) waiting for your decision.",
+                            "id": "approve_candidate_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Patch - bass_specialist - bass@s03 - bars 13-20 - STALE (base changed)",
+                            "id": "select_candidate_3",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "refused: the candidate is listed as STALE (base changed); the studio says: Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "id": "approve_stale_candidate_3",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Rejected: Patch - bass_specialist - bass@s03 - bars 13-20 - STALE (base changed). The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "reject_candidate_3",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 14,
+                        "dialogs": 0,
+                        "key_chords": 15,
+                        "keystrokes": 30,
+                        "primary": 11,
+                        "steps": 17,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 51,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 14,
+                    "dialogs": 0,
+                    "key_chords": 15,
+                    "keystrokes": 30,
+                    "primary": 11,
+                    "steps": 17,
+                    "typed_chars": 0
+                },
+                "refused_expected": 3,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 1116.3412,
+                    "median": 964.6877,
+                    "min": 895.9675
+                }
+            },
+            "title": "Guided session"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "f8706ffb47278a573490c60cc8760f9e9256fa4c"
+}

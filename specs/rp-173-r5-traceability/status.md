@@ -1,7 +1,7 @@
 # Status: RP-173 Round 5 requirement-to-test traceability
 
 - State: complete (converged), awaiting lead commit.
-- Audited commit: origin/main `b6f72f14caee420d359191d8204e25d8ca9ed455`.
+- Audited commit: origin/main `44c59d65fb660ac8d2d37d7bda0f51af5d2a9193`.
 - Spec Kit: specify, clarify (3 defaults), plan, checklist, tasks, analyze (0 critical), implement (T001-T014 [X]),
   converge (converged, no tasks appended).
 - Checklists: requirements.md 16/16, audit.md 22/22; 0 unticked.

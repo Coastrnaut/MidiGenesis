@@ -9,7 +9,7 @@ Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quicks
 - [X] T001 Create directory argument-nodes/ if missing (only C01.md is written there by this feature)
 
 ## Phase 2: Foundational
-- [X] T002 [P] Collect the counted C01 links from claim-evidence-matrix.csv (rows starting `C01,`) into a trace table in the scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c01/trace-C01.md
+- [X] T002 [P] Collect the counted C01 links from claim-evidence-matrix.csv (rows starting `C01,`) into a trace table in the scratch dir %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c01/trace-C01.md
 - [X] T003 [P] Read the final C01 revised_claim, reason texts and argument notes from lit/C01.json (after RP-038..041) and the C01 section of counterarguments.md; add to the trace table
 - [X] T004 [P] Read X1-X7 results and RQ labels in experiments.md; record X1 (72/72, 60/60; fixed build, input, seed, one machine) and X2 (tempo/key/metre tie, ceiling; genre 24/24 vs 6/24 exploratory, offline parser, no LLM path) in the trace table
 - [X] T005 [P] Read revised claims of C02, C03, C07, C08, C15, C16, C17, C18, C20 in lit/C##.json and the provisional edges in argument-map.md (read only)

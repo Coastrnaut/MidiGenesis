@@ -261,7 +261,7 @@ vector<string> check(const fs::path& root) {
     // OD
     const vector<std::pair<string, vector<string>>> odWords = {{"OD-1", {"written offer", "issue", kRepoUrl}},
                                                                {"OD-2", {"verify, then ship"}},
-                                                               {"OD-3", {"open"}},
+                                                               {"OD-3", {"generate full page"}},
                                                                {"OD-4", {"hold"}},
                                                                {"OD-5", {"tested example"}}};
     for (const auto& [od, words] : odWords) {
@@ -488,6 +488,8 @@ const vector<Case>& cases() {
          [](Fixture& f) { f.edit(kQtCmake, "set(MG_QT_COMPONENTS Core", "set(MG_QT_COMPONENTS Core Svg"); }},
         {"OD-1 without issue", "OD",
          [](Fixture& f) { f.edit(kPackaging, "through an issue in the GitHub", "through a letter in the GitHub"); }},
+        {"OD-3 without its decision", "OD",
+         [](Fixture& f) { f.edit(kPackaging, "**\"Generate full page\"**", "**open**"); }},
         {"OD-4 not hold", "OD",
          [](Fixture& f) {
              f.editFirstLine(kPackaging, [](const string& ln) -> std::optional<string> {
