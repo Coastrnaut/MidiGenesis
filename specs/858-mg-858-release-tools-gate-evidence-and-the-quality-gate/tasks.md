@@ -50,12 +50,12 @@ governance.quality_gate, governance.r6_repo_check_batch_parity; kept name govern
 - [x] T013 [US4] Rename the two evidence strings in docs/lab/engineering/release/quality-gate.json and the header of docs/lab/engineering/release/quality-gate.md; run parity phase new; write .autonomy/evidence/MG-858/parity.md and tests/repo_check/parity/r6-283.json; record old/new wall times of governance.quality_gate and _negative in parity.md (SC-005, informational)
 - [x] T014 [US4] Delete scripts/gate_evidence_check.py, scripts/quality_gate.py and tests/scripts/test_quality_gate.py in the switch commit; make scripts/final_reconcile.py define ATTRIBUTION/TERMS from its own fragments
 - [x] T015 [P] [US4] Update live callers: docs/lab/engineering/process/regression-and-ci.md, docs/lab/engineering/release/release-readiness-gate.md, docs/lab/engineering/research/register/sources/S940.json, S941.json, S942.json, docs/lab/engineering/research/source-register.md, the comment in tools/repo_check/checks/handoff_text.h
-- [ ] T016 [US4] Record the Release test list after the switch in .autonomy/evidence/MG-858/ctest-names-after.txt and the diff in .autonomy/evidence/MG-858/ctest-names.diff (must be empty)
+- [x] T016 [US4] Record the Release test list after the switch in .autonomy/evidence/MG-858/ctest-names-after.txt and the diff in .autonomy/evidence/MG-858/ctest-names.diff (must be empty)
 
 ## Phase 7: Polish and final checks
 
 - [x] T017 Grep the new files for Windows-only headers, `cmd`, `powershell` and process starts in C++ (FR-009) and for network calls (FR-010: no socket/HTTP code; `gh` only under CI=ON in cmake/GateEvidence.cmake); record in .autonomy/evidence/MG-858/portable-grep.txt
-- [ ] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.gate_evidence|governance\.gate_evidence_negative|governance\.quality_gate|governance\.r6_repo_check_batch_parity)"` (named 4; the regex prefix also lists governance.quality_gate_negative) and run the named tests plus governance.quality_gate_negative and governance.r6_repo_check_helpers
+- [x] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.gate_evidence|governance\.gate_evidence_negative|governance\.quality_gate|governance\.r6_repo_check_batch_parity)"` (named 4; the regex prefix also lists governance.quality_gate_negative) and run the named tests plus governance.quality_gate_negative and governance.r6_repo_check_helpers
 - [x] T019 Core-release build and tests: skipped (B6, the lead's gate covers them)
 - [ ] T020 Merge main, Release build, full Release ctest (-j 8, below normal); evidence under .autonomy/evidence/MG-858/ (command, exit code, log sha256, revision)
 - [ ] T021 Checklist count 0 in specs/858-mg-858-release-tools-gate-evidence-and-the-quality-gate/checklists/*.md; slot clean; P9 report
