@@ -1,5 +1,5 @@
 {
-  "_comment": "MG-651 planted tool registry for governance.r6_mcp_interop_structural and governance.r6_update_goldens_report (served by fake_mcp_server.py; never a real tool set).",
+  "_comment": "MG-651 planted tool registry for governance.r6_mcp_interop_structural and governance.r6_update_goldens_report (served by mg_repo_check goldens serve-planted; never a real tool set).",
   "tools": [
     {
       "_meta": {"io.midigenesis/capabilities": ["score.read"], "io.midigenesis/sideEffect": "none", "io.midigenesis/version": 1},

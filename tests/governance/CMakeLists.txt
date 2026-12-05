@@ -252,8 +252,8 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
 endif()
 
-# MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6/goldens/goldens_tests.cmake")
+# MG-651 (R6-249) stable goldens governance.r6_*: structural MCP oracle, one update path, pin classes, re-pin causes and the
+# model reference single source: mg_repo_check goldens|repin-cause|model-ref-single-source, tests/repo_check/batches/r6-284.cmake (MG-859).
 
 # MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table
 # (self-test on mutated copies first). Offline.
