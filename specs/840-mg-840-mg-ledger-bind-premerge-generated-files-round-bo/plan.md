@@ -159,7 +159,10 @@ planted case and on the real tree, deleted and kept files with reasons), `ctest-
 
 ## Known issues
 
-- None at plan time.
+- K1 (MEDIUM, deviation from the R6-264 prompt): scripts/ledger.py, scripts/round6_bootstrap.py, scripts/speckit_feature.py
+  and scripts/premerge_check.py are not deleted here (A1-A3); their command-line roles and docs move to mg_ledger and the
+  lead's switch steps are in .autonomy/evidence/MG-840/switch.md.
+- K2 (LOW): tasks T004 is conditional on what pyjson already provides.
 
 ## Project Structure
 
