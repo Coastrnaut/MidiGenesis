@@ -34,7 +34,7 @@ import repo_files  # noqa: E402
 HASH_FILE = "tests/fixtures/r6/holdout/sealed.sha256"
 HOLDOUT_DIR = "tests/fixtures/r6/holdout/"
 SCHEMA_FILE = "tests/fixtures/r6/brief-targets.schema.json"
-RECORD_FILE = ".autonomy/evidence/MG-649/holdout-authoring.json"
+RECORD_FILE = "tests/fixtures/records/MG-649/holdout-authoring.json"  # copy of the local-only evidence record (2026-12-05)
 ID_MAP = "docs/lab/engineering/rounds/round6/id-map.json"
 SCHEMA_ID = "midigenesis.r6.brief_targets.v1"
 RECORD_FORMAT = "midigenesis.r6.holdout_authoring.v1"

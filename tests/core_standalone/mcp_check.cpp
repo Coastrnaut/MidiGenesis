@@ -464,7 +464,7 @@ int stepMg201() {
     for (const char* needle : {"mcp.end_to_end", "automated-session/transcript.json", "real-client-session/claude-code-session.json",
                                "Claude Code 2.1.312", "documented only"})
         CHECK(doc.find(needle) != std::string::npos);
-    const std::string evidence = mgtest::readText(std::string(MG_DOCS_DIR) + "/../.autonomy/evidence/MG-201/real-client-session/claude-code-session.json");
+    const std::string evidence = mgtest::readText(std::string(MG_DOCS_DIR) + "/../tests/fixtures/records/MG-201/real-client-session/claude-code-session.json");
     CHECK(!evidence.empty());
     std::string noCr;
     for (char ch : evidence)
