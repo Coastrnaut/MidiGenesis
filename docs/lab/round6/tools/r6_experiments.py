@@ -43,7 +43,7 @@ WEIGHTS = {
 }
 
 # Method ids the statistics library validation (R6-127) validates; every entry's `methods` and `fallback` use only these
-# ids (fallback may also be "descriptive"). R6-127 writes scripts/r6/stats/validated_methods.json with one record per id.
+# ids (fallback may also be "descriptive"). R6-127 writes scripts/experiments/validated_methods.json with one record per id.
 VALIDATED_METHODS = {
     "exact_mcnemar": "exact conditional McNemar test on paired binary outcomes (two-sided unless the entry says one-sided)",
     "exact_binomial": "exact binomial test of a proportion against a registered rate (one-sided as stated)",
