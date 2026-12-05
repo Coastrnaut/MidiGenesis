@@ -1433,6 +1433,7 @@
         "control:dockProviderStudio/studioMaxRequests",
         "control:dockProviderStudio/studioMaxTokens",
         "control:dockProviderStudio/studioMaxCost",
+        "control:dockProviderStudio/studioAllowUnpriced",
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
@@ -4220,6 +4221,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioAllowUnpriced",
+      "owner": "dock:dockProviderStudio",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Send to a billable model without a price (cost unknown)",
+      "tool_tip": "",
+      "accessible_name": "Allow requests to a billable model that has no price; their cost is recorded as unknown",
+      "spoken_name": "Allow requests to a billable model that has no price; their cost is recorded as unknown",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioRetention",
       "owner": "dock:dockProviderStudio",
       "type": "QSpinBox",
@@ -6322,7 +6338,7 @@
     "menus": 9,
     "actions": 79,
     "docks": 16,
-    "controls": 225,
+    "controls": 226,
     "dialogs": 57
   }
 }
