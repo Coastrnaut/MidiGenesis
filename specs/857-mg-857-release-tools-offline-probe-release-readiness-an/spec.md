@@ -180,7 +180,8 @@ statuses (failed step, later steps skipped, verdict failed) as the PowerShell ru
   `.autonomy/evidence/MG-857/parity.md`.
 - **FR-012**: Guides and engineering docs that name the old commands MUST name the new ones; the docs check that
   requires the pre-acceptance command text MUST require the new text.
-- **FR-013**: The new code MUST stay Qt-free, offline and download-free; its CMake MUST use no `cmd` or `powershell`.
+- **FR-013**: The new code MUST stay Qt-free, offline (zero outbound connections, no provider contact, 0 USD) and
+  download-free; the probe touches only loopback addresses; its CMake MUST use no `cmd` or `powershell`.
 
 ### Key Entities
 
