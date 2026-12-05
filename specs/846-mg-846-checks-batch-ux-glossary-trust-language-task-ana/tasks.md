@@ -39,7 +39,7 @@ Independent test: `ctest -R "^(ux\.glossary|ux\.trust_language|ux\.task_analysis
 Independent test: `ctest -R "^governance\.r6_repo_check_batch_parity$"`; `git ls-files` of the eight files is empty.
 
 - [ ] T015 [US3] Write the throwaway parity driver under out/mg846/ (gitignored) that replays the harness mutations into out/mg846/ trees and runs Python and C++ side by side; write .autonomy/evidence/MG-846/parity.md (home paths redacted) and tests/repo_check/parity/r6-270.json
-- [ ] T016 [US3] Register the 17 tests in tests/repo_check/batches/r6-270.cmake; remove the old registrations from tests/round3_ux.cmake, tests/governance/CMakeLists.txt and tests/usability.cmake; point tests/usability/task_success_smoke.cmake at `mg_repo_check task-success`; delete scripts/{ux_glossary,ux_trust,keyboard_journey,task_success}_check.py and tests/scripts/test_{ux_glossary,ux_trust}_check.py in the same commit
+- [ ] T016 [US3] Register the 16 tests in tests/repo_check/batches/r6-270.cmake; remove the old registrations from tests/round3_ux.cmake, tests/governance/CMakeLists.txt and tests/usability.cmake; point tests/usability/task_success_smoke.cmake at `mg_repo_check task-success`; delete scripts/{ux_glossary,ux_trust,keyboard_journey,task_success}_check.py and tests/scripts/test_{ux_glossary,ux_trust}_check.py in the same commit
 - [ ] T017 [US3] Switch ux-trust's render note to the subcommand, regenerate docs/lab/engineering/rounds/round3/ux/trust-language.md with `mg_repo_check ux-trust render`, update docs prose naming the old commands (glossary.md, task-analysis.md, keyboard-journey.md, records/README.md, task-success.md, messages.json note); record the post-switch current-tree runs in parity.md
 - [ ] T018 [US3] After main contains MG-845: switch ux.task_analysis(_negative) and delete scripts/task_analysis_check.py and tests/scripts/test_task_analysis_check.py in one commit
 - [ ] T019 [US3] Re-configure; record `ctest -N` names after in ctest-names-after.txt and the diff in ctest-names.diff (must be empty); write ls-files.txt
@@ -48,7 +48,7 @@ Independent test: `ctest -R "^governance\.r6_repo_check_batch_parity$"`; `git ls
 
 - [ ] T020 Portability scan of the new files (no windows.h, Win32, COM, cmd, powershell, process start) recorded in .autonomy/evidence/MG-846/portability.txt
 - [ ] T021 Merge main (commit at once), configure, build Release, test-count check `ctest -N -R "<section regex>"` = 8
-- [ ] T022 Run the named tests and the 17 switched tests in windows-msvc-release; then the full Release ctest (-j 8, below normal); rerun load timeouts alone
+- [ ] T022 Run the named tests and the 16 switched tests plus the smoke (Qt, via ctest) in windows-msvc-release; then the full Release ctest (-j 8, below normal); rerun load timeouts alone
 - [ ] T023 Core-release build and tests: skipped (B6, the lead's gate covers)
 - [ ] T024 Write .autonomy/evidence/MG-846/summary.md (command, exit code, log sha256, revision per log); checklist count 0
 - [ ] T025 Final report (P9)

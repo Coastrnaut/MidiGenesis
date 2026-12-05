@@ -9,7 +9,7 @@
 
 Port five Python checks to `mg_repo_check` subcommands (one source file each under `tools/repo_check/checks/`, self
 registering through `MG_REPO_CHECK`), fold their Python harnesses and self-tests into each subcommand's `--self-test`
-(planted defects on temporary copies), switch the 17 CTest registrations to `mg_add_repo_check` in a new batch list
+(planted defects on temporary copies), switch the 16 CTest registrations to `mg_add_repo_check` in a new batch list
 `tests/repo_check/batches/r6-270.cmake` under unchanged names and pass expressions, point the `usability.task_success_smoke`
 driver at the subcommand, record parity (old Python beside new C++ on the current tree and every planted case) in
 `.autonomy/evidence/MG-846/parity.md` and `tests/repo_check/parity/r6-270.json`, and delete the Python files in the switch
@@ -37,7 +37,7 @@ commit.
 **Constraints**: no `windows.h`, COM, Win32, `cmd` or `powershell`; no process start in C++; Qt-free; offline; no
 `src/` change; no user home path in committed evidence (lead rule 2026-12-04)
 
-**Scale/Scope**: 5 subcommands, 17 CTest registrations, about 80 planted cases
+**Scale/Scope**: 5 subcommands, 16 `mg_add_repo_check` registrations plus the smoke driver, about 80 planted cases
 
 ## Constitution Check
 
@@ -62,7 +62,7 @@ commit.
 | `tools/repo_check/checks/keyboard_journey.cpp` | `keyboard-journey`; self-test = the baseline plus the 16 plants of the former `--self-test` |
 | `tools/repo_check/checks/task_success.cpp` | `task-success REPORT ...` and `--selftest DIR`; `--self-test` runs the same fixture self-test on `tests/fixtures/usability` |
 | `tools/repo_check/checks/pystyle.h` | batch-local inline helpers reproducing the Python text semantics used by the five checks (strip, split, repr, sentence split, word boundaries, UTF-8 code point truncation, universal-newline read) |
-| `tests/repo_check/batches/r6-270.cmake` | the 17 registrations |
+| `tests/repo_check/batches/r6-270.cmake` | the 16 registrations (the Qt-only smoke keeps its add_test) |
 | `tests/repo_check/parity/r6-270.json` | parity summary (exit, defects, 16-hex digest per case) |
 | `tests/round3_ux.cmake`, `tests/governance/CMakeLists.txt`, `tests/usability.cmake` | old registrations removed (comment pointing to the batch); smoke driver passes the subcommand |
 | `tests/usability/task_success_smoke.cmake` | runs `mg_repo_check task-success` instead of Python |
@@ -116,3 +116,6 @@ driver keeps its add_test (Qt-only) and calls `$<TARGET_FILE:mg_repo_check> task
   rules; no current input exercises it (LOW).
 - Python `TypeError` paths on malformed JSON types (for example a non-list `actions`) map to exit 2 / FAIL without the
   Python message text (LOW).
+- T018 depends on MG-845 reaching main (external batch). If it has not merged when this branch finishes, the
+  task-analysis port, self-test and parity still land, `ux.task_analysis(_negative)` stay on Python and the remaining
+  switch is reported to the lead as a follow-up (MEDIUM).
