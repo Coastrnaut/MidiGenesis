@@ -375,6 +375,7 @@ Scope scope(const Value& idMap, const Value& proposal) {
         m.date = a.date;
         m.provenance = a.provenance;
         for (const auto& [r6, id] : a.pairs) m.ids.push_back(id);
+        m.ids.insert(m.ids.end(), a.mgOnly.begin(), a.mgOnly.end());  // MG-870: engineering amendment MG ids
         m.pairs = a.pairs;
         m.baseCount = base;
         m.manifest = string(ROUND6_DIR) + "/ledger-amend-" + a.name + ".json";
