@@ -10,6 +10,28 @@ build on it. This research feature gives MG-725's engineering agent literature-s
 its own spec. It is input, not implementation: engineering owns the spec, the freeze and every file under
 `docs/lab/engineering/`.
 
+## Clarifications
+
+### Session 2026-12-05
+
+Autonomous run: each question resolved with the recommended default (reversible research-lead decision).
+
+- Q: Which source is cited for rules Huron 2001 does not cover (leading tone, chordal seventh, cadences)? → A: Open
+  textbooks read in full: Open Music Theory v1 (Shaffer, Hughes, Moseley; CC BY-SA 4.0) and Hutchinson, Music Theory
+  for the 21st-Century Classroom (GFDL), with section locators; Huron 2001 stays the basis for the voice-leading rules
+  and the note says plainly that Huron excludes tendency tones and cadences.
+- Q: What is done with profile values found only in open implementations and not in an open copy of the paper? → A:
+  They are listed with the implementation and file they come from, their agreement across implementations, and a
+  GAP flag "not verified against the original table"; engineering verifies before freezing. Nothing is filled from
+  memory.
+- Q: Where are sources registered? → A: In a sources table in the README, because `docs/lab/paper/sources.json` is
+  built by `build_sources.py` from the paper's claim files (`lit/C##.json`) and adding non-claim sources would change
+  the paper register and its checks.
+- Q: Which notation do worked examples use? → A: 4/4, bars and beats counted from 1, beats in quarter notes, pitches as
+  scientific pitch names with MIDI numbers (C4 = 60), voices named S, A, T, B (or U, L for two voices).
+- Q: Is the fixture-case proposal a JSON file or markdown? → A: Markdown tables in `fixture-cases.md` (a proposal for a
+  human engineer); engineering's seeded generator stays the source of truth for counts and seeds.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Engineering writes the frozen definitions spec from one note (Priority: P1)
