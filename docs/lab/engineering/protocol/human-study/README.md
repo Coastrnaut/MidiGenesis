@@ -130,7 +130,7 @@ partial unsealing).
   synthetic or mixed data say "not human evidence".
 
 Verification (no human data): hand-computed exact cases, an independent brute-force oracle
-(`tests/oracles/study_stats_oracle.py`, 2^n sign enumeration in exact fractions), synthetic data with a known shift
+(`mg_oracle_stats check study` in `tests/oracles/stats/`, 2^n sign enumeration in exact integer arithmetic), synthetic data with a known shift
 of 1 scale point (detected in at least 95% of 200 replications) and null data (rejection rate within 0.02..0.08 over
 400 replications), byte-identical repeated reports.
 
