@@ -288,6 +288,11 @@
         "test": "governance.r6_theory_fixtures_manifest",
         "what": "regenerates the development and test splits from their seeds and requires every file, group and set hash and the definitions sha256 to match"
       }
+    },
+    {
+      "glob": "tests/r6/theory/reference/*.py",
+      "class": "input",
+      "why": "MG-728 frozen reference theory checkers: DEFINITIONS_SHA256 is the provenance of the frozen theory-definitions.md the reference was written from, not an output pin; the files themselves are frozen by governance.r6_theory_reference_frozen"
     }
   ],
   "files": [
