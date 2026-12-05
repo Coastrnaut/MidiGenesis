@@ -32,16 +32,16 @@
 #include <tuple>
 #include <vector>
 
-#include "canon.h"
-#include "commands.h"
-#include "json.h"
-#include "ledger.h"
-#include "pyfmt.h"
+#include "ledger/canon.h"
+#include "ledger/commands.h"
+#include "ledger/json.h"
+#include "ledger/ledger.h"
+#include "ledger/pyfmt.h"
 #include "r6_277_jobs.h"
 #include "repo_check.h"
-#include "round.h"
-#include "sha256.h"
-#include "text.h"
+#include "ledger/round.h"
+#include "ledger/sha256.h"
+#include "ledger/text.h"
 
 namespace mg::repo_check {
 namespace {
@@ -1535,6 +1535,9 @@ void selfTest(Cases& c, const Context& ctx) {
     F.amended = repo;
     F.amended.find("round6")->set("baseline_records_sha256", S_(digest));
     F.base = L.x;
+    // the harness read the plan texts with read_text (universal newlines); archive, source and experiments stay bytes
+    for (auto& pl : F.base.plans) pl.second = r277::universal(pl.second);
+    F.base.round6Plan = r277::universal(F.base.round6Plan);
     F.base.ledger = F.pre;
     F.base.baseline.reset();
     const Scope S0 = scope(F.base.idMap, F.base.proposal);
