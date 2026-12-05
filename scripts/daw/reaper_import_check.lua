@@ -11,7 +11,7 @@
 --   MG_REAPER_RENDER  optional: <input .mid path> TAB <output .wav path>; renders that file once through ReaSynth
 --
 -- Positions are reported in project quarter notes (QN) as REAPER computes them, plus seconds; the comparison script
--- (scripts/daw/reaper_report_compare.py) converts the file's own ticks to QN with the independent SMF reader.
+-- (`mg_repo_check daw-reaper-reports`, MG-862) converts the file's own ticks to QN with the independent SMF reader.
 
 local function json_escape(s)
   s = tostring(s)
