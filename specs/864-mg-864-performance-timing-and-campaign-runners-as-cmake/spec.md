@@ -173,7 +173,8 @@ verdicts equal on the current tree); CTest `docs.check` keeps the guides' links 
 - **FR-005**: The campaign runner MUST be a `cmake -P` script with the options configuration, campaign folder, job cap,
   resume, program, output folder, label and timeout, and a summary with the fields of User Story 3.
 - **FR-006**: All three runners MUST run programs with a timeout, take wall-clock times from CMake timestamps, contact
-  no network, download nothing and use no shell, PowerShell or operating-system specific call.
+  no network (zero outbound connections, 0 USD; Clarifications Q1), download nothing and use no shell, PowerShell
+  or operating-system specific call.
 - **FR-007**: Usage errors and refusals MUST exit 2 before any program starts; a failed measured step exits 1.
 - **FR-008**: The guides MUST name the new commands, state the dropped host sampling, and name no deleted script.
 - **FR-009**: The three PowerShell runners MUST be deleted in the same commit that switches their callers, after
