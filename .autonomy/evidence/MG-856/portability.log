@@ -1,0 +1,3 @@
+MG-856 portability scan (grep -n -i for windows.h, <windows, winapi, CreateProcess, CoInitialize, powershell, cmd.exe, cmd /c, _wsystem, system(, popen, gmtime, localtime)
+files: tools/repo_check/checks/{release_util.h,qt_attribution.cpp,check_package.cpp,sbom.cpp,distribution.cpp} tests/repo_check/drivers/package_standin.cpp cmake/qt_attribution.cmake cmake/check_package.cmake tests/repo_check/drivers/r6-281-install-without-python.cmake
+hits: 0

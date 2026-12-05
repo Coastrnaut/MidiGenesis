@@ -17,7 +17,7 @@
   "provenance_license": "Documentation paraphrased; nothing copied.",
   "design_hypothesis": "A green summary can hide skipped tests, so any Not Run, skipped or disabled result must refuse the evidence.",
   "alternatives": "Trust the percentage line (rejected: skips are not failures there).",
-  "test": "scripts/gate_evidence_check.py --self-test (skipped, not run, disabled cases)",
+  "test": "mg_repo_check gate-evidence selftest (CTest governance.gate_evidence_negative) (skipped, not run, disabled cases)",
   "decision": "MG-570: not-run, skipped, disabled, failed and timeout results on ctest result lines or in the summary list refuse the gate.",
   "informs": [
     "MG-570"

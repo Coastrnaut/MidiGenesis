@@ -1,0 +1,25 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 723: governance.r6_repo_check_helpers
+    Start 857: governance.lab_bin_drop
+    Start 855: governance.r6_repin_cause
+    Start 854: governance.r6_pin_manifest
+    Start 853: governance.r6_update_goldens_report
+    Start 852: governance.r6_mcp_interop_structural
+    Start 856: governance.r6_model_ref_single_source
+    Start 724: governance.r6_repo_check_batch_parity
+1/8 Test #724: governance.r6_repo_check_batch_parity ...   Passed    0.35 sec
+2/8 Test #856: governance.r6_model_ref_single_source ...   Passed    1.64 sec
+3/8 Test #852: governance.r6_mcp_interop_structural ....   Passed    3.76 sec
+4/8 Test #854: governance.r6_pin_manifest ..............   Passed    7.23 sec
+5/8 Test #853: governance.r6_update_goldens_report .....   Passed    7.62 sec
+6/8 Test #855: governance.r6_repin_cause ...............   Passed   10.66 sec
+7/8 Test #857: governance.lab_bin_drop .................   Passed   12.63 sec
+8/8 Test #723: governance.r6_repo_check_helpers ........   Passed   51.28 sec
+
+100% tests passed out of 8
+
+Label Time Summary:
+governance    =  30.92 sec*proc (5 tests)
+r6            =  30.92 sec*proc (5 tests)
+
+Total Test time (real) =  51.41 sec
