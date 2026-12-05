@@ -202,11 +202,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.evaluation_protocol PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol: OK")
     add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
     set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
-    # MG-540: owner Narrator and high-contrast walkthrough (scripts, records, limitations; results only when recorded).
-    add_test(NAME governance.accessibility_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_review_check.py")
-    set_tests_properties(governance.accessibility_review PROPERTIES PASS_REGULAR_EXPRESSION "accessibility review: OK")
-    add_test(NAME governance.accessibility_review_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_review_check.py" --self-test)
-    set_tests_properties(governance.accessibility_review_negative PROPERTIES PASS_REGULAR_EXPRESSION "accessibility review selftest: all [0-9]+ defects detected")
+    # MG-540 governance.accessibility_review(_negative): mg_repo_check accessibility-review, tests/repo_check/batches/r6-271.cmake (MG-847).
     # MG-541: no unsupported accessibility claim in docs, accessibility specs or user-visible studio strings.
     add_test(NAME governance.accessibility_claims COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py")
     set_tests_properties(governance.accessibility_claims PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims: OK")

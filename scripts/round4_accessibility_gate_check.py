@@ -7,10 +7,9 @@ Usage: python -I scripts/round4_accessibility_gate_check.py [--root DIR]
 The surface ids come from `kSurfaces` in tests/gui/test_round4_accessibility_gate.cpp (the automated gate). The report
 must have exactly one `## Automated checks` row per surface with result `pass`, the owner rows NR-R4, HC-R4 and AX-R4
 with result `pending`, and no unsupported accessibility claim (the MG-540 claim patterns of
-scripts/accessibility_review_check.py, negated sentences allowed). One 'ERROR ...' line per defect; exit 0 OK, 1 defects,
+mg_repo_check accessibility-review, negated sentences allowed). One 'ERROR ...' line per defect; exit 0 OK, 1 defects,
 2 usage. No network, no subprocess, writes only inside a temporary folder (self-test).
 """
-import importlib.util
 import re
 import shutil
 import sys
@@ -21,11 +20,14 @@ ROOT = Path(__file__).resolve().parent.parent
 TEST = Path("tests/gui/test_round4_accessibility_gate.cpp")
 DOC = Path("docs/lab/engineering/rounds/round4/accessibility-gate.md")
 OWNER_ROWS = ("NR-R4", "HC-R4", "AX-R4")
-_spec = importlib.util.spec_from_file_location("mg_a11y_review", Path(__file__).resolve().parent / "accessibility_review_check.py")
-_review = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_review)
-CLAIMS = _review.CLAIMS
-NEG_RE = _review.NEG_RE
+# The MG-540 claim patterns, a private verbatim copy since the accessibility review check moved to
+# `mg_repo_check accessibility-review` (MG-847); this check is ported by its own batch (MG-855).
+CLAIMS = (r"\bwcag(?:\s*2(?:\.\d)?)?[\s-]+(?:compliant|conformant|certified|compliance)\b", r"\bfully accessible\b",
+          r"\baccessible to (?:all|everyone)\b", r"\bnarrator[\s-]+(?:verified|confirmed|approved|tested)\b",
+          r"\bscreen[\s-]reader[\s-]+(?:verified|certified|approved)\b", r"\bpasses (?:wcag|accessibility)\b",
+          r"\bconforms to wcag\b", r"\baccessibility (?:certified|guaranteed)\b", r"\bhigh[\s-]contrast (?:verified|confirmed)\b",
+          r"\bowner (?:confirmed|verified) (?:that )?(?:narrator|high[\s-]contrast)\b")
+NEG_RE = re.compile(r"\b(not|never|no|none|without|neither|nor|cannot)\b|n't|instead of|rather than", re.I)
 SURFACES_RE = re.compile(r"const QStringList kSurfaces\{(.*?)\};", re.S)
 
 
