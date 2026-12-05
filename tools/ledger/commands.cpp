@@ -644,11 +644,7 @@ const char* const NEXT_ACTION_NEW = "bind feature and execute actual SpecKit wor
 const char* const ROUND6_PROPOSAL_KEYS[] = {"speckit_prompts", "paper_claims", "theme", "experiments",
                                             "evidence_expected", "files", "kind", "cost"};
 
-struct RoundCfg {
-    long long round, first, last, baseline;
-    std::string plan, historicalPlan, manifest, ownerPlan, format, requiresRound, audit, scopeNote, idMap;
-    std::vector<std::string> amendments;  // cfg["amendments"] keys, in order (unique)
-};
+// RoundCfg: commands.h (MG-840: shared with the round bootstrap dry run)
 
 std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
     if (r == 4)
@@ -1003,6 +999,38 @@ std::pair<std::optional<Value>, std::vector<std::string>> planExtend(const Value
 }
 
 }  // namespace
+
+// MG-840 (R6-264): the extend machinery for `mg_ledger round bootstrap dry-run` and `amend-round6` (thin wrappers,
+// behaviour unchanged)
+std::pair<std::vector<Value>, std::vector<std::string>> extendRoundRecords(const std::vector<PlanFeature>& plan,
+                                                                           const std::vector<Value>& priorIds,
+                                                                           const RoundCfg& cfg, const Paths& P) {
+    return roundRecords(plan, priorIds, cfg, P);
+}
+
+Value extendBuildManifest(const std::vector<Value>& records, const RoundCfg& cfg) {
+    return buildManifest(records, cfg);
+}
+
+std::pair<std::optional<Value>, std::vector<std::string>> extendPlan(const Value& d, const std::vector<PlanFeature>& plan,
+                                                                     const Value& manifest,
+                                                                     const std::string& baselineRev,
+                                                                     const RoundCfg& cfg, const Paths& P) {
+    return planExtend(d, plan, manifest, baselineRev, cfg, P);
+}
+
+Value buildPlanRecord(const PlanFeature& e) {
+    return buildRecord(e);
+}
+
+std::pair<std::map<std::string, std::vector<std::string>>, std::vector<std::string>>
+roundIdMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths& P) {
+    return idMapNotes(cfg, ids, P);
+}
+
+std::optional<Value> readJsonFile(const fs::path& p, const std::string& shown, std::string& err) {
+    return readJson(p, shown, err);
+}
 
 int cmdExtend(const Paths& P, const ExtendArgs& a) {
     auto cfgOpt = roundCfg(a.round, P);
