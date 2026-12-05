@@ -3,7 +3,7 @@
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
  "current": "RP-182",
- "next_action": "RP-182: Spec Kit flow, path map, regenerate proposal, validate",
+ "next_action": "RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids; pause for the .autonomy history rewrite when engineering asks",
  "features": [
   {
    "id": "RP-001",
@@ -3489,8 +3489,11 @@
    "kind": "cleanup",
    "priority": "P1",
    "acceptance": "specs/rp-182-experiments-paths: a mapping table docs/lab/round6/experiments-path-map.md covering every scripts/r6 path named in research-owned files; generator sources, prompts.md, ledger-proposal.json and round6-plan.md name only scripts/experiments paths outside frozen entries; frozen entry hashes unchanged (freeze check and validate_round6.py 0 errors); eng-support live paths switched; 0 unticked checklist items",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "done",
+   "evidence": [
+    "docs/lab/round6/experiments-path-map.md",
+    "specs/rp-182-experiments-paths/"
+   ],
    "blockers": [],
    "spec": "specs/rp-182-experiments-paths"
   }
@@ -4260,6 +4263,11 @@
    "date": "2026-12-05",
    "feature": "RP-182",
    "event": "started: engineering request after main d1175cdc0 (scripts/r6 -> scripts/experiments)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-182",
+   "event": "done: 85 scripts/r6 paths mapped (3 new modules: evidence, studio, validity; grammar_diff to C++); generated plan names no scripts/r6 path outside frozen entries; 42/42 entry hashes unchanged and equal to main frozen.json; 56 batches and mg_order unchanged (shared modules not file conflicts); validator 0 errors; regeneration deterministic"
   }
  ]
 }
