@@ -185,6 +185,8 @@ and parity record; no shared file edited except the documented callers.
 
 ## Known issues
 
+- Analyze I1 (LOW): the facade's third function also takes the applied amendment names; wording only.
+
 - The handoff checks no longer require the final reconciliation command in the historical resume blocks (A3).
 - Without the CMake job driver the subcommand cannot ask git for re-gated ancestry; direct runs need
   `--round5-source` and `--baseline-ledger` and may reject re-gated records.

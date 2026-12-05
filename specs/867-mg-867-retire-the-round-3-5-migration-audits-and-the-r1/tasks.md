@@ -27,7 +27,7 @@ governance.r6_repo_check_batch_parity; each guarded behaviour gets a planted neg
 **Independent test**: governance.round6_migration prints `round6 migration: OK (amended)` and all self-test cases pass; parity with the Python audit recorded.
 
 - [ ] T007 [US3] Port the audit to tools/repo_check/checks/round6_migration.cpp (archive, plans, id map, manifests, ledger states with historical allowance rules, path rules, validators in process, CLI options per contracts/cli.md, job protocol for git through r6_277_jobs.h)
-- [ ] T008 [US3] Port every AuditTest and CliTest case of tests/scripts/test_round6_migration.py into the `--self-test` of round6-migration (live audit first), and the `--parity DIR` dump
+- [ ] T008 [US3] Port every AuditTest and CliTest case of tests/scripts/test_round6_migration.py into the `--self-test` of round6-migration (live audit first), and the `--parity DIR` dump; record the red planted run before the audit body is complete (.autonomy/evidence/MG-867/red-round6-migration.log)
 - [ ] T009 [US3] Register governance.round6_migration through tests/repo_check/drivers/r6-277-jobs.cmake in tests/repo_check/batches/r6-291.cmake (TIMEOUT 600, PASS `round6 migration selftest: all [0-9]+ cases passed`) and remove the Python registration in tests/governance/CMakeLists.txt and the PROCESSORS entry in tests/CMakeLists.txt
 - [ ] T010 [US3] Parity: run the Python audit (scratch harness applying the same mutations) and the C++ dump on the current tree and every planted case; write .autonomy/evidence/MG-867/parity.md and tests/repo_check/parity/r6-291.json
 - [ ] T011 [US3] Switch tests/scripts/test_round6_amend_sequence.py to `mg_repo_check round6-migration` (MG_REPO_CHECK_EXE on governance.round6_amend_sequence) and drop the deleted modules from its helper list
@@ -39,7 +39,7 @@ governance.r6_repo_check_batch_parity; each guarded behaviour gets a planted neg
 - [ ] T012 [US2] In one commit delete the seven scripts, the ten retired harnesses, scripts/round6_migration_check.py and tests/scripts/test_round6_migration.py, and remove the registrations in tests/governance/CMakeLists.txt, tests/catalog/CMakeLists.txt, tests/regression/CMakeLists.txt, tests/round5_handoff.cmake, tests/CMakeLists.txt (pointer comments kept)
 - [ ] T013 [US2] Keep callers working: scripts/release_readiness.py (copied constants and mock_marker), tests/scripts/test_ledger_extend.py, test_ledger_extend_round5.py, test_ledger_extend_round6.py (reconciliation cases removed), tests/scripts/test_reconcile_no_side_effects.py, scripts/quality_gate.py, scripts/release_regression.ps1, tools/repo_check/checks/handoff.cpp, round5_handoff.cpp, tests/r6/process/test-names-before-split.txt
 - [ ] T014 [US2] Round audit hint text in scripts/ledger.py, scripts/round6_bootstrap.py, tools/ledger/commands.cpp, tools/ledger/round.cpp, tools/ledger/round_amend6.cpp (byte-identical between ledger.py and mg_ledger)
-- [ ] T015 [US2] Record ctest-names-after.txt and ctest-names.diff in .autonomy/evidence/MG-867/ (17 removed, governance.r6_retired_checks_recorded added) and run the reference grep of quickstart.md (no output)
+- [ ] T015 [US2] Record ctest-names-after.txt and ctest-names.diff in .autonomy/evidence/MG-867/ (17 removed, governance.r6_retired_checks_recorded added) run the reference grep of quickstart.md (no output) and `git diff --stat <base> -- .autonomy/ledger.json specs/ docs/lab/` showing only this feature's spec folder and retired-checks.md (FR-008, historical-records-unchanged.txt)
 
 ## Phase 6: Polish and evidence
 
