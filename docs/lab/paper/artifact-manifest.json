@@ -14,7 +14,7 @@
  },
  "inputs": {
   "docs/lab/paper/exp/briefs.json": "3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72",
-  "docs/lab/paper/preregistration.json": "b99cfe4e87efb6008f293278597ce3d9f7d6f698185512d6dacd5e4fc11953f7"
+  "docs/lab/paper/preregistration.json": "b7d7ebb9e5d4dd1f1e9c97df80d78f39e35f61443a95b6096e408a0589d4c711"
  },
  "scripts": {
   "docs/lab/paper/exp\\briefs.py": "96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906",

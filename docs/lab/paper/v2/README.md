@@ -87,7 +87,7 @@ strengthen a claim:
 2026-12-05: engineering rewrote the repository history (owner-directed), so every commit has a new id; file content
 is identical at the new ids except `.autonomy/evidence`, `.autonomy/checkpoints` and `.autonomy/logs`, which left the
 history and are kept local only. RP-187 re-pointed the commit ids in research-owned files to the new ids at the same
-length. Frozen text was not edited: `docs/lab/paper/preregistration.json`, `docs/lab/paper/exp/x8-plan.md` and
-`decision-rules.md` (which cites no commit) keep their bytes and hashes, so the ids in them are pre-rewrite ids,
-resolvable through engineering's old-to-new map (kept outside the repository). The paper pin in those
-files is the same build as the re-pointed pin in the manuscript. Counts: `specs/rp-187-commit-repoint/status.md`.
+length. Later the same day the owner directed that the frozen files be re-pointed too and the map deleted:
+`docs/lab/paper/preregistration.json` and `docs/lab/paper/exp/x8-plan.md` changed only in their commit ids (one each;
+map-substituted old bytes equal the new bytes) and their hashes were updated in `artifact-manifest.json` and
+`exp/x8-results.json`. `decision-rules.md` cites no commit and keeps its sha256. Counts: `specs/rp-187-commit-repoint/status.md`.

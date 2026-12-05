@@ -6,7 +6,7 @@ Folded into existing features instead of new ones: item 1 (album palette, signat
 item 3 (default model announced) into R6-044, item 8 (screenOriginality product caller) into R6-008, item 9
 (loopback bind) into R6-047; the CLI items U1-U7, `--version --json`, byte-stable workspace JSON, the unified exit
 table and the Qt deployment into R6-003, R6-011, R6-012, R6-014, R6-043, R6-061, R6-200 and R6-201. Items 10, 11,
-12, 13, 15 and 23 are done or finishing in Round 5 (11/12 in ae422378) and get no feature.
+12, 13, 15 and 23 are done or finishing in Round 5 (11/12 in c6c4fc05) and get no feature.
 """
 from r6_features import F, PH, THEMES, R
 from r6_themes import th, OFF
@@ -19,7 +19,7 @@ th("T32", "C10-R1, C11-R2, C13-R1, C16-R1, C18-R1, C19-R1, C20-R1",
    "does, and a governance check keeps the README status in step with the ledger.",
    "A statement the RP-168 audit listed still differs from the code after the round, or the README status check passes "
    "while the README and the ledger disagree.",
-   "The RP-168 audit on origin/main fc24fa1b (items 1, 3, 5, 8, 9 and findings N5, N6, N8, N9, N10) as the baseline list.",
+   "The RP-168 audit on origin/main 1e7fa694 (items 1, 3, 5, 8, 9 and findings N5, N6, N8, N9, N10) as the baseline list.",
    OFF, "Round 5 is frozen; the remaining claims-code gaps are small and user-visible, and the paper cites several of "
         "these statements.",
    "Support: the paper may quote the README and guides as current. Null: not applicable (alignment features). "
@@ -37,13 +37,13 @@ F(247, "Claims-code alignment: README, guides and spec text", "AE", [R + "001"],
   "'platform-independent' and the MIDI byte-identical, but the generators call std::sin/exp/pow/log; the guide scopes "
   "the claim to the same build (compiler, flags) and points to the E01 census and mismatch item 16 for cross-compiler "
   "results (RP-168 N5); (4) specs/215-mg-215-genre-specialist/spec.md:17 still defines tempo as met or missed by the "
-  "hard range while the code is soft (a7b6f391); an amendment note in that spec states the soft ranges with the commit "
+  "hard range while the code is soft (872a6615); an amendment note in that spec states the soft ranges with the commit "
   "(RP-168 item 5)",
   ["governance.r6_readme_status", "docs.r6_readme_loopback_wording", "docs.r6_engines_determinism_scope",
    "docs.r6_spec215_soft_tempo"],
   "governance.r6_readme_status fails on a planted README with a stale round or count and passes on the updated one; the "
   "README loopback sentence names only the triggers probeAllowed allows; engines.md no longer says platform-independent "
-  "without the same-build scope; spec 215 carries the soft-range amendment with commit a7b6f391; tests named here pass",
+  "without the same-build scope; spec 215 carries the soft-range amendment with commit 872a6615; tests named here pass",
   [".autonomy/evidence/<MG>/claims-docs-check.json"],
   "Behaviour: the README, the engine guide and the genre-specialist spec say what main does, and the README status "
   "cannot drift from the ledger unnoticed.",
@@ -142,7 +142,7 @@ F(250, "Process tooling: pre-merge freshness, ledger lint, per-area test lists, 
   "every later build feature that edits tests/ registers its tests in a per-area list",
   ["governance.r6_premerge_freshness", "governance.r6_ledger_lint", "governance.r6_test_lists_per_area",
    "governance.r6_generated_files_regenerated", "governance.r6_merge_order", "governance.r6_spec_frozen_at_gate"],
-  "premerge_check.py exits non-zero on a replay of `d119dc5bfe^` (an edited gated spec) and on a planted unticked "
+  "premerge_check.py exits non-zero on a replay of `f1176d624e^` (an edited gated spec) and on a planted unticked "
   "checklist item, exits 0 on a clean branch and finishes in under 10 s; `ledger.py lint` reports every planted reopen "
   "without a reason and accepts one with a reason, and a newly bound feature has a non-null `started_utc`; after the "
   "split `ctest --preset windows-msvc-release -N` lists exactly the same test names as before and the top-level "
@@ -155,7 +155,7 @@ F(250, "Process tooling: pre-merge freshness, ledger lint, per-area test lists, 
   "registration and generated files stop producing merge conflicts.",
   "A merge of an edited gated spec or an unticked checklist passes the check, a reopen without a reason passes the "
   "lint, or a test disappears in the CMake split.",
-  "Replays of Round 5 commits named in process-friction.md (d119dc5bfe, ef73eb9090, 36ad0cc3b9, d753dad924) and planted "
+  "Replays of Round 5 commits named in process-friction.md (f1176d624e, ef73eb9090, 36ad0cc3b9, d753dad924) and planted "
   "branches, ledgers and specs in tests/r6/process/.",
   [("Does the feature touch the ledger itself?", "No: it adds the lint and the bind-time field; the lead still writes "
     "ledger records (P2 of the preamble)."),
@@ -168,7 +168,7 @@ F(250, "Process tooling: pre-merge freshness, ledger lint, per-area test lists, 
 F(251, "Test hardening: Round 5 requirements without a direct test", "AE", [R + "001"], "T32", "build", "offline",
   ["C20-R1", "C03-R2"], [],
   ["tests/r6/hardening/", "tests/fixtures/r6/hardening/"],
-  "Add the direct tests that RP-173 (docs/lab/eng-support/r5-traceability.md, audited at origin/main b6f72f14) found "
+  "Add the direct tests that RP-173 (docs/lab/eng-support/r5-traceability.md, audited at origin/main 44c59d65) found "
   "missing for Round 5 requirements; engineering takes tests 1 and 6 of that report as a Round 5 chore, so this "
   "feature covers the rest: (a) core.lead_rule_idempotent (MG-621 FR-020): applying the lead rule twice gives the "
   "same notes and the result is identical across two runs; (b) governance.round5_journey_record_hygiene (MG-641 "

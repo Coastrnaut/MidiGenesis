@@ -4414,6 +4414,11 @@
    "date": "2026-12-05",
    "feature": "RP-187",
    "event": "done: research commit citations re-pointed after the history rewrite; 34 ids in frozen or hash-pinned text stay pre-rewrite and need engineering's map (or a published resolution note) to resolve"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-187",
+   "event": "owner instruction (engineering session, relayed by the engineering lead): re-point the remaining frozen citations and delete the map; 72 ids in 14 files re-pointed (frozen or hash-pinned files and the generator text that renders them); proof map-substituted old bytes == new bytes for every file; 42 entry hashes and decision-rules sha256 unchanged; preregistration.json and x8-plan.md hashes updated in artifact-manifest.json and x8-results.json"
   }
  ]
 }

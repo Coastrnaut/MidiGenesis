@@ -45,7 +45,7 @@ Existing product state read at C:/GIT/MidiGenesis (main, 2026-12-03):
   estimateKey (Krumhansl-Schmuckler with Krumhansl-Kessler profiles) in src/analysis/analysis.cpp, which multiplies the
   pitch class of the last chord-map root by 1.25 in its default KeyEvidence::NotesAndFinalChord mode, so that value
   reads the declared chord map; KeyEvidence::NotesOnly (include/midigenesis/analysis/analysis.h, on main since
-  5133b933) ignores the chord map and is what the R6-007 adherence instrument uses; theorist cadence findings in src/orchestration/theorist.cpp. None has a measured error rate.
+  b95cdac8) ignores the chord map and is what the R6-007 adherence instrument uses; theorist cadence findings in src/orchestration/theorist.cpp. None has a measured error rate.
 - Stored Round 5 LLM attempts with diagnostics: .autonomy/evidence/MG-642/real-song/ (stages/*.json including
   S1.turn1.refused.json, wire-claude.jsonl, wire-qwen.jsonl) and docs/lab/p1/RESULTS.md (refusals with codes such as
   mgl.sem.duplicate_name and mgl.arr.too_many_tracks). The corpus is small; counts are observational.
@@ -56,7 +56,7 @@ block counts per diagnostic code), E41/R6-140 (transposition equivariance of ana
 against constructed labels). R6-177 extends the one key estimator (estimateKey with KeyEvidence) with profile sets and a
 bass-weight option; it is off the critical path (lead decision D4): R6-007 uses the existing KeyEvidence::NotesOnly and
 does not depend on R6-177; no second key estimator is built anywhere.
-Main baseline (99d77469): section and prompt key estimates already read notes only (merge 5133b933,
+Main baseline (99d77469): section and prompt key estimates already read notes only (merge b95cdac8,
 src/analysis/structure_adherence.cpp and analysis.cpp call estimateKey with KeyEvidence::NotesOnly); the default
 estimateKey mode still multiplies the last chord-map root by 1.25 (src/analysis/analysis.cpp), so E52's
 chord-following secondary measures that default mode and its remaining callers.
@@ -512,7 +512,7 @@ F(177, "Single key-estimate module with shipped and notes-only modes", "AB", [R 
    "tests/r6/theory/key/"],
   "Extends the one key estimator of the product, which already has the two evidence modes on main "
   "(`estimateKey(composition, KeyEvidence)` with NotesAndFinalChord and NotesOnly, include/midigenesis/analysis/analysis.h, "
-  "5133b933): `mg::analysis::estimateKeyWith(composition, KeyOptions)` with `mode = shipped | notes_only` mapping "
+  "b95cdac8): `mg::analysis::estimateKeyWith(composition, KeyOptions)` with `mode = shipped | notes_only` mapping "
   "byte-identically onto those two KeyEvidence values and `profile = kk | temperley | as` (Krumhansl-Kessler, Temperley "
   "1999, Albrecht-Shanahan 2013; published values entered with their source) and duration weighting. Its two "
   "deviations from pure pitch-class counting are documented parameters: `bass_weight` (2.0 in both modes by default, "

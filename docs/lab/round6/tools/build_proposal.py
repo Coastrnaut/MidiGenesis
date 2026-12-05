@@ -424,7 +424,7 @@ def render_experiments():
          "change is a logged deviation in `deviations.md` of the entry's result directory, reported with the result."
          % ENTRY_RULE,
          "- Paths in frozen entries (RP-182, 2026-12-05): entries keep the `scripts/r6/...` paths they were frozen with; "
-         "main d1175cdc0 moved that folder to the flat `scripts/experiments/` layout, and "
+         "main 4a585afd5 moved that folder to the flat `scripts/experiments/` layout, and "
          "`docs/lab/round6/experiments-path-map.md` gives the current file for every old path (for example "
          "`scripts/r6/corpus/loader.py` is `scripts/experiments/corpus.py`). A rename is not a deviation and is never "
          "refrozen.",
@@ -1082,7 +1082,7 @@ def render_plan(feats, bl, gap):
              len(feats), feats[0]["n"], feats[-1]["n"], n_exp_feat, n_inst, len(T), len(bl)),
          "- Experiments: %d preregistered entries, all offline (0 USD)." % len(EXPERIMENTS),
          "- Baseline: Round 5 merged code, snapshot 2026-12-04 (UTC); refresh at owner start; root predecessor MG-643.",
-         "- Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at 0a590456 (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 8473fc76; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (99d77469). " + KEY_PARSER[0].upper() + KEY_PARSER[1:] + ". Passing a gate is not an "
+         "- Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at 0a590456 (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 8473fc76; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (dde52f17), audit v2 with latency (791e516d), the notes-only key estimate (b95cdac8) and engine_version per revision (99d77469). " + KEY_PARSER[0].upper() + KEY_PARSER[1:] + ". Passing a gate is not an "
          "evaluation; nothing in this plan treats it as evidence for a claim.",
          "- Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), "
          "`prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four "

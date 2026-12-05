@@ -155,9 +155,9 @@ Dated records elsewhere (the RP-181 report, process inventories, the paper ledge
 
 Engineering rewrote the repository history on 2026-12-05; content is identical at the new commit ids (except the
 `.autonomy` evidence, checkpoint and log folders, now local only). RP-187 re-pointed research-owned commit ids to the
-new ids. `experiments-r6.md` (its entries are frozen by `scripts/experiments/frozen.json` and the whole file is the
-preregistration freeze reference in engineering's `id-map.json`) and `ledger-proposal.json` (its sha256 heads
-engineering's rendered Round 6 plan, and its feature text is copied into the engineering ledger) keep their bytes, so
-the ids in them, and the same proposal text that `build_proposal.py` renders into `prompts.md` and `round6-plan.md`,
-are pre-rewrite ids, resolvable through engineering's old-to-new map (kept outside the repository). Counts:
+new ids. Later the same day the owner directed that the remaining ids be re-pointed too and the map deleted: the
+generator sources, `experiments-r6.md` (two ids in its Conventions preamble; all 42 entry hashes in
+`scripts/experiments/frozen.json` unchanged), `ledger-proposal.json`, `prompts.md` and `round6-plan.md` changed only in
+their commit ids (map-substituted old bytes equal the new bytes); engineering updates `id-map.json` and its rendered
+plan in the same merge. Counts:
 `specs/rp-187-commit-repoint/status.md`.
