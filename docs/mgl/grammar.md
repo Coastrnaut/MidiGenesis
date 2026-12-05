@@ -9,7 +9,7 @@ recorded only) is in [coverage-matrix.md](coverage-matrix.md); the JSON form is 
 
 The original MG-149 grammar contract (`specs/149-mg-149-parser-and-ast/contracts/text-grammar.md`) is kept as a
 historical record; it predates the MG-152..MG-155 and later additions and names only part of the keywords. This page
-supersedes it. The checker `scripts/check_mgl_grammar_doc.py` (CTest `docs.mgl_grammar_complete`) fails when a
+supersedes it. The checker `mg_repo_check mgl-grammar-doc` (CTest `docs.mgl_grammar_complete`) fails when a
 lexer keyword is missing here, and validates every `mgl` example below with `midigenesis mgl validate`.
 
 ## Lexical rules

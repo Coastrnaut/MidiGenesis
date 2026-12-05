@@ -1,7 +1,7 @@
 # Tutorial: your first song
 
 This tutorial assumes a Release build ([build guide](build.md)). Every command block marked as a console session
-below is run by the documentation checker (`scripts/docs_check.py`, CTest `docs.check`) against the current build, in
+below is run by the documentation checker (`mg_repo_check docs-check`, CTest `docs.check`) against the current build, in
 an empty folder that holds a copy of [examples/](../../examples/README.md); the output lines shown are checked, and
 `...` stands for text that differs between runs or machines (paths, timings).
 
