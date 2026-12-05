@@ -198,6 +198,6 @@ self-test pass.
   and not hits.
 - The two MusicXML XSD test drivers that still call PowerShell (tests/cmake/musicxml_xsd_test.cmake,
   tests/cmake/mcp_musicxml_xsd_test.cmake) and the two registrations that pass scripts/validate_musicxml.ps1 to them
-  (tests/cli/CMakeLists.txt, tests/mcp/CMakeLists.txt) are replaced by MG-860; until then they hold temporary allowlist
-  entries naming MG-860.
+  (tests/cli/CMakeLists.txt, tests/mcp/CMakeLists.txt) are replaced by MG-860; they held temporary allowlist entries
+  naming MG-860 until MG-860 merged (2026-12-05), after which the entries reported RESOLVED and were removed.
 - Out of scope (P2): Debug builds, src/ product code, the ledger, docs/lab/paper/, pushes and releases.

@@ -70,8 +70,8 @@ while, string, list, message, cmake_path, get_filename_component, configure_file
 | `tools/repo_check/checks/offline_probe_os.cpp` | win-header, win32-call | permanent | MG-857: the offline observer must read the OS network-connection and process tables and start the observed program with its handles, which portable C++ cannot do; the Win32 calls are confined to this file and a non-Windows stub reports "observer unavailable" |
 | `tools/repo_check/CMakeLists.txt` | win-import-lib | permanent | links iphlpapi and ws2_32 (inside `if(WIN32)`) for offline_probe_os.cpp only |
 | `tools/ledger/process.cpp` | shell-launch | permanent | C++20 has no process API; mg_ledger starts git through the C library popen in this one file (MG-837); follow-up candidate |
-| `tests/cmake/musicxml_xsd_test.cmake`, `tests/cmake/mcp_musicxml_xsd_test.cmake` | shell-command | temporary (MG-860) | still call PowerShell for the MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator; present only while those files call PowerShell |
-| `tests/cli/CMakeLists.txt`, `tests/mcp/CMakeLists.txt` | shell-command | temporary (MG-860) | pass scripts/validate_musicxml.ps1 to the XSD driver until MG-860 replaces it |
+| `tests/cmake/musicxml_xsd_test.cmake`, `tests/cmake/mcp_musicxml_xsd_test.cmake` | shell-command | temporary (MG-860; removed after MG-860 merged) | still call PowerShell for the MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator; present only while those files call PowerShell |
+| `tests/cli/CMakeLists.txt`, `tests/mcp/CMakeLists.txt` | shell-command | temporary (MG-860; removed after MG-860 merged) | pass scripts/validate_musicxml.ps1 to the XSD driver until MG-860 replaces it |
 | `cmake/owner/` | - | exclusion (out of scope) | owner-only scripts with their own portability check (governance.owner_scripts, MG-865) |
 | `scripts/owner/hyperv-clean-vm.ps1` | - | exclusion (out of scope) | the one PowerShell exception: Hyper-V has no portable interface (MG-865) |
 
