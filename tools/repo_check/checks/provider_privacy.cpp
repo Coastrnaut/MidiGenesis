@@ -17,7 +17,7 @@
 #include <set>
 
 #include "checks/gov_text.h"
-#include "checks/source_register.h"
+#include "helpers/source_register.h"
 
 namespace mg::repo_check {
 namespace {
@@ -289,7 +289,7 @@ void makeRoot(const fs::path& dst, const fs::path& repo) {
     py::Value doc = py::Value::object();
     py::Value list = py::Value::array();
     try {
-        for (const auto& s : gov::loadSources(repo / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : sreg::loadSources(repo / "docs" / "lab" / "engineering" / "research")) {
             if (!s.isObj()) continue;
             py::Value e = py::Value::object();
             if (const auto* id = s.find("id")) e.set("id", *id);
@@ -372,7 +372,7 @@ int run(const Context& ctx) {
     }
     Register reg;
     try {
-        for (const auto& s : gov::loadSources(ctx.root / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : sreg::loadSources(ctx.root / "docs" / "lab" / "engineering" / "research")) {
             if (!s.isObj()) continue;
             const py::Value* id = s.find("id");
             reg[id && id->isStr() ? id->str() : std::string("\x01None")] = s;
