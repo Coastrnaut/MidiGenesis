@@ -133,3 +133,12 @@ reuses MG-844's ux_json and adds only what is missing.
 
 - LOW (analyze U1): `screenshot-inventory self-test` is a mode; its cases are also registered as the check's
   selfTest so governance.r6_repo_check_helpers runs them; kept fast (synthetic 6x4 PNGs).
+- LOW (implement): the manifest `generator` string and the evidence README template written by
+  `screenshot-inventory build` still name `scripts/screenshot_inventory.py`, kept verbatim so a rebuilt manifest is
+  byte-identical to the committed MG-302/MG-609 manifests (parity build cases); a later MG may change the string with
+  a version note.
+- LOW (implement): the capture driver mode drops the old registry snapshot/restore step (no Win32 or reg calls are
+  allowed); it records `registry_changed_and_restored: []`, uses scratch TMP/TEMP and unsets the developer API key
+  variable. Capture is an owner-run tool, never registered in CTest; CTest runs only the offscreen plan run.
+- LOW (implement): manifest parity compares the manifest bytes with LF newlines (the Python writer used the platform
+  newline on Windows); the C++ writer always writes LF.
