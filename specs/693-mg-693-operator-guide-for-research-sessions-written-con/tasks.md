@@ -30,8 +30,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` in the main checkout's existing build (no build; registration needs a reconfigure by the lead) and record results
-- [ ] T011 Record the divergence notes (D1 cmake -P instead of python -I, D2 planned commands, D3 catalog page) in plan.md and confirm checklists have 0 unchecked items in specs/693-mg-693-operator-guide-for-research-sessions-written-con/checklists/
+- [X] T010 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` in the main checkout's existing build (no build; registration needs a reconfigure by the lead) and record results
+- [X] T011 Record the divergence notes (D1 cmake -P instead of python -I, D2 planned commands, D3 catalog page) in plan.md and confirm checklists have 0 unchecked items in specs/693-mg-693-operator-guide-for-research-sessions-written-con/checklists/
 
 ## Dependencies
 
@@ -41,3 +41,13 @@ file, so they run in sequence. No [P] tasks.
 ## Implementation strategy
 
 MVP is the guide plus its passing check (T001-T009); T010-T011 are verification and records.
+
+## Evidence notes
+
+- T009: `cmake -DREPO=<worktree> -P tests/r6/operator/guide/check_operator_guide.cmake` gives
+  `r6_operator_guide_commands: OK 16 rows (2 exists, 14 planned); self-test 7/7 planted rejected` (also after
+  `git merge main`). Removing four rows from a copy fails with each untabled mention named.
+- T010: `ctest --preset windows-msvc-release -R "^(governance|docs)\."` in the main checkout's existing build (main
+  sources, no reconfigure): all pass except `governance.r6_premerge_freshness` (main's own state, unrelated to this
+  branch) and 2 skipped corpus tests. The new test needs a reconfigure (`cmake --preset windows-msvc`) by the lead
+  before `ctest -N -R "^(docs\.r6_operator_guide_commands)"` shows Total Tests: 1.
