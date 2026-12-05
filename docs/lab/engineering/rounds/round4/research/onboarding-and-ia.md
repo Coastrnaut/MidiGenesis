@@ -1,7 +1,7 @@
 # MG-583 AI-first onboarding research: onboarding and information architecture
 
 Round 4 research note (one file per feature). It turns official and primary sources into design decisions for the
-owner's AI-first redesign (MG-584..MG-610). Checked by `scripts/round4_research_check.py --feature MG-583` (CTest
+owner's AI-first redesign (MG-584..MG-610). Checked by `mg_repo_check round4-research --feature MG-583` (CTest
 `docs.round4_research_mg583`).
 
 ## Scope and method

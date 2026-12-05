@@ -1,5 +1,5 @@
 # MG-552 smoke driver: one counts-only run of the required journeys into OUT, the checker on the report, then the
-# refusal of an existing report (exit 3). Scripted automation of the UI; not a usability result.
+# refusal of an existing report (exit 3). The checker is `mg_repo_check task-success` (MG-846). Scripted automation of the UI; not a usability result.
 file(REMOVE "${OUT}")
 string(REPLACE "," ";" _req "${REQUIRE}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --out "${OUT}" --runs 1 --counts-only --journeys "${REQUIRE}" --timeout-s 600
@@ -8,7 +8,7 @@ message("${out}${err}")
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "task_success_harness exited ${rc}")
 endif()
-execute_process(COMMAND "${PY}" -I "${CHECK}" "${OUT}" --require "${REQUIRE}" RESULT_VARIABLE rc2 OUTPUT_VARIABLE out2 ERROR_VARIABLE err2)
+execute_process(COMMAND "${CHECKER}" task-success --root "${ROOT}" "${OUT}" --require "${REQUIRE}" RESULT_VARIABLE rc2 OUTPUT_VARIABLE out2 ERROR_VARIABLE err2)
 message("${out2}${err2}")
 if(NOT rc2 EQUAL 0)
     message(FATAL_ERROR "task_success_check exited ${rc2}")

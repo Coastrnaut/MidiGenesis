@@ -68,6 +68,7 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -76,7 +77,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from ledger import NON_MOCK_KINDS, REAL_GATES, ROUND6_AMENDMENTS as _R6_AMENDMENTS, declared_amendment_ids  # noqa: E402
-from quality_gate import ATTRIBUTION, TERMS  # noqa: E402  (forbidden terms are assembled from fragments there)
+
+# Forbidden wording and attribution lines, assembled from fragments so this file never contains them (the same patterns
+# as `mg_repo_check quality-gate scan`; were imported from scripts/quality_gate.py before MG-858 ported it to C++).
+_TERM_PARTS = (("pat", "ent"), ("i", "p", " pol", "icy"))
+_ATTRIBUTION_PARTS = (("co-auth", "ored-by"), ("generated with ", "claude ", "code"))
+
+
+def _rx(parts):
+    words = "".join(parts).split(" ")
+    return re.compile(r"\b" + r"\s+".join(re.escape(w) for w in words), re.IGNORECASE)
+
+
+TERMS = [_rx(p) for p in _TERM_PARTS]
+ATTRIBUTION = [_rx(p) for p in _ATTRIBUTION_PARTS]
 
 SCHEMA = "midigenesis.final_reconciliation"
 LAST_ID = 301
@@ -113,9 +127,9 @@ ROUND4_OWNER_CHECKS = (
     ("LISTENING", "Owner listening with approved instruments and speakers", ("MG-092", "MG-127", "MG-294"),
      "docs/lab/owner/owner-validation.md"),
     ("MIDI-DEVICE", "Actual MIDI input and output device (loopMIDI, then a physical device)", ("MG-521", "MG-523"),
-     "scripts/owner/midi-device-check.ps1"),
+     "cmake/owner/midi_device_check.cmake"),
     ("GPU-CONSOLE", "GPU check at the physical console on a quiet host", ("MG-429",),
-     "scripts/owner/gpu-console-check.ps1"),
+     "cmake/owner/gpu_console_check.cmake"),
     ("CLEAN-VM", "Clean Windows VM install and launch", ("MG-123", "MG-299", "MG-579"),
      "scripts/owner/hyperv-clean-vm.ps1"),
     ("POWER-CUT", "Power-cut recovery (virtual power cut; physical optional)", ("MG-351",),
@@ -654,19 +668,41 @@ class Reconciler:
         evidence_index = {"path": EVIDENCE_INDEX, "ids_listed": len(set(self.expected) & listed),
                           "missing": missing[:50], "fresh": self.generator_check("feature_evidence.py", "--check")}
         owner_review = {"path": OWNER_REVIEW, "fresh": self.generator_check("ledger.py", "owner-review", "--check")}
-        import release_readiness  # noqa: E402  (MG-571, same folder; imported late because it imports this module)
         try:
-            g = release_readiness.summary(self.root)
+            g = release_readiness_summary(self.root)
             readiness = {"available": True, "verdict": g["verdict"], "decision": g["decision"], "areas": g["areas"],
                          "owner_pending": g["owner_pending"], "errors": len(g["errors"])}
             if g["errors"]:
                 self.err("R12", "MG-571", f"release readiness gate reports {len(g['errors'])} integrity error(s): "
                                           + "; ".join(g["errors"][:5]))
-        except release_readiness.Fatal as e:
+        except ReadinessUnavailable as e:
             readiness = {"available": False, "reason": str(e)}
         return {"scope": {"first": "MG-001", "last": f"MG-{self.last:03d}", "declared_by": self.declared},
                 "rounds": rounds, "evidence_index": evidence_index, "owner_review": owner_review,
                 "readiness": readiness}
+
+
+class ReadinessUnavailable(Exception):
+    """The release readiness gate could not run (a missing input, or the native tool is not available)."""
+
+
+def release_readiness_summary(root: Path) -> dict:
+    """MG-571 compact summary from `mg_repo_check release-readiness summary` (MG-857 moved the gate to C++; the binary
+    path comes from MG_REPO_CHECK_EXE, set by CTest). Read-only: the tool reads the repository and prints one JSON line;
+    exit 2 is a missing input, reported as unavailable like the former Fatal."""
+    exe = os.environ.get("MG_REPO_CHECK_EXE", "")
+    if not exe:
+        raise ReadinessUnavailable("missing input: MG_REPO_CHECK_EXE is not set (the mg_repo_check binary that runs "
+                                   "`release-readiness summary`)")
+    try:
+        r = subprocess.run([exe, "release-readiness", "summary", "--root", str(root)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=300)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ReadinessUnavailable(f"mg_repo_check release-readiness summary could not run: {e}") from None
+    if r.returncode != 0:
+        msg = (r.stderr.strip().splitlines() or [f"exit {r.returncode}"])[-1]
+        raise ReadinessUnavailable(msg.removeprefix("release readiness: error: "))
+    return json.loads(r.stdout)
 
 
 def next_actions(errors, open_feats, real_rows, blocked, extras=None) -> list[str]:

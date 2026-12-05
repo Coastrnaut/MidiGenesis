@@ -7,6 +7,7 @@
 #include "canon.h"
 #include "clock.h"
 #include "output.h"
+#include "premerge.h"
 #include "process.h"
 #include "pyfmt.h"
 #include "sha256.h"
@@ -365,17 +366,15 @@ int cmdWording(const Paths& P, const WordingArgs& a) {
 
 namespace {
 
-struct Finding {
-    std::string code, id, path, detail;
-};
+// MG-840 (R6-264): the frozen-spec helpers below are shared with `mg_ledger premerge` (premerge.h); unchanged behaviour.
+using Finding = PremergeFinding;
+using UsageError = PremergeUsageError;
 
-struct UsageError : std::runtime_error {
-    using std::runtime_error::runtime_error;
-};
+}  // namespace
 
 // premerge_check.git(): stdout decoded as UTF-8 with errors="replace" (universal newlines), not stripped
-std::string gitUtf8(const fs::path& root, const std::vector<std::string>& args,
-                    const std::optional<std::string>& in = std::nullopt) {
+std::string premergeGit(const fs::path& root, const std::vector<std::string>& args,
+                        const std::optional<std::string>& in) {
     ProcessResult r = runGit(root, args, in);
     if (r.rc != 0) {
         std::string what;
@@ -386,11 +385,20 @@ std::string gitUtf8(const fs::path& root, const std::vector<std::string>& args,
 }
 
 // premerge_check.resolve()
-std::string resolveRev(const fs::path& root, const std::string& ref) {
+std::string premergeResolve(const fs::path& root, const std::string& ref) {
     auto [rc, out] = gitRunLocale(root, {"rev-parse", "--verify", "--quiet", ref + "^{commit}"});
     if (rc != 0 || out.empty()) throw UsageError("unknown revision " + ref);
     return out;
 }
+
+namespace {
+
+std::string gitUtf8(const fs::path& root, const std::vector<std::string>& args,
+                    const std::optional<std::string>& in = std::nullopt) {
+    return premergeGit(root, args, in);
+}
+
+std::string resolveRev(const fs::path& root, const std::string& ref) { return premergeResolve(root, ref); }
 
 // premerge_check.blob_ids() for one spec (default batch-check format: "<id> <type> <size>" or "<spec> missing")
 std::optional<std::string> blobId(const fs::path& root, const std::string& spec) {
@@ -402,8 +410,10 @@ std::optional<std::string> blobId(const fs::path& root, const std::string& spec)
     return std::nullopt;
 }
 
+}  // namespace
+
 // premerge_check.wording_ok()
-bool wordingOk(const Value& f, const std::string& rel, const std::optional<std::string>& blob) {
+bool premergeWordingOk(const Value& f, const std::string& rel, const std::optional<std::string>& blob) {
     const Value* note = pyGet(f, "wording_note");
     Value empty = emptyObject();
     const Value& n = truthyOpt(note) ? *note : empty;
@@ -416,6 +426,12 @@ bool wordingOk(const Value& f, const std::string& rel, const std::optional<std::
     return eqOpt(pyGet(b, rel), &bv);
 }
 
+namespace {
+
+bool wordingOk(const Value& f, const std::string& rel, const std::optional<std::string>& blob) {
+    return premergeWordingOk(f, rel, blob);
+}
+
 bool isAmendment(const std::string& rel) {
     // ^amendments/\d{3}\.md$
     const std::string pre = "amendments/";
@@ -425,14 +441,17 @@ bool isAmendment(const std::string& rel) {
     return rel.compare(pre.size() + 3, 3, ".md") == 0;
 }
 
-// premerge_check.frozen_findings(repo, "HEAD", led, frm)
-std::vector<Finding> frozenFindings(const fs::path& root, const Value& led, long long frm) {
-    const std::string sha = resolveRev(root, "HEAD");
+}  // namespace
+
+// premerge_check.frozen_findings(repo, rev, led, frm, all_) (lint: rev "HEAD", all_ False)
+std::vector<PremergeFinding> premergeFrozenFindings(const fs::path& root, const std::string& rev, const Value& led,
+                                                    long long frm, bool all) {
+    const std::string sha = resolveRev(root, rev);
     std::vector<Finding> out;
     for (const Value& f : pyIter(pyItem(led, "features"))) {
         if (!isStr(pyGet(f, "state"), "pass")) continue;
+        if (!all && fnum(&pyItem(f, "id")) < frm) continue;
         const Value& id = pyItem(f, "id");
-        if (fnum(&id) < frm) continue;
         const Value* spv = pyGet(f, "spec_path");
         const Value* src = pyGet(f, "source_revision");
         const std::string fid = pyStr(id);
@@ -483,6 +502,8 @@ std::vector<Finding> frozenFindings(const fs::path& root, const Value& led, long
     }
     return out;
 }
+
+namespace {
 
 // lint_transitions(before, after, frm)
 std::vector<Finding> lintTransitions(const Value& before, const Value& after, long long frm, const fs::path& root) {
@@ -589,7 +610,7 @@ int cmdLint(const Paths& P, const LintArgs& a) {
     std::vector<Finding> findings = lintTransitions(before, after, a.from, P.root);
     if (!a.noFrozen) {
         try {
-            auto fz = frozenFindings(P.root, after, a.from);
+            auto fz = premergeFrozenFindings(P.root, "HEAD", after, a.from, false);
             findings.insert(findings.end(), fz.begin(), fz.end());
         } catch (const UsageError& e) {
             std::fprintf(stderr, "lint: ERROR %s\n", e.what());
@@ -644,11 +665,7 @@ const char* const NEXT_ACTION_NEW = "bind feature and execute actual SpecKit wor
 const char* const ROUND6_PROPOSAL_KEYS[] = {"speckit_prompts", "paper_claims", "theme", "experiments",
                                             "evidence_expected", "files", "kind", "cost"};
 
-struct RoundCfg {
-    long long round, first, last, baseline;
-    std::string plan, historicalPlan, manifest, ownerPlan, format, requiresRound, audit, scopeNote, idMap;
-    std::vector<std::string> amendments;  // cfg["amendments"] keys, in order (unique)
-};
+// RoundCfg: commands.h (MG-840: shared with the round bootstrap dry run)
 
 std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
     if (r == 4)
@@ -1003,6 +1020,38 @@ std::pair<std::optional<Value>, std::vector<std::string>> planExtend(const Value
 }
 
 }  // namespace
+
+// MG-840 (R6-264): the extend machinery for `mg_ledger round bootstrap dry-run` and `amend-round6` (thin wrappers,
+// behaviour unchanged)
+std::pair<std::vector<Value>, std::vector<std::string>> extendRoundRecords(const std::vector<PlanFeature>& plan,
+                                                                           const std::vector<Value>& priorIds,
+                                                                           const RoundCfg& cfg, const Paths& P) {
+    return roundRecords(plan, priorIds, cfg, P);
+}
+
+Value extendBuildManifest(const std::vector<Value>& records, const RoundCfg& cfg) {
+    return buildManifest(records, cfg);
+}
+
+std::pair<std::optional<Value>, std::vector<std::string>> extendPlan(const Value& d, const std::vector<PlanFeature>& plan,
+                                                                     const Value& manifest,
+                                                                     const std::string& baselineRev,
+                                                                     const RoundCfg& cfg, const Paths& P) {
+    return planExtend(d, plan, manifest, baselineRev, cfg, P);
+}
+
+Value buildPlanRecord(const PlanFeature& e) {
+    return buildRecord(e);
+}
+
+std::pair<std::map<std::string, std::vector<std::string>>, std::vector<std::string>>
+roundIdMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths& P) {
+    return idMapNotes(cfg, ids, P);
+}
+
+std::optional<Value> readJsonFile(const fs::path& p, const std::string& shown, std::string& err) {
+    return readJson(p, shown, err);
+}
 
 int cmdExtend(const Paths& P, const ExtendArgs& a) {
     auto cfgOpt = roundCfg(a.round, P);

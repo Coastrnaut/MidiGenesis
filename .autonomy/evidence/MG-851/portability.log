@@ -1,0 +1,24 @@
+# MG-851 portability scan of the new files
+## includes
+#include "checks/gov_text.h"
+#include "checks/handoff_text.h"
+#include "checks/source_register.h"
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <filesystem>
+#include <iostream>
+#include <map>
+#include <optional>
+#include <regex>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <tuple>
+#include <utility>
+#include <vector>
+## platform, process, shell and network calls (expect none)
+tools/repo_check/checks/round5_handoff.cpp:267:           "\n\n## Known follow-ups\n\n1. Something in `scripts/round5_handoff_check.py`.\n\n## Resume\n\n```powershell\n" +
+(the one hit is the fixture's fenced-block language label in a string literal, copied verbatim from the former self-test; no shell is run)

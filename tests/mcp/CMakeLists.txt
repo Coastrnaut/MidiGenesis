@@ -54,12 +54,7 @@ add_test(NAME mcp.stdio_noise
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 # The server must answer while stdin stays open (interactive MCP clients); piping a whole file would hide buffering bugs.
 find_package(Python3 3.10 COMPONENTS Interpreter)
-# MG-611: docs/lab/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool table.
-if(Python3_EXECUTABLE)
-    add_test(NAME core.role_toolsets_doc COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/role_toolsets_doc.py" check
-             --exe $<TARGET_FILE:mg_core_tests> --program role_tool_use_check)
-    set_tests_properties(core.role_toolsets_doc PROPERTIES PASS_REGULAR_EXPRESSION "role toolsets doc: OK")
-endif()
+# MG-611 core.role_toolsets_doc: mg_repo_check role-toolsets-doc, tests/repo_check/batches/r6-280.cmake (MG-862).
 if(Python3_EXECUTABLE)
   add_test(NAME mcp.stdio_interactive COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.py" $<TARGET_FILE:midigenesis_mcp>)
   set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")

@@ -162,7 +162,7 @@ tree. At configure time, `cmake/MidiGenesisQtFreeGuard.cmake` walks the whole li
 interface, imported and generator-expression links) and stops with an error naming the chain if any Qt target or
 network library (Winsock, WinHTTP, WinINet, Qt Network, libcurl, OpenSSL and similar) is reachable; `build.qt_free_core_guard`
 configures a scratch project with fake link graphs to prove that it fires. The test `governance.qt_free_core`
-(`python -I scripts/qt_free_core_check.py`) refuses any Qt or network `#include` in the `mg_core` sources (every module
+(`mg_repo_check qt-free-core`) refuses any Qt or network `#include` in the `mg_core` sources (every module
 in `MG_CORE_MODULES` of `src/CMakeLists.txt`) and in `include/midigenesis/` except `qt/`, `gui/` and `workspace_qt/`;
 `governance.qt_free_core_selftest` plants such includes in a temporary copy and expects each to be refused. The full
 Qt-free core build and its tests still run in every regression gate (Release core build) and in CI (also the Debug core
@@ -177,8 +177,9 @@ studio and one for each Qt tool), the app-local VC++ runtime (owner decision OD-
 extension and the notices under one prefix. The last install step generates
 `share\midigenesis\licenses\Qt-third-party-attributions.html` from the deployed tree (owner decision OD-3,
 2026-12-01, "Generate full page"): every third-party component that the Qt documentation lists for each shipped Qt
-module and plugin, with copyright notices and full license texts (`scripts/qt_attribution.py`). A Qt DLL or plugin
-that the script cannot map stops the install, so a new module always gets a license review:
+module and plugin, with copyright notices and full license texts (`mg_repo_check qt-attribution generate`, run by
+`cmake/qt_attribution.cmake`; no Python needed). A Qt DLL or plugin that the tool cannot map stops the install, so a
+new module always gets a license review:
 
 ```powershell
 cmake --build --preset windows-msvc-release
@@ -196,21 +197,21 @@ cpack --config build/windows-msvc/CPackConfig.cmake -C Release
 # -> build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
 ```
 
-To check an install tree or a ZIP (requires Python):
+To check an install tree or a ZIP (CMake and the Release build of `mg_repo_check`; no Python):
 
 ```powershell
-python -I scripts/check_package.py C:\MidiGenesis
-python -I scripts/check_package.py --zip build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
-# add --launch to smoke-start the CLI, midigenesis_ws, midigenesis_mcp, midigenesis_ws_mcp, midigenesis_visualhost
-# (usage, exit 2) and the studio with a PATH holding only bin\ and System32; add --no-gui as well to skip the studio
-# smoke test (it shows a window)
-python -I scripts/qt_attribution.py check --package C:\MidiGenesis --qt-docs C:\Qt\Docs\Qt-6.11.1
+cmake -DMG_PKG_PREFIX=C:\MidiGenesis -P cmake/check_package.cmake
+cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip -P cmake/check_package.cmake
+# add -DMG_PKG_LAUNCH=ON to smoke-start the CLI, midigenesis_ws, midigenesis_mcp, midigenesis_ws_mcp,
+# midigenesis_visualhost (usage, exit 2) and the studio with a PATH holding only bin\ and System32; add
+# -DMG_PKG_NO_GUI=ON as well to skip the studio smoke test (it shows a window); -DMG_PKG_MANIFEST=OUT.json writes the report
+build/windows-msvc/Release/mg_repo_check.exe qt-attribution check --package C:\MidiGenesis --qt-docs C:\Qt\Docs\Qt-6.11.1
 ```
 
 The package check also fails when a shipped Qt DLL or plugin is not covered by the attribution page. Publication
 stays on hold (owner decision OD-4): no tag, no release.
 
-On the reference host, install, cpack and `check_package.py <prefix>` all exited 0 (`problems: 0`). A
+On the reference host, install, cpack and the package check of the prefix all exited 0 (`problems: 0`). A
 launch on a clean Windows VM without Qt or Visual Studio has not been done yet (MG-123 real-validation
 pending).
 Package contents, legal holds and the owner-only clean-VM checks: [release and packaging](../lab/engineering/release/packaging.md).
@@ -219,8 +220,10 @@ No release has been published (owner decision OD-4: hold).
 ## 6. Repository checks (contributors)
 
 ```powershell
-python scripts/ledger.py validate          # ledger invariants
-python scripts/feature_evidence.py --check # docs/lab/engineering/reports/feature-evidence.md is up to date
+build/windows-msvc/Release/mg_ledger.exe validate          # ledger invariants (mg_ledger: tools/ledger, built by the Release build)
+build/windows-msvc/Release/mg_ledger.exe evidence --check  # docs/lab/engineering/reports/feature-evidence.md is up to date
+build/windows-msvc/Release/mg_ledger.exe premerge check    # before a merge: stale gated specs, open checklist items
+build/windows-msvc/Release/mg_ledger.exe generated-files check  # generated files equal their regeneration
 ```
 
 Repository and documentation checks move into one portable C++20 program, `mg_repo_check` (`tools/repo_check/`,
@@ -237,7 +240,7 @@ The lead runs this after each merge to main, once the Release build of that comm
 use one known, hashed build instead of probing worktrees:
 
 ```powershell
-python -I scripts/lab_bin_drop.py            # add --dry-run to see the plan without writing anything
+cmake -P cmake/lab_bin_drop.cmake           # add -DDRY_RUN=ON to see the plan without writing anything
 ```
 
 It copies (never moves) `midigenesis`, `midigenesis_ws`, `midigenesis_mcp` and `mg_qt_tests` from
@@ -246,6 +249,7 @@ It copies (never moves) `midigenesis`, `midigenesis_ws`, `midigenesis_mcp` and `
 PATH when windeployqt is unavailable), the non-Qt DLLs the executables import from the build directory, and
 `manifest.json` (commit, dirty flag ignoring `docs/lab/`, preset, UTC time, sha256 of every exe and DLL, and the
 output of `midigenesis catalog`, `midigenesis strategies` and `midigenesis_mcp --print-catalog`, or
-`"unavailable"` with the error). `out\lab-bin\LATEST.txt` holds the newest short sha. The script refuses (exit 2)
-when an executable is missing or older than HEAD's commit time (`--allow-stale` overrides) and keeps the newest
-10 drops (`--keep N`). Other options: `--build-dir`, `--out`, `--qt-bin`, `--no-windeployqt`.
+`"unavailable"` with the error). `out\lab-bin\LATEST.txt` holds the newest short sha. The drop is refused (exit 2)
+when an executable is missing or older than HEAD's commit time (`-DALLOW_STALE=ON` overrides) and keeps the newest
+10 drops (`-DKEEP=N`). Other options: `-DBUILD_DIR`, `-DOUT`, `-DQT_BIN`, `-DNO_WINDEPLOYQT=ON`, `-DTIMEOUT` (seconds per
+captured command).

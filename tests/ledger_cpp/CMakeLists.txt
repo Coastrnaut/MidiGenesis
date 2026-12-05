@@ -85,3 +85,12 @@ if(Python3_EXECUTABLE)
     set_tests_properties(governance.r6_ledger_cpp_evidence_diff PROPERTIES
         PASS_REGULAR_EXPRESSION "reports_diff.cmake: all cases SAME" TIMEOUT 900 LABELS "governance;ledger_cpp")
 endif()
+
+# MG-840 (R6-264): `mg_ledger bind` against scripts/speckit_feature.py on scratch roots (ledger hit, plan fallback with
+# both heading separators, unknown id, started.json first-bind rules). Without Python only the mg_ledger verdicts run.
+add_test(NAME governance.r6_ledger_cpp_bind_diff
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
+            "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/bind_diff"
+            -P "${_mg_ledger_dir}/bind_diff.cmake")
+set_tests_properties(governance.r6_ledger_cpp_bind_diff PROPERTIES PASS_REGULAR_EXPRESSION "bind_diff.cmake: all cases ok"
+    TIMEOUT 600 LABELS "governance;ledger_cpp")

@@ -1,0 +1,8 @@
+MG-855 portability scan of the new sources (grep -cE: windows.h|Win32|WinAPI|CreateProcess|ShellExecute|_popen|popen|std::system|system(|socket|winsock|CoInitialize|powershell|cmd|#include <Q|Q_OBJECT)
+tools/repo_check/checks/ab_protocol_text.h: 0 hits
+tools/repo_check/checks/prompt_kit_ab.cpp: 0 hits
+tools/repo_check/checks/songwriter_guide_ab.cpp: 0 hits
+tools/repo_check/checks/round4_journeys.cpp: 0 hits
+tools/repo_check/checks/round4_accessibility_gate.cpp: 0 hits
+tools/repo_check/checks/panel_reference.cpp: 0 hits
+tests/repo_check/batches/r6-279.cmake: 0 hits

@@ -67,6 +67,6 @@ and last event tick, duration, SHA-256 and size, lanes applied.
 
 ## Verification
 
-- `oracle.production_midi` / `oracle.production_midi_fixture`: an independent standard-library SMF reader
-  (`tests/oracles/smf_reader_independent.py`) re-derives every metadata value, keyswitch and lane event.
+- `oracle.production_midi` / `oracle.production_midi_fixture`: an independent standard-C++ SMF reader
+  (`tests/oracles/fileformat/smf.cpp`, MG-861) re-derives every metadata value, keyswitch and lane event.
 - Real DAW import: human-only, see [daw-import-checklist.md](daw-import-checklist.md).

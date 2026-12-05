@@ -1,0 +1,5 @@
+  34/1331 Test  #855: governance.sbom ....................................   Passed    7.42 sec
+  35/1331 Test  #856: governance.distribution ............................   Passed    7.33 sec
+ 105/1331 Test  #854: governance.qt_attribution ..........................   Passed    3.59 sec
+ 186/1331 Test  #857: governance.r6_install_without_python ...............   Passed   12.15 sec
+ 428/1331 Test  #726: governance.r6_repo_check_batch_parity ..............   Passed    0.48 sec

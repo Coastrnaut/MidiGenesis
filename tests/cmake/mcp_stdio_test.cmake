@@ -9,7 +9,7 @@
 #   * stderr carries the logs (at least MIN_STDERR_LINES lines);
 #   * optional structural golden comparison with EXPECTED (MG-651; see the block below): masked tokens @VERSION@,
 #     @MODEL_REF_SHA@, @SCHEMA_SHA@ (HEADER_DIR), tools/list replies through the shared catalogue TOOLS_CATALOG;
-#   * write mode WRITE_EXPECTED / WRITE_TOOLS produces those goldens (used only by scripts/update_goldens.py).
+#   * write mode WRITE_EXPECTED / WRITE_TOOLS produces those goldens (used only by cmake/goldens_update.cmake).
 cmake_minimum_required(VERSION 3.21)
 foreach(v EXE INPUT)
     if(NOT DEFINED ${v})
@@ -273,7 +273,7 @@ function(_mg_catalog_diff expected actual out)
 endfunction()
 
 if(DEFINED WRITE_EXPECTED AND NOT WRITE_EXPECTED STREQUAL "")
-    # Write mode (scripts/update_goldens.py): the masked lines, a tools line with its array replaced in place when the
+    # Write mode (cmake/goldens_update.cmake): the masked lines, a tools line with its array replaced in place when the
     # array is the last member (verified as a JSON value), otherwise CMake's serialisation without layout newlines.
     set(_text "")
     foreach(_i RANGE 1 ${_lines})

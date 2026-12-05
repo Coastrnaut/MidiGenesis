@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 556: test_professional_mode
+1/2 Test #556: test_professional_mode .............   Passed   20.65 sec
+    Start 723: governance.r6_premerge_freshness
+2/2 Test #723: governance.r6_premerge_freshness ...   Passed   36.50 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  57.27 sec

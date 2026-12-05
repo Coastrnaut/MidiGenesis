@@ -1,0 +1,1244 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "MidiGenesis-NOASSERTION-package",
+  "documentNamespace": "https://spdx.org/spdxdocs/midigenesis-NOASSERTION-d59bcd788c1bfccc23a8cbb1b850f195",
+  "creationInfo": {
+    "created": "2026-01-01T00:00:00Z",
+    "creators": [
+      "Tool: midigenesis-sbom.py-1"
+    ],
+    "comment": "License facts only; not legal advice."
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-midigenesis-source",
+      "name": "MidiGenesis",
+      "versionInfo": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": true,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "supplier": "Organization: MidiGenesis contributors",
+      "primaryPackagePurpose": "SOURCE",
+      "comment": "Original MidiGenesis source, MIT (LICENSE). Vendored algorithms are original implementations: SHA-256 (src/core/project.cpp); xoshiro256** / SplitMix64 (src/core/random.cpp)",
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "13b16620468882c85a76e6818c817590ca5c69ce"
+      },
+      "hasFiles": [
+        "SPDXRef-File-.-src-README.txt"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Visual-Studio-2026-Community-MSVC-v14.51-cl-19.51",
+      "name": "Visual Studio 2026 Community (MSVC v14.51, cl 19.51)",
+      "versionInfo": "18.11.3",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Microsoft-Visual-Studio-license-build-tool-not-redistributed",
+      "licenseDeclared": "LicenseRef-Microsoft-Visual-Studio-license-build-tool-not-redistributed",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: build"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Windows-SDK",
+      "name": "Windows SDK",
+      "versionInfo": "10.0.26100.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Microsoft-SDK-license",
+      "licenseDeclared": "LicenseRef-Microsoft-SDK-license",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: build"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-CMake",
+      "name": "CMake",
+      "versionInfo": "4.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: build"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Git",
+      "name": "Git",
+      "versionInfo": "2.55.0.windows.3",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "GPL-2.0-only",
+      "licenseDeclared": "GPL-2.0-only",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: development"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-GitHub-Spec-Kit-specify-cli",
+      "name": "GitHub Spec Kit (specify-cli)",
+      "versionInfo": "1.2.4",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: development process only, not shipped"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Python",
+      "name": "Python",
+      "versionInfo": "3.12",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "PSF-2.0",
+      "licenseDeclared": "PSF-2.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: development scripts and independent test oracles only; never required by the product"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-qt",
+      "name": "Qt",
+      "versionInfo": "6.11.1 msvc2022_64",
+      "downloadLocation": "https://download.qt.io/official_releases/qt/",
+      "filesAnalyzed": true,
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseDeclared": "LGPL-3.0-only",
+      "copyrightText": "NOASSERTION",
+      "supplier": "Organization: The Qt Company",
+      "primaryPackagePurpose": "LIBRARY",
+      "comment": "Modules linked: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent. LGPL-3.0-only (dynamic linking; relinking permitted by shipping Qt as separate DLLs) \u2014 or commercial Qt",
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "e04cc9da9b10b9d20e1b0cabf77b74e64b652af3"
+      },
+      "hasFiles": [
+        "SPDXRef-File-.-package-bin-Qt6Core.dll",
+        "SPDXRef-File-.-package-bin-Qt6Gui.dll",
+        "SPDXRef-File-.-package-bin-Qt6Multimedia.dll",
+        "SPDXRef-File-.-package-bin-Qt6Network.dll",
+        "SPDXRef-File-.-package-bin-Qt6OpenGL.dll",
+        "SPDXRef-File-.-package-bin-Qt6OpenGLWidgets.dll",
+        "SPDXRef-File-.-package-bin-Qt6Sql.dll",
+        "SPDXRef-File-.-package-bin-Qt6Svg.dll",
+        "SPDXRef-File-.-package-bin-Qt6Widgets.dll",
+        "SPDXRef-File-.-package-plugins-generic-qtuiotouchplugin.dll",
+        "SPDXRef-File-.-package-plugins-iconengines-qsvgicon.dll",
+        "SPDXRef-File-.-package-plugins-imageformats-qjpeg.dll",
+        "SPDXRef-File-.-package-plugins-imageformats-qsvg.dll",
+        "SPDXRef-File-.-package-plugins-multimedia-ffmpegmediaplugin.dll",
+        "SPDXRef-File-.-package-plugins-networkinformation-qnetworklistmanager.dll",
+        "SPDXRef-File-.-package-plugins-platforms-qwindows.dll",
+        "SPDXRef-File-.-package-plugins-sqldrivers-qsqlite.dll",
+        "SPDXRef-File-.-package-plugins-styles-qmodernwindowsstyle.dll",
+        "SPDXRef-File-.-package-plugins-tls-qschannelbackend.dll",
+        "SPDXRef-File-.-package-share-midigenesis-licenses-GNU-FDL-1.3.txt",
+        "SPDXRef-File-.-package-share-midigenesis-licenses-Qt-LICENSE-LGPL3-GPL3.txt",
+        "SPDXRef-File-.-package-share-midigenesis-licenses-Qt-third-party-attributions.html"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-msvc",
+      "name": "Microsoft Visual C++ Redistributable",
+      "versionInfo": "14.51",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": true,
+      "licenseConcluded": "LicenseRef-MSVC-Redistributable",
+      "licenseDeclared": "LicenseRef-MSVC-Redistributable",
+      "copyrightText": "NOASSERTION",
+      "supplier": "Organization: Microsoft Corporation",
+      "primaryPackagePurpose": "LIBRARY",
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "23eb26a67013c3cf69ed92d618b1f3c6684343f5"
+      },
+      "hasFiles": [
+        "SPDXRef-File-.-package-bin-msvcp140.dll",
+        "SPDXRef-File-.-package-bin-vcruntime140.dll"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-ffmpeg",
+      "name": "FFmpeg (as bundled by Qt Multimedia)",
+      "versionInfo": "7.1.3 (as shipped with Qt 6.11.1 msvc2022_64)",
+      "downloadLocation": "https://ffmpeg.org",
+      "filesAnalyzed": true,
+      "licenseConcluded": "LGPL-2.1-or-later",
+      "licenseDeclared": "LGPL-2.1-or-later",
+      "copyrightText": "NOASSERTION",
+      "supplier": "NOASSERTION",
+      "primaryPackagePurpose": "LIBRARY",
+      "comment": "FFmpeg shared libraries deployed with Qt Multimedia (Qt's LGPL build); unmodified. Qt's attribution page also lists BSD-2/BSD-3/ISC/MIT parts and statically linked zlib.",
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "8cca36c35b8b84b1d105019492d10b6136c2bf07"
+      },
+      "hasFiles": [
+        "SPDXRef-File-.-package-bin-avcodec-61.dll",
+        "SPDXRef-File-.-package-bin-avutil-59.dll",
+        "SPDXRef-File-.-package-share-midigenesis-licenses-FFmpeg-LGPL-2.1-or-later.txt"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-midigenesis-binary",
+      "name": "MidiGenesis (binary package)",
+      "versionInfo": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": true,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "supplier": "Organization: MidiGenesis contributors",
+      "primaryPackagePurpose": "APPLICATION",
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "d82e159c6bd0516d2dce4823e0bb61752ebc35a6"
+      },
+      "hasFiles": [
+        "SPDXRef-File-.-package-bin-extensions-sample-extension-extension.json",
+        "SPDXRef-File-.-package-bin-extensions-sample-extension-sample-extension.exe",
+        "SPDXRef-File-.-package-bin-midigenesis.exe",
+        "SPDXRef-File-.-package-bin-midigenesis-mcp.exe",
+        "SPDXRef-File-.-package-bin-midigenesis-studio.exe",
+        "SPDXRef-File-.-package-bin-midigenesis-visualhost.exe",
+        "SPDXRef-File-.-package-bin-midigenesis-ws.exe",
+        "SPDXRef-File-.-package-bin-midigenesis-ws-mcp.exe",
+        "SPDXRef-File-.-package-share-midigenesis-LICENSE",
+        "SPDXRef-File-.-package-share-midigenesis-README.md",
+        "SPDXRef-File-.-package-share-midigenesis-THIRD-PARTY-NOTICES.md"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-sqlite",
+      "name": "SQLite (inside Qt qsqlite driver)",
+      "versionInfo": "3.53.0 (as shipped with Qt 6.11.1 msvc2022_64)",
+      "downloadLocation": "https://sqlite.org",
+      "filesAnalyzed": false,
+      "licenseConcluded": "blessing",
+      "licenseDeclared": "blessing",
+      "copyrightText": "NOASSERTION",
+      "supplier": "NOASSERTION",
+      "primaryPackagePurpose": "LIBRARY",
+      "comment": "Statically contained in plugins/sqldrivers/qsqlite.dll."
+    }
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-.-src-README.txt",
+      "fileName": "./src/README.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d69bdcc3770b9febe1a615ff00455a2f47cba3b7"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "95ed489c37d941b1c30ebe53005b8d503c8171043305648c2a42fc4eabeee91a"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6Core.dll",
+      "fileName": "./package/bin/Qt6Core.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "edd22d1de9780ad91d466bce7d1a11c2fa7f3123"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f75e7a7fbf02a4e42bdb162beb4187f1e4bf529cf4a8a4dbeb9ab7e0c7fe276d"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6Gui.dll",
+      "fileName": "./package/bin/Qt6Gui.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ac6502698ec1ae2a0fc0881abfcc35650d52b87a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b05a1b822f6ca2e46adb9f6485bdd63e4b877f5592eabf231b45696816dbd10d"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6Multimedia.dll",
+      "fileName": "./package/bin/Qt6Multimedia.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "44c012102561c0d160f28b379c25ac20dfeb4b97"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "de583cc678cf3d5fd0a1ec5b79064cab3b34492a9e0c344486ca841854242a8f"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6Network.dll",
+      "fileName": "./package/bin/Qt6Network.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "674a6bc99a103cab4fa91d693a4270e10b85f08e"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a15a6e7c851f8d22f30bb5478b3496c686b500a9d7894bd32e044cf613f9f52c"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6OpenGL.dll",
+      "fileName": "./package/bin/Qt6OpenGL.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d32b46dd8445b144abe0bc2d08ed0439cb926098"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e1fd1d1753dbdacfa5e85079ca7df364d4bdfb57656197e685b649bf9edbcac6"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6OpenGLWidgets.dll",
+      "fileName": "./package/bin/Qt6OpenGLWidgets.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2f11fe73dca03a8f85c918389dbfd04cce241bcd"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e7e7f7ed7bd3e49bc50ce129e07e95c00e6528215787911aa03b3d6bd10aaa55"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6Sql.dll",
+      "fileName": "./package/bin/Qt6Sql.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "31b27fb4cb046c1e6347d1ea876b3cace325dfdd"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cc6aebb222ae151ad6366b3c0920065225f2f6928443a89525526c5370273629"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6Svg.dll",
+      "fileName": "./package/bin/Qt6Svg.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "db3c5fae8f66280ffa2d2f03f42462a20bb3f97c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "63975946c6ea9c5fb30997c9679c7368527fe64997c2fe3e71a1a02d937194c6"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-Qt6Widgets.dll",
+      "fileName": "./package/bin/Qt6Widgets.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1e30ccfc9d6609474a6eb767bea4d6d2ddd14e68"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6f5b5909524dd916eab2fd5f9501a23fb6d0744f4f0f8125809d45ac68ec54b8"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-avcodec-61.dll",
+      "fileName": "./package/bin/avcodec-61.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3fcf1e79690bba29b8508a31265c4fa1ea42a39d"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d0828916144281b9f9a51ab80ad9cdc669884cbe5595d055625335b2f1722065"
+        }
+      ],
+      "licenseConcluded": "LGPL-2.1-or-later",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-avutil-59.dll",
+      "fileName": "./package/bin/avutil-59.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "409175236e07fabadd9f4623c0d2fb34af2cff75"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "40e7461857d2e9a1d74d4ff85c9010134d5dea0937af3a602e88ea051e4ffda5"
+        }
+      ],
+      "licenseConcluded": "LGPL-2.1-or-later",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-extensions-sample-extension-extension.json",
+      "fileName": "./package/bin/extensions/sample_extension/extension.json",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "bf97c45c6c1e1e51251f9a5a5f96dc38873660e6"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d14d9dd2a30f7d86c2be355487d4e72d5e569528ca653d6096c8c4cdb32e7121"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-extensions-sample-extension-sample-extension.exe",
+      "fileName": "./package/bin/extensions/sample_extension/sample_extension.exe",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "16543021d60c22f09f572b78f4d6cdba25ad9b58"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f7c1dcfbbc221fe88dcb59b8594837941b2943f6ab1c39db8d7fa295a510ef11"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-midigenesis.exe",
+      "fileName": "./package/bin/midigenesis.exe",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "17e208ec44c4ecefc14772310552b156ea848cd8"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2a837a142b8ef5e2da7b4cc4da5070d399561a58a3b75e5d64b313aa6bd07569"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-midigenesis-mcp.exe",
+      "fileName": "./package/bin/midigenesis_mcp.exe",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ddba9dbf2093d1f59354f3140dc7d2d91490020f"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0e14d9ab156fdd231d33e5031533d449f5e4a4384cb56f1c96a2dd6308746b26"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-midigenesis-studio.exe",
+      "fileName": "./package/bin/midigenesis_studio.exe",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a0df2dcc9b76236e1a5cf40a1fb1c787b49e24a2"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "881c85c57ce167e4116ff9904f98f5c464dc368386c5ebc3ae8d633ff13c8763"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-midigenesis-visualhost.exe",
+      "fileName": "./package/bin/midigenesis_visualhost.exe",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "e56e765d94cec64f89907e0aab69348fe12e9b45"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0f6120ecaaaa3bd1e997de7114febf34f9910a76cd32168043bb923ff428b2fe"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-midigenesis-ws.exe",
+      "fileName": "./package/bin/midigenesis_ws.exe",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2db684acfd8ebdd38491a75e0bfc0d9aa6315bc8"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "50e64ae55fa92e2b603990d80a0c2fcf6ac59b115c115b6cf3be77bfb2bc1425"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-midigenesis-ws-mcp.exe",
+      "fileName": "./package/bin/midigenesis_ws_mcp.exe",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "98e419ab99dd98c64fdb83ff8ba21343d403b3bd"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2e0c259112c5fdae7ea11c9c9b46fb5224b2d7836abed7f4d44d7a31d026e8a5"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-msvcp140.dll",
+      "fileName": "./package/bin/msvcp140.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "c06dfd3663dee92068303ef944cf4eb82cc4e72b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8899323a698cfe55f82d7e57632c1069ef97a18dc88faa203037b8817322fc2a"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-MSVC-Redistributable",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-bin-vcruntime140.dll",
+      "fileName": "./package/bin/vcruntime140.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "faaeb6168e9032f635b703bc4dc0fd29bbe37872"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2367c2ba2bcf27a87909c286cf295e3e9711adfda2c58d1e4942bce980e01168"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-MSVC-Redistributable",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-generic-qtuiotouchplugin.dll",
+      "fileName": "./package/plugins/generic/qtuiotouchplugin.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "fdb5001fe4ee6b82aa19a3145bc38bcee50aaf47"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dc18a1483f2602c94a04d545d6614f218670d16d0418096a625a1182c5aca0fa"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-iconengines-qsvgicon.dll",
+      "fileName": "./package/plugins/iconengines/qsvgicon.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f0d683f15d97160a2e19d84b61c688204887b98c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d124c1d591d45a109df2abd7f063987ead7301532ef28ba31f8d22174c07ec74"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-imageformats-qjpeg.dll",
+      "fileName": "./package/plugins/imageformats/qjpeg.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "cd20ac14f0a67b740ccb0d67a31cbf2531fa4b80"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "527c3bbf5ecf4603d298adfe21e1ddd18d259db5fc68b68fa52ee8fcdfdff67c"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-imageformats-qsvg.dll",
+      "fileName": "./package/plugins/imageformats/qsvg.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "5097f9eb8b504b479138be6c31fb8a0afd4ef4c3"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "18c856f0d9fdc97e423057e20f50f29751c12667b1f17ede478d27377963214e"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-multimedia-ffmpegmediaplugin.dll",
+      "fileName": "./package/plugins/multimedia/ffmpegmediaplugin.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3569588d7e77aa25f51f9b40141ff535ac73a572"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "eef4716fbd5674cd59fe22ac703825a1528092108e382ba78118efa5865ccf7a"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-networkinformation-qnetworklistmanager.dll",
+      "fileName": "./package/plugins/networkinformation/qnetworklistmanager.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2fd111ce320a44b442afc42ab5048760ec311c88"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a764d4402df659b5f6390bd801c8b4560fad18b2f783d3448ab0cd82e19788a5"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-platforms-qwindows.dll",
+      "fileName": "./package/plugins/platforms/qwindows.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "e9db134ac4407c47d3b95ed4100c2b1fb155c911"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1437b53b291c5e7b8300daab7ad4cbcafdd0dfc5486c2ed29c24ca849d615b90"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-sqldrivers-qsqlite.dll",
+      "fileName": "./package/plugins/sqldrivers/qsqlite.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "eb4f8c82bb15a227343510efe4425f0579c951d6"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1fe09bbac8550b3b43a8109cada9784cbefc652e3f4dad183cc5da757a46842e"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only AND blessing",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-styles-qmodernwindowsstyle.dll",
+      "fileName": "./package/plugins/styles/qmodernwindowsstyle.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ca328f24ac5f8ebd9779cdc64274c2285d1eef4d"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "25d1c7a8796029de32f1d48ed73f563cb1087c7ee6d1d8a428c4971c302403d9"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-plugins-tls-qschannelbackend.dll",
+      "fileName": "./package/plugins/tls/qschannelbackend.dll",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "039177eb3dd34e0a16a107d53914f469197a7af7"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "07b64815d87020f6c5aefa226937870878bc9f5b78d09a23b37a2ea4e060f732"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-share-midigenesis-LICENSE",
+      "fileName": "./package/share/midigenesis/LICENSE",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ff56fa3d3e13d83249d129594aacd4cc64d45611"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6a72073f2a49cea0d03ebffb2c58a6707e06cc46bb02ba5e859991fe147cf09f"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-share-midigenesis-README.md",
+      "fileName": "./package/share/midigenesis/README.md",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d058da95ceb9210e9fe4f90abbd0b97171dfc6f1"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6dad03a198834ed3281780dc848b950405ce48c9f44db55e8f0c62c2971a4049"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-share-midigenesis-THIRD-PARTY-NOTICES.md",
+      "fileName": "./package/share/midigenesis/THIRD_PARTY_NOTICES.md",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "23733c7a658e1dc5ccabdae0e1d49ad76bc18f38"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "442d3db605f1c474f9ed285e2807fe0da098d09ccee5412cdbbc64014c86a101"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-share-midigenesis-licenses-FFmpeg-LGPL-2.1-or-later.txt",
+      "fileName": "./package/share/midigenesis/licenses/FFmpeg-LGPL-2.1-or-later.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "5ba7bfbf7147794d120c3b732393c7cb23105523"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "abbba73abd4774b3086e571a70d7c04079617339e8a4b21999d74b3a4ff53940"
+        }
+      ],
+      "licenseConcluded": "LGPL-2.1-or-later",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-share-midigenesis-licenses-GNU-FDL-1.3.txt",
+      "fileName": "./package/share/midigenesis/licenses/GNU-FDL-1.3.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d864e3fa5deb2a8b48a5783fb9e757936737ba13"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4d902412984cf31c03843d6b5a8d41d119fa3ede02047f752f4c98e8ad6b95f2"
+        }
+      ],
+      "licenseConcluded": "GFDL-1.3-no-invariants-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-share-midigenesis-licenses-Qt-LICENSE-LGPL3-GPL3.txt",
+      "fileName": "./package/share/midigenesis/licenses/Qt-LICENSE-LGPL3-GPL3.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "14ddaa1b549e65bd2fe9ef91d3841d41f9d7c7a8"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "980fc6b6836c5e0bb914682d963f6ec9cb0b32dae266bd9f624418fae0984da1"
+        }
+      ],
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-package-share-midigenesis-licenses-Qt-third-party-attributions.html",
+      "fileName": "./package/share/midigenesis/licenses/Qt-third-party-attributions.html",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "be073ec98de80dbf9a8f3508ba63ca989d2d4d86"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1ba28b806dce254697b2f7376c47be3f1842c7a91d8e3ea58fd8177b222f49e3"
+        }
+      ],
+      "licenseConcluded": "GFDL-1.3-no-invariants-only",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-README.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Visual-Studio-2026-Community-MSVC-v14.51-cl-19.51",
+      "relationshipType": "BUILD_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Windows-SDK",
+      "relationshipType": "BUILD_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-CMake",
+      "relationshipType": "BUILD_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Git",
+      "relationshipType": "DEV_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-GitHub-Spec-Kit-specify-cli",
+      "relationshipType": "DEV_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Python",
+      "relationshipType": "DEV_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-qt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-msvc"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6Core.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6Gui.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6Multimedia.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6Network.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6OpenGL.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6OpenGLWidgets.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6Sql.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6Svg.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-Qt6Widgets.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-Package-ffmpeg"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-ffmpeg",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-avcodec-61.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-ffmpeg",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-avutil-59.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-binary"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-extensions-sample-extension-extension.json"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-extensions-sample-extension-sample-extension.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-midigenesis.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-midigenesis-mcp.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-midigenesis-studio.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-midigenesis-visualhost.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-midigenesis-ws.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-midigenesis-ws-mcp.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-msvc",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-msvcp140.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-msvc",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-bin-vcruntime140.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-generic-qtuiotouchplugin.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-iconengines-qsvgicon.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-imageformats-qjpeg.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-imageformats-qsvg.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-multimedia-ffmpegmediaplugin.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-networkinformation-qnetworklistmanager.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-platforms-qwindows.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-Package-sqlite"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-sqldrivers-qsqlite.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-styles-qmodernwindowsstyle.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-plugins-tls-qschannelbackend.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-share-midigenesis-LICENSE"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-share-midigenesis-README.md"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-share-midigenesis-THIRD-PARTY-NOTICES.md"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-ffmpeg",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-share-midigenesis-licenses-FFmpeg-LGPL-2.1-or-later.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-share-midigenesis-licenses-GNU-FDL-1.3.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-share-midigenesis-licenses-Qt-LICENSE-LGPL3-GPL3.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-qt",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-package-share-midigenesis-licenses-Qt-third-party-attributions.html"
+    }
+  ],
+  "hasExtractedLicensingInfos": [
+    {
+      "licenseId": "LicenseRef-MSVC-Redistributable",
+      "name": "Microsoft Visual C++ Redistributable terms",
+      "extractedText": "Microsoft Visual C++ runtime files redistributed under the Microsoft Visual Studio license terms for distributable code (see the Visual Studio license and its redistribution list)."
+    },
+    {
+      "licenseId": "LicenseRef-Microsoft-SDK-license",
+      "name": "Microsoft SDK license",
+      "extractedText": "Microsoft SDK license"
+    },
+    {
+      "licenseId": "LicenseRef-Microsoft-Visual-Studio-license-build-tool-not-redistributed",
+      "name": "Microsoft Visual Studio license (build tool, not redistributed except VC++ runtime per Microsoft redistribution terms)",
+      "extractedText": "Microsoft Visual Studio license (build tool, not redistributed except VC++ runtime per Microsoft redistribution terms)"
+    }
+  ]
+}

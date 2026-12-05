@@ -1,0 +1,786 @@
+{
+  "batch": "R6-283",
+  "mg": "MG-858",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines; full table in .autonomy/evidence/MG-858/parity.md",
+  "checks": [
+    {
+      "check": "gate-evidence",
+      "tests": [
+        "governance.gate_evidence",
+        "governance.gate_evidence_negative"
+      ],
+      "replaces": [
+        "scripts/gate_evidence_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "manifests --latest 3",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "selftest",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "fixture ci log missing a test",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b2aebfa2d194eb38"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b2aebfa2d194eb38"
+          }
+        },
+        {
+          "case": "fixture clean",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "fixture clean with gh ci log",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "fixture flaky pass",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "fixture no list no ci",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "89885aa60f8b7aa8"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "89885aa60f8b7aa8"
+          }
+        },
+        {
+          "case": "fixture planted ci failure",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "af233e8f34b3acff"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "af233e8f34b3acff"
+          }
+        },
+        {
+          "case": "fixture planted ci in progress",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e7d062628f1da358"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e7d062628f1da358"
+          }
+        },
+        {
+          "case": "fixture planted ci job failed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "799eb32d7ad16001"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "799eb32d7ad16001"
+          }
+        },
+        {
+          "case": "fixture planted ci no run",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6303b30e116b604f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6303b30e116b604f"
+          }
+        },
+        {
+          "case": "fixture planted ci other commit",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dfb02f3b36b66d6d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dfb02f3b36b66d6d"
+          }
+        },
+        {
+          "case": "fixture planted ci test step missing",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5d51315a500036f1"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5d51315a500036f1"
+          }
+        },
+        {
+          "case": "fixture planted core build not core preset",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c441fbc13f367431"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c441fbc13f367431"
+          }
+        },
+        {
+          "case": "fixture planted dirty worktree",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "de6732cd1eab10db"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "de6732cd1eab10db"
+          }
+        },
+        {
+          "case": "fixture planted disabled test",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "2a83f43785f7847d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "2a83f43785f7847d"
+          }
+        },
+        {
+          "case": "fixture planted extra test in log",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6bae98a4ba1bf290"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6bae98a4ba1bf290"
+          }
+        },
+        {
+          "case": "fixture planted failed summary",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c9c2af5020289804"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c9c2af5020289804"
+          }
+        },
+        {
+          "case": "fixture planted failed twice (retry failed)",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "81653dd29b7f55a4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "81653dd29b7f55a4"
+          }
+        },
+        {
+          "case": "fixture planted failed twice, summary hidden",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "6d0fb9d6d8e6b688"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "6d0fb9d6d8e6b688"
+          }
+        },
+        {
+          "case": "fixture planted list of other revision",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f692a3270a51ac25"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f692a3270a51ac25"
+          }
+        },
+        {
+          "case": "fixture planted log hash mismatch",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "be25b21a0ce917bf"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "be25b21a0ce917bf"
+          }
+        },
+        {
+          "case": "fixture planted missing configure",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2af7379a620385f0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2af7379a620385f0"
+          }
+        },
+        {
+          "case": "fixture planted missing core step",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cd434cfd3e372513"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cd434cfd3e372513"
+          }
+        },
+        {
+          "case": "fixture planted missing release tests",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a7c886605d4d3752"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a7c886605d4d3752"
+          }
+        },
+        {
+          "case": "fixture planted not run test",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae5204a4ed8edb0c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae5204a4ed8edb0c"
+          }
+        },
+        {
+          "case": "fixture planted retry timed out",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "a658ab454d0fc9c6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "a658ab454d0fc9c6"
+          }
+        },
+        {
+          "case": "fixture planted short commit",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "006864768a63a434"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "006864768a63a434"
+          }
+        },
+        {
+          "case": "fixture planted skipped test",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "5db12fe6756f64e9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "5db12fe6756f64e9"
+          }
+        },
+        {
+          "case": "fixture planted step exit code",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bc728ca03efca690"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bc728ca03efca690"
+          }
+        },
+        {
+          "case": "fixture planted summary count mismatch",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a05a0ee2961cf8fc"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a05a0ee2961cf8fc"
+          }
+        },
+        {
+          "case": "fixture planted test not in log (missing)",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "13a390d2c5b9e04e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "13a390d2c5b9e04e"
+          }
+        },
+        {
+          "case": "fixture planted unknown commit",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "243317b279e13334"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "243317b279e13334"
+          }
+        },
+        {
+          "case": "unreadable ledger",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "3c732d06d4de8704"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "3c732d06d4de8704"
+          }
+        },
+        {
+          "case": "ledger without a passing record",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b28a16296928d7f7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b28a16296928d7f7"
+          }
+        },
+        {
+          "case": "verify missing manifest",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "dabb816d9d82d758"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "dabb816d9d82d758"
+          }
+        },
+        {
+          "case": "ctest-list at HEAD",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        }
+      ]
+    },
+    {
+      "check": "quality-gate",
+      "tests": [
+        "governance.quality_gate",
+        "governance.quality_gate_negative"
+      ],
+      "replaces": [
+        "scripts/quality_gate.py",
+        "tests/scripts/test_quality_gate.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check committed_report_passes",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check owner_criterion_marked_pass",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "f59e66daf3f1e09c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "f59e66daf3f1e09c"
+          }
+        },
+        {
+          "case": "check criterion_removed",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "9243e90378d456dd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "9243e90378d456dd"
+          }
+        },
+        {
+          "case": "check owner_criterion_removed",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "0d6dd0655133e48f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "0d6dd0655133e48f"
+          }
+        },
+        {
+          "case": "check static_result_edited",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "78120097dd27be39"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "78120097dd27be39"
+          }
+        },
+        {
+          "case": "check recorded_run_missing_registered_test",
+          "old": {
+            "exit": 1,
+            "defects": 940,
+            "defects_digest": "4ae1e1550fa0882c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 940,
+            "defects_digest": "4ae1e1550fa0882c"
+          }
+        },
+        {
+          "case": "check technical_verdict_inconsistent",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "700117bac075262f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "700117bac075262f"
+          }
+        },
+        {
+          "case": "check release_status_overclaim",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3a1b7a4448d85e58"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3a1b7a4448d85e58"
+          }
+        },
+        {
+          "case": "check good_music_claim_overclaim",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "1baabb1f8ba925ec"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "1baabb1f8ba925ec"
+          }
+        },
+        {
+          "case": "check failed_test_hidden",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "579b66d1530ecdba"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "579b66d1530ecdba"
+          }
+        },
+        {
+          "case": "check committed_report_release_check",
+          "old": {
+            "exit": 1,
+            "defects": 939,
+            "defects_digest": "fa505c80c75bba9f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 939,
+            "defects_digest": "fa505c80c75bba9f"
+          }
+        },
+        {
+          "case": "check missing file",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "ecb80c1c706c0bc2"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "ecb80c1c706c0bc2"
+          }
+        },
+        {
+          "case": "check not json",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "bab3bdc9ff98d59e"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "bab3bdc9ff98d59e"
+          }
+        },
+        {
+          "case": "scan current tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "scan scanroot",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "74e44814d64a2645"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "74e44814d64a2645"
+          }
+        },
+        {
+          "case": "scan secretroot",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b5924877afbe57be"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b5924877afbe57be"
+          }
+        },
+        {
+          "case": "scan edgeroot",
+          "old": {
+            "exit": 1,
+            "defects": 26,
+            "defects_digest": "66d0478f8f0bc5f4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 26,
+            "defects_digest": "66d0478f8f0bc5f4"
+          }
+        },
+        {
+          "case": "run mini root",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "run bad junit",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "fabc7815eed25eef"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "fabc7815eed25eef"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+MG-845 portability scan of the new files:
+  tools/repo_check/checks/design_tokens.cpp
+  tools/repo_check/checks/ux_wireframes.cpp
+  tools/repo_check/checks/ux_baseline.cpp
+  tools/repo_check/helpers/py_json.h
+  tools/repo_check/helpers/xml_lite.h
+  tests/repo_check/drivers/r6-269-tool-check.cmake
+  tests/repo_check/batches/r6-269.cmake
+  cmake/MidiGenesisRepoToolCheck.cmake
+1) case-insensitive windows.h|win32|winapi|coinitialize|_wfopen|cmd /c|cmd //c|powershell (comment lines that say 'no cmd or powershell' are expected):
+tools/repo_check/checks/ux_baseline.cpp:565:    add("```powershell");
+tests/repo_check/drivers/r6-269-tool-check.cmake:8:# Portable: execute_process, file() and string() only; no cmd or powershell.
+cmake/MidiGenesisRepoToolCheck.cmake:12:# included before tests/repo_check) can include it without depending on include order. Portable: no cmd or powershell.
+2) Qt includes or types (#include <Q..., Qt namespace):
+  none
+3) network/process APIs in C++ (system(, popen, CreateProcess, socket, curl):
+  none
+Note: ux_baseline.cpp:565 is the code-fence language tag of the rendered Markdown (byte-identical to the committed document), not a call. Result: no Windows-only API, no cmd/powershell invocation, no Qt, no process or network call in the C++; the driver uses execute_process only.

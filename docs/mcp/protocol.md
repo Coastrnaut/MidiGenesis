@@ -14,7 +14,7 @@ Supported revisions: `2026-07-28`, `2025-11-25`
 
 Transport: **stdio only** — newline-delimited UTF-8 JSON-RPC 2.0, one message per line, stdout carries nothing but protocol
 messages, diagnostics go to stderr, the server exits on stdin end-of-file. There is no HTTP, Streamable HTTP, SSE or
-WebSocket transport and no listening socket (ADR 0005; `scripts/threat_check.py` forbids sockets and process launches in
+WebSocket transport and no listening socket (ADR 0005; `mg_repo_check threat-model` forbids sockets and process launches in
 `src/mcp`). JSON-RPC batches (arrays) are refused with `-32600`.
 
 ## Official sources (accessed 2026-11-30, development machine only)
@@ -455,7 +455,7 @@ Goldens (MG-651): the stdio goldens are structural. Protocol shape stays exact; 
 and every tool is one `<name> <digest>` line of the shared catalogue `tests/fixtures/mcp/interop/tools.catalog.txt`, so
 adding a tool changes one golden line; the model-reference and schema hashes are stored as `@MODEL_REF_SHA@` /
 `@SCHEMA_SHA@` and checked against the header constants. Regenerate with
-`python -I scripts/update_goldens.py --class mcp --reason TEXT` (refuses a dirty tree or a stale build, writes a diff
+`cmake -DCLASS=mcp "-DREASON=TEXT" -P cmake/goldens_update.cmake` (refuses a dirty tree or a stale build, writes a diff
 report); review the report and the diff before committing, and add `Re-pin-cause: <MG id or sha>` to a fixture-only commit.
 
 ## Tool catalog and count target (MG-200)

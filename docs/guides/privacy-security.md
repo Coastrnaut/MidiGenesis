@@ -35,7 +35,7 @@ longer offline-only until you dig out a setting. The safeguards that stay:
   unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
 
 The rule is one Qt-free object (`mg::ai::OnlineOfferPolicy`). It is checked by `core.online_offer` and, on the built
-studio, by `python -I scripts/offline_probe.py pre-acceptance --studio <midigenesis_studio.exe>`, which launches the
+studio, by `mg_repo_check offline-probe pre-acceptance --studio <midigenesis_studio.exe>`, which launches the
 studio with the offer pending and passes only with zero outbound endpoints and zero proxy attempts
 (`release.offline_pre_acceptance`; polling observer, so a connection opened and closed between two 5 ms samples outside
 the proxy path could be missed).
@@ -158,7 +158,7 @@ see the [provider privacy notice](provider-privacy-notice.md#local-server-on-thi
 
 The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
 and answer text is stored only when you switch transcripts on, and then redacted. The lists below are the exact JSON
-fields written; `python -I scripts/audit_fields_doc_check.py` (CTest `docs.audit_fields`) fails when they differ from
+fields written; `mg_repo_check audit-fields` (CTest `docs.audit_fields`) fails when they differ from
 the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h`, and `core.provider_ops` and
 `test_real_validation_connect` check the lists against the JSON actually written.
 
@@ -174,7 +174,7 @@ the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h
 ## Threat model alignment
 
 The threats below are entries of the MG-144 register (`docs/lab/engineering/security/threat-register.json`); every test named here is
-one the register lists for that threat. `python -I scripts/threat_check.py` (CTest `governance.threat_model`) checks
+one the register lists for that threat. `mg_repo_check threat-model` (CTest `governance.threat_model`) checks
 the register and that the generated model is current.
 
 | Threat | What could go wrong | Tests |
@@ -212,7 +212,7 @@ owned by MG-150 in the register, so the generated model lists them as open. This
 
 ## Source facts
 
-Checked by `python -I scripts/guide_facts_check.py --guide privacy-security` (CTest `docs.guide_privacy_security`).
+Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.guide_privacy_security`).
 
 | Claim | File | Symbol | Test | Code |
 |---|---|---|---|---|

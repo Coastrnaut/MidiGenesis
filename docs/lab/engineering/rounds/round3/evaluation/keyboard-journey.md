@@ -5,7 +5,7 @@
 Automated part run on the offscreen platform (evidence class: automated). Owner part prepared, not performed: every
 owner check below is `pending`. This is automation and an owner checklist, not a usability study; no
 human-participant study is required (owner decision OD-E1 in [protocol.md](protocol.md)). Validate with
-`python -I scripts/keyboard_journey_check.py` (CTest `governance.keyboard_journey`, negative self-test
+`mg_repo_check keyboard-journey` (CTest `governance.keyboard_journey`, negative self-test
 `governance.keyboard_journey_negative`); the journey is CTest `test_keyboard_journey`. Feature notes:
 [specs/568-mg-568-accessibility-usability-test](../../../../../../specs/568-mg-568-accessibility-usability-test/spec.md).
 
@@ -115,7 +115,7 @@ pass.
 
 One file per run in [records/](records/README.md): `KB1-<YYYY-MM-DD>.md` for the keyboard-only pass and FP1 notes,
 `NR<n>-<YYYY-MM-DD>.md` and `HC<n>-<YYYY-MM-DD>.md` for the Narrator and contrast scripts (form and rules in
-[accessibility-review.md](accessibility-review.md#record-form), checked by `scripts/accessibility_review_check.py`).
+[accessibility-review.md](accessibility-review.md#record-form), checked by `mg_repo_check accessibility-review`).
 Leave fields empty rather than guessing. A `performed` record needs Performer role `owner`, the date and the source
 revision; then set the check's status to `performed (see records/<file>)`. No names, e-mail addresses or user-profile
 paths. Under Issues, list each step that failed with its KJ step ID, so it can be compared with the register.

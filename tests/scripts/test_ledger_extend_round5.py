@@ -21,7 +21,20 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ledger as L  # noqa: E402
 import feature_evidence  # noqa: E402
 import final_reconcile  # noqa: E402
-import handoff_check  # noqa: E402
+
+
+def handoff_check(root, ledger):
+    """MG-851: the Round 3/4 handoff check is `mg_repo_check handoff` (binary path in MG_REPO_CHECK_EXE, set by
+    CTest); returns (errors, info) as scripts/handoff_check.py check(root, ledger=...) did."""
+    exe = os.environ.get("MG_REPO_CHECK_EXE")
+    if not exe:
+        raise unittest.SkipTest("MG_REPO_CHECK_EXE is not set (run through CTest)")
+    r = subprocess.run([exe, "handoff", "--root", str(root), "--ledger", str(ledger)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=300)
+    lines = r.stdout.splitlines()
+    if r.returncode not in (0, 1):
+        raise AssertionError(f"mg_repo_check handoff exit {r.returncode}: {r.stdout}{r.stderr}")
+    return [l for l in lines if l.startswith("ERROR ")], [l for l in lines if l.startswith("info: ")]
 import speckit_feature  # noqa: E402
 
 TOOL = ROOT / "scripts" / "ledger.py"
@@ -400,29 +413,30 @@ class ReportsTest(unittest.TestCase):
             p = Path(tmp) / "ledger.json"
             for d in (self.pre, self.post):
                 p.write_text(json.dumps(d), encoding="utf-8")
-                errs, info = handoff_check.check(ROOT, ledger=p)
+                errs, info = handoff_check(ROOT, p)
                 self.assertEqual(errs, [], "\n".join(errs))
             self.assertTrue(any("MG-612..MG-643" in i for i in info), info)
 
     def test_release_readiness_both_states(self):
-        import release_readiness
-        saved = release_readiness.LEDGER
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                p = Path(tmp) / "ledger.json"
-                results = []
-                for d in (self.pre, self.post):
-                    p.write_text(json.dumps(d), encoding="utf-8")
-                    release_readiness.LEDGER = str(p)
-                    g = release_readiness.summary(ROOT)
-                    self.assertEqual(g["errors"], [], g["errors"][:5])
-                    results.append(g)
-                post_areas = dict(results[1]["areas"])
-                self.assertEqual(post_areas.pop("round5", None), "pending")
-                self.assertNotIn("round5", results[0]["areas"])
-                self.assertEqual(results[0]["areas"], post_areas, "Round 5 records do not change the other areas")
-        finally:
-            release_readiness.LEDGER = saved
+        # MG-857: the gate is `mg_repo_check release-readiness summary --ledger <file>` (binary from MG_REPO_CHECK_EXE)
+        exe = os.environ.get("MG_REPO_CHECK_EXE")
+        if not exe:
+            self.fail("MG_REPO_CHECK_EXE is not set (run through CTest): release-readiness summary not checked")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "ledger.json"
+            results = []
+            for d in (self.pre, self.post):
+                p.write_text(json.dumps(d), encoding="utf-8")
+                r = subprocess.run([exe, "release-readiness", "summary", "--root", str(ROOT), "--ledger", str(p)],
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+                self.assertEqual(r.returncode, 0, r.stderr[-500:])
+                g = json.loads(r.stdout)
+                self.assertEqual(g["errors"], [], g["errors"][:5])
+                results.append(g)
+            post_areas = dict(results[1]["areas"])
+            self.assertEqual(post_areas.pop("round5", None), "pending")
+            self.assertNotIn("round5", results[0]["areas"])
+            self.assertEqual(results[0]["areas"], post_areas, "Round 5 records do not change the other areas")
 
     def test_final_reconciliation_both_states(self):
         with tempfile.TemporaryDirectory() as tmp:

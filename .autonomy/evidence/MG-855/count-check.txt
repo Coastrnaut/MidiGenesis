@@ -1,0 +1,14 @@
+Test project <slot>/build/windows-msvc
+  Test #750: governance.r6_repo_check_batch_parity
+  Test #826: docs.panel_reference
+  Test #827: docs.panel_reference_negative
+  Test #828: docs.prompt_kit_ab_mg625
+  Test #829: docs.prompt_kit_ab_negative
+  Test #830: docs.songwriter_guide_ab_mg628
+  Test #831: docs.songwriter_guide_ab_negative
+  Test #832: docs.round4_scripted_journeys
+  Test #833: docs.round4_scripted_journeys_negative
+  Test #834: governance.round4_accessibility_gate
+  Test #835: governance.round4_accessibility_gate_negative
+
+Total Tests: 11

@@ -1,0 +1,20 @@
+# MG-854 test-count check
+## brief regex (no end anchor)
+ctest --preset windows-msvc-release -N -R "^(governance\.research_register|governance\.source_register_duplicates|research\.review_gate|governance\.protocol|governance\.r6_repo_check_batch_parity)"
+  Test #741: governance.r6_repo_check_batch_parity
+  Test #825: governance.research_register
+  Test #826: governance.source_register_duplicates
+  Test #828: research.review_gate
+  Test #829: research.review_gate_negative
+  Test #830: governance.protocol
+  Test #831: governance.protocol_negative
+Total Tests: 7
+Note: 7, not 5: the regex has no end anchor, so the preserved names research.review_gate_negative and governance.protocol_negative (same prefix, names kept by FR) also match. The same regex gave 7 before the change (ctest-names-before.txt).
+## anchored regex
+ctest --preset windows-msvc-release -N -R "^(governance\.research_register|governance\.source_register_duplicates|research\.review_gate|governance\.protocol|governance\.r6_repo_check_batch_parity)$"
+  Test #741: governance.r6_repo_check_batch_parity
+  Test #825: governance.research_register
+  Test #826: governance.source_register_duplicates
+  Test #828: research.review_gate
+  Test #830: governance.protocol
+Total Tests: 5

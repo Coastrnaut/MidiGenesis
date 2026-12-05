@@ -1,0 +1,73 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   17.02 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   17.23 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   16.29 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   15.53 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   16.47 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   17.80 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   17.21 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   16.42 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   16.22 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   16.32 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   17.00 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   19.81 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   19.10 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   20.21 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   18.04 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   18.53 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   18.13 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   16.75 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   17.88 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................   Passed   17.51 sec
+    Start 609: test_studio_pages
+    Test #609: test_studio_pages ................***Failed    8.92 sec
+********* Start testing of TestStudioPages *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestStudioPages::initTestCase()
+QWARN  : TestStudioPages::fourPageTabs() QFontDatabase: Cannot find font directory C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestStudioPages::fourPageTabs()
+PASS   : TestStudioPages::createIsAiFirst()
+PASS   : TestStudioPages::composeWithAiFromCreate()
+PASS   : TestStudioPages::layoutPerPageAndLevel()
+PASS   : TestStudioPages::builtPanelsHosted()
+PASS   : TestStudioPages::primaryWithoutViewMenu()
+PASS   : TestStudioPages::reviewSectionsAndKeys()
+PASS   : TestStudioPages::switchingKeepsSongSelectionTransport()
+PASS   : TestStudioPages::transportHasOneReturnToStart()
+PASS   : TestStudioPages::addToPageSeam()
+PASS   : TestStudioPages::classicHasNoPages()
+FAIL!  : TestStudioPages::noStaleDockTabStrips() 'anyOpen' returned FALSE. (round 0 arrange/professional: tab strip [Section inspector | Arrangement templates] at 1095,518 305x24 {docks: dockSectionEdit hidden=1 visible=0 floating=0, dockArrangementTemplates hidden=1 visible=0 floating=0; folds 0,1,0; status 'Panels folded to keep the editor usable in this window size: right. View > Panel areas brings them back.'; strip still shown after 1 s more: 0} names no open dock)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\gui\test_studio_pages.cpp(525) : failure location
+PASS   : TestStudioPages::cleanupTestCase()
+Totals: 13 passed, 1 failed, 0 skipped, 0 blacklisted, 8874ms
+********* Finished testing of TestStudioPages *********
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) = 358.55 sec
+
+The following tests FAILED:
+	609 - test_studio_pages (Failed)
+Errors while running CTest

@@ -16,3 +16,13 @@ add_executable(mg_repo_check
 target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(mg_repo_check PRIVATE mg_core)
 mg_apply_flags(mg_repo_check)
+# MG-857 (R6-282): the offline probe's platform layer (checks/offline_probe_os.cpp, the one allowlisted OS-specific file
+# of the tooling) reads the connection tables and runs a loopback proxy sink; elsewhere it reports "observer unavailable".
+if(WIN32)
+    target_link_libraries(mg_repo_check PRIVATE iphlpapi ws2_32)
+endif()
+# MG-862 (R6-280): the DAW report comparers (checks/daw_reports.cpp) read MIDI with the independent SMF reader of the
+# file-format oracles (MG-861), never mg_core's reader; both sources are standard C++ only.
+target_sources(mg_repo_check PRIVATE
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/smf.cpp"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/sha256.cpp")
