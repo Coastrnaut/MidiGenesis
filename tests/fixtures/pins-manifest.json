@@ -269,6 +269,20 @@
       "glob": "tests/repo_check/r6-281/repo/docs/licenses/dependencies.json",
       "class": "input",
       "why": "MG-856: frozen copy of docs/licenses/dependencies.json used as the SBOM source of the install-without-python fixture (input)"
+    },
+    {
+      "glob": "tests/r6/theory/fixtures/dev/*.label.json",
+      "class": "input",
+      "why": "MG-725 theory fixture labels: definitions_sha256 is the provenance of the frozen theory-definitions.md each label was built under, not an output pin"
+    },
+    {
+      "glob": "tests/r6/theory/fixtures/manifest.json",
+      "class": "behaviour",
+      "why": "MG-725 theory fixture manifest: the frozen definitions sha256 and the hashes of every development file and test-split group; rewritten only by validity.py theory write-manifest from the frozen definitions",
+      "property_check": {
+        "test": "governance.r6_theory_fixtures_manifest",
+        "what": "regenerates the development and test splits from their seeds and requires every file, group and set hash and the definitions sha256 to match"
+      }
     }
   ],
   "files": [
