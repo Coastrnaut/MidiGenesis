@@ -112,7 +112,9 @@ Mock calls only: ScriptedModelProvider (isMock true) and a test-only offline dou
 local-compatible and isMock false (never contacts anything) to exercise the `local` class. The CLI test builds its
 audit in process from mock calls with planted content in the opt-in transcript (prompt, answer, tool argument and a
 key-like string assembled at run time so no key-like literal is committed), fixes each record's latency, writes it as
-raw JSON and as an `MGAUDIT1 plain` file, and compares the export with the committed golden.
+raw JSON and as an `MGAUDIT1 plain` file, and compares the export with the committed golden. The check program's
+`--write-golden` mode rewrites the golden from the same in-process audit (used once, output reviewed for content).
+The export key `class` (RP-169 U7 naming) carries the record field `provider_class`.
 
 ### Evidence
 
@@ -132,7 +134,9 @@ export golden sha256, full Release ctest log summary.
 
 ## Known issues
 
-- None at plan time.
+- Analyze E1 (MEDIUM): SC-005 (zero outbound connections) holds by construction (mock providers and local files only);
+  no test polls sockets for this feature.
+- Analyze B1 (LOW): the performance goal is informational, not tested.
 
 ## Project Structure
 
