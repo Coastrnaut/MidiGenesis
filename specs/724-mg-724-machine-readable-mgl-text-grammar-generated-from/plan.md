@@ -99,9 +99,9 @@ tokens of the sentence text itself, every double-quoted keyword of its right-han
 (`undefined <name>`, `unreachable <name>`); C7 every AST node names a `struct` of `include/midigenesis/mgl/ast.h`; C8 every
 diagnostic and follow-up code occurs as a string literal in `src/mgl/*.cpp`; C9 every terminal example lexes to one token
 of that class and fully matches the class pattern; C10 the 24 R6-004 songs parse and every statement-leading keyword
-they use is the first keyword of a statement production. A self-check runs C1, C3, C4 and C6 on copies of the table with
+they use is the first keyword of a statement production. A self-check runs C1, C3, C4, C5 and C6 on copies of the table with
 one planted defect each and expects each to be detected. Output ends `r6_mgl_grammar_conformance: OK keywords n/n
-productions p sentences s parsed s/s songs 24/24 planted 4/4`.
+productions p sentences s parsed s/s songs 24/24 planted 5/5`.
 
 ### Export test (`core.r6_mgl_grammar_export`)
 
@@ -109,7 +109,8 @@ Program `tests/r6/mgl/grammar/export_check.cpp`: each form exported twice is byt
 names id, revision and sha256, the JSON carries the same sha256 and revision, the JSON grammar validates against the
 grammar schema with 0 diagnostics, and a copy with one production's `ast` removed yields `mgl.jsonschema.required`.
 Driver `tests/r6/mgl/grammar/export_cli.cmake`: runs the program, then the CLI default, `--json`, `--schema`, `--out FILE`
-(file bytes equal stdout bytes of the same form; stdout empty) and `--bogus` (exit 2). PASS line
+(file bytes equal stdout bytes of the same form; stdout empty), `--bogus`, a positional argument and `--json --schema`
+(exit 2) and `--out` into a missing directory (exit 3). PASS line
 `r6_mgl_grammar_export: OK`.
 
 ### Fresh test (`governance.r6_mgl_grammar_fresh`)
@@ -160,7 +161,8 @@ evidence), full Release ctest log, each with command, exit code, log sha256 and 
 
 ## Known issues
 
-- None at plan time.
+- The performance goals (export under 100 ms, conformance in seconds) are informative; no test measures them
+  (analyze A1, LOW).
 
 ## Project Structure
 
