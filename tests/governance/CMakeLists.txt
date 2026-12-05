@@ -305,6 +305,10 @@ if(Python3_FOUND)
              "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
              "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
     set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
+    # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
+    # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
+    # load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
+    set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
 endif()
 
 # MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
