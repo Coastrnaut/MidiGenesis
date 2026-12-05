@@ -13,4 +13,5 @@ Licence: `musicxml.xsd` and `xlink.xsd` are published by the W3C Music Notation 
 W3C Community Final Specification Agreement (FSA), https://www.w3.org/community/about/agreements/final/
 (see the copyright notice inside each file). `xml.xsd` is the W3C schema for the XML namespace
 (http://www.w3.org/XML/1998/namespace). The files are unmodified; they are used only to validate exported
-MusicXML in tests (`export.musicxml_xsd`, `scripts/validate_musicxml.ps1`, MSXML 6, offline).
+MusicXML in tests (`export.musicxml_xsd`, `mcp.export_musicxml_xsd`; validator `mg_musicxml_xsd` on libxml2, offline,
+MG-860; the earlier MSXML 6 / .NET script was retired by MG-860).
