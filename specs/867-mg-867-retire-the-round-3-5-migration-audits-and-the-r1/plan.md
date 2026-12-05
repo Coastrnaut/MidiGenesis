@@ -190,6 +190,13 @@ and parity record; no shared file edited except the documented callers.
 - The handoff checks no longer require the final reconciliation command in the historical resume blocks (A3).
 - Without the CMake job driver the subcommand cannot ask git for re-gated ancestry; direct runs need
   `--round5-source` and `--baseline-ledger` and may reject re-gated records.
+- Implementation notes (2026-12-05): mg_ledger_lib is linked link-only and its headers are included as
+  `ledger/<name>.h` (its include folder holds a process.h that shadows the CRT header used by <thread>). The quality
+  gate report (docs/lab/engineering/release/quality-gate.json and .md, a generated live report checked by
+  governance.quality_gate, not a historical record) has its T05 criterion recomputed after the backlog check left T05.
+  The release regression (cmake/release_regression.cmake, MG-857) drops its evidence-map step. The MG-857 merge moved
+  release readiness to C++; the reconcile side-effect guard now runs `mg_repo_check release-readiness summary` natively.
+  Five stored outputs held CR CR LF (a text-mode child behind a pipe); they are fully LF-normalized and rehashed.
 
 ## Complexity Tracking
 
