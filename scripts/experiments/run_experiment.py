@@ -10,9 +10,14 @@ result.json and result.md. The checks run in this order; the first failure ends 
   fixture set (fixture_mismatch), clean driving tree (dirty_tree);
   contrast entries: every named method validated (method_not_validated); then the analysis and its result check
   (an invalid result exits 5). The runner records raw p only; Holm runs once, in the evidence pack (R6-090).
+Every song a run produces is kept for listening in a DAW: a studio call whose --out is a .mid/.midi (or .mgl/.mgproj)
+file is copied, with its .mgl/.mgproj/plan/project-directory source, to out/experiments/E-NN/<run-utc>/songs/<arm>/
+<unit>_s<seed>.mid and listed in songs/index.csv; an analysis may also call ctx.song_path() and ctx.keep_song().
+Each run gets its own folder and no run deletes another run's songs.
 Contract: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md.
 """
 import argparse
+import csv
 import datetime
 import hashlib
 import importlib.util
@@ -43,6 +48,10 @@ EVIDENCE_BUILD = "docs/lab/engineering/rounds/round6/evidence-build.json"
 FIXTURE_MANIFEST = "tests/fixtures/r6/manifest.json"
 RESULTS = "docs/lab/engineering/rounds/round6/results"
 DRY_RESULTS = "out/r6-dry"
+SONGS = "out/experiments"  # gitignored; out/experiments/E-NN/<run-utc>/songs/<arm>/<unit>_s<seed>.mid
+SONG_EXTS = (".mid", ".midi")
+KEPT_EXTS = SONG_EXTS + (".mgl", ".mgproj")
+SONG_INDEX = ("file", "kind", "experiment", "arm", "unit", "seed", "model", "sha256", "command")
 
 
 # ---------------------------------------------------------------------------------------------------------- helpers
@@ -52,6 +61,21 @@ def sha256(data: bytes) -> str:
 
 def sha256_lf(path: Path) -> str:
     return sha256(path.read_bytes().replace(b"\r\n", b"\n"))
+
+
+def sha256_path(path: Path) -> str:
+    """sha256 of a file, or of `<sha256>  <name>` lines of the files of a folder (a project directory)."""
+    if path.is_dir():
+        return sha256("\n".join(f"{sha256(f.read_bytes())}  {f.relative_to(path).as_posix()}"
+                                for f in sorted(path.rglob("*")) if f.is_file()).encode("utf-8"))
+    return sha256(path.read_bytes())
+
+
+def copy_any(src: Path, dest: Path):
+    if src.is_dir():
+        shutil.copytree(src, dest)
+    else:
+        shutil.copyfile(src, dest)
 
 
 def read_json(path: Path):
@@ -159,9 +183,10 @@ def check_evidence_build(record, bin_root: Path, configurations):
 class Context:
     """What an analysis gets: the entry, mode, seeds, the studio CLI caller and the attempt log."""
 
-    def __init__(self, root, entry, mode, mock, seeds, out_dir, bin_dirs, fixture_manifest):
+    def __init__(self, root, entry, mode, mock, seeds, out_dir, bin_dirs, fixture_manifest, songs_dir):
         self.root, self.entry, self.mode, self.mock, self.seeds = root, entry, mode, mock, list(seeds)
         self.out_dir, self.bin_dirs, self.fixture_manifest = out_dir, bin_dirs, fixture_manifest
+        self.songs_dir, self.songs_kept, self.song_count = songs_dir, set(), 0
         self.fallback_active, self.methods_refused = False, []
         self.attempts = out_dir / "attempts.jsonl"
         self.attempts.write_bytes(b"")
@@ -193,6 +218,74 @@ class Context:
             pass
         return value
 
+    def short(self, value: str) -> str:
+        """rel(), and only the file name for an absolute path outside the root (temp folders hold the user name)."""
+        v = self.rel(value)
+        return Path(v).name if Path(v).is_absolute() else v
+
+    # ------------------------------------------------------------------------------------------------------ songs
+    def song_path(self, arm, unit, seed, ext=".mid") -> Path:
+        """Where an analysis writes a song it wants kept: songs/<arm>/<unit>_s<seed><ext> (the folder exists)."""
+        clean = [re.sub(r"[^A-Za-z0-9._-]+", "-", str(x)) for x in (arm, unit, seed)]
+        p = self.songs_dir / clean[0] / f"{clean[1]}_s{clean[2]}{ext}"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def keep_song(self, path, arm, unit, seed, model="", command="", sources=()):
+        """Copy a song (.mid, or a .mgl/.mgproj) into songs/ unless it is there already, put its sources beside it
+        with the same name, and list every kept file in songs/index.csv. Never overwrites: a taken name gets _2, _3."""
+        path = Path(path).resolve()
+        if path in self.songs_kept or not path.exists():
+            return None
+        dest = self.song_path(arm, unit, seed, path.suffix.lower())
+        if dest.resolve() != path:
+            base, n = dest, 2
+            while dest.exists():
+                dest, n = base.with_name(f"{base.stem}_{n}{base.suffix}"), n + 1
+            copy_any(path, dest)
+        kept = [(dest, "midi" if dest.suffix in SONG_EXTS else "source")]
+        for src in sources:
+            src = Path(src)
+            if src.exists() and src.resolve() != path:
+                to = dest.with_name(dest.stem + (".project" if src.is_dir() else ".plan.json" if src.suffix == ".json"
+                                                 else src.suffix))
+                if not to.exists():
+                    copy_any(src, to)
+                    kept.append((to, "source"))
+        index = self.songs_dir / "index.csv"
+        new = not index.exists()
+        with index.open("a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(SONG_INDEX)
+            for p, kind in kept:
+                self.songs_kept.add(p.resolve())
+                self.song_count += kind == "midi"
+                w.writerow([p.relative_to(self.songs_dir).as_posix(), kind, self.entry.id, arm, unit, seed, model or "",
+                            sha256_path(p), command])
+        return dest
+
+    def _keep_outputs(self, config, program, args, request):
+        """Keep the song a studio call wrote with --out, with its --input/--project source."""
+        opts = {str(args[i]): str(args[i + 1]) for i in range(len(args) - 1) if str(args[i]).startswith("--")}
+        out = opts.get("--out")
+        if not out or Path(out).suffix.lower() not in KEPT_EXTS:
+            return
+        sources = [opts[k] for k in ("--input", "--project") if k in opts and
+                   (Path(opts[k]).is_dir() or Path(opts[k]).suffix.lower() in (".mgl", ".mgproj", ".json"))]
+        req = request if isinstance(request, dict) else {}
+        model = req.get("model") or req.get("provider") or ""
+        command = " ".join([program, "studio"] + [self.short(str(a)) for a in args])
+        self.keep_song(out, config, Path(out).stem, opts.get("--seed", "na"), model, command, sources)
+
+    def songs_record(self):
+        """The manifest's songs block: folder relative to the root and the index sha256 (never the MIDI bytes)."""
+        index = self.songs_dir / "index.csv"
+        if not index.is_file():
+            return {"folder": None, "index_sha256": None, "count": 0}
+        return {"folder": self.rel(str(self.songs_dir)), "index_sha256": sha256(index.read_bytes()),
+                "count": self.song_count}
+
     def studio(self, config, program, args, request=None, timeout=300):
         """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope)."""
         if program not in STUDIO_PROGRAMS:
@@ -218,10 +311,11 @@ class Context:
             envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
         except (ValueError, UnicodeDecodeError):
             envelope = None
-        self._append({"kind": "call", "program": program, "config": config, "args": [self.rel(str(a)) for a in args],
+        self._append({"kind": "call", "program": program, "config": config, "args": [self.short(str(a)) for a in args],
                       "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
                       "error_code": ((envelope or {}).get("error") or {}).get("code"),
                       "envelope_sha256": sha256(stdout) if stdout else None})
+        self._keep_outputs(config, program, args, request)
         return code, envelope
 
 
@@ -361,7 +455,13 @@ class Run:
             elif not a.bin_root and a.dev_bin:
                 self.bin_dirs[cfg] = Path(a.dev_bin).resolve()
         self.analysis = root / "scripts" / "experiments" / f"e{entry.number.zfill(2)}" / "analysis.py"
-        self.ctx = Context(root, entry, mode, a.mock, self.seeds, out_dir, self.bin_dirs, self.fixture_manifest)
+        songs = root / SONGS / f"E-{entry.number.zfill(2)}"
+        stamp = re.sub(r"[-:]", "", self.started)
+        run_dir, n = songs / stamp, 2
+        while run_dir.exists():  # never reuse (or clear) an earlier run's folder
+            run_dir, n = songs / f"{stamp}-{n}", n + 1
+        self.ctx = Context(root, entry, mode, a.mock, self.seeds, out_dir, self.bin_dirs, self.fixture_manifest,
+                           run_dir / "songs")
 
     def step(self, name, status, detail=""):
         self.checks.append({"step": name, "status": status, "detail": detail})
@@ -499,6 +599,7 @@ class Run:
             "fallback_used": self.fallback_used,
             "claim_table_rules_sha256": self.rules_sha256, "claim_table_rules_frozen": self.rules_frozen,
             "checks": self.checks, "studio_calls": self.ctx.calls, "exclusions": self.ctx.exclusions,
+            "songs": self.ctx.songs_record(),
             "started_utc": self.started, "ended_utc": self.a.clock or utc_now(),
             "outcome": outcome, "exit_code": exit_code,
             "reuse_key": ["entry_sha256", "evidence_source_commit", "preset", "compiler", "seeds",

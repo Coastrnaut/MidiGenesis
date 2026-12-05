@@ -11,6 +11,18 @@ Python; repository tooling is C++). Standard library only; run every script with
 | `corpus.py` | The single reader of recorded LLM data (`corpus_sources.json`) and the source census; keeps the frozen prompt attribute sidecars `prompt_attributes.json` and `holdout_attributes.json`. |
 | `citations.py` | Offline citation integrity check of the paper. |
 
+## Where the songs are (for listening in a DAW)
+
+Every experiment run keeps every song it makes, in the repository's `out/` folder (gitignored, so nothing is committed
+and earlier runs are never deleted): `out/experiments/E-NN/<run time, UTC>/songs/<arm>/<unit>_s<seed>.mid`. Beside
+each `.mid` sits its source where one exists (`.mgl`, `.mgproj`, `.plan.json` or a `.project` folder), and
+`songs/index.csv` lists every file with its experiment, arm, unit, seed, model, sha256 and the command that made it.
+Each `.mid` is a standard type-1 MIDI file with one track per part: drag a single file, or the whole `songs` folder,
+into the DAW's arrangement (Reaper, Ableton Live, Cubase, FL Studio, Logic and others import it as one track per
+part; choose "import tempo" if the DAW asks). A recorded result's `manifest.json` names the songs folder and the
+sha256 of its `index.csv`, not the MIDI itself. Analyses keep songs automatically when a studio call writes `--out
+FILE.mid`; they can also use `ctx.song_path(arm, unit, seed)` and `ctx.keep_song(...)`.
+
 The runner refuses a confirmatory method not marked validated in `validated_methods.json` (written by R6-127). It
 records raw p only; Holm runs once, in the evidence pack (R6-090). Tests: `ctest --preset windows-msvc-release -R
 "^governance\.r6_(runner|claim_table|stats_parity|corpus|critique_stored|citations)"`.
