@@ -265,6 +265,8 @@ void checkExport() {
         KindDouble local("lmstudio-local", ProviderKind::LocalCompatible, false, false);
         RecordingProvider rec2(local, a, false, PrivacyPolicy{});
         rec2.send(request("qwen/qwen3.8-27b"));
+        // One wrapper per provider numbers its own calls; a merged session audit numbers them once.
+        for (std::size_t i = 0; i < a.records.size(); ++i) a.records[i].seq = static_cast<int>(i) + 1;
         a.records[3].latencyMs = 40;
         a.records[4].latencyMs = 50;
     }

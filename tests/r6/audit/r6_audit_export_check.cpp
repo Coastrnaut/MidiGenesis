@@ -127,6 +127,8 @@ SessionAudit buildAudit() {
         rec.send(request("qwen/qwen3.8-27b"));
         rec.send(request("qwen/qwen3.8-27b"));
     }
+    // One wrapper per provider numbers its own calls; the merged session audit numbers them once.
+    for (std::size_t i = 0; i < a.records.size(); ++i) a.records[i].seq = static_cast<int>(i) + 1;
     std::int64_t ms = 100;
     for (auto& r : a.records) r.latencyMs = (ms += 37);
     a.records[2].latencyMs.reset();
