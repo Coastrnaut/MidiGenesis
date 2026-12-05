@@ -4,7 +4,7 @@
 
 A referee for CHI, ACM Creativity and Cognition, NIME or IUI who works on human-AI music co-creation and creativity
 support tools. This simulated review is part of RP-179 (task T008). It reads the claims below for what such a referee
-would object to. Measured results are those of the pinned build 6e97dd06.
+would object to. Measured results are those of the pinned build f30c9b8d.
 
 ## Claims covered
 

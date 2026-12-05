@@ -1,6 +1,6 @@
 # RP-176 fixes for C01
 
-Source audit: docs/lab/paper/audit/reread-C01.json (pin bedb6b5b). lit/C01.json was unchanged since the pin, so every
+Source audit: docs/lab/paper/audit/reread-C01.json (pin 541a5aa6). lit/C01.json was unchanged since the pin, so every
 record fix compared current == pinned. Each applied record fix has a wording_log entry in lit/C01.json. All links
 already end with a boolean music_domain (no change needed).
 

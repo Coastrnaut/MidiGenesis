@@ -4,6 +4,7 @@ Strategies = every strategy whose `catalog` lists a parameter named exactly `den
 deviations.md, `energy` (exploratory secondary, because no strategy exposes a parameter named `velocity`).
 For each: `preview ID --param P=L --seed s --bars 8 --out F.mid` at L in {0.2,0.4,0.6,0.8}, seeds 1..3.
 Measures from the MIDI file: note-ons per bar and mean velocity.
+Every preview song is also kept in out/experiments/paper-x3/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py).
 
 usage: python -I x3_run.py EXE OUTDIR
 """
@@ -15,8 +16,10 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # docs/lab: keep_songs
 from common import run, sha256  # noqa: E402
 from stats import spearman, wilson  # noqa: E402
+from keep_songs import Songs, command_of  # noqa: E402
 
 LEVELS = [0.2, 0.4, 0.6, 0.8]
 SEEDS = [1, 2, 3]
@@ -78,6 +81,7 @@ def main() -> int:
     exe, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
     os.makedirs(os.path.join(out, "x3"), exist_ok=True)
     log = os.path.join(out, "attempts_x3.jsonl")
+    songs = Songs("paper-x3")
     ids = [l.split("\t")[0] for l in subprocess.run([exe, "strategies"], capture_output=True, text=True).stdout.splitlines()
            if "\t" in l]
     targets = []
@@ -94,11 +98,13 @@ def main() -> int:
             value = t["min"] + lvl * (t["max"] - t["min"])
             for s in SEEDS:
                 f = os.path.join(out, "x3", f"{t['strategy']}_{t['param']}_{lvl}_s{s}.mid")
-                rec = run([exe, "preview", t["strategy"], "--param", f"{t['param']}={value:g}", "--seed", str(s),
-                           "--bars", str(BARS), "--out", f], log)
+                cmd = [exe, "preview", t["strategy"], "--param", f"{t['param']}={value:g}", "--seed", str(s),
+                       "--bars", str(BARS), "--out", f]
+                rec = run(cmd, log)
                 if rec["rc"] != 0 or not os.path.exists(f):
                     fails += 1
                     continue
+                songs.keep(f, t["param"], f"{t['strategy']}_{lvl}", s, command=command_of(cmd))
                 n, vs = midi_notes(f)
                 xs.append(lvl)
                 dens.append(n / BARS)

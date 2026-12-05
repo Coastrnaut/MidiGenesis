@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round5-C02",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C02 (RP-042..RP-045, RP-119; red team RP-139): everything changed in lit/C02.json and argument-nodes/C02.md since review-round4-C02.json was committed (f32475c3), i.e. commit 4c842a7d (round-4 fixes). Commit 1d809e76 did not touch C02. Covers the changed R1-R3 links and their new text, the Naruse R3 link (restated directness), all eight R4 links (directness rule, StruSpec access), the changed contrary entries (Kader & Karmaker, Bhandari & Colton x2, Theme Transformer, Zhou, Stechly, Banayeeanzade, SIMMER), every redteam_response against lit/redteam-C02.json, revised_claim, revised_text and argument_note of all four reasons, no_direct_search R4 and its trail, the node, and code statements.",
+ "scope": "Round-5 independent re-review of C02 (RP-042..RP-045, RP-119; red team RP-139): everything changed in lit/C02.json and argument-nodes/C02.md since review-round4-C02.json was committed (595a89ff), i.e. commit 28238a08 (round-4 fixes). Commit b58910aa did not touch C02. Covers the changed R1-R3 links and their new text, the Naruse R3 link (restated directness), all eight R4 links (directness rule, StruSpec access), the changed contrary entries (Kader & Karmaker, Bhandari & Colton x2, Theme Transformer, Zhou, Stechly, Banayeeanzade, SIMMER), every redteam_response against lit/redteam-C02.json, revised_claim, revised_text and argument_note of all four reasons, no_direct_search R4 and its trail, the node, and code statements.",
  "method": "Identity via OpenAlex with the bearer key header (19 works, all 200, IDs in each entry) plus Crossref (10.1162/tacl_a_00713, 10.52202/075280-3459, 10.31224/7995) and DataCite (arXiv 2305.15771, 2310.01798, 2310.08118, 2405.20625; zenodo 7316611); round-4 Crossref/DataCite checks reused for the rest. sha256 recomputed for every docs/pdf copy in scope: all match the records. Locators read by the reviewer in pdftotext -layout extractions; garbled tables (MELONS Table 3, Theme Transformer Table IV, Naruse Table 2, Stechly Table 1, SIMMER Tables 3 and 5) reconstructed by row order and checked against the prose. Counting simulated with tools/integrate.py functions (norm_key, countable, access and provenance rules), with and without this file. Directness: C02 rule (measured on symbolic music or music generation) for R1-R3; C02-R4 rule (mechanism tested in LLM agents; surveys indirect) for R4.",
  "links": [
   {
@@ -409,7 +409,7 @@
  "code_alignment": [
   {
    "statement": "C-F4 response and Zhou limitation: MidiGenesis compiles plans with deterministic engines and applies named development operations deterministically",
-   "verdict": "consistent with origin/main a3408665",
+   "verdict": "consistent with origin/main ef73eb90",
    "evidence": "src/generators/algorithmic_form.cpp:24 (retrograde) and :122 (invert, retrograde, transpose, ornament variants); src/mcp/melody_tools.cpp:210-239 and :395 (melody.vary seeded by an explicit RandomStream seed); src/analysis/analysis.cpp:177 and :182 (melody.motif_recurrence, melody.phrase_development, the X6 metrics). Determinism for a fixed build and seed is X1 (60/60 mgl compile)."
   },
   {
@@ -418,9 +418,9 @@
    "evidence": "src/cli/mgl_cli.cpp:212-213 (mgl lint after validation, mgl::lintPlan, MG-619); src/mgl/transaction.cpp:42 (validatePlan). C02 makes no claim that the app retries until the lint accepts, so nothing to align."
   },
   {
-   "statement": "Commit 1d809e76 (paper-code alignment)",
+   "statement": "Commit b58910aa (paper-code alignment)",
    "verdict": "did not touch C02.json or C02.md",
-   "evidence": "git show --stat 1d809e76"
+   "evidence": "git show --stat b58910aa"
   }
  ],
  "wording_proposals": [

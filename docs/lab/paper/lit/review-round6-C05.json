@@ -5,10 +5,10 @@
  "partial_note": "Paused by owner instruction (research paused until OpenAlex is back). Written with what was verified; no further network calls after the pause.",
  "unreviewed": [
   "OpenAlex identity of W7170064029, W7123625959, W7133228402 (bearer-key call returned HTTP 429; Crossref/DataCite used instead, OpenAlex IDs not confirmed)",
-  "integrate.py counting not re-simulated in this round (counts below carried from review-round5-C05; contrary entries do not count, and no link changed in fc3b71ef, so no count change is expected)"
+  "integrate.py counting not re-simulated in this round (counts below carried from review-round5-C05; contrary entries do not count, and no link changed in c4d17131, so no count change is expected)"
  ],
- "scope": "NARROW round 6 for C05 (RP-054..057, RP-122; red team RP-142): (a) the three contrary entries still marked 'awaiting re-review' (R3 arxiv:2607.18261 OrderBench; R4 doi:10.18653/2026.emnlp-main.925 AgentHallu; R4 doi:10.52202/075280-3275 Turpin et al.); (b) check that commit fc3b71ef applied review-round5-C05 fixes 1-6; (c) whether source_url of Tao (2609.38257), Done Is Not Correct (2611.10063) and Repair or Resample (2608.25920) should be pinned to the cached version.",
- "method": "Identity: Crossref for the two DOIs (titles, authors, years, venue and pages match: EMNLP 2026 pp. 21290-21315; NeurIPS 36 pp. 74952-74965), DataCite for 10.48550/arxiv.2607.18261 (title, single author Yin Li, 2026). OpenAlex one batched call with the bearer key: HTTP 429, not retried, no keyless call. sha256 of the docs/pdf copies recomputed: all six match cache_sha256. Full text extracted with pdftotext (-layout and -raw); every locator below read by the reviewer. Versioned arXiv PDFs downloaded to the scratch folder (not the cache) and hashed. Fix check by reading the current lit/C05.json fields (wording_log excluded) and the fc3b71ef diff of argument-nodes/C05.md.",
+ "scope": "NARROW round 6 for C05 (RP-054..057, RP-122; red team RP-142): (a) the three contrary entries still marked 'awaiting re-review' (R3 arxiv:2607.18261 OrderBench; R4 doi:10.18653/2026.emnlp-main.925 AgentHallu; R4 doi:10.52202/075280-3275 Turpin et al.); (b) check that commit c4d17131 applied review-round5-C05 fixes 1-6; (c) whether source_url of Tao (2609.38257), Done Is Not Correct (2611.10063) and Repair or Resample (2608.25920) should be pinned to the cached version.",
+ "method": "Identity: Crossref for the two DOIs (titles, authors, years, venue and pages match: EMNLP 2026 pp. 21290-21315; NeurIPS 36 pp. 74952-74965), DataCite for 10.48550/arxiv.2607.18261 (title, single author Yin Li, 2026). OpenAlex one batched call with the bearer key: HTTP 429, not retried, no keyless call. sha256 of the docs/pdf copies recomputed: all six match cache_sha256. Full text extracted with pdftotext (-layout and -raw); every locator below read by the reviewer. Versioned arXiv PDFs downloaded to the scratch folder (not the cache) and hashed. Fix check by reading the current lit/C05.json fields (wording_log excluded) and the c4d17131 diff of argument-nodes/C05.md.",
  "links": [],
  "contrary_reviews": [
   {
@@ -133,7 +133,7 @@
    "id": "C05-R1",
    "countable_links": 3,
    "direct_links": 1,
-   "comment": "Carried from review-round5-C05; no link changed in fc3b71ef. Not re-simulated (see unreviewed)."
+   "comment": "Carried from review-round5-C05; no link changed in c4d17131. Not re-simulated (see unreviewed)."
   },
   {
    "id": "C05-R2",

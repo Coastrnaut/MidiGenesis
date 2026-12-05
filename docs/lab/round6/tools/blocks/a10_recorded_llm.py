@@ -18,9 +18,9 @@ docs/lab/engineering/protocol/preregistration-v1.json; never used by an MG-286 c
 recorded-vs-current mismatch by cause on the evidence build. E59 is per provider with one import path for every arm.
 E60 is split into E60 (X4c stale-base refusal, by_construction), E64 (X6b) and E65 (X2c), one feature each (R6-225,
 R6-228, R6-229); the X5 rerun after R6-224 (former E66, R6-236) is merged into E07 as secondaries (review 4).
-Main baseline (c7f9ed1c, 2026-12-03): section and prompt key estimates read notes only (5133b933); no automatic resend
-of uncertain outcomes and a pinned Claude model (3196e3e5, 62e208aa); audit format v2 with per-call latency and raw stop
-reason (71c309d2); the prompt key-parser fix (fix/r5-prompt-key-parser, commit 0770f7e8: 30/30 tuning prompts parse a
+Main baseline (99d77469, 2026-12-03): section and prompt key estimates read notes only (b95cdac8); no automatic resend
+of uncertain outcomes and a pinned Claude model (dde52f17, 46b50a0f); audit format v2 with per-call latency and raw stop
+reason (791e516d); the prompt key-parser fix (fix/r5-prompt-key-parser, commit 4effd7d0: 30/30 tuning prompts parse a
 key, was 18/30) is merged into main before the freeze; fix/r5-prompt-tempo-parser is merged or excluded; R6-230 records
 both in evidence-build.json. MG-286 stays pinned to PromptKeyGrammar::Round1, so pinned-build P-text counts are never
 reused by a Round 6 entry.
@@ -710,26 +710,26 @@ X(65, "X2c adherence over the non-default genre presets",
 F(246, "Prompt key-parser fix merge (pre-freeze parser input)", "A", [R + "001"], "T31", "build", "offline", [], [],
   ["src/ai/ai.cpp", "include/midigenesis/ai/ai.h", "src/cli/main.cpp", "src/evolution/comparative_benchmark.cpp",
    "tests/core_standalone/prompt_key_check.cpp", "docs/guides/prompt-aliases.md"],
-  "Merge the existing branch fix/r5-prompt-key-parser (commit 0770f7e8, MG-064: the prompt compiler reads the stated "
+  "Merge the existing branch fix/r5-prompt-key-parser (commit 4effd7d0, MG-064: the prompt compiler reads the stated "
   "key of all 30 MG-286 tuning prompts instead of 18, a bare tonic is major unless m or min follows, an unstated key "
   "prints 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to "
   "PromptKeyGrammar::Round1) into the feature branch, resolve every conflict with main in one merge commit, keep its "
-  "tests green, and record the tempo branch decision: fix/r5-prompt-tempo-parser (16d16a5c) holds only the red phase "
+  "tests green, and record the tempo branch decision: fix/r5-prompt-tempo-parser (e0ccb5c0) holds only the red phase "
   "(failing tests, no implementation), so it is recorded as `excluded` with that commit; the record "
-  "" + ENG + "/parser-inputs.json (key: merged with the merge commit; tempo: excluded with 16d16a5c) is what R6-230 "
+  "" + ENG + "/parser-inputs.json (key: merged with the merge commit; tempo: excluded with e0ccb5c0) is what R6-230 "
   "copies into evidence-build.json. This feature owns the merge so that R6-230 never waits for a person",
   ["core.prompt_key", "cli.prompt_key_bare", "cli.prompt_key_default", "cli.prompt_key_flat"],
-  "after the merge 0770f7e8 is an ancestor of the feature branch; the four named tests from the branch pass; "
+  "after the merge 4effd7d0 is an ancestor of the feature branch; the four named tests from the branch pass; "
   "the MG-286 benchmark tests that pin PromptKeyGrammar::Round1 still pass unchanged; parser-inputs.json records the "
-  "key merge commit and the tempo branch as excluded with 16d16a5c; tests named here pass",
+  "key merge commit and the tempo branch as excluded with e0ccb5c0; tests named here pass",
   [ENG + "/parser-inputs.json", ".autonomy/evidence/<MG>/prompt-key-merge.log"],
   "Behaviour: the evidence build parses the stated key of every tuning prompt, and the pre-freeze parser inputs have "
   "an owning feature instead of a lead step.",
-  "0770f7e8 is not an ancestor of the freeze commit, a key test fails, or the pinned Round1 benchmark changes.",
+  "4effd7d0 is not an ancestor of the freeze commit, a key test fails, or the pinned Round1 benchmark changes.",
   "The branch's own fixtures (tests/core_standalone/prompt_key_check.cpp, the 30 MG-286 tuning prompts).",
-  [("Merge or cherry-pick?", "Merge (one merge commit) so 0770f7e8 itself becomes an ancestor and R6-230 can check "
+  [("Merge or cherry-pick?", "Merge (one merge commit) so 4effd7d0 itself becomes an ancestor and R6-230 can check "
     "it with `git merge-base --is-ancestor`."),
-   ("Tempo branch?", "Excluded: 16d16a5c is a red phase with failing tests; finishing it is outside Round 6; the "
+   ("Tempo branch?", "Excluded: e0ccb5c0 is a red phase with failing tests; finishing it is outside Round 6; the "
     "exclusion is recorded, not silent."),
    ("Conflicts with main?", "Resolve in favour of main's later changes plus the branch's key reading; rerun the named "
     "tests and the existing prompt and benchmark suites (prefixes core.prompt_, cli.prompt_).")],

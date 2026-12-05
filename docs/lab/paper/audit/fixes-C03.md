@@ -1,7 +1,7 @@
 # RP-176 fixes for C03
 
 Source audit: docs/lab/paper/audit/reread-C03.json (21 links, 0 major, 2 minor, 0 counted changes). The current
-lit/C03.json was byte-identical to the pin `bedb6b5b` before these fixes, so both defects were applied as written.
+lit/C03.json was byte-identical to the pin `541a5aa6` before these fixes, so both defects were applied as written.
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |
 |---|--------|----------|-------|---------------------------------------------|------|

@@ -3,7 +3,7 @@
   "reader": "reread-C01",
   "date": "2026-12-04",
   "pin": {
-    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "commit": "541a5aa63529c2e68a7f053bdf3e2947de6f44e3",
     "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
   },
   "links": [

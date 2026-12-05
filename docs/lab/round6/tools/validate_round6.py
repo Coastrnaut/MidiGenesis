@@ -843,7 +843,7 @@ def main():
             if int(m.group(1) or m.group(2)) != len(ENTRY_FIELD_LABELS):
                 err("%s says '%s' but an experiment entry has %d fields" % (name, m.group(0), len(ENTRY_FIELD_LABELS)))
                 break
-    # Engineering also owns the folders it moved there on 2026-12-04 (main 78981e52): docs/lab/owner (read by
+    # Engineering also owns the folders it moved there on 2026-12-04 (main f6b5114c): docs/lab/owner (read by
     # governance.owner_scripts and the ledger) and docs/lab/catalog (written by catalog_tool).
     eng_lab = ("docs/lab/engineering/", "docs/lab/owner/", "docs/lab/catalog/")
     for f in feats:

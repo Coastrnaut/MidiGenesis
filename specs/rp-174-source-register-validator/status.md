@@ -1,7 +1,7 @@
 # Status: RP-174 Source register validator spec
 
 - State: implemented (doc-only research); awaiting lead commit. Not committed by the agent.
-- Audited revision: origin/main `b6f72f14ca`; merge list RP-167 `fc24fa1b3e`.
+- Audited revision: origin/main `44c59d65fb`; merge list RP-167 `1e7fa69446`.
 - Spec Kit: specify, clarify (4 answered with defaults), plan, checklist, tasks, analyze (3 findings fixed), implement, converge all run.
 - Checklists: requirements.md 16/16, validator.md 28/28 ticked (0 unticked).
 - Decision: one file per entry (`docs/lab/engineering/research/register/`), `merge=union` for source-register.md, validator CTest `governance.source_register_duplicates`.

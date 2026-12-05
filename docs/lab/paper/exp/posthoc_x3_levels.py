@@ -6,6 +6,7 @@
 2. With --exe: a level map on the pinned binary, offline. `preview STRATEGY --param P=v --seed s --bars 8` for
    density v in {1, 1.6, 2, 2.2, 2.8, 2.99, 3, 3.4, 4} and energy v in {0, 0.1, ..., 1.0}, seeds 1-3. Outputs that are
    byte-identical are grouped, and notes per bar are reported for the integer density levels 1-4.
+Level-map songs are also kept in out/experiments/paper-x3-levels/<run-utc>/songs/ (RP-185).
 usage: python -I posthoc_x3_levels.py RUNDIR OUTDIR [--exe PATH]
 """
 import json
@@ -16,9 +17,11 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # docs/lab: keep_songs
 from common import sha256  # noqa: E402
 from stats import spearman  # noqa: E402
 from x3_run import midi_notes  # noqa: E402
+from keep_songs import Songs, command_of  # noqa: E402
 
 DENSITY_VALUES = [1, 1.6, 2, 2.2, 2.8, 2.99, 3, 3.4, 4]
 ENERGY_VALUES = [round(0.1 * i, 1) for i in range(11)]
@@ -46,6 +49,7 @@ def effect_sizes(rows):
 def level_map(exe, out, rows):
     d = os.path.join(out, "x3_levels")
     os.makedirs(d, exist_ok=True)
+    songs = Songs("paper-x3-levels")
     res = []
     for r in rows:
         values = DENSITY_VALUES if r["param"] == "density" else ENERGY_VALUES
@@ -54,11 +58,13 @@ def level_map(exe, out, rows):
         for v in values:
             for s in SEEDS:
                 f = os.path.join(d, f"{r['strategy']}_{r['param']}_{v:g}_s{s}.mid")
-                pr = subprocess.run([exe, "preview", r["strategy"], "--param", f"{r['param']}={v:g}", "--seed", str(s),
-                                     "--bars", str(BARS), "--out", f], capture_output=True, text=True)
+                cmd = [exe, "preview", r["strategy"], "--param", f"{r['param']}={v:g}", "--seed", str(s),
+                       "--bars", str(BARS), "--out", f]
+                pr = subprocess.run(cmd, capture_output=True, text=True)
                 if pr.returncode != 0 or not os.path.exists(f):
                     by_seed[s][v] = None
                     continue
+                songs.keep(f, r["param"], f"{r['strategy']}_{v:g}", s, command=command_of(cmd))
                 by_seed[s][v] = sha256(f)
                 npb[v].append(midi_notes(f)[0] / BARS)
         # group values whose output is identical for every seed

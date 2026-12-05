@@ -14,7 +14,7 @@ warrant, qualifiers, strongest counterargument with rebuttal or concession, bear
 ## Context
 
 - Original claim: "Budget reservation and bounded calls can improve operational predictability."
-- Revised claim (lit/C12.json, after f274dff4): budget reservation, per-role shares, at-most-once dispatch and
+- Revised claim (lit/C12.json, after 560379dd): budget reservation, per-role shares, at-most-once dispatch and
   explicit stop reasons can make spending and incompleteness of LLM calls predictable and visible; supported in each
   home field and, for spend caps and stop reasons, in LLM studies (several preprints); not a measured predictability
   gain for LLM music tools.

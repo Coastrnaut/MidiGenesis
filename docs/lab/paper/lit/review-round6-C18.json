@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round6-C18",
  "date": "2026-12-03",
- "scope": "Round-6 independent re-review of C18 (RP-106..RP-109 evidence, RP-135 argument, red team RP-155): every change to lit/C18.json and argument-nodes/C18.md since review-round5-C18 was committed (c5053781), i.e. commit 089194fa (round-5 fixes: Sturm inconsistent-detection reading and source_inconsistency, Flexer 2007 partial, Flexer and Schnitzer per-song wording, Wang 3-9x, Zamani metric wording, Batlle-Roca contrary provenance, PeerJ key, CL-06, node) and commit 1d809e76 (code alignment with origin/main 753a1b38: album layer in revised_claim, gaps, counterargument, node). Sorts after review-round5-C18, so its entries override earlier ones per reason+work_key.",
- "method": "Diff c5053781..HEAD by flattened field paths (scratch). Hashes: all 21 cache_file entries and the 10 older cache_sha256-only links recomputed against C:/GIT/MidiGenesis/docs/pdf, all match. Identity: OpenAlex single-work lookups with the bearer key header (no 429) for 10.5920/jcms.950, 10.5334/tismir.250, 10.48550/arxiv.1810.01520, 10.48550/arxiv.2407.14364, 10.7717/peerj-cs.1410, 10.5281/zenodo.849592; Crossref for jcms.950, tismir.250, peerj-cs.1410; DataCite for both arXiv DOIs. Full text re-read this round with pdftotext (-raw for Sturm Table 2): Sturm, Wang Table 6, Zamani metrics, Batlle-Roca Sec 4.1 and 6, Flexer and Schnitzer Table 4, Flexer 2007 (album count 0). Code: git show / git grep on origin/main a3408665 (fetched 2026-12-03), plus 6e97dd06 (pin) and 753a1b38 (alignment base). Counting: tools/integrate.py load_reviews/countable applied in memory with this file included (no master artifacts written).",
+ "scope": "Round-6 independent re-review of C18 (RP-106..RP-109 evidence, RP-135 argument, red team RP-155): every change to lit/C18.json and argument-nodes/C18.md since review-round5-C18 was committed (c9364a96), i.e. commit f008bc68 (round-5 fixes: Sturm inconsistent-detection reading and source_inconsistency, Flexer 2007 partial, Flexer and Schnitzer per-song wording, Wang 3-9x, Zamani metric wording, Batlle-Roca contrary provenance, PeerJ key, CL-06, node) and commit b58910aa (code alignment with origin/main e0efad1c: album layer in revised_claim, gaps, counterargument, node). Sorts after review-round5-C18, so its entries override earlier ones per reason+work_key.",
+ "method": "Diff c9364a96..HEAD by flattened field paths (scratch). Hashes: all 21 cache_file entries and the 10 older cache_sha256-only links recomputed against C:/GIT/MidiGenesis/docs/pdf, all match. Identity: OpenAlex single-work lookups with the bearer key header (no 429) for 10.5920/jcms.950, 10.5334/tismir.250, 10.48550/arxiv.1810.01520, 10.48550/arxiv.2407.14364, 10.7717/peerj-cs.1410, 10.5281/zenodo.849592; Crossref for jcms.950, tismir.250, peerj-cs.1410; DataCite for both arXiv DOIs. Full text re-read this round with pdftotext (-raw for Sturm Table 2): Sturm, Wang Table 6, Zamani metrics, Batlle-Roca Sec 4.1 and 6, Flexer and Schnitzer Table 4, Flexer 2007 (album count 0). Code: git show / git grep on origin/main ef73eb90 (fetched 2026-12-03), plus f30c9b8d (pin) and e0efad1c (alignment base). Counting: tools/integrate.py load_reviews/countable applied in memory with this file included (no master artifacts written).",
  "links": [
   {
    "reason": "C18-R1",
@@ -14,7 +14,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes: ismir2013-210.pdf sha256 8ce42479... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Supports the first clause of the rewritten R1 (within-album sound consistency is measurable: smaller timbral transitions within albums than in DJ sets or random EDM selections). Its baseline is DJ sets and random selections, not a same-artist baseline, so it does not support the 'more similar than the same artist's other albums' clause; indirect (mix-level, one author's collection)."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Supports the first clause of the rewritten R1 (within-album sound consistency is measurable: smaller timbral transitions within albums than in DJ sets or random EDM selections). Its baseline is DJ sets and random selections, not a same-artist baseline, so it does not support the 'more similar than the same artist's other albums' clause; indirect (mix-level, one author's collection)."
   },
   {
    "reason": "C18-R1",
@@ -38,7 +38,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes: mandel2005-ismir2005-1106.pdf sha256 53099773... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 directly in its audio sense: same-album train/test beats separate-album for artist ID (the album effect). Direct only under the C18 R1-audio rule; for the MIDI-plan claim 0 direct."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 directly in its audio sense: same-album train/test beats separate-album for artist ID (the album effect). Direct only under the C18 R1-audio rule; for the MIDI-plan claim 0 direct."
   },
   {
    "reason": "C18-R1",
@@ -50,7 +50,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes: nasrullah2019-1901.04555v2.pdf sha256 54996fb0... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 (album split far below song split). Overlaps Mandel's uspop2002/artist20 material, so not fully independent. Direct under the R1-audio rule only."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Supports the rewritten R1 (album split far below song split). Overlaps Mandel's uspop2002/artist20 material, so not fully independent. Direct under the R1-audio rule only."
   },
   {
    "reason": "C18-R1",
@@ -74,7 +74,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): ax-2201.11085.pdf sha256 fffc7d99... recomputed this round, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. No change in c715c590; verdict and indirect label carried. Single untested run (weaker support), as the node says."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. No change in b9819a6b; verdict and indirect label carried. Single untested run (weaker support), as the node says."
   },
   {
    "reason": "C18-R2",
@@ -86,7 +86,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): krause2021.pdf sha256 bbc4d553... recomputed, matches; Sec 4.2 pitch-shift passage re-located (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. No change; opera audio, indirect. Node now says 'Krause on opera audio' (round-4 fix applied)."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. No change; opera audio, indirect. Node now says 'Krause on opera audio' (round-4 fix applied)."
   },
   {
    "reason": "C18-R2",
@@ -98,7 +98,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes: ismir2015-janssen.pdf sha256 7e733aca... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Argument_note figures verified (best F1 0.73 vs annotator F1 0.75-0.78, kappa 0.51). The paper's other kappa of 0.73 is annotator agreement on phrase labels, not an F1; the note uses the right figures."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Argument_note figures verified (best F1 0.73 vs annotator F1 0.75-0.78, kappa 0.51). The paper's other kappa of 0.73 is annotator agreement on phrase labels, not an F1; the note uses the right figures."
   },
   {
    "reason": "C18-R2",
@@ -110,7 +110,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes (prior round): savage2015-ismir-tunefamily.pdf sha256 3b079a10... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged since round 4; countable."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged since round 4; countable."
   },
   {
    "reason": "C18-R2",
@@ -122,7 +122,7 @@
    "verdict": "partial",
    "directness": "indirect",
    "full_text": "yes (prior round): baker2017-fpsyg-leitmotives.pdf sha256 e251e292... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged; qualifier only, not counted."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged; qualifier only, not counted."
   },
   {
    "reason": "C18-R3",
@@ -134,7 +134,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): ax-2408.04383.pdf sha256 319472bc... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Round-4 entailment fix applied ('can be measured against random orders'; 17% vs 9%). Indirect (audio features; R3 is not an audio reason)."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Round-4 entailment fix applied ('can be measured against random orders'; 17% vs 9%). Indirect (audio features; R3 is not an audio reason)."
   },
   {
    "reason": "C18-R3",
@@ -146,7 +146,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): bittner2017.pdf sha256 debebcb9... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Node now cites it only for a checkable transition objective (round-4 fix applied)."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Node now cites it only for a checkable transition objective (round-4 fix applied)."
   },
   {
    "reason": "C18-R3",
@@ -158,7 +158,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): neto2025.pdf sha256 b42f91ca... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
   },
   {
    "reason": "C18-R3",
@@ -170,7 +170,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): epjds2025-playlist-coherence.pdf sha256 2da0237a... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
   },
   {
    "reason": "C18-R4",
@@ -182,7 +182,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes (prior round): yin2022.pdf sha256 06300334... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged."
   },
   {
    "reason": "C18-R4",
@@ -194,7 +194,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes (prior round): ax-2509.13658.pdf sha256 228121e9... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Unchanged. Counted direct link, but the node warrant for R4 lists Yin, Choi and Batlle-Roca and omits SSIMuse; harmless, the warrant can name it."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Unchanged. Counted direct link, but the node warrant for R4 lists Yin, Choi and Batlle-Roca and omits SSIMuse; harmless, the warrant can name it."
   },
   {
    "reason": "C18-R4",
@@ -206,7 +206,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): batlleroca2024-2407.14364v1.pdf sha256 972c0678... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. Indirect restated so the round-2 'direct' label does not return."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. Indirect restated so the round-2 'direct' label does not return."
   },
   {
    "reason": "C18-R4",
@@ -218,7 +218,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes (prior round): ismir2025-choi-zenodo-17811316.pdf sha256 b7c4ae08... recomputed, matches (hash re-verified round 6)",
-   "notes": "Unchanged since review-round5-C18 (no field of this link changed in 089194fa or 1d809e76); cached-file hash re-verified this round; verdict and directness carried. source_url now points to the PDF file (round-4 fix applied)."
+   "notes": "Unchanged since review-round5-C18 (no field of this link changed in f008bc68 or b58910aa); cached-file hash re-verified this round; verdict and directness carried. source_url now points to the PDF file (round-4 fix applied)."
   },
   {
    "reason": "C18-R4",
@@ -352,19 +352,19 @@
    "statement": "album layer exists: src/composer/album.cpp, src/composer/album_metrics.cpp; `midigenesis_ws album` show/set/add-track/sequence/check/metrics/history/export, src/cli_ws/ws_cli.cpp:994-1001; fixtures in tests/fixtures/album/",
    "where": "C18.gaps",
    "verdict": "correct",
-   "evidence": "origin/main a3408665: ws_cli.cpp:994-1001 albumUsage lists exactly these eight verbs (path is src/cli_ws/, not src/ws/); album.cpp and album_metrics.cpp present; tests/fixtures/album/ holds 01_ignition.mgl..04_first_light.mgl and album.json. Lines unchanged between 753a1b38 and origin/main (git diff empty for these files). Cosmetic, not a paper issue: the top-level usage line ws_cli.cpp:109 omits 'metrics'."
+   "evidence": "origin/main ef73eb90: ws_cli.cpp:994-1001 albumUsage lists exactly these eight verbs (path is src/cli_ws/, not src/ws/); album.cpp and album_metrics.cpp present; tests/fixtures/album/ holds 01_ignition.mgl..04_first_light.mgl and album.json. Lines unchanged between e0efad1c and origin/main (git diff empty for these files). Cosmetic, not a paper issue: the top-level usage line ws_cli.cpp:109 omits 'metrics'."
   },
   {
    "statement": "absent from the paper's pinned build",
    "where": "C18.gaps, revised_claim, node",
    "verdict": "correct",
-   "evidence": "git cat-file 6e97dd06:src/composer/album.cpp fails (absent at the pin, 2026-12-02 22:57 -0500); album layer added by 890b8c2e (MG-629, 2026-12-03 02:57) and 21f8be66 (MG-630, 04:28), both ancestors of origin/main."
+   "evidence": "git cat-file f30c9b8d:src/composer/album.cpp fails (absent at the pin, 2026-12-02 22:57 -0500); album layer added by 1fbd4b92 (MG-629, 2026-12-03 02:57) and ce5f6741 (MG-630, 04:28), both ancestors of origin/main."
   },
   {
    "statement": "merged, not yet gated (MG-629/630 pending in the engineering ledger)",
    "where": "C18.gaps; revised_claim '(MG-629/630, merged, not yet gated)'; node qualifier '(merged, not gated)'",
    "verdict": "stale at origin/main",
-   "evidence": "origin/main a3408665 'ledger: record MG-613..MG-617, MG-619..MG-622, MG-624..MG-637, MG-640 pass on batch gate 20261203T181655Z (ce8d55a2)'. .autonomy/ledger.json at origin/main: MG-629 state 'pass', MG-630 state 'pass', source_revision ce8d55a27057938d90426d931e3f3097e5eeb27b, updated_utc 2026-12-03T18:35:49Z. True at 753a1b38, false now. Same stale phrase in experiments.md:20, manuscript.md:462-463 and :484, deviations.md item 17, baseline.md:221, handoff.md:57 (outside C18 files, for the lead)."
+   "evidence": "origin/main ef73eb90 'ledger: record MG-613..MG-617, MG-619..MG-622, MG-624..MG-637, MG-640 pass on batch gate 20261203T181655Z (b337d5f6)'. .autonomy/ledger.json at origin/main: MG-629 state 'pass', MG-630 state 'pass', source_revision b337d5f646e9beaca346b85e0c80911bcd004e26, updated_utc 2026-12-03T18:35:49Z. True at e0efad1c, false now. Same stale phrase in experiments.md:20, manuscript.md:462-463 and :484, deviations.md item 17, baseline.md:221, handoff.md:57 (outside C18 files, for the lead)."
   },
   {
    "statement": "bible = motifs, harmonic signature, instrument-program palette, tempo band, keys",
@@ -415,7 +415,7 @@
  },
  "node_review": {
   "file": "docs/lab/paper/argument-nodes/C18.md",
-  "word_count": "287 by wc -w including the heading (round 5: 274). Over the 275 limit by 12: the 1d809e76 code-alignment sentence ('MidiGenesis's album layer (merged, not gated) measures motif recurrence and checks one fixed arc only.', 17 words) was added without a matching cut. FAILS.",
+  "word_count": "287 by wc -w including the heading (round 5: 274). Over the 275 limit by 12: the b58910aa code-alignment sentence ('MidiGenesis's album layer (merged, not gated) measures motif recurrence and checks one fixed arc only.', 17 words) was added without a matching cut. FAILS.",
   "follows_from_counted_links": "yes for R1-R4 (Flexer 2007 removed; Sturm reading matches Table 2; SSIMuse is a counted link)",
   "experiments": "X6 motif_recurrence: invariant to tempo/velocity/transpose and lower after shuffle in 24/24 (experiments.md:110) matches. 'RQ18 runnable offline, not run' overstates: only offline arms (experiments.md:20 says 'no longer blocked by software'; handoff.md:57-58 'only an LLM-planned arm needs a cap').",
   "counterargument": "Honest and conceded. 'C18 is untested, not a supported capability' is correct now that code exists but no plan has been run.",
@@ -430,7 +430,7 @@
  },
  "issues": [
   "1. argument-nodes/C18.md: 287 words, over the 275 limit (fails the node rule). Replace with node_review.proposed_node_275_words (275 by wc -w) or make equivalent cuts.",
-  "2. C18.revised_claim '(MG-629/630, merged, not yet gated)', C18.gaps 'merged, not yet gated (MG-629/630 pending in the engineering ledger)', node Qualifiers '(merged, not gated)': stale at origin/main a3408665 (MG-629 and MG-630 state pass, gate 20261203T181655Z, source_revision ce8d55a2). Write 'merged and gated on main (MG-629/630), absent from the pinned build, not evaluated here'. Same phrase outside C18 (lead): experiments.md:20, manuscript.md:462-463 and :484, deviations.md item 17, baseline.md:221, handoff.md:57. (At review time uncommitted working-tree edits by another session already update experiments.md, manuscript.md, deviations.md, baseline.md and handoff.md to 'pass at the batch gate on main a3408665'; lit/C18.json and argument-nodes/C18.md are not yet updated.)",
+  "2. C18.revised_claim '(MG-629/630, merged, not yet gated)', C18.gaps 'merged, not yet gated (MG-629/630 pending in the engineering ledger)', node Qualifiers '(merged, not gated)': stale at origin/main ef73eb90 (MG-629 and MG-630 state pass, gate 20261203T181655Z, source_revision b337d5f6). Write 'merged and gated on main (MG-629/630), absent from the pinned build, not evaluated here'. Same phrase outside C18 (lead): experiments.md:20, manuscript.md:462-463 and :484, deviations.md item 17, baseline.md:221, handoff.md:57. (At review time uncommitted working-tree edits by another session already update experiments.md, manuscript.md, deviations.md, baseline.md and handoff.md to 'pass at the batch gate on main ef73eb90'; lit/C18.json and argument-nodes/C18.md are not yet updated.)",
   "3. C18.revised_claim and node Qualifiers understate what the album check does: checkArc also tests tempo_in_band and key_in_set against the tracks and neighbours_distinct (adjacent tracks sharing key, tempo and form) (album.cpp:664-690). Name them; keep 'palette and harmonic signature validated for form only'.",
   "4. C18.revised_claim 'has no cross-track duplication screen' and C18.gaps 'there is no cross-track duplication screen': scope to the album layer and similarity: the core's MG-270 within-batch duplicate rate (include/midigenesis/analysis/diversity.h:70, 79, 88) exists, in the pinned build, but is not wired to albums.",
   "5. C18.gaps 'RQ18 ... can run offline at 0 USD', C18.revised_claim 'it no longer needs a product change and could run offline', node 'RQ18 runnable offline': only the offline arms can; the LLM-planned shared-bible arm needs a provider cap (handoff.md:57-58, baseline.md:212).",
@@ -441,17 +441,17 @@
  "claims": [
   {
    "id": "C18",
-   "comment": "Round 6: round-5 evidence fixes verified against the cached sources (Sturm Table 2, Wang Table 6, Zamani metrics, Flexer and Schnitzer Table 4, Batlle-Roca provenance, PeerJ key); counts unchanged R1 4/3 (0 direct for the MIDI claim), R2 4/2, R3 4/0, R4 5/4; every reason has >= 2 counted links. The 1d809e76 code alignment is right on file paths, line numbers, the pinned-build absence, the form-only palette/signature validation and the single classic-v1 template, but stale on gating (MG-629/630 now pass), incomplete on the check (tempo band, key set and neighbour distinctness are checked against tracks), too broad on 'no duplication screen' and on 'RQ18 can run offline', and it pushed the node to 287 words. Wording fixes only; no reason was replaced or reworded, so no new red team is needed."
+   "comment": "Round 6: round-5 evidence fixes verified against the cached sources (Sturm Table 2, Wang Table 6, Zamani metrics, Flexer and Schnitzer Table 4, Batlle-Roca provenance, PeerJ key); counts unchanged R1 4/3 (0 direct for the MIDI claim), R2 4/2, R3 4/0, R4 5/4; every reason has >= 2 counted links. The b58910aa code alignment is right on file paths, line numbers, the pinned-build absence, the form-only palette/signature validation and the single classic-v1 template, but stale on gating (MG-629/630 now pass), incomplete on the check (tempo band, key set and neighbour distinctness are checked against tracks), too broad on 'no duplication screen' and on 'RQ18 can run offline', and it pushed the node to 287 words. Wording fixes only; no reason was replaced or reworded, so no new red team is needed."
   }
  ],
  "wording_proposals": [
   "C18.revised_claim, sentence 2: 'Since the build pinned for this paper, MidiGenesis has gained an album layer (MG-629/630, merged and gated on main, not evaluated here): it stores a bible (motifs, harmonic signature, instrument-program palette, tempo band, keys), measures motif recurrence across tracks, and checks one fixed arc template (classic-v1, including that neighbouring tracks differ in key, tempo or form) and whether track tempos and keys fall within the bible; it validates the palette and harmonic signature only for form without checking them against the tracks, offers no user-chosen order profile and applies no similarity-based duplication screen across tracks.'",
   "C18.revised_claim, last clause: replace '(RQ18 has not been run; it no longer needs a product change and could run offline; RQ19 deferred)' with '(RQ18 has not been run; its offline arms no longer need a product change, an LLM-planned arm needs a provider cap; RQ19 deferred)'.",
-  "C18.gaps code-alignment sentence: replace 'merged, not yet gated (MG-629/630 pending in the engineering ledger)' with 'merged and gated on main (MG-629/630 pass, batch gate 20261203T181655Z at ce8d55a2)'; replace 'there is no cross-track duplication screen' with 'the album layer has no similarity-based duplication screen across tracks (only neighbours_distinct, exact equality of key, tempo and form of adjacent tracks, album.cpp:167, 664; the core MG-270 within-batch duplicate rate, diversity.h:70-88, is not wired to it); tempo band and key set are checked against the tracks (album.cpp:666-690)'; replace 'is no longer blocked by software and can run offline at 0 USD' with 'is no longer blocked by software: its offline arms can run at 0 USD; an LLM-planned arm needs a provider cap'.",
+  "C18.gaps code-alignment sentence: replace 'merged, not yet gated (MG-629/630 pending in the engineering ledger)' with 'merged and gated on main (MG-629/630 pass, batch gate 20261203T181655Z at b337d5f6)'; replace 'there is no cross-track duplication screen' with 'the album layer has no similarity-based duplication screen across tracks (only neighbours_distinct, exact equality of key, tempo and form of adjacent tracks, album.cpp:167, 664; the core MG-270 within-batch duplicate rate, diversity.h:70-88, is not wired to it); tempo band and key set are checked against the tracks (album.cpp:666-690)'; replace 'is no longer blocked by software and can run offline at 0 USD' with 'is no longer blocked by software: its offline arms can run at 0 USD; an LLM-planned arm needs a provider cap'.",
   "Node: replace with node_review.proposed_node_275_words (Qualifiers drop the album-layer sentence; Response gains 'C18 is untested. The unevaluated album layer checks motif recurrence, one arc, tempo and keys, not palette or near-duplicates.'; Experiments 'RQ18 offline arms runnable, not run'; '(within pieces)' and 'found' dropped). If the lead edits the Response wording, recount with wc -w.",
   "C18.redteam_response.responses[1].answer: append 'Round 6 (review-round6-C18): an album layer was merged on main after the pinned build (MG-629/630); no album plan has been run, so the conclusion stands.' and change '(awaiting re-review)' to '(reviewed, rounds 4-6)'.",
-  "C18.redteam_response.responses[2].answer: append 'Round 6: adaptation (1) was superseded by the code alignment of 1d809e76; revised_claim now states what the merged album layer does and does not check.'",
-  "Outside C18 (lead): experiments.md:20, manuscript.md:462-463 and Table 2 row ':484', deviations.md item 17, baseline.md:221, handoff.md:57: 'not yet gated' -> 'gated on main (MG-629/630 pass), not evaluated'. (At review time uncommitted working-tree edits by another session already update experiments.md, manuscript.md, deviations.md, baseline.md and handoff.md to 'pass at the batch gate on main a3408665'; lit/C18.json and argument-nodes/C18.md are not yet updated.)"
+  "C18.redteam_response.responses[2].answer: append 'Round 6: adaptation (1) was superseded by the code alignment of b58910aa; revised_claim now states what the merged album layer does and does not check.'",
+  "Outside C18 (lead): experiments.md:20, manuscript.md:462-463 and Table 2 row ':484', deviations.md item 17, baseline.md:221, handoff.md:57: 'not yet gated' -> 'gated on main (MG-629/630 pass), not evaluated'. (At review time uncommitted working-tree edits by another session already update experiments.md, manuscript.md, deviations.md, baseline.md and handoff.md to 'pass at the batch gate on main ef73eb90'; lit/C18.json and argument-nodes/C18.md are not yet updated.)"
  ],
  "closure_verdict": "C18 can close after fixes 1-7 (wording only: node to <= 275 words, gating status, check scope, duplication-screen scope, RQ18 offline-arms scope, 'since' phrasing, CL-02/CL-03 addenda). Evidence side is closed: all four reasons have >= 2 counted links (4/3, 4/2, 4/0, 5/4) and all round-5 evidence fixes are verified. No new red team is needed: no reason was replaced or materially reworded since RP-155; the changes are code-status facts in revised_claim/gaps/node. A confirmation check of the edited node word count and the revised_claim sentence is enough (no full round 7).",
  "totals": {

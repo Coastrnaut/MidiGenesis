@@ -113,11 +113,11 @@ note-ons with velocity > 0 on every channel.
 | D3 | Effect sizes for proportions: difference with Newcombe interval | Not implemented or reported | **No** |
 | D4 | Unit = brief; X4: "Wilson intervals per fault class" | Wilson over 80 cases that cluster in 8 workspaces, with 10 sequential, state-dependent cases each. The clustered 8/8 lower bound is 0.68, not 0.95. | **No** |
 | D5 | X4 procedure: "10 syntactically valid but semantically invalid patches" | 56 of 80 are out-of-range field values (pitch 128 or −1, velocity 0 or 128, duration ≤ 0, start < 0), refused by the JSON score reader as `ws.command.param`. These are schema or range checks, not semantic faults. | Partly (deviation 7 names the codes, not the construct shift) |
-| D6 | X4 design frozen before the run | `x4_run.py` (fixed class order control→stale→invalid→locked, invalid type list, lock-setup rule) was first committed in c9e2391a, after `attempts_x4.jsonl` was written (23:53 local, commit 23:56). The preregistration names no fault types and no order. | Partly (deviation 7 says "fixed ... before the run", but there is no timestamped artefact) |
+| D6 | X4 design frozen before the run | `x4_run.py` (fixed class order control→stale→invalid→locked, invalid type list, lock-setup rule) was first committed in dae20ac6, after `attempts_x4.jsonl` was written (23:53 local, commit 23:56). The preregistration names no fault types and no order. | Partly (deviation 7 says "fixed ... before the run", but there is no timestamped artefact) |
 | D7 | "Each command is logged" (§4.6 l.459; `common.run`) | `x567_run.py` `analyze()` l.31-44 runs `analyze` twice: once logged with the output truncated to 400 characters, then again **unlogged** with its return code unchecked. All X6 and X7 values come from those 360 unlogged runs. | **No** |
 | D8 | X6 "should drop" list includes accent alignment | A rhythm metric cannot change under a pitch shuffle, and MG-287 had already reported it "unchanged as expected" (baseline.md §4.2). This is the same design error the paper admits for interval entropy, but it is not called one. | **No** (only interval entropy is labelled a preregistration error, l.582-583, l.717-718) |
 | D9 | X3: `--param density=L` at L ∈ {0.2..0.8} | Mapped onto the [min, max] range | Yes (deviation 2), but its consequence (integer truncation, level 4 never sampled) is not disclosed (N8) |
-| D10 | "Preregistered" | Internal: the preregistration was git-committed at d45e6eb6 (04:36 UTC), 11 minutes before the first run (04:47 UTC); no third-party registry | Not stated as internal (S1) |
+| D10 | "Preregistered" | Internal: the preregistration was git-committed at 8e671c2c (04:36 UTC), 11 minutes before the first run (04:47 UTC); no third-party registry | Not stated as internal (S1) |
 
 The design flaws in the preregistration itself (disclosed only as "ceiling"):
 - In `briefs.py` l.36 the brief's metre **is** the preset's metre, so the structured arm's metre is satisfied by
@@ -272,7 +272,7 @@ database, RPC and privacy works for mechanisms the paper itself calls "design ra
 | Item | Verdict |
 |---|---|
 | Listening, quality and creativity inferences | **None found.** Repeated disclaimers (l.42, l.466-467, l.592, l.612, §9). |
-| Exploratory vs confirmatory labelling | Good for §5.9 and `energy`. Weaker for P1a: it is used in the X2 discussion (l.499-501) as "the opposite failure", which mixes evidence classes. It is labelled, but it ran on a post-pin build (EP-25, fix 115ed397); state the build. baseline.md §4.1 still says the P1a Claude arm was "not run", which is stale. |
+| Exploratory vs confirmatory labelling | Good for §5.9 and `energy`. Weaker for P1a: it is used in the X2 discussion (l.499-501) as "the opposite failure", which mixes evidence classes. It is labelled, but it ran on a post-pin build (EP-25, fix 08892d1e); state the build. baseline.md §4.1 still says the P1a Claude arm was "not run", which is stale. |
 | Blocked arms | Clearly tabulated (Table 7). Good. |
 | Claims-not-made (§9) | Good, but contradicted by the conclusion. l.816-819 says "this separation gave byte-identical reproduction (X1), refused every injected ... edit (X4), and roundtripped system-written plans almost without loss (X5)". That is a causal attribution to the plan/engine separation with no ablation. X4 has nothing to do with that separation, and X5's "almost without loss" hides silent drops. |
 | Abstract vs body | The abstract carries four statements the data do not support: l.26-27 (ceiling), l.28 (three-step), l.32-33 (losses reported), l.37-38 (weights). It also states 110 metrics without the unpinned or 39-reachable caveat (l.17). |
@@ -358,7 +358,7 @@ Location: l.816-819.
 
 ### Should-fix
 
-- **S1.** §4.1 l.382-385: say the preregistration is internal, committed at d45e6eb6 (04:36 UTC) 11 minutes before
+- **S1.** §4.1 l.382-385: say the preregistration is internal, committed at 8e671c2c (04:36 UTC) 11 minutes before
   the first run, with no external registry. State that `x4_run.py` was committed after the X4 run and that the X4
   fault list and order were not in the preregistration (D6, D10).
 - **S2.** §4.5 and deviations.md: add D1 (X5 MIDI re-import and tempo/metre maps not run), D2 (decompiler messages

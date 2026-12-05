@@ -19,4 +19,4 @@ Checks
 - RP-176 input: 60 opportunity notes -> 1 own entry (OPP-14), 22 merged as pointers, 37 rejected with reasons
 - Chores already with engineering (marked, not re-proposed): wizard sliders, calibration split v2, prompt-kit keywords
 - Checklists: 0 unticked; tasks T001-T014 done
-- git status: changes only under docs/lab/eng-support/ and specs/rp-177-engineering-opportunities/ (tree 4a42aaf7)
+- git status: changes only under docs/lab/eng-support/ and specs/rp-177-engineering-opportunities/ (tree 86aa479f)

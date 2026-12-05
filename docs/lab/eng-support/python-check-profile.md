@@ -11,8 +11,8 @@ script was changed. The fixes below are backlog for engineering. Follow-up to RP
 - **Checks (21)**: the top 15 of the RP-166 MG-638 top-30 table, the remaining `*_negative` self-tests of RP-166
   section 3, and governance.owner_scripts. All of them were run with the exact CTest command lines from
   `tests/CMakeLists.txt`, `tests/round3_guides.cmake`, `tests/round3_ux.cmake` and `tests/round5_handoff.cmake`.
-- **Tree**: the research worktree. Its HEAD moved from 68338b9e to b14e8c72 during the run, but no profiled script
-  changed (`git diff --stat 68338b9e b14e8c72`). The shared checkout C:\GIT\MidiGenesis was only read: one directory
+- **Tree**: the research worktree. Its HEAD moved from 8bb745cb to ccf15607 during the run, but no profiled script
+  changed (`git diff --stat 8bb745cb ccf15607`). The shared checkout C:\GIT\MidiGenesis was only read: one directory
   walk and `git ls-files`.
 - **Tools** (`docs/lab/eng-support/tools/`):
   - `rp172_run.py`: plain run. It records wall time, exit code, and the CPU seconds and process count of the whole
@@ -73,7 +73,7 @@ walk has finished.
   directories. The 8 warm slots under `.claude/worktrees` hold 756,201 entries, and build/ holds another 90,531.
   One `rglob("CMakeLists.txt")` took 120.0 s, and 116.8 s of that was spent in the excluded directories.
 - **Match with the gate**: two walks explain threat_model's 204 s and one walk the guides' 150 s.
-- **Timeline**: the warm slots arrived in commit 314e5059 (2026-12-03 02:35Z). MG-610 (03:38Z, threat_model 27 s)
+- **Timeline**: the warm slots arrived in commit 75200652 (2026-12-03 02:35Z). MG-610 (03:38Z, threat_model 27 s)
   probably came before the slots had build trees (inferred, not measured), and MG-641 (16:27Z, 195 s) came after. This answers RP-166's open
   question about the 6-7x jump.
 
@@ -117,17 +117,17 @@ the 20 cases only the two docs change.
 in 6 runs and passed in the 2 newest. The 6 failures took 8.3-11.2 s, far below the 600 s TIMEOUT, so a timeout
 is ruled out.
 
-- **47120137735** (head 06a7e40b): "The term 'Get-FileHash' is not recognized", from `hyperv-clean-vm.ps1:287`
+- **47120137735** (head 003c40b3): "The term 'Get-FileHash' is not recognized", from `hyperv-clean-vm.ps1:287`
   (`Get-OwnerSha256`).
-- **47014296250** (head 5aa2eb46): CommandNotFoundException for `ConvertTo-SecureString`.
-- **47024623669** (head b09bc0ee): the same Get-FileHash failure.
+- **47014296250** (head d68f42ae): CommandNotFoundException for `ConvertTo-SecureString`.
+- **47024623669** (head 47b09270): the same Get-FileHash failure.
 
 **Cause: the environment, specifically Windows PowerShell 5.1 started from PowerShell 7.** The CI test step runs
 under pwsh. `powershell.exe` inherited the PowerShell 7 PSModulePath, so module autoloading found the Core-only
 Utility and Security modules, and the 5.1 cmdlets were missing.
 
-Fix commit 483cd629 (2026-12-03 13:12Z) drops PSModulePath for Windows PowerShell children and hashes with .NET.
-The failing heads above do not contain it. Runs 47209348567 and 47223470819 have heads that contain 483cd629, and
+Fix commit 47579a21 (2026-12-03 13:12Z) drops PSModulePath for Windows PowerShell children and hashes with .NET.
+The failing heads above do not contain it. Runs 47209348567 and 47223470819 have heads that contain 47579a21, and
 there governance.owner_scripts **passed** (9.81 s; those runs failed for other tests). Locally the check passes in
 11.7 s. Nothing further is needed. Optionally, add a self-test that starts the check under pwsh.
 
@@ -197,10 +197,10 @@ suite's 3,683 s serial sum.
 - The audit hook sees only its own process. Grandchild launches are counted only by the job object.
 ## 8. Status on main
 
-- 2026-12-04 (UTC), change A (with E's copy scope) landed at 86072964 (`scripts/repo_files.py`, file listing from
+- 2026-12-04 (UTC), change A (with E's copy scope) landed at 9d81e182 (`scripts/repo_files.py`, file listing from
   `git ls-files`). In-suite times as engineering reported them, against the section 5 ceilings:
 
-| check | MG-638 s | after 86072964 s | ceiling s | met |
+| check | MG-638 s | after 9d81e182 s | ceiling s | met |
 |---|---|---|---|---|
 | governance.threat_model | 204.1 | 6 | 25 | yes |
 | docs.guide_* (4 checks) | 150 | 4-7 each | 10 (facts_negative 15) | yes |
@@ -211,5 +211,5 @@ suite's 3,683 s serial sum.
 - The longest tests are now the ledger_extend*_negative, round2_audit and final_reconcile/migration negatives
   (ledger CPU and subprocess launches). That is what changes B, D and F target (chore/python-check-speedups, in
   progress).
-- Gate-level check pending: re-time test-release from the first gate log on a commit that has 86072964, against
+- Gate-level check pending: re-time test-release from the first gate log on a commit that has 9d81e182, against
   section 6's projection (884 s to about 700 s once A-F have all landed).

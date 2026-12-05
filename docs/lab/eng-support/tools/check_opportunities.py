@@ -260,7 +260,7 @@ def _entry(ident: str, mode: str, **over: str) -> str:
     f = {
         "Theme": "A",
         "Novelty": "nearest R6-001; not in the read literature",
-        "Code gap": "`src/x.cpp:3` (67611a81) - gap",
+        "Code gap": "`src/x.cpp:3` (8bd65cb9) - gap",
         "Change": "add a thing",
         "Acceptance test": "ctest passes; metric >= 0.5",
         "Size": "M",

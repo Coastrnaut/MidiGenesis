@@ -93,7 +93,7 @@ std::vector<std::string> check(const fs::path& root) {
     if (!fs::is_regular_file(doc, ec)) {
         // f"ERROR {DOC}: missing" with DOC a WindowsPath: backslash separators on Windows
         std::string shown = kDoc;
-        if (fs::path::preferred_separator == '\\')
+        if constexpr (fs::path::preferred_separator == '\\')
             for (auto& ch : shown)
                 if (ch == '/') ch = '\\';
         errors.push_back("ERROR " + shown + ": missing");

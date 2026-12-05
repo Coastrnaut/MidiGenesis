@@ -8,7 +8,7 @@ Phase B (implement) starts only after the lead's "proceed".
 
 ## Phase 1: Setup
 
-- [X] T001 Re-read `docs/lab/paper/lit/C14.json` (updated by f274dff4 and possibly by another agent), snapshot it to the scratchpad `sk-c14/C14.before-rp090.json` (not in the repository), confirm it parses, and re-derive the C14-R1 baseline (links; counted per `docs/lab/paper/claim-evidence-matrix.csv`: Freitas and Guimaraes, Jaques et al.; Cideron partial)
+- [X] T001 Re-read `docs/lab/paper/lit/C14.json` (updated by 560379dd and possibly by another agent), snapshot it to the scratchpad `sk-c14/C14.before-rp090.json` (not in the repository), confirm it parses, and re-derive the C14-R1 baseline (links; counted per `docs/lab/paper/claim-evidence-matrix.csv`: Freitas and Guimaraes, Jaques et al.; Cideron partial)
 - [X] T002 [P] Recompute sha256 of `docs/pdf/scirea2017-metacompose-gpem.pdf`, `docs/pdf/arxiv-2511.17879.pdf`, `docs/pdf/arxiv-1811.02549.pdf` and compare with `cache_sha256` in `docs/lab/paper/lit/candidates/scout-eval/C14-R1.json`
 
 ## Phase 2: Foundational

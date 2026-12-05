@@ -16,8 +16,8 @@ tooling consolidation (MG-836..869).
 | **Total** | **1086** |
 
 No research-owned line tells a reader to run a deleted script today, so no document was edited. Every scanned line was
-compared with research/paper commit eac7a8875: all 1086 lines are unchanged (the six files whose bytes differ from the
-blob differ only by checkout line endings; `git diff eac7a8875` is empty for them).
+compared with research/paper commit 882619313: all 1086 lines are unchanged (the six files whose bytes differ from the
+blob differ only by checkout line endings; `git diff 882619313` is empty for them).
 
 Where the lines are:
 
@@ -40,7 +40,7 @@ Where the lines are:
 - Script names inside research-tool code are history; code behaviour is not edited.
 - When unsure, history (a record must not be rewritten).
 - Successors, had any been needed, would come from `docs/lab/process/cpp-tooling-renames.md`, the parity records
-  `tests/repo_check/parity/*.json` at origin/main 2a5a225ee and MG-869 (e9bd49e26).
+  `tests/repo_check/parity/*.json` at origin/main 19af21125 and MG-869 (157ad8dca).
 
 ## Closest calls (kept as history)
 
@@ -60,7 +60,7 @@ None.
 
 - Classification: `python -I out/rp181/rp181_classify.py --check` (gitignored helper): total 1086 = scan total,
   unresolved 0.
-- Byte identity against eac7a8875: 1086 of 1086 lines identical.
+- Byte identity against 882619313: 1086 of 1086 lines identical.
 - Successor existence: not applicable (no line names a successor).
 - `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`: not run. This research worktree has no Release
   build, and research does not build the product; no tracked file outside this report and the RP-181 records changed.

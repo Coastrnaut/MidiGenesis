@@ -91,7 +91,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (cached PDF read; sha256 matches)",
-   "notes": "Re-judged against the reworded C02-R1 (commit 1c9e61c7: hierarchical or cascaded generation conditioned on a whole-song form layer vs flat generation). Sec 5.2 says both baselines are flat phrase-level generators given the same phrase labels (Polyffusion+ph.l. is explicitly called an ablation of the cascaded design). Sec 5.3 / Table 2 confirm significantly higher chord and accompaniment ILS for the cascade (chord 1.32 vs 0.52/0.68; ground truth 1.42), and the Sec 5.3 listening study (57 participants, Fig. 3) reports significantly better whole-song structure ratings. This matches the new reason directly, and the labelled flat baselines support its 'labels alone did not produce structure' clause. Earlier verdict 'partial' is withdrawn. Caveats: ILS is the authors' own metric; the melody ILS advantage is not claimed; trained diffusion models on POP909 with form copied from real songs. The link's entailment ('making form an explicit top layer...') still credits the form layer rather than the cascade; align it with the counterevidence field."
+   "notes": "Re-judged against the reworded C02-R1 (commit edd78c06: hierarchical or cascaded generation conditioned on a whole-song form layer vs flat generation). Sec 5.2 says both baselines are flat phrase-level generators given the same phrase labels (Polyffusion+ph.l. is explicitly called an ablation of the cascaded design). Sec 5.3 / Table 2 confirm significantly higher chord and accompaniment ILS for the cascade (chord 1.32 vs 0.52/0.68; ground truth 1.42), and the Sec 5.3 listening study (57 participants, Fig. 3) reports significantly better whole-song structure ratings. This matches the new reason directly, and the labelled flat baselines support its 'labels alone did not produce structure' clause. Earlier verdict 'partial' is withdrawn. Caveats: ILS is the authors' own metric; the melody ILS advantage is not claimed; trained diffusion models on POP909 with form copied from real songs. The link's entailment ('making form an explicit top layer...') still credits the form layer rather than the cascade; align it with the counterevidence field."
   },
   {
    "reason": "C02-R1",
@@ -305,7 +305,7 @@
   {
    "id": "C02-R1",
    "countable_links": 2,
-   "comment": "After the coordinator's rewording (commit 1c9e61c7) Wang et al. 2024 supports and MELONS still supports: 2 countable, gate ok but thin. MELONS is a two-stage structure-graph-then-melody system, so it fits 'hierarchical' only loosely. Its CP-Transformer comparison also changes architecture, and its PopMNet counterpoint is now in the reason text."
+   "comment": "After the coordinator's rewording (commit edd78c06) Wang et al. 2024 supports and MELONS still supports: 2 countable, gate ok but thin. MELONS is a two-stage structure-graph-then-melody system, so it fits 'hierarchical' only loosely. Its CP-Transformer comparison also changes architecture, and its PopMNet counterpoint is now in the reason text."
   },
   {
    "id": "C02-R2",

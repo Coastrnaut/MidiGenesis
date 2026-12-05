@@ -15,7 +15,7 @@ persistence can improve computational recoverability and provenance."
 ## Context
 
 - Original claim: "Versioned workspace persistence can improve computational recoverability and provenance."
-- Revised claim (lit/C09.json, after f274dff4): transactional, versioned persistence can improve crash recoverability
+- Revised claim (lit/C09.json, after 560379dd): transactional, versioned persistence can improve crash recoverability
   and reconstruction of prior states, provided the storage engine and file system honour durability and ordering
   assumptions; versioned stores (Git, Mercurial) and databases (SQLite) failed under injected faults, so
   recoverability must be verified by fault injection; archives need descriptive metadata; versioning records change

@@ -4,7 +4,7 @@
 
 ## Summary
 
-Read origin/main fc24fa1b with `git show`/`git grep` only, re-check the 17 open or partly fixed mismatch items, scan
+Read origin/main 1e7fa694 with `git show`/`git grep` only, re-check the 17 open or partly fixed mismatch items, scan
 the 7 claim areas for new mismatches, and write one report, `docs/lab/eng-support/claims-code-delta.md`.
 
 ## Technical Context

@@ -33,7 +33,7 @@ verification and argument quality.
 ## Acceptance Criteria Quality
 
 - [x] CHK011 Can SC-002 (direct link or trail of >= 6 queries over >= 2 sources) be objectively checked from the artifacts alone? [Measurability, Spec §SC-002] (Met: SC-002 rewritten (direct link under the C05 convention or no_direct_search trail; music-domain gap logged); checkable in lit/C05.json and search-log-C05.jsonl)
-- [x] CHK012 Is the argument-note limit (at most 4 sentences) stated with a sentence-counting convention? [Measurability, Spec §SC-004] (Met: checklist-review Clarification on note length: sentence-end rule; limit applies to the note as first written (04f2b022), later rounds governed by review files)
+- [x] CHK012 Is the argument-note limit (at most 4 sentences) stated with a sentence-counting convention? [Measurability, Spec §SC-004] (Met: checklist-review Clarification on note length: sentence-end rule; limit applies to the note as first written (10ccd6ad), later rounds governed by review files)
 
 ## Scenario and Edge Case Coverage
 

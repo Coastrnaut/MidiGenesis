@@ -5,7 +5,7 @@
 ## Phase 1: Setup
 
 - [X] T001 Record the before-state in gitignored `out/rp182/`: every distinct `scripts/r6` path in research-owned
-  `docs/lab` files (not `docs/lab/engineering`) at 46411ebe3 with the files naming it (`inventory.json`), the 42 entry
+  `docs/lab` files (not `docs/lab/engineering`) at ec3710900 with the files naming it (`inventory.json`), the 42 entry
   hashes of `docs/lab/round6/experiments-r6.md` (`hashes-before.json`) and each feature's batch and position from
   `docs/lab/round6/ledger-proposal.json` (`batches-before.json`)
 

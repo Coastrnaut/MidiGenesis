@@ -1,5 +1,5 @@
 # RP-178 area 8: user documentation and in-app help versus actual behaviour
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 8
+Tree: research/paper b12537c8 (main f75e3cb3) | Programs: Release build of 2026-12-04 11:19 (reports source a77af73-dirty; main was 3c6faaa9) | Date: 2026-12-04 | Auditor: area 8
 
 Docs read in full: README.md, docs/guides/quickstart.md, tutorial.md, troubleshooting.md, song-and-album.md,
 workspace-cli.md, api-mcp-setup.md, privacy-security.md, provider-privacy-notice.md (first part), ai-composer.md,
@@ -275,7 +275,7 @@ Is there one clear path from install to the first song? No. Friction points, wor
 8. CLI paper cuts when following guides literally: compose without create breaks the folder (F8-01), midi-export needs an existing folder (F8-05), sample paths (F8-06).
 
 ## Environment notes
-- Programs: out/rp178/bin copies (Release 04c1082c) with `/c/Qt/6.11.1/msvc2022_64/bin` on PATH; APPDATA, LOCALAPPDATA, USERPROFILE, HOME, TEMP and TMP pointed at out/rp178/area8/profile/; all runs under `timeout 120`; no run hit the limit.
+- Programs: out/rp178/bin copies (Release 3c6faaa9) with `/c/Qt/6.11.1/msvc2022_64/bin` on PATH; APPDATA, LOCALAPPDATA, USERPROFILE, HOME, TEMP and TMP pointed at out/rp178/area8/profile/; all runs under `timeout 120`; no run hit the limit.
 - Studio window not started except `--smoke-test` and the Qt test programs, all with `QT_QPA_PLATFORM=offscreen`. mg_studio_tests writes nothing to stdout in this environment; results were read with `-o FILE,txt`.
 - Not exercisable: every provider flow (Connect Claude, LM Studio, consent dialog with a real provider, real runs in provider-operations.md), build and install steps (no building), DAW import.
 - Working files (generated MIDI, bundles, workspaces, link checker links.py) are under out/rp178/area8/; the folders wsout/song1, e_compose and e_alb hold the broken workspaces of F8-01.

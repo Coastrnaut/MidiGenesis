@@ -506,7 +506,7 @@
     {
      "round": "review-round5-C19",
      "finding": "optional: each AI session audit also records the application version (issue 5)",
-     "response": "Accepted: verified include/midigenesis/ai/audit.h:62 (appVersion) and src/ai/audit.cpp:101 (app_version) on origin/main a3408665; revised_claim names the export bundle's reproducibility manifest and the AI session audit. R1 revised_text keeps 'stored per workspace, not per revision' (still true).",
+     "response": "Accepted: verified include/midigenesis/ai/audit.h:62 (appVersion) and src/ai/audit.cpp:101 (app_version) on origin/main ef73eb90; revised_claim names the export bundle's reproducibility manifest and the AI session audit. R1 revised_text keeps 'stored per workspace, not per revision' (still true).",
      "action": "revised_claim",
      "answer_type": "b"
     },
@@ -1187,7 +1187,7 @@
     {
      "round": "review-round5-C19",
      "finding": "argument_note omits the reference-normalised 0.35 default threshold and the fixed disclaimer (issue 3)",
-     "response": "Accepted and verified on origin/main a3408665: overlap = shared grams / reference's distinct grams (analysis.cpp:635), flag at maxOverlap >= threshold (640), default 0.35 (analysis.h:86), fixed disclaimer set at analysis.cpp:624. Sentence added to the note; 'a flag and a fixed disclaimer'; gaps and node qualifier carry the threshold.",
+     "response": "Accepted and verified on origin/main ef73eb90: overlap = shared grams / reference's distinct grams (analysis.cpp:635), flag at maxOverlap >= threshold (640), default 0.35 (analysis.h:86), fixed disclaimer set at analysis.cpp:624. Sentence added to the note; 'a flag and a fixed disclaimer'; gaps and node qualifier carry the threshold.",
      "action": "argument_note (revision 7); gaps; node qualifiers",
      "answer_type": "c"
     },
@@ -1698,7 +1698,7 @@
     {
      "round": "review-round5-C19",
      "finding": "worker licence field cited at src/qt/worker.cpp:92; the line is 90 (issue 4)",
-     "response": "Accepted: verified 'info.license = o[\"license\"].toObject()' at worker.cpp:90 on origin/main a3408665; note and round-4 response corrected.",
+     "response": "Accepted: verified 'info.license = o[\"license\"].toObject()' at worker.cpp:90 on origin/main ef73eb90; note and round-4 response corrected.",
      "action": "argument_note; review_response",
      "answer_type": "c"
     }
@@ -2160,11 +2160,11 @@
   "2026-12-03 RP-113 (review-round3-C19): Pichot et al. cache_source_url and version added; Miles et al. effect size corrected (d = 0.289); argument_note markers removed.",
   "2026-12-03 RP-136 (review-round3-C19): revised_claim restated with the review's proposed wording (library screen over a track's top line; reference and licence labels are user declarations checked only for form); counterargument and CL-02..CL-04 corrected.",
   "2026-12-03 RP-111/RP-112/RP-136 (review-round4-C19): C19-R2 revised_text uses the review wording (re-rhythmed, ornamented, inner-voice or outside-reference borrowings can pass; 're-harmonised' dropped); C19-R3 revised_text 'reliably only when an audit checks it' and 'licence texts attached to material (archive assets, approved SoundFonts)'; node warrant R1 cites Souza et al.; node qualifiers 'not re-rhythmed or inner-voice copies'.",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-136 item 8 C19.revised_claim: replaced; previous wording: \"(plan, engine version, seed, validated edits)\"",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-136 item 8 C19-R1.revised_text: replaced; previous wording: \"(plan text, engine version, seed, validated edits)\"",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-136 item 8 C19-R1.argument_note: replaced; previous wording: \"that MidiGenesis actually records plan, engine version, seed and validated edits rests on\"",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-136 item 8 C19-R2.argument_note: appended code-alignment sentence(s); previous wording unchanged up to the appended text",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-136 item 8 C19.gaps: appended code-alignment sentence(s); previous wording unchanged up to the appended text",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main e0efad1c) RP-136 item 8 C19.revised_claim: replaced; previous wording: \"(plan, engine version, seed, validated edits)\"",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main e0efad1c) RP-136 item 8 C19-R1.revised_text: replaced; previous wording: \"(plan text, engine version, seed, validated edits)\"",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main e0efad1c) RP-136 item 8 C19-R1.argument_note: replaced; previous wording: \"that MidiGenesis actually records plan, engine version, seed and validated edits rests on\"",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main e0efad1c) RP-136 item 8 C19-R2.argument_note: appended code-alignment sentence(s); previous wording unchanged up to the appended text",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main e0efad1c) RP-136 item 8 C19.gaps: appended code-alignment sentence(s); previous wording unchanged up to the appended text",
   "2026-12-03 review-round5-C19 issue 1 C19-R2.contrary[arxiv:2312.06646].finding: replaced; previous wording: \"MAESTRO enters only the attribution validation, Table 1 and App. E\"",
   "2026-12-03 review-round5-C19 issue 1 C19-R2.review_response[review-round4-C19 contrary Deng].response: replaced; previous wording: \"MAESTRO only in Table 1 and App. E.\"",
   "2026-12-03 review-round5-C19 issue 2 C19-R1.links[doi:10.1145/3358664.3358671].cache_source_note: replaced; previous wording: \"PDF fetched by browser; the host serves a bot-check page to scripted clients, so the URL cannot be re-downloaded by script (review-round4-C19); cached file hash matches.\"",

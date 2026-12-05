@@ -36,7 +36,7 @@
    "line": 9,
    "text": "Claude or a local Qwen writes MGL; seeded C++ engines compile it; revisioned lock-checked workspace",
    "kind": "code_statement",
-   "source_checked": "manuscript 3.1-3.6 (slice B); role/coordinator code src/orchestration/coordinator.cpp@6e97dd06",
+   "source_checked": "manuscript 3.1-3.6 (slice B); role/coordinator code src/orchestration/coordinator.cpp@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": "Summary statement; details are audited in slice B."
@@ -267,7 +267,7 @@
    "line": 66,
    "text": "replay ... under a plan committed before the run",
    "kind": "other_fact",
-   "source_checked": "exp/x8-results.md Setup: plan commit 582394f2 at 2026-12-03T18:53:39-05:00 (23:53:39Z); first command 23:54:48Z",
+   "source_checked": "exp/x8-results.md Setup: plan commit 0f939fec at 2026-12-03T18:53:39-05:00 (23:53:39Z); first command 23:54:48Z",
    "verdict": "verified",
    "correct_value": null,
    "note": "Committed about one minute before the first command."
@@ -608,7 +608,7 @@
    "line": 134,
    "text": "20 role profiles, of which 9 run",
    "kind": "code_statement",
-   "source_checked": "tests/core_standalone/role_tools_check.cpp:31 and agentviz_role_catalog_check.cpp:62 (20) and src/orchestration/coordinator.cpp:29-37 runnable() (9 roles) @6e97dd06",
+   "source_checked": "tests/core_standalone/role_tools_check.cpp:31 and agentviz_role_catalog_check.cpp:62 (20) and src/orchestration/coordinator.cpp:29-37 runnable() (9 roles) @f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": "Repeated at 1210 and Table D1."
@@ -740,7 +740,7 @@
    "line": 165,
    "text": "MidiGenesis offline by default; local Qwen on the loopback interface",
    "kind": "code_statement",
-   "source_checked": "src/ai/smoke_evidence.cpp:72 isLoopbackHost@6e97dd06; manuscript 3.4",
+   "source_checked": "src/ai/smoke_evidence.cpp:72 isLoopbackHost@f30c9b8d; manuscript 3.4",
    "verdict": "verified",
    "correct_value": null,
    "note": "Manuscript 3.4 notes nothing checks that the local server binds to loopback; the sentence does not claim that."
@@ -1301,7 +1301,7 @@
    "line": 1289,
    "text": "MidiGenesis row: 20 profiles, 9 run; X4 CLI refusals one principal; local Qwen via LM Studio",
    "kind": "code_statement",
-   "source_checked": "coordinator.cpp@6e97dd06; novelty-matrix.md section 2 and 3b MidiGenesis rows",
+   "source_checked": "coordinator.cpp@f30c9b8d; novelty-matrix.md section 2 and 3b MidiGenesis rows",
    "verdict": "verified",
    "correct_value": null,
    "note": ""

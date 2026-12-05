@@ -8,7 +8,7 @@ absolute paths only, never cd to C:/GIT/MidiGenesis itself.
 - docs/lab/paper/audit/reread-CXX.json: your claim's audit (links[].defects[] with field, current, problem, fix,
   fix_kind, changes_counted; links[].manuscript[] verdicts).
 - docs/lab/paper/lit/CXX.json: the claim record you fix.
-- Pinned text: `git show bedb6b5b:docs/lab/paper/lit/CXX.json` (the audit pin).
+- Pinned text: `git show 541a5aa6:docs/lab/paper/lit/CXX.json` (the audit pin).
 - Cached full texts: paths in docs/lab/paper/audit/manifest.json (only if a fix needs a locator or wording check).
 
 ## What you write (only these two files)

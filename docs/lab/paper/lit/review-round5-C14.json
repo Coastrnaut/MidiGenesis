@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round5-C14",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C14 (RP-090..RP-093, RP-131) as changed in commit 5003fb62, which answers review-round4-C14.json: the corrected Nordmoen et al. 2021 R3 link (verdict set here), the reworded contrary entries (Stavseth et al. 2019 R4; Kurin et al. 2022, Jakob and Blume 2014, Royer et al. 2023 R2; Astolfi et al. 2024 R1 and R3; Yang et al. 2025 R1 directness), the Hu et al. 2023 field fixes, all four argument_note fields, the R4 no_direct_search string, revised_claim, counterargument, every redteam_response item, provenance of every revision>=3 link, verdict_proposed downgrades, the screening rows and argument-nodes/C14.md. Sorts after review-round4-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "scope": "Round-5 independent re-review of C14 (RP-090..RP-093, RP-131) as changed in commit 81f19d93, which answers review-round4-C14.json: the corrected Nordmoen et al. 2021 R3 link (verdict set here), the reworded contrary entries (Stavseth et al. 2019 R4; Kurin et al. 2022, Jakob and Blume 2014, Royer et al. 2023 R2; Astolfi et al. 2024 R1 and R3; Yang et al. 2025 R1 directness), the Hu et al. 2023 field fixes, all four argument_note fields, the R4 no_direct_search string, revised_claim, counterargument, every redteam_response item, provenance of every revision>=3 link, verdict_proposed downgrades, the screening rows and argument-nodes/C14.md. Sorts after review-round4-*, so its verdicts override earlier ones for the same reason+work_key.",
  "method": "Identity re-resolved via Crossref (7 DOIs: 10.3389/frobt.2021.639173, 10.1177/2050312118822912, 10.52202/068431-0884, 10.3390/a7010166, 10.52202/075280-0740, 10.52202/085713-3757, 10.52202/075280-2106; titles, venues, years and authors match) and OpenAlex with the bearer header (Nordmoen W3111726204, Stavseth W2909282283; a multi-DOI filter query returned no results object and was not retried). sha256 of all 8 cached files in C:/GIT/MidiGenesis/docs/pdf recomputed: all match. Text extracted with pdftotext -layout (Europe PMC JATS XML stripped of tags); the reviewer read Nordmoen arXiv v1 pp. 1, 7-11 and 13-15 (Sec III-A, III-B, Figs 4-11, Sec IV), Stavseth Abstract, Results (bias, coverage) and Discussion/Conclusion, Kurin Abstract and Sec 1-2, Sec 4.1.3 and 4.2, Royer Sec 5 Tables 1-2 and Sec 6, Jakob and Blume Sec 4.1 and 4.3.3, Astolfi Sec 3.1. Counts recomputed with the integrate.py countable() and provenance rule against all lit/review-*.json plus this file (scratch script; integrate.py not run). answer_type, provenance and verdict_proposed checked by script over the whole C14.json.",
  "links": [
   {
@@ -122,7 +122,7 @@
    "countable_links": 2,
    "direct_links": 1,
    "direct_links_music_rule": 1,
-   "comment": "Freitas and Guimaraes (indirect) and Jaques et al. (direct). Unchanged by 5003fb62. See r1_why_test."
+   "comment": "Freitas and Guimaraes (indirect) and Jaques et al. (direct). Unchanged by 81f19d93. See r1_why_test."
   },
   {
    "id": "C14-R2",
@@ -188,7 +188,7 @@
   "verdict": "mostly consistent",
   "comment": "Hu, Kurin, Astolfi, Stavseth rows match the round-4 state. Nordmoen row still says 'awaiting re-review': update to 'reviewed round 5, countable'. Stavseth row should add the CCA n = 200 result. No T10 term found in the changed rows."
  },
- "matrix_check": "claim-evidence-matrix.csv is still stale (not touched by 5003fb62): no rows for the round-3 links, Hu or Nordmoen, and it still lists arxiv:2606.09780 as an R3 link. Recomputed with integrate.py's rule plus this review: R1 2/1, R2 5/2, R3 4/1, R4 4/0 (countable/direct, C14 rule); music rule R1 1, R2 1, R3 0, R4 0. Run tools/integrate.py.",
+ "matrix_check": "claim-evidence-matrix.csv is still stale (not touched by 81f19d93): no rows for the round-3 links, Hu or Nordmoen, and it still lists arxiv:2606.09780 as an R3 link. Recomputed with integrate.py's rule plus this review: R1 2/1, R2 5/2, R3 4/1, R4 4/0 (countable/direct, C14 rule); music rule R1 1, R2 1, R3 0, R4 0. Run tools/integrate.py.",
  "node_review": {
   "file": "docs/lab/paper/argument-nodes/C14.md",
   "word_count": "275 (wc -w), at the limit",
@@ -223,7 +223,7 @@
  "claims": [
   {
    "id": "C14",
-   "comment": "Round 5 (commit 5003fb62): Nordmoen et al.'s corrected finding verified in full text and countable (R3 4/1). Hu fixes verified. Royer's new CelebA clause is wrong (PB2, not PBT, tied CAGrad). Stavseth is improved but still takes the coverage clause from the abstract against the body and omits CCA's n = 200 result. Jakob and Blume bearing contradicts itself. R1 passes the why-test only at the minimum, as existence evidence; Jaques shares the configuration-level limitation that keeps Cideron partial. Counts R1 2/1, R2 5/2, R3 4/1, R4 4/0."
+   "comment": "Round 5 (commit 81f19d93): Nordmoen et al.'s corrected finding verified in full text and countable (R3 4/1). Hu fixes verified. Royer's new CelebA clause is wrong (PB2, not PBT, tied CAGrad). Stavseth is improved but still takes the coverage clause from the abstract against the body and omits CCA's n = 200 result. Jakob and Blume bearing contradicts itself. R1 passes the why-test only at the minimum, as existence evidence; Jaques shares the configuration-level limitation that keeps Cideron partial. Counts R1 2/1, R2 5/2, R3 4/1, R4 4/0."
   }
  ],
  "totals": {

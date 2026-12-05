@@ -129,7 +129,7 @@ no_direct_search_review[C09-R4], claim_wording.r4_revised_text_proposal). Every 
 
 ## Phase 11: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T042 Fix the Ryan 2014 `limitations` (two Delphi panels, 21 experts in all; 25 recruited as 12 and 13; no MIDI or notation formats, audio formats such as .mp3 and .wav were rated), `locator` (Table 3.5.1.1 on pp. 71-73) and `verification.locator` (25 recruited, 21 took part); re-read Sec 3.6 and the table first per review-round5 links[Ryan 2014] and wording_proposals[0-3] (contradicts)
 - [X] T043 Fix the schema wording: `argument_note` "whose tables any SQLite reader can open but only the documented MidiGenesis schema explains"; `revised_text` and `note` "interpreting" instead of "reading" per review-round5 argument_notes[C09-R4] and wording_proposals[10,11] (contradicts)

@@ -26,7 +26,7 @@ Flexer 2007 was added to `limitations`; locator extended with Sec 5.
 | Kim et al. hypothesise with one example rather than show it | Present in the concession sentence | Kept; Flexer and Schnitzer's own production attribution added |
 | MIDI palette analogue untested | Present | Kept |
 
-The review-fix pass (f274dff4) had applied the edits; RP-106 only added the merged study (4 sentences).
+The review-fix pass (560379dd) had applied the edits; RP-106 only added the merged study (4 sentences).
 
 ## Closure
 

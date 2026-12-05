@@ -30,7 +30,7 @@ Phase 0 decisions. Pre-check (2026-12-03, read-only): the scout entry's `cache_s
 - **Decision**: keep the reviewed sentences (album effect framing; training-composition caveat; Kim et al.
   hypothesis with one example); add Flexer and Schnitzer's web-scale album > artist precision and its timbre-only
   scope; keep the conclusion (measurable, not caused by a shared palette; MIDI analogue untested); 4 sentences max.
-- **Rationale**: round-2 review "sound with edits" (edits already applied in f274dff4, to be confirmed).
+- **Rationale**: round-2 review "sound with edits" (edits already applied in 560379dd, to be confirmed).
 
 ## D6 Concurrency on `lit/C18.json`
 - **Decision**: Phase B only after "proceed"; reload the file immediately before each edit and change only C18-R1

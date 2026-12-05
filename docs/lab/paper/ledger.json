@@ -1,7 +1,7 @@
 {
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
- "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
+ "baseline": "f30c9b8df05c47f5569f60d12fd0d29c05294b0a",
  "current": null,
  "next_action": "RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids; pause for the .autonomy history rewrite when engineering asks",
  "features": [
@@ -358,7 +358,7 @@
    "acceptance": "Write introduction, related work, methods, results, discussion, limitations and conclusion from evidence.",
    "status": "done",
    "evidence": [
-    "manuscript.md first draft b4eb6304",
+    "manuscript.md first draft 18e2a4a3",
     "manuscript.md"
    ]
   },
@@ -2678,7 +2678,7 @@
    ],
    "spec": "specs/rp-120-c03-argument",
    "progress": {
-    "speckit": "closed: T050 integrate.py red-team side done (4edc693b); C03 argument reviewed through review-round8-C03; R1 candidate 2607.06296 under separate review"
+    "speckit": "closed: T050 integrate.py red-team side done (3dc20cd6); C03 argument reviewed through review-round8-C03; R1 candidate 2607.06296 under separate review"
    }
   },
   {
@@ -3245,13 +3245,13 @@
    "evidence": [
     "docs/lab/paper/exp/x8-results.md",
     "docs/lab/paper/exp/x8-results.json",
-    "scratchpad x8-verify.md (independent verification: sound with fixes, fixes applied fd2fef82)"
+    "scratchpad x8-verify.md (independent verification: sound with fixes, fixes applied 660fa39a)"
    ],
    "blockers": [],
    "spec": "specs/rp-164-x8-recorded-plans",
    "progress": {
     "speckit": "all eight skills; checklists 42/42; tasks T001-T018 ticked",
-    "commits": "582394f2 plan before run; 9b3b7127 results; fd2fef82 verification fixes"
+    "commits": "0f939fec plan before run; 826ebb78 results; 660fa39a verification fixes"
    }
   },
   {
@@ -3265,7 +3265,7 @@
    "blockers": [],
    "spec": "specs/rp-165-manuscript-v2",
    "progress": {
-    "passes": "pass 1 63e2d3e5, pass 2 6b2eeb7c, pass 3 686fe3c9^",
+    "passes": "pass 1 7d5cfbb2, pass 2 5b8f14fb, pass 3 0fff0f30^",
     "reviews": "reeval-paper (23 findings), review-ms-v2 (20 findings) all answered in specs/rp-165-manuscript-v2/status.md"
    }
   },
@@ -3485,7 +3485,7 @@
   },
   {
    "id": "RP-182",
-   "title": "Switch research-owned Round 6 plan text and tools from scripts/r6 to the flat scripts/experiments layout (main d1175cdc0): map every named existing and planned scripts/r6 path to an existing module or a minimal new flat file, regenerate the proposal, keep frozen experiment entries unchanged",
+   "title": "Switch research-owned Round 6 plan text and tools from scripts/r6 to the flat scripts/experiments layout (main 4a585afd5): map every named existing and planned scripts/r6 path to an existing module or a minimal new flat file, regenerate the proposal, keep frozen experiment entries unchanged",
    "kind": "cleanup",
    "priority": "P1",
    "acceptance": "specs/rp-182-experiments-paths: a mapping table docs/lab/round6/experiments-path-map.md covering every scripts/r6 path named in research-owned files; generator sources, prompts.md, ledger-proposal.json and round6-plan.md name only scripts/experiments paths outside frozen entries; frozen entry hashes unchanged (freeze check and validate_round6.py 0 errors); eng-support live paths switched; 0 unticked checklist items",
@@ -3520,7 +3520,7 @@
    "acceptance": "specs/rp-184-paper-v2-prebuild: docs/lab/paper/v2/ with decision rules committed before any Round 6 result exists, a worksheet covering all 80 reasons mapped to frozen entries/families or marked unmoved, section drafts whose every number is a placeholder tied to a schema field, red-team and fact-check briefs; manuscript.md unchanged; 0 unticked checklist items",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/v2/ (decision-rules.md frozen sha256 0167073dc26c1ef423de0ee4e58a86adcf638d8fa4daf4c8d3d44017880babcd at 0422d85c8, before any R6-090 output)",
+    "docs/lab/paper/v2/ (decision-rules.md frozen sha256 0167073dc26c1ef423de0ee4e58a86adcf638d8fa4daf4c8d3d44017880babcd at 5ee29215b, before any R6-090 output)",
     "specs/rp-184-paper-v2-prebuild/status.md",
     "checklists 16/16 + 26/26, tasks 15/15, analyze 0 critical/high"
    ],
@@ -3533,16 +3533,53 @@
    "kind": "research",
    "priority": "high",
    "acceptance": "Every listed script writes each song to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid (sources kept) with songs/index.csv (arm, unit, seed, model, sha256); two reruns leave both runs intact; no script deletes .mid/.mgproj/.mgl or clears logs; nothing under out/ committed; checklists 0 unticked.",
-   "status": "pending",
-   "evidence": [],
-   "blockers": [
-    "starts after the 2026-12-05 history rewrite and the owner-confirmed worktree reset"
+   "status": "done",
+   "evidence": [
+    "docs/lab/keep_songs.py (shared helper, engineering index header)",
+    "15 research scripts switched (13 named + p1/extract.py + posthoc_x3_levels.py companion)",
+    "specs/rp-185-keep-song-midi/status.md; checklists 16/16 + 26/26, tasks 23/23",
+    "merged research/keep-midi into research/paper (a64938929)"
    ],
+   "blockers": [],
    "spec": "specs/rp-185-keep-song-midi",
    "description": "Owner rule 2026-12-05 (relayed by engineering): every experiment keeps every song as .mid for DAW import. Engineering listed research-owned scripts that lose MIDI. Delete: docs/lab/cookbook/sweep.py (31-56), cookbook/listening_pairs.py (34), eng-support/tools/rp169_probe.py (rmtree line 52). Overwrite on rerun: paper/exp/x3_run.py, x8_run.py (also clears jsonl, line 70), x12_run.py, x567_run.py, posthoc_x3_levels.py, params/sweep.py, songs/build.py, songs2/build.py, ep-pilot/build.py, mg621-sentence/sentence_lab.py, reference_recurrence.py. Switch each to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid with sources and songs/index.csv (arm, unit, seed, model, sha256); never overwrite or delete; commit only paths and hashes. Starts after the 2026-12-05 history rewrite."
+  },
+  {
+   "id": "RP-186",
+   "title": "Repo layout: non-standard docs into docs/lab, public docs trimmed (owner)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Every move by git mv; every markdown link valid; MCP Supported revisions line byte-identical; check strings listed in the plan survive in their new location; no edit under src/, cmake/, CMake files, presets, tests/, .claude/, .specify/, specs/ except specs/rp-186-*; engineering follow-up list committed in docs/lab; checklists 0 unticked.",
+   "status": "done",
+   "evidence": [
+    "branch research/doc-layout tip f33a6f9b (11 commits on main 14bfa905a), merged by engineering together with its follow-up",
+    "public docs 62 pages / 10,141 lines -> 15 pages / 2,426 lines incl. README and CONTRIBUTING; 38 moved, 12 merged, 13 trimmed (full copies under docs/lab/reference/)",
+    "docs/lab/process/rp186-engineering-followup.md: 132 references (slot A 84, slot B 48)",
+    "specs/rp-186-doc-layout: checklists 16/16 + 22/22, tasks 23/23"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-186-doc-layout",
+   "description": "Owner assignment 2026-12-05 (PM relay, confirmed and widened in the research session): move every markdown file that is not standard for a project like this into docs/lab and trim the kept public docs in place. Plan out/rp186 (gitignored): 38 moves to docs/lab/reference/<path>, 12 merges, 14 hand-written public pages plus the generated MCP tool catalog (about 2,280 lines from about 10,100). Branch research/doc-layout from main; engineering follows with 123 code references (file:line to new path) in two slots and merges all together between gates."
+  },
+  {
+   "id": "RP-187",
+   "title": "Re-point research commit citations after the 2026-12-05 history rewrite",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "No old commit id left in research-owned files outside frozen text; frozen entry hashes, decision-rules sha256 and validator unchanged/0 errors; manifests re-hashed; no copy or extract of the map committed; engineering told so it can delete the backups; checklists 0 unticked.",
+   "status": "done",
+   "evidence": [
+    "specs/rp-187-commit-repoint/status.md (counts only; no map copy)",
+    "3,600 citations / 625 ids / 430 files re-pointed; paper pin now f30c9b8d; ledger.json (27) and x8_run.py (1) re-pointed by the lead",
+    "frozen or hash-pinned files keep pre-rewrite ids by design (experiments-r6.md, ledger-proposal.json, preregistration.json, exp/x8-plan.md and the generated text that must match them)",
+    "validate_round6 0 errors, 42 entry hashes and decision-rules sha256 unchanged"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-187-commit-repoint",
+   "description": "Engineering rewrote history 2026-12-05 (owner-directed force push). Research-owned files (docs/lab except docs/lab/engineering, specs/rp-*) cite about 667 distinct old commit ids in about 3,700 places, including the paper pin f30c9b8d and Table A1. Re-point them with the local untracked map (never committed, no extract); preregistered frozen text stays and gets a dated note; hashed manifests are re-hashed with a note; generated plan files via their generator."
   }
  ],
- "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
+ "baseline_note": "Pinned 2026-12-03 at origin/main f30c9b8d (previous value 5367ddd1 did not match docs/research.md, which names c1506e00; changes since c1506e00 are listed in baseline.md).",
  "history": [
   "2026-12-03: owner asked for 100 new research features: more open-access PDF evidence per reason and a combined argument across the 20 claims.",
   {
@@ -3575,19 +3612,19 @@
   },
   {
    "date": "2026-12-03",
-   "event": "RP-038,RP-039,RP-040,RP-041,RP-118: implemented_awaiting_rereview - C01 Phase B implement+converge committed 8ce325d7; independent re-review next"
+   "event": "RP-038,RP-039,RP-040,RP-041,RP-118: implemented_awaiting_rereview - C01 Phase B implement+converge committed 70d8b377; independent re-review next"
   },
   {
    "date": "2026-12-03",
-   "event": "RP-042,RP-043,RP-044,RP-045,RP-119: implemented_awaiting_rereview - C02 Phase B committed 5849d180; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
+   "event": "RP-042,RP-043,RP-044,RP-045,RP-119: implemented_awaiting_rereview - C02 Phase B committed 69c1ce36; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
   },
   {
    "date": "2026-12-03",
-   "event": "RP-066,RP-067,RP-068,RP-069,RP-125: implemented_awaiting_rereview - C08 Phase B committed 9bf8c347; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
+   "event": "RP-066,RP-067,RP-068,RP-069,RP-125: implemented_awaiting_rereview - C08 Phase B committed 5e3327fe; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
   },
   {
    "date": "2026-12-03",
-   "event": "RP-086,RP-087,RP-088,RP-089,RP-130: specified - C13 Phase A committed b4ad3136; Phase B started"
+   "event": "RP-086,RP-087,RP-088,RP-089,RP-130: specified - C13 Phase A committed 388dd989; Phase B started"
   },
   {
    "date": "2026-12-03",
@@ -4267,7 +4304,7 @@
   },
   {
    "date": "2026-12-03",
-   "event": "RP-120: done - closed: T050 integrate.py red-team side done (4edc693b); C03 argument reviewed through review-round8-C03; R1 candidate 2607.06296 under separate review"
+   "event": "RP-120: done - closed: T050 integrate.py red-team side done (3dc20cd6); C03 argument reviewed through review-round8-C03; R1 candidate 2607.06296 under separate review"
   },
   {
    "date": "2026-12-04",
@@ -4296,17 +4333,17 @@
   {
    "date": "2026-12-05",
    "feature": "RP-181",
-   "event": "done: 1086 scanned lines classified (history 845, protected 241, updated 0, noted 0, gone 0); no research-owned line instructs a reader to run a deleted script, so no document was edited; 1086/1086 lines byte-identical to eac7a8875; governance/docs ctest not run (no Release build in the research worktree)"
+   "event": "done: 1086 scanned lines classified (history 845, protected 241, updated 0, noted 0, gone 0); no research-owned line instructs a reader to run a deleted script, so no document was edited; 1086/1086 lines byte-identical to 882619313; governance/docs ctest not run (no Release build in the research worktree)"
   },
   {
    "date": "2026-12-05",
    "feature": "RP-180",
-   "event": "post-pin: engineering merged RP-180 #1 (eol=lf .gitattributes) and #7 (regression.x1_census) at main 81d9f14a; research re-recorded 3 CRLF-hashed manifest entries as LF (c26270ad); Table A1 rows 20-21, mismatch item 27"
+   "event": "post-pin: engineering merged RP-180 #1 (eol=lf .gitattributes) and #7 (regression.x1_census) at main abe6b4e4; research re-recorded 3 CRLF-hashed manifest entries as LF (8bd57d25); Table A1 rows 20-21, mismatch item 27"
   },
   {
    "date": "2026-12-05",
    "feature": "RP-182",
-   "event": "started: engineering request after main d1175cdc0 (scripts/r6 -> scripts/experiments)"
+   "event": "started: engineering request after main 4a585afd5 (scripts/r6 -> scripts/experiments)"
   },
   {
    "date": "2026-12-05",
@@ -4316,7 +4353,7 @@
   {
    "date": "2026-12-05",
    "feature": "RP-179",
-   "event": "post-pin: portable math (RP-179 C20) merged on main 65f65e1d; Table A1 row 22, mismatch item 28"
+   "event": "post-pin: portable math (RP-179 C20) merged on main b9fd5893; Table A1 row 22, mismatch item 28"
   },
   {
    "date": "2026-12-05",
@@ -4362,6 +4399,36 @@
    "date": "2026-12-05",
    "feature": "RP-185",
    "event": "opened from the engineering list of research scripts that lose MIDI; starts after the history rewrite"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-186",
+   "event": "owner confirmed the doc-layout scope in the research session and widened it (\"move everything that is not standard github stuff\"); engineering agreed the order (research/doc-layout first, then two engineering follow-up slots, one merge)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-187",
+   "event": "opened after the history rewrite (main 745d60617, research/paper 50d5c6d9f)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-185",
+   "event": "done and merged: research scripts keep every song (.mid plus sources, songs/index.csv); paper artifact-manifest script hashes are left as historical records of the pinned run"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-187",
+   "event": "done: research commit citations re-pointed after the history rewrite; 34 ids in frozen or hash-pinned text stay pre-rewrite and need engineering's map (or a published resolution note) to resolve"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-187",
+   "event": "owner instruction (engineering session, relayed by the engineering lead): re-point the remaining frozen citations and delete the map; 72 ids in 14 files re-pointed (frozen or hash-pinned files and the generator text that renders them); proof map-substituted old bytes == new bytes for every file; 42 entry hashes and decision-rules sha256 unchanged; preregistration.json and x8-plan.md hashes updated in artifact-manifest.json and x8-results.json"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-186",
+   "event": "research side done on research/doc-layout (f33a6f9b); engineering merges it with its two follow-up slots between gates; about 10 docs/governance checks fail on the branch alone until then"
   }
  ]
 }

@@ -2,7 +2,7 @@
 
 1. `python -I out/rp181/rp181_classify.py --check` reports every scan line with exactly one class and the class counts
    summing to the scan total (1086).
-2. For every history or protected decision, the line text equals `git show eac7a8875:<file>` at that line (or the line
+2. For every history or protected decision, the line text equals `git show 882619313:<file>` at that line (or the line
    moved only because of an insertion above it in the same file).
 3. For every updated or noted decision, the new text names a successor that exists on origin/main (a file, CMake
    script, `mg_repo_check`/`mg_ledger` subcommand or CTest name) or states the retirement.

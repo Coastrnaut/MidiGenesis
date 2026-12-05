@@ -22,7 +22,7 @@ Answered by the agent with documented defaults (no owner gate; research output o
   red-team and contrary works whose full text was opened; an RP-176 note is a pointer, not a source: it counts only
   through the work it re-read (work key + locator).
 - Q: Which code tree do gap references use? → A: the research/paper worktree at the commit read (hash recorded per
-  theme file); a reference to the paper pin 6e97dd06 is allowed when it names that pin.
+  theme file); a reference to the paper pin f30c9b8d is allowed when it names that pin.
 - Q: How are the top 8 for the handoff chosen when scores tie? → A: by rubric score, ties broken by evidence
   strength, then smaller size, then direction id.
 - Q: Is there a minimum per theme in the merged list? → A: no per-theme minimum in the merged 12; each theme file
@@ -196,7 +196,7 @@ document (ready to be sent by the research lead).
 - "Read" sources come from the cached PDFs (`docs/lab/pdf`, `out/paper-cache`) or open-access full text; OpenAlex is
   used only through the shared throttled client.
 - Code gap references are read from the research/paper worktree tree (which tracks main) and name its commit hash;
-  the paper pin 6e97dd06 may be cited instead where the gap concerns the audited build.
+  the paper pin f30c9b8d may be cited instead where the gap concerns the audited build.
 - RP-176 re-read files arrive in parallel; theme agents use what exists when they run and the lead re-scans at
   merge time.
 - Size estimates are agent hours: S <= 1 h, M <= 3 h, L > 3 h (must be split).
