@@ -238,7 +238,7 @@ needed for either.
   process docs MUST name the successor commands; `CLAUDE.md` throughput rule 1 MUST say MG-869 was pulled forward by
   the owner on 2026-12-05 while MG-866 still waits on its product predecessors.
 - **FR-012**: The checks MUST be standard C++20 inside `mg_repo_check` (Qt-free, offline with zero outbound
-  connections, no provider contact, 0 USD, no process start, no writes to the repository), and the CMake changes MUST
+  connections, no provider contact, 0 USD, no process start, no writes to the repository, under 5 seconds on the repository), and the CMake changes MUST
   follow the portable rule (no `cmd`, `powershell`, Windows-only CMake commands).
 - **FR-013**: The evidence `.autonomy/evidence/MG-869/allowlist.md` MUST record the guard's output on the merged tree,
   the allowlist with reasons, every file that is neither ported nor in a permanent place with its pending successor,
