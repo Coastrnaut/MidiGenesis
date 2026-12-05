@@ -1,12 +1,14 @@
 // Studio command catalog (MG-684, R6-062): mg.studio.catalog/1 built at run time from the registration table, its
 // completeness check, the group filter, the generated documentation page and parameter validation. See studio_catalog.h.
-// Qt-free and network-free: mg_core JSON plus the mg_mcp schema validator (draft 2020-12 subset).
+// Qt-free and network-free: mg_core only. Run-time validation uses the mg_core JSON-Schema validator (mg::ai), a superset
+// of the MCP draft 2020-12 subset; that every catalog schema stays inside the MCP subset is asserted by
+// core.r6_studio_catalog_schema (the cli layer may not include midigenesis/mcp/ headers: rule cli-core-only, ADR 0006).
 #include "studio_catalog.h"
 
 #include <set>
 #include <sstream>
 
-#include "midigenesis/mcp/schema_validator.h"
+#include "midigenesis/ai/structured.h"
 
 namespace mg::studio {
 
@@ -72,11 +74,10 @@ bool knownPlaceholders(const std::string& arg) {
 // Parameter schemas: the validator subset, an object root that refuses unknown parameters (additionalProperties false);
 // nested objects may stay open (for example the workspace command params of `do`).
 bool paramsSchemaOk(const Json& s) {
-    mcp::SchemaRules loose;
-    loose.requireBounds = false;
-    return s.isObject() && mcp::checkSchema(s, loose).empty() && s["type"].asString() == "object" && s["additionalProperties"].isBool() &&
-           !s["additionalProperties"].asBool();
+    return s.isObject() && s["type"].asString() == "object" && s["additionalProperties"].isBool() && !s["additionalProperties"].asBool();
 }
+
+bool outputSchemaOk(const Json& s) { return s.isObject() && s["type"].isString(); }
 
 Json entryJson(const CommandRow& row) {
     const CatalogInfo& c = row.catalog;
@@ -176,9 +177,7 @@ std::vector<std::string> entryProblems(const CommandRow& row) {
     const CatalogInfo& c = row.catalog;
     if (row.summary.empty()) add("summary");
     if (!paramsSchemaOk(c.params)) add("params_schema");
-    mcp::SchemaRules loose;
-    loose.requireBounds = false;
-    if (!c.output.isObject() || !mcp::checkSchema(c.output, loose).empty()) add("output_schema");
+    if (!outputSchemaOk(c.output)) add("output_schema");
     if (c.sideEffect != "read" && c.sideEffect != "propose" && c.sideEffect != "write" && c.sideEffect != "provider") add("side_effect");
     if (c.baseRevision != "none" && c.baseRevision != "optional" && c.baseRevision != "required") add("base_revision");
     for (const auto& o : c.outcomes)
@@ -237,9 +236,9 @@ Result<Json> catalogForWords(const Registry& registry, const HostInfo& host, con
 Status validateParams(const CommandRow& row, const Json& params) {
     const Json& schema = row.catalog.params;
     if (!paramsSchemaOk(schema)) return okStatus();  // incomplete rows: reported elsewhere
-    const auto issues = mcp::validate(schema, params);
-    if (issues.empty()) return okStatus();
-    return Status::fail(kInvalidParamsCode, "params" + issues[0].path + ": " + issues[0].message + " (see studio " + row.name +
+    const auto issue = ai::validateJsonSchema(params, schema);
+    if (!issue) return okStatus();
+    return Status::fail(kInvalidParamsCode, "params" + issue->path + ": " + issue->message + " (see studio " + row.name +
                                                 " --help --json); nothing was run");
 }
 
