@@ -34,6 +34,20 @@ definitions (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md,
 **Who**: people and agents using the MidiGenesis CLI and MCP tools (through the analyses that call the key module),
 theory checkers and experiment runners in Round 6.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: What is the default mode for existing callers? → A: Unchanged. The adherence instrument keeps calling the existing
+  key estimate as it does on main (its "notes only" variant), the metrics keep the existing estimate's default
+  (`shipped`); new realised-key checks use `notes_only` (FR-016).
+- Q: Why keep the bass weight in `notes_only`? → A: It reads only notes and track roles, never the chord map; it is
+  documented as a deviation from pure pitch-class counting, and E52 measures `bass_weight` 1.0 as an ablation (FR-007).
+- Q: Where does the module live? → A: In the analysis module of the Qt-free core, next to the existing key estimate;
+  theory checkers call it through its public header (FR-001, FR-014).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-014).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Shipped mode reproduces today's key estimate exactly (Priority: P1)
