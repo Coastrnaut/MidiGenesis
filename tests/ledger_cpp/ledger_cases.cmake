@@ -1,40 +1,49 @@
-# Fixed expected-output harness for mg_ledger (MG-870, MG-869b; replaces the ledger.py differential harness of MG-837
-# and MG-838, tests/ledger_cpp/ledger_diff.cmake). For every case it builds a scratch copy of the real ledger with the
-# case's planted change, runs one mg_ledger command on it and compares a fingerprint of the run with the case's fixture
-# under EXPECTED: the exit code, stdout (normalized), whether the ledger copy changed (and if so the SHA-256 and line
-# count of its change, the `git diff --no-index -U0` lines without headers) and the SHA-256 of each COMPARE_FILES
-# output. The fixtures were recorded at the base commit of MG-870, where the differential harness showed every case
-# byte-identical to scripts/ledger.py (.autonomy/evidence/MG-870/parity.md). A different fingerprint, a wrong exit
-# code or a missing expected message fails. cmake -P; CMake and git only (portable rule, owner 2026-12-04).
+# Fixed expected-output harness for mg_ledger (MG-870; replaces the Python differential harness of MG-837 and
+# MG-838). For every case it builds a scratch copy of the pinned ledger with the case's planted change, runs one
+# mg_ledger command on it and compares a fingerprint of the run with the case's fixture
+# EXPECTED/<case set>/<case>.txt: the exit code, stdout (normalized), whether the ledger copy changed (and if so the
+# SHA-256 and line count of its change, the `git diff --no-index -U0` lines without headers) and the SHA-256 of each
+# COMPARE_FILES output. The fixtures were recorded on the pinned commit right after a differential run in which the
+# retired Python ledger tool and mg_ledger gave the same result for every case (parity record:
+# specs/870-mg-870-retire-ledger-py-and-feature-evidence-py/parity.md). A different fingerprint, a wrong exit code, a
+# missing expected message or a missing fixture fails. cmake -P; CMake and git only (portable rule, owner 2026-12-04).
 #
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> -DCOMMAND=<arg|arg...> -DEXPECTED=<fixture dir>
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> -DEXPECTED=<fixture root, tests/ledger_cpp/expected>
 #   [-DLEDGER_REV=<rev>] (the cases start from the ledger of this commit, `git show <rev>:.autonomy/ledger.json`,
-#   instead of the working tree's, so later ledger records never change a fixture; CTest pins the MG-870 base commit)
-#   [-DCASES=<case.cmake|case.cmake...>] (empty: the unmodified real ledger only, fixture "real")
+#   instead of the working tree's, so later ledger records never change a fixture; CTest passes the pinned commit)
+#   [-DCASES=<case.cmake|case.cmake...>] (cases may come from several sets; empty: the unmodified ledger only,
+#   fixture EXPECTED/real.txt) [-DCOMMAND=<arg|arg...>] (arguments of cases without CASE_ARGS; default `validate`)
 #   [-DREPORT=<markdown file>] [-DPERTURB=<case.cmake applied to the input after the case>] (harness negative test)
-#   [-DNATIVE_EOL=ON] (convert the input to the platform newline first, for commands that write the ledger)
-#   [-DWRITES=ON] (the command may change the ledger; otherwise a changed copy fails)
-#   [-DFIXED_NOW=<YYYY-MM-DDTHH:MM:SS+00:00>] (MG_LEDGER_NOW: the time the command writes)
-#   [-DRECORD=ON] (write the fixtures instead of comparing; for a deliberate behaviour change only, reviewed in the diff)
+#   [-DRECORD=ON] (write the fixtures instead of comparing; for a deliberate behaviour change only, reviewed in the
+#   diff and listed in the parity record)
+#
+# Run options follow the case's set folder: record, set, commands and extend run on a platform-newline copy, may write
+# the ledger and use the fixed clock FIXED_TIME (MG_LEDGER_NOW); lint uses the fixed clock only; validate and reports
+# use neither. -DNATIVE_EOL=ON, -DWRITES=ON and -DFIXED_NOW=<time> add an option to every set.
 #
 # A case file runs with these variables: doc (ledger text, edit it in place, e.g. with string(JSON ... SET)),
 # CASE_DIR (private scratch folder), REPO, HEAD (full revision of REPO). It may set CASE_ENV (extra NAME=value
 # environment), EXPECT (text the stdout must contain), EXPECT_EXIT (default 1), EXPECT_EMPTY_STDOUT (ON where the
-# command stops with an internal error), CASE_ARGS (the command arguments of this case instead of -DCOMMAND; `@SIDE@`
-# becomes the case's output folder, written as `@SIDE@` in stdout before comparing), COMPARE_FILES (file names under
-# the output folder fingerprinted by SHA-256), CASE_WRITES (ON/OFF: overrides -DWRITES) and EXPECT_UNCHANGED (ON: the
-# copy must equal the input, for refused write commands) and CASE_STDOUT_DROP (a regular expression for the start of
-# a line, without `^`: each stdout line starting with a match is fingerprinted as `<line dropped>`, for lines that
+# command stops with an internal error), CASE_ARGS (the command arguments of this case; `@SIDE@` becomes the case's
+# output folder, written as `@SIDE@` in stdout before comparing), COMPARE_FILES (file names under the output folder
+# fingerprinted by SHA-256), CASE_WRITES (ON/OFF: overrides the set's write option), EXPECT_UNCHANGED (ON: the copy
+# must equal the input, for refused write commands) and CASE_STDOUT_DROP (a regular expression for the start of a
+# line, without `^`: each stdout line starting with a match is fingerprinted as `<line dropped>`, for lines that
 # depend on the growing plan).
-# Normalization of stdout: CRLF as LF; the output folder as @SIDE@, the case folder as @CASE@, the repository as @REPO@
-# and its HEAD revision as @HEAD@ (each in its plain and native forms).
+# Normalization of stdout: CRLF as LF; the line `info: local evidence not available ...` removed (local evidence is
+# gitignored, so it depends on the machine); the output folder as @SIDE@, the case folder as @CASE@, the repository
+# as @REPO@ and its HEAD revision as @HEAD@ (each in its plain and native forms).
 cmake_minimum_required(VERSION 3.28)
-foreach(_v MG_LEDGER REPO SCRATCH COMMAND EXPECTED)
+foreach(_v MG_LEDGER REPO SCRATCH EXPECTED)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
         message(FATAL_ERROR "ledger_cases.cmake: -D${_v}= is required")
     endif()
 endforeach()
-string(REPLACE "|" ";" _command "${COMMAND}")
+set(_command validate)
+if(DEFINED COMMAND AND NOT "${COMMAND}" STREQUAL "")
+    string(REPLACE "|" ";" _command "${COMMAND}")
+endif()
+set(FIXED_TIME "2026-12-04T12:00:00+00:00")
 set(_cases "")
 if(DEFINED CASES AND NOT "${CASES}" STREQUAL "")
     string(REPLACE "|" ";" _cases "${CASES}")
@@ -88,12 +97,37 @@ function(_mg_ledger_change before after out_sha out_lines diff_file)
 endfunction()
 
 function(_mg_run_case case_file)
+    set(set_name "")
     if(case_file STREQUAL "")
         set(name "real")
     else()
         get_filename_component(name "${case_file}" NAME_WE)
+        get_filename_component(set_dir "${case_file}" DIRECTORY)
+        get_filename_component(set_name "${set_dir}" NAME)
     endif()
-    set(CASE_DIR "${SCRATCH}/${name}")
+    # run options of the case's set (see the header)
+    set(native_eol "${NATIVE_EOL}")
+    set(writes "${WRITES}")
+    set(now "")
+    if(DEFINED FIXED_NOW AND NOT FIXED_NOW STREQUAL "")
+        set(now "${FIXED_NOW}")
+    endif()
+    if(set_name MATCHES "^(record|set|commands|extend)$")
+        set(native_eol ON)
+        set(writes ON)
+        set(now "${FIXED_TIME}")
+    elseif(set_name STREQUAL "lint")
+        set(now "${FIXED_TIME}")
+    endif()
+    if(set_name STREQUAL "")
+        set(CASE_DIR "${SCRATCH}/${name}")
+        set(fixture "${EXPECTED}/${name}.txt")
+        set(label "${name}")
+    else()
+        set(CASE_DIR "${SCRATCH}/${set_name}/${name}")
+        set(fixture "${EXPECTED}/${set_name}/${name}.txt")
+        set(label "${set_name}/${name}")
+    endif()
     set(side "${CASE_DIR}/out")
     file(MAKE_DIRECTORY "${side}")
     set(doc "${_base_doc}")
@@ -103,7 +137,7 @@ function(_mg_run_case case_file)
     set(EXPECT_EMPTY_STDOUT OFF)
     set(CASE_ARGS "")
     set(COMPARE_FILES "")
-    set(CASE_WRITES "${WRITES}")
+    set(CASE_WRITES "${writes}")
     set(EXPECT_UNCHANGED OFF)
     set(CASE_STDOUT_DROP "")
     if(NOT case_file STREQUAL "")
@@ -115,7 +149,7 @@ function(_mg_run_case case_file)
     if(DEFINED PERTURB AND NOT PERTURB STREQUAL "")
         include("${PERTURB}")
     endif()
-    if(NATIVE_EOL AND CMAKE_HOST_WIN32)
+    if(native_eol AND CMAKE_HOST_WIN32)
         string(REPLACE "\r\n" "\n" doc "${doc}")
         string(REPLACE "\n" "\r\n" doc "${doc}")
     endif()
@@ -130,14 +164,15 @@ function(_mg_run_case case_file)
         string(REPLACE "@SIDE@" "${side}" args "${CASE_ARGS}")
     endif()
     set(clock_env "")
-    if(DEFINED FIXED_NOW AND NOT FIXED_NOW STREQUAL "")
-        set(clock_env "MG_LEDGER_NOW=${FIXED_NOW}")
+    if(NOT now STREQUAL "")
+        set(clock_env "MG_LEDGER_NOW=${now}")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${copy}" ${clock_env} ${CASE_ENV}
             "${MG_LEDGER}" --root "${REPO}" ${args}
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 600)
     string(REPLACE "\r\n" "\n" out "${out}")
     set(out_raw "${out}")
+    string(REGEX REPLACE "(^|\n)info: local evidence not available[^\n]*\n?" "\\1" out "${out}")
     if(NOT CASE_STDOUT_DROP STREQUAL "")
         string(REGEX REPLACE "(^|\n)${CASE_STDOUT_DROP}[^\n]*" "\\1<line dropped>" out "${out}")
     endif()
@@ -181,7 +216,6 @@ function(_mg_run_case case_file)
     if(NOT CASE_WRITES AND NOT h_out STREQUAL h_in)
         list(APPEND problems "a read-only command changed the ledger copy")
     endif()
-    set(fixture "${EXPECTED}/${name}.txt")
     set(first "-")
     if(RECORD)
         file(WRITE "${fixture}" "${fp}")
@@ -218,22 +252,25 @@ function(_mg_run_case case_file)
     endif()
     if(problems)
         list(JOIN problems "; " p)
-        message(STATUS "CASE ${name}: DIFFERENT ${p}")
+        message(STATUS "CASE ${label}: DIFFERENT ${p}")
         set(verdict "DIFFERENT")
-        set(_failures ${_failures} ${name} PARENT_SCOPE)
+        set(_failures ${_failures} ${label} PARENT_SCOPE)
         if(NOT err STREQUAL "")
             message(STATUS "  stderr: ${err}")
         endif()
     else()
-        message(STATUS "CASE ${name}: SAME (exit ${rc})")
+        message(STATUS "CASE ${label}: SAME (exit ${rc})")
         set(verdict "SAME")
     endif()
     string(REPLACE "|" "\\|" first "${first}")
-    set(_rows "${_rows}| ${name} | ${rc} | ${first} | ${verdict} |\n" PARENT_SCOPE)
+    set(_rows "${_rows}| ${label} | ${rc} | ${first} | ${verdict} |\n" PARENT_SCOPE)
+    math(EXPR n "${_ncases} + 1")
+    set(_ncases ${n} PARENT_SCOPE)
 endfunction()
 
 set(_failures "")
 set(_rows "")
+set(_ncases 0)
 if(NOT EXISTS "${EXPECTED}")
     file(MAKE_DIRECTORY "${EXPECTED}")
 endif()
@@ -254,7 +291,7 @@ if(NOT _nf EQUAL 0)
     message(FATAL_ERROR "ledger_cases.cmake: ${_nf} case(s) differ from their fixtures: ${_failures}")
 endif()
 if(RECORD)
-    message(STATUS "ledger_cases.cmake: fixtures recorded")
+    message(STATUS "ledger_cases.cmake: ${_ncases} fixtures recorded")
 else()
-    message(STATUS "ledger_cases.cmake: all cases SAME")
+    message(STATUS "ledger_cases.cmake: all ${_ncases} cases match")
 endif()

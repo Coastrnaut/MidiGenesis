@@ -34,7 +34,13 @@ if(DEFINED CASES AND NOT "${CASES}" STREQUAL "")
 endif()
 file(REMOVE_RECURSE "${SCRATCH}")
 file(MAKE_DIRECTORY "${SCRATCH}")
-file(READ "${REPO}/.autonomy/ledger.json" _base_doc)
+if(DEFINED LEDGER_REV AND NOT LEDGER_REV STREQUAL "")  # MG-870 parity run on the pinned ledger
+    execute_process(COMMAND git -C "${REPO}" show "${LEDGER_REV}:.autonomy/ledger.json"
+        OUTPUT_FILE "${SCRATCH}/base-ledger.json" RESULT_VARIABLE _rc TIMEOUT 120)
+    file(READ "${SCRATCH}/base-ledger.json" _base_doc)
+else()
+    file(READ "${REPO}/.autonomy/ledger.json" _base_doc)
+endif()
 execute_process(COMMAND git -C "${REPO}" rev-parse HEAD OUTPUT_VARIABLE HEAD OUTPUT_STRIP_TRAILING_WHITESPACE
     RESULT_VARIABLE _rc TIMEOUT 60)
 if(NOT _rc EQUAL 0)
