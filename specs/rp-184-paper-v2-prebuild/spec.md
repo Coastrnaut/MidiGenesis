@@ -53,6 +53,20 @@ Autonomous run: every question resolved with the recommended default (reversible
   `specs/rp-184-paper-v2-prebuild/status.md`. decision-rules.md is never edited after freezing; any departure
   from it when applied is a logged deviation in `docs/lab/paper/v2/deviation-log.md` (date, rule, reason, grade the
   rule gives, grade used).
+- Q: What does a `null` family outcome do to a reason? → A: Weakens: no link is added, the frozen "if null" wording
+  is applied and the reason is flagged conceded (narrowed), so it is graded at most B.
+- Q: What does a `contrary` family outcome do? → A: Falls: the frozen "if contrary" narrowing is applied, the entry is
+  recorded as a direct contrary link, and the reason is graded C (the tested statement keeps no empirical backing from
+  this round); if the narrowing is not applied the reason is D (an unanswered major objection).
+- Q: How do the E39 robustness labels and the E26 rerun modify a support? → A: Only a support labelled `robust` by E39
+  and reproduced by E26 adds a direct link; `mixed` adds an indirect counted link (cannot lift a reason to A);
+  `fragile` adds none and flags the reason conceded; a missing E39 label (E39 not run or primary not covered) counts as
+  `mixed`; an E26 difference for the entry turns any support into "holds" (no link).
+- Q: What about reasons a contrast entry lists in "Claims and reasons" but not in its family/moves? → A: Treated like a
+  non-contrast listing: never strengthened; the entry's frozen contrary narrowing, if triggered, flags the reason
+  conceded.
+- Q: Which outcome dominates when one reason has several mapped entries? → A: Apply every entry, then take the lowest
+  resulting reason grade (fall over weaken over hold over strengthen); links from supports are still added and reported.
 
 ## User Scenarios & Testing *(mandatory)*
 
