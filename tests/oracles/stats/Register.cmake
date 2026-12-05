@@ -45,3 +45,16 @@ set_tests_properties(oracle.study_statistics PROPERTIES PASS_REGULAR_EXPRESSION 
 # MG-287: independent Spearman, Kendall tau-b and Krippendorff alpha oracle on constructed data (no ratings).
 mg_oracle_stats_check(oracle.validity_statistics validity "$<TARGET_FILE:mg_core_tests>" validity_tool)
 set_tests_properties(oracle.validity_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
+
+# MG-623: melody-chord fit of the eight lab songs (read-only) against the lab fit definition, and the 160-bar probe's
+# section-contrast confidence; writes only under the build tree.
+add_test(NAME oracle.song_fit COMMAND ${CMAKE_COMMAND} "-DORACLE=$<TARGET_FILE:mg_oracle_stats>" -DKIND=song-fit
+    "-DTOOL=$<TARGET_FILE:midigenesis>" "-DLAB=${PROJECT_SOURCE_DIR}/docs/lab/songs" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_fit_oracle"
+    -P "${MG_STATS_ORACLE_DIR}/StatsOracle.cmake")
+set_tests_properties(oracle.song_fit PROPERTIES PASS_REGULAR_EXPRESSION "song_fit_oracle: OK" TIMEOUT 600)
+# MG-127: end-to-end reference song (128 BPM, D minor, 4/4, 160 bars, seven roles) from the CLI bundle.
+add_test(NAME e2e.reference_song COMMAND mg_oracle_stats reference-song "${MG_CLI_OUT}/Composition_cli")
+set_tests_properties(e2e.reference_song PROPERTIES FIXTURES_REQUIRED cli_bundle)
+# MG-019: SplitMix64 seeding plus xoshiro256** reference stream (seed 0).
+add_test(NAME oracle.rng_reference COMMAND mg_oracle_stats xoshiro 0)
+set_tests_properties(oracle.rng_reference PROPERTIES PASS_REGULAR_EXPRESSION "^0x99ec5f36cb75f2b4 ")

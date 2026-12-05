@@ -109,9 +109,7 @@ add_test(NAME cli.mgl_patch_flow COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:m
 if(Python3_FOUND)
     add_test(NAME oracle.cli_bundle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/bundle_oracle.py" "${MG_CLI_OUT}/Composition_cli")
     set_tests_properties(oracle.cli_bundle PROPERTIES FIXTURES_REQUIRED cli_bundle)
-    # MG-127: end-to-end reference song (128 BPM, D minor, 4/4, 160 bars, seven roles) from the CLI bundle
-    add_test(NAME e2e.reference_song COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/reference_song_check.py" "${MG_CLI_OUT}/Composition_cli")
-    set_tests_properties(e2e.reference_song PROPERTIES FIXTURES_REQUIRED cli_bundle)
+    # MG-127: e2e.reference_song moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
 endif()
 
 # MG-130/MG-131: visual interchange sample adapter (stdlib Python) over the checked-in v1 fixture and over the
