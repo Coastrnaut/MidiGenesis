@@ -1,7 +1,7 @@
-3,4d2
+# sort(ctest-names-before.txt) vs sort(ctest-names-after.txt); before = base commit 2ec72406 (1330 names), after = feature after the final merge of main c6b3a8f54 (1315 names)
+# governance.r6_install_without_python was added on main by another feature (registered in main's tree), not by MG-867
 < benchmark.round1_audit
 < benchmark.round1_audit_unit
-603,609d600
 < governance.evidence_map
 < governance.evidence_map_negative
 < governance.final_reconcile
@@ -9,17 +9,13 @@
 < governance.final_reconcile_round3_negative
 < governance.final_reconcile_round4_negative
 < governance.final_reconcile_round5_negative
-680a672
+> governance.r6_install_without_python
 > governance.r6_retired_checks_recorded
-698,699d689
 < governance.research_backlog
 < governance.research_backlog_negative
-702,703d691
 < governance.round3_migration
 < governance.round3_migration_negative
-706,707d693
 < governance.round4_migration
 < governance.round4_migration_negative
-709,710d694
 < governance.round5_migration
 < governance.round5_migration_negative
