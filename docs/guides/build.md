@@ -140,11 +140,15 @@ All three are on by default, change no compiled output and can be turned off at 
   Configure stops, naming the program and the fix, if a Qt test program without AUTOMOC has a meta-object macro or
   includes a generated `.moc` or `ui_` file (`build.autogen_guard`).
 
-To compare build times, use `scripts/build_timing.ps1 -Preset <windows-msvc|windows-msvc-core> -BinaryDir <new dir>
--Label <name> -OutDir <dir>`. It times configure, a clean build, a no-op build, three incremental builds (after
-touching a test source, a core source and `include/midigenesis/mgl/ast.h`), the test listing and the test run in a
-fresh directory. For every step it records the CPU load and the number of concurrent compiler processes. It runs
-everything at below-normal priority with `-j 8` by default.
+To compare build times, use `cmake -DPRESET=<windows-msvc|windows-msvc-core> -DBINARY_DIR=<new dir> -DLABEL=<name>
+-DOUT_DIR=<dir> -P cmake/build_timing.cmake`. It times configure, a clean build, a no-op build, three incremental
+builds (after touching a test source, a core source and `include/midigenesis/mgl/ast.h`), the test listing and the
+test run in a fresh directory, with `-j 8` by default, and writes `<dir>/<name>.json` plus one log per step. Other
+options (`STEPS`, `JOBS`, `SOURCE_ROOT`, `CONFIG`, `TARGET`, `CONFIGURE_ARGS`, the touch files, `STEP_TIMEOUT`) are
+listed in the script's header. It is a portable CMake script, so it no longer records the host CPU load or the number
+of concurrent compiler processes during a step (both need operating-system APIs), and it sets no priority of its own:
+the programs inherit the caller's priority, so start it at below-normal priority while a gate runs (for example
+`start /belownormal /wait /b cmake ... -P cmake/build_timing.cmake` from a Command Prompt).
 
 ## 4. Qt-free core proof (optional)
 

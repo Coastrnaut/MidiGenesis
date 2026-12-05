@@ -1,0 +1,15 @@
+{
+  "note": "MG-864 (R6-288): field lists of the CMake runners' reports = the PowerShell runners' fields minus host sampling (data-model.md).",
+  "timing": ["label", "preset", "configuration", "target", "configure_args", "jobs", "priority", "source_revision",
+             "source_dirty", "binary_dir", "logical_processors", "vs_projects", "autogen_projects",
+             "compiler_cache_status", "steps"],
+  "timing_step": ["step", "command", "exit_code", "started_utc", "seconds", "log"],
+  "timing_dropped_step": ["host_before", "host_after", "samples", "cpu_load_mean", "cpu_load_max", "cl_max", "msbuild_max"],
+  "campaign": ["schema", "label", "startedUtc", "command", "exitCode", "wallSecondsMeasuredByScript",
+               "logicalProcessors", "campaignReport", "notes"],
+  "campaign_dropped": ["processCpuSecondsAtExit", "averageCpuPercentOfMachineOverWall", "sampleIntervalMs",
+                       "cpuPercentOfMachineSamples", "peakWorkingSetMiBSampled", "nvidiaSmiAvailable", "gpuName",
+                       "gpuUtilPercentSamples", "gpuMemUsedMiBSamples"],
+  "campaign_report": ["status", "stopReason", "jobsCompleted", "jobsTotal", "jobsRunThisSession", "resumed", "session",
+                      "totals"]
+}
