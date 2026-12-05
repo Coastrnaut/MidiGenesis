@@ -208,7 +208,7 @@ def round6_cfg(n_new: int) -> dict:
         "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round5.md",
         "manifest": "docs/lab/engineering/rounds/round6/ledger-append.json",
         "owner_plan": "docs/lab/round6/round6-plan.md", "format": "midigenesis.round6.ledger_append_provenance",
-        "requires": "round5", "audit": "round6_migration_check.py",
+        "requires": "round5", "audit": "ctest --preset windows-msvc-release -R governance.round6_migration",
         "scope_note": (f"Round 6 owner started after MG-643; the {BASELINE} prior records are preserved exactly as data "
                        f"(digest baseline_records_sha256 at baseline_revision); {n_new} new records appended pending "
                        "by `ledger.py extend --round 6` with MG ids assigned in the proposal's mg_order; never "

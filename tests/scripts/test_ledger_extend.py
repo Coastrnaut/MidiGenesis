@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ledger as L  # noqa: E402
 import feature_evidence  # noqa: E402
-import final_reconcile  # noqa: E402
 
 
 def handoff_check(root, ledger):
@@ -459,30 +458,6 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(post_areas.pop("round4", None), "pending")
             self.assertNotIn("round4", results[0]["areas"])
             self.assertEqual(results[0]["areas"], post_areas, "Round 4 records do not change the other areas")
-
-    def test_final_reconciliation_both_states(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / "ledger.json"
-            p.write_text(json.dumps(self.pre), encoding="utf-8")
-            rec = final_reconcile.Reconciler(ROOT, head(), ledger_path=p)
-            r = rec.run()
-            self.assertEqual(r["errors"], [], r["errors"][:5])
-            self.assertEqual(r["scope"]["last"], "MG-581")
-            # MG-611 owner amendment and, since MG-612, the Round 5 plan entries are planned too
-            last = L.round6_planned_last()  # Round 6 amendments of the id map included
-            self.assertEqual(r["planned"]["ids"], f"MG-582..MG-{last:03d}")
-            self.assertEqual(r["planned"]["count"], last - 581)
-            p.write_text(json.dumps(self.post), encoding="utf-8")
-            r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
-            self.assertEqual(r["scope"]["last"], "MG-610")
-            self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4])
-            self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 29])
-            self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")  # MG-612
-            self.assertEqual(r["rounds"][2]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round3.md")
-            # until the lead regenerates the evidence index, only the 29 new IDs are missing from it
-            other = [e for e in r["errors"] if not (e["rule"] == "R11" and e["id"] in R4_IDS)]
-            self.assertEqual(other, [], other[:5])
-
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

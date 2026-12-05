@@ -461,7 +461,7 @@ RoundCfg round6Cfg(long long n) {
     return RoundCfg{6, FIRST, FIRST + n - 1, BASELINE, "docs/lab/engineering/autocreator.md",
                     "docs/lab/engineering/rounds/archive/autocreator-round5.md",
                     "docs/lab/engineering/rounds/round6/ledger-append.json", "docs/lab/round6/round6-plan.md",
-                    "midigenesis.round6.ledger_append_provenance", "round5", "round6_migration_check.py",
+                    "midigenesis.round6.ledger_append_provenance", "round5", "ctest --preset windows-msvc-release -R governance.round6_migration",
                     "Round 6 owner started after MG-643; the " + std::to_string(BASELINE) +
                         " prior records are preserved exactly as data (digest baseline_records_sha256 at "
                         "baseline_revision); " + std::to_string(n) +

@@ -901,7 +901,7 @@ ROUND4 = {
     "scope_note": ("Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved exactly as "
                    "data (digest baseline_records_sha256 at baseline_revision); 29 new records appended pending by "
                    "`ledger.py extend --round 4`; never re-append."),
-    "round": 4, "requires": None, "audit": "round4_migration_check.py",
+    "round": 4, "requires": None, "audit": "python scripts/ledger.py validate",
 }
 NEXT_ACTION_NEW = "bind feature and execute actual SpecKit workflow"
 # MG-611: owner amendments to Round 4 (ID -> date of the owner's chat request), appended after MG-610 in both plan
@@ -914,7 +914,7 @@ ROUND5 = {
     "round": 5, "first": 612, "last": 643, "baseline_count": 611, "plan": "autocreator.md",
     "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round4.md", "manifest": "docs/lab/engineering/rounds/round5/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round5/round5-plan.md", "format": "midigenesis.round5.ledger_append_provenance",
-    "requires": "round4", "audit": "round5_migration_check.py",
+    "requires": "round4", "audit": "python scripts/ledger.py validate",
     "scope_note": ("Round 5 (full songs and albums with Claude and Qwen) owner approved 2026-12-03; the 611 prior records "
                    "(Round 4 owner amendment MG-611 included) are preserved exactly as data (digest "
                    "baseline_records_sha256 at baseline_revision); 32 new records appended pending by "
@@ -929,7 +929,7 @@ ROUND6 = {
     "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round5.md",
     "manifest": "docs/lab/engineering/rounds/round6/ledger-append.json",
     "owner_plan": "docs/lab/round6/round6-plan.md", "format": "midigenesis.round6.ledger_append_provenance",
-    "requires": "round5", "audit": "round6_migration_check.py",
+    "requires": "round5", "audit": "ctest --preset windows-msvc-release -R governance.round6_migration",
     "id_map": "docs/lab/engineering/rounds/round6/id-map.json",
     "scope_note": ("Round 6 owner started after MG-643; the 643 prior records are preserved exactly as data (digest "
                    "baseline_records_sha256 at baseline_revision); 184 new records appended pending by "
@@ -1261,7 +1261,7 @@ def cmd_extend(a) -> int:
     print(f"extended round {cfg['round']}: {len(new)} records appended ({span}); {cfg['baseline_count']} prior records "
           "unchanged")
     print("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
-          f"python -I scripts/{cfg['audit']} check")
+          f"{cfg['audit']}")  # MG-867: the audit command itself (round 3-5 audits retired)
     return 0
 
 
@@ -1551,7 +1551,7 @@ def cmd_amend_round6(a) -> int:
     print(f"amended round 6: {len(am['ids'])} records appended pending ({span}, amendment {am['name']}); "
           f"{am['base_count']} prior records unchanged")
     print("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
-          "python -I scripts/round6_migration_check.py check")
+          "ctest --preset windows-msvc-release -R governance.round6_migration")
     return 0
 
 

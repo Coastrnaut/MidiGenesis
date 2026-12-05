@@ -8,7 +8,7 @@
 // performance gate manifest, the newest MG-570 gate evidence report (verify-*.json), the hosted CI workflow files and
 // the MG-299 packaging review. verify: exit 1 on an integrity error, 2 when an input is missing or unreadable; write:
 // docs/lab/engineering/release/release-readiness.json and .md (byte-identical to the Python tool); check: exit 1 when
-// stale; summary: one JSON line for scripts/final_reconcile.py and the ledger extension tests.
+// stale; summary: one JSON line for the ledger extension tests (MG-867: the final reconciliation that read it is retired).
 // Rules: RR1 area ID not in the ledger; RR2 fake pass; RR3 real-validation pass without real evidence or with mock
 // evidence; RR4 a git tag exists or MG-135 is recorded as pass. Tags are read from the repository files (loose refs and
 // packed-refs), so the program starts no process. Never contacts a network service, never creates tags or releases.
@@ -82,7 +82,7 @@ const std::map<std::string, std::string>& realGates() {
     };
     return g;
 }
-// scripts/final_reconcile.py ROUND4_AMENDMENTS, MOCK_KEYS, MOCK_PROVIDERS (verbatim copies).
+// ROUND4_AMENDMENTS, MOCK_KEYS, MOCK_PROVIDERS of the retired final reconciliation (verbatim copies).
 const std::vector<std::string> ROUND4_AMENDMENTS = {"MG-611"};
 const std::set<std::string> MOCK_KEYS = {"mock", "is_mock", "fake", "is_fake", "simulated", "is_simulated"};
 const std::set<std::string> MOCK_PROVIDERS = {"mock", "fake", "simulated", "stub"};
@@ -95,14 +95,14 @@ struct Fatal : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
 
-// final_reconcile.MOCK_WORD = re.compile(r"mock|fake|simulat", re.I)
+// MOCK_WORD of the retired final reconciliation: re.compile(r"mock|fake|simulat", re.I)
 bool mockWord(std::string_view s) {
     const std::string l = asciiLower(s);
     return l.find("mock") != std::string::npos || l.find("fake") != std::string::npos ||
            l.find("simulat") != std::string::npos;
 }
 
-// final_reconcile.mock_marker
+// mock_marker of the retired final reconciliation
 std::optional<std::string> mockMarker(const Value& obj, int depth = 0) {
     if (depth > 40) return std::nullopt;
     if (obj.isObj()) {

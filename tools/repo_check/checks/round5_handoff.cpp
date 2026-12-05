@@ -36,11 +36,13 @@ const char* const kSections[] = {"## Status",          "## What changed in Round
 const std::vector<std::string> kAllowed = {"pass",       "merged, record pending", "pending merge",
                                            "owner hold", "blocked",                "in progress"};
 const char* const kHoldNames[] = {"OD-4", "MG-642", "MG-621", "MG-609"};
+// MG-867: the final reconciliation command is no longer required (retired; docs/lab/engineering/rounds/round6/
+// retired-checks.md).
 const char* const kResume[] = {"git pull --ff-only origin main", "python scripts/ledger.py validate",
-                               "python -I scripts/final_reconcile.py verify", "python -I scripts/round5_handoff_check.py"};
+                               "python -I scripts/round5_handoff_check.py"};
 const char* const kPromptNames[] = {"CLAUDE.md", ".autonomy/ledger.json",
                                     "docs/lab/engineering/rounds/round5/round5-plan.md"};
-// ROUND5_OWNER_CHECKS keys of scripts/final_reconcile.py (verbatim copy, in order).
+// ROUND5_OWNER_CHECKS keys of the retired final reconciliation (verbatim copy, in order; MG-867).
 const char* const kRound5OwnerChecks[] = {"REAL-SONG-R5", "BLIND-LISTENING-R5", "PROMPT-AB-R5"};
 
 struct Missing {

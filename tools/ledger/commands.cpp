@@ -673,7 +673,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
                         "docs/lab/engineering/rounds/archive/autocreator-round3.md",
                         "docs/lab/engineering/rounds/round4/ledger-append.json",
                         "docs/lab/engineering/rounds/round4/round4-plan.md",
-                        "midigenesis.round4.ledger_append_provenance", "", "round4_migration_check.py",
+                        "midigenesis.round4.ledger_append_provenance", "", "python scripts/ledger.py validate",
                         "Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved "
                         "exactly as data (digest baseline_records_sha256 at baseline_revision); 29 new records "
                         "appended pending by `ledger.py extend --round 4`; never re-append.",
@@ -683,7 +683,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
                         "docs/lab/engineering/rounds/archive/autocreator-round4.md",
                         "docs/lab/engineering/rounds/round5/ledger-append.json",
                         "docs/lab/engineering/rounds/round5/round5-plan.md",
-                        "midigenesis.round5.ledger_append_provenance", "round4", "round5_migration_check.py",
+                        "midigenesis.round5.ledger_append_provenance", "round4", "python scripts/ledger.py validate",
                         "Round 5 (full songs and albums with Claude and Qwen) owner approved 2026-12-03; the 611 "
                         "prior records (Round 4 owner amendment MG-611 included) are preserved exactly as data "
                         "(digest baseline_records_sha256 at baseline_revision); 32 new records appended pending by "
@@ -697,7 +697,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
         return RoundCfg{6, 644, 827, 643, "docs/lab/engineering/autocreator.md",
                         "docs/lab/engineering/rounds/archive/autocreator-round5.md",
                         "docs/lab/engineering/rounds/round6/ledger-append.json", "docs/lab/round6/round6-plan.md",
-                        "midigenesis.round6.ledger_append_provenance", "round5", "round6_migration_check.py",
+                        "midigenesis.round6.ledger_append_provenance", "round5", "ctest --preset windows-msvc-release -R governance.round6_migration",
                         "Round 6 owner started after MG-643; the 643 prior records are preserved exactly as data "
                         "(digest baseline_records_sha256 at baseline_revision); 184 new records appended pending by "
                         "`ledger.py extend --round 6` with MG ids assigned in the proposal's mg_order; never "
@@ -1137,8 +1137,8 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
     saveLedger(P.ledger, *out, L.crlf, nowIso());
     printLine("extended round " + std::to_string(cfg.round) + ": " + std::to_string(newCount) + " records appended (" +
               span + "); " + std::to_string(cfg.baseline) + " prior records unchanged");
-    printLine("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
-              "python -I scripts/" + cfg.audit + " check");
+    printLine(std::string("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; ") +
+              cfg.audit);  // MG-867: the audit command itself (round 3-5 audits retired)
     return 0;
 }
 
