@@ -1,0 +1,176 @@
+{
+ "reviewer": "independent-review-round15-stats",
+ "date": "2026-12-04",
+ "scope": "RP-179 T013-T015 independent verification of the five candidate works proposed by the stats referee (peer-review/stats.json, stats.md) against their target reasons (C13-R1, C02-R1, C20-R1), the objections that cite them (stats-02, stats-04, stats-05, stats-08, stats-11), and the report's own numerical and factual claims the lead will rely on (stats-01, stats-02, stats-03, stats-07; spot checks of stats-04, stats-05, stats-06, stats-10).",
+ "method": "Each candidate re-downloaded by this verifier into out/rp179/verify/stats/ (arXiv PDFs fetched at least 4 s apart; Lakens from the Europe PMC full-text XML; Plesser from the Frontiers PDF), text extracted with pdftotext -layout (XML tags stripped), sha256 recorded. Identity resolved with python -I tools/oa.py --who verifier-stats get (5 requests, free lookups; arXiv 2611.21809 returned 404 and was resolved from the arXiv PDF first page). Locators read in full; Aria-Structure Table 1 re-aligned by hand from the layout text (the layout scrambles the row labels) and the reported Spearman recomputed from the table. Numerical checks recomputed independently: the non-dominated expectation by the recursion E(n,k)=E(n-1,k)+E(n,k-1)/n (exact fractions) and by the inclusion-exclusion sum, plus a 20,000-draw simulation (seed 1); permutation probabilities by enumeration; the tuning/holdout status from exp/x8_run.py and docs/lab/engineering/protocol; the preset count from out/paper-exp/run1/posthoc/posthoc_genre.json and a recount over out/paper-exp/run1/gen/*_prose_s*.mgproj.analyze.json. No searches, no cites, no paid calls; verdicts are my own.",
+ "full_text": [
+  {
+   "work_key": "arxiv:2612.00553",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/stats/arxiv-2612.00553.pdf",
+   "sha256": "ff55a97a090b01028fbb2a3474633104d6747214e3170b7291dba7fe1f5748f2",
+   "pages": 11,
+   "read": "Abstract, Sec 1, Sec 2.4 Evaluation, Table 1, Sec 3 Results, App A"
+  },
+  {
+   "work_key": "arxiv:2509.00051",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/stats/arxiv-2509.00051.pdf",
+   "sha256": "d6925938d2b9b7147dbe0fb810adb61c58bb3515de99b150d0f04a5420b69852",
+   "pages": 19,
+   "read": "Abstract, Sec 1, Sec 4.1-4.3"
+  },
+  {
+   "work_key": "arxiv:2611.21809",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/stats/arxiv-2611.21809.pdf",
+   "sha256": "c82eb10fe4b12a462966190b8572c9bee37e9895ee02add8425a0673e35c6681",
+   "pages": 6,
+   "read": "Abstract, Sec 1-2, Sec 3.1 Item Collection, Sec 5 discussion"
+  },
+  {
+   "work_key": "doi:10.1177/1948550617697177",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/stats/lakens2017.xml",
+   "sha256": "13b10764c494385e99f54096032ca81d329cf9fd629f73ca5f77958955b5d1aa",
+   "pages": "XML full text (SPPS 8(4):355-362)",
+   "read": "Abstract, Introduction, sections on setting equivalence bounds (raw vs standardized)"
+  },
+  {
+   "work_key": "doi:10.3389/fninf.2017.00076",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/stats/plesser2018.pdf",
+   "sha256": "fd70035a01b5b715f78f181a3d652fc0d0f5f1dd370b6eb6d39d566cf399b7c1",
+   "pages": 4,
+   "read": "whole article incl. Table 1"
+  }
+ ],
+ "links": [
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2612.00553",
+   "reviewer": "independent-review-round15-stats",
+   "identity": "ok (OpenAlex W7242029983; PDF p.1: 'Aria-Structure: Methods for Structural Reasoning in Music', Soatto, Spangher, Caren, Fan, Yang, Stanford; arXiv v1 30 Nov 2026, cs.SD; marked 'Preprint'; matches the candidate)",
+   "locator_checked": "yes (Sec 2.4 p.4, Table 1 p.5, Sec 3 pp.5-6)",
+   "finding_accurate": "partly: two errors. (1) The metric that tracked raters at Spearman 0.84 is the offline Return rate ('fraction of takes whose late window stays similar to A'), not the Specificity Gap (similarity to A minus similarity to a random theme); recomputed from Table 1, Return vs human yes-rate gives rho 0.85 (exact one-sided permutation p about 0.012 by enumeration; paper 0.014), Specificity Gap vs human yes-rate only rho 0.59. (2) cfg-static's win-rate is 0.50 ('wins only half its comparisons'), not 0.46; 0.46 is the snip heuristic. Correct: kappa 0.41 over 60 comparisons (0.44 excluding ties), three raters, n = 7 methods, cfg-static 67% offline / 58% human return, the 'returning and returning musically' conclusion.",
+   "verdict": "partial",
+   "directness": "direct",
+   "corrected_finding": "On a symbolic piano model (Aria), an offline return rate (late window similar to the opening theme) tracked three musically trained raters' pooled return yes-rates at Spearman 0.84 over 7 method variants (exact permutation p = 0.014); a separate specificity-gap score subtracts similarity to a random theme from another piece. Rater agreement on the pairwise study was moderate (kappa 0.41). The cfg-static variant returned reliably (67% offline, 58% human) yet won half its pairwise comparisons (0.50); the authors conclude returning is not returning musically. Preprint; 7 variants of one model, 3 raters, 24 judgments per method.",
+   "note": "Supports C13-R1's 'checked per metric' (a construct metric validated against raters for its own construct) and 'none stands for overall quality' (return did not predict preference). It is a system-level (7 variants) comparison with 3 raters and a construct (return), not quality; 7 points give a wide interval on rho. It is also symbolic, which bears on stats-02's claim that the only symbolic evidence is the 4-model study.",
+   "objection_check": "overstated: stats-02 describes it as 'a symbolic return metric with a random-theme control' (conflates the two offline measures), and the paper is itself a symbolic 7-system rank comparison, which contradicts stats-02's 'the only symbolic evidence is the 4-model study'; the point that construct agreement is not quality holds."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2509.00051",
+   "reviewer": "independent-review-round15-stats",
+   "identity": "ok (OpenAlex W4416681998; arXiv v1 24 Aug 2025, Kader and Karmaker, University of Central Florida; preprint)",
+   "locator_checked": "yes (Abstract; Sec 4.1 'Limitations of Symbolic Music Evaluation' p.6; Sec 4.3 'Summary of Major Limitations')",
+   "finding_accurate": "yes (symbolic evaluation 'lagging behind audio music evaluation in both standardization and depth'; simplistic feature measures that might miss quality and correlation with perception; lacks standard benchmarks, representations and validated features; poor correlation between objective metrics and perception listed among the major limitations in the abstract)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "A narrative survey; no new measurement, no systematic search protocol reported, so it adds an opinion of the field rather than evidence. Fine as context for 'none has been shown to stand for overall quality'; it cannot carry a numeric statement.",
+   "objection_check": "holds: it supports the sentence in stats-02 it is cited for (symbolic evaluation lags and lacks perceptually validated features), though it does not bear on the counting argument about 4, 7 and 12 systems."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.3389/fninf.2017.00076",
+   "reviewer": "independent-review-round15-stats",
+   "identity": "ok (OpenAlex W2789816182; Plesser HE, 'Reproducibility vs. Replicability: A Brief History of a Confused Terminology', Frontiers in Neuroinformatics 11:76, opinion article, published 18 January 2018; candidate gives year 2018 and type journal: fine, OpenAlex type article; it is an opinion piece)",
+   "locator_checked": "yes (Claerbout section p.1, ACM definitions p.2, Table 1 p.3: Goodman methods reproducibility = Claerbout reproducibility = ACM repeatability)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "Terminology source, not an empirical result. Scope: the ACM definitions Plesser quotes are the 2016 badging terms; ACM later swapped 'reproducibility' and 'replicability' (badging v1.1, 2020; from this verifier's knowledge, not read this round), which reinforces 'define the terms' but means 'ACM sense' must be dated if cited.",
+   "objection_check": "stats-08 overstated: under Claerbout's and Goodman et al.'s terms (both in Plesser's Table 1) same-software same-data rerun is legitimately called (methods) reproducibility, so the headline word is defensible once defined; Plesser supports defining the term, not replacing it. stats-05 holds in part: outside re-execution is a different-team setting that the same-team evidence does not cover, but Plesser says nothing about artifact deposit."
+  }
+ ],
+ "not_added": [],
+ "contrary_reviews": [
+  {
+   "scope": "C02-R1",
+   "work_key": "arxiv:2611.21809",
+   "identity": "mismatch (minor): OpenAlex get returned 404; PDF p.1: Silveira, Morais, Pedrosa, Ferreira (UFMG), arXiv v1 16 Nov 2026, cs.SD; the footer gives the venue as Proc. of the 2nd Latin American Music Information Retrieval Workshop (LAMIR), Belo Horizonte, 2026, CC BY 4.0. Candidate says venue arXiv, type preprint: should be workshop paper (arXiv copy).",
+   "locator_checked": "yes (Abstract; Sec 1 p.1-2 on protocol variation; Sec 3.1 Item Collection p.2-3)",
+   "finding_accurate": "yes (648 ISMIR papers 2020-2025, 150 on music generation by LLM classification checked against a keyword pass of 152; 'only 5 out of the 150 papers provided working links' to the questionnaires; number of participants, rating scales and dimensions 'vary considerably')",
+   "verdict": "partial",
+   "corrected_finding": "Same as candidate; add that the 150 papers were selected by an LLM classifier on abstracts and the paper is a LAMIR 2026 workshop paper.",
+   "note": "Field-level evidence that subjective protocols are underreported; it does not examine the two listening studies C02-R1 relies on (Wang et al. 2024 and the 15-listener study), so it weakens confidence in rated evidence generally, not those studies specifically. Indirect.",
+   "objection_check": "holds for the sentence it supports in stats-11 (protocol reporting in the field is weak); the core of stats-11 (ratings rest on few selected stimuli per model) comes from C02-R1's own text, not from this paper."
+  },
+  {
+   "scope": "C13-R1",
+   "work_key": "doi:10.1177/1948550617697177",
+   "identity": "ok (OpenAlex W2610765860; Lakens D, Social Psychological and Personality Science 8(4):355-362, 2017, PMC5502906, CC BY 4.0)",
+   "locator_checked": "yes (Abstract; Introduction; section on bounds in raw vs standardized effect sizes)",
+   "finding_accurate": "yes (nonsignificance does not show absence; TOST with bounds from the smallest effect size of interest; bounds can be set on standardized effect sizes)",
+   "verdict": "partial",
+   "corrected_finding": "",
+   "note": "Methodological source from psychology; it does not address music metrics and contradicts no literature statement in C13-R1. It bears on the strength of the parenthetical '(X6 checked five)': X6's invariance rule (90% of pieces change by at most an absolute 0.05; manuscript sec 5.6) is a fixed raw tolerance, not a prespecified equivalence test per metric. Indirect.",
+   "objection_check": "holds: stats-04's point that one absolute 0.05 tolerance across metrics with different scales is not an equivalence test follows from Lakens; but stats-04's 'not convergent or discriminant validity' is overstated, because the tempo/velocity/transposition invariance conditions are themselves a discriminant-type check (the metric should not move under irrelevant changes)."
+  }
+ ],
+ "missed_contrary": [],
+ "reasons": [],
+ "argument_notes": [
+  {
+   "objection": "stats-01",
+   "check": "Expected number of non-dominated points among n candidates with k independent continuous objectives, by the recursion E(n,k)=E(n-1,k)+E(n,k-1)/n, E(n,1)=E(1,k)=1 (exact fractions) and by the report's inclusion-exclusion sum; 20,000-draw simulation (seed 1); compared with manuscript sec 5.7/G.7 (median 8 of 10, range 5-10) and sec 5.9 Table 8 plus docs/lab/round6/experiments-r6.md E11 (X7b rerun).",
+   "result": "E(10,5) = 8.1302 (both formulas agree); simulation mean 8.12, median 8, 2.5-97.5% range 5-10, matching the X7 observed median 8 and range 5-10. E(32,5) = 20.173 (report 20.2 correct); simulation median 20, 95% range 13-27. The X7 part holds; 'carries no information beyond independent noise' should read 'the non-dominated count carries no information' (objectives may still differ in other ways; the manuscript already reports |rho| <= 0.22). The rerun part is overstated: neither Table 8 ('Four rankers on 48 pools of 32 candidates') nor experiments-r6 E11 fixes the number of objectives at five, and E11's primary endpoint is the adherence pass of each ranker's top pick, with the composite-top-3 non-dominated share only a secondary beside its random-ranking expectation; saturation would cripple that secondary and any Pareto-front ranker, not the whole rerun. E11 already records a per-pool objective-conflict diagnostic.",
+   "status": "overstated"
+  },
+  {
+   "objection": "stats-02",
+   "check": "Exact permutation probability of perfect rank agreement for 4 systems, enumerated over 4! orders; one adjacent swap; source numbers checked against lit/C13.json; current wording checked in lit/C13.json and assertionoutline.md.",
+   "result": "P(perfect agreement) = 1/24 = 0.0417 one-sided (correct); with one adjacent swap (tau 0.667) P(tau >= 0.667) = 4/24 = 0.167, so one swap is indeed not distinguishable from chance. Lehmkuhl (176.40 vs 176.80, appendix 176.38), Huang (FAD tau 0.14 p 0.77; MAD 0.62 p 0.07) and Grotschla (12 systems) match lit/C13.json. 'Commonly' is present in C13.revised_claim and the C13-R1 argument note (assertionoutline.md:650, :663) but C13-R1's revised_text already reads 'roughly in the order of listener panels', so the fix is needed in the claim and argument note only. Overstated parts: Grotschla rests on 7,800 pairwise preference comparisons over 12 systems, so 'neither established' is argued only for 4 and 7 systems; 'the only symbolic evidence is the 4-model study' is contradicted by the report's own Aria-Structure candidate (symbolic, 7 variants, rho 0.84 for a return construct).",
+   "status": "holds"
+  },
+  {
+   "objection": "stats-03",
+   "check": "Which prompt file X8 used (exp/x8_run.py), whether a sealed holdout exists (docs/lab/engineering/protocol/protocol.md, prompts/holdout.json), abstract and sec 5.8 wording, repair-turn statement.",
+   "result": "Holds. exp/x8_run.py line 29 sets PROMPTS to docs/lab/engineering/protocol/prompts/tuning.json (set 'tuning', 30 prompts P001-P030). A holdout exists: prompts/holdout.json, 10 prompts P031-P040, 'sealed by the SHA-256 in the preregistration' (protocol.md:12; sealed by procedure since the repository is public, protocol.md:53). The manuscript calls X8's set '30 development prompts' (lines 470, 564, 645) and mentions the unused sealed holdout only in App. F.4 (line 1444) and G (line 1877). Up to two repair turns vs one in the product: confirmed (manuscript lines 191, 558). Correction to the proposed wording: the parser read the stated key in 18 of 30 prompts (manuscript lines 546, 1825); 10 of 30 are the scored misses, and 2 bare-tonic hits coincide with default keys, so 'missed the stated key in 10 of 30' should be '10 scored misses; read the stated key in 18 of 30'.",
+   "status": "holds"
+  },
+  {
+   "objection": "stats-07",
+   "check": "Preset of the 24 seed-1 prose pieces and the X7 composite profiles: out/paper-exp/run1/posthoc/posthoc_genre.json (keys prose_seed1_preset_counts, x7_composite_profiles), recount over out/paper-exp/run1/gen/*_prose_s*.mgproj.analyze.json; manuscript lines 644 and 1446-1447.",
+   "result": "Holds: prose_seed1_preset_counts = progressive_trance 19, cinematic 1, synthwave 1, jazz 1, techno 1, piano_solo 1 (6 distinct presets); x7_composite_profiles = progressive_trance 190 of 240; my recount of the analyze files gives the same 19/24 and 190/240. Note the files are under gitignored out/ (outside readers cannot check them, cf. stats-05); the manuscript states the 19-of-24 figure at lines 644 and 1447. 'Closer to 6 than 24' is generous: with 19 on one preset the material is dominated by one preset.",
+   "status": "holds"
+  },
+  {
+   "objection": "stats-04 (spot check)",
+   "check": "X6 rule and table, manuscript sec 5.6.",
+   "result": "Rule confirmed (invariance: at least 90% of pieces change by at most 0.05; known groups: at least 70% fall under shuffle with Holm p <= 0.05); five testable pitch metrics pass. 'No identity re-serialisation' confirmed by the manuscript itself. 'Not convergent or discriminant validity' overstated: the invariance conditions are a discriminant-type check.",
+   "status": "overstated"
+  },
+  {
+   "objection": "stats-05 (spot check)",
+   "check": "git check-ignore on out/paper-exp; manuscript line 727.",
+   "result": "out/ is ignored (.gitignore:71), covering out/paper-exp/run1 and out/paper-exp/x8; the statement says run outputs are 'stored outside version control' and identified by hashes in artifact-manifest.json.",
+   "status": "holds"
+  },
+  {
+   "objection": "stats-06 (spot check)",
+   "check": "protocol.md line 11; deviations.md.",
+   "result": "protocol.md says 'Pilot variance informs prospective sample size'; no deviation mentions sample size or power.",
+   "status": "holds"
+  },
+  {
+   "objection": "stats-10 (spot check)",
+   "check": "manuscript lines 474-476.",
+   "result": "183 of 229 accepted; 48 without repair (0, 14, 6, 28 by arm), 77 after one, 58 after two (42 Claude direct, 16 Qwen direct); failures 2 Claude, 44 Qwen. Numbers in stats-10 match. 'Mostly for Claude' is right for repairs (Claude 14 of 109 accepted without repair; Qwen 34 of 74), but 'acceptance rose' compares cumulative acceptance within one sample per cell, not a rate against resampling, as the objection itself says.",
+   "status": "holds"
+  }
+ ],
+ "claims": [],
+ "totals": {
+  "links_reviewed": 3,
+  "supports": 2,
+  "partial": 1,
+  "irrelevant": 0,
+  "contradicts": 0,
+  "added": 0,
+  "contrary_entries_reviewed": 2,
+  "contrary_partial": 2,
+  "false_statements_found": 3,
+  "false_statements_detail": "arxiv:2612.00553: the metric tracking raters at 0.84 is the offline Return rate, not the random-theme specificity gap; cfg-static win-rate 0.50, not 0.46. stats-02: 'the only symbolic evidence is the 4-model study' (contradicted by its own Aria-Structure candidate). Identity mislabel (not counted): arxiv:2611.21809 is a LAMIR 2026 workshop paper, not only an arXiv preprint. Overstatements (not counted): stats-01 assumes the rerun keeps five objectives; stats-03 proposed '10 of 30' wording; stats-08.",
+  "locator_fixes": 0,
+  "openalex_requests": 5
+ }
+}

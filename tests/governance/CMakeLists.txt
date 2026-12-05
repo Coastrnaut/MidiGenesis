@@ -22,12 +22,9 @@ if(Python3_FOUND)
     # RP-178 F8-04: every program a user guide names (also midigenesis_ws_mcp, midigenesis_visualhost) is installed,
     # required and launched by check_package.py and mapped by sbom.py.
     add_test(NAME governance.qt_attribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_qt_attribution.py")
-    # MG-137: round-1 history immutability (negative paths on temp copies; integrity check on the live repo)
-    add_test(NAME governance.baseline_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_check.py")
-    add_test(NAME governance.baseline_integrity COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" check)
+    # MG-137 governance.baseline_negative / baseline_integrity: mg_ledger baseline, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-138 governance.active_scope(_negative): mg_repo_check active-scope, tests/repo_check/batches/r6-260.cmake (MG-836).
-    # MG-142: hosted CI run evidence recorder (refuses unfinished, failed or mismatched runs)
-    add_test(NAME governance.ci_evidence COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ci_evidence.py")
+    # MG-142 governance.ci_evidence: mg_ledger ci-evidence, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-568: keyboard-only journey document (register, owner checks pending, evidence classes, claims)
     add_test(NAME governance.keyboard_journey COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py")
     set_tests_properties(governance.keyboard_journey PROPERTIES PASS_REGULAR_EXPRESSION "keyboard_journey_check: OK")
@@ -69,7 +66,7 @@ if(Python3_FOUND)
     add_test(NAME governance.protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/protocol_check.py" check)
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
-    add_test(NAME governance.owner_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ledger.py" owner-review --check)
+    # MG-146 governance.owner_review: mg_ledger owner-review --check, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-104/MG-295/MG-526: committed REAPER import reports vs the independent SMF reader (no REAPER needed)
     add_test(NAME governance.daw_reaper_reports COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/daw/reaper_report_compare.py"
              "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-104")
@@ -83,7 +80,7 @@ if(Python3_FOUND)
     add_test(NAME governance.owner_scripts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py")
     set_tests_properties(governance.owner_scripts PROPERTIES PASS_REGULAR_EXPRESSION "owner_scripts_check: OK" TIMEOUT 600)
     add_test(NAME governance.owner_scripts_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py" --self-test)
-    add_test(NAME governance.baseline_report COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" report --check-stale)
+    # MG-137 governance.baseline_report: mg_ledger baseline report --check-stale, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-578: Round 3 migration audit (contiguous 581 IDs, MG-001..301 preserved vs c8955b1 with no status reset,
     # MG-302..581 equal the append manifest and plan; also runs baseline_check and ledger validate) and its negative tests
     add_test(NAME governance.round3_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_migration_check.py" check)
@@ -346,8 +343,9 @@ if(Python3_FOUND)
     set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
-    # .autonomy and skips those logs. The lock keeps the two apart without serializing the whole suite.
-    set_tests_properties(governance.ledger_validator governance.baseline_negative PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
+    # cited .autonomy evidence. The lock keeps the two apart without serializing the whole suite (baseline_negative
+    # takes the same lock in tests/ledger_cpp/CMakeLists.txt, MG-839).
+    set_tests_properties(governance.ledger_validator PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
     # MG-258+: oracle.metric_families moved to tests/oracles/CMakeLists.txt (C++ oracle, MG-843).
     # MG-273, MG-274, MG-285, MG-287: oracle.metric_calibration, oracle.multiobjective_ranking, oracle.study_statistics
     # and oracle.validity_statistics moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).

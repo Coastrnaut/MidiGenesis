@@ -1,0 +1,10 @@
+
+Total Test time (real) =   1.17 sec
+
+The following tests FAILED:
+	924 - governance.owner_review (Failed)                  governance ledger_cpp
+	925 - governance.baseline_integrity (Failed)            governance ledger_cpp
+	926 - governance.baseline_report (Failed)               governance ledger_cpp
+	927 - governance.baseline_negative (Failed)             governance ledger_cpp
+	928 - governance.ci_evidence (Failed)                   governance ledger_cpp
+Errors while running CTest

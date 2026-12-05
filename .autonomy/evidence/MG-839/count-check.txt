@@ -1,0 +1,8 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+  Test #934: governance.owner_review
+  Test #935: governance.baseline_integrity
+  Test #936: governance.baseline_report
+  Test #938: governance.ci_evidence
+  Test #939: governance.r6_ledger_cpp_evidence_diff
+
+Total Tests: 5
