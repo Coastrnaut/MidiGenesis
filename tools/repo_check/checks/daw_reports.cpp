@@ -22,6 +22,7 @@
 // RUN_DIR (REAPER: holds inputs/manifest.json; Ableton: holds inputs.json naming the inputs folder) is checked alone;
 // --write stores comparison.json, otherwise an existing comparison.json must match the recomputed one. RUN_ROOT checks
 // every reaper-* / ableton-* run directory below it. Exit 0 when no check is DIFFER, else 1; 2 without arguments.
+#include <fstream>
 #include <iostream>
 #include <set>
 
@@ -124,7 +125,10 @@ enum class Stored { Ok, Stale, Missing };
 Stored storeComparison(const fs::path& runDir, const std::string& text, bool write, bool requireExisting) {
     const fs::path rec = runDir / "comparison.json";
     if (write) {
-        writeText(rec, text);
+        // Python's Path.write_text without newline=: text mode, so LF becomes the platform line end (CRLF on Windows);
+        // a text-mode stream does the same.
+        std::ofstream out(rec, std::ios::trunc);
+        out << text;
         return Stored::Ok;
     }
     if (isFile(rec)) {
