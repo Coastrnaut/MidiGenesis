@@ -54,7 +54,7 @@ Story goal: parity recorded, scripts deleted in the switch commit, names unchang
 - [ ] T017 [US3] Write the throw-away parity runner under `out/mg849/` (not committed): Python mutations vs C++ `--plant` outputs byte-compared; both implementations run on the current tree and every planted input
 - [ ] T018 [US3] Run parity for guide-facts (3 guides + 45 planted texts) and guide-audit-facts (current + 12 planted roots)
 - [ ] T019 [US3] Run parity for audit-fields (current, self-test, 4 planted roots) and song-album-guide (current, self-test, 11 planted guides)
-- [ ] T020 [US3] Write `.autonomy/evidence/MG-849/parity.md` (full lines, paths redacted) and `tests/repo_check/parity/r6-273.json` (exit, defects, digest per case; replaces the four scripts)
+- [ ] T020 [US3] Write `.autonomy/evidence/MG-849/parity.md` (full lines, paths redacted) and `tests/repo_check/parity/r6-273.json` (exit, defects, digest per case; replaces the four scripts); record the sha256 of the throw-away runner in parity.md
 - [ ] T021 [US3] Switch commit: delete the four scripts and `tests/round3_guides.cmake`, remove the old registrations from `tests/governance/CMakeLists.txt` (audit fields, guide audit facts, round3_guides include), update the checker command names in `docs/guides/ai-composer.md`, `docs/guides/developer-architecture.md`, `docs/guides/privacy-security.md`, `docs/guides/song-and-album.md`
 - [ ] T022 [US3] Re-configure, record `.autonomy/evidence/MG-849/ctest-names-after.txt` and the empty `ctest-names.diff`; `git ls-files` lists none of the four scripts
 

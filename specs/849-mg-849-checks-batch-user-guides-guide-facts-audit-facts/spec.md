@@ -188,8 +188,9 @@ code, log sha256 and revision in `summary.md`.
   subcommands, each still failing on its planted defect.
 - **FR-006**: A parity record (tests/repo_check/parity, plus the full lines in the evidence `parity.md`) MUST show equal
   old and new verdicts on the current tree and on every planted negative fixture before the old files are deleted.
-- **FR-007**: The four scripts MUST be deleted in the same commit that switches their registrations; documents that
-  name the deleted scripts as the checker command MUST name the new subcommand.
+- **FR-007**: The four scripts MUST be deleted in the same commit that switches their registrations; the user guides
+  that name a deleted script as their checker command MUST name the new subcommand (historical records under docs/lab
+  are research-owned and keep their text).
 - **FR-008**: The new code MUST be standard C++20 with CMake and CTest only: no Windows-only headers or calls, no `cmd`
   or `powershell`, Qt-free, offline (zero outbound connections, 0 USD), no download.
 - **FR-009**: The e-mail, user-profile path and key-shaped text defects MUST stay detected; no committed file of this
