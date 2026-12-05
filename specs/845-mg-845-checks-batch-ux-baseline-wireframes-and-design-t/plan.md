@@ -82,10 +82,13 @@ Post-design re-check: unchanged (pass).
 
 - `tests/repo_check/batches/r6-269.cmake`: `design.tokens`, `design.tokens_negative`, `ux.wireframes`,
   `ux.wireframes_negative`, `ux.usability_baseline_negative` through `mg_add_repo_check` (same PASS_REGULAR_EXPRESSION;
-  negatives as `--self-test`), and the function `mg_r6_269_add_tool_check` that registers a tool-then-check test through
-  the driver and records it in the global registration list read by batch parity.
-- `tests/qt/CMakeLists.txt`: `ux.usability_baseline` through `mg_r6_269_add_tool_check` (same properties).
-- `tests/pianoroll.cmake`: `core.pianoroll_palette_oracle` through `mg_r6_269_add_tool_check` (same properties).
+  negatives as `--self-test`).
+- `cmake/MidiGenesisRepoToolCheck.cmake`: the function `mg_add_repo_tool_check` that registers a tool-then-check test
+  through the driver and records it in the global registration list read by batch parity. It is a separate module
+  (not in the batch file) because tests/qt/CMakeLists.txt and tests/pianoroll.cmake are read before
+  tests/repo_check/, and a new file avoids editing the shared MidiGenesisRepoCheck.cmake beside MG-844.
+- `tests/qt/CMakeLists.txt`: `ux.usability_baseline` through `mg_add_repo_tool_check` (same properties).
+- `tests/pianoroll.cmake`: `core.pianoroll_palette_oracle` through `mg_add_repo_tool_check` (same properties).
 - `tests/round3_ux.cmake`: the five moved registrations removed (its other lines belong to MG-844/MG-846).
 
 ### Generated documents

@@ -55,7 +55,7 @@ constexpr const char* kEnd = "<!-- contrast:end -->";
 constexpr const char* kSvgNs = "{http://www.w3.org/2000/svg}";
 constexpr const char* kDesignRel = "docs/lab/engineering/rounds/round3/design";
 // Generator named in the generated section of design-system.md.
-constexpr const char* kGenerator = "python -I scripts/design_tokens.py report";
+constexpr const char* kGenerator = "mg_repo_check design-tokens report";
 
 double threshold(const std::string& kind, bool hc) {
     if (kind == "text") return hc ? 7.0 : 4.5;
