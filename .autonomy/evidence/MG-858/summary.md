@@ -15,3 +15,14 @@
 - ctest -N names: 1330 before and after, empty diff (ctest-names-before.txt, ctest-names-after.txt, ctest-names.diff).
 - Parity: 58/58 cases equal (parity.md, tests/repo_check/parity/r6-283.json).
 - Core presets: skipped (B6, the lead's gate covers them).
+
+## Final merge (main cc70b92e2, MG-857 merged; clean merge, no new callers of the deleted files)
+
+- Revision: e47d16fae346fb18e83a3b96ab2f54b1cd5f1b22; reconfigured, `cmake --build --preset windows-msvc-release -j 8` (below normal): exit 0.
+- Full Release suite `ctest --preset windows-msvc-release -j 8` (below normal): 1329/1330 passed; log sha256 2823897e35e37f457d7653f10f2f70d5c4f1efe0f45ebd8a9eed478647e2218c.
+  - governance.r6_premerge_freshness: timing cases repository_head_fast 13 s and repository_slot_hook_args 12 s
+    (budget 10 s) under load. Rerun alone with the five MG-858 tests: 6/6 passed (log sha256 f81331b83d929be0d404be604d8ba11ca992ae6c9333f091a9fef3a61e816f89).
+  - Counts: first run 1329 passed / 1 failed; after the rerun 1330/1330.
+- Wall-time note: governance.quality_gate and _negative take 3-5 s on an idle machine and reached 90-118 s in two
+  parallel runs while other slots were building (the Python versions were profiled at 119.8 s / 88.5 s under gate
+  load in RP-172); the steps measured alone under the same load stayed at 0.2 s (git log) and 3.6 s (check).
