@@ -40,11 +40,11 @@ Independent test: own labels verify clean; each corruption is reported.
 
 ## Phase 6: Polish
 
-- [ ] T012 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_transform_suite)"` gives Total Tests: 1
-- [ ] T013 Run the named test in Release (build token, below normal, -j 8, --timeout 900) and the governance/docs suite `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
-- [ ] T014 Core-release build and tests are left to the lead gate and CI (CLAUDE.md B6: agents never build windows-msvc-core*); the Qt-free boundary is covered by `governance.qt_free_core` and the mg_core link check in the Release suite
-- [ ] T015 Merge main, run the full Release ctest through the build token, write evidence under .autonomy/evidence/MG-675/ (command, exit code, log sha256, revision)
-- [ ] T016 Checklist count 0 (`grep -c "\- \[ \]" specs/675-mg-675-planted-transform-suite/checklists/*.md`), send the contract path to the research session, final report
+- [X] T012 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_transform_suite)"` gives Total Tests: 1
+- [X] T013 Run the named test in Release (build token, below normal, -j 8, --timeout 900) and the governance/docs suite `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
+- [X] T014 Core-release build and tests are left to the lead gate and CI (CLAUDE.md B6: agents never build windows-msvc-core*); the Qt-free boundary is covered by `governance.qt_free_core` and the mg_core link check in the Release suite
+- [X] T015 Merge main, run the full Release ctest through the build token, write evidence under .autonomy/evidence/MG-675/ (command, exit code, log sha256, revision)
+- [X] T016 Checklist count 0 (`grep -c "\- \[ \]" specs/675-mg-675-planted-transform-suite/checklists/*.md`), send the contract path to the research session, final report
 
 ## Dependencies
 
