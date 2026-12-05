@@ -173,6 +173,9 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/citations/citations.cmake")
 endif()
 
+# MG-693 (R6-181) operator guide command check (`cmake -P`, no Python, no built binary).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/guide/operator_guide.cmake")
+
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
 if(Python3_FOUND)
