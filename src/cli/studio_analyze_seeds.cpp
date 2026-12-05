@@ -63,11 +63,50 @@ Result<Json> cmdAnalyzeSeeds(Invocation& inv) {
     return j;
 }
 
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();  // a literal that does not parse leaves the record incomplete (catalog check)
+}
+
+// Catalog record (MG-684 convention): closed params schema, result schema, side effect, examples.
+CatalogInfo analyzeSeedsCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "required": ["n", "spec"], "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head the envelope reports"},
+        "n": {"type": ["string", "integer"], "minLength": 1, "maxLength": 3, "minimum": 1, "maximum": 100,
+              "description": "number of seeds, 1..100 (seeds 1..N)"},
+        "spec": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "generator spec: an MGL plan (.mgl or .json)"}}})");
+    c.output = schemaOf(R"({"type": "object", "required": ["schema", "interpretation", "spec", "seeds", "realisations", "bootstrap",
+        "registry_size", "metric_count", "metrics"], "properties": {
+        "schema": {"type": "string", "const": "mg.analyze_seeds.v1"},
+        "interpretation": {"type": "string"},
+        "spec": {"type": "object", "required": ["file", "sha256"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}}},
+        "seeds": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+        "realisations": {"type": "array", "items": {"type": "object", "required": ["seed", "score_hash"], "properties": {
+            "seed": {"type": "integer"}, "score_hash": {"type": "string"}}}},
+        "bootstrap": {"type": "object", "required": ["seed", "resamples", "level", "quantile", "statistic"]},
+        "registry_size": {"type": "integer", "minimum": 0},
+        "metric_count": {"type": "integer", "minimum": 0},
+        "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "known", "unknown", "unknown_all",
+            "mean", "sd", "ci_low", "ci_high"], "properties": {
+            "id": {"type": "string"}, "family": {"type": "string"}, "kind": {"type": "string"},
+            "known": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0}, "unknown_all": {"type": "boolean"},
+            "mean": {"type": ["number", "null"]}, "sd": {"type": ["number", "null"]},
+            "ci_low": {"type": ["number", "null"]}, "ci_high": {"type": ["number", "null"]}}}}}})");
+    c.sideEffect = "read";  // reads the spec file only; writes nothing
+    c.examples = {{{"studio", "analyze", "seeds", "--spec", "{song}", "--n", "2", "--json"}, 0,
+                   "seed variance of every registered metric over seeds 1 and 2 of an MGL plan"},
+                  {{"studio", "analyze", "seeds", "--spec", "{song}", "--n", "0", "--json"}, 2, "N outside 1..100 is a usage error"}};
+    return c;
+}
+
 }  // namespace
 
 void addAnalyzeSeedsCommand(Registry& r) {
-    r.add({"analyze seeds", "seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N)", nullptr, false,
-           {0, 1, 2, 3, 4, 5}, cmdAnalyzeSeeds});
+    CommandRow row{"analyze seeds", "seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N)", nullptr,
+                   false, {0, 1, 2, 3, 4, 5}, cmdAnalyzeSeeds};
+    row.catalog = analyzeSeedsCatalog();
+    r.add(std::move(row));
 }
 
 }  // namespace mg::studio
