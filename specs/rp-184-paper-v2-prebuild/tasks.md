@@ -50,3 +50,7 @@ reuses the rule ids and worksheet branches) → US3 (T010-T011, parallel) → T0
 
 MVP is Phase 2 plus US1: frozen rules and the worksheet already make the regrade mechanical. US2 and US3 shorten the
 text tail.
+
+## Phase 7: Convergence
+
+- [ ] T015 Add an explicit pass criterion to `docs/lab/paper/v2/redteam-brief.md` per FR-008 (partial)
