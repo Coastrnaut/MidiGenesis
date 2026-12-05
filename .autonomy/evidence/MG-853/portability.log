@@ -1,0 +1,3 @@
+# MG-853 portability scan (pattern: windows.h|Win32|WIN32|COM objects|CoInitialize|cmd /c|cmd.exe|powershell|_popen|system\(|CreateProcess)
+# files: tools/repo_check/checks/r6_277_jobs.h tools/repo_check/checks/docs_check.cpp tools/repo_check/checks/mgl_grammar_doc.cpp tools/repo_check/checks/release_docs.cpp tools/repo_check/checks/online_offer_docs.cpp tests/repo_check/batches/r6-277.cmake tests/repo_check/drivers/r6-277-jobs.cmake
+tests/repo_check/drivers/r6-277-jobs.cmake:9:# any other exit fails the test. Portable: execute_process and string(JSON) only; no cmd or powershell.
