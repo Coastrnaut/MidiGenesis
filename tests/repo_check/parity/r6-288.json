@@ -1,0 +1,40 @@
+{
+  "batch": "R6-288",
+  "mg": "MG-864",
+  "note": "the three PowerShell measurement runners vs their cmake -P successors on the base tree: exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines (gate: the performance-gate check's ERROR lines; timing and campaign: one line per report field that differs from tests/repo_check/r6-288/expected-fields.json after removing the documented dropped host-sampling fields); full lines in .autonomy/evidence/MG-864/parity.md",
+  "checks": [
+    {
+      "check": "performance-gate",
+      "tests": [
+        "governance.r6_perf_runner_cmake"
+      ],
+      "replaces": [
+        "scripts/run-performance-gate.ps1",
+        "scripts/build_timing.ps1",
+        "scripts/run-campaign.ps1"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"},
+          "new": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"}
+        },
+        {
+          "case": "missing-executable",
+          "old": {"exit": 2, "defects": 1, "defects_digest": "9dcd5cbe75e0e2e9"},
+          "new": {"exit": 2, "defects": 1, "defects_digest": "9dcd5cbe75e0e2e9"}
+        },
+        {
+          "case": "timing-fixture",
+          "old": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"},
+          "new": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"}
+        },
+        {
+          "case": "campaign-fixture",
+          "old": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"},
+          "new": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"}
+        }
+      ]
+    }
+  ]
+}
