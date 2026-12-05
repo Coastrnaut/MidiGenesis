@@ -3526,6 +3526,18 @@
    ],
    "blockers": [],
    "spec": "specs/rp-184-paper-v2-prebuild"
+  },
+  {
+   "id": "RP-185",
+   "title": "Research scripts keep every song as .mid (owner keep-every-MIDI rule)",
+   "kind": "",
+   "priority": "",
+   "acceptance": "",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "",
+   "description": "Owner rule 2026-12-05 (relayed by engineering): every experiment keeps every song as .mid for DAW import. Engineering listed research-owned scripts that lose MIDI. Delete: docs/lab/cookbook/sweep.py (31-56), cookbook/listening_pairs.py (34), eng-support/tools/rp169_probe.py (rmtree line 52). Overwrite on rerun: paper/exp/x3_run.py, x8_run.py (also clears jsonl, line 70), x12_run.py, x567_run.py, posthoc_x3_levels.py, params/sweep.py, songs/build.py, songs2/build.py, ep-pilot/build.py, mg621-sentence/sentence_lab.py, reference_recurrence.py. Switch each to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid with sources and songs/index.csv (arm, unit, seed, model, sha256); never overwrite or delete; commit only paths and hashes. Starts after the 2026-12-05 history rewrite."
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -4343,6 +4355,11 @@
    "date": "2026-12-05",
    "feature": "RP-183",
    "event": "done: MG-725 (R6-176) theory definitions input: 9 rules + cadence types with operational definitions, sources and worked examples, 7 hard negatives, key-profile tables and matching, fixture cases (6 key classes, 4,320 passages); Albrecht-Shanahan values a GAP for MG-736; 7 choices marked for engineering"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-185",
+   "event": "opened from the engineering list of research scripts that lose MIDI; starts after the history rewrite"
   }
  ]
 }
