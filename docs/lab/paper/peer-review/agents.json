@@ -1,0 +1,409 @@
+{
+ "field": "agents",
+ "reviewer_persona": "NeurIPS / ICLR / ACL area-chair-level reviewer on LLM agents, planning, tool use, self-correction, verifiers and multi-agent systems",
+ "claims_covered": [
+  "C01",
+  "C04",
+  "C05",
+  "C06",
+  "C11",
+  "C12"
+ ],
+ "summary": "The six claims are heavily narrowed literature arguments, and the manuscript itself declines to claim that plans beat notes, that roles or tools help, or that models differ. Most objections a reviewer in this field would raise (budget-matched multi-agent comparisons, self-correction without external feedback, tool overreliance, verifier false positives, serving-stack confounds) are already conceded. What remains: (1) C01 and the closest-work comparison ignore the general LLM-writes-formal-artefact, deterministic-executor pattern (PAL, Logic-LM, LLM-Modulo), which is the right novelty reference class and missing peer-reviewed support for C01-R3; (2) C01-R2 omits constrained decoding as a design alternative exactly where the local model fails acceptance; (3) C04-R1 keeps a role-partition benefit that matched-budget work contradicts, and ignores reviewer gatekeeping; (4) C06 treats 'deterministic' as 'sound' although the paper's own audit shows unsound deterministic checks; (5) C11 is untested design rationale and should leave the claim set, and the product does not pin a model snapshot that the provider offers; (6) C12's 'bounded by construction' holds for request counts and max_tokens, while the money and input bounds rest on an unvalidated character-based estimate. Several 2026 preprints strengthen existing concessions.",
+ "strengths": [
+  "Candid scoping: Sections 6, 8 and 9 refuse exactly the claims an agents reviewer would otherwise attack (plans versus direct notes, roles, tools, model comparison, quality).",
+  "The multi-agent claim (C04) already reflects the budget-matched literature (Tran and Kiela; Kim et al.; CooperBench; AECP) and frames specialized agents as a hypothesis against a single agent following the same partition.",
+  "Self-correction and verifier claims (C05, C06) distinguish external checks from LLM self-review and name resampling as the baseline, consistent with Huang et al., Stechly et al. and Kamoi et al.",
+  "C12-R3's no-automatic-resend rule is argued from RPC and output-commit theory and checked against the shipped code paths, including the exceptions (rate-limit retries, key-file failover).",
+  "X8 tests what a deterministic substrate does with real recorded model output without provider spending, and reports acceptance failures as intention-to-treat."
+ ],
+ "recommendation": "major",
+ "grade_proposals": {
+  "C01": "C: comparative evidence is preprints with mechanisms not isolated and the claim is largely conceded to design rationale; adding PAL and Logic-LM (agents-01) adds peer-reviewed indirect support but does not lift it to B.",
+  "C04": "D now (agents-03 unanswered: C04-R1 keeps an unmatched role-partition benefit); C after narrowing R1, since the claim is then a hypothesis resting on conceded, mostly preprint, non-music evidence.",
+  "C05": "C: narrowed to fact grounding, explicit-rule validation and coarse trace classification; the musical endpoint is untested and conceded.",
+  "C06": "D now (agents-04: soundness is asserted for MidiGenesis checks that the paper's own audit shows are not all sound); C once the soundness claim is restricted to validation and lock checks.",
+  "C11": "D: no study and no experiment evaluates the claimed benefit of the layer; recommend dropping it from the claim set (agents-05).",
+  "C12": "D now (agents-06: 'by construction' overstates a heuristic money and input bound); C after narrowing to request counts and per-call output limits with the estimate stated."
+ },
+ "questions": [
+  "Of the 44 Qwen cells without an accepted plan, how many failed on syntax (preventable by grammar-constrained sampling) and how many on semantic validation? Was constrained decoding considered for the LM Studio path?",
+  "Which MidiGenesis checks do you claim are sound, for which property, and on what evidence? Does the shipped reviser accept or reject candidates using any metric that X6 or the earlier metric study found misassigned or gameable?",
+  "How does Contribution 4 relate to PAL, Logic-LM and LLM-Modulo frameworks? What does MGL plus seeded engines add beyond a music instance of that pattern and replay?",
+  "Has the preflight input estimate ((characters+1)/2 + 16 per turn) ever been below the provider-reported input tokens in the recorded runs? Why does the worst-case cost not use the cache-write price?",
+  "Why does the connect step choose the newest Opus rather than a pinned dated snapshot, given that the provider offers pinned snapshots?",
+  "For the blocked roles arm, which resources will be matched (thinking tokens, total tokens, cost, latency, samples, tool calls), and will the single-agent baseline be sampled (self-consistency) rather than greedy?",
+  "Were the plan prompt, repair hints or tool descriptions developed on the same 30 prompts that X8 evaluates?"
+ ],
+ "objections": [
+  {
+   "id": "agents-01",
+   "target": "C01",
+   "severity": "major",
+   "kind": "framing",
+   "text": "The architecture C01 argues for (an LLM writes a typed formal artefact, a deterministic symbolic executor realises it, executor diagnostics go back for repair) is an established pattern in LLM reasoning and agents work: PAL (program plus interpreter, ICML 2023), Logic-LM (formalisation plus solver plus solver-error self-refinement, Findings of EMNLP 2023) and the LLM-Modulo position (ICML 2024). Neither C01's evidence, Section 2, Appendix D nor the novelty matrix cites this line; the closest-work comparison is restricted to music systems, so the 'narrow remaining difference' in Contribution 4 is judged against too narrow a reference class. The same line supplies peer-reviewed support the claim lacks: Logic-LM measures C01-R3's premise (the prose-to-formal translation is the bottleneck: GPT-4 executable formulations 79.9% on FOLIO and 32.6% on AR-LSAT against near 100% on synthetic text) and shows that repairing against the executor raises executability while accuracy stagnates, which is X8's 'compile ok is not realised' in another domain.",
+   "basis": [
+    "doi:10.48550/arxiv.2211.10435",
+    "doi:10.48550/arxiv.2305.12295",
+    "doi:10.48550/arxiv.2402.01817"
+   ],
+   "prior_status": "new",
+   "prior_ref": "none: grep of lit/C01.json, manuscript.md, novelty-matrix.md and adversarial-review.md finds no PAL, Logic-LM or LLM-Modulo; LLM+P and LLM-Modulo appear only in lit/C02.json (planning validators) and lit/redteam-C04.json",
+   "proposed_answer": "narrow",
+   "proposed_wording": "Section 2 / Appendix D: 'Outside music, letting an LLM write a formal artefact that a deterministic program executes is established (PAL; Logic-LM; LLM-Modulo frameworks); its known weak point is the translation into the formal language (Logic-LM: 32.6-79.9% executable on expert-written problems), and repair against the executor raises executability more than correctness. MGL compiled by seeded engines is a music instance of this pattern; our contribution is the instance and its replay, not the pattern.' Add Logic-LM to C01-R3 (indirect) and PAL to C01-R1 (indirect)."
+  },
+  {
+   "id": "agents-02",
+   "target": "C01-R2",
+   "severity": "major",
+   "kind": "missing comparison",
+   "text": "C01-R2 concedes that decoding-time grammar constraints prevent malformed output while MidiGenesis only detects it after generation (one repair turn, then refusal). An agents referee will ask why the design forgoes the prevention route for the local arm, where it is cheap: the local Qwen runs on LM Studio, whose llama.cpp backend supports grammar- or JSON-schema-constrained sampling, and grammar-constrained decoding lets off-the-shelf open models produce guaranteed-valid structures and outperform unconstrained decoding without finetuning (Geng et al., EMNLP 2023). Qwen is where acceptance failed (44 of 118 recorded Qwen cells without an accepted plan in X8, against 2 of 111 Claude cells), yet the paper never says whether those failures were syntactic (preventable by a grammar) or semantic (validator-only), and Sections 6, 9 and Future work list no constrained-decoding arm. The concession costs (Tam et al.; Grammar-Aligned Decoding) are real, but they argue for measuring the trade-off, not for omitting it.",
+   "basis": [
+    "doi:10.48550/arxiv.2305.13971"
+   ],
+   "prior_status": "answer_insufficient",
+   "prior_ref": "assertionoutline.md C01-R2 argument (conceded: decoding-time grammars distort the distribution; strict formats can lower accuracy); manuscript.md Sec 3.2 cites Tam et al.",
+   "proposed_answer": "concede",
+   "proposed_wording": "Add to Section 8 and Section 6: 'MidiGenesis validates after generation. Grammar-constrained decoding, available for the local model, would prevent syntactic errors (Geng et al. 2023) but not the validator's semantic refusals, and can cost accuracy (Tam et al. 2024). We did not classify the 44 failed Qwen cells into syntactic and semantic failures and did not run a constrained-decoding arm.' Then classify the failed cells from the recorded diagnostics (no provider spend)."
+  },
+  {
+   "id": "agents-03",
+   "target": "C04-R1",
+   "severity": "major",
+   "kind": "contrary evidence",
+   "text": "C04-R1 still states that role prompts partition a task into subproblems that one undifferentiated prompt covers less completely, resting on unmatched studies. Newer work separates two things roles do. With agents, topology, call budget and a ground-truth evaluator held constant, removing Planner/Executor/Reviewer role instructions removed specialization without lowering first-pass accuracy, and a role-structured Reviewer's gatekeeping cut the team's feedback opportunities, so the role-free team recovered more often in all five settings (forcing submission raised recovery from 0.198 to 0.613). An audit of nine multi-agent studies finds that against sampled or budget-matched baselines the mean multi-agent difference is -0.042 and 53 of 123 gains over a greedy pass vanish. MidiGenesis runs 9 role profiles including critic and reviewer roles that gate proposals, so the gatekeeping mechanism is the relevant risk, and it is not discussed. The budget-matching point itself is already conceded in C04's claim and counterargument.",
+   "basis": [
+    "openalex:W7225258514",
+    "openalex:W7233915691"
+   ],
+   "prior_status": "answer_insufficient",
+   "prior_ref": "assertionoutline.md C04 claim and C04 counterargument (red team RP-141) concede parity or loss at matched budgets; C04-R1 text keeps the partition benefit from unmatched studies (ComposerX, ChatDev, Self-collaboration, SPP)",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C04-R1: 'Because role prompts produce behavioural specialization; at a matched call budget they did not improve first answers (Yang et al. 2026, preprint), and a reviewer role that gates submission can reduce the feedback a team receives and its recovery; most budget-matched comparisons found parity or loss.' Specify the blocked roles arm with a declared resource vector (thinking tokens, total tokens, cost, latency, samples, tool calls) and a sampled single-agent baseline, as PACE proposes."
+  },
+  {
+   "id": "agents-04",
+   "target": "C06-R4",
+   "severity": "major",
+   "kind": "construct validity",
+   "text": "C06 and C05-R3 are conditional on a 'sound' check, and the C06-R4 argument then asserts that MidiGenesis's checks answer the reward-hacking evidence because they are deterministic and not writable by the reviser. Deterministic is not sound. The paper's own findings show several of its deterministic checks are not sound for what they are used to judge: two metrics misassigned by the plan, two gameable under weak mutation, an energy-arc objective unknown on every piece, an analyzer that reads only the first lead track, theme recurrence that reads 0 for MGL songs, and a rule parser that misses keys in two phrasings (Sections 3.7, 5.6, 5.8, 5.10). The shipped reviser guards candidates with the critic's metrics (revision_specialist.cpp, cited in C06-R2). A 2026 case study shows the consequence: a deterministic verifier with a data-loading defect raised unsupported alerts, six LLMs completed 10,090 repairs against them without refusal, questioned the faulty value in at least 0.38% of repairs, and moved walking trips from about 70% to under 10%. A revision loop driven by an unsound deterministic check optimises toward the defect.",
+   "basis": [
+    "openalex:W7242542668"
+   ],
+   "prior_status": "answer_insufficient",
+   "prior_ref": "assertionoutline.md C06-R4 argument ('MidiGenesis checks are deterministic and not writable by the reviser (propose-only tools), which answers ImpossibleBench and Pan, but their coverage of musical regressions and their false-positive rate against musical judgement are unmeasured (C13)')",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C06-R4 argument: replace the sentence with 'MidiGenesis checks are deterministic and not writable by the reviser, which removes reward hacking by editing the check, but determinism does not make them sound: X6 and the earlier metric study found misassigned and gameable metrics, and a loop driven by a faulty deterministic verifier repairs toward the fault (Lucas and Kim 2026, preprint). Only MGL validation and lock checks are claimed as sound, and only for the rules they encode; metric guards are not.'"
+  },
+  {
+   "id": "agents-05",
+   "target": "C11",
+   "severity": "major",
+   "kind": "framing",
+   "text": "C11 declares itself design rationale with no evaluation, and no counted study evaluates such a layer; at an ML venue a claim with no test of the claimed benefit is not a contribution, and the four reasons only motivate parts. Two specifics make it weaker than stated. (1) 'Conclusions stay scoped to the recorded model versions' is a weaker control than available: Anthropic is the one first-party provider that names pinned evaluated snapshots (Silent Updates, Table 6), yet the connect step selects the newest Opus available to the key and no check compares requested and served model. (2) The comparisons the layer is meant to make interpretable are model-by-harness interactions; newer audits show that separating them needs crossed designs (two models by two harnesses, matched versions; at least 20-28 runs for one clean contrast), and the same weights under different GPU count, type and batch size differ by up to 9% accuracy standard deviation under BF16 even with greedy decoding. These strengthen C11's concessions but also show that what the layer adds, beyond recording configuration, is untestable without such a design.",
+   "basis": [
+    "openalex:W7202357543",
+    "openalex:W7242029918",
+    "doi:10.48550/arxiv.2506.09501"
+   ],
+   "prior_status": "answer_insufficient",
+   "prior_ref": "assertionoutline.md C11 claim (design rationale; scoped to recorded model versions) and C11 counterargument (red team RP-148: locality confounded with model identity)",
+   "proposed_answer": "drop",
+   "proposed_wording": "Move C11 out of the claim set into Appendix C.3 as design rationale. If kept: 'Records of model version, weight precision, runtime, hardware and provider make configurations comparable only under a crossed design; the product does not pin a dated model snapshot although the provider offers one, so recorded versions are aliases the client cannot verify.'"
+  },
+  {
+   "id": "agents-06",
+   "target": "C12-R1",
+   "severity": "major",
+   "kind": "overclaim",
+   "text": "C12 says reservation and caps 'bound LLM spend by construction'. At the pin, the preflight bound is a heuristic, not a construction: the input upper bound is (characters + 1)/2 plus 16 tokens per turn (src/ai/budget.cpp:78-90 at 6e97dd06), which is not guaranteed to cover provider-side tokens (tool-use preambles, the served model's tokenizer, which C11 itself says differs across models) and is not validated against reported usage; the worst-case cost prices all input at the base input rate (budget.cpp:251-255), so cache-write pricing is outside the preflight if caching is ever enabled; a request with no configured price cannot be bounded in money, and an over-cap approver may approve a crossing. Billed hidden reasoning cannot be verified by the client, and relays can alter effort and usage fields without errors (Zhang et al. 2026, preprint: six of seven commercial relays failed an effort audit). What holds by construction is the request count and the declared max_tokens per call; the input and money bounds are estimates.",
+   "basis": [
+    "openalex:W7241633487"
+   ],
+   "prior_status": "new",
+   "prior_ref": "red team RP-149 (assertionoutline.md C12 counterargument) called the claim near-tautological for spend; it did not test whether the bound is constructed or estimated",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C12 claim: 'Caller-side reservation bounds the number of requests and each call's declared output limit by construction; input-token and money bounds rest on a conservative character-based estimate and user-entered prices whose coverage we did not test against provider-reported usage.' Acceptance test (no spend): for every recorded call with reported usage in the MG-286 records, report the ratio of provider-reported input tokens to the preflight input estimate (pass if no call exceeds 1.0)."
+  },
+  {
+   "id": "agents-07",
+   "target": "C06-R2",
+   "severity": "minor",
+   "kind": "contrary evidence",
+   "text": "The self-correction evidence behind C06-R2/R4 and C04-R3 (Huang et al.; Stechly et al.; Kamoi et al.; Tyen et al.) is from models not trained to self-correct. SCoRe (ICLR 2025) shows RL training yields positive intrinsic self-correction and cuts correct-to-incorrect flips from 15.8% to 1.4% on MATH. Both models MidiGenesis uses (Claude Opus 5.5 and Qwen3.8) are RL-trained reasoning models, so 'self-generated feedback is unreliable' should be dated and scoped, not stated as general.",
+   "basis": [
+    "doi:10.48550/arxiv.2409.12917"
+   ],
+   "prior_status": "new",
+   "prior_ref": "none: SCoRe absent from lit/C04.json, lit/C06.json and the red-team files",
+   "proposed_answer": "narrow",
+   "proposed_wording": "Add to C06-R2: 'for models not trained to self-correct; RL-trained self-correction cut correct-to-incorrect flips from 15.8% to 1.4% on MATH (Kumar et al. 2025), so the size of the flip risk for current reasoning models is open.'"
+  },
+  {
+   "id": "agents-08",
+   "target": "C06-R3",
+   "severity": "minor",
+   "kind": "missing comparison",
+   "text": "C06-R3 recommends a small fixed round limit with resampling as the alternative use of late budget. A training-free alternative is now measured: detect when revision reaches a fixed point and reallocate the remaining compute to fresh samples (Adaptive Replay Refinement), which matched majority voting at equal compute on three of five math benchmarks with up to 2.4x fewer serial passes. A convergence-triggered stop is a cheaper default than a fixed bound for the planned revision arm.",
+   "basis": [
+    "openalex:W7223158108"
+   ],
+   "prior_status": "new",
+   "prior_ref": "assertionoutline.md C06-R3 argument (resampling as alternative use of late budget)",
+   "proposed_answer": "defend",
+   "proposed_wording": "Add ARR as indirect support for 'late budget is often better spent on fresh samples' and list a convergence-triggered stop beside the fixed bound in the planned revision arm."
+  },
+  {
+   "id": "agents-09",
+   "target": "C01-R3",
+   "severity": "minor",
+   "kind": "method",
+   "text": "X8's 30 prompts are the benchmark's tuning prompts (Appendix A row on 7e3a7591: after the pin 'the parser reads the stated key in all 30 tuning prompts'; Appendix B: 'matched subset of tuning prompts'). The post-pin parser fix was therefore made on the evaluation prompts, and the plan prompt and repair hints may have been developed on them too. Any later LLM-versus-parser or plan-versus-brief contrast on these prompts measures fit to the tuning set. The debate re-analysis by Lian (2026) shows how parser coverage alone can create or remove an apparent effect, which X8's key contrast already concedes.",
+   "basis": [
+    "openalex:W7242542998"
+   ],
+   "prior_status": "answer_insufficient",
+   "prior_ref": "manuscript.md Sec 7 External validity ('30 development prompts') and Sec 5.8 (key contrast is parser coverage); neither names the overlap between tuning and evaluation prompts",
+   "proposed_answer": "concede",
+   "proposed_wording": "Section 7: 'The 30 prompts are the benchmark's tuning prompts; the rule parser was adjusted on them after the pin, so X8 and any rerun on them do not estimate behaviour on unseen briefs. Planned reruns use a held-out prompt set written before the fix.'"
+  },
+  {
+   "id": "agents-10",
+   "target": "C05-R1",
+   "severity": "minor",
+   "kind": "contrary evidence",
+   "text": "Tool-output overreliance and tool calling by small local models: models adopt wrong retrieved content over a correct prior (ClashEval), irrelevant tool output distracts (GSM-IC; SWE-agent's verbose viewer), and an 8B model calling tools itself got more wrong answers. A referee in this field would raise these against any 'tools ground facts' reason.",
+   "basis": "reasoning",
+   "prior_status": "already_answered",
+   "prior_ref": "assertionoutline.md C05-R1 argument and C05 counterargument (red team RP-142): conceded and narrowed to fact grounding; manuscript.md Sec 5.11 says nothing tests whether tools help",
+   "proposed_answer": "defend",
+   "proposed_wording": "No change; the existing concession answers it."
+  }
+ ],
+ "candidates": [
+  {
+   "work_key": "doi:10.48550/arxiv.2211.10435",
+   "title": "PAL: Program-aided Language Models",
+   "authors": "Luyu Gao; Aman Madaan; Shuyan Zhou; Uri Alon; Pengfei Liu; Yiming Yang; Jamie Callan; Graham Neubig",
+   "year": 2023,
+   "venue": "ICML 2023 (OpenAlex W4309591663)",
+   "type": "conference",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2211.10435",
+   "locator": "Abstract; Sec 1 (p.2); Sec 5.1 and Table 1",
+   "finding": "The LLM writes a Python program as the intermediate step and a deterministic interpreter computes the answer. With Codex, PAL beat chain-of-thought PaLM-540B on GSM8K by 15 points top-1 and beat chain-of-thought by about 40 points on GSM-HARD (large numbers), across 13 arithmetic and symbolic tasks (averaged over 3 runs, Table 1).",
+   "side": "support",
+   "target": "C01-R1",
+   "directness": "indirect",
+   "how_found": "lookup:doi:10.48550/arxiv.2211.10435 (field knowledge; identity via oa.py get)"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2305.12295",
+   "title": "Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning",
+   "authors": "Liangming Pan; Alon Albalak; Xinyi Wang; William Yang Wang",
+   "year": 2023,
+   "venue": "Findings of EMNLP 2023 (OpenAlex W4389519818)",
+   "type": "conference",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2305.12295",
+   "locator": "Sec 4.1 (main results); Sec 4.2 and Table 3 (Exe_Rate, Exe_Acc); Sec 4.4 and Fig. 4 (self-refinement rounds)",
+   "finding": "An LLM translates the problem into a symbolic formulation and a deterministic solver infers the answer; average gains of 39.2% over standard prompting and 18.4% over CoT with GPT-3.5 (Sec 4.1). The translation is the bottleneck: GPT-4 formulations were executable near 100% on synthetic datasets but 79.9% on FOLIO and 32.6% on AR-LSAT (Table 3). Solver-error self-refinement raised the executable rate (+5.01 on average) while accuracy stagnated after the first rounds (Sec 4.4, Fig. 4).",
+   "side": "support",
+   "target": "C01-R3",
+   "directness": "indirect",
+   "how_found": "lookup:doi:10.48550/arxiv.2305.12295 (field knowledge; identity via oa.py get)"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2402.01817",
+   "title": "Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks",
+   "authors": "Subbarao Kambhampati; Karthik Valmeekam; Lin Guan; Mudit Verma; Kaya Stechly; Siddhant Bhambri; Lucas Saldyt; Anil Murthy",
+   "year": 2024,
+   "venue": "ICML 2024 position track (OpenAlex W4391631244)",
+   "type": "position",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2402.01817",
+   "locator": "Abstract; Sec 1",
+   "finding": "Position paper (no new measurement): argues autoregressive LLMs cannot plan or self-verify by themselves and proposes LLM-Modulo frameworks in which LLM candidates are accepted only after external model-based verifiers, with tighter bi-directional interaction rather than simple LLM-to-symbolic pipelining. Names the architecture class MidiGenesis instantiates (generate, external check, critique back).",
+   "side": "support",
+   "target": "C04-R3",
+   "directness": "indirect",
+   "how_found": "lookup:doi:10.48550/arxiv.2402.01817 (field knowledge; also cited by Lucas and Kim 2026, found via cites:W4387355948)"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2305.13971",
+   "title": "Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning",
+   "authors": "Saibo Geng; Martin Josifoski; Maxime Peyrard; Robert West",
+   "year": 2023,
+   "venue": "EMNLP 2023 (OpenAlex W4389520385)",
+   "type": "conference",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2305.13971",
+   "locator": "Abstract; Sec 5 results with Tables 1-3",
+   "finding": "Grammar-constrained decoding guarantees structurally valid output from off-the-shelf open models; on closed information extraction, entity disambiguation and constituency parsing, constrained LLaMA/Vicuna substantially outperformed the unconstrained models (Tables 1-3), constrained LLaMA-33B beat a weakly supervised finetuned cIE model, and input-dependent grammars were needed for the best results and for guaranteed-valid parse trees; parsing quality stayed below supervised models.",
+   "side": "support",
+   "target": "C01-R2",
+   "directness": "indirect",
+   "how_found": "lookup:doi:10.48550/arxiv.2305.13971 (field knowledge; the OpenAlex search 'grammar constrained decoding music ABC notation language model' found no music constrained-decoding study)"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2409.12917",
+   "title": "Training Language Models to Self-Correct via Reinforcement Learning (SCoRe)",
+   "authors": "Aviral Kumar; Vincent Zhuang; Rishabh Agarwal; Yi Su; JD Co-Reyes; Avi Singh; et al.",
+   "year": 2025,
+   "venue": "ICLR 2025 (OpenAlex W4403885103)",
+   "type": "conference",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2409.12917",
+   "locator": "Abstract; Sec 1 contributions; Sec 6, Table 2 (MATH)",
+   "finding": "Multi-turn RL on self-generated data gave the first significantly positive intrinsic self-correction: on MATH, Gemini 1.5 Flash's self-correction delta rose by 15.6 points over the base model (+4.4 points between attempts), and the share of correct first answers changed to incorrect fell from 15.8% to 1.4% while incorrect-to-correct rose from 9.5% to 14.5% (Table 2); +9.1 points on HumanEval with Gemini 1.0 Pro.",
+   "side": "contrary",
+   "target": "C06-R2",
+   "directness": "indirect",
+   "how_found": "lookup:doi:10.48550/arxiv.2409.12917 (field knowledge; chase seed cites:W4387355948, Huang et al. 2024)"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2506.09501",
+   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 title: Give Me FP32 or Give Me Death?)",
+   "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
+   "year": 2025,
+   "venue": "NeurIPS 2025 (OpenAlex W7196924653)",
+   "type": "conference",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2506.09501",
+   "locator": "Abstract; Sec 3, Table 3 (Std@Acc over 12 runtime configurations) and Table 4 (response length)",
+   "finding": "With the same weights and greedy decoding, changing GPU count, GPU type and batch size changed outputs; under BF16 a reasoning model (DeepSeek-R1-Distill-Qwen-7B) showed up to 9% standard deviation of AIME'24 accuracy and up to 9,000 tokens difference in response length, versus near-zero variance under FP32.",
+   "side": "support",
+   "target": "C11-R1",
+   "directness": "indirect",
+   "how_found": "lookup:doi:10.48550/arxiv.2506.09501 (field knowledge; chase seed cites:W4404313858)"
+  },
+  {
+   "work_key": "openalex:W7233915691",
+   "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs",
+   "authors": "Seyed Mahmoud Sajjadi Mohammadabadi",
+   "year": 2026,
+   "venue": "arXiv 2611.17610",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2611.17610",
+   "locator": "Abstract; Sec 3.1 (six-axis resource vector); Sec 4 (audit of nine studies); Sec 5.2 (controlled test); Sec 6 checklist",
+   "finding": "Audit of 9 published multi-agent studies: across 72 baseline cells with both greedy and sampled baselines, the sampled baseline lowers the multi-agent difference by 0.036 on average (negative in 64 cells), and 53 of 123 contrasts that beat a greedy pass become nonpositive against the sampled baseline; against sampled or budget-matched baselines the mean difference is -0.042. In a controlled open-weight test, debate and mixture-of-agents did not clear the equal-token self-consistency frontier on MMLU-Pro (debate -0.015). Proposes a six-axis resource vector (reasoning tokens, total tokens, cost, latency, samples, tools/verifiers). Single-author preprint.",
+   "side": "support",
+   "target": "C04-R1",
+   "directness": "indirect",
+   "how_found": "cites:W4415257516"
+  },
+  {
+   "work_key": "openalex:W7242542998",
+   "title": "Does Multi-Agent Debate Beat Sampling? Correction, Dependence and Measurement Error",
+   "authors": "Yongsheng Lian",
+   "year": 2026,
+   "venue": "arXiv 2612.04570",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2612.04570",
+   "locator": "Abstract; Sec 1",
+   "finding": "Re-running four published debate pipelines, a validated answer reader removed an apparent Debate-or-Vote decline caused by the released parser missing answer formats that grew across rounds, and fixing seed and chat-template errors turned an apparent DMAD gain into a 3.9-point loss. In new controlled runs (six open-weight models, four benchmarks), debate beat equal-call sampling only for Qwen3.8 on MATH at a 4,096-token limit (+3.1 points; +0.5 at double the limit) and did not beat matched private revision. Single-author preprint.",
+   "side": "support",
+   "target": "C11-R4",
+   "directness": "indirect",
+   "how_found": "cites:W4387355948"
+  },
+  {
+   "work_key": "openalex:W7225258514",
+   "title": "Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems",
+   "authors": "Chih-Hsuan Yang; Xinyang Li; Rajeev Thakur; Feng Yan",
+   "year": 2026,
+   "venue": "arXiv 2611.03931",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2611.03931",
+   "locator": "Abstract; Sec 5.1 (R1); Sec 5.2 (R2); Sec 5.3 (R3, forced-submission intervention)",
+   "finding": "Holding agents, topology, call budget and a ground-truth evaluator constant (three open-weight models, Omni-MATH and SciBench), removing Planner/Executor/Reviewer role instructions removed functional specialization without lowering first-pass accuracy; a role-structured Reviewer withheld approval, so the team submitted less and received fewer evaluator verdicts, and the role-free team recovered more often in all five model-benchmark settings (exploratory). At equal verdict counts the difference was +0.009 (95% interval -0.014 to +0.033); forcing submission each cycle raised recovery from 0.198 to 0.613 on 400 Omni-MATH problems.",
+   "side": "contrary",
+   "target": "C04-R1",
+   "directness": "direct",
+   "how_found": "cites:W4391833261"
+  },
+  {
+   "work_key": "openalex:W7242542668",
+   "title": "Garbage In, Verified Out When the Verifier Is Wrong",
+   "authors": "Kervin Joshua Lucas; Inhi Kim",
+   "year": 2026,
+   "venue": "arXiv 2612.05155",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2612.05155",
+   "locator": "Abstract; Introduction",
+   "finding": "Retrospective case study of a rule-based verifier with a data-loading defect (speed computed from a column that did not hold trip distance): six LLMs, GPT-4o to a local 7B, completed 10,090 person-level repairs against the unsupported alerts without one refusal; output questioning the faulty value appeared in at least 0.38% of repairs (95% CI 0.26-0.51), and walking fell from about seven in ten trips to under one in ten for five of six models. Descriptive, no prespecified hypothesis; not music.",
+   "side": "contrary",
+   "target": "C06-R4",
+   "directness": "indirect",
+   "how_found": "cites:W4391833261"
+  },
+  {
+   "work_key": "openalex:W7202357543",
+   "title": "Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap",
+   "authors": "Sophia Abraham; Ben Bucknall",
+   "year": 2026,
+   "venue": "AAAI/ACM AIES 2026 per OpenAlex; arXiv 2608.11803",
+   "type": "conference",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2608.11803",
+   "locator": "Abstract; Table 6 (disclosure versus verification across first-party providers)",
+   "finding": "Scoring nine first-party API providers and seven inference hosts, no provider published information that lets an external party verify that the served artifact is the one its documentation describes; among first-party providers only Anthropic names a pinned evaluated snapshot, and none supports an external round-trip check or version-binds its policy (Table 6).",
+   "side": "support",
+   "target": "C11-R2",
+   "directness": "indirect",
+   "how_found": "cites:W4404313858"
+  },
+  {
+   "work_key": "openalex:W7241633487",
+   "title": "Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pairwise Exchangeability",
+   "authors": "Tong Zhang; Ru Zhang; Jianyi Liu",
+   "year": 2026,
+   "venue": "arXiv 2611.35912",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2611.35912",
+   "locator": "Abstract; Sec 1",
+   "finding": "Third-party API relays can change reasoning-effort parameters and usage fields; upstream APIs process modified-effort requests without errors or indication of the effort executed. A sequential exchangeability audit certified 20 of 27 models from 11 providers with as few as 14 requests; on a controlled relay 3.7% of downgraded services were falsely certified, and six of seven commercial relays failed certification on at least one model (downgrades and unrequested upgrades).",
+   "side": "support",
+   "target": "C12-R1",
+   "directness": "indirect",
+   "how_found": "cites:W4404313858"
+  },
+  {
+   "work_key": "openalex:W7242029918",
+   "title": "Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit of Terminal-Bench and SWE-bench",
+   "authors": "Yuanyuan Tan; Yingxin Jia; Youwen Zhu; Weijia Han; Shijin Wang; Jinming He",
+   "year": 2026,
+   "venue": "arXiv 2612.00693",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2612.00693",
+   "locator": "Abstract; Sec 1",
+   "finding": "A model-specific harness advantage is a difference of differences needing two models crossed with two harnesses under matched versions and budgets; no top-20 entry on Terminal-Bench 2.0 or SWE-bench Verified had such a square within 30 days with matching harness versions, and a clean comparison under one protocol needs at least 28 and 20 runs; prior crossed studies report 10-30 point swings from the harness alone and model orderings that flip with the harness.",
+   "side": "support",
+   "target": "C11-R1",
+   "directness": "indirect",
+   "how_found": "cites:W4415257516"
+  },
+  {
+   "work_key": "openalex:W7223158108",
+   "title": "Adaptive Replay Refinement: Allocating Test-Time Compute Between Revision and Resampling",
+   "authors": "Ahsan Bilal; Muhammad Ahmed Mohsin; Muhammad Umer; Ayesha Mohsin; Sarmad Bilal; Dean F. Hougen",
+   "year": 2026,
+   "venue": "arXiv 2610.28294",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2610.28294",
+   "locator": "Abstract; Fig. 1",
+   "finding": "Detecting when stationary revision reaches a fixed point and moving the released compute to a fresh independent sample matched majority voting on three of five math benchmarks at equal compute while cutting serial passes up to 2.4x (MATH500 84.6% with 41% of majority voting's serial passes), across seven models; the authors read it as showing the limits of self-revision.",
+   "side": "support",
+   "target": "C06-R3",
+   "directness": "indirect",
+   "how_found": "cites:W4391833261"
+  }
+ ]
+}

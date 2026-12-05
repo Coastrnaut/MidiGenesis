@@ -9,7 +9,7 @@
 //                  live by triggering each menu action (except Quit/Play/Stop) on the offscreen platform: a poller
 //                  records and rejects any modal dialog the action opens (QDialog::done, nothing is accepted) and
 //                  records/closes new non-modal dialogs. Static dialogs that only panels open are added later by the
-//                  source scan in scripts/ux_inventory.py.
+//                  source scan of `mg_repo_check ux-inventory`.
 //   --screenshots  PNGs rendered by QWidget::grab() of the live widgets (window in three themes, each dock in the
 //                  light theme) plus manifest.json labelling each image "actual" with method and platform.
 // Exit codes: 0 ok, 1 enumeration error, 2 usage, 3 path leak in output. No network object may exist (exit 1).

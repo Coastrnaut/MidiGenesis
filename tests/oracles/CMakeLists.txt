@@ -2,13 +2,7 @@
 # CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
 # from tests/CMakeLists.txt; register new tests of this area here.
 
-# MG-623: parity with the research lab prototype docs/lab/songs/fit.py on the eight lab songs (read-only) and the
-# 160-bar probe section-contrast confidence; writes only under the build tree.
-if(Python3_FOUND)
-    add_test(NAME oracle.song_fit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/song_fit_oracle.py"
-             --cli "$<TARGET_FILE:midigenesis>" --lab "${PROJECT_SOURCE_DIR}/docs/lab/songs" --work "${CMAKE_CURRENT_BINARY_DIR}/song_fit_oracle")
-    set_tests_properties(oracle.song_fit PROPERTIES PASS_REGULAR_EXPRESSION "song_fit_oracle: OK" TIMEOUT 600)
-endif()
+# MG-623: oracle.song_fit moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
 
 # MG-843 (R6-267): independent C++ oracles. Oracle targets use only the C++ standard library and never link, include or
 # copy product code; cmake/MidiGenesisOracles.cmake writes the build-generated target lists that
@@ -20,6 +14,19 @@ mg_add_oracle_target(mg_oracle_metric_family SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/families.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/wav.cpp")
+# MG-861 (R6-286): independent file-format oracles in C++ (SMF reader and production export, tempo map, visual adapter
+# and feed, production bundle). Shared independent sources live beside them; the minimal JSON reader is the oracle
+# family's own (metric_family/json.cpp), never product code.
+set(MG_FF "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat")
+set(MG_FF_JSON "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
+mg_add_oracle_target(mg_oracle_smf SOURCES "${MG_FF}/smf_main.cpp" "${MG_FF}/production.cpp" "${MG_FF}/smf.cpp"
+    "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
+mg_add_oracle_target(mg_oracle_tempo_map SOURCES "${MG_FF}/tempo_map_main.cpp" "${MG_FF_JSON}")
+mg_add_oracle_target(mg_oracle_visual SOURCES "${MG_FF}/visual_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
+    "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
+mg_add_oracle_target(mg_oracle_bundle SOURCES "${MG_FF}/bundle_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
+    "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
+
 mg_add_oracle_target(mg_oracle_planted_link LIST planted EXCLUDE_FROM_ALL SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/planted_oracle.cpp")
 target_link_libraries(mg_oracle_planted_link PRIVATE mg_core)
@@ -52,3 +59,21 @@ add_test(NAME oracle.metric_families COMMAND ${CMAKE_COMMAND}
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metric_family_oracle" -DMODE=run
     -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/MetricFamilyOracle.cmake")
 set_tests_properties(oracle.metric_families PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "fixtures, 0 mismatches")
+
+# MG-861 (R6-286): standing parity of the C++ file-format oracles with the verdicts recorded from the Python oracles
+# (planted inputs under oracles/fileformat/planted, product exports through the existing fixtures).
+add_test(NAME governance.r6_oracle_smf_parity COMMAND ${CMAKE_COMMAND}
+    "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DTEMPO=$<TARGET_FILE:mg_oracle_tempo_map>"
+    "-DVISUAL=$<TARGET_FILE:mg_oracle_visual>" "-DBUNDLE=$<TARGET_FILE:mg_oracle_bundle>"
+    "-DBASELINE=${MG_FF}/parity-baseline.json" "-DPLANTED=${MG_FF}/planted"
+    "-DTEMPO_FIXTURE=${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" "-DVISUAL_FIXTURE=${MG_FIXTURE_DIR}/visual_events_v1.json"
+    "-DPROD_EXPORT=${MG_PROD_WORK}/ref/piece" "-DPROD_PROJECT=${MG_PROD_WORK}/piece.mgproj"
+    "-DLANES=${MG_FIXTURE_DIR}/production/lanes_expression.json" "-DFEED_PKG=${MG_FEED_WORK}/pkg"
+    "-DCLI_BUNDLE=${MG_CLI_OUT}/Composition_cli" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_smf_parity"
+    -P "${MG_FF}/OracleSmfParity.cmake")
+set_tests_properties(governance.r6_oracle_smf_parity PROPERTIES TIMEOUT 600
+    FIXTURES_REQUIRED "production_midi_pkg;visual_feed_pkg;cli_bundle"
+    PASS_REGULAR_EXPRESSION "oracle smf parity: 23/23 cases")
+
+# MG-863 (R6-287): statistics, ranking and small oracles in C++ (target mg_oracle_stats and its tests).
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")
