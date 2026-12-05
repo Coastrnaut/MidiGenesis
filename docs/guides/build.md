@@ -177,8 +177,9 @@ studio and one for each Qt tool), the app-local VC++ runtime (owner decision OD-
 extension and the notices under one prefix. The last install step generates
 `share\midigenesis\licenses\Qt-third-party-attributions.html` from the deployed tree (owner decision OD-3,
 2026-12-01, "Generate full page"): every third-party component that the Qt documentation lists for each shipped Qt
-module and plugin, with copyright notices and full license texts (`scripts/qt_attribution.py`). A Qt DLL or plugin
-that the script cannot map stops the install, so a new module always gets a license review:
+module and plugin, with copyright notices and full license texts (`mg_repo_check qt-attribution generate`, run by
+`cmake/qt_attribution.cmake`; no Python needed). A Qt DLL or plugin that the tool cannot map stops the install, so a
+new module always gets a license review:
 
 ```powershell
 cmake --build --preset windows-msvc-release
@@ -196,21 +197,21 @@ cpack --config build/windows-msvc/CPackConfig.cmake -C Release
 # -> build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
 ```
 
-To check an install tree or a ZIP (requires Python):
+To check an install tree or a ZIP (CMake and the Release build of `mg_repo_check`; no Python):
 
 ```powershell
-python -I scripts/check_package.py C:\MidiGenesis
-python -I scripts/check_package.py --zip build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
-# add --launch to smoke-start the CLI, midigenesis_ws, midigenesis_mcp, midigenesis_ws_mcp, midigenesis_visualhost
-# (usage, exit 2) and the studio with a PATH holding only bin\ and System32; add --no-gui as well to skip the studio
-# smoke test (it shows a window)
-python -I scripts/qt_attribution.py check --package C:\MidiGenesis --qt-docs C:\Qt\Docs\Qt-6.11.1
+cmake -DMG_PKG_PREFIX=C:\MidiGenesis -P cmake/check_package.cmake
+cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip -P cmake/check_package.cmake
+# add -DMG_PKG_LAUNCH=ON to smoke-start the CLI, midigenesis_ws, midigenesis_mcp, midigenesis_ws_mcp,
+# midigenesis_visualhost (usage, exit 2) and the studio with a PATH holding only bin\ and System32; add
+# -DMG_PKG_NO_GUI=ON as well to skip the studio smoke test (it shows a window); -DMG_PKG_MANIFEST=OUT.json writes the report
+build/windows-msvc/Release/mg_repo_check.exe qt-attribution check --package C:\MidiGenesis --qt-docs C:\Qt\Docs\Qt-6.11.1
 ```
 
 The package check also fails when a shipped Qt DLL or plugin is not covered by the attribution page. Publication
 stays on hold (owner decision OD-4): no tag, no release.
 
-On the reference host, install, cpack and `check_package.py <prefix>` all exited 0 (`problems: 0`). A
+On the reference host, install, cpack and the package check of the prefix all exited 0 (`problems: 0`). A
 launch on a clean Windows VM without Qt or Visual Studio has not been done yet (MG-123 real-validation
 pending).
 Package contents, legal holds and the owner-only clean-VM checks: [release and packaging](../lab/engineering/release/packaging.md).
