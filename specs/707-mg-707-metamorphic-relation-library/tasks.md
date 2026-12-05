@@ -66,4 +66,4 @@ round-trip sweep. Commit WIP after each phase.
 
 ## Phase 6: Convergence
 
-- [ ] T020 Document the public helpers `respellPitchName`, `respellChordSymbol`, `changedComponents` and `outcomeName` and the `std::string_view` relation parameter in specs/707-mg-707-metamorphic-relation-library/contracts/metamorphic-relations-api.md per plan: Interfaces (unrequested)
+- [X] T020 Document the public helpers `respellPitchName`, `respellChordSymbol`, `changedComponents` and `outcomeName` and the `std::string_view` relation parameter in specs/707-mg-707-metamorphic-relation-library/contracts/metamorphic-relations-api.md per plan: Interfaces (unrequested)

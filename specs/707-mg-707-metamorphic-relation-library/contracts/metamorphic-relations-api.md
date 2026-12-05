@@ -20,8 +20,12 @@ Result<CaseResult<mgl::Document>> respellDocument(const mgl::Document&, RespellM
 Result<CaseResult<mgl::Document>> reorderSections(const mgl::Document&, const std::vector<int>& perm); // perm[0]==0
 std::vector<int> invertPermutation(const std::vector<int>&);
 
-std::vector<Violation> checkDeclared(const std::string& relation, const RelationParams&, const Composition& before, const Composition& after);
-std::vector<Violation> checkDeclaredDocument(const std::string& relation, const RelationParams&, const mgl::Document& before, const mgl::Document& after);
+std::vector<Violation> checkDeclared(std::string_view relation, const RelationParams&, const Composition& before, const Composition& after);
+std::vector<Violation> checkDeclaredDocument(std::string_view relation, const RelationParams&, const mgl::Document& before, const mgl::Document& after);
+std::vector<ScoreComponent> changedComponents(const Composition& before, const Composition& after);  // what differs (sorted)
+std::string respellPitchName(std::string_view name, RespellMode);     // enharmonic twin, empty when none ("C#4" -> "Db4")
+std::string respellChordSymbol(std::string_view symbol, RespellMode); // root and slash bass twin, empty when none or not equal
+std::string outcomeName(CaseOutcome);                                 // applied | identity | inapplicable
 std::vector<std::uint8_t> smfBytes(const Composition&);  // midi::writeSmf(midi::compositionToSmf(c)) (current export version)
 ```
 
