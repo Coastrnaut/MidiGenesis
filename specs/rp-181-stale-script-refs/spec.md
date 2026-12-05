@@ -26,7 +26,7 @@ Autonomous run: each question resolved with the recommended default (reversible 
   "run X", a command in a "how to reproduce", "quickstart", "usage" or "check" block, or a tool's printed usage line);
   past-tense records, inventories, survey tables, plans and specs describing the port, and logs are history.
 - Q: How is a run-instruction updated when the successor is a drop-in command? → A: The command is replaced in place
-  by the successor and a dated parenthetical names the old script once per file section.
+  by the successor, and a dated parenthetical on the same line names the old script once.
 - Q: And when the successor is not a drop-in command (retired, folded into a CTest name, or behaviour changed)? → A:
   The line is kept and a short dated note follows it naming the successor or stating that the script was retired.
 - Q: Are research-owned tools (`*.py` under `docs/lab`) edited? → A: Only docstrings, comments or printed usage text
@@ -96,14 +96,20 @@ listed with its file and line.
 
 - **FR-001**: Every one of the scanned lines MUST receive exactly one class: history, updated, noted, protected or gone.
 - **FR-002**: A run-instruction for a deleted script with a drop-in successor MUST be changed to name the successor;
-  the old name MUST appear once with the date 2026-12-05.
-- **FR-003**: A run-instruction without a drop-in successor MUST be followed by a dated note naming the successor (tool
-  subcommand, CMake script or CTest name) or stating the retirement.
-- **FR-004**: Lines classified as history or protected MUST be byte-identical after the cleanup.
+  the old name MUST appear once on that line with the date 2026-12-05. A successor is drop-in when one current command
+  (a CTest name run through the Release preset, a `mg_repo_check` or `mg_ledger` subcommand, or a `cmake -P` script)
+  does the same job for the reader with no other step; otherwise it is not drop-in.
+- **FR-003**: A run-instruction without a drop-in successor MUST be followed by a dated note of the form "(2026-12-05:
+  `old` was replaced by `new` in MG-NNN)" or "(2026-12-05: `old` was retired in MG-NNN)", naming the tool subcommand,
+  CMake script or CTest name.
+- **FR-004**: Lines classified as history or protected MUST be byte-identical after the cleanup, compared with the same
+  file at research/paper commit eac7a8875 (the revision at which the scan was taken up); a line that moved only because a
+  note was inserted above it counts as unchanged.
 - **FR-005**: The cleanup MUST NOT edit the manuscript, `docs/lab/paper/lit/`, measured result files, fixtures, JSON
   data files, engineering-owned `docs/lab/engineering/`, or code behaviour of research tools.
-- **FR-006**: Successors MUST be taken from the rename map (`docs/lab/process/cpp-tooling-renames.md`), the port parity
-  records (`tests/repo_check/parity/*.json`) or the feature specs named there, as they stand on main.
+- **FR-006**: Successors MUST be taken, in this order, from the rename map (`docs/lab/process/cpp-tooling-renames.md`),
+  the port parity records (`tests/repo_check/parity/*.json`) and the feature specs named there, as they stand on
+  origin/main 2a5a225ee (fetched 2026-12-05); MG-869 (e9bd49e26) for the gate, slot and owner scripts.
 - **FR-007**: A report `docs/lab/process/stale-script-refs-rp181.md` MUST give per-file counts per class, list every
   updated and noted line, and state the classification rule.
 - **FR-008**: The docs/governance checks that read research documents MUST pass after the edits, or the report MUST
