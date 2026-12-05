@@ -61,7 +61,7 @@ macro(mg870_pre_cpptools)
     endwhile()
 endmacro()
 
-# A file inside the repository for `real --evidence` (the command stores its repository-relative path and SHA-256):
-# the recorded gate manifest of MG-836, committed.
-string(JSON _mg870_rel GET "${doc}" features 835 evidence 0)
-set(MG870_EVIDENCE "${REPO}/${_mg870_rel}")
+# A tracked file inside the repository for `real --evidence` (the command stores its repository-relative path and
+# SHA-256): the gate manifest fixture of MG-828 (local evidence under .autonomy/evidence is gitignored since the
+# 2026-12-05 history rewrite, so it is not present in every checkout).
+set(MG870_EVIDENCE "${REPO}/tests/ledger_cpp/fixtures/gate-manifest-MG-828.json")
