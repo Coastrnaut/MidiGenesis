@@ -112,6 +112,10 @@ n/a (build feature, no experiment).
 
 ## Known issues
 
+- MEDIUM (analyze round 1, resolved in SC-001): the section count regex has no `$` anchor and also matches the 3 kept
+  `_negative` tests (Total Tests: 7); the anchored count is 4.
+- LOW: FR numbering order in spec.md (FR-012/FR-013 listed before FR-011).
+
 - LOW: pstdev precision as above.
 - LOW: comments in `src/pianoroll/palette.cpp` and `include/midigenesis/pianoroll/palette.h` still name the deleted
   reference script (P2 boundary).
