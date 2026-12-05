@@ -6,7 +6,7 @@
   `derived-from-pinned`), count of places, count of distinct ids.
 - **Recorded hash**: recording file, recorded file, rule (raw sha256, LF sha256, git blob id), status (current,
   snapshot, frozen).
-- **Report** (status.md): counts per category, check results, last commit; see contracts/report.md.
+- **Report** (status.md): counts per category, check results, last commit; see the contract below.
 
 Validation: every replacement keeps token length; a token matching 0 or 2+ old ids, or any new id, is never replaced.
 

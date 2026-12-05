@@ -48,7 +48,7 @@ specs/rp-187-commit-repoint/
 ├── research.md        # integrity constraints and decisions
 ├── data-model.md
 ├── quickstart.md
-├── contracts/report.md
+├── (status report contract in data-model.md)
 ├── checklists/
 ├── tasks.md
 └── status.md          # counts and check results (no map content)
