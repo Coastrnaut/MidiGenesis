@@ -138,7 +138,10 @@ self-test pass.
 
 - **FR-001**: The repository check `tooling-portable` (CTest `governance.r6_tooling_portable`) MUST scan the guarded
   area defined in Context and exit 1 with one `DEFECT <file>:<line> [<rule>] <text>` line per hit outside the
-  allowlist; exit 0 with `tooling portable: OK (<n> files, <a> allowlisted hits)` otherwise; exit 2 on input errors.
+  allowlist (and one `DEFECT <file>:1 stale allowlist entry (<rules>)` line per stale permanent entry); exit 0
+  otherwise, listing each allowlisted hit as `ALLOWED <file>:<line> [<rule>] <text>` and each unused temporary entry as
+  `RESOLVED <file>`, then `tooling portable: OK (<n> files, <a> allowlisted hits)`; exit 2 when a guarded file cannot
+  be read. These are the existing mg_repo_check exit codes; no new code is introduced.
 - **FR-002**: The check MUST recognise the hit rules `win-header`, `import-directive`, `msvc-pragma-lib`,
   `win32-call`, `shell-launch` (C++), `shell-command`, `win-cmake`, `win-import-lib` (CMake) and `shell-script-file`
   (any file), as defined in Context.
@@ -156,7 +159,9 @@ self-test pass.
   in under 5 seconds on the repository on the gate machine.
 - **FR-007**: The evidence file `.autonomy/evidence/MG-868/portability.md` MUST record the scan result on the merged
   tree, the allowlist with reasons, and every hit found in the current tree with its disposition (allowlisted, made
-  portable or follow-up).
+  portable or follow-up). The scan is re-run after the final merge of main so tooling added by features that merged
+  meanwhile (MG-856, MG-858, MG-859, MG-860, MG-864, MG-867) is covered; every new hit is reported. Evidence files carry
+  no credentials and no user home paths (paths are repository-relative).
 
 ### Key Entities
 
