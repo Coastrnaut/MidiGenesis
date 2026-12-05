@@ -86,7 +86,8 @@ planted defect exactly as before.
    harness: missing marker, observed-evidence wording, unknown source, source not informing the feature, missing
    Round 3 field, missing section, the MG-304, MG-305, MG-306, MG-307 and MG-308 profile defects), **When**
    `round3-research` runs on each, **Then** it exits 1 with the named error; a missing note exits 2; the unmodified
-   copy and the live tree exit 0; and `research.round3_negative` passes.
+   copy and the live tree exit 0; and `research.round3_negative` prints
+   `round3 research selftest: all N defects detected` (N = 35 seeded defects plus the missing-note case) and passes.
 2. **Given** a copy of the Round 4 note and register with one defect each (20 note and 3 register mutations of the
    former harness), **When** `round4-research` runs on each, **Then** it exits 1 with the named `ERROR <rule>:` line,
    a missing note exits 2, and `docs.round4_research_negative` prints
@@ -182,7 +183,8 @@ code, log sha256 and revision in `summary.md`.
 - **FR-008**: The four check scripts and the three harnesses MUST be deleted in the same commit that switches their
   registrations.
 - **FR-009**: The new code MUST be standard C++20 with CMake and CTest only: no Windows-only headers or calls, no `cmd`
-  or `powershell`, Qt-free, offline (zero outbound connections, 0 USD), no download.
+  or `powershell`, Qt-free, offline (zero outbound connections, 0 USD), no download; no product source (src/, mg_core)
+  changes (checks and registrations only).
 - **FR-010**: The user-profile path and key-shaped string defects MUST stay detected; no committed file of this feature
   (evidence logs included) may contain a user home path or a credential; parity runs happen under the slot's out
   folder, or their paths are redacted before commit.
