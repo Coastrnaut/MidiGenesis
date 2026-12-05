@@ -7,45 +7,45 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Configure the slot (`cmake --preset windows-msvc`), record `ctest --preset windows-msvc-release -N` as `.autonomy/evidence/MG-845/ctest-names-before.txt`
-- [ ] T002 Record old verdicts of the current tree: `ctest -V -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|core\.pianoroll_palette_oracle)"` log in `.autonomy/evidence/MG-845/old-ctest.log`
+- [x] T001 Configure the slot (`cmake --preset windows-msvc`), record `ctest --preset windows-msvc-release -N` as `.autonomy/evidence/MG-845/ctest-names-before.txt`
+- [x] T002 Record old verdicts of the current tree: `ctest -V -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|core\.pianoroll_palette_oracle)"` log in `.autonomy/evidence/MG-845/old-ctest.log`
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T003 [P] Header-only ordered JSON helper (parse keeping order, Python `==`, `json.dumps`, `repr`/`str`, `round`, fixed formatting, `PyError` kinds, UTF-8 code point utilities) in `tools/repo_check/helpers/py_json.h`
-- [ ] T004 [P] Header-only XML reader (elements, attributes, text/tail, entities, comments, PIs, namespaces as `{uri}local`) in `tools/repo_check/helpers/xml_lite.h`
-- [ ] T005 Tool-then-check driver (runs the tool with TIMEOUT 600, passes `--raw/--tool-exit/--tool-stderr/--elapsed-s`, optional `--revision`/`--date`) in `tests/repo_check/drivers/r6-269-tool-check.cmake`
+- [x] T003 [P] Header-only ordered JSON helper (parse keeping order, Python `==`, `json.dumps`, `repr`/`str`, `round`, fixed formatting, `PyError` kinds, UTF-8 code point utilities) in `tools/repo_check/helpers/py_json.h`
+- [x] T004 [P] Header-only XML reader (elements, attributes, text/tail, entities, comments, PIs, namespaces as `{uri}local`) in `tools/repo_check/helpers/xml_lite.h`
+- [x] T005 Tool-then-check driver (runs the tool with TIMEOUT 600, passes `--raw/--tool-exit/--tool-stderr/--elapsed-s`, optional `--revision`/`--date`) in `tests/repo_check/drivers/r6-269-tool-check.cmake`
 
 ## Phase 3: User Story 1 + 2 - design tokens (P1)
 
 Goal: `design.tokens`, `design.tokens_negative`, `core.pianoroll_palette_oracle` verdicts unchanged in C++.
 Independent test: `mg_repo_check design-tokens check`, `--self-test`, `oracle --dump`.
 
-- [ ] T006 [US2] Planted cases (all 23 harness tests of test_design_tokens.py incl. track-style id stability, plus malformed tokens exit 2) written first in `tools/repo_check/checks/design_tokens.cpp` selfTest; they fail against an empty run body
-- [ ] T007 [US1] Port evaluate/check_palette/check_icon/check_rest/report_text/run (`check`, `report`) in `tools/repo_check/checks/design_tokens.cpp`
-- [ ] T008 [US1] Port the palette oracle as `design-tokens oracle` (driver inputs or `--dump FILE`; planted mismatch cases in selfTest) in `tools/repo_check/checks/design_tokens.cpp`
+- [x] T006 [US2] Planted cases (all 23 harness tests of test_design_tokens.py incl. track-style id stability, plus malformed tokens exit 2) written first in `tools/repo_check/checks/design_tokens.cpp` selfTest; they fail against an empty run body
+- [x] T007 [US1] Port evaluate/check_palette/check_icon/check_rest/report_text/run (`check`, `report`) in `tools/repo_check/checks/design_tokens.cpp`
+- [x] T008 [US1] Port the palette oracle as `design-tokens oracle` (driver inputs or `--dump FILE`; planted mismatch cases in selfTest) in `tools/repo_check/checks/design_tokens.cpp`
 
 ## Phase 4: User Story 1 + 2 - wireframes (P1)
 
 Goal: `ux.wireframes`, `ux.wireframes_negative` unchanged. Independent test: `ux-wireframes check`, `--self-test`.
 
-- [ ] T009 [US2] Planted cases (the 18 harness tests of test_ux_wireframes.py) first in `tools/repo_check/checks/ux_wireframes.cpp` selfTest
-- [ ] T010 [US1] Port the renderer (byte-exact SVG and doc section), capability-map reader and `check` in `tools/repo_check/checks/ux_wireframes.cpp`
+- [x] T009 [US2] Planted cases (the 18 harness tests of test_ux_wireframes.py) first in `tools/repo_check/checks/ux_wireframes.cpp` selfTest
+- [x] T010 [US1] Port the renderer (byte-exact SVG and doc section), capability-map reader and `check` in `tools/repo_check/checks/ux_wireframes.cpp`
 
 ## Phase 5: User Story 1 + 2 - usability baseline (P1)
 
 Goal: `ux.usability_baseline`, `ux.usability_baseline_negative` unchanged. Independent test: `ux-baseline verify`, `--self-test`.
 
-- [ ] T011 [US2] Planted cases (the 23 harness tests of test_ux_baseline.py, synthetic raw from the MG-303 tables, committed baseline verifies) first in `tools/repo_check/checks/ux_baseline.cpp` selfTest
-- [ ] T012 [US1] Port the MG-303 table parser, klm/stats/targets, render, verify, compare, `check`/`verify`/`render`/`write` in `tools/repo_check/checks/ux_baseline.cpp`
+- [x] T011 [US2] Planted cases (the 23 harness tests of test_ux_baseline.py, synthetic raw from the MG-303 tables, committed baseline verifies) first in `tools/repo_check/checks/ux_baseline.cpp` selfTest
+- [x] T012 [US1] Port the MG-303 table parser, klm/stats/targets, render, verify, compare, `check`/`verify`/`render`/`write` in `tools/repo_check/checks/ux_baseline.cpp`
 
 ## Phase 6: User Story 3 - parity, switch and delete (P2)
 
-- [ ] T013 [US3] Reconfigure and build Release; run the named and kept tests still on Python (green) and every new self-test
-- [ ] T014 [US3] Parity runner `.autonomy/evidence/MG-845/parity_run.py`: old vs new on the current tree and every planted harness case; writes `parity.md` and `tests/repo_check/parity/r6-269.json` with repository-relative paths only (no personal paths or credentials, FR-013)
-- [ ] T015 [US3] Red test: a parity record with one differing verdict makes `governance.r6_repo_check_batch_parity` fail (log `.autonomy/evidence/MG-845/red-batch-parity.log`)
-- [ ] T016 [US3] Switch commit: registrations in `tests/repo_check/batches/r6-269.cmake`, `tests/round3_ux.cmake`, `tests/qt/CMakeLists.txt`, `tests/pianoroll.cmake`; delete the 7 Python files; parity record; same commit
-- [ ] T017 [US3] Reconfigure; `ctest -N` names after as `ctest-names-after.txt`, `ctest-names.diff` empty; current-tree `ux.usability_baseline` new verdict from `ctest -V`
+- [x] T013 [US3] Reconfigure and build Release; run the named and kept tests still on Python (green) and every new self-test
+- [x] T014 [US3] Parity runner `.autonomy/evidence/MG-845/parity_run.py`: old vs new on the current tree and every planted harness case; writes `parity.md` and `tests/repo_check/parity/r6-269.json` with repository-relative paths only (no personal paths or credentials, FR-013)
+- [x] T015 [US3] Red test: a parity record with one differing verdict makes `governance.r6_repo_check_batch_parity` fail (log `.autonomy/evidence/MG-845/red-batch-parity.log`)
+- [x] T016 [US3] Switch commit: registrations in `tests/repo_check/batches/r6-269.cmake`, `tests/round3_ux.cmake`, `tests/qt/CMakeLists.txt`, `tests/pianoroll.cmake`; delete the 7 Python files; parity record; same commit
+- [x] T017 [US3] Reconfigure; `ctest -N` names after as `ctest-names-after.txt`, `ctest-names.diff` empty; current-tree `ux.usability_baseline` new verdict from `ctest -V`
 - [ ] T018 Wording commit: generated sections and prose name the replacement commands (design-system.md, usability-baseline.md, wireframes.md, screens.json/tokens.json notes, palette check comments, scripts inventory if checked); regenerate with the new commands; checks stay green
 
 ## Phase 7: Polish

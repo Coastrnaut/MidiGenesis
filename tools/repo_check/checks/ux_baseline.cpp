@@ -64,11 +64,17 @@ const std::vector<Target> kTargets = {
     {"Resume in at most 2 actions", "J4/experienced", {}, 2},
     {"Restore in at most 3 actions", "J5/experienced", {}, 3},
 };
-// Generator and reproduce commands named in the rendered Markdown.
-constexpr const char* kGeneratedBy = "python -I scripts/ux_baseline.py write";
+// Generator and reproduce commands named in the rendered Markdown. `write` runs through the tool-then-check driver,
+// which starts the studio replay, saves its output and passes it to `mg_repo_check ux-baseline write` with the git
+// revision and the date (no shell redirection, so the saved output stays UTF-8).
+constexpr const char* kGeneratedBy = "mg_repo_check ux-baseline write";
 constexpr const char* kReproduce =
-    "python -I scripts/ux_baseline.py write --tool <build>/Release/mg_studio_tests.exe --program ux_baseline "
-    "--plan tests/fixtures/mgl/workbench/plan.mgl --runs 10";
+    "$env:QT_QPA_PLATFORM = \"offscreen\"\n"
+    "cmake -DMG_RC_EXE=<build>/Release/mg_repo_check.exe -DMG_RC_CHECK=ux-baseline -DMG_RC_ROOT=. "
+    "-DMG_RC_TOOL=<build>/Release/mg_studio_tests.exe -DMG_RC_TOOL_ARGC=5 -DMG_RC_TOOL_ARG0=ux_baseline "
+    "-DMG_RC_TOOL_ARG1=--plan -DMG_RC_TOOL_ARG2=tests/fixtures/mgl/workbench/plan.mgl -DMG_RC_TOOL_ARG3=--runs "
+    "-DMG_RC_TOOL_ARG4=10 -DMG_RC_ARGC=1 -DMG_RC_ARG0=write -DMG_RC_ADD_REVISION=ON -DMG_RC_GIT=git -DMG_RC_ADD_DATE=ON "
+    "-P tests/repo_check/drivers/r6-269-tool-check.cmake";
 
 Value I(ll v) { return Value::integer(v); }
 Value Sv(std::string s) { return Value::string(std::move(s)); }
@@ -557,7 +563,7 @@ std::string render(const Value& base) {
     add("## Reproduce");
     add("");
     add("```powershell");
-    add("cmake --build --preset windows-msvc-release --target mg_studio_tests -j 16");
+    add("cmake --build --preset windows-msvc-release --target mg_studio_tests mg_repo_check -j 16");
     add(kReproduce);
     add("ctest --preset windows-msvc-release -R \"^ux\\.usability_baseline\"");
     add("```");
