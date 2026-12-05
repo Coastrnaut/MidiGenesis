@@ -127,8 +127,8 @@ the before/after `ctest -N` name lists are identical.
 3. **Given** a ported script, **When** its replacement lands, **Then** the script is deleted in the same commit that
    switches its CTest registration.
 4. **Given** the user guides that name a checker command (AI composer, developer architecture, privacy and security,
-   song and album guide) and the source comment in the audit header, **When** the batch lands, **Then** they name the
-   `mg_repo_check` subcommand instead of the deleted script, and every guide check still passes.
+   song and album guide), **When** the batch lands, **Then** they name the `mg_repo_check` subcommand instead of the
+   deleted script, and every guide check still passes (product source comments are outside this batch's boundary).
 
 ### Edge Cases
 
