@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """MG-295 independent Standard MIDI File reader and production-export oracle (standard library only).
 
+MG-861 (R6-286): no CTest runs this file as an oracle any more; the oracle is the C++ target mg_oracle_smf
+(tests/oracles/fileformat). It stays only as the module imported by the scripts/daw report comparers until MG-862
+ports them.
+
 Written from the published SMF 1.0 file structure (header chunk "MThd" with format/ntrks/division, track chunks
 "MTrk", variable-length delta times, running status, meta events FF type len data, SysEx F0/F7 len data). It does
 not import, call or copy the product reader (src/midi/smf.cpp) or any other repository parser.

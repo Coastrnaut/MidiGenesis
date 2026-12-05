@@ -1,5 +1,5 @@
 // MG-513 exact tempo map and musical position: reference fixture probes (independently recomputed by
-// tests/oracles/tempo_map_oracle.py), rational round trips, invalid positions, overflow refusal, agreement of the
+// the C++ oracle mg_oracle_tempo_map, tests/oracles/fileformat), rational round trips, invalid positions, overflow refusal, agreement of the
 // existing double path, and rendered onsets that follow the tempo map (offline buffer evidence only).
 #include "mg_test_main.h"
 #include <QFile>
