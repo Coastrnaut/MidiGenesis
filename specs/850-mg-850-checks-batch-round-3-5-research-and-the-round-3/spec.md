@@ -164,7 +164,7 @@ code, log sha256 and revision in `summary.md`.
   `round3-guides` (`--feature MG-572|MG-573|MG-574|MG-604`, `--tests-file`, a CTest JSON name list), each also with
   `--root` and a `--self-test` for the planted cases.
 - **FR-002**: Each subcommand MUST print the same defect and summary lines, with the same exit codes (0 pass, 1
-  defects, 2 unreadable input or usage error), as the script it replaces.
+  defects, 2 unreadable input or usage error), as the script it replaces; no new exit code is introduced.
 - **FR-003**: The research register MUST be read through one shared reader that accepts the research folder, the
   register folder or a legacy single-file register, with the same precedence and the same resulting data as the
   Python reader.
