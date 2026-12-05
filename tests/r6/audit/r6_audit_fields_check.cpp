@@ -211,7 +211,7 @@ void checkUs1() {
     // US1-5: declared values with secrets and paths are redacted and capped.
     {
         SessionAudit d;
-        d.localModel = {"runtime " + plantedKey(), "C:/Users/someone/models/x.gguf", std::string(200, 'Q')};
+        d.localModel = {"runtime " + plantedKey(), "D:/private-models/someone/x.gguf", std::string(200, 'Q')};
         KindDouble local("lmstudio-local", ProviderKind::LocalCompatible, false, false);
         RecordingProvider rec(local, d, false, PrivacyPolicy{});
         rec.send(request("m"));
