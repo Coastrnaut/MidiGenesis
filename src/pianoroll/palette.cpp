@@ -1,5 +1,5 @@
 // Layered piano roll accessible track palette (MG-410). Qt-free. Values come only from the embedded MG-312 tokens.
-// Formulas mirror scripts/design_tokens.py (WCAG 2.2 contrast; Machado et al. 2009 severity 1.0; CIELAB D65; dE76).
+// Formulas mirror `mg_repo_check design-tokens` (WCAG 2.2 contrast; Machado et al. 2009 severity 1.0; CIELAB D65; dE76).
 #include "midigenesis/pianoroll/palette.h"
 
 #include <algorithm>

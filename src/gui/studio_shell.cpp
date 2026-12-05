@@ -125,13 +125,13 @@ QMenu* menuTitled(QMainWindow* w, const QString& title) {
         if (a->menu() && a->menu()->title().remove(QLatin1Char('&')) == title) return a->menu();
     return nullptr;
 }
-// Named menu command of the shell (scripts/ux_gui_inventory.py reads the literal name argument).
+// Named menu command of the shell (`mg_repo_check ux-gui-inventory` reads the literal name argument).
 QAction* shellAction(QMenu* menu, const char* name, const QString& text) {
     QAction* a = menu->addAction(text);
     a->setObjectName(QString::fromLatin1(name));
     return a;
 }
-// Named dock of the shell (scripts/ux_gui_inventory.py reads the literal name argument).
+// Named dock of the shell (`mg_repo_check ux-gui-inventory` reads the literal name argument).
 QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, const char* name, Qt::DockWidgetArea area) {
     auto* d = new QDockWidget(title, w);
     d->setObjectName(QString::fromLatin1(name));
