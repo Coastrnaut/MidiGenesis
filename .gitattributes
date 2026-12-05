@@ -53,3 +53,5 @@ docs/lab/songs2/midi/*.mid binary
 docs/lab/paper/exp/*.py text eol=lf
 docs/lab/paper/exp/briefs.json text eol=lf
 docs/lab/paper/preregistration.json text eol=lf
+# RP-180 #7: the X1 census hash table is read as exact LF lines by regression.x1_census
+tests/fixtures/x1_census/** text eol=lf
