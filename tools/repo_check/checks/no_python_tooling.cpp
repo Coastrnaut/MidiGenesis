@@ -82,6 +82,10 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/experiments/"},
             {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/experiments/"},
             {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/experiments/"},
+            // MG-728 (lead decision, reversible): the clean-room reference theory checkers of experiment E51 are Python by
+            // design (a second language beside the C++ checkers); the files are frozen by hash in the protocol.
+            {"tests/r6/theory/reference/", Kind::Permanent, "",
+             "MG-728 frozen clean-room reference theory checkers of experiment E51 (Python by design)"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
             {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},

@@ -74,11 +74,14 @@ tests/r6/theory/fixtures/dev/ and scores each against its label.
    those rules as not applicable with the same reason and no finding of them.
 4. **Given** a worked-example passage, **When** the reference checks it, **Then** its findings of every rule except
    `key.estimate` equal the `expected` list exactly.
-5. **Given** a key or contradiction passage, **When** the reference estimates the key from all voices with the default
-   profile, **Then** the result is correct under definitions section 12 (key in `acceptable`, any tied key in
-   `acceptable`, or key null when `acceptable` is empty).
-6. **Given** the run, **When** it ends, **Then** it prints per rule the number of passages checked and mismatches, and
-   passes only with 0 mismatches.
+5. **Given** a key or contradiction passage, **When** the reference estimates the key from all voices, **Then** it
+   writes exactly one well-formed `key.estimate` result, and the run reports per profile (`kk`, `temperley`) how many
+   key passages are correct under definitions section 12 (key in `acceptable`, any tied key in `acceptable`, or key
+   null when `acceptable` is empty). This count is reported, not a pass condition: no label depends on a profile value
+   (definitions 12.1), the key procedure is checked exactly by the worked examples 12a-12d, and key accuracy is
+   experiment E52's measure (lead decision, reversible).
+6. **Given** the run, **When** it ends, **Then** it prints per rule the number of checks and mismatches, and passes only
+   with 0 mismatches on every rule and on the not-applicable sets.
 
 ---
 
@@ -131,24 +134,42 @@ reference to product code.
   `vl.unresolved_seventh`, `cad.type` and the procedure `key.estimate` exactly as defined in the frozen definitions
   (sections 2-12, decisions D1-D7); where its reading of the text is a choice, the protocol records it.
 - **FR-002**: The reference MUST read the plain note list `mg.theory.notes/1` (voices in role order with notes, chord map,
-  phrase ends, key, profile ranges) and MUST NOT read MIDI, MGL or label files to produce findings.
+  phrase ends, key, profile ranges); the `check` command and the rule functions MUST NOT read MIDI, MGL or label files
+  (only the dev test mode reads labels, to score). The chord map is never an input to `key.estimate`.
 - **FR-003**: The reference MUST write each finding as an `mg.theory.finding/1` object with every field of definitions
   section 15, `label_source: "checker"` and `definitions_sha256` equal to the frozen hash, plus the rule-specific
   evidence the definitions state; rule-level and location-level not-applicable results are reported separately from
-  findings with their reason (`no_chord_map`, `no_key`, `no_phrase_end`, `unknown_chord`).
+  findings with their reason (`no_chord_map`, `no_key`, `no_phrase_end`, `unknown_chord`, and `no_upper_pair` for
+  `vl.spacing_upper` in a passage of fewer than three voices, the reason name of the fixture labels).
 - **FR-004**: `key.estimate` MUST support the profiles `kk`, `temperley` (Pearson) and `as` (Euclidean, values marked
   unverified in the output as definitions 12.1 requires), default `kk`, with duration-weighted input, margin, runner-up,
   ties and null results per D7, and the product parameters `bass_weight` 1.0 and `final_root_boost` none.
 - **FR-005**: The reference MUST be written only from the frozen definitions, the fixture contract
   (theory-fixtures.md) and the cited sources; its author MUST NOT open src/theory/**, src/analysis/metric_voice.cpp,
-  src/analysis/analysis.cpp, tests/oracles/metric_family_oracle.py or the fixture generator's rule detector; the
-  protocol records author, date, sources read and files not read.
+  src/analysis/analysis.cpp, tests/oracles/**, scripts/experiments/** (the fixture generator and its helpers),
+  docs/lab/eng-support/theory-definitions/ or out/mg725-redteam/; the protocol records author, date, sources read, the
+  authoring session's opened-file list (the lead checks it against the tool log) and files not read. In the other
+  direction (red-team B5), the product checker features (MG-736, MG-742, MG-753) and their agents MUST NOT open
+  tests/r6/theory/reference/** or the protocol's reading-decisions and adjudication sections; they call the `check`
+  command only and record this in their specs; the MG-728 author writes none of them.
 - **FR-006**: The reference MUST use only the language's standard library, run under isolated mode (`python -I`), make
   zero network connections and write nothing into the repository when run.
 - **FR-007**: CTest `governance.r6_theory_reference_selftest` MUST check every hand-worked example of the definitions
-  (rules and key) and planted schema defects, printing `theory reference selftest: OK` only when all pass.
+  (rules and key, values to 4 decimals = within 5e-5), cross-check the typed worked examples with the MG-725 we-* note
+  lists (bass_pc excluded), run the synthetic cases of the red-team fold-in (unknown chords, gaps, minor v, key null,
+  crossing over E(i, j), D7 order and tolerance, Euclidean normalisation, the leading-tone note and window, the
+  inner-voice exception in minor and never in the bass) and the planted input defects, printing `theory reference
+  selftest: OK` only when all pass.
 - **FR-008**: CTest `governance.r6_theory_reference` MUST score the reference against all development-split labels as
-  in User Story 2 and print `theory reference: OK` only with 0 mismatches.
+  in User Story 2 and print `theory reference: OK` only with 0 unadjudicated mismatches: a mismatch is allowed only for
+  a passage in the known-label-defects list (by passage id, each with the deciding definitions sentence), whose count is
+  printed.
+- **FR-008a** (blind first, red-team B2): the reference is first built from the frozen text and the selftest without
+  opening any development label (version v1, its sha256 in the protocol); the first dev run's per-rule mismatch counts
+  are reported in the protocol as the independence measure; every later change has one adjudication row (passage id,
+  rule, reference output, label, quoted deciding sentence and section, verdict `reference defect`, `label defect` or
+  `text ambiguity`, change made). Only a `reference defect` changes code; a `text ambiguity` goes to the lead as a
+  definitions-version request and is never settled by copying a label; no row is decided by "matches the label" alone.
 - **FR-009**: CTest `governance.r6_theory_reference_frozen` MUST compare the sha256 of every file under
   tests/r6/theory/reference/ (excluding interpreter caches) with the frozen list in the protocol, run its negative
   self-tests (changed byte, added file, removed file, planted forbidden path) and print `theory reference frozen: OK`
@@ -156,7 +177,11 @@ reference to product code.
 - **FR-010**: Findings MUST be deterministic: the same note list gives byte-identical output (sorted findings, sorted
   JSON keys).
 - **FR-011**: Any later change to the frozen files MUST go to a new MG id with a new protocol entry; this feature never
-  reopens.
+  reopens. A post-freeze change needs a quoted definitions sentence showing the reference was wrong, made without
+  reading the C++ checkers; the frozen v-freeze files are kept, and E51 reports agreement with them as the
+  pre-registered result, later versions as secondary (red-team M10).
+- **FR-012**: The reading decisions of section "Reading decisions" below are part of this specification; the reference
+  implements them and the protocol repeats them.
 
 ### Key Entities
 
@@ -171,21 +196,63 @@ reference to product code.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of the hand-worked examples of the definitions (rules 3a-11g and key 12a-12d) give the stated result.
-- **SC-002**: 415 of 415 development passages score with 0 mismatches (rule passages, worked examples, key passages and
-  contradictions).
+- **SC-002**: 247 of 247 rule and worked-example passages score with 0 unadjudicated mismatches on every rule (and the
+  216 rule passages on their not-applicable dicts); key and contradiction correctness (168 passages) is reported per
+  class and profile, not required; `key.estimate` passes on the worked examples 12a-12d plus the property tests.
 - **SC-003**: 100% of findings written on the development split validate against the section 15 field table.
 - **SC-004**: The frozen list covers 100% of the files under the reference directory and the frozen check detects 4 of 4
-  planted defects.
+  planted defects (changed byte, added file, removed file, planted forbidden path or network import).
+- **SC-006**: Every change after the blind v1 has an adjudication or fold-in row in the protocol; 0 rows are decided by
+  "matches the label" alone.
 - **SC-005**: The three named CTests pass: `ctest --preset windows-msvc-release -R
   "^(governance\.r6_theory_reference|governance\.r6_theory_reference_selftest|governance\.r6_theory_reference_frozen)"`
   reports 3 tests, all passed.
+
+## Reading decisions
+
+Pinned before the freeze (red-team M3); R-numbers are used in the protocol.
+
+| id | point the definitions leave open | decision |
+|---|---|---|
+| RD1 | bass none at a span onset (the lowest voice rests) | not root position and not a chord tone: no PAC, IAC or HC (DC and PC carry no position condition) |
+| RD2 | minor v -> i | v is outside the minor vocabulary, so the span is unknown: `not_applicable` `unknown_chord` (section 2), never a `cad.type` finding |
+| RD3 | equal spans across a phrase end | merged as section 2 says; then no span starts at the phrase end, so `unknown_chord` |
+| RD4 | before the first and after the last span; contiguity | not a gap, no boundary; merging needs touching spans; a gap between spans is an unknown span |
+| RD5 | scale degrees of the rising-seventh exception | degree 2 = tonic + 2; degree 3 = tonic + 4 (major), + 3 (minor); degree 5 = tonic + 7; a step is + 1 or + 2 |
+| RD6 | resolution window end | closed [tc, tc + 480]: a rest exactly at tc + 480 ends the line; a different pitch there is r |
+| RD7 | the note n at a boundary | the last onset in [ta, tc), ta the merged span's start, never the note sounding at tc - 1 |
+| RD8 | runner-up and margin under ties | the second key of the D7 ranking (keys tied for best first, then by score): a first-place tie has margin 0; for 12b the runner-up is C major |
+| RD9 | D7 order | sort key (tonic_pc, major before minor) among keys within 1e-9 (absolute) of the best |
+| RD10 | modes other than major/minor; romans with key null | a key mode other than major or minor is refused (exit 5); with key null the three tonal rules are `not_applicable` `no_key` |
+| RD11 | `iac_reason` for viio | every unmet PAC condition is listed (inversion, soprano_not_tonic or no_top, leading_tone_chord), sorted |
+| RD12 | `top` on the tf - 1 fallback | the evidence `top` is that held pitch; none when neither reading applies |
+| RD13 | bass of a span (red-team M2) | the sounding lowest voice at the span onset; the chord map's `bass_pc` and `symbol` are never read |
+| RD14 | pitch-class vector (red-team M4) | integer ticks per pitch class, fixed order 0..11; empty = all zero, flat = all equal integers |
+| RD15 | not-applicable shape (red-team M1) | rule level `{rule: reason}` with `no_upper_pair` for `vl.spacing_upper` below three voices (MG-725 fixture convention) |
+
+## Red-team fold-in
+
+Research blind red team of 2026-12-05 (out/mg728-redteam/findings.md on the research worktree): 5 blockers, 10 majors,
+8 minors. Folded in: B1 (SC-002, key reported), B2 (FR-008a, blind v1 and adjudication rows in the protocol), B3
+(FR-008 known-label-defects list), B4 (contract scoring reading), B5 (FR-005 both directions, contract), M1 (FR-003,
+RD15, contract), M2 (RD13; we-10c recorded as a fixture defect), M3 (Reading decisions RD1-RD12), M4 (RD14), M5 and M9
+(FR-007 synthetic cases), M6 (contract validation list, exit 5; exit 1 for an internal error), M7 (FR-005, wider scan
+list, opened-file list in the protocol), M8 (FR-007 cross-check), M10 (FR-011), m1 (tracks checked), m2 (sort key), m3
+(4 decimals = 5e-5), m4 (FR-002), m5 (FR-002), m6 (contract), m7 (31 worked-example passages include 3b-alt), m8 (M7).
+
+Deferred, for the MG-728 follow-up id: none of the majors or minors. Outside this feature's files and left for the
+MG-725 follow-up id (frozen MG-725 files are not edited here): the we-10c chord map `bass_pc` (M2) and the double listing
+of cad.type in the 12 hn.cadence_* labels (B4); both are recorded in the test's known-fixture notes and do not change a
+score. The opened-file list in the protocol is self-reported; the lead's extraction from the tool log (M7) is a lead
+step outside the feature.
 
 ## Assumptions
 
 - The development split under tests/r6/theory/fixtures/dev/ (415 passages, MG-725) is the only labelled data used; the
   test split is reserved for E51.
-- Labels and the definitions agree (MG-725 verified the labels with its own detector); if the reference disagrees with a
-  label, the definitions text decides (Q3 of the prompts); a real label defect is reported to the lead, not patched here.
+- Labels are the MG-725 detector's output from the same text (theory-fixtures.md section 1.3), so agreement with them
+  is not independent evidence: the blind v1 counts are (FR-008a). If the reference disagrees with a label, the
+  definitions text decides (Q3); a real label defect is listed by passage id and reported to the lead, not patched.
 - Agreement of the reference with a product checker is reported by E51 as inter-implementation agreement, never as
   accuracy; accuracy is measured only against construction labels.
 - Offline only, zero outbound connections, 0 USD; no provider is contacted.
