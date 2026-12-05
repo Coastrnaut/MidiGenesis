@@ -54,7 +54,7 @@ Goal: `ux.usability_baseline`, `ux.usability_baseline_negative` unchanged. Indep
 - [x] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)"` lists the 4 named tests plus the 3 kept `_negative` tests (Total Tests: 7); the `$`-anchored regex gives Total Tests: 4; record both (SC-001)
 - [x] T021 Run the named tests plus kept harness tests (Release); core-release build and tests skipped (B6, gate covers)
 - [x] T022 Merge main, Release build, full Release ctest `-j 8` below normal; evidence summary `.autonomy/evidence/MG-845/summary.md` (command, exit, log sha256, revision); scan evidence for personal paths (FR-013)
-- [ ] T023 Checklist count 0 for every file; P9 report
+- [x] T023 Checklist count 0 for every file; P9 report
 
 ## Dependencies
 
