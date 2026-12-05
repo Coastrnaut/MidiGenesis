@@ -1,0 +1,35 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+      Start 826: ux.screenshot_inventory_plan
+ 1/15 Test #826: ux.screenshot_inventory_plan ....................   Passed   27.23 sec
+      Start 825: governance.screenshot_inventory_selftest
+      Start 807: governance.r6_repo_check_helpers
+      Start 724: governance.accessibility_claims
+      Start 664: governance.keyboard_journey_negative
+      Start 821: governance.accessibility_review_negative
+      Start 823: governance.owner_walkthrough_negative
+      Start 725: governance.accessibility_claims_negative
+      Start 727: governance.round4_accessibility_gate_negative
+ 2/15 Test #727: governance.round4_accessibility_gate_negative ...   Passed    0.10 sec
+      Start 824: governance.screenshot_inventory
+ 3/15 Test #725: governance.accessibility_claims_negative ........   Passed    0.12 sec
+      Start 808: governance.r6_repo_check_batch_parity
+ 4/15 Test #664: governance.keyboard_journey_negative ............   Passed    0.27 sec
+      Start 822: governance.owner_walkthrough
+ 5/15 Test #808: governance.r6_repo_check_batch_parity ...........   Passed    0.23 sec
+      Start 726: governance.round4_accessibility_gate
+ 6/15 Test #726: governance.round4_accessibility_gate ............   Passed    0.07 sec
+      Start 663: governance.keyboard_journey
+ 7/15 Test #823: governance.owner_walkthrough_negative ...........   Passed    0.43 sec
+      Start 820: governance.accessibility_review
+ 8/15 Test #824: governance.screenshot_inventory .................   Passed    0.34 sec
+ 9/15 Test #821: governance.accessibility_review_negative ........   Passed    0.46 sec
+10/15 Test #822: governance.owner_walkthrough ....................   Passed    0.22 sec
+11/15 Test #663: governance.keyboard_journey .....................   Passed    0.14 sec
+12/15 Test #820: governance.accessibility_review .................   Passed    0.19 sec
+13/15 Test #825: governance.screenshot_inventory_selftest ........   Passed    1.44 sec
+14/15 Test #724: governance.accessibility_claims .................   Passed    1.84 sec
+15/15 Test #807: governance.r6_repo_check_helpers ................   Passed    4.46 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =  31.81 sec
