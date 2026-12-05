@@ -151,7 +151,9 @@ the before/after `ctest -N` name lists are identical.
 | US3-2, US3-3 | (ctest -N) | ctest-names.diff, git log of the switch commit |
 | US3-4 | governance.accessibility_claims, governance.accessibility_claims_negative, Round 4 gate tests | full-release-ctest.log |
 
-All evidence files live under `.autonomy/evidence/MG-847/`.
+All evidence files live under `.autonomy/evidence/MG-847/`: `parity.md`, `ctest-names-before.txt`,
+`ctest-names-after.txt`, `ctest-names.diff`, `named-tests.log` and `full-release-ctest.log`, each with command, exit
+code, log sha256 and revision in `summary.md`.
 
 ## Requirements *(mandatory)*
 
@@ -179,6 +181,9 @@ All evidence files live under `.autonomy/evidence/MG-847/`.
   outside the batch that used them MUST keep their verdicts.
 - **FR-009**: The new code MUST be standard C++20 with CMake and CTest only: no Windows-only headers or calls, no `cmd`
   or `powershell`, Qt-free, offline (zero outbound connections, 0 USD), no download.
+- **FR-010**: The e-mail, user-profile path and absolute-path defects MUST stay detected; no committed file of this
+  feature (evidence logs included) may contain a user home path or a credential; parity runs happen under the slot's
+  build or out folder, or their paths are redacted before commit.
 
 ### Key Entities
 
@@ -190,7 +195,10 @@ All evidence files live under `.autonomy/evidence/MG-847/`.
 
 ### Measurable Outcomes
 
-- **SC-001**: 7 of 7 named tests pass in the Release suite.
+- **SC-001**: 7 of 7 named tests (`governance.accessibility_review`, `governance.accessibility_review_negative`,
+  `governance.owner_walkthrough`, `governance.owner_walkthrough_negative`, `governance.screenshot_inventory`,
+  `governance.screenshot_inventory_selftest`, `governance.r6_repo_check_batch_parity`) pass in the Release suite, and
+  the preserved `ux.screenshot_inventory_plan` passes too.
 - **SC-002**: 100% of parity cases (current tree plus 16 + 15 + 11 planted defects) show identical exit codes and
   defect lines for old and new.
 - **SC-003**: 0 names differ between the before and after `ctest -N` lists; 0 of the 3 replaced files remain in
