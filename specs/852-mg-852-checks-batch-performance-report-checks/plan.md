@@ -158,3 +158,8 @@ scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1, docs/lab/ow
 - `\w` treats every non-ASCII code point as a word character, while Python uses Unicode alphanumerics; a report with a
   non-alphanumeric non-ASCII character adjacent to `@` could differ. No recorded report or fixture contains `@`.
 - Integers beyond 64 bits in a report are read as floats (Python keeps them exact); no report has such values.
+- Analyze A1 (LOW, applied): FR-009 had no explicit verification task; T018 now greps the new files for Windows-only
+  headers, `cmd` and `powershell`.
+- Analyze A2 (LOW): the smoke tests and the checker/record tests were guarded by `if(Python3_EXECUTABLE)`; the guard is
+  dropped for the switched tests (Python is no longer needed), which changes the test list only on a host without
+  Python, never on the presets' hosts.
