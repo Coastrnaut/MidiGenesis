@@ -12,6 +12,16 @@
 
 Experiment runners drive MidiGenesis only through the `studio` command family (envelope `mg.studio.cli/1`, one exit-code table: 0 ok, 1 internal, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused, 8 consent required, 9 budget, 10 provider failure). Until now no studio command can select a provider, record consent or inspect a budget, so a script cannot set or prove the provider state of a run. This feature adds the `provider`, `consent` and `budget` command groups and one provider-dispatching command, all offline: the only providers they can call are the in-process mock (authored replies plus an optional fault schedule) and replay of a recorded session audit. Nothing contacts a network.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Which providers do the tests call? → A: None beyond the in-process mock (fault-injection decorator over the scripted mock, R6-032) and replay providers; zero outbound connections; a provider failure exits with the provider-failure code (10) and never falls back silently.
+- Q: Can the CLI select real providers? → A: Not in this feature: the studio command library is Qt- and network-free; selecting `claude` (class `cloud`) or `local` exits 7 with `studio.provider.unavailable_in_cli`. The optional host-injected extension is out of pass.
+- Q: Where is consent stored? → A: In the song workspace (the project's own per-project record rows, read and written through the workspace service; consent-policy semantics: per scope, affirmative, never implied); never in a CLI configuration file; no credentials in the workspace. The workspace has no dedicated consent table, so the record is a per-project row under the scope `studio.consent` (see plan Assumptions).
+- Q: What does replay read? → A: A session audit JSON file read through the existing audit reader and served by the existing replay provider, which already checks the request hash; a request-hash miss is a provider failure (exit 10, error code `studio.provider.replay_diverged` carrying the replay code `replay.diverged`), never a fallback; the replay's redaction flag is carried in the output as `redaction_altered`.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline by default, mock and replay selectable and labelled (Priority: P1)
@@ -27,7 +37,7 @@ An experiment runner lists the provider classes, checks a provider selection and
 1. **Given** a song project, **When** `studio provider send --prompt ...` runs without `--provider`, **Then** it exits 0 with `result.outcome` `offline`, `provider_class` `offline`, `sent` false and zero provider calls, and needs no consent or budget.
 2. **Given** a valid mock script, recorded mock consent and an open budget session, **When** `studio provider send --provider mock:<script>` runs, **Then** it exits 0 with `provider_class` `mock`, `is_mock` true, `live` false, `cost_usd` 0 and exactly one provider call, and the manifest written with `--out` carries the same labels.
 3. **Given** a session audit with transcript recorded from the same request, recorded replay consent and an open budget session, **When** `studio provider send --provider replay:<audit>` runs, **Then** it exits 0 with `provider_class` `replay`, `is_mock` true, `live` false, `cost_usd` 0, the recorded reply and `redaction_altered` reported.
-4. **Given** a replay audit whose recorded request differs from the one sent, **When** `provider send` runs, **Then** it exits 10 with `studio.provider.replay_diverged` and no other provider is tried.
+4. **Given** a replay audit whose recorded request differs from the one sent, **When** `provider send` runs, **Then** it exits 10 with `studio.provider.replay_diverged` (replay code `replay.diverged` in the message) and no other provider is tried.
 5. **Given** any studio host, **When** `studio provider list` runs, **Then** it lists the classes `offline` (default), `mock`, `replay` (available) and `local`, `cloud` (not available in the CLI) with their labels and consent scopes.
 6. **Given** `--provider claude:...` or `--provider local:...`, **When** any provider command runs, **Then** it exits 7 with `studio.provider.unavailable_in_cli` and nothing is contacted.
 7. **Given** a mock spec naming a missing file or a file that is not a mock script, **When** `provider select` runs, **Then** it exits 3 (`studio.io.provider_file`) or 4 (`studio.parse.provider_file`) respectively.
