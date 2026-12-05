@@ -21,3 +21,10 @@ at merge commit 43634126c). Release build only; core-release build and tests: sk
 | parity-ps1.txt / parity-cmake.txt / parity.diff | per-step records and their diff | - | 30d68ffcacfbbe3aaa7960f694dc84e3157114116d111afcb6c0193d121336fc / f9f24d8b1db1b0e0cfa001c241620e370e1205677e8505a07f0635717b3f6c95 / 5ba39affc823f767c42ffbdccb31a9a7c28150c1ecaeb2b2ce41875aadaa54fe |
 | parity.md | parity result, method, step table, the CORE difference | - | 12741f01d8c03a1185a05defcaa525135470888e040276da99cb738fda0d21f8 |
 | switch.md | prepared switch-over (wrapper, doc edits, pre-switch check, rollback); not applied | - | 02aeb32028f611bc19b433c1c80e565a8f02655490678123a70368e13c90fc36 |
+
+## Final run after the last merge of main (525be1a0d, merge commit 5872ee351)
+
+| File | Command | Exit | sha256 |
+|---|---|---|---|
+| build-release-final.log | `cmake --preset windows-msvc && cmake --build --preset windows-msvc-release -j 8` | 0 | 1064e66571d0093276b9965b15268d81a9e9b4c010236d0de9007be2b6ff9cb5 |
+| release-full-final.log | `ctest --preset windows-msvc-release -j 8`: 1325/1325 (both named tests included), no rerun needed | 0 | 4944a45767093e595af6f2b8f11c0b7fbcddf89336dfee88689afc24f7101ae1 |
