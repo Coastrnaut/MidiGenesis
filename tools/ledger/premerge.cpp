@@ -39,6 +39,7 @@ namespace mgledger {
 
 namespace {
 
+const char* const kLedgerRel = ".autonomy/ledger.json";
 const long long kRound6First = 644;
 const char* const kGoldenDir = "tests/fixtures/";
 const char* const kGenerated[] = {"docs/lab/engineering/rounds/round3/ux/inventory.md",
@@ -202,13 +203,7 @@ Value loadPremergeLedger(const fs::path& repo, const std::string& ref, const std
             if (!v) throw PremergeUsageError(err);
             d = std::move(*v);
         } else {
-            std::string text;
-            try {
-                text = premergeGit(repo, {"show", ref + ":" + kLedgerRel});
-            } catch (const PremergeUsageError&) {
-                // a ref from before the ledger/ move (2026-12-05) holds the ledger at .autonomy/ledger.json
-                text = premergeGit(repo, {"show", ref + ":" + kLegacyLedgerRel});
-            }
+            std::string text = premergeGit(repo, {"show", ref + ":" + kLedgerRel});
             try {
                 d = parse(text);
             } catch (const ParseError& e) {

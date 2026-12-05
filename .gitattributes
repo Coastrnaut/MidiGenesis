@@ -1,5 +1,5 @@
-# Ledger state (ledger.json, the frozen round-1 baseline digest) stays byte-exact so recorded SHA-256 digests verify
-ledger/** -text
+# Evidence must stay byte-exact so recorded SHA-256 hashes verify after checkout
+.autonomy/** -text
 # Vendored schemas must stay byte-identical to their published hashes
 tests/fixtures/musicxml/xsd-4.0/*.xsd -text
 # MG-102 MusicXML fixture project (research mismatch item 10): its header pins the SHA-256 of the exact LF body

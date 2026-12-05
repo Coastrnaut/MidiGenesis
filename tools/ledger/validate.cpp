@@ -268,14 +268,12 @@ public:
     Validator(const Value& d, const Paths& paths) : d_(d), P_(paths), root_(paths.root) {}
 
     std::vector<std::string> run();
-    size_t absent() const { return absent_; }
 
 private:
     const Value& d_;
     const Paths& P_;
     fs::path root_;
     std::vector<std::string> errs_;
-    size_t absent_ = 0;  // recorded evidence references whose file is not available locally
     bool cacheOn_ = false;
     std::map<std::string, GitAnswer> cache_;
     std::map<std::string, GitAnswer> stored_;  // answers of earlier runs at the same HEAD (disk cache)
@@ -527,11 +525,9 @@ void Validator::body() {
                 err(fid + ": check '" + strOpt(pyGet(c, "name")) + "' exit_code " + strOpt(ec));
             const Value* logV = pyGet(c, "log");
             std::string logS = logV ? pyRequireStr(*logV, "ROOT / log") : std::string();
-            fs::path log = resolveRecorded(root_, logS);
-            if (logS.empty() || hasNul(logS)) {
-                err(fid + ": missing evidence log " + strOpt(logV));  // no log recorded: a defective record
-            } else if (!isFile(log)) {
-                ++absent_;  // local evidence not available: not an error
+            fs::path log = root_ / pathFromUtf8(logS);
+            if (hasNul(logS) || !isFile(log)) {
+                err(fid + ": missing evidence log " + strOpt(logV));
             } else {
                 auto sha = sha256File(log);
                 if (!sha) throw PythonError("OSError: cannot read " + logS);
@@ -628,19 +624,12 @@ void Validator::round2Rules(const Value& f, bool haveGit) {
     emptyArr.kind = Value::Kind::Array;
     std::map<std::string, const Value*> steps;
     std::vector<std::shared_ptr<Value>> keep;
-    std::set<std::string> absentRuns;  // run folders whose manifest is not available locally
     const Value* evp = pyGet(f, "evidence");
     for (const Value& e : pyIter(evp ? *evp : emptyArr)) {
         const std::string& es = pyRequireStr(e, "Path(evidence)");
-        fs::path mp = resolveRecorded(root_, es);
-        if (es.empty() || hasNul(es)) {
+        fs::path mp = rpath(es);
+        if (hasNul(es) || !isFile(mp)) {
             err(fid + ": evidence manifest " + es + " missing");
-            continue;
-        }
-        if (!isFile(mp)) {
-            // local evidence not available: the checks of this run cannot be cross-checked here (not an error)
-            ++absent_;
-            absentRuns.insert(pathToUtf8(mp.lexically_normal().parent_path()));
             continue;
         }
         std::shared_ptr<Value> m = readManifest(mp);
@@ -678,12 +667,6 @@ void Validator::round2Rules(const Value& f, bool haveGit) {
                     break;
                 }
             }
-        }
-        if (bad && it == steps.end()) {
-            const Value* lg = pyGet(c, "log");
-            if (lg && lg->isString() && !lg->text.empty() && !hasNul(lg->text) &&
-                absentRuns.count(pathToUtf8(resolveRecorded(root_, lg->text).lexically_normal().parent_path())))
-                bad = false;  // its run's manifest is not available locally
         }
         if (bad)
             err(fid + ": check '" + strOpt(name) + "' run " + strOpt(runId) +
@@ -815,16 +798,9 @@ std::string idSetChangeAt(const fs::path& root_, const std::string& sp, const st
     return "FR/SC id set changed (" + s + ")";
 }
 
-std::vector<std::string> validateLedger(const Value& d, const Paths& paths, size_t* absent) {
+std::vector<std::string> validateLedger(const Value& d, const Paths& paths) {
     Validator v(d, paths);
-    std::vector<std::string> errs = v.run();
-    if (absent) *absent = v.absent();
-    return errs;
-}
-
-std::string absentEvidenceNote(size_t n) {
-    return "info: local evidence not available for " + std::to_string(n) +
-           " recorded evidence reference(s) under out/evidence/ (not an error; present files are hash-checked)";
+    return v.run();
 }
 
 }  // namespace mgledger

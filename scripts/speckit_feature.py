@@ -45,7 +45,7 @@ def plan_entry(fid: str, root: Path = ROOT):
 
 def lookup(fid: str, root: Path = ROOT, ledger: Path | None = None):
     """(record, "ledger") from the ledger, else (plan entry or None, "plan")."""
-    led = json.loads(Path(ledger or root / "ledger" / "ledger.json").read_text(encoding="utf-8"))
+    led = json.loads(Path(ledger or root / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
     f = next((x for x in led["features"] if x["id"] == fid), None)
     return (f, "ledger") if f else (plan_entry(fid, root), "plan")
 

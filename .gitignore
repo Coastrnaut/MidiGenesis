@@ -77,8 +77,8 @@ __pycache__/
 *.sf3
 *.wav
 
-# Gate evidence (step logs, manifests, run outputs) is local only, never committed: out/evidence/<feature>/<run id>/
-# (covered by out/ above). The ledger keeps the per-check summary: command, exit code, log sha256, run id, revision.
+# Gate evidence logs are tracked
+!.autonomy/**/*.log
 
 # agent worktrees
 .claude/worktrees/

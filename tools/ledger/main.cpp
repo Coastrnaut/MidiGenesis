@@ -57,10 +57,9 @@ int internalError(const std::string& why) {
 
 int cmdValidate(const Paths& paths) {
     std::vector<std::string> errs;
-    size_t absent = 0;
     try {
         LoadedLedger l = loadLedger(paths.ledger);
-        errs = validateLedger(l.doc, paths, &absent);
+        errs = validateLedger(l.doc, paths);
     } catch (const PythonError& e) {
         return internalError(e.what());
     }
@@ -72,10 +71,6 @@ int cmdValidate(const Paths& paths) {
             std::fflush(stdout);
             return internalError("UnicodeEncodeError: message cannot be encoded for stdout");
         }
-        writePiece("\n");
-    }
-    if (absent) {
-        writePiece(absentEvidenceNote(absent));
         writePiece("\n");
     }
     writePiece(errs.empty() ? std::string("ledger valid") : std::to_string(errs.size()) + " violation(s)");

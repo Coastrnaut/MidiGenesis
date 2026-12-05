@@ -128,7 +128,7 @@ int cmdCiEvidence(const fs::path& repo, const std::vector<std::string>& args) {
         ev.set("steps", steps);
         ev.set("raw_sha256", Value::str(sha256Hex(raw)));
         ev.set("recorded_by", Value::str("mg_ledger ci-evidence"));
-        fs::path dir = out ? pathFromUtf8(*out) : repo / pathFromUtf8(kEvidenceRel) / "MG-142";
+        fs::path dir = out ? pathFromUtf8(*out) : repo / ".autonomy" / "evidence" / "MG-142";
         std::error_code ec;
         fs::create_directories(dir, ec);
         fs::path path = dir / pathFromUtf8("ci-run-" + strGet(d, "databaseId") + ".json");

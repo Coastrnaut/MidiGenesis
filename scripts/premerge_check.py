@@ -36,7 +36,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LEDGER_REL = "ledger/ledger.json"
+LEDGER_REL = ".autonomy/ledger.json"
 ROUND6_FIRST = 644
 OPEN_ITEM = re.compile(r"^\s*- \[ \]", re.M)
 AMENDMENT = re.compile(r"^amendments/\d{3}\.md$")
@@ -69,13 +69,7 @@ def resolve(repo: Path, ref: str) -> str:
 
 def load_ledger(repo: Path, ref: str | None, file: str | None) -> dict:
     try:
-        if file:
-            text = Path(file).read_text(encoding="utf-8")
-        else:
-            try:
-                text = git(repo, "show", f"{ref}:{LEDGER_REL}")
-            except UsageError:  # a ref from before the ledger/ move (2026-12-05)
-                text = git(repo, "show", f"{ref}:.autonomy/ledger.json")
+        text = Path(file).read_text(encoding="utf-8") if file else git(repo, "show", f"{ref}:{LEDGER_REL}")
         d = json.loads(text)
         if not isinstance(d.get("features"), list):
             raise ValueError("no features list")

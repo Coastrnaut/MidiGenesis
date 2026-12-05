@@ -820,7 +820,7 @@ def main() -> int:
             p.add_argument("--round6-plan", default=str(ROUND6_PLAN)); p.add_argument("--plan", default=str(ACTIVE_PLAN))
             p.add_argument("--amendment", default=None, metavar="NAME",
                            help="default: the first declared amendment the id map does not list")
-    p = sub.add_parser("amend-dry-run"); p.add_argument("--ledger", default=str(ROOT / "ledger" / "ledger.json"))
+    p = sub.add_parser("amend-dry-run"); p.add_argument("--ledger", default=str(ROOT / ".autonomy" / "ledger.json"))
     p.add_argument("--workdir", required=True); p.add_argument("--manifest", default=None)
     p.add_argument("--amendment", default=None); p.add_argument("--id-map", default=None)
     p.set_defaults(fn=cmd_amend_dry_run)
@@ -830,7 +830,7 @@ def main() -> int:
     p = sub.add_parser("plan-section"); p.add_argument("--proposal", default=str(DEFAULT_PROPOSAL))
     p.add_argument("--out", required=True); p.set_defaults(fn=cmd_plan_section)
     p = sub.add_parser("dry-run"); p.add_argument("--proposal", default=str(DEFAULT_PROPOSAL))
-    p.add_argument("--ledger", default=str(ROOT / "ledger" / "ledger.json")); p.add_argument("--workdir", required=True)
+    p.add_argument("--ledger", default=str(ROOT / ".autonomy" / "ledger.json")); p.add_argument("--workdir", required=True)
     p.set_defaults(fn=cmd_dry_run)
     a = ap.parse_args()
     return a.fn(a)

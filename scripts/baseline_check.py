@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """MG-137 baseline-integrity check for the round-1 history (standard library only, run with `python -I`).
 
-  freeze [--snapshot REV] [--force]     write ledger/baseline/round1-records.json from the snapshot ledger
+  freeze [--snapshot REV] [--force]     write .autonomy/baseline/round1-records.json from the snapshot ledger
   check  [--root DIR] [--no-git]        verify MG-001..MG-136 against the frozen digest (and the snapshot if readable)
                                         and re-hash every evidence file the historical records cite
-  report [--check-stale]                write (or verify) docs/lab/engineering/rounds/round2/baseline.md and ledger/baseline/reconciliation.json
+  report [--check-stale]                write (or verify) docs/lab/engineering/rounds/round2/baseline.md and .autonomy/baseline/reconciliation.json
 
 Exit codes: 0 ok, 1 integrity failure or stale report, 2 usage/IO error. Never modifies the ledger.
 """
@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 HIST = [f"MG-{i:03d}" for i in range(1, 137)]
-DIGEST_REL = Path("ledger/baseline/round1-records.json")
-RECON_REL = Path("ledger/baseline/reconciliation.json")
+DIGEST_REL = Path(".autonomy/baseline/round1-records.json")
+RECON_REL = Path(".autonomy/baseline/reconciliation.json")
 REPORT_REL = Path("docs/lab/engineering/rounds/round2/baseline.md")
 SUPERSEDED = [f"MG-{i:03d}" for i in range(69, 76)] + ["MG-128"]
 
@@ -37,9 +37,7 @@ def load_json(p: Path):
 
 
 def git_ledger(rev: str):
-    r = subprocess.run(["git", "show", f"{rev}:ledger/ledger.json"], cwd=REPO, capture_output=True)
-    if r.returncode:  # revisions before the ledger/ move
-        r = subprocess.run(["git", "show", f"{rev}:.autonomy/ledger.json"], cwd=REPO, capture_output=True)
+    r = subprocess.run(["git", "show", f"{rev}:.autonomy/ledger.json"], cwd=REPO, capture_output=True)
     if r.returncode:
         return None
     return json.loads(r.stdout.decode("utf-8"))
@@ -85,7 +83,7 @@ def cmd_check(a) -> int:
     t0 = time.monotonic()
     root = Path(a.root).resolve() if a.root else REPO
     try:
-        led = load_json(root / "ledger" / "ledger.json")
+        led = load_json(root / ".autonomy" / "ledger.json")
         dig = load_json(root / DIGEST_REL)
     except (OSError, ValueError) as e:
         print(f"cannot read ledger or digest: {e}")
@@ -110,7 +108,7 @@ def cmd_check(a) -> int:
         by.setdefault(f["id"], f)
     snap = None if a.no_git else git_ledger(dig.get("snapshot", ""))
     snap_by = {f["id"]: f for f in snap["features"]} if snap else {}
-    checked = absent = mismatched = 0
+    checked = missing = mismatched = 0
     for i in HIST:
         rec = by.get(i)
         if rec is None:
@@ -121,12 +119,11 @@ def cmd_check(a) -> int:
         for path, want in evidence_items(rec):
             if not path:
                 continue
-            rel = path.replace("\\", "/")
-            p = root / "out" / "evidence" / rel[len(".autonomy/evidence/"):] if rel.startswith(".autonomy/evidence/") \
-                else root / path
+            p = root / path
             checked += 1
             if not p.is_file():
-                absent += 1  # local evidence not available (out/evidence/ is never committed): not a problem
+                missing += 1
+                problems.append(f"EVIDENCE-MISSING {path}")
             elif want and sha(p.read_bytes()) != want:
                 mismatched += 1
                 problems.append(f"EVIDENCE-HASH {path}")
@@ -135,7 +132,7 @@ def cmd_check(a) -> int:
     unchanged = sum(1 for i in HIST if i in by and sha(canon(by[i])) == dig.get("records", {}).get(i))
     git_note = "snapshot comparison skipped (--no-git)" if a.no_git else (
         "snapshot comparison ok" if snap else "snapshot unreadable: digest-only verification")
-    print(f"{unchanged}/136 historical records unchanged; evidence {checked} checked, {absent} not available locally, "
+    print(f"{unchanged}/136 historical records unchanged; evidence {checked} checked, {missing} missing, "
           f"{mismatched} mismatched; {git_note}; {time.monotonic() - t0:.2f}s")
     return 1 if problems else 0
 
@@ -185,7 +182,7 @@ def build_report(led: dict):
 
 def cmd_report(a) -> int:
     base = Path(a.root).resolve() if a.root else REPO
-    led = load_json(base / "ledger" / "ledger.json")
+    led = load_json(base / ".autonomy" / "ledger.json")
     data, md = build_report(led)
     js = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     if a.check_stale:

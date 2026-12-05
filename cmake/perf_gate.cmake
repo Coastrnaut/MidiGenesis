@@ -8,7 +8,7 @@
 #
 # QUICK     reduced counts (manifest quick_args); the folder name and commands.txt say "quick" and the values are not
 #           comparable with full-run baselines.
-# OUT       parent folder of the run (default out/evidence/MG-551); a run folder that exists is never reused.
+# OUT       parent folder of the run (default .autonomy/evidence/MG-551); a run folder that exists is never reused.
 # ONLY      comma-separated report names to run; the others are reported as not measured.
 # BUILD     folder with the benchmark programs or the consolidated test runners (default build/windows-msvc/Release).
 # MANIFEST  gate manifest (default: the repository manifest; when given it is also passed to run and check).
@@ -29,7 +29,7 @@ set(REPO "${PR_REPO_ROOT}")
 
 pr_bool(QUICK "${QUICK}")
 if(NOT DEFINED OUT OR OUT STREQUAL "")
-    set(OUT "out/evidence/MG-551")
+    set(OUT ".autonomy/evidence/MG-551")
 endif()
 if(NOT DEFINED BUILD OR BUILD STREQUAL "")
     set(BUILD "build/windows-msvc/Release")

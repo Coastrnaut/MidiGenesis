@@ -591,12 +591,11 @@ int cmdLint(const Paths& P, const LintArgs& a) {
         } else {
             std::pair<int, std::string> r;
             try {
-                r = gitRunLocale(P.root, {"show", a.base + ":" + kLedgerRel});
-                if (r.first != 0) r = gitRunLocale(P.root, {"show", a.base + ":" + kLegacyLedgerRel});
+                r = gitRunLocale(P.root, {"show", a.base + ":.autonomy/ledger.json"});
             } catch (const PythonError& e) {
                 throw UsageError(e.what());
             }
-            if (r.first != 0) throw UsageError("cannot read " + a.base + ":" + kLedgerRel);
+            if (r.first != 0) throw UsageError("cannot read " + a.base + ":.autonomy/ledger.json");
             try {
                 before = parse(r.second);
             } catch (const ParseError& e) {
@@ -892,7 +891,7 @@ Value buildManifest(const std::vector<Value>& records, const RoundCfg& cfg) {
     m.set("owner_plan", Value::str(cfg.ownerPlan));
     m.set("warning", Value::str("Applied once by the lead with `python scripts/ledger.py extend --round " +
                                 std::to_string(cfg.round) +
-                                "`; never re-append. Historical entries are authoritative in ledger/ledger.json."));
+                                "`; never re-append. Historical entries are authoritative in .autonomy/ledger.json."));
     Value f = emptyArray();
     f.arr = records;
     m.set("features", std::move(f));
@@ -1104,8 +1103,8 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
     LoadedLedger L = loadLedger(P.ledger);
     // uncommitted_change(LEDGER, current, committed): only for the repository ledger
     std::error_code ec;
-    if (fs::weakly_canonical(P.ledger, ec) == fs::weakly_canonical(P.root / pathFromUtf8(kLedgerRel), ec)) {
-        ProcessResult shown = runGit(P.root, {"show", std::string("HEAD:") + kLedgerRel});
+    if (fs::weakly_canonical(P.ledger, ec) == fs::weakly_canonical(P.root / ".autonomy" / "ledger.json", ec)) {
+        ProcessResult shown = runGit(P.root, {"show", "HEAD:.autonomy/ledger.json"});
         auto cur = readFileBytes(P.ledger);
         bool changed = true;
         if (shown.rc == 0 && cur) {

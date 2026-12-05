@@ -3,7 +3,7 @@
 #
 #   cmake [-DKIND=physical|virtual] [-DOUTPUT_PORT="<name>"] [-DINPUT_PORT="<name>"] [-DLISTEN_SECONDS=20]
 #         [-DROUND_TRIP=ON] [-DOBSERVED="<what the device did>"] [-DBUILD_DIR=build/windows-msvc]
-#         [-DEVIDENCE_ROOT=out/evidence] [-DDRY_RUN=ON] -P cmake/owner/midi_device_check.cmake
+#         [-DEVIDENCE_ROOT=.autonomy/evidence] [-DDRY_RUN=ON] -P cmake/owner/midi_device_check.cmake
 #
 # Uses the Release test program midi_roundtrip_probe (tests/tools/midi_roundtrip_probe.cpp, in a consolidated runner),
 # which drives the same MidiInputService / MidiOutputService the studio uses for Transport > MIDI devices:
@@ -15,7 +15,7 @@
 #      loopback port such as loopMIDI; every scheduled message must come back in order, latency is printed.
 # Ports are chosen by name (there is no interactive prompt): run once without ports to see the list. KIND says what
 # was connected: physical (a USB or DIN MIDI device) or virtual (a loopback port; NOT device evidence); any other
-# value is refused. Evidence: out/evidence/MG-521/owner-<UTC>/ (input) and MG-523/owner-<UTC>/ (output).
+# value is refused. Evidence: .autonomy/evidence/MG-521/owner-<UTC>/ (input) and MG-523/owner-<UTC>/ (output).
 # Nothing is downloaded or installed and no song is changed. DRY_RUN=ON prints the steps, starts nothing, writes
 # nothing. Probe not built: exit 2.
 #
@@ -63,7 +63,7 @@ if(DRY_RUN)
     endif()
     owner_say("DRY RUN: kind ${KIND}; probe: ${probe_text}")
     owner_say("DRY RUN: steps: list ports -> output phrase -> listen ${LISTEN_SECONDS} s -> round trip: ${ROUND_TRIP}")
-    owner_say("DRY RUN: evidence would go to out/evidence/MG-521/owner-<timestamp>/ and MG-523/owner-<timestamp>/")
+    owner_say("DRY RUN: evidence would go to .autonomy/evidence/MG-521/owner-<timestamp>/ and MG-523/owner-<timestamp>/")
     owner_say("midi-device-check: DRY RUN OK")
     owner_exit(0)
 endif()

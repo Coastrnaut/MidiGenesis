@@ -2,7 +2,7 @@
 # package and offline no-network proof, one manifest.
 #
 #   cmake -P cmake/release_regression.cmake
-#   options: -DOUT_DIR=<dir> (default out/evidence/MG-297/<run-id>), -DKEEP_PACKAGE=ON, -DJOBS=<n> (16)
+#   options: -DOUT_DIR=<dir> (default .autonomy/evidence/MG-297/<run-id>), -DKEEP_PACKAGE=ON, -DJOBS=<n> (16)
 #
 # Steps (fixed order): configure, build-debug, build-release, test-release, core-configure, core-build, core-test,
 # package, package-check, offline-smoke (the evidence-map step went with the retired round-2 evidence map, MG-867;
@@ -97,7 +97,7 @@ if(NOT DEFINED JOBS OR JOBS STREQUAL "")
 endif()
 string(TIMESTAMP run_id "%Y%m%dT%H%M%SZ" UTC)
 if(NOT OUT_DIR)
-    set(OUT_DIR "${repo}/out/evidence/MG-297/${run_id}")
+    set(OUT_DIR "${repo}/.autonomy/evidence/MG-297/${run_id}")
 endif()
 get_filename_component(OUT_DIR "${OUT_DIR}" ABSOLUTE BASE_DIR "${repo}")
 file(MAKE_DIRECTORY "${OUT_DIR}")

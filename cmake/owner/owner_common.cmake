@@ -1,6 +1,6 @@
 # Shared helpers of the owner CMake scripts in cmake/owner/ (MG-865, R6-289); included, defines functions only.
 # Successor of scripts/owner/owner-common.ps1. Nothing here downloads, installs or changes system settings. Evidence of
-# real runs goes to out/evidence/<ID>/owner-<UTC timestamp>/ (a new folder per run; never overwritten).
+# real runs goes to .autonomy/evidence/<ID>/owner-<UTC timestamp>/ (a new folder per run; never overwritten).
 #
 # Exit codes of every owner script: 0 success or dry run, 1 refused or failed, 2 tools not built (pending),
 # 3 refused Remote Desktop session, 4 skipped (the DAW is not installed). Codes 0-3 keep the meaning of the PowerShell
@@ -91,7 +91,7 @@ endfunction()
 # owner_evidence_dir(<out> <id> <root> <stamp>): creates <root>/<id>/owner-<stamp>[-n] and returns it.
 function(owner_evidence_dir out id root stamp)
     if(root STREQUAL "")
-        set(root "${OWNER_REPO_ROOT}/out/evidence")
+        set(root "${OWNER_REPO_ROOT}/.autonomy/evidence")
     endif()
     set(dir "${root}/${id}/owner-${stamp}")
     set(n 1)

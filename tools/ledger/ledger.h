@@ -15,26 +15,10 @@ namespace fs = std::filesystem;
 
 struct Paths {
     fs::path root;    // ledger.py ROOT
-    fs::path ledger;  // MG_LEDGER_PATH or ROOT/ledger/ledger.json
+    fs::path ledger;  // MG_LEDGER_PATH or ROOT/.autonomy/ledger.json
     fs::path spec;    // MG_PLAN_PATH or ROOT/docs/lab/engineering/autocreator.md
     fs::path idMap;   // MG_ID_MAP_PATH (when non-empty) or ROOT/docs/lab/engineering/rounds/round6/id-map.json
 };
-
-// Repository layout (lead chore 2026-12-05, owner: drop .autonomy/, keep the ledger process): the tracked ledger state
-// is ledger/ (ledger.json, baseline/); gate evidence is local only, under out/evidence/<feature>/<run id>/ (gitignored,
-// never committed). The ledger keeps the per-check summary (command, exit code, log sha256, run id, revision).
-// Records made before the move name their evidence .autonomy/evidence/<rest>; that resolves to out/evidence/<rest>.
-// An evidence file that is absent locally is "local evidence not available" (not an error); a present file is still
-// verified against its recorded hash.
-inline constexpr const char* kLedgerRel = "ledger/ledger.json";
-inline constexpr const char* kLegacyLedgerRel = ".autonomy/ledger.json";  // only for `git show REV:` of older revisions
-inline constexpr const char* kEvidenceRel = "out/evidence";
-inline constexpr const char* kLegacyEvidencePrefix = ".autonomy/evidence/";
-// True when a recorded path names gate evidence (out/evidence/... or the legacy .autonomy/evidence/...; either slash).
-bool isEvidencePath(const std::string& recorded);
-// Where a recorded path lives locally: legacy evidence prefix -> ROOT/out/evidence/<rest>; absolute paths unchanged;
-// any other relative path under ROOT.
-fs::path resolveRecorded(const fs::path& root, const std::string& recorded);
 
 // root: --root value, else the first folder upwards from the working directory that holds a `.git` entry.
 std::optional<Paths> resolvePaths(const std::optional<fs::path>& root);

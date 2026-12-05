@@ -1,7 +1,7 @@
 # MG-429 / MG-544 hardware OpenGL check, run by the owner at the PHYSICAL CONSOLE of a machine with a GPU driver
 # (MG-865, R6-289; successor of scripts/owner/gpu-console-check.ps1).
 #
-#   cmake [-DBUILD_DIR=build/windows-msvc] [-DEVIDENCE_ROOT=out/evidence] [-DFRAMES=60] [-DBUDGET_FRAMES=120]
+#   cmake [-DBUILD_DIR=build/windows-msvc] [-DEVIDENCE_ROOT=.autonomy/evidence] [-DFRAMES=60] [-DBUDGET_FRAMES=120]
 #         [-DBUDGET_RUNS=3] [-DDRY_RUN=ON] -P cmake/owner/gpu_console_check.cmake
 #
 # Refuses to run in a Remote Desktop session (session name RDP-*): Remote Desktop gives Qt only a software OpenGL, so
@@ -14,7 +14,7 @@
 # software renderer reported by the benchmark (llvmpipe, softpipe, GDI Generic, Basic Render, SwiftShader, WARP) is
 # labelled software_gl and is NOT hardware evidence. OS and CPU come from CMake's host query; the GPU and driver are
 # read from the renderer line the benchmark prints (no operating-system query).
-# Evidence: out/evidence/MG-429/owner-<UTC timestamp>/ (summary.md, raw logs, frame-budget.json). Nothing is
+# Evidence: .autonomy/evidence/MG-429/owner-<UTC timestamp>/ (summary.md, raw logs, frame-budget.json). Nothing is
 # downloaded, installed or changed on the system. DRY_RUN=ON prints the plan and the session facts, starts nothing,
 # writes nothing (also allowed over Remote Desktop). Tools not built: exit 2.
 #
@@ -75,7 +75,7 @@ if(DRY_RUN)
     else()
         owner_say("DRY RUN: ${programs}: not built (build Release first)")
     endif()
-    owner_say("DRY RUN: would set QT_OPENGL=desktop and QT_QPA_PLATFORM=windows, write out/evidence/MG-429/owner-<timestamp>/")
+    owner_say("DRY RUN: would set QT_OPENGL=desktop and QT_QPA_PLATFORM=windows, write .autonomy/evidence/MG-429/owner-<timestamp>/")
     owner_say("gpu-console-check: DRY RUN OK")
     owner_exit(0)
 endif()

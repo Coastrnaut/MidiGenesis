@@ -23,8 +23,8 @@ namespace fs = std::filesystem;
 
 namespace {
 
-const char* const kDigestRel = "ledger/baseline/round1-records.json";
-const char* const kReconRel = "ledger/baseline/reconciliation.json";
+const char* const kDigestRel = ".autonomy/baseline/round1-records.json";
+const char* const kReconRel = ".autonomy/baseline/reconciliation.json";
 const char* const kReportRel = "docs/lab/engineering/rounds/round2/baseline.md";
 
 std::vector<std::string> hist() {
@@ -75,8 +75,7 @@ Value loadJson(const fs::path& p) {
 }
 
 std::optional<Value> gitLedger(const fs::path& repo, const std::string& rev) {
-    ProcessResult r = runGit(repo, {"show", rev + ":" + kLedgerRel});
-    if (r.rc != 0) r = runGit(repo, {"show", rev + ":" + kLegacyLedgerRel});  // revisions before the ledger/ move
+    ProcessResult r = runGit(repo, {"show", rev + ":.autonomy/ledger.json"});
     if (r.rc != 0) return std::nullopt;
     if (!decodeUtf8Strict(r.out)) throw PythonError("UnicodeDecodeError in git show output");
     try {
@@ -202,7 +201,7 @@ int cmdCheck(const fs::path& repo, const Opts& o) {
     fs::path root = dataRoot(repo, o);
     Value led, dig;
     try {
-        led = loadJson(root / pathFromUtf8(kLedgerRel));
+        led = loadJson(root / ".autonomy" / "ledger.json");
         dig = loadJson(root / pathFromUtf8(kDigestRel));
     } catch (const std::runtime_error& e) {
         if (dynamic_cast<const PythonError*>(&e)) throw;
@@ -254,7 +253,7 @@ int cmdCheck(const fs::path& repo, const Opts& o) {
         for (const Value& f : snapFeats) snapBy[pyHashKey(pyItem(f, "id"))] = &f;
     }
     auto digestOf = [&](const std::string& i) -> const Value* { return pyGet(recs, i); };
-    long checked = 0, absent = 0, mismatched = 0;
+    long checked = 0, missing = 0, mismatched = 0;
     for (const auto& i : H) {
         auto it = by.find(pyHashKey(Value::str(i)));
         if (it == by.end()) continue;
@@ -284,10 +283,11 @@ int cmdCheck(const fs::path& repo, const Opts& o) {
         for (const Item& item : evidenceItems(rec)) {
             if (!item.path || !pyTruthy(*item.path)) continue;
             const std::string& path = pyRequireStr(*item.path, "path");
-            fs::path p = resolveRecorded(root, path);
+            fs::path p = root / pathFromUtf8(path);
             ++checked;
             if (!isFile(p)) {
-                ++absent;  // local evidence not available (out/evidence/ is never committed): not a problem
+                ++missing;
+                problems.push_back("EVIDENCE-MISSING " + path);
             } else if (item.want && pyTruthy(*item.want)) {
                 auto got = sha256File(p);
                 if (!(item.want->isString() && got && *got == item.want->text)) {
@@ -315,8 +315,7 @@ int cmdCheck(const fs::path& repo, const Opts& o) {
     char tbuf[64];
     std::snprintf(tbuf, sizeof tbuf, "%.2fs", secs);
     say(std::to_string(unchanged) + "/136 historical records unchanged; evidence " + std::to_string(checked) +
-        " checked, " + std::to_string(absent) + " not available locally, " + std::to_string(mismatched) +
-        " mismatched; " + gitNote +
+        " checked, " + std::to_string(missing) + " missing, " + std::to_string(mismatched) + " mismatched; " + gitNote +
         "; " + tbuf);
     return problems.empty() ? 0 : 1;
 }
@@ -466,7 +465,7 @@ int cmdReport(const fs::path& repo, const Opts& o) {
     fs::path base = dataRoot(repo, o);
     Value led;
     try {
-        led = loadJson(base / pathFromUtf8(kLedgerRel));
+        led = loadJson(base / ".autonomy" / "ledger.json");
     } catch (const std::runtime_error& e) {
         if (dynamic_cast<const PythonError*>(&e)) throw;
         throw PythonError(e.what());
@@ -497,7 +496,7 @@ int cmdEvidencePaths(const fs::path& repo, const Opts& o) {
     fs::path root = dataRoot(repo, o);
     Value led;
     try {
-        led = loadJson(root / pathFromUtf8(kLedgerRel));
+        led = loadJson(root / ".autonomy" / "ledger.json");
     } catch (const std::runtime_error& e) {
         std::fprintf(stderr, "mg_ledger: %s\n", e.what());
         return 2;
@@ -510,7 +509,7 @@ int cmdEvidencePaths(const fs::path& repo, const Opts& o) {
         if (!id || !id->isString() || !histKeys.count(id->text)) continue;
         for (const Item& it : evidenceItems(f)) {
             if (!it.path || !it.path->isString() || it.path->text.empty()) continue;
-            if (!isFile(resolveRecorded(root, it.path->text)) || !seen.insert(it.path->text).second) continue;
+            if (!isFile(root / pathFromUtf8(it.path->text)) || !seen.insert(it.path->text).second) continue;
             std::fwrite(it.path->text.data(), 1, it.path->text.size(), stdout);
             std::fputc('\n', stdout);
         }

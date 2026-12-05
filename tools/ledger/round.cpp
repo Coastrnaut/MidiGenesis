@@ -575,7 +575,7 @@ const char* const EXPERIMENTS = "docs/lab/round6/experiments-r6.md";
 const char* const ID_MAP = "docs/lab/engineering/rounds/round6/id-map.json";
 const char* const ROUND6_PLAN = "docs/lab/engineering/rounds/round6/round6-plan.md";
 const char* const ACTIVE_PLAN = "docs/lab/engineering/autocreator.md";
-const char* const REPO_LEDGER = "ledger/ledger.json";
+const char* const REPO_LEDGER = ".autonomy/ledger.json";
 
 Value loadProposal(const std::string& p) {
     return loadJson(pathFromUtf8(p));
@@ -1611,7 +1611,7 @@ std::vector<Decl> declsNamed(const std::vector<std::string>& names) {
 Ctx facadeCtx(const fs::path& root) {
     Ctx c;
     c.paths.root = root;
-    c.paths.ledger = root / pathFromUtf8(kLedgerRel);
+    c.paths.ledger = root / ".autonomy" / "ledger.json";
     c.paths.spec = root / "docs" / "lab" / "engineering" / "autocreator.md";
     c.paths.idMap = root / "docs" / "lab" / "engineering" / "rounds" / "round6" / "id-map.json";
     c.rootUtf8 = pathToUtf8(root);
