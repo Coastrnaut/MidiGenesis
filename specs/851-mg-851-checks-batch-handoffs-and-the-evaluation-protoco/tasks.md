@@ -55,10 +55,10 @@ docs.round5_handoff, docs.round5_handoff_negative, governance.evaluation_protoco
 
 - [X] T017 Portability scan of the new files (no windows.h, Win32, cmd, powershell, socket or process API) -> .autonomy/evidence/MG-851/portability.log
 - [X] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.handoff|governance\.handoff_negative|docs\.round5_handoff|docs\.round5_handoff_negative|governance\.evaluation_protocol|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 6 (regex prefixes also match the seventh batch test; record the actual listing)
-- [ ] T019 Merge main (commit at once), configure, Release build, full Release ctest `-j 8` below normal; rerun load-related timeouts alone; logs under .autonomy/evidence/MG-851/
-- [ ] T020 Core-release build and tests: skipped in the slot (B6, gate covers); note in summary
-- [ ] T021 Write .autonomy/evidence/MG-851/summary.md (command, exit code, log sha256, revision); scan evidence for user home paths and e-mail addresses
-- [ ] T022 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final P9 report
+- [X] T019 Merge main (commit at once), configure, Release build, full Release ctest `-j 8` below normal; rerun load-related timeouts alone; logs under .autonomy/evidence/MG-851/
+- [X] T020 Core-release build and tests: skipped in the slot (B6, gate covers); note in summary
+- [X] T021 Write .autonomy/evidence/MG-851/summary.md (command, exit code, log sha256, revision); scan evidence for user home paths and e-mail addresses
+- [X] T022 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final P9 report
 
 ## Dependencies
 
