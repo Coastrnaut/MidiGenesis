@@ -5,7 +5,7 @@ entities and rules.
 
 - **PlantRequest**: `songId` (string), `transform` (one of seven names), `level` (1..4), `seed` (uint64).
   Validation: unknown name -> `transform.unknown`; level outside 1..4 -> `transform.bad_level`.
-- **Source passage**: top-voice skyline notes of one bar (3..16 notes; ornament also needs `level` notes of at least
+- **Source passage**: top-voice skyline notes of a bar-aligned window of 1, 2 or 4 bars (first width that qualifies; 3..16 notes; ornament also needs `level` notes of at least
   ppq/2). None -> `transform.no_source`.
 - **Planted occurrence**: transformed notes placed at a bar-aligned window in the target track (top voice; inner voice
   for `inner_voice`). Window must not overlap the source window, must end within the song, must not touch locked notes,

@@ -21,10 +21,10 @@
     "ppq": { "type": "integer", "minimum": 1 },
     "source": {
       "type": "object",
-      "required": ["track", "track_id", "bar", "beat", "start_tick", "end_tick", "notes"],
+      "required": ["track", "track_id", "bar", "beat", "bars", "start_tick", "end_tick", "notes"],
       "properties": {
         "track": { "type": "string" }, "track_id": { "type": "integer" },
-        "bar": { "type": "integer", "minimum": 1 }, "beat": { "type": "integer", "minimum": 1 },
+        "bar": { "type": "integer", "minimum": 1 }, "beat": { "type": "integer", "minimum": 1 }, "bars": { "enum": [1, 2, 4] },
         "start_tick": { "type": "integer" }, "end_tick": { "type": "integer" },
         "notes": { "type": "array", "items": { "$ref": "#/$defs/note" } }
       }

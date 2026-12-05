@@ -293,7 +293,7 @@ MG_TEST_MAIN_ARGS(r6_transform_suite_check, int argc, char** argv) {
             auto b = plantTransform(*input, PlantRequest{song, "transpose", 1, seeds.at({song, "transpose"}) + 7});
             if (a.ok() && b.ok() &&
                 (a.value().label["source"]["start_tick"].asInt() != b.value().label["source"]["start_tick"].asInt() ||
-                 a.value().label["occurrences"][0]["start_tick"].asInt() != b.value().label["occurrences"].asArray()[0]["start_tick"].asInt()))
+                 a.value().label["occurrences"].asArray()[0]["start_tick"].asInt() != b.value().label["occurrences"].asArray()[0]["start_tick"].asInt()))
                 ++seedUsed;
         }
 
@@ -313,6 +313,7 @@ MG_TEST_MAIN_ARGS(r6_transform_suite_check, int argc, char** argv) {
     CHECK(planted + refused == 24 * 7 * kPlantLevels);
     // Each transform plants at every level on at least 20 of the 24 songs (refusals are listed in the golden files).
     for (const auto& [t, n] : refusedBy) CHECK_MSG(n <= 4 * kPlantLevels, t);
+    CHECK(planted >= 660);  // generator version 1 plants 670 of 672 (2 ornament level-4 refusals, listed in the goldens)
     CHECK(seedUsed >= 12);
 
     // ---- refusals (spec US1 AS3-AS4, FR-006) ----
@@ -331,7 +332,9 @@ MG_TEST_MAIN_ARGS(r6_transform_suite_check, int argc, char** argv) {
         }
         r = plantTransform(synthetic(8, 4, false), PlantRequest{"syn", "inner_voice", 1, 1});
         CHECK(!r.ok() && r.error().code == "transform.no_inner_voice");
-        r = plantTransform(synthetic(8, 2, true), PlantRequest{"syn", "transpose", 1, 1});
+        Composition sparse = synthetic(8, 4, true);  // top voice with 2 notes in the whole song: no window of 1, 2 or 4 bars
+        sparse.tracks[0].notes.resize(2);
+        r = plantTransform(sparse, PlantRequest{"syn", "transpose", 1, 1});
         CHECK(!r.ok() && r.error().code == "transform.no_source");
         r = plantTransform(synthetic(1, 4, true), PlantRequest{"syn", "transpose", 1, 1});
         CHECK(!r.ok() && r.error().code == "transform.no_target");

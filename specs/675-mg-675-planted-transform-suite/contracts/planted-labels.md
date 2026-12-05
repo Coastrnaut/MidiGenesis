@@ -30,7 +30,7 @@ Machine-readable form: [planted-labels.schema.json](planted-labels.schema.json).
 | `seed` | int | seed used |
 | `params` | object | the level's grid values plus seed-chosen details (below) |
 | `ppq` | int | ticks per quarter of the song |
-| `source` | object | the source passage: `track`, `track_id`, `bar`, `beat`, `start_tick`, `end_tick`, `notes[]` (`start`, `duration`, `pitch`, `velocity`) |
+| `source` | object | the source passage: `track`, `track_id`, `bar`, `beat`, `bars` (window width 1, 2 or 4), `start_tick`, `end_tick` (max of window end and last note end), `notes[]` (`start`, `duration`, `pitch`, `velocity`) |
 | `occurrences` | array | every planted occurrence (one in generator version 1) |
 | `changes` | object | every other change made to the song (below); empty arrays when none |
 

@@ -74,12 +74,13 @@ Algorithm (all integer, seed stream `RandomStream(seed)` with named substreams `
 1. Validate transform name (`transform.unknown`) and level 1..4 (`transform.bad_level`).
 2. Pitched tracks = tracks whose role is not Drums/Percussion and channel is not 9, with at least one note.
    Top voice = first track with role Lead, else the pitched track with the highest mean pitch (ties: lower index).
-   Inner voice (inner_voice only) = pitched track, not the top voice, whose mean pitch lies strictly between the
-   lowest and highest mean pitch of the pitched tracks; several: the one whose mean is nearest the middle (ties: lower
-   index); none: `transform.no_inner_voice`.
-3. Source candidates = bars 0..totalBars-1 whose top-voice skyline (highest note per onset, onsets within the bar)
-   has 3..16 notes and is feasible for the transform (ornament: at least `level` notes of duration >= ppq/2); the
-   `source` substream picks one (`below(n)`); none: `transform.no_source`. Source notes are kept with absolute ticks.
+   Inner voice (inner_voice only) = pitched track that is neither the top voice nor the bass voice (lowest mean pitch,
+   ties: lower index); several: the one whose mean is nearest the middle of the lowest and highest track mean (ties:
+   lower index); none: `transform.no_inner_voice`.
+3. Source candidates = bar-aligned windows of width 1 bar whose top-voice skyline (highest note per onset, onsets
+   within the window) has 3..16 notes and is feasible for the transform (ornament: at least `level` notes of duration
+   >= ppq/2); when no 1-bar window qualifies, widths 2 and then 4 bars are tried (sparse ambient leads). The `source`
+   substream picks one (`below(n)`); none: `transform.no_source`. Source notes are kept with absolute ticks.
 4. Transform the motif into relative notes (offset from the window start, duration, pitch, velocity, role) per the
    grid below.
 5. Target candidates = bars b whose window [barToTick(b), barToTick(b)+span) does not overlap the source window, ends

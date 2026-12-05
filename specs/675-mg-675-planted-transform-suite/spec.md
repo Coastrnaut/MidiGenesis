@@ -98,7 +98,7 @@ A reviewer or a downstream feature (R6-094 fault set, R6-016 development detecto
 ### Key Entities
 
 - **Transform request**: song (and its id), transform name, level 1..4, seed.
-- **Source passage**: top-voice notes of one bar of the song chosen by the seed.
+- **Source passage**: top-voice notes of a window of 1 bar (else 2, else 4 bars, the first width at which any window qualifies) chosen by the seed.
 - **Planted occurrence**: the transformed copy of the source passage, its track, place, span, section and notes.
 - **Label document**: the record of one planting (FR-003), schema `midigenesis.r6.planted_labels.v1`.
 - **Planted set**: all label documents of one frozen song (28 plantings), schema `midigenesis.r6.planted_set.v1`.
@@ -117,6 +117,6 @@ A reviewer or a downstream feature (R6-094 fault set, R6-016 development detecto
 
 - The input songs are the 24 frozen R6-004 MGL songs compiled with the fixture compile seed 20261203; the per-(song, transform) seeds come from the frozen seed list `tests/fixtures/r6/main/planted-transform-seeds.json` and all four levels of one (song, transform) share that seed.
 - One planted occurrence per output; the label keeps a list of occurrences so later features can plant more (for example motif recurrence counts).
-- The top voice is the track with role Lead, else the pitched track with the highest mean pitch; an inner voice is a pitched track whose mean pitch lies strictly between the lowest and highest pitched track.
+- The top voice is the track with role Lead, else the pitched track with the highest mean pitch; an inner voice is a pitched track that is neither the top voice nor the bass voice (the pitched track with the lowest mean pitch).
 - Exposing the suite on the studio CLI (`studio lab plant`) belongs to MG-720 and is out of scope here.
 - Labels are ground truth by construction; they describe what was planted, not how a listener hears it (no listening claim).
