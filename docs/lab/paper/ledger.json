@@ -4305,6 +4305,11 @@
    "date": "2026-12-05",
    "feature": "RP-184",
    "event": "started: Round 6 PM proposal (shorten the critical path and the post-R6-090 tail); research input only"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-031",
+   "event": "owner (engineering session, relayed): one combined +400 USD cap for Round 6 paid experiments, engineering and research together; total hard cap 491.711733 USD for real_validation --cap; no paid run before MG-871/872 pass; per-arm split (PM proposal research 40 for RP-031 P2) not yet approved by the owner; model pinned per arm"
   }
  ]
 }
