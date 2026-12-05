@@ -26,6 +26,28 @@ The research session may not change product code, tests, CMake or checks. Many c
 by path or look for exact strings in them; those readers are listed for engineering in a follow-up file and fixed in
 engineering's own change. Until that lands, some `docs.*`/`governance.*` checks are expected to fail on this branch.
 
+## Clarifications
+
+### Session 2026-12-05
+
+Autonomous run: every question resolved with the recommended default (reversible research-lead decision).
+
+- Q: How is the full original of a merged page kept, and how of a trimmed kept page? → A: A merged page is renamed
+  (history follows) to `docs/lab/reference/<path>` unchanged except links; a trimmed kept page stays in place (its
+  history stays with the public page) and a full copy of its pre-trim text is added at `docs/lab/reference/<path>`;
+  root files go to `docs/lab/reference/root/`.
+- Q: Which `docs/lab` pages get their links rewritten? → A: Every markdown file under `docs/lab` whose relative link
+  resolved before the change and would break because its target moved; only the link target changes. Paths quoted as
+  plain text (not links) in lab records, `specs/**` and `.autonomy/**` stay as historical text.
+- Q: Is `scripts/README.md` trimmed? → A: No. It is a folder readme required by a repo check and lives under
+  `scripts/`; it stays unchanged in this feature (a later cleanup may trim it). Its links to moved pages are fixed.
+- Q: Where must a plan check string live when the plan says "keep or retarget"? → A: On the public page when it states
+  real product behaviour (recorded fields, online-offer statements, exit table, supported revisions, release-hold and
+  research-preview wording, counts markers, verify sessions); otherwise in the full lab copy, which always contains
+  the original text. The follow-up names the location of each.
+- Q: What counts as a broken link for SC-003? → A: A relative markdown link (inline `[text](path)` form, anchors
+  ignored, external URLs ignored) whose path does not exist on disk; links inside code fences are ignored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A newcomer finds the right page (Priority: P1)
@@ -178,8 +200,8 @@ where each required check string now lives.
 - The approved v2 plan is the source of truth; departures are recorded with reasons in `status.md` and the hand-off.
 - Root files trimmed in place keep their full originals at `docs/lab/reference/root/README.md` and
   `docs/lab/reference/root/CONTRIBUTING.md` (a mirror of `docs/` paths cannot hold root files).
-- `scripts/README.md` and `scripts/experiments/README.md` are folder readmes that stay; trimming `scripts/README.md`
-  is optional and skipped if a check depends on its text.
+- `scripts/README.md` and `scripts/experiments/README.md` are folder readmes that stay unchanged apart from link
+  fixes (see Clarifications).
 - Checks that read moved paths will fail on this branch until engineering's follow-up lands; this is expected and
   reported, not fixed here.
 - `docs/lab/**` is not link-checked by the product checks; the throwaway checker covers it for this change.
