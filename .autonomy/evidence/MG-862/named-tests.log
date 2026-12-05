@@ -1,0 +1,17 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 822: governance.r6_repo_check_helpers
+    Start 831: governance.daw_reaper_reports
+    Start 829: governance.r6_metric_validity_table
+    Start 830: core.role_toolsets_doc
+    Start 832: governance.daw_ableton_reports
+    Start 823: governance.r6_repo_check_batch_parity
+1/6 Test #832: governance.daw_ableton_reports ..........   Passed    0.39 sec
+2/6 Test #829: governance.r6_metric_validity_table .....   Passed    0.41 sec
+3/6 Test #823: governance.r6_repo_check_batch_parity ...   Passed    0.40 sec
+4/6 Test #831: governance.daw_reaper_reports ...........   Passed    0.45 sec
+5/6 Test #830: core.role_toolsets_doc ..................   Passed    0.63 sec
+6/6 Test #822: governance.r6_repo_check_helpers ........   Passed    0.94 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   1.06 sec
