@@ -42,9 +42,11 @@ struct Kind {
 
 const Kind kKinds[] = {
     {"ux-inventory-md", "docs/lab/engineering/rounds/round3/ux/inventory.md",
-     "python -I scripts/ux_inventory.py generate --tool <build>/tests/Release/mg_studio_tests.exe --program ux_inventory"},
+     "cmake -DMODE=generate -DTOOL=<build>/tests/Release/mg_studio_tests.exe -DREPO_CHECK=<build>/Release/mg_repo_check.exe"
+     " -DROOT=. -DWORK=<build>/ux -P tests/repo_check/r6-268/ux_inventory_driver.cmake"},
     {"ux-inventory-json", "docs/lab/engineering/rounds/round3/ux/inventory.json",
-     "python -I scripts/ux_inventory.py generate --tool <build>/tests/Release/mg_studio_tests.exe --program ux_inventory"
+     "cmake -DMODE=generate -DTOOL=<build>/tests/Release/mg_studio_tests.exe -DREPO_CHECK=<build>/Release/mg_repo_check.exe"
+     " -DROOT=. -DWORK=<build>/ux -P tests/repo_check/r6-268/ux_inventory_driver.cmake"
      " (drift: ctest -R ux.inventory_drift)"},
     {"feature-evidence", "docs/lab/engineering/reports/feature-evidence.md", "mg_ledger evidence"},
     {"owner-review", "docs/lab/engineering/rounds/round2/owner-review.md", "mg_ledger owner-review --write"},
