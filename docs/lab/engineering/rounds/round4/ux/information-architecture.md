@@ -16,7 +16,7 @@ design targets.
 Single source: [ia-catalogue.json](ia-catalogue.json), rendered as [ia-catalogue.md](ia-catalogue.md). It has one item
 for every dock, dock tab, page, window area, dialog, menu and menu command of both shells (215 items covering all 245
 ids of the inventories) with purpose, users, frequency, task, Round 4 home, Panels group, keyboard path, help text and
-the feature that moves it. CTest `governance.ia_catalogue` (`scripts/ia_catalogue_check.py`) fails on a missing item, a
+the feature that moves it. CTest `governance.ia_catalogue` (`mg_repo_check ia-catalogue`) fails on a missing item, a
 missing home or purpose, a primary item homed only in the View menu, the Panels tab or the palette, a duplicate id or an
 unknown feature. The help text there is the source for MG-599 (panel help and empty states) and MG-605 (panel
 reference); MG-598 (command palette) takes its one-line descriptions from the same items.

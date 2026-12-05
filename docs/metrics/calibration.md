@@ -1,7 +1,7 @@
 # Metric calibration (MG-273, `mg.calibration.v1`)
 
 API: `include/midigenesis/analysis/calibration.h` (Qt-free). Report: `metric_tool calibrate` (JSON).
-Independent oracle: `tests/oracles/calibration_oracle.py` (CTest `oracle.metric_calibration`).
+Independent oracle: `mg_oracle_stats check calibration` (`tests/oracles/stats/`, C++ since MG-863; CTest `oracle.metric_calibration`).
 
 ## What the reference material is (and is not)
 

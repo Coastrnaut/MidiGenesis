@@ -1,5 +1,6 @@
 // MG-051..MG-058: registry and mathematical engines (written before the implementation).
-// Reference values for attractors, maps and automata come from tests/oracles/math_oracle.py.
+// Reference values for attractors, maps and automata come from the independent oracle `mg_oracle_stats math`
+// (tests/oracles/stats/small.cpp, C++ since MG-863).
 #include "mg_test_main.h"
 #include <QtTest>
 

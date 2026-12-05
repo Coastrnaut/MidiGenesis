@@ -1,9 +1,9 @@
 // Qt-free track palette check (MG-410): links only mg_core and runs in every preset incl. core-only.
 // The embedded palette is the MG-312 token file; contrast and colour-vision separation meet the thresholds and match
-// reference values computed by scripts/design_tokens.py; the stable-ID rule holds for IDs 0..10000; every note state
+// reference values computed by the MG-312 reference checker (formerly scripts/design_tokens.py); the stable-ID rule holds for IDs 0..10000; every note state
 // combination has a distinct non-colour cue; label ink reaches 4.5:1; custom colours are accepted or rejected per theme;
 // broken token documents are refused; the draw list carries patterns, dashed locked outlines and labels.
-// `--dump` prints the computed values as JSON for tests/scripts/pianoroll_palette_oracle.py (independent comparison).
+// `--dump` prints the computed values as JSON for `mg_repo_check design-tokens oracle` (independent comparison, MG-845).
 #include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
@@ -77,7 +77,7 @@ int checkTokens() {
 }
 
 int checkMaths() {
-    // Reference values computed with scripts/design_tokens.py (MG-312 checker), not with this code.
+    // Reference values computed with the MG-312 reference checker (then scripts/design_tokens.py), not with this code.
     CHECK(near(contrastRatio(hex("#0055BB"), hex("#FFFFFF")), 6.9606235630925815));
     CHECK(near(contrastRatio(hex("#777777"), hex("#FFFFFF")), 4.478089453577214));
     CHECK(near(contrastRatio(hex("#000000"), hex("#FFFFFF")), 21.0));
