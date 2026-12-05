@@ -6,17 +6,10 @@ excluded, matched on the file name with a word boundary (so `research_check.py` 
 `arch_check.py`). CTest names come from parsing every `add_test(...)` block in `*CMakeLists.txt`/`*.cmake`. When a test
 runs a harness under `tests/**` that drives the script, the row says "via harness".
 
-**Status after the C++ ports (note added 2026-12-04; the survey rows below are kept as surveyed):** several files
-listed here no longer exist. MG-839 (4c848a30) replaced `baseline_check.py`, `ci_evidence.py` and their harnesses with
-the C++ `mg_ledger`; MG-844 (f8231a59) replaced `ux_inventory.py`, `ux_gui_inventory.py`, `ux_capability_check.py`,
-`ia_catalogue_check.py` and their harnesses with `mg_repo_check`; MG-861 and MG-863 (cbe0cf07) replaced the bundle,
-visual, tempo and nine statistics oracles under `tests/oracles/`; MG-862 (5248d547) replaced
-`metric_validity_table.py`, `role_toolsets_doc.py`, `daw/reaper_report_compare.py`, `daw/ableton_report_compare.py`
-and `tests/oracles/smf_reader_independent.py` (the comparers use the C++ SMF oracle of MG-861); MG-865 replaced `owner_scripts_check.py`, the PowerShell
-owner runners in `scripts/owner/` and `daw/run_*_import.ps1` with `cmake -P` scripts under `cmake/owner/` and
-`mg_repo_check owner-scripts`; MG-850 replaced `round3_research_check.py`, `round4_research_check.py`,
-`round5_research_check.py` and `round3_guides_check.py` with `mg_repo_check` subcommands. CTest names are
-unchanged. The current state is in `docs/lab/process/scripts-consolidation-plan.md`.
+**Status after the C++ ports (note 2026-12-05; the survey rows below are kept as surveyed):** the Round 6 tooling
+work (MG-836..869) deleted most Python checks listed here and replaced them with `mg_repo_check`, `mg_ledger` or
+`cmake -P` under the same CTest names. `docs/lab/process/cpp-tooling-renames.md` lists every deleted file with its
+feature, merge commit and replacement.
 
 ## Summary
 
