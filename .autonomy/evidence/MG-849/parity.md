@@ -679,3 +679,18 @@ song album guide: 15 steps, 31 commands, 23 tools, 10 metrics, 1 presets checked
 GENERATED-MISSING docs/guides/song-and-album.md:1 the guide needs one block between <!-- mg640:generated:start --> and <!-- mg640:generated:end -->
 song album guide: 15 steps, 32 commands, 23 tools, 10 metrics, 1 presets checked; 1 defects
 ```
+
+## Post-merge re-check (guide-facts after MG-848)
+
+MG-848 changed the old `scripts/guide_facts_check.py` on main while this branch deleted it: the blanket phrase list is
+now a private copy, used when the root holds `tools/repo_check/checks/provider_privacy.cpp` (the repository), with the
+minimal five-phrase list otherwise. The merge keeps the deletion, and `guide-facts` follows the same rule (full list when
+that file exists, else the same five phrases). Main's version of the script (`git show main:scripts/guide_facts_check.py`,
+run with `python -I ... --root <root>`) and `mg_repo_check guide-facts` on the merged tree:
+
+| Case | Old (main's script) | New |
+|---|---|---|
+| current-tree ai-composer | exit 0, `guide facts ai-composer: OK (53 facts, 18 codes, 11 links, 88 paths)` | same |
+| current-tree privacy-security | exit 0, `guide facts privacy-security: OK (38 facts, 10 codes, 9 links, 77 paths)` | same |
+| current-tree developer-architecture | exit 0, `guide facts developer-architecture: OK (35 facts, 5 codes, 17 links, 60 paths)` | same |
+| self-test | `guide facts selftest: all 45 defects detected` | all 45 planted defects detected |
