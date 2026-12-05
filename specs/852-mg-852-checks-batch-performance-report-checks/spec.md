@@ -145,6 +145,22 @@ passes.
 - Paths with a trailing separator for `performance-gate run` name the run by its last folder, as before.
 - The fixture self-tests find their fixtures from the repository root when run by the shared helper self-test.
 
+### Traceability
+
+| Scenario | Test or evidence |
+|---|---|
+| US1-1 | `perf.studio_baseline_record` |
+| US1-2 | `perf.frame_budget_record`, `perf.interaction_latency_record`, `perf.interaction_latency_fix_record`, `perf.workspace_scale_record`, `perf.memory_budget_record`, `perf.startup_resume_record` |
+| US1-3 | `perf.performance_gate_record`, `perf.performance_gate_rerun_record` |
+| US1-4 | the seven `*_checker` tests (`perf.studio_baseline_checker`, `perf.performance_gate_checker`, ...) |
+| US1-5 | `.autonomy/evidence/MG-852/parity.md` (gate run cases, sha256 of both outputs) |
+| US2-1..3 | `*_checker` tests; parity cases in `parity.md` |
+| US2-4 | planted cases in `governance.r6_repo_check_helpers`; `.autonomy/evidence/MG-852/red-planted.log` |
+| US2-5 | parity cases `unreadable` and `no-report` in `parity.md` |
+| US3-1 | `git ls-files` output in `parity.md` |
+| US3-2 | `.autonomy/evidence/MG-852/ctest-names.diff` |
+| US3-3, US3-4 | `governance.r6_repo_check_batch_parity` |
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -154,7 +170,8 @@ passes.
   `--selftest FIXTURE_DIR`; `performance-gate run RUN_DIR`, `check GATE_JSON`, `--manifest`, `--contaminated
   REPORT=REASON`).
 - **FR-002**: Each subcommand MUST give the same verdict as its script for every input of the parity set: the same exit
-  code (0 valid, 1 violations, 2 unreadable or usage), the same `ERROR` lines in the same order and the same pass line.
+  code (0 valid, 1 violations, 2 unreadable or usage; no new exit code is introduced), the same `ERROR` lines in the
+  same order and the same pass line.
 - **FR-003**: Performance thresholds MUST keep their current values and strength: 16.7 and 33 ms frame targets, the
   100 ms input target, the memory retention and estimate-factor rules, the capped-history rule, the workspace memory
   ratio 1.25, the gate regression rules (time `> baseline x 1.5 + 5 ms`, memory `> baseline x 1.25 + 16 MiB`), the
@@ -163,7 +180,8 @@ passes.
   same run folder and manifest; `check` MUST refuse a summary with missing host metadata, a missing or duplicated
   manifest metric, a target claim that disagrees with its value, a hidden regression or a personal path.
 - **FR-005**: Every CTest name of the batch (16 checker and record tests, 6 smoke tests) MUST keep its name, pass
-  expression and timeout; the `ctest -N` list of the Release preset MUST be identical before and after.
+  expression and timeout (120 s for checker/record tests, 900 s for smoke tests); the `ctest -N` list of the Release
+  preset MUST be identical before and after, with the diff recorded in `.autonomy/evidence/MG-852/ctest-names.diff`.
 - **FR-006**: The planted negative fixtures under `tests/fixtures/perf` MUST stay and MUST still be refused; each
   subcommand MUST also register planted over-budget cases in the shared helper self-test
   (`governance.r6_repo_check_helpers`).

@@ -122,8 +122,7 @@ scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1, docs/lab/ow
    does; key order follows the script's dict construction (including `regressed` before `comparison` on the same-host
    branch); `run` is the last path component after stripping trailing separators.
 7. **Registrations** (`tests/repo_check/batches/r6-276.cmake`): the sixteen names through `mg_add_repo_check` with the
-   old pass expressions (timeouts become the driver's 300 s, the shared default of every mg_repo_check test; the old
-   120 s limit was a Python startup allowance); the memory-budget and startup-resume pairs stay inside
+   old pass expressions and the old 120 s timeout (set after the call, overriding the driver default of 300 s); the memory-budget and startup-resume pairs stay inside
    `if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)` as before so the `ctest -N` list of every preset is unchanged. The
    smoke tests stay in `tests/performance.cmake` (they need the Qt benchmarks) and pass
    `-DCHECK=$<TARGET_FILE:mg_repo_check> -DSUB=<subcommand> -DROOT=<source dir>` instead of `-DPY`/`-DCHECK=<script>`.
@@ -142,7 +141,9 @@ scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1, docs/lab/ow
 
 ## Assumptions
 
-- Registration timeouts move from 120 s to the mg_add_repo_check default of 300 s; this changes no verdict.
+- The 120 s timeouts are kept with `set_tests_properties` after each `mg_add_repo_check` call.
+- The `ctest -N` name lists before and after are written sorted under `out/` and their diff is committed as
+  `.autonomy/evidence/MG-852/ctest-names.diff` (empty when identical).
 - `*_smoke` tests are registered with `add_test` and not via `mg_add_repo_check`, so they are not part of the
   batch-parity registrations; their checker step is covered by the same subcommand verdicts as `--smoke` parity cases.
 - Python exception class names in `unreadable (...)` messages: `FileNotFoundError` for a missing file, `IsADirectoryError`
