@@ -65,7 +65,7 @@ Latest full Release suite (`MG-638/20261204T002805Z/test-release.log`): 1167 tes
   MG-610/20261203T033829Z, 194.82 s in MG-641/20261203T162753Z, 128.49 s in MG-642 and 204.14 s in MG-638.
   docs.guide_ai_composer went 12.75 s, then 133.85, 70.48 and 149.89 s. The swing between MG-641 and MG-642 points
   to machine contention, but even the best case is 3-5x the MG-610 times. The cause has not been measured.
-  Candidates from `git log 10d1e791..9aa1ebdb`: the plans move into docs/lab, larger trees to scan, and checkers
+  Candidates from `git log 8e738030..9987892f`: the plans move into docs/lab, larger trees to scan, and checkers
   that resolve git revisions.
 - **Top 30 tests**: they are 66.8% of the serial sum in Release and 76.3% in core. In core, policy.repo_hygiene
   alone takes 83.5 s, 19.3% of `MG-642/.../core-test-release.log`, which has 536 tests, 433.9 s serial and
@@ -97,7 +97,7 @@ None of these is confirmed as flaky (definitions in spec FR-006). Appendix A has
 | test_keyboard_action_map | Tier A in `MG-336/ctest-release-full.log`, then `MG-336/post-merge-ctest-targeted.log`. Failed in CI 47209348567 and 47223470819. Passed locally in MG-610, MG-642 and MG-638. | RUN_SERIAL, focus-dependent |
 | ux.inventory_drift | Tier A twice: `MG-353/ctest-release.log` then `ctest-ux-inventory-rerun.log`, and `MG-511/merge-ctest-release.log` then `merge-ux-drift.log` | RUN_SERIAL |
 | test_studio | Tier A: `MG-379/ctest-release-full.log`, then `ctest-test_studio-rerun.log` | RUN_SERIAL |
-| governance.ledger_extend_negative | Tier B: `MG-286/20261202T183520Z` failed, `MG-286/20261202T184915Z` passed | revisions fe57f77c, then c3ea1539 |
+| governance.ledger_extend_negative | Tier B: `MG-286/20261202T183520Z` failed, `MG-286/20261202T184915Z` passed | revisions d2ed7865, then 838a332e |
 | test_fault_corruption | Failed in the latest gate MG-638 (52.7 s) after passing in MG-610 (32.1 s) and MG-642 (60.2 s) | no later gate yet: watch |
 | policy.repo_hygiene | Tier A in MG-126/20261130T044808Z: failed in core-test, passed in test-release on the same revision | probably depends on the build tree, not timing |
 
@@ -116,7 +116,7 @@ None of these is confirmed as flaky (definitions in spec FR-006). Appendix A has
   47141587990. The next success was 47150344265, **50.3 h later**.
 - **Failure causes** (23 failed runs from 2026-12-01 on; table in Appendix A):
   - Test failures: 14 runs. The repeat offenders were governance.owner_scripts in 11 runs (Windows PowerShell
-    environment on the runner; fix commit 483cd629 targets it), test_accessibility_review, test_accessible_alerts and
+    environment on the runner; fix commit 47579a21 targets it), test_accessibility_review, test_accessible_alerts and
     test_layered_roll_accessibility (SEGFAULT, headless), and test_local_detect, test_real_validation_connect and
     test_ai_connection_e2e.
   - Compile error compare_dock.cpp C2027: 4 runs.
@@ -286,19 +286,19 @@ Input cut-off: 62 manifests, newest run id 20261204T002805Z (MG-638).
 
 | manifest | rev | configure | build-debug | build-release | test-release | core-configure | core-build-release | core-test-release | total min | failed steps |
 |---|---|---|---|---|---|---|---|---|---|---|
-| .autonomy/evidence/MG-581/20261202T003016Z/manifest.json | b699fa7e | 120.0 | 227.2 | 32.0 | 571.2 | 9.7 | - | - | 20.4 | - |
-| .autonomy/evidence/MG-595/20261202T152539Z/manifest.json | 48a5ccd8 | 102.3 | 883.8 | 312.9 | 455.9 | 6.3 | - | - | 37.3 | - |
-| .autonomy/evidence/MG-596/20261202T181037Z/manifest.json | 0b7081f3 | 39.5 | 314.8 | 16.4 | 442.2 | 5.8 | - | - | 17.4 | - |
-| .autonomy/evidence/MG-286/20261202T183520Z/manifest.json | fe57f77c | 50.5 | 52.1 | 89.9 | 443.9 | - | - | - | 10.6 | test-release |
-| .autonomy/evidence/MG-286/20261202T184915Z/manifest.json | c3ea1539 | 75.6 | 19.4 | 43.7 | 497.8 | 13.2 | - | - | 15.0 | - |
-| .autonomy/evidence/MG-611/20261202T200348Z/manifest.json | 53931ba9 | 54.7 | 16.7 | 16.1 | 454.2 | 10.7 | - | - | 15.1 | - |
-| .autonomy/evidence/MG-606/20261202T205948Z/manifest.json | b804a949 | 63.1 | 22.3 | 14.6 | 426.2 | 10.3 | - | - | 12.8 | - |
-| .autonomy/evidence/MG-609/20261203T012401Z/manifest.json | 1da9e80b | 60.4 | 22.7 | 16.0 | 542.9 | 10.1 | - | - | 14.9 | - |
-| .autonomy/evidence/MG-607/20261203T014611Z/manifest.json | 5aa2eb46 | 55.9 | 110.8 | 31.2 | 497.1 | 6.5 | - | - | 15.5 | - |
-| .autonomy/evidence/MG-610/20261203T033829Z/manifest.json | 10d1e791 | 61.2 | 268.0 | 15.6 | 481.1 | 5.6 | - | - | 18.1 | - |
-| .autonomy/evidence/MG-641/20261203T162753Z/manifest.json | 9aa1ebdb | 83.8 | 99.9 | 22.4 | 762.1 | 8.2 | 2.9 | 61.5 | 17.3 | - |
-| .autonomy/evidence/MG-642/20261203T181655Z/manifest.json | ce8d55a2 | 69.6 | 24.2 | 22.2 | 756.5 | 10.7 | 44.2 | 104.9 | 17.2 | - |
-| .autonomy/evidence/MG-638/20261204T002805Z/manifest.json | d6ed945d | 96.7 | 513.7 | 20.3 | 883.7 | - | - | - | 25.2 | test-release |
+| .autonomy/evidence/MG-581/20261202T003016Z/manifest.json | 5d3eb56f | 120.0 | 227.2 | 32.0 | 571.2 | 9.7 | - | - | 20.4 | - |
+| .autonomy/evidence/MG-595/20261202T152539Z/manifest.json | d8cf5449 | 102.3 | 883.8 | 312.9 | 455.9 | 6.3 | - | - | 37.3 | - |
+| .autonomy/evidence/MG-596/20261202T181037Z/manifest.json | 697f771d | 39.5 | 314.8 | 16.4 | 442.2 | 5.8 | - | - | 17.4 | - |
+| .autonomy/evidence/MG-286/20261202T183520Z/manifest.json | d2ed7865 | 50.5 | 52.1 | 89.9 | 443.9 | - | - | - | 10.6 | test-release |
+| .autonomy/evidence/MG-286/20261202T184915Z/manifest.json | 838a332e | 75.6 | 19.4 | 43.7 | 497.8 | 13.2 | - | - | 15.0 | - |
+| .autonomy/evidence/MG-611/20261202T200348Z/manifest.json | f8d410f0 | 54.7 | 16.7 | 16.1 | 454.2 | 10.7 | - | - | 15.1 | - |
+| .autonomy/evidence/MG-606/20261202T205948Z/manifest.json | a4a2ae7c | 63.1 | 22.3 | 14.6 | 426.2 | 10.3 | - | - | 12.8 | - |
+| .autonomy/evidence/MG-609/20261203T012401Z/manifest.json | 279eef6e | 60.4 | 22.7 | 16.0 | 542.9 | 10.1 | - | - | 14.9 | - |
+| .autonomy/evidence/MG-607/20261203T014611Z/manifest.json | d68f42ae | 55.9 | 110.8 | 31.2 | 497.1 | 6.5 | - | - | 15.5 | - |
+| .autonomy/evidence/MG-610/20261203T033829Z/manifest.json | 8e738030 | 61.2 | 268.0 | 15.6 | 481.1 | 5.6 | - | - | 18.1 | - |
+| .autonomy/evidence/MG-641/20261203T162753Z/manifest.json | 9987892f | 83.8 | 99.9 | 22.4 | 762.1 | 8.2 | 2.9 | 61.5 | 17.3 | - |
+| .autonomy/evidence/MG-642/20261203T181655Z/manifest.json | b337d5f6 | 69.6 | 24.2 | 22.2 | 756.5 | 10.7 | 44.2 | 104.9 | 17.2 | - |
+| .autonomy/evidence/MG-638/20261204T002805Z/manifest.json | 0a590456 | 96.7 | 513.7 | 20.3 | 883.7 | - | - | - | 25.2 | test-release |
 
 Gate manifests with a test-release step per UTC day: 20261201: 13, 20261202: 7, 20261203: 5, 20261204: 1
 
@@ -476,16 +476,16 @@ Tier A: failed then passed on the same source revision. Tier B: failed in a gate
 | A | policy.repo_hygiene | .autonomy/evidence/MG-126/20261130T044808Z/core-test.log | .autonomy/evidence/MG-126/20261130T044808Z/test-release.log | d9ce8b0a | d9ce8b0a | Failed |
 | A | test_keyboard_action_map | .autonomy/evidence/MG-336/ctest-keyboard-rerun.log | .autonomy/evidence/MG-336/post-merge-ctest-targeted.log | base | base | Failed |
 | A | test_keyboard_action_map | .autonomy/evidence/MG-336/ctest-release-full.log | .autonomy/evidence/MG-336/post-merge-ctest-targeted.log | base | base | Failed |
-| A | test_studio | .autonomy/evidence/MG-379/ctest-release-full.log | .autonomy/evidence/MG-379/ctest-test_studio-rerun.log | 3e544010 | 3e544010 | Failed |
-| A | test_retry_policy_sqlite | .autonomy/evidence/MG-372/red-phase.log | .autonomy/evidence/MG-372/release-ctest-session.log | b0e6e1a4 | b0e6e1a4 | Failed |
-| A | test_retry_policy_sqlite | .autonomy/evidence/MG-372/red-phase.log | .autonomy/evidence/MG-372/release-ctest.log | b0e6e1a4 | b0e6e1a4 | Failed |
-| A | test_retry_policy_sqlite | .autonomy/evidence/MG-372/red-phase.log | .autonomy/evidence/MG-372/fix-provider-policy-green.log | b0e6e1a4 | b0e6e1a4 | Failed |
-| A | test_session_gate_sqlite | .autonomy/evidence/MG-376/red-phase.log | .autonomy/evidence/MG-376/release-ctest.log | 14a8e035 | 14a8e035 | Failed |
-| A | ux.inventory_drift | .autonomy/evidence/MG-353/ctest-release.log | .autonomy/evidence/MG-353/ctest-targeted.log | e9e4e95c | e9e4e95c | Failed |
-| A | ux.inventory_drift | .autonomy/evidence/MG-353/ctest-release.log | .autonomy/evidence/MG-353/ctest-ux-inventory-rerun.log | e9e4e95c | e9e4e95c | Failed |
-| A | test_comparison_journey_sqlite | .autonomy/evidence/MG-511/ctest-journey.log | .autonomy/evidence/MG-511/ctest-release.log | ec4988b2 | ec4988b2 | Failed |
-| A | ux.inventory_drift | .autonomy/evidence/MG-511/merge-ctest-release.log | .autonomy/evidence/MG-511/merge-ux-drift.log | ec4988b2 | ec4988b2 | Failed |
-| B | governance.ledger_extend_negative | .autonomy/evidence/MG-286/20261202T183520Z/test-release.log | .autonomy/evidence/MG-286/20261202T184915Z/test-release.log | fe57f77c | c3ea1539 | Failed |
+| A | test_studio | .autonomy/evidence/MG-379/ctest-release-full.log | .autonomy/evidence/MG-379/ctest-test_studio-rerun.log | 7d28c168 | 7d28c168 | Failed |
+| A | test_retry_policy_sqlite | .autonomy/evidence/MG-372/red-phase.log | .autonomy/evidence/MG-372/release-ctest-session.log | 5176441d | 5176441d | Failed |
+| A | test_retry_policy_sqlite | .autonomy/evidence/MG-372/red-phase.log | .autonomy/evidence/MG-372/release-ctest.log | 5176441d | 5176441d | Failed |
+| A | test_retry_policy_sqlite | .autonomy/evidence/MG-372/red-phase.log | .autonomy/evidence/MG-372/fix-provider-policy-green.log | 5176441d | 5176441d | Failed |
+| A | test_session_gate_sqlite | .autonomy/evidence/MG-376/red-phase.log | .autonomy/evidence/MG-376/release-ctest.log | d9ad629c | d9ad629c | Failed |
+| A | ux.inventory_drift | .autonomy/evidence/MG-353/ctest-release.log | .autonomy/evidence/MG-353/ctest-targeted.log | 998b951d | 998b951d | Failed |
+| A | ux.inventory_drift | .autonomy/evidence/MG-353/ctest-release.log | .autonomy/evidence/MG-353/ctest-ux-inventory-rerun.log | 998b951d | 998b951d | Failed |
+| A | test_comparison_journey_sqlite | .autonomy/evidence/MG-511/ctest-journey.log | .autonomy/evidence/MG-511/ctest-release.log | 23791d23 | 23791d23 | Failed |
+| A | ux.inventory_drift | .autonomy/evidence/MG-511/merge-ctest-release.log | .autonomy/evidence/MG-511/merge-ux-drift.log | 23791d23 | 23791d23 | Failed |
+| B | governance.ledger_extend_negative | .autonomy/evidence/MG-286/20261202T183520Z/test-release.log | .autonomy/evidence/MG-286/20261202T184915Z/test-release.log | d2ed7865 | 838a332e | Failed |
 
 Distinct candidate tests: 8; rows: 14.
 
