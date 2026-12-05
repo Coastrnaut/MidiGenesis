@@ -50,7 +50,7 @@ struct PromptSet {
     std::string sha256;       // of the LF-normalised file bytes
     std::vector<Prompt> prompts;
 };
-std::string promptSetSha256(std::string_view text);   // LF-normalised SHA-256 (matches scripts/protocol_check.py)
+std::string promptSetSha256(std::string_view text);   // LF-normalised SHA-256 (matches `mg_repo_check protocol`)
 // Errors: bench.hash_mismatch (expected hash given and different; checked before parsing), bench.bad_prompts,
 // bench.sealed (development mode and set "holdout"; final-evaluation mode without an expected hash or with a set
 // other than "holdout").

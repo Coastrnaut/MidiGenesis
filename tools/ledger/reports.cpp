@@ -152,9 +152,8 @@ std::optional<std::string> testSource(const EvidenceCtx& c, const std::string& t
     for (const char* p : {"cli.", "studio.", "governance.", "policy."})
         if (startsWith(token, p)) return std::string("tests/CMakeLists.txt");
     if (token == "package") {
-        // MG-856 (R6-281): the package check is cmake/check_package.cmake (formerly scripts/check_package.py).
-        for (const char* cand : {"cmake/check_package.cmake", "scripts/check_package.py"})
-            if (exists(c.root, cand)) return std::string(cand);
+        // MG-856 (R6-281): the package check is cmake/check_package.cmake.
+        if (exists(c.root, "cmake/check_package.cmake")) return std::string("cmake/check_package.cmake");
         return std::nullopt;
     }
     for (const char* d : kTestDirs)

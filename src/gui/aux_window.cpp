@@ -26,7 +26,7 @@ QString qs(std::string_view v) { return QString::fromUtf8(v.data(), int(v.size()
 AuxWindow::AuxWindow(MainWindow* main, StudioShell* shell, shell::AuxKind kind, int slot, QString settingsFile)
     : QWidget(nullptr, Qt::Window), main_(main), shell_(shell), kind_(kind), slot_(slot), settingsFile_(std::move(settingsFile)) {
     setAttribute(Qt::WA_DeleteOnClose, true);
-    // Literal names (scripts/ux_gui_inventory.py reads them); the slot is in the title.
+    // Literal names (`mg_repo_check ux-gui-inventory` reads them); the slot is in the title.
     if (kind == shell::AuxKind::Editor) setObjectName(QStringLiteral("auxEditorWindow"));
     else setObjectName(QStringLiteral("auxAnalysisWindow"));
     const QString title = tr("%1 %2 - MidiGenesis Studio").arg(qs(shell::auxKindLabel(kind))).arg(slot + 1);

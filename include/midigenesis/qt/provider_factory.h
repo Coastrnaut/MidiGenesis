@@ -1,6 +1,6 @@
 #pragma once
 // Unified provider factory (MG-482). The only production code that constructs the Claude Messages and
-// OpenAI-compatible adapters (enforced by scripts/arch_check.py rule provider-adapter-factory-only, ADR 0007). Every
+// OpenAI-compatible adapters (enforced by `mg_repo_check architecture` rule provider-adapter-factory-only, ADR 0007). Every
 // chain it builds composes, outermost first:
 //
 //   validation -> audit (MG-180) -> [persistent audit (MG-490, when bound)] -> privacy (MG-179) -> budget (MG-176) -> [failover policy (MG-493, when bound)] ->
