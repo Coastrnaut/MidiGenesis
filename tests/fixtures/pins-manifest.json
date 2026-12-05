@@ -256,6 +256,11 @@
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
     },
     {
+      "glob": "tests/r6/transforms/labels/main-*.json",
+      "class": "determinism",
+      "why": "MG-675 (R6-018): golden planted-transform set (input and output composition sha256 per planting) checked byte for byte by core.r6_transform_suite; a change bumps kTransformSuiteVersion and regenerates the set"
+    },
+    {
       "glob": "tests/r6/gate_workflow/fixtures/run-gates-ps1-gate-manifest.json",
       "class": "input",
       "why": "MG-841: byte copy of a recorded run-gates.ps1 gate manifest (MG-663); its log hashes are provenance, only its key order is compared (input)"
