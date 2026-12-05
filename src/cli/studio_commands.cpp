@@ -202,6 +202,7 @@ void addBuiltinCommands(Registry& r) {
                        [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo},
                       doCatalog()));
     addAnalyzeSeedsCommand(r);  // MG-667
+    addAuditCommands(r);
 }
 
 }  // namespace mg::studio

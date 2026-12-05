@@ -219,6 +219,19 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     set_tests_properties(cli.r6_ws_starts_without_qt_path PROPERTIES PASS_REGULAR_EXPRESSION "qt_path: OK")
 endif()
 
+# MG-677 (R6-043): `studio audit export` through the Qt-free host midigenesis_studio_core on an audit recorded in
+# process from mock calls (planted transcript content, fixed latencies): golden export, byte-identical reruns, no
+# content, exit codes 2/3/4/7 and the dry run. Offline, 0 USD.
+if(TARGET midigenesis_studio_core)
+    mg_test_program(mg_core_tests r6_audit_export_check ${PROJECT_SOURCE_DIR}/tests/r6/audit/r6_audit_export_check.cpp)
+    target_link_libraries(r6_audit_export_check PRIVATE mg_core)
+    mg_apply_flags(r6_audit_export_check)
+    add_dependencies(r6_audit_export_check midigenesis_studio_core)
+    add_test(NAME cli.r6_audit_export COMMAND mg_core_tests r6_audit_export_check $<TARGET_FILE:midigenesis_studio_core>
+             "${PROJECT_SOURCE_DIR}/tests/r6/audit/export.golden.jsonl" "${CMAKE_CURRENT_BINARY_DIR}/r6_audit_export")
+    set_tests_properties(cli.r6_audit_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_export_check: OK" TIMEOUT 300)
+endif()
+
 # MG-834 (R6-258, RP-178 F5-09): `midigenesis_ws compose --rounds N` runs its rounds on the default song and reports
 # the stop, its detail and the rounds run (C++ check program driving the real CLI in fresh workspaces; offline).
 if(TARGET midigenesis_ws)

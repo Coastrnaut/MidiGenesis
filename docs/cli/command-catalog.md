@@ -328,19 +328,19 @@ Output schema (`result`):
 }
 ```
 
-## studio analyze seeds
+## studio audit export
 
-seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N)
+the session audit as content-free JSON lines with a per-configuration summary (--out FILE; no song needed)
 
 - Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
-- Outcomes (`result.outcome`): none (no verdict field)
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
 
 Examples:
 
-- `studio analyze seeds --spec {song} --n 2 --json` -> exit 0: seed variance of every registered metric over seeds 1 and 2 of an MGL plan
-- `studio analyze seeds --spec {song} --n 0 --json` -> exit 2: N outside 1..100 is a usage error
+- `studio audit export {outdir}/no-such-audit.json --out {outdir}/calls.jsonl --json` -> exit 3: an audit file that does not exist is refused with studio.io.audit and nothing is written
+- `studio audit export --out {outdir}/calls.jsonl --json` -> exit 2: without the audit file argument the command is refused with studio.usage.audit
 
 Parameter schema:
 
@@ -348,29 +348,71 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "branch": {
-      "description": "branch whose head the envelope reports",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
+    "args": {
+      "description": "the audit file (positional word): raw session audit JSON or an MGAUDIT1 plain file",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
     },
-    "n": {
-      "description": "number of seeds as a decimal string, 1..100 (seeds 1..N)",
-      "maxLength": 3,
-      "minLength": 1,
-      "pattern": "^[0-9]+$",
-      "type": "string"
-    },
-    "spec": {
-      "description": "generator spec: an MGL plan (.mgl or .json)",
+    "audit": {
+      "description": "the audit file, request form",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
+    },
+    "out": {
+      "description": "output JSON-lines file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing output file",
+      "type": "boolean"
+    },
+    "prices": {
+      "description": "user prices per million tokens; without one a non-mock call's usd is null",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_read_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "cache_write_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "input_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "model": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "output_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "type": "object"
+      },
+      "maxItems": 256,
+      "type": "array"
     }
   },
   "required": [
-    "n",
-    "spec"
+    "out"
   ],
   "type": "object"
 }
@@ -381,139 +423,171 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "bootstrap": {
-      "properties": {
-        "level": {
-          "type": "number"
-        },
-        "quantile": {
-          "type": "string"
-        },
-        "resamples": {
-          "minimum": 1,
-          "type": "integer"
-        },
-        "seed": {
-          "type": "integer"
-        },
-        "statistic": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "seed",
-        "resamples",
-        "level",
-        "quantile",
-        "statistic"
-      ],
-      "type": "object"
-    },
-    "interpretation": {
-      "type": "string"
-    },
-    "metric_count": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "metrics": {
+    "calls": {
       "items": {
-        "description": "also mean, sd, ci_low, ci_high: a number, or null when absent (never 0 for an unknown)",
+        "description": "one call; also usd (number, or null when unknown) and millis (integer, or null when unknown)",
         "properties": {
-          "family": {
+          "class": {
+            "enum": [
+              "mock",
+              "replay",
+              "local",
+              "cloud",
+              "offline"
+            ],
             "type": "string"
           },
-          "id": {
+          "failure_code": {
             "type": "string"
           },
-          "kind": {
+          "failure_kind": {
             "type": "string"
           },
-          "known": {
+          "model": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "quantisation": {
+            "type": "string"
+          },
+          "runtime": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "stop_reason": {
+            "type": "string"
+          },
+          "stop_reason_raw": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "object"
+          },
+          "tool_count": {
             "minimum": 0,
             "type": "integer"
           },
-          "unknown": {
-            "minimum": 0,
-            "type": "integer"
-          },
-          "unknown_all": {
-            "type": "boolean"
+          "weight_format": {
+            "type": "string"
           }
         },
         "required": [
-          "id",
-          "family",
-          "kind",
-          "known",
-          "unknown",
-          "unknown_all"
+          "seq",
+          "provider",
+          "class",
+          "model",
+          "runtime",
+          "weight_format",
+          "quantisation",
+          "stop_reason",
+          "stop_reason_raw",
+          "failure_code",
+          "failure_kind",
+          "tokens",
+          "tool_count"
         ],
         "type": "object"
       },
       "type": "array"
     },
-    "realisations": {
-      "items": {
-        "properties": {
-          "score_hash": {
-            "type": "string"
-          },
-          "seed": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "seed",
-          "score_hash"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "registry_size": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "schema": {
+    "outcome": {
       "enum": [
-        "mg.analyze_seeds.v1"
+        "exported"
       ],
       "type": "string"
     },
-    "seeds": {
-      "items": {
-        "minimum": 1,
-        "type": "integer"
-      },
-      "type": "array"
-    },
-    "spec": {
+    "output": {
       "properties": {
-        "file": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "format": {
           "type": "string"
         },
         "sha256": {
           "type": "string"
+        },
+        "written": {
+          "type": "boolean"
         }
       },
       "required": [
-        "file",
-        "sha256"
+        "format",
+        "bytes",
+        "sha256",
+        "written"
       ],
       "type": "object"
+    },
+    "overflow": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "records": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "summary": {
+      "items": {
+        "description": "one configuration; also usd (number, or null when any call's cost is unknown)",
+        "properties": {
+          "calls": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "configuration": {
+            "type": "object"
+          },
+          "failures": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "millis_known_calls": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "millis_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stop_reasons": {
+            "type": "object"
+          },
+          "tokens": {
+            "type": "object"
+          },
+          "usd_unknown_calls": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "configuration",
+          "calls",
+          "failures",
+          "tokens",
+          "usd_unknown_calls",
+          "millis_total",
+          "millis_known_calls",
+          "stop_reasons"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
-    "schema",
-    "interpretation",
-    "spec",
-    "seeds",
-    "realisations",
-    "bootstrap",
-    "registry_size",
-    "metric_count",
-    "metrics"
+    "outcome",
+    "records",
+    "overflow",
+    "calls",
+    "summary",
+    "output"
   ],
   "type": "object"
 }
