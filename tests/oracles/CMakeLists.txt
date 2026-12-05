@@ -52,3 +52,6 @@ add_test(NAME oracle.metric_families COMMAND ${CMAKE_COMMAND}
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metric_family_oracle" -DMODE=run
     -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/MetricFamilyOracle.cmake")
 set_tests_properties(oracle.metric_families PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "fixtures, 0 mismatches")
+
+# MG-863 (R6-287): statistics, ranking and small oracles in C++ (target mg_oracle_stats and its tests).
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")
