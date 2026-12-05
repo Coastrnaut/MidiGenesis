@@ -8,6 +8,10 @@ wrapper included) and records wall time and exit code. The trace run executes rp
 unittest modules: all cases serially in one process) and writes <name>.prof and <name>.trace.json. Processes run at
 below-normal priority (BELOW_NORMAL_PRIORITY_CLASS, inherited by children) with at most --jobs at once.
 Results go to out/eng-support/rp172/ (gitignored): plain.json (merged per run) and the trace files.
+
+Status 2026-12-05: RP-172 is a finished measurement. The Round 6 C++ tooling work (MG-836..869) ported most of
+these checks to `mg_repo_check` or `cmake -P` under unchanged CTest names (map: docs/lab/process/cpp-tooling-renames.md),
+so the tool now skips every check whose Python script no longer exists and says which it skipped.
 """
 from __future__ import annotations
 
@@ -131,6 +135,10 @@ def main() -> int:
     ap.add_argument("--results", default="plain.json", help="results file name under out/eng-support/rp172/")
     opts = ap.parse_args()
     names = [n for n in CHECKS if not opts.only or n in opts.only.split(",")]
+    gone = [n for n in names if not (REPO / CHECKS[n][0]).exists()]
+    if gone:
+        print("skipped (script no longer in the repository; ported to C++): " + ", ".join(gone))
+    names = [n for n in names if n not in gone]
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = []
     if opts.mode in ("plain", "both"):
