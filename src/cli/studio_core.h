@@ -78,6 +78,28 @@ struct Host {
 class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
 
+// Catalog record of a command (MG-684, R6-062): what `studio --help --json` prints for it. Contract:
+// docs/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
+// Every command fills it in its own registration row; a row without it is listed as incomplete and fails
+// core.r6_studio_catalog_schema. Schemas use the draft 2020-12 subset of mg::mcp::checkSchema.
+struct CatalogExample {
+    std::vector<std::string> args;  // "studio", the command words, options; placeholders {song}, {outdir}, {project}
+    int exit = 0;                   // documented exit code
+    std::string description;        // one line
+};
+
+struct CatalogInfo {
+    Json params;                        // parameter schema (closed object with bounds); null = missing
+    Json output;                        // schema of the envelope `result`; null = missing
+    std::vector<std::string> outcomes;  // result.outcome values (empty: the command reports no verdict)
+    std::string sideEffect;             // read | propose | write | provider; empty = missing
+    bool needsConsent = false;
+    bool needsBudget = false;
+    std::string baseRevision = "optional";  // none | optional | required
+    std::vector<CatalogExample> examples;   // at least one
+    std::string deprecated;                 // non-empty: deprecation entry (kept listed, never removed)
+};
+
 struct CommandRow {
     std::string name;     // command words joined by one space: "info", "snapshot", "do", later "group verb"
     std::string summary;  // one line
@@ -85,6 +107,7 @@ struct CommandRow {
     bool needsPersistentStore = false;
     std::vector<int> exitCodes;  // declared exit codes; every one must be in exitTable() and 0, 1, 2 are required
     Handler handler;
+    CatalogInfo catalog;  // MG-684: trailing, so positional rows without it still compile (then listed incomplete)
 };
 
 class Registry {
