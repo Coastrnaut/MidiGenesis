@@ -232,7 +232,9 @@ tests follow the R6 pattern (`tests/r6/<area>/`, registered in `tests/core/CMake
 
 ## Known issues
 
-- None at plan time.
+- (analyze U1, MEDIUM) SC-006's Qt-free core build is not run in the slot (B6); the lead's gate builds and tests
+  windows-msvc-core-release, and `governance.qt_free_core` guards the boundary.
+- (analyze F1, LOW) SC-002 names only the R6-004 songs, while FR-011's minimum coverage also counts the constructed fixtures; kept as written.
 
 ## Complexity Tracking
 
