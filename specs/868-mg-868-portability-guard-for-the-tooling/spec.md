@@ -32,7 +32,8 @@ The guarded area ("the tooling") is:
 
 A "hit" is one of: a Windows or COM header include, a `#import`/`#using` directive or MSVC library pragma, a Win32 or
 COM API call, a shell-launching call (`system`, `popen` and their CRT variants, process spawn/exec families), a
-`cmd /c`, `cmd.exe`, `powershell` or `pwsh` program call in CMake, a Windows-only CMake command (registry queries,
+`cmd /c`, `cmd.exe`, `powershell` or `pwsh` program call (or another Windows-only command-line program such as
+`wmic`, `taskkill`, `tasklist`, or a `.ps1`/`.bat`/`.cmd`/`.vbs` script run as a command) in CMake, a Windows-only CMake command (registry queries,
 `include_external_msproject`), a Windows system import library linked from CMake, or a Windows shell script file
 (`.ps1`, `.psm1`, `.bat`, `.cmd`, `.vbs`) in the guarded area. Comments and text that merely state the rule (for
 example "no cmd or powershell") are not hits; text inside C++ string literals is data (checks legitimately carry the
@@ -149,8 +150,9 @@ self-test pass.
   literal contents, and `_WIN32`/`WIN32` conditionals that only select behaviour.
 - **FR-004**: The allowlist MUST be explicit and in the check's source: whole files only (no directories), each entry
   naming the rules it allows and a reason. Permanent entries that are stale fail the check; temporary entries name the
-  feature that removes them and do not fail when resolved. The out-of-scope exclusions `cmake/owner/` and
-  `scripts/owner/hyperv-clean-vm.ps1` are listed with their reasons.
+  feature that removes them and do not fail when resolved. Separately from the allowlist, the check documents its
+  out-of-scope exclusions `cmake/owner/` and `scripts/owner/hyperv-clean-vm.ps1` with their reasons; these are never
+  scanned, so they are scope boundaries, not allowlist entries, and the whole-file rule does not apply to them.
 - **FR-005**: The self-test (CTest `governance.r6_tooling_portable_selftest`) MUST plant at least one hit per rule
   (including a `windows.h` include in `tools/` and a `powershell` call in a CTest driver) and the non-hit cases of
   User Story 3, and pass only when every case gives the expected verdict.
