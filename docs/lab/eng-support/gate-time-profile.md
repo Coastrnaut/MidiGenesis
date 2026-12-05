@@ -1,5 +1,7 @@
 # Gate-time and CI profile (RP-166)
 
+> Note 2026-12-05: the Python scripts named here were current when this was written. The Round 6 tooling work (MG-836..869) has since replaced most of them with `mg_repo_check`, `mg_ledger` or `cmake -P` under the same CTest names; `docs/lab/process/cpp-tooling-renames.md` maps the old names to the current tools.
+
 Research study for engineering, 2026-12-03. This is read-only measurement. No product file, build or gate was touched.
 Proposals are backlog until engineering or the owner adopts them.
 
