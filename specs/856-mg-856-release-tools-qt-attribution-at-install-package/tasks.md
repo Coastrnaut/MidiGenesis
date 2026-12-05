@@ -31,7 +31,7 @@ governance.r6_repo_check_batch_parity.
 
 - [ ] T010 [P] [US2] Write the sbom planted cases (mapped tree, SQLite notice, unknown DLL hold, weights/SoundFonts, SPDX fields, repository mode, foreign license text, determinism) in tools/repo_check/checks/sbom.cpp self-test; then implement `sbom` with `--plant`
 - [ ] T011 [P] [US2] Write the distribution planted cases (live repository, report file, every Register, Notices and Package case of tests/scripts/test_distribution_check.py) in tools/repo_check/checks/distribution.cpp self-test; then implement `distribution` with `--plant`
-- [ ] T012 [P] [US2] Write the check-package planted cases (required tools incl. midigenesis_ws_mcp and midigenesis_visualhost, attribution coverage, excluded/forbidden files, developer paths, launch results) in tools/repo_check/checks/check_package.cpp self-test; then implement `check-package` with `--launch-plan`, `--launch-results`, `--plant`
+- [ ] T012 [P] [US2] Write the check-package planted cases (required tools incl. midigenesis_ws_mcp and midigenesis_visualhost, attribution coverage, excluded/forbidden files, developer paths, launch results) in tools/repo_check/checks/check_package.cpp self-test; then implement `check-package` with `--launch-plan`, `--launch-results`, `--plant`; the qt-attribution self-test also runs these cases (shared case function), so governance.qt_attribution covers them as before
 - [ ] T013 [US2] Write .autonomy/evidence/MG-856/parity_run.py; run old and new on the current tree and every planted case; write .autonomy/evidence/MG-856/parity.md and tests/repo_check/parity/r6-281.json
 - [ ] T014 [US2] Real install tree byte comparison: install the slot's Release build with the old rules (Python) and the new rules (Python removed from PATH) into out/, compare page, SBOM (fixed --created) and package report; log in .autonomy/evidence/MG-856/install-byte-compare.md
 - [ ] T015 [US2] One commit per tool: register governance.qt_attribution, governance.sbom, governance.distribution in tests/repo_check/batches/r6-281.cmake, remove them from tests/governance/CMakeLists.txt and delete scripts/qt_attribution.py + tests/scripts/test_qt_attribution.py, scripts/sbom.py + tests/scripts/test_sbom.py, scripts/distribution_check.py + tests/scripts/test_distribution_check.py, scripts/check_package.py in the same commit as its switch
@@ -52,7 +52,7 @@ governance.r6_repo_check_batch_parity.
 
 ## Dependencies
 
-Phase 2 before all. T005 before T006-T009; T010-T012 before T007 golden generation of the new side and before T013; T013-T014 before T015; T016 before T008 launch/ZIP cases pass. US3 depends on US2 (check-package).
+Phase 2 before all. T005 before T006-T009; T007 golden files come from the Python tools; T010-T012 before T008 and T013; T013-T014 before T015; T016 before T008 launch/ZIP cases pass. US3 depends on US2 (check-package).
 
 ## Parallel examples
 
