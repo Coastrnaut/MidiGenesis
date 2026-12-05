@@ -344,8 +344,7 @@ if(Python3_FOUND)
         PASS_REGULAR_EXPRESSION "round3 guides selftest: all [0-9]+ defects detected")
     add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
     set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
-    add_test(NAME oracle.rng_reference COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/xoshiro_oracle.py" 0)
-    set_tests_properties(oracle.rng_reference PROPERTIES PASS_REGULAR_EXPRESSION "^0x99ec5f36cb75f2b4 ")
+    # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
     # .autonomy and skips those logs. The lock keeps the two apart without serializing the whole suite.
     set_tests_properties(governance.ledger_validator governance.baseline_negative PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
