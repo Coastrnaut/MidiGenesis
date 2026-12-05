@@ -76,6 +76,12 @@ The **parity record** is `specs/870-mg-870-retire-ledger-py-and-feature-evidence
 - Q: Are texts written into ledger records and provenance manifests (for example the warning text of
   `ledger-amend-*.json` that names `ledger.py amend-round6`) switched to mg_ledger? → A: No. Those are historical
   bytes checked by sha256; only hints printed to the terminal and the docs switch.
+- Q: How long may a converted test run? → A: Each converted test keeps a CTest TIMEOUT of at most 600 s and must
+  finish well inside it on an idle machine; the converted tests together must not take longer than the Python
+  harnesses they replace (times from the base run and the merged run are written to the parity record).
+- Q: When a case's fixture differs because mg_ledger was changed on purpose, how is the fixture updated? → A: Only by
+  re-running the harness with `RECORD=ON` in the change that alters the behaviour, with the reason in that commit;
+  the parity record keeps the original differential run, and a re-recorded case is listed there with its reason.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -224,6 +230,11 @@ mg_repo_check, is sent to an mg_ledger command, never to a deleted script.
 - **FR-012**: Local evidence of the feature (`.autonomy/evidence/MG-870/`, gitignored) MUST hold the differential run
   log and reports; the tracked parity record MUST name each log's sha256. Evidence carries no credentials and no user
   home paths.
+- **FR-013**: Each converted test MUST have a CTest TIMEOUT of at most 600 s; the parity record MUST list the
+  run time of the deleted harnesses on the base commit and of the converted tests on the merged tree.
+- **FR-014**: A fixture MUST change only through `RECORD=ON` in a commit that states the reason; the parity record
+  lists each re-recorded case with its reason.
+
 
 ### Key Entities
 
@@ -249,6 +260,8 @@ mg_repo_check, is sent to an mg_ledger command, never to a deleted script.
   report).
 - **SC-005**: The lead's ledger cycle (record, set, validate, evidence, owner review, current, real, summary) completes
   with 0 Python processes started.
+- **SC-006**: The converted tests together take no longer than the deleted Python harnesses took on the base
+  commit (both times in the parity record).
 
 ## Assumptions
 
