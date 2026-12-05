@@ -55,9 +55,9 @@ Tests: the feature is about tests; the fixture and parity tasks are part of each
 
 ## Phase 7: Polish
 
-- [ ] T023 Write the rest of parity.md (pinned commit, per-set counts, differences and resolutions, run times before/after, log sha256 values, ctest -N diff)
-- [ ] T024 Release build via the build token (mg_ledger, mg_repo_check, all), named tests of the plan acceptance, governance/docs subset, `governance.r6_tooling_portable` (FR-011), and a scan that no converted CMake passes or starts Python (SC-005)
-- [ ] T025 Merge main again, full Release ctest via the build token with `--timeout 900`; rerun load failures alone; record results in parity.md
+- [X] T023 Write the rest of parity.md (pinned commit, per-set counts, differences and resolutions, run times before/after, log sha256 values, ctest -N diff)
+- [X] T024 Release build via the build token (mg_ledger, mg_repo_check, all), named tests of the plan acceptance, governance/docs subset, `governance.r6_tooling_portable` (FR-011), and a scan that no converted CMake passes or starts Python (SC-005)
+- [X] T025 Merge main again, full Release ctest via the build token with `--timeout 900`; rerun load failures alone; record results in parity.md
 
 ## Dependencies
 

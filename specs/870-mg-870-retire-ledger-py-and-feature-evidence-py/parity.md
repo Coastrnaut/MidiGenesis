@@ -130,10 +130,36 @@ the merge of main; the six names main added in between are on both sides.)
 
 ## 6. Run times (SC-006)
 
-Base: the seven Python harnesses and the `_diff`/negative/roundtrip tests in one `-j 8` run on the slot before the
-conversion (build/mg870/gov1.log, slot-local): 115.7 s for the seven harnesses plus 450.2 s for the seven
-`governance.r6_ledger_cpp_*` tests, 565.9 s in all. After: see section 7.
+Both runs are the same command, `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` on this slot.
+They list the same 14 tests: the seven legacy names and the seven `governance.r6_ledger_cpp_*` tests named in FR-005.
 
-## 7. Final runs
+| Run | Seven legacy names | Seven `r6_ledger_cpp_*` | Total |
+|---|---|---|---|
+| Base: Python harnesses and differential tests, before the conversion (build/mg870/gov1.log) | 115.7 s | 450.2 s | 565.9 s |
+| After: fixtures on mg_ledger, merged tree (build/mg870/gov3.log) | 141.3 s | 216.8 s | 358.1 s |
 
-Filled in after the final merge of main (named tests and the full Release suite).
+The converted tests take 37% less time in all. The seven legacy names take longer in total for two reasons:
+`round6_amend_sequence` now runs seven real cases instead of returning early, and `ledger_extend_negative` runs the
+eleven round-4 cases plus the eleven record-set extend cases. No converted test comes near its 600 s TIMEOUT. Under
+the load of the full suite (the 1343-test run in section 7) the 14 tests took 730.9 s in total. The longest was
+`governance.r6_ledger_cpp_record_diff` at 131.6 s.
+
+## 7. Final runs (merged tree: main `7fbd966a` merged into the branch)
+
+- Fixtures verified from a second scratch path (build tree independent): validate 43, record 20, set 15, lint 8,
+  commands 9 and extend 30 cases match; reports_diff: all cases SAME, and all modes OK.
+- Named tests (plan acceptance plus round6_bootstrap, round6_migration, r6_ledger_lint, owner_review, baseline_*,
+  active_scope*, r6_tooling_portable*): 29 tests. 28 passed on the first run. `governance.r6_ledger_cpp_record_diff`
+  failed at first because record/05's ledger change held the scratch folder's relative path. That path is now
+  normalized to `@CASE@` and the fixture was re-recorded (FR-014), after which the test passes.
+- Full Release suite after the final merge, through the build token with `--timeout 900`: 1341 of 1343 passed. Two
+  failures were caused by this branch, and both are fixed and pass when rerun alone:
+  - `governance.r6_pin_manifest`: the new fixtures were not yet classified. A behaviour rule for
+    `tests/ledger_cpp/expected/*/*.txt` was added, the manifest was regenerated with `cmake/goldens_update.cmake`, and
+    commands/03 now builds its 64-zero digest with string(REPEAT).
+  - `governance.r6_readme_status`: the README status now counts 870 records and 227 Round 6 records, because the
+    cpptools2 amendment holds MG-870.
+- `^(governance|docs)\.` after those fixes: 190/190 passed.
+- SC-005 scan: no CMake file or CTest registration of the converted tests passes `-DPYTHON` or starts Python. The
+  Python left in tests/ledger_cpp (`baseline_negative.cmake`, `bind_diff.cmake`) runs the part B scripts
+  `baseline_check.py` and `speckit_feature.py`, which MG-873 retires.
