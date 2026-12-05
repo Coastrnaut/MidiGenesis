@@ -157,7 +157,7 @@ their three harnesses; the before/after `ctest -N` name lists are identical.
 - **FR-008**: The four scripts and three harnesses MUST be deleted in the same commit that switches their
   registrations; scripts outside the batch that used them MUST keep their verdicts.
 - **FR-009**: The new code MUST be standard C++20 with CMake and CTest only: no Windows-only headers or calls, no `cmd`
-  or `powershell`, Qt-free, offline, no download.
+  or `powershell`, Qt-free, offline (zero outbound connections, 0 USD), no download.
 
 ### Key Entities
 
