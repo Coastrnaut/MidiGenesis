@@ -1,7 +1,7 @@
 {
  "claim": "C01",
  "claim_text": "A structured planning and deterministic compilation pipeline can improve constraint adherence over direct note generation.",
- "revised_claim": "For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping), increasingly as constraints stack; a plan-free LLM can read an explicitly requested key and time signature as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler's advantage is untested, and checking or verifier training can raise adherence without a plan.",
+ "revised_claim": "For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping), increasingly as constraints stack; a plan-free LLM can read an explicitly requested key and time signature as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler's advantage is untested, and checking or verifier training can raise adherence without a plan. Music-trained generators (fine-tuned symbolic LLMs, trained text-to-MIDI models) are the stronger comparator class; they are outside the comparison by design, because the project uses no music-trained model, and nothing here shows that a plan beats them. Outside music, an LLM writing a formal artefact that a deterministic program executes is an established pattern (PAL; Logic-LM, where the translation is the weak step); the LLM-Modulo position argues against such one-way translator-plus-solver pipelines in favour of external critics. C01 claims the music instance of the pattern and its audit, not the pattern.",
  "reasons": [
   {
    "id": "C01-R1",
@@ -309,6 +309,19 @@
      },
      "change": "2026-12-03 RP-038: merged from red team RP-138 after independent verification; needs lead re-review",
      "music_domain": true
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2211.10435",
+     "title": "PAL: Program-aided Language Models",
+     "authors": "Luyu Gao; Aman Madaan; Shuyan Zhou; Uri Alon; Pengfei Liu; Yiming Yang; Jamie Callan; Graham Neubig",
+     "year": 2023,
+     "venue": "ICML 2023 (PMLR 202)",
+     "locator": "Abstract; Sec 1 (p.2); Table 1 (p.6, mean of 3 runs)",
+     "finding": "With Codex, PAL (the LLM writes a Python program, an interpreter computes the answer) beat PaLM-540B chain-of-thought on GSM8K by 15.1 points and Codex chain-of-thought on GSM-HARD by 38.1 points, over 13 arithmetic, symbolic and algorithmic tasks.",
+     "bearing": "Context (verifier: partial, indirect): delegating execution to a deterministic program is an established pattern outside music, so the pattern is prior work; it does not test R1's music premise (checkable musical attributes, stacked constraints), and the GSM8K headline crosses models.",
+     "revision": 4,
+     "redteam_note": "RP-179 agents-01",
+     "music_domain": false
     }
    ],
    "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler. Revision 2: only MuseCoco tests the 'versus direct LLM note generation' clause; FIGARO and Dai et al. 2021 support only 'explicit attributes act as followed targets' and are indirect. Round 3 (lead): FIGARO and Dai et al. 2021 relabelled direct under the music-claim rule (measured on symbolic music); they still do not compare with direct LLM output.",
@@ -388,7 +401,7 @@
   {
    "id": "C01-R2",
    "text": "Because typed constraints expose invalid events.",
-   "revised_text": "Because a typed, parse-checked plan makes malformed LLM symbolic output detectable: general LLMs write unparseable or inadmissible symbolic text in about 5% (GPT-4, 94.6% parseable) to about 70% (an 8B instruction model: 29.37% of 1,750 editing attempts admitted to the checker; 516 had no extractable ABC and 720 more were not admitted) of cases; post-hoc validation, as in MidiGenesis, detects such errors and removes them only by rejection or repair, whereas decoding-time grammar constraints prevent them in code and SQL; rule-valid output can still be musically degenerate, and strict formats can cost content quality.",
+   "revised_text": "Because a typed, parse-checked plan makes malformed LLM symbolic output detectable: general LLMs write unparseable or inadmissible symbolic text in about 5% (GPT-4, 94.6% parseable) to about 70% (an 8B instruction model: 29.37% of 1,750 editing attempts admitted to the checker; 516 had no extractable ABC and 720 more were not admitted) of cases; post-hoc validation, as in MidiGenesis, detects such errors and removes them only by rejection or repair, whereas decoding-time grammar constraints prevent them in code, SQL and structured NLP tasks without fine-tuning (Geng et al. 2023); MidiGenesis did not compare grammar-constrained decoding, and the X8 cells without an accepted plan (Qwen 44 of 118, Claude 2 of 111) were not classified as syntactic or semantic failures; rule-valid output can still be musically degenerate, and strict formats can cost content quality.",
    "status": "narrowed",
    "links": [
     {
@@ -515,6 +528,29 @@
      },
      "change": "2026-12-03 RP-039: merged from red team RP-138 after independent verification; needs lead re-review",
      "music_domain": true
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2305.13971",
+     "title": "Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning",
+     "authors": "Saibo Geng; Martin Josifoski; Maxime Peyrard; Robert West",
+     "year": 2023,
+     "venue": "EMNLP 2023 main conference (version of record doi:10.18653/v1/2023.emnlp-main.674)",
+     "doi": "10.48550/arxiv.2305.13971",
+     "arxiv": "2305.13971",
+     "openalex": "W4389520385",
+     "url": "https://arxiv.org/abs/2305.13971",
+     "version": "conference paper (EMNLP 2023), read as arXiv PDF",
+     "access": "full_text",
+     "locator": "Abstract; Sec 1; results with Tables 1-3 (closed information extraction, entity disambiguation, constituency parsing)",
+     "finding": "Grammar-constrained decoding made off-the-shelf LLaMA/Vicuna models produce structurally valid output and outperform unconstrained decoding on closed information extraction, entity disambiguation and constituency parsing without fine-tuning; input-dependent grammars were needed for guaranteed-valid parse trees, and parsing quality stayed below supervised models.",
+     "entailment": "Supports R2's contrast: decoding-time grammars prevent malformed structured output, whereas post-hoc validation only detects it.",
+     "context": "Structured NLP outputs from open LLMs (LLaMA, Vicuna) with grammars at decoding time.",
+     "limitations": "Not music, not ABC or MGL; whether LM Studio's backend offers such constraints for the local model is not shown here and was not verified.",
+     "directness": "indirect",
+     "counterevidence": "Strict formats can lower content accuracy (Tam et al. 2024, already on this reason); validity is not quality.",
+     "music_domain": false,
+     "review": "review-round15-agents (supports, indirect)",
+     "redteam_note": "RP-179 agents-02"
     }
    ],
    "contrary": [
@@ -749,13 +785,19 @@
      "finding": "review-round5: DCCD entailment stretched to plan-then-compile",
      "response": "Clause removed; DCCD is cited only for the cost of hard format constraints.",
      "answer_type": "b"
+    },
+    {
+     "finding": "RP-179 agents-02 (agents referee): grammar-constrained decoding, a prevention route, was not compared, and the failed Qwen cells were not split into syntactic and semantic failures.",
+     "response": "Conceded in R2: no grammar-constrained arm was run and the cells without an accepted plan (Qwen 44 of 118, Claude 2 of 111) were not classified. Geng et al. 2023 added as a counted indirect link for the prevention side (structured NLP, not music). LM Studio backend support is not verified and is not stated.",
+     "action": "reasons[C01-R2].revised_text, links",
+     "answer_type": "c"
     }
    ]
   },
   {
    "id": "C01-R3",
    "text": "Because a typed plan turns a prose brief into explicit targets that delivered output can be verified against, and verification against explicit targets raises delivered adherence.",
-   "revised_text": "Because a typed plan exposes the translation of a prose brief into explicit targets as an artefact that can be inspected and corrected against the brief before any notes exist, and that translation is measurably lossy: in symbolic music, delivered key and instrument match track the planning LLM (Text2Score: key 97.41% with GPT-5.1, 88.89% to 69.26% with weaker planners, not monotone in size) and a trained extractor drops from 99.96% on template text to 75.88-78.11% on 17 musician-written briefs (MuseCoco), whereas explicit control sentences are read near ceiling (Mustango's trained chord and beat predictors, 94.5%, audio); outside music, untrained LLMs translate curated prose requirements into formal specifications correctly in 33.3-77.7% of cases (nl2spec; NL2TL), and human correction of the exposed sub-translations raised one set to 86.1% (nl2spec, 1.4 loops). A direct writer makes the same translation implicitly, visible only in its notes, and for explicit key, time signature and tempo it can read the brief as well or better (ComposerX, on its valid half); checks of output against the plan cannot catch a wrong target, so brief-to-plan fidelity needs its own check, and no study scores or corrects an LLM-written music plan against the brief.",
+   "revised_text": "Because a typed plan exposes the translation of a prose brief into explicit targets as an artefact that can be inspected and corrected against the brief before any notes exist, and that translation is measurably lossy: in symbolic music, delivered key and instrument match track the planning LLM (Text2Score: key 97.41% with GPT-5.1, 88.89% to 69.26% with weaker planners, not monotone in size) and a trained extractor drops from 99.96% on template text to 75.88-78.11% on 17 musician-written briefs (MuseCoco), whereas explicit control sentences are read near ceiling (Mustango's trained chord and beat predictors, 94.5%, audio); outside music, untrained LLMs translate curated prose requirements into formal specifications correctly in 33.3-77.7% of cases (nl2spec; NL2TL), and human correction of the exposed sub-translations raised one set to 86.1% (nl2spec, 1.4 loops); in logic, GPT-4 translations into solver programs were executable for 79.9% (FOLIO) and 32.6% (AR-LSAT) of expert-written problems against near 100% on synthetic ones, and repair against solver errors kept raising executability while accuracy stopped improving after the early rounds (Logic-LM). A direct writer makes the same translation implicitly, visible only in its notes, and for explicit key, time signature and tempo it can read the brief as well or better (ComposerX, on its valid half); checks of output against the plan cannot catch a wrong target, so brief-to-plan fidelity needs its own check, and no study scores or corrects an LLM-written music plan against the brief.",
    "status": "conceded and reframed (round 6: redteam-C01-R3R4 verdict 'concede', review-round6-C01 claim_wording): R3 now argues that the plan exposes the prose-to-targets translation for inspection and correction, not that the plan is where targets become reliable or that its quality governs or bounds adherence; owner rule keeps four reasons; reframed wording awaits re-review; round 7: 86.1% attributed to nl2spec human correction only; 'lossy' scoped with Mustango (review-round7-C01)",
    "replaces": "former C01-R3 (repeatability) moved to displaced_reasons, proposed for C20",
    "links": [
@@ -1066,6 +1108,29 @@
       "openalex_check": "2026-12-03 round 7: OpenAlex W7225158654 re-verified with the bearer header: 'Text-to-music Generation via Structured Captions AND Interpretable Evaluation' (2026)"
      },
      "change": "2026-12-03 RP-040 round 6: merged from redteam-C01-R3R4 missed_support after independent verification"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2305.12295",
+     "title": "Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning",
+     "authors": "Liangming Pan; Alon Albalak; Xinyi Wang; William Yang Wang",
+     "year": 2023,
+     "venue": "Findings of EMNLP 2023 (version of record doi:10.18653/v1/2023.findings-emnlp.248)",
+     "doi": "10.48550/arxiv.2305.12295",
+     "arxiv": "2305.12295",
+     "openalex": "W4389519818",
+     "url": "https://arxiv.org/abs/2305.12295",
+     "version": "conference paper (Findings of EMNLP 2023), read as arXiv PDF",
+     "access": "full_text",
+     "locator": "Sec 4.2 and Table 3 (Exe_Rate); Sec 4.4 and Fig. 4 (self-refinement rounds, FOLIO)",
+     "finding": "GPT-4 formulations into solver programs were executable for 79.9% of FOLIO and 32.6% of AR-LSAT problems, near 100% on the synthetic sets; self-refinement on solver errors raised the executable rate by 5.01 points on average, while accuracy rose in the first rounds and then stagnated.",
+     "entailment": "Outside music, the translation of a natural-language problem into a formal artefact for a deterministic executor is lossy and is the weak step, and repair against executor errors fixes executability more than correctness; this supports R3's premise that the prose-to-targets translation is lossy and needs its own check.",
+     "context": "Logical reasoning datasets (ProntoQA, ProofWriter, FOLIO, LogicalDeduction, AR-LSAT); GPT-3.5 and GPT-4; LLM formalises, symbolic solver infers.",
+     "limitations": "Not music; 2023 models; the near-100% sets are synthetic, the low rates are on expert-written problems; 'accuracy stalled' holds for later refinement rounds only.",
+     "directness": "indirect",
+     "counterevidence": "Same work: with a solver, average accuracy rose over standard and chain-of-thought prompting (39.2% and 18.4% with GPT-3.5), so the pattern pays off where the translation succeeds.",
+     "music_domain": false,
+     "review": "review-round15-agents (supports, indirect)",
+     "redteam_note": "RP-179 agents-01"
     }
    ],
    "contrary": [
@@ -1409,6 +1474,19 @@
      },
      "change": "2026-12-03 RP-040 round 6: merged from redteam-C01-R3R4 after independent verification (sha256 recomputed, located numbers read)",
      "directness_scope": "music, but audio models and automatic recognisers"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2402.01817",
+     "title": "Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks",
+     "authors": "Subbarao Kambhampati; Karthik Valmeekam; Lin Guan; Mudit Verma; Kaya Stechly; Siddhant Bhambri; Lucas Saldyt; Anil Murthy",
+     "year": 2024,
+     "venue": "ICML 2024 position track (PMLR 235)",
+     "locator": "Abstract; Sec 1 pp.1-2 and footnote 2",
+     "finding": "Position paper with no new measurement: argues that autoregressive LLMs cannot plan or self-verify on their own and proposes LLM-Modulo frameworks in which candidates pass external model-based verifiers in a bi-directional loop; it criticises using LLMs only as translators into a symbolic form for external solvers, citing Logic-LM among such efforts.",
+     "bearing": "A position against one-way translator-plus-solver pipelines (the class C01's plan-then-compile belongs to) in favour of external critics; cited as a position, not as the same pattern as PAL or Logic-LM. Verified in review-round15-agents under C04-R3 (partial, indirect).",
+     "revision": 4,
+     "redteam_note": "RP-179 agents-01",
+     "music_domain": false
     }
    ],
    "note": "Round 5 (review-round5-C01): rescoped to the prose-to-targets step (option (b)); owner rule keeps four reasons. Proposed links: Text2Score (direct; LLM plan quality governs delivered key/instrument adherence), MuseCoco text-to-attribute (indirect: trained BERT; 99.96% template vs 75.88-78.11% musician text), nl2spec and NL2TL (indirect, non-music: LLM prose-to-formal-spec 44.4-77.7% untrained), MusicConstraintBench Table 3 (scoped to 'checkable'; the only reviewer-counted R3 link so far). PICARD and the twelve-tone harness partial. Edge: C01 enables C06 (verification gains belong to C06). Counted now: 1/1 (review-round5); four links await re-review. Open: no blind red team of its own. Round 6 (review-round6-C01; redteam-C01-R3R4 verdict concede): reframed to 'the plan exposes the translation for inspection and correction'; 'governs/bounds' replaced by 'tracks'; MusicConstraintBench partial for R3; nl2spec read in the published CC BY version (GPT-3.5-turbo 33.3-58.3%, Codex 44.4%, 86.1% interactive); red-team works merged (6 contrary, 1 partial link). Reviewer counts before this round: 4 counted, 1 direct.",
@@ -2407,7 +2485,11 @@
   "2026-12-04 RP-176 reread manuscript fix (audit/reread-C01.json, merged list): manuscript line 1015 (doi:10.48550/arxiv.2609.23665, C01-R4) was: 'Across families, zero-shot general LLMs did far worse on bar-duration bookkeeping (at most 0.248) and length (at most 0.281) than the two strongest did on key (0.719 and 0.767); a 4B model trained on the benchmark's deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026).'; now: 'Across families, zero-shot general LLMs did far worse on the metre family, which checks the requested time signature and every bar's duration (at most 0.248), and on length (at most 0.281) than the two strongest did on key (0.719 and 0.767); a 4B model trained on the benchmark's deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026).'",
   "2026-12-04 RP-176 reread manuscript fix (audit/reread-C01.json, merged list): manuscript line 111 (arxiv:2605.13431, C01-R3) was: 'Text2Score's matched comparison favours its plan route mainly on validity and bar bookkeeping; direct LLM writing (ComposerX) was valid for half of the prompts, but on those it matched the requested key and time signature every time.'; now: 'Text2Score's matched comparison favours its plan route mainly on validity, bar bookkeeping and instrument match (83.15% against 55.07% on valid files); direct LLM writing (ComposerX) was valid for half of the prompts, but on those it matched the requested key and time signature every time.'",
   "2026-12-04 RP-176 reread manuscript fix (audit/reread-C01.json, merged list): manuscript line 1047 (arxiv:2605.13431, C01-R3) was: 'Any general statement that plans beat direct notes is therefore Text2Score's result, about trained executors and mainly validity and bar bookkeeping, and not ours.'; now: 'Any general statement that plans beat direct notes is therefore Text2Score's result, about trained executors and mainly validity, bar bookkeeping and instrument match, and not ours.'",
-  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C01.json, merged list): manuscript line 829 (arxiv:2201.10936, C01-R1) was: 'FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control.'; now: 'FIGARO: Controllable Music Generation using Expert and Learned Features.'"
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C01.json, merged list): manuscript line 829 (arxiv:2201.10936, C01-R1) was: 'FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control.'; now: 'FIGARO: Controllable Music Generation using Expert and Learned Features.'",
+  "2026-12-04 RP-179 mir-03: revised_claim was: 'For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping), increasingly as constraints stack; a plan-free LLM can read an explicitly requested key and time signature as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler's advantage is untested, and checking or verifier training can raise adherence without a plan.'; now: 'For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping), increasingly as constraints stack; a plan-free LLM can read an explicitly requested key and time signature as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler's advantage is untested, and checking or verifier training can raise adherence without a plan. Music-trained generators (fine-tuned symbolic LLMs, trained text-to-MIDI models) are the stronger comparator class; they are outside the comparison by design, because the project uses no music-trained model, and nothing here shows that a plan beats them.'",
+  "2026-12-04 RP-179 agents-01: revised_claim was: 'For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping), increasingly as constraints stack; a plan-free LLM can read an explicitly requested key and time signature as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler's advantage is untested, and checking or verifier training can raise adherence without a plan. Music-trained generators (fine-tuned symbolic LLMs, trained text-to-MIDI models) are the stronger comparator class; they are outside the comparison by design, because the project uses no music-trained model, and nothing here shows that a plan beats them.'; now: 'For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping), increasingly as constraints stack; a plan-free LLM can read an explicitly requested key and time signature as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler's advantage is untested, and checking or verifier training can raise adherence without a plan. Music-trained generators (fine-tuned symbolic LLMs, trained text-to-MIDI models) are the stronger comparator class; they are outside the comparison by design, because the project uses no music-trained model, and nothing here shows that a plan beats them. Outside music, an LLM writing a formal artefact that a deterministic program executes is an established pattern (PAL; Logic-LM, where the translation is the weak step); the LLM-Modulo position argues against such one-way translator-plus-solver pipelines in favour of external critics. C01 claims the music instance of the pattern and its audit, not the pattern.'",
+  "2026-12-04 RP-179 agents-02: reasons[C01-R2].revised_text was: 'Because a typed, parse-checked plan makes malformed LLM symbolic output detectable: general LLMs write unparseable or inadmissible symbolic text in about 5% (GPT-4, 94.6% parseable) to about 70% (an 8B instruction model: 29.37% of 1,750 editing attempts admitted to the checker; 516 had no extractable ABC and 720 more were not admitted) of cases; post-hoc validation, as in MidiGenesis, detects such errors and removes them only by rejection or repair, whereas decoding-time grammar constraints prevent them in code and SQL; rule-valid output can still be musically degenerate, and strict formats can cost content quality.'; now: 'Because a typed, parse-checked plan makes malformed LLM symbolic output detectable: general LLMs write unparseable or inadmissible symbolic text in about 5% (GPT-4, 94.6% parseable) to about 70% (an 8B instruction model: 29.37% of 1,750 editing attempts admitted to the checker; 516 had no extractable ABC and 720 more were not admitted) of cases; post-hoc validation, as in MidiGenesis, detects such errors and removes them only by rejection or repair, whereas decoding-time grammar constraints prevent them in code, SQL and structured NLP tasks without fine-tuning (Geng et al. 2023); MidiGenesis did not compare grammar-constrained decoding, and the X8 cells without an accepted plan (Qwen 44 of 118, Claude 2 of 111) were not classified as syntactic or semantic failures; rule-valid output can still be musically degenerate, and strict formats can cost content quality.'",
+  "2026-12-04 RP-179 agents-01: reasons[C01-R3].revised_text was: 'Because a typed plan exposes the translation of a prose brief into explicit targets as an artefact that can be inspected and corrected against the brief before any notes exist, and that translation is measurably lossy: in symbolic music, delivered key and instrument match track the planning LLM (Text2Score: key 97.41% with GPT-5.1, 88.89% to 69.26% with weaker planners, not monotone in size) and a trained extractor drops from 99.96% on template text to 75.88-78.11% on 17 musician-written briefs (MuseCoco), whereas explicit control sentences are read near ceiling (Mustango's trained chord and beat predictors, 94.5%, audio); outside music, untrained LLMs translate curated prose requirements into formal specifications correctly in 33.3-77.7% of cases (nl2spec; NL2TL), and human correction of the exposed sub-translations raised one set to 86.1% (nl2spec, 1.4 loops). A direct writer makes the same translation implicitly, visible only in its notes, and for explicit key, time signature and tempo it can read the brief as well or better (ComposerX, on its valid half); checks of output against the plan cannot catch a wrong target, so brief-to-plan fidelity needs its own check, and no study scores or corrects an LLM-written music plan against the brief.'; now: 'Because a typed plan exposes the translation of a prose brief into explicit targets as an artefact that can be inspected and corrected against the brief before any notes exist, and that translation is measurably lossy: in symbolic music, delivered key and instrument match track the planning LLM (Text2Score: key 97.41% with GPT-5.1, 88.89% to 69.26% with weaker planners, not monotone in size) and a trained extractor drops from 99.96% on template text to 75.88-78.11% on 17 musician-written briefs (MuseCoco), whereas explicit control sentences are read near ceiling (Mustango's trained chord and beat predictors, 94.5%, audio); outside music, untrained LLMs translate curated prose requirements into formal specifications correctly in 33.3-77.7% of cases (nl2spec; NL2TL), and human correction of the exposed sub-translations raised one set to 86.1% (nl2spec, 1.4 loops); in logic, GPT-4 translations into solver programs were executable for 79.9% (FOLIO) and 32.6% (AR-LSAT) of expert-written problems against near 100% on synthetic ones, and repair against solver errors kept raising executability while accuracy stopped improving after the early rounds (Logic-LM). A direct writer makes the same translation implicitly, visible only in its notes, and for explicit key, time signature and tempo it can read the brief as well or better (ComposerX, on its valid half); checks of output against the plan cannot catch a wrong target, so brief-to-plan fidelity needs its own check, and no study scores or corrects an LLM-written music plan against the brief.'"
  ],
  "displaced_reasons": [
   {
@@ -3107,6 +3189,22 @@
     "answer_type": "d",
     "response": "Removed from the node's open items and from gaps; argument-map lines 32-34 already cite X1 and C20 without C01-R3.",
     "round": "8"
+   }
+  ],
+  "rp179": [
+   {
+    "id": "RP179-mir-03",
+    "finding": "RP-179 mir-03 (mir referee): restricting the comparator to LLMs without music training reads as choosing the weakest baseline; music-trained generators are the field's reference point.",
+    "response": "Already scoped; now explicit in the claim: music-trained generators are the stronger comparator class, outside the comparison by the project's design, and nothing shows a plan beats them.",
+    "action": "revised_claim",
+    "answer_type": "b"
+   },
+   {
+    "id": "RP179-agents-01",
+    "finding": "RP-179 agents-01 (agents referee): C01's architecture is the established translate-then-execute pattern (PAL, Logic-LM, LLM-Modulo), which the claim and the related work do not cite.",
+    "response": "Claim now names the pattern (PAL; Logic-LM) and the LLM-Modulo position as a position against one-way pipelines, and limits the contribution to the music instance and its audit. Logic-LM added to C01-R3 as a counted indirect link (79.9% FOLIO, 32.6% AR-LSAT executable; repair raised executability while accuracy stagnated in later rounds); PAL (partial) as context on C01-R1; LLM-Modulo (partial) as a contrary entry on C01-R3.",
+    "action": "revised_claim; reasons[C01-R3].revised_text, links; reasons[C01-R1].contrary; reasons[C01-R3].contrary",
+    "answer_type": "a+b"
    }
   ]
  },

@@ -1263,6 +1263,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2509.00051",
+   "title": "A Survey on Evaluation Metrics for Music Generation",
+   "authors": "Faria Binte Kader; Santu Karmaker",
+   "year": 2025,
+   "venue": "arXiv preprint 2509.00051",
+   "doi": "",
+   "arxiv": "2509.00051",
+   "openalex": "W4416681998",
+   "url": "https://arxiv.org/abs/2509.00051",
+   "version": "arXiv v1 preprint",
+   "bibkey": "Kader2025a",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2509.13658",
    "title": "SSIMuse: Assessing Data Replication in Symbolic Music via an Adapted Structural Similarity Index Measure",
    "authors": "Shulei Ji; Zihao Wang; Le Ma; Jiaxing Yu",
@@ -1288,6 +1302,20 @@
    "url": "https://doi.org/10.5281/zenodo.17811316",
    "version": "published (ISMIR 2025 proceedings PDF cached; arXiv v1 preprint also cached, same numbers; the published text adds one sentence on a 0.99 threshold check)",
    "bibkey": "Choi2025on",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2510.05881",
+   "title": "Segment-Factorized Full-Song Generation on Symbolic Piano Music",
+   "authors": "Ping-Yi Chen; Chih-Pin Tan; Yi-Hsuan Yang",
+   "year": 2025,
+   "venue": "NeurIPS 2025 Workshop: AI for Music (arXiv preprint)",
+   "doi": "",
+   "arxiv": "2510.05881",
+   "openalex": "W4414979718",
+   "url": "https://arxiv.org/abs/2510.05881",
+   "version": "arXiv v1 preprint (workshop paper)",
+   "bibkey": "Chen2025segmentfactorized",
    "cited_by_counted_link": true
   },
   {
@@ -1655,6 +1683,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2609.32788",
+   "title": "Getting Motif-ated: Controllable AI Compositions from Injected Motif Prompts",
+   "authors": "Chao Peter Yang; Cynthia Rudin; Yue Jiang; Simon Mak; Stephen Ni-Hahn",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "doi": "",
+   "arxiv": "2609.32788",
+   "openalex": "W7214808661",
+   "url": "https://arxiv.org/abs/2609.32788",
+   "version": "arXiv v1 preprint",
+   "bibkey": "Yang2026getting",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2609.38257",
    "title": "How Should Diffusion Language Models Edit Code?",
    "authors": "Xijia Tao; Ziru Liu; Shansan Gong; Jiacheng Ye; Kecheng Chen; Zirui Wu; Lin Zheng; Xinyu Fu; et al.",
@@ -1680,6 +1722,20 @@
    "url": "https://arxiv.org/abs/2609.38699",
    "version": "preprint",
    "bibkey": "Zhang2026budget",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2610.02837",
+   "title": "How Far Back Should a Transformer Look? Repetition and Copying in Music Sequence Models",
+   "authors": "Amir Fathi",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "doi": "",
+   "arxiv": "2610.02837",
+   "openalex": "W7220388238",
+   "url": "https://arxiv.org/abs/2610.02837",
+   "version": "arXiv v1 preprint",
+   "bibkey": "Fathi2026how",
    "cited_by_counted_link": true
   },
   {
@@ -1848,6 +1904,20 @@
    "url": "https://arxiv.org/abs/2611.29225",
    "version": "preprint",
    "bibkey": "Lu2026iterasong",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2612.00553",
+   "title": "Aria-Structure: Methods for Structural Reasoning in Music",
+   "authors": "Dario Soatto; Alexander Spangher; Matthew Caren; Judy Fan; Diyi Yang",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "doi": "",
+   "arxiv": "2612.00553",
+   "openalex": "W7242029983",
+   "url": "https://arxiv.org/abs/2612.00553",
+   "version": "arXiv v1 preprint",
+   "bibkey": "Soatto2026ariastructure",
    "cited_by_counted_link": true
   },
   {
@@ -4133,6 +4203,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "doi:10.3389/fninf.2017.00076",
+   "title": "Reproducibility vs. Replicability: A Brief History of a Confused Terminology",
+   "authors": "Hans Ekkehard Plesser",
+   "year": 2018,
+   "venue": "Frontiers in Neuroinformatics 11:76 (opinion article, published 18 January 2018)",
+   "doi": "10.3389/fninf.2017.00076",
+   "arxiv": "",
+   "openalex": "W2789816182",
+   "url": "https://www.frontiersin.org/articles/10.3389/fninf.2017.00076/full",
+   "version": "published (opinion article)",
+   "bibkey": "Plesser2018reproducibility",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "doi:10.3389/fnins.2017.00147",
    "title": "Repeated Listening Increases the Liking for Music Regardless of Its Complexity: Implications for the Appreciation and Aesthetics of Music",
    "authors": "Guy Madison; Gunilla Schiölde",
@@ -4245,6 +4329,34 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "doi:10.48550/arxiv.2305.12295",
+   "title": "Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning",
+   "authors": "Liangming Pan; Alon Albalak; Xinyi Wang; William Yang Wang",
+   "year": 2023,
+   "venue": "Findings of EMNLP 2023 (version of record doi:10.18653/v1/2023.findings-emnlp.248)",
+   "doi": "10.48550/arxiv.2305.12295",
+   "arxiv": "2305.12295",
+   "openalex": "W4389519818",
+   "url": "https://arxiv.org/abs/2305.12295",
+   "version": "conference paper (Findings of EMNLP 2023), read as arXiv PDF",
+   "bibkey": "Pan2023logiclm",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2305.13971",
+   "title": "Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning",
+   "authors": "Saibo Geng; Martin Josifoski; Maxime Peyrard; Robert West",
+   "year": 2023,
+   "venue": "EMNLP 2023 main conference (version of record doi:10.18653/v1/2023.emnlp-main.674)",
+   "doi": "10.48550/arxiv.2305.13971",
+   "arxiv": "2305.13971",
+   "openalex": "W4389520385",
+   "url": "https://arxiv.org/abs/2305.13971",
+   "version": "conference paper (EMNLP 2023), read as arXiv PDF",
+   "bibkey": "Geng2023grammarconstrained",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "doi:10.48550/arxiv.2404.18081",
    "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
    "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
@@ -4284,6 +4396,20 @@
    "url": "https://arxiv.org/pdf/2410.00210",
    "version": "preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)",
    "bibkey": "Beyer2024endtoend",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2506.09501",
+   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 title: Give Me FP32 or Give Me Death?)",
+   "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
+   "year": 2025,
+   "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025; DOI 10.52202/085713-5653)",
+   "doi": "10.48550/arxiv.2506.09501",
+   "arxiv": "2506.09501",
+   "openalex": "W7196924653",
+   "url": "https://arxiv.org/pdf/2506.09501",
+   "version": "conference paper (NeurIPS 2025), read as the arXiv copy",
+   "bibkey": "Yuan2025understanding",
    "cited_by_counted_link": true
   },
   {
@@ -4973,6 +5099,48 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "openalex:W7202357543",
+   "title": "Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap",
+   "authors": "Sophia Abraham; Ben Bucknall",
+   "year": 2026,
+   "venue": "AAAI/ACM Conference on AI, Ethics, and Society (AIES 2026), per OpenAlex; arXiv 2608.11803",
+   "doi": "10.1609/aies.v9i1.43123",
+   "arxiv": "2608.11803",
+   "openalex": "W7202357543",
+   "url": "https://arxiv.org/pdf/2608.11803",
+   "version": "conference paper per OpenAlex; read as the arXiv copy, which carries no venue line",
+   "bibkey": "Abraham2026silent",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "openalex:W7223158108",
+   "title": "Adaptive Replay Refinement: Allocating Test-Time Compute Between Revision and Resampling",
+   "authors": "Ahsan Bilal; Muhammad Ahmed Mohsin; Muhammad Umer; Ayesha Mohsin; Sarmad Bilal; Dean F. Hougen",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "doi": "",
+   "arxiv": "2610.28294",
+   "openalex": "W7223158108",
+   "url": "https://arxiv.org/abs/2610.28294",
+   "version": "arXiv v1 preprint",
+   "bibkey": "Bilal2026adaptive",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "openalex:W7242542998",
+   "title": "Does Multi-Agent Debate Beat Sampling? Correction, Dependence and Measurement Error",
+   "authors": "Yongsheng Lian",
+   "year": 2026,
+   "venue": "arXiv 2612.04570",
+   "doi": "",
+   "arxiv": "2612.04570",
+   "openalex": "W7242542998",
+   "url": "https://arxiv.org/pdf/2612.04570",
+   "version": "arXiv preprint (single author, December 2026)",
+   "bibkey": "Lian2026does",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "thesis:anders2007-strasheela",
    "title": "Composing Music by Composing Rules: Design and Usage of a Generic Music Constraint System",
    "authors": "Torsten Anders",
@@ -5373,6 +5541,33 @@
   },
   {
    "claim": "C01",
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2305.13971",
+   "locator": "Abstract; Sec 1; results with Tables 1-3 (closed information extraction, entity disambiguation, constituency parsing)",
+   "finding": "Grammar-constrained decoding made off-the-shelf LLaMA/Vicuna models produce structurally valid output and outperform unconstrained decoding on closed information extraction, entity disambiguation and constituency parsing without fine-tuning; input-dependent grammars were needed for guaranteed-valid parse trees, and parsing quality stayed below supervised models.",
+   "entailment": "Supports R2's contrast: decoding-time grammars prevent malformed structured output, whereas post-hoc validation only detects it.",
+   "context": "Structured NLP outputs from open LLMs (LLaMA, Vicuna) with grammars at decoding time.",
+   "limitations": "Not music, not ABC or MGL; whether LM Studio's backend offers such constraints for the local model is not shown here and was not verified.",
+   "directness_worker": "indirect",
+   "counterevidence": "Strict formats can lower content accuracy (Tam et al. 2024, already on this reason); validity is not quality.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-agents",
+    "identity": "ok: OpenAlex W4389520385, Geng, Josifoski, Peyrard, West; EMNLP 2023 main (DOI 10.18653/v1/2023.emnlp-main.674); conference paper",
+    "locator_checked": "yes (Abstract; Sec 1; results with Tables 1-3: cIE, entity disambiguation, constituency parsing)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C01",
    "reason": "C01-R3",
    "work_key": "arxiv:2605.13431",
    "locator": "Table 2 (PDF p.5); 'Prompt Adherence' analysis and Table 4 (PDF p.6); 'Plan Quality Ablation' text (PDF p.7)",
@@ -5589,6 +5784,33 @@
   },
   {
    "claim": "C01",
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2305.12295",
+   "locator": "Sec 4.2 and Table 3 (Exe_Rate); Sec 4.4 and Fig. 4 (self-refinement rounds, FOLIO)",
+   "finding": "GPT-4 formulations into solver programs were executable for 79.9% of FOLIO and 32.6% of AR-LSAT problems, near 100% on the synthetic sets; self-refinement on solver errors raised the executable rate by 5.01 points on average, while accuracy rose in the first rounds and then stagnated.",
+   "entailment": "Outside music, the translation of a natural-language problem into a formal artefact for a deterministic executor is lossy and is the weak step, and repair against executor errors fixes executability more than correctness; this supports R3's premise that the prose-to-targets translation is lossy and needs its own check.",
+   "context": "Logical reasoning datasets (ProntoQA, ProofWriter, FOLIO, LogicalDeduction, AR-LSAT); GPT-3.5 and GPT-4; LLM formalises, symbolic solver infers.",
+   "limitations": "Not music; 2023 models; the near-100% sets are synthetic, the low rates are on expert-written problems; 'accuracy stalled' holds for later refinement rounds only.",
+   "directness_worker": "indirect",
+   "counterevidence": "Same work: with a solver, average accuracy rose over standard and chain-of-thought prompting (39.2% and 18.4% with GPT-3.5), so the pattern pays off where the translation succeeds.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-agents",
+    "identity": "ok: OpenAlex W4389519818, Pan, Albalak, Wang, Wang; Findings of EMNLP 2023 (DOI 10.18653/v1/2023.findings-emnlp.248); conference paper. The candidate's work_key uses the arXiv DOI; the ACL DOI is the version of record",
+    "locator_checked": "yes (Sec 4.1 and Table 2: 39.2% over standard and 18.4% over CoT with GPT-3.5; Sec 4.2 and Table 3: GPT-4 Exe_Rate 79.9% FOLIO, 32.6% AR-LSAT, near 100% on ProntoQA, ProofWriter, LogicalDeduction; Sec 4.4: self-refinement +5.01 Exe_Rate on average, accuracy 'tends to stagnate' after early rounds while Exe_Rate keeps rising, Fig. 4 on FOLIO)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C01",
    "reason": "C01-R4",
    "work_key": "doi:10.48550/arxiv.2407.04331",
    "locator": "Abstract (PDF p.1); Sec 5.2 and Table 1 (PDF p.7); Sec 5.3.1 and Table 2 (PDF pp.7-8)",
@@ -5802,6 +6024,33 @@
     "notes": "Not countable. (1) Structural Error (Eq. 26) is the distance between the generated piece's chroma self-similarity matrix and that of a ground-truth test piece, so it measures fidelity to one reference, not structural quality. Chord accuracy is scored against 'the guiding skeleton', which the baseline never sees. Both only make sense if each generation is tied to a test piece, and the paper never says how: prompt, infilling or skeleton source. Table 7 makes this sharper: a freely Gibbs-sampled skeleton (0.22, chord accuracy 0.96) comes within 0.03 of the test piece's own extracted skeleton (0.19, 0.97). That is implausible unless the sampled skeleton is effectively the reference's, so the hierarchy is likely copied from the evaluated piece. (2) Sequences are up to 1000 tokens of GiantMIDI classical piano, not whole songs, and the reason requires a whole-song layer. (3) No listening test. (4) Capacity is not matched (284M vs 142M). (5) Internal inconsistencies: the Table 4 PPL column is offset by one row from the text and Table 7 (baseline PPL 2.95 in the text, 3.45 in the table row); 'w/o Cross-Attn' gives 0.38 in Table 4 against 0.36 for 'Concatenation' in Table 8; a 100%-random skeleton still beats the baseline (0.52 vs 0.58), probably because the section markers are kept. Directness is 'direct' under the C02 definition (measured on symbolic music generation), which overrides the worker's 'indirect'. The weakness is in the protocol, not the domain. Usable only as closest work or context: 'one objective-only skeleton cascade reports lower reference-SSM error'."
    },
    "counted": false
+  },
+  {
+   "claim": "C02",
+   "reason": "C02-R1",
+   "work_key": "arxiv:2510.05881",
+   "locator": "Table 1 (p.4); Sec 3 (pp.3-4); App. E user study (p.10)",
+   "finding": "Given the test song's structure, SFS reached SI16+ 0.1109 and WholeSong 0.0860 against an unconditioned flat model 0.0409 and real data 0.3300 (45 songs). Rated overall quality favoured the flat model (3.36 against 3.14 and 3.02; real 4.00; 16 songs, 44 responses).",
+   "entailment": "A given whole-song structure layer is associated with better long-range structure scores than a flat baseline, with a large gap to real data remaining.",
+   "context": "Symbolic pop piano full-song generation (in-house data); structure supplied from the test song.",
+   "limitations": "Workshop preprint; no listener structure rating reported (collected but not in Table 1); no significance test; flat model not conditioned on the seed; SI not perceptually validated.",
+   "directness_worker": "direct",
+   "counterevidence": "The flat model was rated highest on overall quality among generated sets (3.36 vs 3.14 and 3.02), so better structure scores did not bring better rated quality.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-mir",
+    "identity": "ok (PDF p.1 and OpenAlex W4414979718: 'Segment-Factorized Full-Song Generation on Symbolic Piano Music', Chen, Tan, Yang, 2025, arXiv preprint; p.1 footer names the NeurIPS 2025 Workshop: AI for Music)",
+    "locator_checked": "yes, with fix: Table 1 is on p.4 (not p.3); Sec 3 pp.3-4; App. E p.10",
+    "finding_accurate": "yes: SI 0.3286/0.2264/0.1109 (SFS), 0.3234/0.2262/0.0860 (WholeSong), 0.3426/0.1990/0.0409 (flat), 0.4398/0.3827/0.3300 (dataset); 45 test songs; user study 16 songs, 44 responses (21 amateur, 19 experienced, 4 professional); O 3.14/3.02/3.36/4.00; A 3.59/3.16/2.34/4.07. App. E lists a Structureness rating criterion that Table 1 does not report, although the text claims slightly higher structureness than WholeSong.",
+    "verdict": "supports",
+    "directness": "direct",
+    "notes": null
+   },
+   "counted": true
   },
   {
    "claim": "C02",
@@ -8802,6 +9051,33 @@
   },
   {
    "claim": "C06",
+   "reason": "C06-R3",
+   "work_key": "openalex:w7223158108",
+   "locator": "Abstract; Fig. 1; Sec 1 contributions; Sec 4.2-4.3",
+   "finding": "Detecting when stationary revision reaches a fixed point and moving the released compute to a fresh independent sample matched majority voting at equal compute on three of five math benchmarks, while cutting critical-path serial passes by up to 2.4 times (MATH500 84.6% with 41% of majority voting's serial passes), across seven models from five families.",
+   "entailment": "Supports R3's alternative use of late budget: a convergence-triggered stop that reallocates to fresh samples is a measured, training-free alternative to a fixed round limit.",
+   "context": "Math reasoning, seven open models; training-free test-time compute allocation between revision and resampling.",
+   "limitations": "Matched (did not beat) majority voting on three of five math benchmarks, fell short on two; the gain is in serial passes; preprint; not music, not constraint revision.",
+   "directness_worker": "indirect",
+   "counterevidence": "Below majority voting on two of five math benchmarks at equal compute.",
+   "access": "full_text",
+   "cache_sha256": "84076c5481d9bc9bea11d8b263f4e77358b467021d606d4bd908e4bd6287b52d",
+   "source_url": "https://arxiv.org/pdf/2610.28294",
+   "revision": 4,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-agents",
+    "identity": "ok: OpenAlex W7223158108, Bilal, Mohsin, Umer, Mohsin, Bilal, Hougen, 2026, arXiv 2610.28294; preprint",
+    "locator_checked": "yes (Abstract; Fig. 1; Sec 1 contributions; Sec 4.2-4.3 text)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C06",
    "reason": "C06-R4",
    "work_key": "arxiv:2310.01798",
    "locator": "Sec 3.2, Tables 2-3",
@@ -11583,6 +11859,33 @@
   },
   {
    "claim": "C11",
+   "reason": "C11-R1",
+   "work_key": "doi:10.48550/arxiv.2506.09501",
+   "locator": "Abstract; Sec 3 (12 runtime configurations); Table 3 (Std@Acc); Table 4 and text (output length)",
+   "finding": "With the same weights and greedy decoding, changing GPU count, GPU type and batch size (12 runtime configurations) changed results: under BF16, DeepSeek-R1-Distill-Qwen-7B showed a 9.15% standard deviation of AIME'24 accuracy (Table 3) and response lengths differing by up to 9,000 tokens, versus near-zero variance under FP32.",
+   "entailment": "Differences below a common client contract (precision, runtime configuration) change results even with identical weights, so results compare model-plus-stack configurations, not models.",
+   "context": "Open 7-8B models, including reasoning distillations; reasoning benchmarks.",
+   "limitations": "Effect largest for reasoning models on AIME'24 (30 problems); open models on self-managed GPUs, not hosted APIs; not music.",
+   "directness_worker": "indirect",
+   "counterevidence": "FP32 inference nearly removes the variance, so the effect is controllable where precision is.",
+   "access": "full_text",
+   "cache_sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
+   "source_url": "https://arxiv.org/pdf/2506.09501",
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-agents",
+    "identity": "ok: OpenAlex W7196924653, Yuan, Li, Ding, Xie, Li, Zhao, Wan, Shi, Hu, Liu; NeurIPS 2025 (DOI 10.52202/085713-5653); conference paper; arXiv v2 title 'Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference'",
+    "locator_checked": "yes (Abstract; Sec 3: 12 runtime configurations; Table 3 Std@Acc, DeepSeek-R1-Distill-Qwen-7B AIME'24 BF16 9.15%; Table 4 output-length SD, text 'up to 9,000 tokens')",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C11",
    "reason": "C11-R2",
    "work_key": "arxiv:2501.10868",
    "locator": "Sec 5 Definitions 5.1-5.2 (p. 7); Sec 5.2 Results (p. 8)",
@@ -11713,6 +12016,33 @@
     "verdict": "supports",
     "directness": "direct",
     "notes": "Range 3.5%-66.1% and the unmatched-sampling caveat are now correct. One precision fix: the author does 'not attribute them to model capability alone' (the record drops 'alone'); and the paper names a matched subset (HotpotQA, medium tier, same 50 questions, Table A1) that is comparable across models. Neither changes the verdict."
+   },
+   "counted": true
+  },
+  {
+   "claim": "C11",
+   "reason": "C11-R2",
+   "work_key": "openalex:w7202357543",
+   "locator": "Abstract; Table 6 caption (p.5); results text on aliases",
+   "finding": "Scoring nine first-party API providers and seven inference hosts, among first-party providers only Anthropic names a pinned evaluated snapshot (M1); no provider supports an external round-trip check (M2) or version-binds its policy (M6) (Table 6); model aliases update over time.",
+   "entailment": "Declared model names do not fix served behaviour, and aliases change over time, so a layer that records names must record the served version and cannot treat a recorded name as fixed.",
+   "context": "Documentation scorecard of providers and hosts at one scoring date.",
+   "limitations": "Measures disclosure, not served behaviour; one scoring date; Table 5 lists pinned snapshot identifiers as 0/9 while Table 6 credits Anthropic with M1, an internal tension.",
+   "directness_worker": "indirect",
+   "counterevidence": "Anthropic does offer pinned snapshots, so the control is available to the client.",
+   "access": "full_text",
+   "cache_sha256": "89864a28d5e354292ea8995586e379be3e7b38314101d17f256c8cfb6bf2f8a1",
+   "source_url": "https://arxiv.org/pdf/2608.11803",
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-agents",
+    "identity": "ok: OpenAlex W7202357543, Abraham, Bucknall; AIES 2026 per OpenAlex (DOI 10.1609/aies.v9i1.43123); the arXiv PDF (2608.11803) carries no venue line; conference paper",
+    "locator_checked": "yes (Abstract; Table 6 caption p.5: Anthropic alone names a pinned evaluated snapshot (M1); no provider supports the external round-trip (M2) or version-binds policy (M6); results text: aliases 'update over time')",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
    },
    "counted": true
   },
@@ -11956,6 +12286,33 @@
     "verdict": "supports",
     "directness": "direct",
     "notes": "Locators and numbers correct (environmental barrier in roughly 40% of failed tasks on AssistantBench, CORE-Bench, SciCode; hurdle 5 silent rate-limit failures marked as incorrect answers). Two limits the record should add: (1) finding 7 counts failed tasks in which an agent ENCOUNTERED at least one barrier; it does not show the barrier caused the failure, so the entailment 'are counted as task failures' holds for hurdle 5 but only suggestively for finding 7; (2) hurdle 5 is a practitioner experience report, not a measured rate, and 'environmental barrier' in the rubric includes CAPTCHAs and scaffold design, broader than provider transport. Verdict supports (with StableToolBench and Chen et al. the reason is entailed independently)."
+   },
+   "counted": true
+  },
+  {
+   "claim": "C11",
+   "reason": "C11-R4",
+   "work_key": "openalex:w7242542998",
+   "locator": "Abstract; Sec 1",
+   "finding": "Re-running four published debate pipelines, a validated answer reader removed an apparent Debate-or-Vote decline caused by the released parser missing answer formats that grew across rounds, and fixing seed and chat-template errors turned an apparent DMAD gain into a 3.9-point loss.",
+   "entailment": "A parser that misses answer formats can create an apparent model effect, so parse failures must be counted separately from task failures and the parser validated.",
+   "context": "Multi-agent debate pipelines on reasoning benchmarks; six open-weight models in new controlled runs.",
+   "limitations": "Single-author preprint; reasoning benchmarks, not music; parse failures, not transport failures.",
+   "directness_worker": "indirect",
+   "counterevidence": "none found",
+   "access": "full_text",
+   "cache_sha256": "c2e8a73fa9b69db6bdb59b9b921524beddb000adf9d7e33764d38ecf055ecfc2",
+   "source_url": "https://arxiv.org/pdf/2612.04570",
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-agents",
+    "identity": "ok: OpenAlex W7242542998, Lian (single author), 2026, arXiv 2612.04570; preprint",
+    "locator_checked": "yes (Abstract; Sec 1)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
    },
    "counted": true
   },
@@ -13036,6 +13393,87 @@
     "verdict": "supports",
     "directness": "indirect",
     "notes": "Sec. 4.1: some measures correlate better with others than with themselves; a system-measure difference need not be noticeable to users. Accurate, but both points sit in Sec. 4.1 Conclusion Validity, not under construct validity as the finding's first clause implies; Sec. 4.4 (little correlation between system- and user-measures in Text IR user studies) is the construct-validity passage and is the better locator for 'selected construct'. Directness: indirect. A survey that synthesises Text IR evidence (Webber, Sakai, Hersh) for MIR retrieval; it measures nothing on music generation or symbolic music. music_domain: MIR retrieval evaluation (methodology)."
+   },
+   "counted": true
+  },
+  {
+   "claim": "C13",
+   "reason": "C13-R1",
+   "work_key": "arxiv:2510.05881",
+   "locator": "Table 1 (p.4); Sec 3 (pp.3-4); App. E user study (p.10)",
+   "finding": "Across three generated systems the long-range structureness ranking (flat lowest, SI16+ 0.0409 against 0.1109 and 0.0860) was opposite to the rated overall-quality ranking (flat highest, 3.36 against 3.14 and 3.02; real 4.00); the authors attribute the flat model's rating to fluency.",
+   "entailment": "A long-range structure measure and rated overall quality came apart across three systems, so the structure measure does not stand for overall quality.",
+   "context": "Symbolic pop piano full-song generation; 45 test songs for SI; user study on 16 songs, 44 responses.",
+   "limitations": "Three systems, 16 songs, means only, no significance test; SI is a structure construct not proposed as a quality measure, so the dissociation illustrates rather than proves R1; the collected structureness rating is not reported; in-house data; flat model not conditioned on the seed.",
+   "directness_worker": "indirect",
+   "counterevidence": "none found",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-mir",
+    "identity": "ok (PDF p.1 and OpenAlex W4414979718: 'Segment-Factorized Full-Song Generation on Symbolic Piano Music', Chen, Tan, Yang, 2025, arXiv preprint; p.1 footer names the NeurIPS 2025 Workshop: AI for Music)",
+    "locator_checked": "yes, with fix: Table 1 p.4",
+    "finding_accurate": "yes (numbers as above)",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C13",
+   "reason": "C13-R1",
+   "work_key": "arxiv:2612.00553",
+   "locator": "Sec 2.4 (p.4); Table 1 (p.5); Sec 3 (pp.5-6)",
+   "finding": "Offline return rate (late window similar to the opening theme) tracked three raters' pooled return judgements (Spearman 0.84, exact permutation p = 0.014, n = 7 method variants), yet cfg-static, which returned reliably (67% offline, 58% human), won 0.50 of its pairwise preference comparisons; the authors conclude that returning is not the same as returning musically.",
+   "entailment": "A construct metric can agree with raters on its own construct and still not track overall preference, so construct capture is checked per metric and is not quality.",
+   "context": "Symbolic piano continuation with the Aria model after a theme interruption; 8 pieces x 3 takes; 3 musically trained raters; pairwise kappa 0.41 over 60 comparisons.",
+   "limitations": "Preprint; 7 variants of one model, 3 raters, 24 judgements per method; system-level agreement on a narrow construct (return). The stats verifier rated the stats referee's wording partial (it named the specificity gap instead of the return rate and gave 0.46 instead of 0.50); the finding here uses the corrected values.",
+   "directness_worker": "indirect",
+   "counterevidence": "Return agreed with raters on its construct (rho 0.84), which supports per-construct checking rather than contradicting R1.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-stats",
+    "identity": "ok (OpenAlex W7242029983; PDF p.1: 'Aria-Structure: Methods for Structural Reasoning in Music', Soatto, Spangher, Caren, Fan, Yang, Stanford; arXiv v1 30 Nov 2026, cs.SD; marked 'Preprint'; matches the candidate)",
+    "locator_checked": "yes (Sec 2.4 p.4, Table 1 p.5, Sec 3 pp.5-6)",
+    "finding_accurate": "partly: two errors. (1) The metric that tracked raters at Spearman 0.84 is the offline Return rate ('fraction of takes whose late window stays similar to A'), not the Specificity Gap (similarity to A minus similarity to a random theme); recomputed from Table 1, Return vs human yes-rate gives rho 0.85 (exact one-sided permutation p about 0.012 by enumeration; paper 0.014), Specificity Gap vs human yes-rate only rho 0.59. (2) cfg-static's win-rate is 0.50 ('wins only half its comparisons'), not 0.46; 0.46 is the snip heuristic. Correct: kappa 0.41 over 60 comparisons (0.44 excluding ties), three raters, n = 7 methods, cfg-static 67% offline / 58% human return, the 'returning and returning musically' conclusion.",
+    "verdict": "partial",
+    "directness": "direct",
+    "notes": null
+   },
+   "counted": false
+  },
+  {
+   "claim": "C13",
+   "reason": "C13-R1",
+   "work_key": "arxiv:2509.00051",
+   "locator": "Abstract; Sec 4.1 'Limitations of Symbolic Music Evaluation' and Sec 4.3 'Summary of Major Limitations' (PDF p.9)",
+   "finding": "The survey states that symbolic evaluation lags audio evaluation in standardisation and depth, relies on simple feature measures that may miss quality and its relation to perception, and lacks standard benchmarks and validated features; it lists poor correlation between objective metrics and human perception among the major limitations.",
+   "entailment": "A recent survey of music-generation metrics holds that no symbolic feature measure has been validated as a quality measure.",
+   "context": "Narrative survey of objective and subjective evaluation of music generation.",
+   "limitations": "Survey opinion, no new measurement and no systematic search protocol; cannot carry a numeric statement; does not bear on the 4/7/12-system counting argument.",
+   "directness_worker": "indirect",
+   "counterevidence": "none found",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-stats",
+    "identity": "ok (OpenAlex W4416681998; arXiv v1 24 Aug 2025, Kader and Karmaker, University of Central Florida; preprint)",
+    "locator_checked": "yes (Abstract; Sec 4.1 'Limitations of Symbolic Music Evaluation' p.6; Sec 4.3 'Summary of Major Limitations')",
+    "finding_accurate": "yes (symbolic evaluation 'lagging behind audio music evaluation in both standardization and depth'; simplistic feature measures that might miss quality and correlation with perception; lacks standard benchmarks, representations and validated features; poor correlation between objective metrics and perception listed among the major limitations in the abstract)",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
    },
    "counted": true
   },
@@ -14526,6 +14964,33 @@
   },
   {
    "claim": "C15",
+   "reason": "C15-R2",
+   "work_key": "arxiv:2609.32788",
+   "locator": "Sec 1 (p.2); Sec 3.1 motif pool; Sec 4 and 4.1 (pp.5-6); Table 1 (p.6)",
+   "finding": "With injected motif prompts, containment (the motif present at least once) was 92.3% [90.7, 93.7] and faithfulness 93.0%, with 0.25 motifs per measure; plain fine-tuning reached 79.4%; with no motif prompt the base rate was 36.8% [34.1, 39.5] and 0.06 motifs per measure, pooled over 24 motifs stratified by corpus frequency (8 top-10, 8 mid, 8 rare) x 50 pieces (n = 1200). The text on p.5 gives 35.9% for the base rate.",
+   "entailment": "Explicit motif conditioning produces recurrence of the planned material that can be verified against the known motif, and the verification needs the chance rate at which the pattern occurs without conditioning.",
+   "context": "Learned NotaGen-style symbolic model fine-tuned for motif prompts; detection by the authors' interval extractor.",
+   "limitations": "Preprint; learned model, not a procedural engine; containment counts at least one occurrence (recurrence shows only in motifs per measure); detection by the authors' own extractor; no listening study; base rate pooled over common, mid and rare motifs.",
+   "directness_worker": "direct",
+   "counterevidence": "Naive prompting of pretrained models ignored untrained prompt lines (Sec 1), so conditioning must be trained or enforced.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-mir",
+    "identity": "ok (PDF p.1 and OpenAlex W7214808661: Yang, Rudin, Jiang, Mak, Ni-Hahn 2026, arXiv 2609.32788v1)",
+    "locator_checked": "yes: Sec 1 p.2 (pretrained models ignore untrained prompt lines); Sec 4-4.1 pp.5-6; Table 1 p.6",
+    "finding_accurate": "yes: containment 92.3% [90.7, 93.7], faithfulness 93.0% [91.4, 94.3], motifs/measure 0.25; '- both' (plain fine-tuning) 79.4%; base rate (no motif prompt) 36.8% [34.1, 39.5], motifs/measure 0.06; 24 motifs x 50 pieces (n = 1200). Text on p.5 says 35.9% base rate, Table 1 says 36.8%.",
+    "verdict": "supports",
+    "directness": "direct",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C15",
    "reason": "C15-R3",
    "work_key": "arxiv:2010.07518",
    "locator": "Sec 4.1-4.2, Figs. 1-5 (pp. 5-6)",
@@ -14712,6 +15177,33 @@
     "notes": "Locator now 'Abstract (p. 1)' and agrees with verified.locator_read. Context only (boundary perception in audio of one style); not countable."
    },
    "counted": false
+  },
+  {
+   "claim": "C15",
+   "reason": "C15-R3",
+   "work_key": "arxiv:2610.02837",
+   "locator": "Abstract (p.1); Sec I contributions; Sec IX Conclusion",
+   "finding": "Extending context from 6 to 336 tokens cut NLL by 71% on Nottingham and 71% on O'Neill's folk tunes; overwriting the earlier occurrence removes the gain, a copy baseline recovers 94% of it, and the repeats come from expanded written repeat signs; on MAESTRO and MusicNet performances the gain was 9% and 18%, mostly reached by 96 tokens.",
+   "entailment": "Recurrence measured on rendered scores with expanded repeats is largely exact copying, so structure measures must separate formal repetition from copying of rendered repeats.",
+   "context": "Predictive modelling with a small causal Transformer on monophonic folk renderings and piano performances.",
+   "limitations": "Preprint, single author; predictive modelling, not generation or listening; monophonic folk corpora.",
+   "directness_worker": "indirect",
+   "counterevidence": "none found",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-mir",
+    "identity": "ok (PDF p.1 and OpenAlex W7220388238: Fathi 2026, arXiv 2610.02837v1, single author, University of Alberta)",
+    "locator_checked": "yes: Abstract p.1, Sec I contributions, Sec IX Conclusion",
+    "finding_accurate": "yes: NLL reduction 71% on Nottingham (0.986 bits/token) and 71% on O'Neill's (129 of 302 test tunes) from 6 to 336 tokens; overwriting the earlier occurrence removes the gain; copy baseline recovers 94%; repeats arise from expanded written repeat signs; MAESTRO 9%, MusicNet 18%, largely by 96 tokens",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
   },
   {
    "claim": "C15",
@@ -15549,6 +16041,33 @@
     "notes": "Round-5 corrections verified against Tables 5-6. The rebuilt Table 5 rows reproduce the printed averages when the dangling 2.94 +/- 0.23 is ComposerX's emotional-conveyance value (3.07+2.90+3.04+2.94+2.87 = 14.82, mean 2.96 against a printed 2.97), consistent with the limitations field and with the authors' 'outperformed ... in 4 out of 5 criteria'. Entailment, limitations and counterevidence now say no plan ablation, quality vs the unplanned MMT on curated best outputs only, and the MIDICaps reference advantage is marked as reviewer background. openalex filled (W4414140891). Verdict partial, direct, not counted; unchanged."
    },
    "counted": false
+  },
+  {
+   "claim": "C17",
+   "reason": "C17-R1",
+   "work_key": "arxiv:2612.00553",
+   "locator": "Sec 2.1 (p.3); Table 1 (p.5); Sec 3 (pp.5-6)",
+   "finding": "After a user interruption with theme B, the unmodified Aria base model returned to theme A in 33% of 24 pooled human judgements; scheduled classifier-free guidance (42%, win-rate 0.75) and interruption fine-tunes (63-67%, win-rates 0.64-0.75) returned more often and were preferred (3 musically trained raters, kappa 0.41 over 60 comparisons).",
+   "entailment": "A recent music-trained generator without a coordinating mechanism mostly fails to return to earlier material after an interruption, and added mechanisms (guidance schedules, fine-tuning) raise return; this extends R1's shortfall beyond the 2018-2021 models.",
+   "context": "Symbolic piano continuation with Aria (650M, music-trained); interruption-return task over 8 pieces x 3 takes.",
+   "limitations": "Preprint; narrow interruption-return setting; 3 raters, 24 judgements per method; the coordinating mechanisms tested are guidance schedules and fine-tuning, not a plan, so it does not show that a plan helps.",
+   "directness_worker": "indirect",
+   "counterevidence": "The mechanisms that recovered return were guidance and fine-tuning inside the model, which supports R1's point that a plan is one mechanism among several.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-mir",
+    "identity": "ok (PDF p.1 and OpenAlex W7242029983: Soatto, Spangher, Caren, Fan, Yang 2026, arXiv 2612.00553v1 preprint)",
+    "locator_checked": "yes: Sec 2.1 p.3 ('tends to abandon A and wander off with B'); Table 1 p.5 (render); Sec 3 pp.5-6",
+    "finding_accurate": "yes: base control human return 33% (24 judgements, 3 raters pooled), win-rate 0.40; cfg-sched human return 42%, win 0.75; transition (short) 63%, 0.64; transition (long) 67%, 0.75; kappa 0.41 over 60 comparisons (67% raw). Offline return for the base model was 58%.",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
   },
   {
    "claim": "C17",
@@ -17334,6 +17853,33 @@
   },
   {
    "claim": "C20",
+   "reason": "C20-R1",
+   "work_key": "doi:10.3389/fninf.2017.00076",
+   "locator": "Claerbout section p.1; ACM definitions p.2; Table 1 p.3",
+   "finding": "In ACM terminology (2016 badging terms), repeatability is the same team with the same setup, replicability a different team with the same setup, and reproducibility a different team with a different setup; Claerbout's reproducing (same software, same data) and Goodman et al.'s methods reproducibility correspond to ACM repeatability; the terms conflict across communities.",
+   "entailment": "A same-machine, same-build rerun by the authors is repeatability (ACM 2016) or methods reproducibility (Goodman et al.), so the paper may keep the word reproducible only with that definition and must not present repetition as independent replication.",
+   "context": "Terminology history across computational science communities.",
+   "limitations": "Opinion piece, not an empirical result; ACM later swapped reproducibility and replicability (badging v1.1, 2020; verifier's knowledge, not read), so the ACM sense must be dated.",
+   "directness_worker": "indirect",
+   "counterevidence": "Under Claerbout's and Goodman et al.'s terms the same-software rerun is legitimately called reproducibility, so the word is defensible once defined.",
+   "access": "full_text",
+   "cache_sha256": "fd70035a01b5b715f78f181a3d652fc0d0f5f1dd370b6eb6d39d566cf399b7c1",
+   "source_url": "https://www.frontiersin.org/articles/10.3389/fninf.2017.00076/full",
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round15-stats",
+    "identity": "ok (OpenAlex W2789816182; Plesser HE, 'Reproducibility vs. Replicability: A Brief History of a Confused Terminology', Frontiers in Neuroinformatics 11:76, opinion article, published 18 January 2018; candidate gives year 2018 and type journal: fine, OpenAlex type article; it is an opinion piece)",
+    "locator_checked": "yes (Claerbout section p.1, ACM definitions p.2, Table 1 p.3: Goodman methods reproducibility = Claerbout reproducibility = ACM repeatability)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C20",
    "reason": "C20-R2",
    "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
    "locator": "Sec 4; Sec 5",
@@ -17846,7 +18392,7 @@
    "counted": true
   }
  ],
- "verifiedLinks": 372,
+ "verifiedLinks": 385,
  "target": {
   "claims": 20,
   "reasonsPerClaim": [

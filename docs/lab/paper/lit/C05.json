@@ -6,7 +6,7 @@
   {
    "id": "C05-R1",
    "text": "Because inspection provides observable note facts.",
-   "revised_text": "Because tool observations replace guessed facts with returned or computed ones, which removed hallucination from sampled failures in labelled HotpotQA trajectories (ReAct, at lower exact match than chain-of-thought) and raised accuracy with calculators and interpreters; but models adopt whatever a tool returns, irrelevant output distracts them, an 8B open model that called tools itself gave more wrong answers, while harness-injected search raised its accuracy, and derived musical facts such as key are estimates, so grounded facts do not by themselves make a musical diagnosis supported.",
+   "revised_text": "Because tool observations replace guessed facts with returned or computed ones, which removed hallucination from sampled failures in labelled HotpotQA trajectories (ReAct, at lower exact match than chain-of-thought) and raised accuracy with calculators and interpreters; but models adopt whatever a tool returns, irrelevant output distracts them, an 8B open model that called tools itself gave more wrong answers, while harness-injected search raised its accuracy, and derived musical facts such as key are estimates made within a major/minor tonal frame, so they can steer revisions of modal, drone or non-tonal material toward that frame's norms; grounded facts do not by themselves make a musical diagnosis supported.",
    "status": "conceded (narrowed to fact grounding)",
    "links": [
     {
@@ -537,6 +537,18 @@
       "action": "revised_text, status, wording_log",
       "evidence": [],
       "answer_type": "b"
+     },
+     {
+      "finding": "RP-179 ethics-07 (ethics referee): Key profiles and chord analyses estimate within major/minor tonality, so tool-grounded diagnoses can push revisions of modal, drone or non-tonal material toward tonal norms.",
+      "response": "Narrowed by reasoning (no verifier entry needed): revised_text now says derived facts are estimates made within a tonal frame and can steer revisions toward that frame's norms.",
+      "action": "revised_text",
+      "answer_type": "b"
+     },
+     {
+      "finding": "RP-179 agents-10 (agents referee): Tool-output overreliance (ClashEval), distraction by irrelevant output (GSM-IC, SWE-agent) and an 8B model calling tools itself getting more wrong answers count against 'tools ground facts'.",
+      "response": "Already answered: the reason was conceded and narrowed to fact grounding (red team RP-142), and revised_text and argument_note already state ClashEval, GSM-IC, the SWE-agent viewer result and the 8B result (Barkley and van der Merwe) with their numbers; no change.",
+      "action": "none",
+      "answer_type": "c"
      }
     ],
     "round4": "2026-12-03 RP-054 applied review-round4-C05: RT1-01, RT1-02, RT1-04, RT1-05 corrected; answer_type added to every item."
@@ -1062,7 +1074,7 @@
   {
    "id": "C05-R3",
    "text": "Because validation rejects invalid proposals.",
-   "revised_text": "Because validation rejects proposals that break explicit, checkable rules (syntax, schema, locks, stated constraints), and a verifier that returns the violated rule and its location made repair more likely (StruSpec, music programs, preprint); it does not show that accepted proposals are right, its checks can also reject correct work, and with bare test results as feedback, repair at matched budget gained little, which the authors attribute to the model's own feedback.",
+   "revised_text": "Because validation rejects proposals that break explicit, checkable rules (syntax, schema, locks, stated constraints), and a verifier that returns the violated rule and its location made repair more likely (StruSpec, music programs, preprint); it does not show that accepted proposals are right, its checks can also reject correct work, and with bare test results as feedback, repair at matched budget gained little, which the authors attribute to the model's own feedback. In MidiGenesis this covers MGL validation and lock checks, for the rules they encode; its metric guards are deterministic but, by the paper's own audit, not sound for several metrics (C06-R4).",
    "status": "narrowed (explicit, checkable rules; both error directions)",
    "links": [
     {
@@ -1592,6 +1604,12 @@
       "response": "Accepted verbatim: revised_text (previously \"same\") replaced by the red team's wording. Reason kept as one of four.",
       "action": "revised_text, status, wording_log",
       "evidence": [],
+      "answer_type": "b"
+     },
+     {
+      "finding": "RP-179 agents-04 (agents referee): C05-R3 and C06 assume sound checks, but several of MidiGenesis's deterministic checks are not sound by the paper's own findings.",
+      "response": "Narrowed: revised_text limits the claim to MGL validation and lock checks and says the metric guards are deterministic but not sound for several metrics; the list with file:line is in C06-R4.argument_note.",
+      "action": "revised_text",
       "answer_type": "b"
      }
     ],
@@ -2259,7 +2277,9 @@
   "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R4] arxiv:2503.13657 music_domain was: 'absent'; now: 'false (non-music work)'",
   "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R4] arxiv:2505.00212 music_domain was: 'absent'; now: 'false (non-music work)'",
   "2026-12-04 RP-176 reread manuscript fix (audit/reread-C05.json, merged list): manuscript line 1129 (doi:10.31224/7995, C05-R3) was: 'M6(GPT)3, MusicAgent, StruSpec and Okuda and Jo use hosted models.'; now: 'M6(GPT)3, MusicAgent and Okuda and Jo use hosted models, and StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude Sonnet 4.6) without describing a local deployment.'",
-  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C05.json, merged list): manuscript line 771 (doi:10.31224/7995, C05-R3) was: '- Ding (2026). Executable but Wrong:'; now: '- Zhengyang Ding (2026). Executable but Wrong:'"
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C05.json, merged list): manuscript line 771 (doi:10.31224/7995, C05-R3) was: '- Ding (2026). Executable but Wrong:'; now: '- Zhengyang Ding (2026). Executable but Wrong:'",
+  "2026-12-04 RP-179 ethics-07: reasons[C05-R1].revised_text was: 'Because tool observations replace guessed facts with returned or computed ones, which removed hallucination from sampled failures in labelled HotpotQA trajectories (ReAct, at lower exact match than chain-of-thought) and raised accuracy with calculators and interpreters; but models adopt whatever a tool returns, irrelevant output distracts them, an 8B open model that called tools itself gave more wrong answers, while harness-injected search raised its accuracy, and derived musical facts such as key are estimates, so grounded facts do not by themselves make a musical diagnosis supported.'; now: 'Because tool observations replace guessed facts with returned or computed ones, which removed hallucination from sampled failures in labelled HotpotQA trajectories (ReAct, at lower exact match than chain-of-thought) and raised accuracy with calculators and interpreters; but models adopt whatever a tool returns, irrelevant output distracts them, an 8B open model that called tools itself gave more wrong answers, while harness-injected search raised its accuracy, and derived musical facts such as key are estimates made within a major/minor tonal frame, so they can steer revisions of modal, drone or non-tonal material toward that frame's norms; grounded facts do not by themselves make a musical diagnosis supported.'",
+  "2026-12-04 RP-179 agents-04: reasons[C05-R3].revised_text was: 'Because validation rejects proposals that break explicit, checkable rules (syntax, schema, locks, stated constraints), and a verifier that returns the violated rule and its location made repair more likely (StruSpec, music programs, preprint); it does not show that accepted proposals are right, its checks can also reject correct work, and with bare test results as feedback, repair at matched budget gained little, which the authors attribute to the model's own feedback.'; now: 'Because validation rejects proposals that break explicit, checkable rules (syntax, schema, locks, stated constraints), and a verifier that returns the violated rule and its location made repair more likely (StruSpec, music programs, preprint); it does not show that accepted proposals are right, its checks can also reject correct work, and with bare test results as feedback, repair at matched budget gained little, which the authors attribute to the model's own feedback. In MidiGenesis this covers MGL validation and lock checks, for the rules they encode; its metric guards are deterministic but, by the paper's own audit, not sound for several metrics (C06-R4).'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
