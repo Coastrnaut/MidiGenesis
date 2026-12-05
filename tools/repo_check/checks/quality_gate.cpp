@@ -242,8 +242,9 @@ const std::vector<Auto>& automatic() {
         {"T03", "Regression library unchanged or versioned; historical baselines reproduce",
          {"core.regression_library", "core.regression_selftest", "benchmark.round1_baseline", "core.metric_baseline"}},
         {"T04", "Performance within the default-gate ceilings", {"perf.selftest", "perf.ceiling"}},
-        {"T05", "Research register, research backlog, protocol, threat model, ledger and scope checks clean",
-         {"governance.research_register", "governance.research_backlog", "governance.protocol", "governance.threat_model",
+        // MG-867: the research backlog check is retired (docs/lab/engineering/rounds/round6/retired-checks.md)
+        {"T05", "Research register, protocol, threat model, ledger and scope checks clean",
+         {"governance.research_register", "governance.protocol", "governance.threat_model",
           "governance.ledger_validator", "governance.owner_review", "governance.active_scope", "governance.architecture"}},
         {"T06", "Comparative benchmark and metric validity reports reproduce", {"benchmark.comparative_report", "metrics.validity_report"}},
         {"T07", "Exported MusicXML validates against the official schema", {"export.musicxml_xsd"}},
@@ -1064,7 +1065,8 @@ void selfTest(Cases& c, const Context&) {
              "run output: " + join(r.lines, " | "));
     const auto repText = py::readText(t.root() / kReport);
     const auto rep = repText ? py::loads(*repText) : std::nullopt;
-    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 28 && (*rep)["test_run"]["not_run"].size() == 1 &&
+    // 27 recorded tests: the mapped criterion tests (MG-867 removed the retired backlog check from T05) plus three
+    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 27 && (*rep)["test_run"]["not_run"].size() == 1 &&
                                      (*rep)["probe"].isNull() && (*rep)["scan_scope"]["T10"].str() == "5 walked files; commit messages not available",
              "report shape differs");
     ctx.args = {"check"};

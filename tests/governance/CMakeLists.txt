@@ -41,30 +41,12 @@ if(Python3_FOUND)
     # MG-868 governance.r6_tooling_portable(_selftest): mg_repo_check tooling-portable (portability guard for tools/,
     # tests/oracles/, cmake/*.cmake and the CTest drivers), tests/repo_check/batches/r6-292.cmake (MG-868).
     # MG-137 governance.baseline_report: mg_ledger baseline report --check-stale, tests/ledger_cpp/CMakeLists.txt (MG-839).
-    # MG-578: Round 3 migration audit (contiguous 581 IDs, MG-001..301 preserved vs c8955b1 with no status reset,
-    # MG-302..581 equal the append manifest and plan; also runs baseline_check and ledger validate) and its negative tests
-    add_test(NAME governance.round3_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_migration_check.py" check)
-    set_tests_properties(governance.round3_migration PROPERTIES PASS_REGULAR_EXPRESSION "round3 migration: OK" TIMEOUT 300)
-    add_test(NAME governance.round3_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_migration.py")
-    # MG-582: Round 4 migration audit (Round 3 plan archived byte-identical, 29 active entries equal the owner plan,
-    # manifest equals the plan, ledger pre-extend 581 or extended 610 with prior records unchanged vs round4 baseline)
-    # and the negative suites of the audit and of `ledger.py extend --round 4` (temporary copies only)
-    add_test(NAME governance.round4_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_migration_check.py" check)
-    set_tests_properties(governance.round4_migration PROPERTIES PASS_REGULAR_EXPRESSION "round4 migration: OK" TIMEOUT 300)
-    add_test(NAME governance.round4_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round4_migration.py")
-    set_tests_properties(governance.round4_migration_negative PROPERTIES TIMEOUT 600)
+    # MG-867 (R6-291): the Round 3, 4 and 5 migration audits (MG-578, MG-582, MG-612) are retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
     add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
     # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER); MG-851: the handoff case runs
     # `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
     set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600
         ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>;MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
-    # MG-612: Round 5 migration audit (Round 4 plan archived byte-identical, 32 active entries equal the owner plan,
-    # manifest equals the plan, ledger pre-extend 611 or extended 643 with prior records unchanged vs round5 baseline)
-    # and the negative suites of the audit and of `ledger.py extend --round 5` (temporary copies only)
-    add_test(NAME governance.round5_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round5_migration_check.py" check)
-    set_tests_properties(governance.round5_migration PROPERTIES PASS_REGULAR_EXPRESSION "round5 migration: OK" TIMEOUT 300)
-    add_test(NAME governance.round5_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round5_migration.py")
-    set_tests_properties(governance.round5_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
     # MG-851: the handoff case runs `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
     set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600
@@ -81,12 +63,13 @@ if(Python3_FOUND)
     # and the Round 6 migration audit (Round 5 archive, active plan, id map, manifest, ledger states, path rules)
     add_test(NAME governance.ledger_extend_round6 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round6.py")
     set_tests_properties(governance.ledger_extend_round6 PROPERTIES TIMEOUT 600)
-    add_test(NAME governance.round6_migration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_migration.py")
-    set_tests_properties(governance.round6_migration PROPERTIES TIMEOUT 600)
+    # MG-644 governance.round6_migration: mg_repo_check round6-migration, tests/repo_check/batches/r6-291.cmake (MG-867).
     # Round 6 amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,
     # id map, plans and ledger: refusals, dry run, idempotence, earlier records unchanged, audit, pre-amend helpers
     add_test(NAME governance.round6_amend_sequence COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_amend_sequence.py")
-    set_tests_properties(governance.round6_amend_sequence PROPERTIES TIMEOUT 600)
+    # MG-867: the audit case runs `mg_repo_check round6-migration` (binary path in MG_REPO_CHECK_EXE)
+    set_tests_properties(governance.round6_amend_sequence PROPERTIES TIMEOUT 600
+        ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
     # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
     # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
     add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
@@ -128,10 +111,7 @@ if(Python3_FOUND)
     # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
     # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
-    # MG-290: research backlog (items, evidence, sources, before/after measurements against the committed reports)
-    add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
-    set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
-    add_test(NAME governance.research_backlog_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_backlog.py")
+    # MG-867 (R6-291): the MG-290 research backlog check is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
     # MG-317: Round 3 workspace ADR (alternatives, single authority, ownership table, rules) and its negative fixture.
     add_test(NAME governance.workspace_adr COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py")
     set_tests_properties(governance.workspace_adr PROPERTIES PASS_REGULAR_EXPRESSION "workspace_adr_check: OK")
@@ -153,24 +133,11 @@ if(Python3_FOUND)
     # MG-608 governance.round4_accessibility_gate(_negative): mg_repo_check round4-accessibility-gate,
     # tests/repo_check/batches/r6-279.cmake (MG-855).
     # MG-495 governance.provider_privacy(_negative): mg_repo_check provider-privacy, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
-    # pending features are listed as next actions and only integrity errors fail)
-    add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
-    set_tests_properties(governance.final_reconcile_negative PROPERTIES TIMEOUT 600)
-    add_test(NAME governance.final_reconcile COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/final_reconcile.py" verify)
-    set_tests_properties(governance.final_reconcile PROPERTIES PASS_REGULAR_EXPRESSION "final reconciliation: (incomplete|complete)" TIMEOUT 300)
-    # MG-580: final reconciliation over all 581 IDs when the ledger declares the Round 3 extension (synthetic 581-ID
-    # repositories; the MG-301 suite above stays unchanged)
-    add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
-    set_tests_properties(governance.final_reconcile_round3_negative PROPERTIES TIMEOUT 900)
-    # MG-610: Round 4 summary of the final reconciliation (611-ID synthetic repositories: incomplete while MG-607/609/610
-    # are pending, complete once they pass, owner checks never counted as passed, R13)
-    add_test(NAME governance.final_reconcile_round4_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round4.py")
-    set_tests_properties(governance.final_reconcile_round4_negative PROPERTIES TIMEOUT 900)
+    # MG-867 (R6-291): the final reconciliation (MG-301, MG-580, MG-610) is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
     # MG-584: governance.ia_catalogue(_negative) moved to tests/repo_check/batches/r6-268.cmake (MG-844).
     # MG-571 governance.release_readiness(_negative): mg_repo_check release-readiness, tests/repo_check/batches/r6-282.cmake (MG-857).
-    # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): final_reconcile, release_readiness and the Round 5 handoff and
-    # migration checks run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
+    # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): the remaining read-only reconciliation tools (release readiness
+    # summary, Round 5 handoff) run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
     # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
     add_test(NAME governance.reconcile_no_side_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.py")
     # MG-851: the Round 5 handoff check is `mg_repo_check round5-handoff` (binary path in MG_REPO_CHECK_EXE)

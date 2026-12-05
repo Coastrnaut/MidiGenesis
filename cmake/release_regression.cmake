@@ -1,12 +1,12 @@
 # MG-297 offline release regression (MG-857, R6-282: was scripts/release_regression.ps1): full native build, tests,
 # package and offline no-network proof, one manifest.
 #
-#   cmake -P cmake/release_regression.cmake                                   # mid-round
-#   cmake -DREQUIRE_COMPLETE_MAPPING=ON -P cmake/release_regression.cmake     # final run
+#   cmake -P cmake/release_regression.cmake
 #   options: -DOUT_DIR=<dir> (default .autonomy/evidence/MG-297/<run-id>), -DKEEP_PACKAGE=ON, -DJOBS=<n> (16)
 #
 # Steps (fixed order): configure, build-debug, build-release, test-release, core-configure, core-build, core-test,
-# package, package-check, offline-smoke, evidence-map. Debug is built but its tests are not run (owner decision); the
+# package, package-check, offline-smoke (the evidence-map step went with the retired round-2 evidence map, MG-867;
+# docs/lab/engineering/rounds/round6/retired-checks.md). Debug is built but its tests are not run (owner decision); the
 # manifest says so. Each step's raw output (stdout and stderr) goes to <OUT_DIR>/<step>.log; the manifest records
 # command, status, exit code, SHA-256 of the log, duration and finish time, plus source revision, dirty flag and tool
 # versions (schema midigenesis.release-regression, version 1, the keys of the former script). A step passes only on
@@ -221,12 +221,6 @@ macro(step_command name)
             "-DMG_RR_EXE=${build_dir}/Release/mg_repo_check.exe" "-DMG_RR_MCP=${mcp}" "-DMG_RR_QT_BIN=${qt_bin}"
             "-DMG_RR_OUT=${OUT_DIR}/offline-smoke.json" "-DMG_RR_PYTHON=${MG_RR_PY}" "-DMG_RR_ROOT=${repo}"
             -P "${CMAKE_CURRENT_LIST_FILE}")
-    elseif("${name}" STREQUAL "evidence-map")
-        set(step_cmd "${MG_RR_PY}" -I scripts/evidence_map.py check --out "${OUT_DIR}/evidence-map.json"
-            --md "${OUT_DIR}/evidence-map.md")
-        if(REQUIRE_COMPLETE_MAPPING)
-            list(APPEND step_cmd --release)
-        endif()
     endif()
     set(step_display "")
     set(_first TRUE)
@@ -284,16 +278,10 @@ foreach(kv "os=${os_name} ${os_release} ${os_version}" "cmake=${v_cmake}" "ctest
     endif()
     string(APPEND env_json "    \"${k}\": ${jv}")
 endforeach()
-if(REQUIRE_COMPLETE_MAPPING)
-    set(map_mode release)
-else()
-    set(map_mode default)
-endif()
 set(notes_json "")
 foreach(n "debug tests skipped by owner decision (Debug is built)"
         "package built and extracted in a temporary directory under build/release-regression (untracked), removed unless KEEP_PACKAGE"
-        "MCP server is not shipped in the package; offline-smoke runs the Release build-tree server (origin recorded)"
-        "evidence map mode: ${map_mode}")
+        "MCP server is not shipped in the package; offline-smoke runs the Release build-tree server (origin recorded)")
     jstr(jn "${n}")
     if(notes_json)
         string(APPEND notes_json ",\n")
@@ -329,7 +317,7 @@ endmacro()
 
 set(temp_steps package package-check offline-smoke)
 foreach(name configure build-debug build-release test-release core-configure core-build core-test package package-check
-        offline-smoke evidence-map)
+        offline-smoke)
     step_command(${name})
     jstr(jname "${name}")
     jstr(jcmd "${step_display}")

@@ -518,7 +518,7 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
     lines.push_back("amended round 6: " + n + " records appended pending (" + span + ", amendment " + am->name + "); " +
                     std::to_string(am->baseCount) + " prior records unchanged");
     lines.push_back("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
-                    "python -I scripts/round6_migration_check.py check");
+                    "ctest --preset windows-msvc-release -R governance.round6_migration");
     return 0;
 }
 
