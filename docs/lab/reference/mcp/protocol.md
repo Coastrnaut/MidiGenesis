@@ -72,7 +72,7 @@ about the real Claude applications are documented only, except row 11, which a r
 | 8 | Any client sending a JSON-RPC batch | `-32600` | tested: same |
 | 9 | Malformed envelopes (null/bool/fractional id, wrong `jsonrpc`, client response, non-object params, parse error) | `-32600` / `-32602` / `-32700`, invalid notifications silent | tested: same |
 | 10 | Claude Code, v2 or v1 runtime | expected modern path (row 1) or legacy path (rows 5-7) | documented only (P9) for both client runtimes (v2: 2026-07-28; v1: legacy rows 5-7); the observed session (row 11) did not record the negotiated revision |
-| 11 | Claude Code 2.1.312 (headless, Windows, 2026-11-30) | handshake, tools/list and six read-only tool calls served | **observed** by the owner: `.autonomy/evidence/MG-201/real-client-session/claude-code-session.json`; tool names reach the model with dots replaced by underscores (MG-198, [host-configuration.md](../../../mcp/host-configuration.md)) |
+| 11 | Claude Code 2.1.312 (headless, Windows, 2026-11-30) | handshake, tools/list and six read-only tool calls served | **observed** by the owner: `.autonomy/evidence/MG-201/real-client-session/claude-code-session.json`; tool names reach the model with dots replaced by underscores (MG-198, [host-configuration.md](host-configuration.md)) |
 | 12 | Claude Desktop (revision not documented) | expected legacy or modern path depending on its SDK | documented only (P10), no handshake observed |
 
 Process-level rows (MG-184): the built `midigenesis_mcp` executable is run with stdin from a recorded session and stdout/stderr
@@ -533,7 +533,7 @@ Symbolic metric movement only; no listening and no quality judgement.
 
 ## Registering the server (MG-198)
 
-See [host-configuration.md](../../../mcp/host-configuration.md): install a copy outside the build tree, then
+See [host-configuration.md](host-configuration.md): install a copy outside the build tree, then
 `midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all [--root DIR]... [--grant CAP]...` prints the
 `claude mcp add` command, the `.mcp.json` document and the Claude Desktop `claude_desktop_config.json` document (absolute paths,
 Windows quoting) and the host-side tool names (`mcp__midigenesis__<tool>` with dots replaced by underscores) for allow-lists.

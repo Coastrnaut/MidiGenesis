@@ -49,7 +49,7 @@ compare-and-commit path:
 **No competing authority.** Two construct rules keep it that way: `workspace-writes-service-only` (only the service and
 the storage implementations call the store's write operations) and `workspace-open-hosts-only` (only the storage
 adapter, the studio document and the workspace command line open workspace databases or project locks). Every edit
-path is listed in the [edit-path inventory](../lab/engineering/rounds/round3/architecture/edit-paths.md) and checked against the tree by
+path is listed in the [edit-path inventory](../../engineering/rounds/round3/architecture/edit-paths.md) and checked against the tree by
 `mg_repo_check edit-paths` (CTest `governance.edit_paths`). Legacy paths that do not write workspace songs remain:
 the `midigenesis` command line with `.mgproj` files, the in-memory MCP sessions of the stdio tool server, and the older
 in-memory composer session panel. A new front end calls the service, directly or through the shared command contract.
@@ -148,15 +148,15 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 | ADR | Decision |
 |---|---|
-| ADR 0001 | [Qt-free, network-free core](../lab/reference/architecture/adr/0001-qt-free-network-free-core.md) |
-| ADR 0002 | [MGL in the core](../lab/reference/architecture/adr/0002-mgl-in-core.md) |
-| ADR 0003 | [Orchestration state in the core](../lab/reference/architecture/adr/0003-orchestration-state-in-core.md) |
-| ADR 0004 | [Provider transport in the service layer](../lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md) |
-| ADR 0005 | [MCP tool service as a separate process](../lab/reference/architecture/adr/0005-mcp-tool-service-process.md) |
-| ADR 0006 | [Command line and studio composition](../lab/reference/architecture/adr/0006-cli-and-studio-composition.md) |
-| ADR 0007 | [Unified provider factory](../lab/reference/architecture/adr/0007-unified-provider-factory.md) |
-| ADR 0008 | [Workspace single authority and checked boundaries](../lab/reference/architecture/adr/0008-workspace-single-authority.md) |
-| ADR R3-0001 | [One authoritative song workspace database with Qt-free contracts](../lab/engineering/rounds/round3/adr/0001-workspace.md) |
+| ADR 0001 | [Qt-free, network-free core](../architecture/adr/0001-qt-free-network-free-core.md) |
+| ADR 0002 | [MGL in the core](../architecture/adr/0002-mgl-in-core.md) |
+| ADR 0003 | [Orchestration state in the core](../architecture/adr/0003-orchestration-state-in-core.md) |
+| ADR 0004 | [Provider transport in the service layer](../architecture/adr/0004-provider-transport-in-service-layer.md) |
+| ADR 0005 | [MCP tool service as a separate process](../architecture/adr/0005-mcp-tool-service-process.md) |
+| ADR 0006 | [Command line and studio composition](../architecture/adr/0006-cli-and-studio-composition.md) |
+| ADR 0007 | [Unified provider factory](../architecture/adr/0007-unified-provider-factory.md) |
+| ADR 0008 | [Workspace single authority and checked boundaries](../architecture/adr/0008-workspace-single-authority.md) |
+| ADR R3-0001 | [One authoritative song workspace database with Qt-free contracts](../../engineering/rounds/round3/adr/0001-workspace.md) |
 
 ## Limitations
 
@@ -168,9 +168,9 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 ## Related documents
 
-- [Architecture boundaries](../architecture/boundaries.md) and [edit-path inventory](../lab/engineering/rounds/round3/architecture/edit-paths.md).
-- [AI composer guide](ai-composer.md) and [privacy and security guide](privacy-security.md).
-- [Build guide](build.md) and [workspace command line](workspace-cli.md).
+- [Architecture boundaries](../architecture/boundaries.md) and [edit-path inventory](../../engineering/rounds/round3/architecture/edit-paths.md).
+- [AI composer guide](../../../guides/ai-composer.md) and [privacy and security guide](../../../guides/privacy-security.md).
+- [Build guide](../../../guides/build.md) and [workspace command line](workspace-cli.md).
 
 ## Source facts
 

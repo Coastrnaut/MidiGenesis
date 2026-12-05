@@ -13,7 +13,7 @@ profiles that combine them (both numbers are compared with the built tool by the
 | [engine-limits.md](engine-limits.md) | Measured minimum section bars and register span of every engine, and the per-section fallback chains (MG-636, freshness-tested) |
 | [fixtures.json](../../../catalog/fixtures.json) | Fixture fingerprint of every strategy; `catalog.cli_reachability` reruns each id from the CLI |
 | [Genre profiles](../guides/genre-profiles.md) | Every profile: family, metre, tempo, form and engines |
-| [Generator browser](../../../guides/generator-browser.md), [pipelines](../guides/generator-pipelines.md) | Searching, previewing and chaining strategies |
+| [Generator browser](../guides/generator-browser.md), [pipelines](../guides/generator-pipelines.md) | Searching, previewing and chaining strategies |
 
 ## Look up and try a strategy
 

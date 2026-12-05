@@ -1,8 +1,8 @@
 # Tutorial: your first song
 
-This tutorial assumes a Release build ([build guide](build.md)). Every command block marked as a console session
+This tutorial assumes a Release build ([build guide](../../../guides/build.md)). Every command block marked as a console session
 below is run by the documentation checker (`mg_repo_check docs-check`, CTest `docs.check`) against the current build, in
-an empty folder that holds a copy of [examples/](../../examples/README.md); the output lines shown are checked, and
+an empty folder that holds a copy of [examples/](../../../../examples/README.md); the output lines shown are checked, and
 `...` stands for text that differs between runs or machines (paths, timings).
 
 ## Part 1: command line
@@ -24,7 +24,7 @@ wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 ```
 
 - `--preset` picks one of the <!--count:presets-->57 genre profiles (`midigenesis presets` lists them; see the
-  [engines guide](engines.md#genre-presets-and-profiles)).
+  [engines guide](../../../guides/engines.md#genre-presets-and-profiles)).
 - `--key` takes `NOTE:scale`, for example `D:minor`, `F#:dorian` or `C` (major).
 - `--form` overrides the preset form with `label:bars,...`, for example `--form "a1:8,a2:8,b:8,a3:8"`.
 - `--title` sets the song title; `--strategy ROLE=ID` picks a catalog strategy for a role.
@@ -108,7 +108,7 @@ per track, all with the same tempo map), `variations\` (alternative melody, bass
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
 `generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
 checks this bundle in CTest. An import into REAPER has been observed by an automated check; other DAWs have not been observed
-([DAW compatibility](../lab/reference/guides/daw-compatibility.md)).
+([DAW compatibility](daw-compatibility.md)).
 
 ### 4. Batch, audiovisual package
 
@@ -120,10 +120,10 @@ bundle ...Synthwave sketch files=18
 batch done=3 failed=0
 ```
 
-See [examples/](../../examples/README.md) for the config format. Batch bundles skip `preview.wav`.
+See [examples/](../../../../examples/README.md) for the config format. Batch bundles skip `preview.wav`.
 
 `av` writes an audiovisual package (MIDI, preview audio, visual events) plus the frame-accurate visual feed used by
-the projectM bridge ([visual bridge](../lab/reference/guides/visual-bridge.md)):
+the projectM bridge ([visual bridge](visual-bridge.md)):
 
 ```console mg-verify
 $ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out short.mid --project short.mgproj
@@ -143,13 +143,13 @@ $ midigenesis presets
 57 presets
 ```
 
-The catalog is described in [the strategy catalog](../lab/reference/catalog/README.md); plans in MGL are covered in the
-[MGL reference](../mgl/README.md), and short pieces made this way are in [sample compositions](../samples/README.md).
+The catalog is described in [the strategy catalog](../catalog/README.md); plans in MGL are covered in the
+[MGL reference](../../../mgl/README.md), and short pieces made this way are in [sample compositions](../../../samples/README.md).
 
 ## Part 2: the studio
 
-The studio walkthrough moved to the [quickstart](quickstart.md) (MG-573): it follows the Studio 2.0 layout that the
+The studio walkthrough moved to the [quickstart](../../../guides/quickstart.md) (MG-573): it follows the Studio 2.0 layout that the
 studio opens with since MG-406 (the Create, Edit, Arrange and Review pages) and checks every menu name and
 key against the current command map. The classic layout described here before is still available with
-`--shell=classic`; its commands are listed in the [keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md). How a song is stored,
-saved and restored is in the [workspace format guide](../lab/reference/guides/workspace-format.md).
+`--shell=classic`; its commands are listed in the [keyboard map](../../engineering/rounds/round3/ux/keyboard.md). How a song is stored,
+saved and restored is in the [workspace format guide](workspace-format.md).

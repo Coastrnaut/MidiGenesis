@@ -1,6 +1,6 @@
 # MCP end-to-end: compose, analyze, revise and export through the server
 
-Feature MG-201. Host setup: [host-configuration.md](../../../mcp/host-configuration.md). Protocol and bounds: [protocol.md](protocol.md).
+Feature MG-201. Host setup: [host-configuration.md](host-configuration.md). Protocol and bounds: [protocol.md](protocol.md).
 
 ## Two kinds of evidence, kept apart
 

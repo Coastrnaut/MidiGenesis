@@ -49,7 +49,7 @@ Request: `{"schema": "mg.studio.cli/1" (optional), "command": "<words>", "params
 `base_revision` must be the head revision of the addressed branch (`params.branch`, default `main`), otherwise the
 command is refused with `ws.service.stale` (exit 7) and nothing is written.
 
-Response (schema: [schema/studio-envelope.schema.json](schema/studio-envelope.schema.json)):
+Response (schema: [schema/studio-envelope.schema.json](../../../cli/schema/studio-envelope.schema.json)):
 
 ```json
 {"command": "snapshot", "content_hash": "...", "dry_run": false, "ok": true, "result": {...},
@@ -78,7 +78,7 @@ take the project lock and are refused while another session holds it.
 
 Every registered command and its contract (parameter and output schemas, outcome values, side-effect class, needs,
 exit codes and runnable examples) is listed by `studio --help --json` (one envelope, command `help`; `studio <group>
---help --json` lists one group) and in the generated [command catalog](../lab/reference/cli/command-catalog.md). Parameters that do not match
+--help --json` lists one group) and in the generated [command catalog](command-catalog.md). Parameters that do not match
 the command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes

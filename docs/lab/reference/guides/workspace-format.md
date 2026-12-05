@@ -2,7 +2,7 @@
 
 MG-572. How MidiGenesis stores a song: the folder, the database tables and the migration that created each one, how a
 change becomes a version, what happens after a crash, backups, the portable archive, schema upgrades, and the procedure
-for getting a song back from a backup. The commands are in the [workspace command line guide](../../../guides/workspace-cli.md); this
+for getting a song back from a backup. The commands are in the [workspace command line guide](workspace-cli.md); this
 guide explains the format they work on.
 
 Every `mg-verify` example below is run by CTest `docs.check` against the built `midigenesis_ws` in an empty scratch
@@ -216,7 +216,7 @@ process by CTest `workspace.ws_cli_process`; damaged-copy validation (exit 5) by
 
 ## Related
 
-- [Workspace command line](../../../guides/workspace-cli.md): every `midigenesis_ws` command and exit code.
+- [Workspace command line](workspace-cli.md): every `midigenesis_ws` command and exit code.
 - [Troubleshooting](../../../guides/troubleshooting.md).
 - [ADR R3-0001](../../engineering/rounds/round3/adr/0001-workspace.md): why one SQLite workspace, durability and identity rules.
 - AI composer sessions, privacy and the developer architecture have their own guides (MG-575..MG-577).

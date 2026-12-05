@@ -1,7 +1,7 @@
 # Architecture boundaries (MG-009)
 
 Checked against the code 2026-12-04. The diagram below is the MG-009 (Round 1) picture; the Round 2 table and the
-ADR list below are kept current, and the machine-readable layer contract is [dependency-rules.json](dependency-rules.json).
+ADR list below are kept current, and the machine-readable layer contract is [dependency-rules.json](../../../architecture/dependency-rules.json).
 
 For the Round 3 picture (workspace service, command layers, state graphs, render backends, extension contracts and
 every dependency rule with its ADR), see the [developer architecture guide](../guides/developer-architecture.md).
@@ -43,7 +43,7 @@ Enforcement:
 ## Round 2 layers (MG-143)
 
 Round 2 adds the Music Genesis Language, composer orchestration, provider transport and an MCP tool
-service. The layer contract is machine-readable in [dependency-rules.json](dependency-rules.json) and
+service. The layer contract is machine-readable in [dependency-rules.json](../../../architecture/dependency-rules.json) and
 enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every preset).
 
 | Layer | Contents | May depend on |
@@ -60,11 +60,11 @@ enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every
 
 Decisions and their rules:
 
-- [ADR 0001](../lab/reference/architecture/adr/0001-qt-free-network-free-core.md): the core is Qt-free and network-free.
-- [ADR 0002](../lab/reference/architecture/adr/0002-mgl-in-core.md): MGL lives in the core.
-- [ADR 0003](../lab/reference/architecture/adr/0003-orchestration-state-in-core.md): orchestration state lives in the core; providers are reached through an interface.
-- [ADR 0004](../lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md): provider transport lives in the Qt service layer.
-- [ADR 0005](../lab/reference/architecture/adr/0005-mcp-tool-service-process.md): the MCP tool service is a separate headless process.
-- [ADR 0006](../lab/reference/architecture/adr/0006-cli-and-studio-composition.md): the CLI uses the core only; the studio composes all layers.
-- [ADR 0007](../lab/reference/architecture/adr/0007-unified-provider-factory.md): one provider factory builds every outbound model request.
-- [ADR 0008](../lab/reference/architecture/adr/0008-workspace-single-authority.md): one authority for song versions; storage and workspace CLI layers.
+- [ADR 0001](adr/0001-qt-free-network-free-core.md): the core is Qt-free and network-free.
+- [ADR 0002](adr/0002-mgl-in-core.md): MGL lives in the core.
+- [ADR 0003](adr/0003-orchestration-state-in-core.md): orchestration state lives in the core; providers are reached through an interface.
+- [ADR 0004](adr/0004-provider-transport-in-service-layer.md): provider transport lives in the Qt service layer.
+- [ADR 0005](adr/0005-mcp-tool-service-process.md): the MCP tool service is a separate headless process.
+- [ADR 0006](adr/0006-cli-and-studio-composition.md): the CLI uses the core only; the studio composes all layers.
+- [ADR 0007](adr/0007-unified-provider-factory.md): one provider factory builds every outbound model request.
+- [ADR 0008](adr/0008-workspace-single-authority.md): one authority for song versions; storage and workspace CLI layers.

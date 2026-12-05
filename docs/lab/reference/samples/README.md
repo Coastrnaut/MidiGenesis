@@ -53,5 +53,5 @@ tracks=4 ppq=480
 ```
 
 The same seed and arguments always give the same bytes; a different `--seed` gives a different piece in the same
-style. See the [tutorial](../../../guides/tutorial.md) for the full workflow and the [MGL reference](../../../mgl/README.md) for
+style. See the [tutorial](../guides/tutorial.md) for the full workflow and the [MGL reference](../../../mgl/README.md) for
 the plan language.
