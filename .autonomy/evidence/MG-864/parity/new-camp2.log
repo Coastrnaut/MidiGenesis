@@ -1,0 +1,6 @@
+job techno-1 done 2/4 score=0.657876 generations=2 wall_s=0.0076152 best_sha256=08a2670a1adeff0e84225337077a101f1df7363ac3defab4249b9bbe332d5c71
+job jazz-1 done 3/4 score=0.750032 generations=2 wall_s=0.0061648 best_sha256=db13f09ed97b8d1b954f52858a860033fc8e96b7d480613e977ff887f4a18d67
+job ambient-1 done 4/4 score=0.746849 generations=2 wall_s=0.0058988 best_sha256=fcf9991e9093b1e3ca728d44f0deddbc899a40d22a4feb577956e09b80d98308
+campaign status=complete stop=complete completed=4/4 ran=3 resumed wall_s=0.0246802 cpu_user_s=0.015625 cpu_kernel_s=0 cpu_source=GetProcessTimes total_wall_s=0.0366488 sessions=2
+measurement summary: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/meas-new/phase2-summary.json
+wall_s=0.063 exit=0

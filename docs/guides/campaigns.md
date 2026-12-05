@@ -71,18 +71,23 @@ run (`determinism-check.json`).
 - **In the engine** (`campaign_report.json`): wall seconds from a steady clock, and process CPU user and
   kernel seconds from `GetProcessTimes`. On other platforms the source is `std::clock`, which doesn't
   separate kernel time. Windows CPU times have a granularity of about 15.6 ms.
-- **Externally** (`scripts/run-campaign.ps1`): wall time; the process CPU percentage, sampled once per
-  interval (default 1 s); working set; and, if `nvidia-smi` exists, GPU utilization and memory use.
+- **Externally** (`cmake/campaign.cmake`): the wall time of the whole CLI run, measured by the runner, plus the
+  engine's own report (status, jobs and CPU totals) copied into the summary.
 
 ```powershell
-.\scripts\run-campaign.ps1 -Config campaign.json -Dir build\camp -MaxJobs 3 -OutDir meas -Label phase1
-.\scripts\run-campaign.ps1 -Resume -Dir build\camp -OutDir meas -Label phase2
+cmake -DCONFIG=campaign.json -DDIR=build/camp -DMAX_JOBS=3 -DOUT_DIR=meas -DLABEL=phase1 -P cmake/campaign.cmake
+cmake -DRESUME=ON -DDIR=build/camp -DOUT_DIR=meas -DLABEL=phase2 -P cmake/campaign.cmake
 ```
 
-The script writes `<label>-samples.csv`, `<label>-summary.json` and the CLI's stdout and stderr. The
-MidiGenesis engine runs on the CPU only, on a single thread. GPU values cover the whole device, so they
-include other processes. A GPU reading near zero is the expected result; it is not a sign that the GPU
-does any work for MidiGenesis.
+The runner writes `<label>-summary.json` and the CLI's stdout and stderr (`<label>-stdout.log`,
+`<label>-stderr.log`), and exits with the campaign's exit code (1 if it stopped the campaign at its `TIMEOUT`, default
+86400 s; 2 if it refused to start). It is a portable CMake script, so it no longer samples the process CPU percentage
+or the working set once per interval and no longer reads GPU utilization through `nvidia-smi` (these need
+operating-system APIs or an extra tool); the engine's CPU times in `campaign_report.json` remain. The MidiGenesis
+engine runs on the CPU only, on a single thread, so a GPU reading was expected to be near zero anyway.
+
+The recorded run below was measured with the earlier PowerShell runner, which also sampled CPU percentage, working
+set and GPU readings; those columns are historical.
 
 ## Recorded short campaign (2026-11-30, Release build)
 

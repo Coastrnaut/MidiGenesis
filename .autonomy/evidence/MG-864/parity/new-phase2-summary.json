@@ -1,0 +1,34 @@
+{
+  "schema": "midigenesis.campaign-measurement",
+  "label": "phase2",
+  "startedUtc": "2026-12-05T06:12:57Z",
+  "command": "midigenesis campaign --resume C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/camp-new",
+  "exitCode": 0,
+  "wallSecondsMeasuredByScript": 0.063,
+  "logicalProcessors": 32,
+  "campaignReport": {
+  "jobsCompleted" : 4,
+  "jobsRunThisSession" : 3,
+  "jobsTotal" : 4,
+  "resumed" : true,
+  "session" : 
+  {
+    "cpuKernelSeconds" : 0.0,
+    "cpuTimeSource" : "GetProcessTimes",
+    "cpuUserSeconds" : 0.015625,
+    "jobsRun" : 3,
+    "startedUtc" : "2026-12-05T06:12:57Z",
+    "stopReason" : "complete",
+    "wallSeconds" : 0.024680199999999999
+  },
+  "status" : "complete",
+  "stopReason" : "complete",
+  "totals" : 
+  {
+    "cpuKernelSeconds" : 0.0,
+    "cpuUserSeconds" : 0.03125,
+    "wallSeconds" : 0.036648799999999995
+  }
+},
+  "notes": ["All values are measured during this run; nothing is extrapolated.", "The wall time is measured by this runner from CMake timestamps; process CPU times are the engine's own measurement (campaignReport.totals).", "Not measured (they need operating-system APIs or an extra tool): per-interval process CPU and working-set samples and nvidia-smi GPU readings. The MidiGenesis engine does not use the GPU."]
+}

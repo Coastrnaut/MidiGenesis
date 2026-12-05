@@ -145,7 +145,7 @@ verdicts equal on the current tree); CTest `docs.check` keeps the guides' links 
 
 1. **Given** the guides `docs/guides/build.md` and `docs/guides/campaigns.md` and the performance gate notes
    `docs/lab/engineering/rounds/round3/research/performance-gate.md`, **When**
-   the runner test reads them, **Then** each names its `cmake -P cmake/<runner>.cmake` command, states the dropped host
+   the runner test reads them, **Then** each names its `cmake [-D<option>=<value> ...] -P cmake/<runner>.cmake` command, states the dropped host
    sampling, and none names `run-performance-gate.ps1`, `build_timing.ps1` or `run-campaign.ps1`.
 2. **Given** the batch parity record for this feature, **When** `governance.r6_repo_check_batch_parity` runs, **Then**
    it passes: the three PowerShell files no longer exist and every recorded case has equal old and new verdicts.

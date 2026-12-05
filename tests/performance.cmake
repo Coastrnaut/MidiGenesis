@@ -121,6 +121,6 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
         RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
-# MG-551: performance gate. The benchmarks themselves run through scripts/run-performance-gate.ps1 (tens of minutes),
+# MG-551: performance gate. The benchmarks themselves run through cmake/perf_gate.cmake (MG-864; tens of minutes),
 # never in CTest; perf.performance_gate_checker, perf.performance_gate_record and perf.performance_gate_rerun_record
 # (gate rules on fixtures and the recorded gate runs of the baseline host) are in tests/repo_check/batches/r6-276.cmake.

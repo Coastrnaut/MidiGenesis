@@ -1,0 +1,8 @@
+# MG-551 performance gate run-20261205T061305Z-quick, revision 73b171491+working-tree, build build/windows-msvc/Release, mode quick
+frame skipped (ONLY)
+interaction skipped (ONLY)
+memory skipped (ONLY)
+scale skipped (ONLY)
+startup skipped (ONLY)
+studio_baseline baseline --out C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\new-real\run-20261205T061305Z-quick\studio.json --revision 73b171491+working-tree --reps 10  (QT_QPA_PLATFORM=offscreen) -> exit 0 in 8.4 s
+performance_gate run -> exit 1; check -> exit 0

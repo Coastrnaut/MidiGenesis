@@ -267,7 +267,7 @@ run_script(perf_gate.cmake ENV ${GATE_ENV} MG_PERF_STANDIN_MODE=sleep
          "-DQT_BIN=${W}/no-qt")
 set(D4 "${W}/gate/run-20000101T000003Z")
 check(gate.timeout 2 "" PRESENT "${D4}/studio.json.partial" ABSENT "${D4}/studio.json")
-file_has(gate.timeout_line "${D4}/commands.txt" "-> TIMEOUT after 2 s [(]killed after [0-9.]+ s[)]; its metrics are not measured")
+file_has(gate.timeout_line "${D4}/commands.txt" "-> TIMEOUT after 2 s [(]killed after [0-9.]+ s[)]. its metrics are not measured")
 
 run_script(perf_gate.cmake DEFS "-DBUILD=${B3}" "-DOUT=${W}/gate" -DSTAMP=20000101T000004Z "-DQT_BIN=${W}/no-qt")
 check(gate.missing_executable 2 "check exit 1")
@@ -354,7 +354,7 @@ endif()
 set(CFG "${MG_ROOT}/tests/fixtures/campaign_small.json")
 run_script(campaign.cmake DEFS "-DEXE=${MG_CLI}" "-DCONFIG=${CFG}" "-DDIR=${W}/camp" -DMAX_JOBS=1
     "-DOUT_DIR=${W}/meas" -DLABEL=phase1)
-check(campaign.start 0 "measurement summary: .*phase1-summary\\.json" PRESENT "${W}/meas/phase1-summary.json"
+check(campaign.start 0 "measurement summary: .*phase1-summary[.]json" PRESENT "${W}/meas/phase1-summary.json"
     "${W}/meas/phase1-stdout.log" "${W}/meas/phase1-stderr.log")
 if(EXISTS "${W}/meas/phase1-summary.json")
     file(READ "${W}/meas/phase1-summary.json" sj)
@@ -400,12 +400,13 @@ if(EXISTS "${W}/meas/slow-summary.json")
 endif()
 
 # ---- guides and portability (User Story 4) --------------------------------------------------------------------------
-file_has(guides.build "${MG_ROOT}/docs/guides/build.md" "cmake -P cmake/build_timing\\.cmake" "CPU load"
+# Each guide names its command (`cmake [-D<option>=<value> ...] -P cmake/<runner>.cmake`) and the dropped sampling.
+file_has(guides.build "${MG_ROOT}/docs/guides/build.md" "cmake -D[^`]* -P cmake/build_timing[.]cmake" "CPU load"
     "concurrent compiler processes")
-file_has(guides.campaigns "${MG_ROOT}/docs/guides/campaigns.md" "cmake -P cmake/campaign\\.cmake" "nvidia-smi"
+file_has(guides.campaigns "${MG_ROOT}/docs/guides/campaigns.md" "cmake -D[^\n]* -P cmake/campaign[.]cmake" "nvidia-smi"
     "working set")
 file_has(guides.performance_gate "${MG_ROOT}/docs/lab/engineering/rounds/round3/research/performance-gate.md"
-    "cmake -P cmake/perf_gate\\.cmake")
+    "cmake -P cmake/perf_gate[.]cmake")
 set(gone_rx "run-performance-gate\\.ps1|build_timing\\.ps1|run-campaign\\.ps1")
 set(stale "")
 file(GLOB cmake_files "${MG_ROOT}/cmake/*.cmake")
