@@ -17,11 +17,8 @@ if(Python3_FOUND)
     add_test(NAME governance.sbom COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sbom.py")
     # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
     add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
-    # OD-3 (owner decision 2026-12-01, "Generate full page"): generated Qt third-party attribution page covers every
-    # shipped Qt DLL and plugin; the package ships midigenesis_ws and midigenesis_mcp ("Add both tools, keep DLLs").
-    # RP-178 F8-04: every program a user guide names (also midigenesis_ws_mcp, midigenesis_visualhost) is installed,
-    # required and launched by check_package.py and mapped by sbom.py.
-    add_test(NAME governance.qt_attribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_qt_attribution.py")
+    # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
+    # tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-137 governance.baseline_negative / baseline_integrity: mg_ledger baseline, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-138 governance.active_scope(_negative): mg_repo_check active-scope, tests/repo_check/batches/r6-260.cmake (MG-836).
     # MG-142 governance.ci_evidence: mg_ledger ci-evidence, tests/ledger_cpp/CMakeLists.txt (MG-839).

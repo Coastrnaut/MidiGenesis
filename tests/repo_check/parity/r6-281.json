@@ -1,0 +1,358 @@
+{
+  "batch": "R6-281",
+  "mg": "MG-856",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines; full table in .autonomy/evidence/MG-856/parity.md. check-package/* cases run inside governance.qt_attribution (the qt-attribution self-test calls them); governance.r6_install_without_python is a cmake -P driver.",
+  "checks": [
+    {
+      "check": "qt-attribution",
+      "tests": [
+        "governance.qt_attribution"
+      ],
+      "replaces": [
+        "scripts/qt_attribution.py",
+        "tests/scripts/test_qt_attribution.py",
+        "scripts/check_package.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-generate",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check_passes_with_docs",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "deterministic",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "generates_complete_page",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "missing_page_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8591b3db4afd1d92"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8591b3db4afd1d92"
+          }
+        },
+        {
+          "case": "page_without_license_text_refuses_generation",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "db65089608d13e37"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "db65089608d13e37"
+          }
+        },
+        {
+          "case": "removed_component_section_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a06ad6fa06abe3ee"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a06ad6fa06abe3ee"
+          }
+        },
+        {
+          "case": "stale_page_fails_docs_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "95c0f9aca62c4b8f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "95c0f9aca62c4b8f"
+          }
+        },
+        {
+          "case": "uncovered_plugin_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          }
+        },
+        {
+          "case": "uncovered_qt_dll_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "86bf44acf6254744"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "86bf44acf6254744"
+          }
+        },
+        {
+          "case": "unknown_qt_file_refuses_generation",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "ccec66ea0cc0c51b"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "ccec66ea0cc0c51b"
+          }
+        },
+        {
+          "case": "check-package/current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check-package/package_complete_passes",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check-package/package_developer_qt_path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "abc84695ba25be69"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "abc84695ba25be69"
+          }
+        },
+        {
+          "case": "check-package/package_excluded_component",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fed27df65b1937fb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fed27df65b1937fb"
+          }
+        },
+        {
+          "case": "check-package/package_forbidden_suffix",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "9c2a6996864084b6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "9c2a6996864084b6"
+          }
+        },
+        {
+          "case": "check-package/package_missing_attribution_page",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "81c068289faef4f5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "81c068289faef4f5"
+          }
+        },
+        {
+          "case": "check-package/package_missing_GNU-FDL-1.3.txt",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d88608528d56449d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d88608528d56449d"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_mcp.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "044469921377a2dd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "044469921377a2dd"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_visualhost.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fe79816478a9a866"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fe79816478a9a866"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_ws.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "84c3e0ab461c8130"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "84c3e0ab461c8130"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_ws_mcp.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "743abef39ce00d12"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "743abef39ce00d12"
+          }
+        },
+        {
+          "case": "check-package/package_missing_platform_plugin",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cccbcb16888edb04"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cccbcb16888edb04"
+          }
+        },
+        {
+          "case": "check-package/package_missing_vcruntime140.dll",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6bf42f95d11d7c2c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6bf42f95d11d7c2c"
+          }
+        },
+        {
+          "case": "check-package/package_uncovered_plugin",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          }
+        }
+      ]
+    }
+  ]
+}
