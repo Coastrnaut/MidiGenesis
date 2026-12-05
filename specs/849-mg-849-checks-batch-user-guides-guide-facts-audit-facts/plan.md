@@ -133,4 +133,7 @@ one parity record, as the MG-836 framework prescribes.
 
 ## Known issues
 
-- None at plan time.
+- MEDIUM (analyze F1): docs/lab inventories, profiles and the RP-172 probe tools (research-owned, historical) still
+  name the deleted scripts; FR-007 covers the user guides only.
+- LOW (analyze E1): SC-004 (0 outbound connections) holds by construction (no network code, the driver starts only
+  local product tools); no separate task.
