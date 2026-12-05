@@ -65,3 +65,9 @@ docs/mgl/grammar/* -text
 tests/fixtures/records/** -text
 # RP-179 C12-R1: byte-exact copies of the MG-286 real Claude run read by core.budget_estimate_vs_recorded
 tests/fixtures/r6/spend_safety/mg286/** -text
+# MG-725 (R6-176) frozen theory definitions: the manifest pins the sha256 of the exact LF bytes; the fixtures (SMF binary,
+# JSON and MGL compared byte for byte with a regeneration) and the generator stay byte-exact in every checkout
+docs/lab/engineering/rounds/round6/contracts/theory-definitions.md text eol=lf
+tests/r6/theory/fixtures/** -text
+tests/r6/theory/fixtures/**/*.mid binary
+scripts/experiments/validity.py text eol=lf
