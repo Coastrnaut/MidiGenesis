@@ -126,7 +126,8 @@ no shared helper list changes (the program globs checks/*.cpp).
 
 ## Known issues
 
-- (filled after /speckit-analyze)
+- LOW (analyze E1/E2, applied to tasks): process-start grep and the driver failure message are explicit in T022/T013.
+- LOW: the 10 s / 60 s performance goals are plan targets only, not spec criteria.
 
 ## Complexity Tracking
 
