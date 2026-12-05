@@ -1,0 +1,5 @@
+tests/oracles/bundle_oracle.py
+tests/oracles/smf_reader_independent.py
+tests/oracles/tempo_map_oracle.py
+tests/oracles/visual_adapter.py
+tests/oracles/visual_feed_oracle.py
