@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.release_readiness",
   "version": 1,
-  "ledger_updated_utc": "2026-12-05T17:32:27+00:00",
+  "ledger_updated_utc": "2026-12-05T17:35:27+00:00",
   "verdict": "no-go",
   "areas": [
     {

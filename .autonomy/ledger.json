@@ -67121,17 +67121,17 @@
       "scope": "Own the metric engine behind every registry-wide report: a Qt-free mg_core API that evaluates every registered metric (118 on fc24fa1b; Round 5 mismatch item 13 widens the legacy `midigenesis analyze` output, so this feature builds on that output instead of a 39-metric list) with its family and unknown status, and a seed-variance aggregation that regenerates N seeds for a generator spec and reports per-metric mean, SD and a percentile bootstrap interval. The only new command is `midigenesis_ws studio analyze seeds --spec <generator spec> --n N --json` (R6-061 conventions; file src/cli/studio_analyze_seeds.cpp, collected by the studio_*.cpp glob). `studio analyze --all` is not built here: R6-069 exposes this engine in the studio family (one implementation, no second `analyze --all`); the legacy `midigenesis analyze` stays unchanged",
       "acceptance": "The engine reports every metric in the registry (count equals registry size); `studio analyze seeds --n 5` output is byte-identical across two runs; unknown values are labelled, never zero; no `analyze --all` code path exists outside this engine; `ctest --preset windows-msvc-release -R \"^(core\\.r6_registry_report|core\\.r6_seed_variance|cli\\.r6_studio_analyze_seeds)\"` passes",
       "state": "pass",
-      "attempts": 1,
+      "attempts": 3,
       "source_revision": "2a5a225eee3842c0eac7b0ed7b0e5ba58bc7e34e",
       "started_utc": "2026-12-05T14:41:29+00:00",
-      "updated_utc": "2026-12-05T17:32:26+00:00",
+      "updated_utc": "2026-12-05T17:35:25+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
           "exit_code": 0,
           "log": ".autonomy/evidence/MG-667/20261205T165953Z/configure.log",
-          "log_sha256": "96e3a0c600ee1c3a7b5f351fc381a6d236c47323d3c4189340a7b88e31baf959",
+          "log_sha256": "467c6a89c4eb1ee75d8c796046a49f22f36dc07467cd9a73311a4b4589479db4",
           "kind": "native-windows",
           "run_id": "20261205T165953Z",
           "tests": ".*"
@@ -67161,7 +67161,7 @@
           "command": "cmake --preset windows-msvc-core",
           "exit_code": 0,
           "log": ".autonomy/evidence/MG-667/20261205T165953Z/core-configure.log",
-          "log_sha256": "4fc03f55e6875babd47d2f6d5d6495d8affa14e9e2c5bf63cd0e1e65a3bfb9b1",
+          "log_sha256": "61cb5094f7179934df04b0e1c8f865fe1bebec7cb419c682c88ced12d9d8728c",
           "kind": "native-windows",
           "run_id": "20261205T165953Z",
           "tests": ".*"
@@ -67684,17 +67684,17 @@
       "scope": "Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table, reachable as `studio audit export --out F` (RP-169 U7; result {calls[{provider,class,stop_reason,tokens,usd,millis}]}, content-free and sorted; JSON output (R6-061 envelope) and exit codes from the one R6-061 table (0 ok, 2 usage, 3 io; verdicts in result.outcome))",
       "acceptance": "New fields present for mock calls; export contains no prompt text or credentials; `studio audit export` gives byte-identical output twice and exits 3 on an unwritable path; `ctest --preset windows-msvc-release -R \"^(core\\.r6_audit_fields|cli\\.r6_audit_export)\"` passes",
       "state": "pass",
-      "attempts": 1,
+      "attempts": 3,
       "source_revision": "2a5a225eee3842c0eac7b0ed7b0e5ba58bc7e34e",
       "started_utc": "2026-12-05T14:41:26+00:00",
-      "updated_utc": "2026-12-05T17:32:02+00:00",
+      "updated_utc": "2026-12-05T17:35:25+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
           "exit_code": 0,
           "log": ".autonomy/evidence/MG-667/20261205T165953Z/configure.log",
-          "log_sha256": "96e3a0c600ee1c3a7b5f351fc381a6d236c47323d3c4189340a7b88e31baf959",
+          "log_sha256": "467c6a89c4eb1ee75d8c796046a49f22f36dc07467cd9a73311a4b4589479db4",
           "kind": "native-windows",
           "run_id": "20261205T165953Z",
           "tests": ".*"
@@ -67724,7 +67724,7 @@
           "command": "cmake --preset windows-msvc-core",
           "exit_code": 0,
           "log": ".autonomy/evidence/MG-667/20261205T165953Z/core-configure.log",
-          "log_sha256": "4fc03f55e6875babd47d2f6d5d6495d8affa14e9e2c5bf63cd0e1e65a3bfb9b1",
+          "log_sha256": "61cb5094f7179934df04b0e1c8f865fe1bebec7cb419c682c88ced12d9d8728c",
           "kind": "native-windows",
           "run_id": "20261205T165953Z",
           "tests": ".*"
@@ -78448,18 +78448,18 @@
       "spec_path": "specs/869-mg-869-close-no-python-or-powershell-tooling-outside-th",
       "scope": "Add governance.r6_no_python_tooling: `git ls-files '*.py' '*.ps1'` may list only the allowed places, each with its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** (frozen evidence measurements), scripts/r6/** and the tests/r6 folders that test it (the Round 6 experiment and paper-evidence pipeline, owner's experiments exception), scripts/daw/ableton/** (Live runs it), scripts/owner/hyperv-clean-vm.ps1 (Hyper-V). Remove the run-gates.ps1 and agent_slot.ps1 wrappers and any `runpy` stubs; write scripts/README.md (what is left and why); switch CLAUDE.md (engineering sections, command names only), CONTRIBUTING.md and the guides to `cmake --workflow --preset gate`, `cmake -P cmake/agent_slot.cmake` and mg_ledger, with their docs checks. The guard then holds the rule for every later feature. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "a planted scripts/new_check.py and a planted tests/foo/bar.ps1 fail the guard; the current tree passes; CLAUDE.md, CONTRIBUTING.md and the guides name no deleted script (docs checks pass); tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_no_python_tooling|governance\\.r6_no_python_tooling_selftest)\"` passes",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 3,
       "source_revision": "2a5a225eee3842c0eac7b0ed7b0e5ba58bc7e34e",
       "started_utc": "2026-12-05T14:57:21+00:00",
-      "updated_utc": "2026-12-05T17:32:25+00:00",
+      "updated_utc": "2026-12-05T17:35:26+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
           "exit_code": 0,
           "log": ".autonomy/evidence/MG-667/20261205T165953Z/configure.log",
-          "log_sha256": "96e3a0c600ee1c3a7b5f351fc381a6d236c47323d3c4189340a7b88e31baf959",
+          "log_sha256": "467c6a89c4eb1ee75d8c796046a49f22f36dc07467cd9a73311a4b4589479db4",
           "kind": "native-windows",
           "run_id": "20261205T165953Z",
           "tests": ".*"
@@ -78489,7 +78489,7 @@
           "command": "cmake --preset windows-msvc-core",
           "exit_code": 0,
           "log": ".autonomy/evidence/MG-667/20261205T165953Z/core-configure.log",
-          "log_sha256": "4fc03f55e6875babd47d2f6d5d6495d8affa14e9e2c5bf63cd0e1e65a3bfb9b1",
+          "log_sha256": "61cb5094f7179934df04b0e1c8f865fe1bebec7cb419c682c88ced12d9d8728c",
           "kind": "native-windows",
           "run_id": "20261205T165953Z",
           "tests": ".*"
@@ -78519,7 +78519,7 @@
         ".autonomy/evidence/MG-667/20261205T165953Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "owner 2026-12-05: MG-869 pulled forward ahead of MG-866 (MG-866 still waits on its 12 product predecessors); disjoint files; gate AQ 2a5a225e",
       "notes": [
         "R6 id: R6-293",
         "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-293",
@@ -78538,7 +78538,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T17:32:27+00:00",
+  "updated_utc": "2026-12-05T17:35:27+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
