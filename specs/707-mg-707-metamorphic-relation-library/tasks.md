@@ -44,7 +44,7 @@ without it (it does not link or reports failures against a stub).
 
 ## Phase 5: Polish and cross-cutting
 
-- [ ] T016 Update `docs/lab/engineering/rounds/round6/contracts/metamorphic-relations.md` if implementation details changed (reason codes, grids, observed coverage summary)
+- [X] T016 Update `docs/lab/engineering/rounds/round6/contracts/metamorphic-relations.md` if implementation details changed (reason codes, grids, observed coverage summary)
 - [ ] T017 `git merge main` (commit at once), configure, Release build, test-count check `ctest --preset windows-msvc-release -N -R "^(core\.r6_metamorphic_transforms|core\.r6_metamorphic_inverse)"` = Total Tests: 2, run the named tests, run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` and the full Release ctest (`-j 8 --timeout 900`, below-normal); core-release build/tests skipped (B6, gate covers)
 - [ ] T018 Write evidence under `.autonomy/evidence/MG-707/<utc>/` (commands, exit codes, log sha256, revision; no user paths) for both named tests and the count check
 - [ ] T019 Confirm `grep -c "\- \[ \]" specs/707-mg-707-metamorphic-relation-library/checklists/*.md` prints 0 for each file; final commit; P9 report
