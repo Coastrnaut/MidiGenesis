@@ -1,0 +1,38 @@
+# MG-853 (R6-277) test-count check and named-test run
+# Count check (prompt regex, prefix match): 8 = the 7 named tests + docs.check_negative (the prefix ^docs\.check also matches docs.check_negative; plan.md Known issues). Same 8 tests as before the switch (ctest-names.diff empty).
+$ ctest --preset windows-msvc-release -N -R "^(docs\.check|docs\.mgl_grammar_complete|docs\.mgl_grammar_complete_negative|governance\.release_docs|governance\.release_docs_negative|docs\.online_offer_policy|governance\.r6_repo_check_batch_parity)"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+  Test #769: governance.r6_repo_check_batch_parity
+  Test #824: docs.check
+  Test #825: docs.check_negative
+  Test #826: docs.mgl_grammar_complete
+  Test #827: docs.mgl_grammar_complete_negative
+  Test #828: governance.release_docs
+  Test #829: governance.release_docs_negative
+  Test #830: docs.online_offer_policy
+
+Total Tests: 8
+
+# Named tests run (plus governance.r6_repo_check_helpers), exit 0:
+    Start 825: docs.check_negative
+    Start 824: docs.check
+    Start 829: governance.release_docs_negative
+    Start 768: governance.r6_repo_check_helpers
+    Start 827: docs.mgl_grammar_complete_negative
+    Start 826: docs.mgl_grammar_complete
+    Start 828: governance.release_docs
+    Start 769: governance.r6_repo_check_batch_parity
+1/9 Test #769: governance.r6_repo_check_batch_parity ...   Passed    0.92 sec
+    Start 830: docs.online_offer_policy
+2/9 Test #828: governance.release_docs .................   Passed    0.93 sec
+3/9 Test #826: docs.mgl_grammar_complete ...............   Passed    1.16 sec
+4/9 Test #830: docs.online_offer_policy ................   Passed    0.52 sec
+5/9 Test #827: docs.mgl_grammar_complete_negative ......   Passed    2.26 sec
+6/9 Test #825: docs.check_negative .....................   Passed    3.15 sec
+7/9 Test #829: governance.release_docs_negative ........   Passed    5.33 sec
+8/9 Test #824: docs.check ..............................   Passed   15.54 sec
+9/9 Test #768: governance.r6_repo_check_helpers ........   Passed   62.44 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =  62.65 sec

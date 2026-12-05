@@ -130,7 +130,7 @@ Batch examples: [examples/](examples/README.md).
 | [Experimental protocol](docs/lab/engineering/protocol/protocol.md) | Frozen round-2 preregistration, sealed holdout prompts, reproducibility manifest |
 | [Licenses](docs/licenses/THIRD_PARTY_NOTICES.md) | Third-party notices and [dependencies](docs/licenses/dependencies.json) |
 
-The documentation is checked by `scripts/docs_check.py` (CTest `docs.check`): verified command examples, counts,
+The documentation is checked by `mg_repo_check docs-check` (CTest `docs.check`): verified command examples, counts,
 generated MGL pages, sample hashes, links, and the rule that no removed model is described as active.
 
 ## Contributing

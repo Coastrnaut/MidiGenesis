@@ -1,0 +1,991 @@
+{
+  "batch": "R6-279",
+  "mg": "MG-855",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines; full lines in .autonomy/evidence/MG-855/parity.md",
+  "checks": [
+    {
+      "check": "panel-reference",
+      "tests": [
+        "docs.panel_reference",
+        "docs.panel_reference_negative"
+      ],
+      "replaces": [
+        "scripts/panel_reference.py",
+        "tests/scripts/test_panel_reference.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "clean",
+          "old": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "3f5d3fa4a31ebb47"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "3f5d3fa4a31ebb47"
+          }
+        },
+        {
+          "case": "duplicate_anchor_catalogue",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "4a0e466b24236d8c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "4a0e466b24236d8c"
+          }
+        },
+        {
+          "case": "duplicate_anchor_document",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c308b02bfd885218"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c308b02bfd885218"
+          }
+        },
+        {
+          "case": "extra",
+          "old": {
+            "exit": 1,
+            "defects": 12,
+            "defects_digest": "96bba8b519dfbfe5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 12,
+            "defects_digest": "96bba8b519dfbfe5"
+          }
+        },
+        {
+          "case": "field",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "43e9b37285e9e71f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "43e9b37285e9e71f"
+          }
+        },
+        {
+          "case": "input_bad_json",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "6e0abafc7af46362"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "6e0abafc7af46362"
+          }
+        },
+        {
+          "case": "input_empty_field",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cce19563dda1b46e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cce19563dda1b46e"
+          }
+        },
+        {
+          "case": "input_missing",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "997f64afd3e35b84"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "997f64afd3e35b84"
+          }
+        },
+        {
+          "case": "input_unknown_frequency",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "688fc032a2764bcd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "688fc032a2764bcd"
+          }
+        },
+        {
+          "case": "input_unknown_group",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "ef43b42bdf05cc16"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "ef43b42bdf05cc16"
+          }
+        },
+        {
+          "case": "input_unknown_page",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "065a4b45efc123ef"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "065a4b45efc123ef"
+          }
+        },
+        {
+          "case": "missing_reference",
+          "old": {
+            "exit": 1,
+            "defects": 10,
+            "defects_digest": "c6c4609492557d92"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 10,
+            "defects_digest": "c6c4609492557d92"
+          }
+        },
+        {
+          "case": "stale",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "befbe2e47294477f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "befbe2e47294477f"
+          }
+        },
+        {
+          "case": "stale_crlf",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "e22b1fa1f1632fa7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "e22b1fa1f1632fa7"
+          }
+        },
+        {
+          "case": "undocumented",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b8c7cc2ce859dd72"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b8c7cc2ce859dd72"
+          }
+        },
+        {
+          "case": "write_refused_on_input_defect",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "688fc032a2764bcd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "688fc032a2764bcd"
+          }
+        },
+        {
+          "case": "write-current-inputs",
+          "old": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "d9a836952595cb32"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "d9a836952595cb32"
+          }
+        }
+      ]
+    },
+    {
+      "check": "prompt-kit-ab",
+      "tests": [
+        "docs.prompt_kit_ab_mg625",
+        "docs.prompt_kit_ab_negative"
+      ],
+      "replaces": [
+        "scripts/prompt_kit_ab_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "artist_imitation",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58be5790acf8e715"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58be5790acf8e715"
+          }
+        },
+        {
+          "case": "claims_benefit",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cc6c4875d268dbfe"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cc6c4875d268dbfe"
+          }
+        },
+        {
+          "case": "drop_a_brief",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a04062435a18b4b2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a04062435a18b4b2"
+          }
+        },
+        {
+          "case": "drop_arm_v1",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4380d5179ad1a5f2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4380d5179ad1a5f2"
+          }
+        },
+        {
+          "case": "drop_Qwen",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58eeecf02e03e7ca"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58eeecf02e03e7ca"
+          }
+        },
+        {
+          "case": "drop_seed_3",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e27d8846f582b1a9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e27d8846f582b1a9"
+          }
+        },
+        {
+          "case": "few_metrics",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1da1d3667da8fc9f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1da1d3667da8fc9f"
+          }
+        },
+        {
+          "case": "hash_drift",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ba61b11b85c7a721"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ba61b11b85c7a721"
+          }
+        },
+        {
+          "case": "missing_protocol",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "9a526f3eba3b83ac"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "9a526f3eba3b83ac"
+          }
+        },
+        {
+          "case": "no_no-claim",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bf75c7046e0c7b14"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bf75c7046e0c7b14"
+          }
+        },
+        {
+          "case": "no_stop_rules",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "597da30cac51e472"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "597da30cac51e472"
+          }
+        },
+        {
+          "case": "results_added",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "96d20e3bfa715b48"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "96d20e3bfa715b48"
+          }
+        },
+        {
+          "case": "status_changed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3f279ec489d77cff"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3f279ec489d77cff"
+          }
+        },
+        {
+          "case": "unmutated",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        }
+      ]
+    },
+    {
+      "check": "songwriter-guide-ab",
+      "tests": [
+        "docs.songwriter_guide_ab_mg628",
+        "docs.songwriter_guide_ab_negative"
+      ],
+      "replaces": [
+        "scripts/songwriter_guide_ab_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "artist_imitation",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58be5790acf8e715"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58be5790acf8e715"
+          }
+        },
+        {
+          "case": "benefit_claim",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cc6c4875d268dbfe"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cc6c4875d268dbfe"
+          }
+        },
+        {
+          "case": "capped_run_approved",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bfaefc7165a96a07"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bfaefc7165a96a07"
+          }
+        },
+        {
+          "case": "capped_section_removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dea4b7e7594d0886"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dea4b7e7594d0886"
+          }
+        },
+        {
+          "case": "Claude_cap_need_removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "21ce61cb3c44fcf0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "21ce61cb3c44fcf0"
+          }
+        },
+        {
+          "case": "drop_a_brief",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a04062435a18b4b2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a04062435a18b4b2"
+          }
+        },
+        {
+          "case": "drop_a_guide_metric",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5d6fb74a837d1d72"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5d6fb74a837d1d72"
+          }
+        },
+        {
+          "case": "drop_arm_B",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3c6cae8b3575479b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3c6cae8b3575479b"
+          }
+        },
+        {
+          "case": "drop_Qwen",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58eeecf02e03e7ca"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "58eeecf02e03e7ca"
+          }
+        },
+        {
+          "case": "drop_seed_3",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e27d8846f582b1a9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e27d8846f582b1a9"
+          }
+        },
+        {
+          "case": "no-claim_removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bf75c7046e0c7b14"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bf75c7046e0c7b14"
+          }
+        },
+        {
+          "case": "pin_changed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ba61b11b85c7a721"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ba61b11b85c7a721"
+          }
+        },
+        {
+          "case": "pin_row_removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c69363138718be0c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c69363138718be0c"
+          }
+        },
+        {
+          "case": "results_section",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "96d20e3bfa715b48"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "96d20e3bfa715b48"
+          }
+        },
+        {
+          "case": "status_run",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3f279ec489d77cff"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3f279ec489d77cff"
+          }
+        },
+        {
+          "case": "stop_rules_removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "597da30cac51e472"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "597da30cac51e472"
+          }
+        },
+        {
+          "case": "unmutated",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        }
+      ]
+    },
+    {
+      "check": "round4-journeys",
+      "tests": [
+        "docs.round4_scripted_journeys",
+        "docs.round4_scripted_journeys_negative"
+      ],
+      "replaces": [
+        "scripts/round4_journeys_report.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "bad_json_record",
+          "old": {
+            "exit": 2,
+            "defects": 2,
+            "defects_digest": "6f24bf4569d9e887"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 2,
+            "defects_digest": "6f24bf4569d9e887"
+          }
+        },
+        {
+          "case": "claim",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a92d3c58c4608479"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a92d3c58c4608479"
+          }
+        },
+        {
+          "case": "incomplete",
+          "old": {
+            "exit": 1,
+            "defects": 9,
+            "defects_digest": "a616f0709adb9974"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 9,
+            "defects_digest": "a616f0709adb9974"
+          }
+        },
+        {
+          "case": "journey",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b52d7950783caa34"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b52d7950783caa34"
+          }
+        },
+        {
+          "case": "label",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "063a6d091e6b88c2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "063a6d091e6b88c2"
+          }
+        },
+        {
+          "case": "missing_doc",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "2594523534aaa8cd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "2594523534aaa8cd"
+          }
+        },
+        {
+          "case": "missing_record",
+          "old": {
+            "exit": 2,
+            "defects": 2,
+            "defects_digest": "ba0b0911902a7713"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 2,
+            "defects_digest": "ba0b0911902a7713"
+          }
+        },
+        {
+          "case": "stale",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "8855051a1234c6a4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "8855051a1234c6a4"
+          }
+        },
+        {
+          "case": "valid",
+          "old": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "f697672cc0e0df52"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "f697672cc0e0df52"
+          }
+        },
+        {
+          "case": "write-current-inputs",
+          "old": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "f697672cc0e0df52"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "f697672cc0e0df52"
+          }
+        }
+      ]
+    },
+    {
+      "check": "round4-accessibility-gate",
+      "tests": [
+        "governance.round4_accessibility_gate",
+        "governance.round4_accessibility_gate_negative"
+      ],
+      "replaces": [
+        "scripts/round4_accessibility_gate_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "claim",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c3580ace7eb72db9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c3580ace7eb72db9"
+          }
+        },
+        {
+          "case": "missing_report",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "19c2959728e4300b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "19c2959728e4300b"
+          }
+        },
+        {
+          "case": "owner_row_missing",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "57f07cb84180ed55"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "57f07cb84180ed55"
+          }
+        },
+        {
+          "case": "owner_row_not_pending",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "af32116eb7281101"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "af32116eb7281101"
+          }
+        },
+        {
+          "case": "result_not_pass",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae107bfa53bc39e6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae107bfa53bc39e6"
+          }
+        },
+        {
+          "case": "surface_extra",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "1ac05e7f7427f4ec"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "1ac05e7f7427f4ec"
+          }
+        },
+        {
+          "case": "surface_missing",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3808fe15c38d872e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3808fe15c38d872e"
+          }
+        },
+        {
+          "case": "unmutated",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        }
+      ]
+    }
+  ]
+}
