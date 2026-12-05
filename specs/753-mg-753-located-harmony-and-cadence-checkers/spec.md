@@ -1,131 +1,314 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Located harmony and cadence checkers
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-753-cadence`
 
-**Created**: [DATE]
+**Created**: 2026-12-05
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-753 (R6-217), preamble S1. Located harmony and cadence checkers."
+
+**Ledger**: MG-753 (Round 6 research id R6-217, theme T29 music-theory checker validation; informs paper reasons C02-R3,
+C17-R3, C15-R4 without moving any claim reason). Kind: build. Cost: offline, 0 USD.
+
+**Dependencies (plan entry)**: MG-736 (R6-177 key-estimate module, `notes_only` key), MG-742 (R6-216 located
+voice-leading checkers), MG-651 (R6-249), MG-652 (R6-250).
+
+**Divergence note (pipelined spec phase, 2026-12-05)**:
+
+- Dependency edit queued for the amendment window (owner-approved schedule rule 2026-12-05): MG-753 runs beside
+  MG-742 instead of after it, because the shared located-finding schema it needs (`mg.theory.finding/1`) is already
+  frozen by MG-725 (merged on main, docs/lab/engineering/rounds/round6/contracts/theory-definitions.md section 15).
+  The queued edit drops MG-742 from the dependency list and adds MG-725. MG-753 shares no file with MG-742: it has its
+  own header and source (the voice checker header is not shared).
+- This branch was created from main at c30e10b3 and merged two in-progress predecessors at their fixed contract
+  commits: MG-728 (reference checkers) at b94d0e26 and MG-736 (key-estimate module) at 42db65f1, so that MG-728's
+  contracts/reference-cli.md and MG-736's contracts/key-estimate-api.md could be read. Only the spec phase (specify
+  through analyze) runs now. Implementation waits until MG-728 and MG-736 are reported done; before implementing, the
+  branch merges main again and re-reads both contracts, and any difference is fixed in this spec and plan first.
+
+## Why
+
+Today the product can name a cadence only from a declared chord map (roman-numeral strings), so a "cadence check" of a
+generated song partly checks the plan against itself: if the notes do not realise the declared chords, nobody sees it.
+Research needs cadences checked on what sounds (C02-R3, C17-R3): the bass and the soprano at each phrase end, labelled
+as chords in a key estimated from the notes alone, and classified by the frozen cadence definition. The declared
+chord-map reading stays as a second, separately reported mode, so the two can be compared and the seam metrics
+(MG-756, R6-014) and experiment E17 can use the realised reading as a held-out measure. Basis: Huron 2001
+(doi:10.1525/mp.2001.19.1.1); Krumhansl & Kessler 1982 (doi:10.1037/0033-295X.89.4.334); Temperley 1999
+(doi:10.2307/40285812); Albrecht & Shanahan 2013 (doi:10.1525/mp.2013.31.1.59); cadence types per the frozen theory
+definitions section 11 (Hutchinson, Open Music Theory).
+
+**Who**: people and agents using the MidiGenesis CLI and MCP tools (through the later studio theory CLI, MG-757), and
+experiment runners (E17, E51, E52) and the seam metrics feature (MG-756).
+
+## Terms
+
+- **Frozen definitions**: docs/lab/engineering/rounds/round6/contracts/theory-definitions.md (MG-725, sha256 recorded in
+  tests/r6/theory/fixtures/manifest.json). Its section 2 conventions (time, voices and role order, chord map, roman
+  vocabulary, bass, phrase ends) and section 11 (`cad.type`) are normative for this feature.
+- **Cadence finding**: one `mg.theory.finding/1` object (frozen definitions section 15) with rule id `cad.type`, subtype
+  `PAC`, `IAC`, `HC`, `PC`, `DC` or `none`, located at the phrase-end tick, voices (highest, lowest), severity `info`,
+  `label_source` `checker`, and the section 11 evidence (key, penultimate and final roman, bass pitches, top pitch,
+  `iac_reason`, `none_reason`).
+- **Not-applicable entry**: an entry saying why a rule or a phrase end was not checked: rule level (no location) or
+  location level (at a phrase-end tick), each with a reason word.
+- **Mode**: `realised_notes` or `chord_map`. The two modes are computed independently and reported as two separate
+  reports; neither report reads the other's inputs.
+- **Realised span**: the stretch of time whose sounding notes are labelled as one chord in the realised mode: the
+  *final span* starts at the phrase-end tick; the *penultimate span* ends there (exact bounds in FR-006).
+- **Chord labeller (notes-to-chord labeller)**: names the chord of one realised span as a roman numeral of the key, or
+  answers `unlabelled` with a reason; it never guesses.
+- **Planted ambiguous span**: a span constructed by this feature (tests/r6/theory/cadence/) whose sounding notes have no
+  single best-fitting chord under FR-007; its expected answer is `unlabelled` with a stated reason.
+- **Unambiguous development-split span**: the penultimate and final span at every phrase end of every
+  development-split cadence passage (MG-725 dev split: the 12 `cd.*` positives, the 12 `hn.cadence_*` hard negatives and
+  the worked examples `we-11a`..`we-11g`); its planted roman is the chord map's roman for that span (after the frozen
+  same-chord merge).
+
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Key source? → A: The single key module (MG-736, R6-177) in `notes_only` mode for the realised mode; the declared
+  key (the key in effect at the phrase end) for the chord-map mode.
+- Q: Phrase ends? → A: Section ends and declared phrase boundaries from the plan; unknown boundaries are reported as
+  such (a location-level not-applicable entry, never a guessed tick).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Cadences classified at phrase ends from what sounds and from what was declared (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner or agent gives a song (notes, optional chord map, declared key, sections or declared phrase
+boundaries) and gets back two cadence reports, one per mode, each listing exactly one cadence finding or one
+not-applicable entry per phrase end, located by tick, bar and beat, in the shared finding schema.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: this is the feature's purpose (C02-R3, C17-R3); the seam metrics and E17 consume it.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.r6_theory_cadence_checker` runs both modes on every development-split cadence passage and
+compares the findings with the passage labels by the frozen matching rule (rule id, subtype, voices, tick,
+`iac_reason`, `none_reason`).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a development-split cadence passage with a planted cadence (`cd.pac`, `cd.iac_*`, `cd.hc`, `cd.pc`,
+   `cd.dc`, `cd.pac_appoggiatura`) and its construction key, **When** the chord-map mode runs with the declared key,
+   **Then** its findings equal the passage's expected findings.
+2. **Given** the same passage, **When** the realised-notes mode runs with the construction key supplied as an explicit
+   key, **Then** its findings equal the passage's expected findings (subtype, voices, tick, `iac_reason`,
+   `none_reason`).
+3. **Given** a hard-negative passage (`hn.cadence_v7_end`, `hn.cadence_v_inverted_end`, `hn.cadence_v_departure`,
+   `hn.cadence_midphrase`), **When** either mode runs, **Then** the only cadence finding at the phrase end has subtype
+   `none` with the labelled `none_reason`, and no cadence finding appears at any tick that is not a phrase end.
+4. **Given** worked examples `we-11a`..`we-11g` of the frozen definitions, **When** either mode runs (realised mode
+   with the stated key), **Then** each gives the subtype and reasons the definitions state.
+5. **Given** a song without a chord map, **When** the chord-map mode runs, **Then** it reports a rule-level
+   not-applicable entry `no_chord_map` and no finding, while the realised mode still reports its findings.
+6. **Given** a phrase end whose chord-map span is unknown (outside the roman vocabulary or a gap), **When** the
+   chord-map mode runs, **Then** that phrase end gets a location-level not-applicable entry `unknown_chord` and no
+   finding.
+7. **Given** a development-split cadence passage, **When** the realised mode runs with its default key source
+   (`notes_only` from the key module), **Then** the report names the key used and its source `notes_only`, the key
+   equals the key module's `notes_only` result for that song, and on every passage where that key equals the
+   construction key the findings equal the expected findings; passages where the keys differ are listed in the
+   evidence with both keys (never counted as passes).
+8. **Given** a song whose sections give the phrase ends and no declared phrase boundaries, **When** either mode runs,
+   **Then** every section end yields exactly one finding or one location-level not-applicable entry in that mode, and
+   an end whose phrase-end tick cannot be found is reported `unknown_phrase_end`.
 
----
+### User Story 2 - The realised mode reads only the notes (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+A researcher needs proof that the realised mode does not read the declared chord map, so that a realised cadence check
+is not the plan checking itself.
 
-[Describe this user journey in plain language]
+**Why this priority**: the named failure of the feature ("the realised-notes mode reads the chord map") makes the
+evidence circular.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_theory_cadence_modes` perturbs only the chord map of each test song and compares the
+two reports before and after.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song and a copy that differs only in its chord map (romans changed, spans shifted, or the map removed),
+   **When** the realised mode runs on both with the same key source, **Then** the two realised reports are
+   byte-identical in canonical form.
+2. **Given** the same pair, **When** the chord-map mode runs on both, **Then** the chord-map reports differ at the
+   perturbed phrase ends (sensitivity check: the test would notice a mode that ignores its own input).
+3. **Given** a song and a copy that differs only in the notes of the final span at one phrase end (for example the
+   bass moved from the dominant root to another chord tone), **When** the realised mode runs on both, **Then** the
+   realised finding at that phrase end changes while the chord-map report stays byte-identical.
+4. **Given** any song, **When** both modes run, **Then** the result holds two separate reports named `realised_notes`
+   and `chord_map`, each with its own key, key source, findings and not-applicable entries, and no finding mixes the
+   two.
+5. **Given** a song and a copy that differs only in its declared key, **When** the realised mode runs with the
+   `notes_only` key source, **Then** the realised report is byte-identical (the declared key is never read by the
+   realised mode).
 
----
+### User Story 3 - Notes-to-chord labeller that never guesses (Priority: P1)
 
-### User Story 3 - [Brief Title] (Priority: P3)
+The realised mode needs a chord name for the penultimate and the final span of each phrase end. A researcher needs the
+labeller to name the planted chord on every unambiguous span and to say `unlabelled` (with a reason) when the notes do
+not determine one chord.
 
-[Describe this user journey in plain language]
+**Why this priority**: the frozen cadence classifier works on roman numerals; a guessing labeller would plant false
+cadences.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_theory_chord_labeller` runs the labeller on every unambiguous development-split span and
+on the planted ambiguous spans.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** every unambiguous development-split span (penultimate and final span at each phrase end of the dev
+   cadence passages and worked examples) and the construction key, **When** the labeller runs, **Then** it returns the
+   planted roman numeral on every span (100%, no exception list).
+2. **Given** each planted ambiguous span (FR-008: open fifth without a third, a fully diminished seventh over a bass
+   outside the chord, a chromatic cluster, an empty span, an augmented triad over a bass outside the chord), **When**
+   the labeller runs, **Then** it returns `unlabelled` with the reason the span plants (`no_template`, `tie`,
+   `low_coverage`, `empty`).
+3. **Given** a cadential six-four span (tonic triad with the fifth in the bass), **When** the labeller runs, **Then**
+   it names the sounding chord (I or i), never V (frozen convention).
+4. **Given** a span whose best chord is outside the frozen roman vocabulary (for example an applied dominant),
+   **When** the labeller runs, **Then** the roman is reported as `unknown` (not `unlabelled`) and the realised mode
+   reports that phrase end `unknown_chord`, as the chord-map mode does.
+5. **Given** a non-chord tone shorter than the chord tones in a span (the appoggiatura of `cd.pac_appoggiatura`),
+   **When** the labeller runs, **Then** it still names the planted chord.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A phrase end at tick 0 (no penultimate span): location-level not-applicable `unknown_chord` in the chord-map mode and
+  `no_penultimate` in the realised mode.
+- The lowest voice rests at the penultimate span's last tick or at the phrase end: bass none; the penultimate-bass
+  condition is not met (no PAC/IAC), per frozen section 11.
+- The highest voice has no note in the final span and none ending into it: top none (`iac_reason` `no_top`).
+- The `notes_only` key is undefined (empty or flat passage): the realised mode reports rule-level not-applicable
+  `no_key` and no finding; a key is never invented.
+- The `notes_only` key is reported tied: the realised mode uses the reported key and records `tied: true` and the tied
+  keys in the report.
+- Two phrase ends closer than one span apart: each is checked on its own spans; the final span of the earlier one ends
+  at the later phrase end.
+- Percussion tracks (GM channel 10) are never voices and never sound in a span.
+- Key changes: the chord-map mode uses the declared key in effect at the phrase-end tick; the realised mode uses one
+  `notes_only` key for the whole song (MG-736 estimates per composition) and says so in the report.
+- Duplicate phrase-end ticks are checked once; ticks beyond the song end are `unknown_phrase_end`.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001** (two modes): The feature MUST provide one Qt-free cadence checker with two modes, `realised_notes` and
+  `chord_map`, run on one song and returned as two separate reports in one result. Each report names its mode, the key
+  it used, the key source (`notes_only`, `supplied` or `declared`), the frozen definitions sha256, its findings and its
+  not-applicable entries.
+- **FR-002** (finding schema): Every cadence finding MUST be an `mg.theory.finding/1` object exactly as frozen
+  definitions section 15 states (rule id `cad.type`, subtype, definitions sha256, tracks, voices (highest, lowest),
+  bar, beat, tick, severity `info`, evidence, `label_source` `checker`). The realised mode's evidence additionally holds
+  the two realised spans (start and end ticks), the labeller result of each (roman or `unlabelled`, reason, coverage)
+  and the key-module result it used. Extra evidence fields never change the frozen matching fields.
+- **FR-003** (classification): Both modes MUST classify by the frozen section 11 table, first matching row wins: PAC,
+  IAC (with `iac_reason`), DC, PC, HC, none (with `none_reason`). Every phrase end with two known spans gets exactly one
+  cadence finding (subtype `none` included); a V -> I that is not at a phrase end is never a finding. The existing
+  product cadence classifier (cadence family authentic, plagal, half, deceptive, none) is reused and its family is
+  recorded in the evidence; where it disagrees with the frozen table (for example a final V7, which it calls half and
+  the frozen table calls `none`, `v7_final`), the frozen table decides and the disagreement is listed in the contract.
+- **FR-004** (chord-map mode inputs): The chord-map mode MUST read the declared chord map (after the frozen
+  same-chord merge), the declared key in effect at each phrase end and the realised bass and top pitches as frozen
+  section 11 defines them (bass = the lowest voice's pitch at the span onset; top = the highest voice's last note with
+  onset in the final span, else its note sounding at tf - 1 when that note's onset is in the penultimate span). With no
+  chord map it reports only rule-level `no_chord_map`.
+- **FR-005** (realised mode inputs): The realised mode MUST read only the notes of the song, the phrase ends and its
+  key; it MUST NOT read the chord map or the declared key. Its key is by default the MG-736 key module's `notes_only`
+  result (default options of that mode); a caller may instead supply an explicit key, which is then reported with key
+  source `supplied`. A key result that is not from the `notes_only` mode is refused (error `cadence.key_not_notes_only`).
+- **FR-006** (realised spans): For a phrase end tf, the realised *final span* is [tf, te) with te the smallest of: the
+  next phrase-end tick, the end of the section containing tf (when sections are declared), tf plus one bar, and the
+  song's last note end. The realised *penultimate span* is [tp, tf) with tp the onset of the lowest voice's note
+  sounding at tf - 1, but not earlier than one bar before tf and not earlier than the previous phrase end; when the
+  lowest voice rests at tf - 1, tp is tf minus two beats (clamped the same way). Phrase end at tick 0: no penultimate
+  span (`no_penultimate`).
+- **FR-007** (chord labeller): The labeller MUST name one span as follows: the duration (in ticks, clipped to the span)
+  of every sounding pitch class of every non-percussion voice is summed; a candidate chord is any root (12) with a
+  quality among major, minor, diminished and augmented triads and dominant, major, minor, half-diminished and fully
+  diminished seventh chords; a candidate is eligible when its root and third sound in the span (and, for a seventh
+  chord, its seventh too); its coverage is the summed duration of its pitch classes over the span's total; the best
+  candidate has the highest coverage (ties within 1e-9). Ties between different candidates are broken by the bass: the
+  candidate whose root is the span's bass pitch class wins; if none or more than one remains, the answer is
+  `unlabelled` with reason `tie`. Other `unlabelled` reasons: `empty` (nothing sounds), `no_template` (no eligible
+  candidate), `low_coverage` (best coverage below the coverage floor, default 2/3). The reasons are checked in the order `empty`,
+  `no_template`, `low_coverage`, `tie`, so each span has exactly one reason. A labelled chord is named as a roman
+  numeral of the key in the frozen vocabulary (section 2); a chord outside that vocabulary is `unknown`. The labeller
+  never returns a chord it did not select by this rule.
+- **FR-008** (planted ambiguous spans): The feature MUST ship a planted set of ambiguous spans for the labeller test,
+  at least one per `unlabelled` reason (`empty`, `no_template`, `tie`, `low_coverage`), including an open fifth, a
+  fully diminished seventh over a bass outside the chord, an augmented triad over a bass outside the chord and a
+  chromatic cluster, each with its expected reason; and at least one span whose best chord is outside the vocabulary
+  (expected `unknown`).
+- **FR-009** (realised classification): In the realised mode the labeller's romans take the place of the chord map's:
+  a penultimate or final span that is `unlabelled` gives the location-level not-applicable entry `unlabelled_span`
+  (with the labeller reason), a span labelled `unknown` gives `unknown_chord`; otherwise the frozen section 11 table
+  applies with the realised bass and top. The realised mode never falls back to the chord map.
+- **FR-010** (phrase ends): Phrase ends MUST come from the caller's declared phrase boundaries when given (the fixture
+  `phrase_ends`, or plan boundaries), else from the song's section ends. For a section end E, the phrase-end tick is,
+  in the chord-map mode, the onset of the merged chord span sounding at E - 1, and in the realised mode the onset of
+  the lowest voice's note sounding at E - 1; when it cannot be found (no span, the lowest voice rests) the end is
+  reported `unknown_phrase_end` at E. No phrase ends at all gives rule-level `no_phrase_end`.
+- **FR-011** (voices): Voice order follows the frozen convention: when the song declares role order (fixture passages:
+  track order), it is used as is; otherwise (product songs) the non-percussion tracks are ordered by their mean pitch,
+  highest first, ties by track index, and the report records `voice_order: declared|mean_pitch`. Finding `voices` are
+  the names of the highest and lowest voice and `tracks` their indexes.
+- **FR-011a** (not-applicable vocabulary): Rule level: `no_chord_map` (chord-map mode), `no_key` (key undefined or no
+  declared key), `no_phrase_end`. Location level: `unknown_chord`, `unlabelled_span` (realised only),
+  `no_penultimate` (realised only), `unknown_phrase_end`. No other reason words.
+- **FR-012** (determinism): The same song and options MUST give byte-identical canonical JSON reports (sorted keys) on
+  repeated runs; no clock, randomness or locale enters a report.
+- **FR-013** (pure and Qt-free): The checker and labeller MUST be pure functions in the Qt-free core (no file, network
+  or clock access, no Qt), proven by the core-only build and `governance.qt_free_core`.
+- **FR-014** (no product exit codes): This feature adds no command line and no exit code; results are data. The studio
+  theory CLI (MG-757) later exposes it within the existing R6-061 exit classes; verdicts stay in result fields.
+- **FR-015** (existing behaviour unchanged): The existing cadence classifier and every existing metric value, golden
+  and fixture hash MUST stay unchanged (no edit to the frozen definitions or MG-725 fixtures).
+- **FR-016** (offline and privacy): No outbound connection, no provider call, 0 USD. Reports, test output and evidence
+  hold only musical data, options and hashes: no credentials, no personal data, no absolute user paths.
+- **FR-017** (independence rule B5, research red team, binding): the MG-728 reference must stay an independent oracle.
+  Work on this feature (spec, plan, implementation, tests) MUST NOT open or read tests/r6/theory/reference/** or
+  MG-728's reading-decision notes, and MUST NOT copy from them. MG-753 may use the reference only through its `check`
+  command line as described in MG-728's contracts/reference-cli.md, and only as an external oracle (a subprocess whose
+  JSON output is compared); no product code depends on it. The three named tests do not need it; the comparison of the
+  chord-map mode with the reference on the dev cadence passages is reported as inter-implementation agreement, never
+  as accuracy.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Cadence result**: two mode reports (`realised_notes`, `chord_map`), the definitions sha256 and the options used.
+- **Mode report**: mode, key, key source, key-module result (realised), voice order, findings, not-applicable entries.
+- **Realised span**: start tick, end tick, pitch-class durations, bass pitch, labeller result.
+- **Labeller result**: roman (or `unknown`) or `unlabelled`, reason, coverage, chosen root and quality.
+- **Planted ambiguous span set**: constructed spans with the expected labeller answer and reason.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On all development-split cadence passages (12 positives, 12 hard negatives) and worked examples
+  11a-11g, the chord-map mode matches every expected finding (31 of 31 passages) and the realised mode with the
+  construction key matches every expected finding (31 of 31).
+- **SC-002**: No planted cadence is missed in both modes: 0 positive passages without a matching finding in either mode.
+- **SC-003**: Chord-map-only perturbations leave 100% of realised reports byte-identical, and change the chord-map
+  report on 100% of perturbed phrase ends.
+- **SC-004**: The labeller returns the planted roman on 100% of unambiguous development-split spans and `unlabelled`
+  with the planted reason on 100% of planted ambiguous spans.
+- **SC-005**: Repeated runs give byte-identical reports on every test song (dev passages and the 24 R6-004 songs).
+- **SC-006**: The three named tests (`core.r6_theory_cadence_checker`, `core.r6_theory_cadence_modes`,
+  `core.r6_theory_chord_labeller`) pass in the Release and core-release presets, and the full Release suite stays green.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The MG-736 key module's `notes_only` mode and its API are as in its contract at 42db65f1 (re-read before implement).
+- The MG-725 dev split and the frozen definitions are on main and never edited by this feature.
+- The R6-004 songs (tests/fixtures/r6/main/songs) are used only as robustness and determinism inputs (no expected
+  cadence labels exist for them).
+- Only 4/4 and the frozen time conventions are in scope for the label comparisons; product songs in other meters use
+  the time map's bar length for "one bar" and beat length for "two beats".
+- Reversible defaults (coverage floor 2/3, voice order by mean pitch for undeclared songs, realised span bounds) are
+  recorded in plan.md Assumptions.
