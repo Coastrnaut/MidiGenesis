@@ -109,8 +109,12 @@ std::string strOf(const Value& v) { return py::str(v); }
 // Lead decision 2026-12-05 (reversible): MG-860 made the MusicXML schema tests skip (exit 77) when no MSVC libxml2
 // is installed; governance.r6_musicxml_xsd_skip_reason guards the skip. A skip is still not a pass: it is accepted
 // here only for these names, and any other skipped, not-run or failed test keeps refusing the evidence.
+// Lead decision 2026-12-05 (reversible): after the history rewrite .autonomy/evidence is local only, so the two
+// recorded-corpus checks skip (SKIP_REGULAR_EXPRESSION "SKIPPED (local evidence not available") in a gate worktree
+// that has no local copy; their PASS_REGULAR_EXPRESSION still requires the OK line, so a skip is never a pass.
 const std::set<std::string>& hostSkipAllowed() {
-    static const std::set<std::string> s = {"export.musicxml_xsd", "mcp.export_musicxml_xsd"};
+    static const std::set<std::string> s = {"export.musicxml_xsd", "mcp.export_musicxml_xsd",
+                                            "governance.r6_corpus_census", "governance.r6_critique_stored_corpus"};
     return s;
 }
 bool isAllowedHostSkip(const std::string& name, const std::string& result) {

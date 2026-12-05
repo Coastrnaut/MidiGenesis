@@ -113,6 +113,13 @@ Engineering plans, round folders, release, security, research register and repor
   5. A helper agent does routine lead work: ledger records and report regeneration, research/paper merges, ROSTER
      upkeep and post-merge governance/docs runs; ledger writes stay serialized through that one helper. The lead keeps
      merges, gates and assignments.
+- **Schedule rules (owner, 2026-12-05, PM's four proposals adopted)**: (1) features whose only open predecessor is
+  MG-769 are pre-built now (specify..implement, tests on dev fixtures, divergence note); pass still needs the
+  frozen-build run after MG-769, in bulk through MG-786 where possible; MG-776 uses a synthetic stand-in and never
+  reads out/r6-holdout before MG-769 passes. (2) Pipelined Spec Kit: a successor runs specify..tasks once its
+  predecessor's contracts and plan are fixed; implement waits until the predecessor is reported done. (3) MG-753 runs
+  beside MG-742 (the located-finding schema is frozen in MG-725); the dependency edit goes in the amendment window.
+  (4) Doc-only slots take features with no C++. The PM's ranked queue is `.claude/worktrees/pm/ready-queue.md`.
 - **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
   (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
   slot with `cmake -P cmake/msvc_env.cmake -- cmake -DSLOT=N -DBRANCH=<branch> -DCONFIGURE_PRESET=windows-msvc-ninja
