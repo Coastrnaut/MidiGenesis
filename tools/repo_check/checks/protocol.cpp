@@ -379,7 +379,7 @@ fs::path resolved(const fs::path& p) {
 
 std::string pathKey(const fs::path& p) {
     std::string s = sreg::nativeStr(p);
-    if (fs::path::preferred_separator == '\\') s = py::lowerAscii(s);  // Windows paths compare case-insensitively
+    if constexpr (fs::path::preferred_separator == '\\') s = py::lowerAscii(s);  // Windows paths compare case-insensitively
     return s;
 }
 
