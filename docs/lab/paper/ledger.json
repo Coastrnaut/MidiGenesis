@@ -2,7 +2,7 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": null,
+ "current": "RP-185, RP-186, RP-187",
  "next_action": "RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids; pause for the .autonomy history rewrite when engineering asks",
  "features": [
   {
@@ -3533,13 +3533,35 @@
    "kind": "research",
    "priority": "high",
    "acceptance": "Every listed script writes each song to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid (sources kept) with songs/index.csv (arm, unit, seed, model, sha256); two reruns leave both runs intact; no script deletes .mid/.mgproj/.mgl or clears logs; nothing under out/ committed; checklists 0 unticked.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": [
-    "starts after the 2026-12-05 history rewrite and the owner-confirmed worktree reset"
-   ],
+   "blockers": [],
    "spec": "specs/rp-185-keep-song-midi",
    "description": "Owner rule 2026-12-05 (relayed by engineering): every experiment keeps every song as .mid for DAW import. Engineering listed research-owned scripts that lose MIDI. Delete: docs/lab/cookbook/sweep.py (31-56), cookbook/listening_pairs.py (34), eng-support/tools/rp169_probe.py (rmtree line 52). Overwrite on rerun: paper/exp/x3_run.py, x8_run.py (also clears jsonl, line 70), x12_run.py, x567_run.py, posthoc_x3_levels.py, params/sweep.py, songs/build.py, songs2/build.py, ep-pilot/build.py, mg621-sentence/sentence_lab.py, reference_recurrence.py. Switch each to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid with sources and songs/index.csv (arm, unit, seed, model, sha256); never overwrite or delete; commit only paths and hashes. Starts after the 2026-12-05 history rewrite."
+  },
+  {
+   "id": "RP-186",
+   "title": "Repo layout: non-standard docs into docs/lab, public docs trimmed (owner)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Every move by git mv; every markdown link valid; MCP Supported revisions line byte-identical; check strings listed in the plan survive in their new location; no edit under src/, cmake/, CMake files, presets, tests/, .claude/, .specify/, specs/ except specs/rp-186-*; engineering follow-up list committed in docs/lab; checklists 0 unticked.",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-186-doc-layout",
+   "description": "Owner assignment 2026-12-05 (PM relay, confirmed and widened in the research session): move every markdown file that is not standard for a project like this into docs/lab and trim the kept public docs in place. Plan out/rp186 (gitignored): 38 moves to docs/lab/reference/<path>, 12 merges, 14 hand-written public pages plus the generated MCP tool catalog (about 2,280 lines from about 10,100). Branch research/doc-layout from main; engineering follows with 123 code references (file:line to new path) in two slots and merges all together between gates."
+  },
+  {
+   "id": "RP-187",
+   "title": "Re-point research commit citations after the 2026-12-05 history rewrite",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "No old commit id left in research-owned files outside frozen text; frozen entry hashes, decision-rules sha256 and validator unchanged/0 errors; manifests re-hashed; no copy or extract of the map committed; engineering told so it can delete the backups; checklists 0 unticked.",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-187-commit-repoint",
+   "description": "Engineering rewrote history 2026-12-05 (owner-directed force push). Research-owned files (docs/lab except docs/lab/engineering, specs/rp-*) cite about 667 distinct old commit ids in about 3,700 places, including the paper pin 6e97dd06 and Table A1. Re-point them with the local untracked map (never committed, no extract); preregistered frozen text stays and gets a dated note; hashed manifests are re-hashed with a note; generated plan files via their generator."
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -4362,6 +4384,16 @@
    "date": "2026-12-05",
    "feature": "RP-185",
    "event": "opened from the engineering list of research scripts that lose MIDI; starts after the history rewrite"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-186",
+   "event": "owner confirmed the doc-layout scope in the research session and widened it (\"move everything that is not standard github stuff\"); engineering agreed the order (research/doc-layout first, then two engineering follow-up slots, one merge)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-187",
+   "event": "opened after the history rewrite (main 745d60617, research/paper 50d5c6d9f)"
   }
  ]
 }
