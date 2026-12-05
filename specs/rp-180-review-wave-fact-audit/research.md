@@ -20,8 +20,9 @@
 - Rationale: cheapest route to newer and contrary work (RP-179 D1).
 
 ## D4 Fact-audit slicing
-- Decision: five slices by manuscript sections: A front matter + 1-2 (related work), B 3 (system) + Appendix C,
-  C 4-5 (method, results), D 6-10 + statements + Appendix A/B, E Appendix D (related work in full) + references.
+- Decision: five slices by manuscript sections (line ranges in review2/BRIEF-fact-audit.md): A abstract, 1-2 and
+  Appendix D (related work); B 3, Appendix C and E (system); C 4-5 and Appendix F (method, results); D Appendix G
+  (results detail); E 6-10, statements, references and Appendices A, B, H, I, J.
   Each agent writes only its own `review2/fact-audit-<slice>.json`; the lead alone edits the manuscript.
 - Rationale: disjoint files, roughly equal sizes; code statements concentrate in B, numbers in C.
 
