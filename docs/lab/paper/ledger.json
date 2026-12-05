@@ -323,7 +323,7 @@
    "status": "blocked",
    "evidence": [],
    "blockers": [
-    "no paper provider cap; exploratory P1a/MG-286/MG-375/MG-607 logs analysed instead"
+    "waits for MG-871/872 (per-key caps) to pass their gate; owner approved 40 USD on 2026-12-05"
    ]
   },
   {
@@ -4310,6 +4310,11 @@
    "date": "2026-12-05",
    "feature": "RP-031",
    "event": "owner (engineering session, relayed): one combined +400 USD cap for Round 6 paid experiments, engineering and research together; total hard cap 491.711733 USD for real_validation --cap; no paid run before MG-871/872 pass; per-arm split (PM proposal research 40 for RP-031 P2) not yet approved by the owner; model pinned per arm"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-031",
+   "event": "owner approved in the research session (\"yes approved\"): up to 40 USD of the combined Round 6 cap for RP-031 P2 (40 prompts x 3 seeds x 2 arms, about 29 USD central, model pinned); runs only after MG-871/872 pass and before the R6-230 freeze"
   }
  ]
 }
