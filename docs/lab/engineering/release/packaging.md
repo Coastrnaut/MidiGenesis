@@ -109,8 +109,8 @@ Separate from automation; none of these has been performed unless the ledger rec
 | Clean Windows VM install and launch of the ZIP (no Qt, Visual Studio, Python or VC++ redistributable) | `scripts/owner/hyperv-clean-vm.ps1` (Hyper-V, no network adapter; try `-DryRun` first) | MG-123, MG-299, MG-135, MG-579 | owner-pending |
 | Lighter manual alternative: Windows Sandbox with networking disabled (Pro, Enterprise or Education), extract the ZIP, start both executables | procedure "Windows Sandbox" below (S972) | MG-123 | owner-pending |
 | Virtual hard power-off during workspace writes | `scripts/owner/hyperv-clean-vm.ps1` (power-cycle step) | MG-351 | owner-pending |
-| MIDI input and output devices (loopMIDI round trip, then a physical device) | `scripts/owner/midi-device-check.ps1` | MG-521, MG-523 | owner-pending |
-| GPU path at the physical console and over Remote Desktop | `scripts/owner/gpu-console-check.ps1` | MG-429 | owner-pending |
+| MIDI input and output devices (loopMIDI round trip, then a physical device) | `cmake -P cmake/owner/midi_device_check.cmake` | MG-521, MG-523 | owner-pending |
+| GPU path at the physical console and over Remote Desktop | `cmake -P cmake/owner/gpu_console_check.cmake` | MG-429 | owner-pending |
 | Speaker listening with the approved SoundFont | procedure in `docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md` | MG-294, MG-526 | owner-pending |
 | Narrator and high contrast walkthrough | procedure in `docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md` | MG-540, MG-541 | owner-pending |
 | Distribution rights sign-off (OD-3, counsel review of OD-1) | owner decision | MG-579 | owner-pending |

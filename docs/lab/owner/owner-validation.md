@@ -1,11 +1,20 @@
 # Owner validation scripts
 
-Some checks need the owner's hardware, an administrator account or the owner's own eyes and ears. The scripts in
-`scripts/owner/` make those runs repeatable and write their evidence to
-`.autonomy/evidence/<ID>/owner-<UTC timestamp>/` (a new folder per run; older evidence is never overwritten; the
-user's profile folder is replaced by `%USERPROFILE%` in every file). None of them contacts a music or model provider.
-Each one has a `-DryRun` switch that prints the plan and changes nothing. `governance.owner_scripts`
-(`scripts/owner_scripts_check.py`) parses the scripts, checks their safety rules and runs the dry runs in CTest.
+Some checks need the owner's hardware, an administrator account or the owner's own eyes and ears. The owner checks
+are CMake scripts in `cmake/owner/` (run with `cmake -P`; MG-865 moved them from PowerShell), except the Hyper-V
+clean-VM check `scripts/owner/hyperv-clean-vm.ps1`, the one PowerShell exception. They make those runs repeatable and
+write their evidence to `.autonomy/evidence/<ID>/owner-<UTC timestamp>/` (a new folder per run; older evidence is
+never overwritten; the user's profile folder is replaced by `%USERPROFILE%` in every file). None of them contacts a
+music or model provider or downloads anything (the Hyper-V script downloads only behind `-AcceptDownload`).
+
+Every CMake owner script takes its options as `-D<NAME>=<value>` before `-P`, and `-DDRY_RUN=ON` prints the plan,
+starts no program and writes nothing. Exit codes: 0 success or dry run, 1 refused or failed, 2 tools not built
+(pending: build first), 3 refused Remote Desktop session, 4 skipped (the DAW is not installed; nothing was started).
+A skipped or pending run is never a pass.
+
+In CTest, `governance.owner_scripts` (`mg_repo_check owner-scripts`) checks the scripts' safety and portability rules
+and the guides, and `governance.r6_owner_tools_cmake` runs every dry run and refusal against a stand-in program, so
+no DAW, device or GPU is needed there.
 
 Build first (Release only is enough):
 
@@ -14,18 +23,21 @@ cmake --preset windows-msvc
 cmake --build --preset windows-msvc-release -j 16
 ```
 
-## gpu-console-check.ps1 (MG-429, MG-544)
+## cmake/owner/gpu_console_check.cmake (MG-429, MG-544)
 
 Run it **at the machine's own keyboard and screen**, not over Remote Desktop: it refuses a Remote Desktop session
-(exit 3), because Remote Desktop gives Qt only a software OpenGL.
+(session name `RDP-*`, exit 3), because Remote Desktop gives Qt only a software OpenGL.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\owner\gpu-console-check.ps1
+cmake -P cmake/owner/gpu_console_check.cmake
+cmake -DDRY_RUN=ON -P cmake/owner/gpu_console_check.cmake
 ```
 
-It prints the GPU and driver version, sets `QT_OPENGL=desktop` and runs `roll_render_bench --frames 60`,
+It prints the OS and CPU (CMake's host query), sets `QT_OPENGL=desktop` and runs `roll_render_bench --frames 60`,
 `test_layered_roll_accel` and `frame_budget_bench` (3 runs of 120 frames, checked with
-`frame_budget_check.py --record`) on the windows platform plugin.
+`frame_budget_check.py --record` when Python is installed) on the windows platform plugin. The GPU and driver are read
+from the renderer line the benchmark prints. Options: `BUILD_DIR`, `EVIDENCE_ROOT`, `FRAMES`, `BUDGET_FRAMES`,
+`BUDGET_RUNS`.
 
 - Proves: how the accelerated roll path renders and performs on this GPU and driver, measured.
 - Does not prove: other GPUs or drivers, display or compositor latency. If the renderer is still a software one
@@ -64,30 +76,50 @@ powershell -ExecutionPolicy Bypass -File scripts\owner\hyperv-clean-vm.ps1 -Acce
 - Does not prove: physical drive caches (the virtual disk lives on the host, which keeps running), other Windows
   editions or languages, or the interactive studio workflows unless you do them with `-KeepVm`.
 
-## midi-device-check.ps1 (MG-521, MG-523)
+## cmake/owner/midi_device_check.cmake (MG-521, MG-523)
 
-Connect the USB MIDI device, then:
+Connect the USB MIDI device, then list the ports:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\owner\midi-device-check.ps1
+cmake -P cmake/owner/midi_device_check.cmake
 ```
 
-It lists the MIDI ports Windows reports, asks which output and input to use, plays an 8-note phrase on the output
-(you type what the device did), then listens for 20 seconds while you play keys. With a cable from the device's
-MIDI out back to its in, or MIDI thru, add `-RoundTrip` to check that every message comes back in order. It uses
-`midi_roundtrip_probe`, which drives the studio's own MIDI input and output services.
+There is no interactive prompt: run it again with the port names from the list. The output phrase plays an 8-note
+phrase; write what the device did into `OBSERVED`. With an input port it listens for `LISTEN_SECONDS` (default 20)
+while you play keys. With a cable from the device's MIDI out back to its in, or MIDI thru, add `-DROUND_TRIP=ON` to
+check that every message comes back in order. It uses `midi_roundtrip_probe`, which drives the studio's own MIDI input
+and output services.
+
+```powershell
+cmake -DKIND=physical -DOUTPUT_PORT="<output name>" -DOBSERVED="8 rising notes heard" -P cmake/owner/midi_device_check.cmake
+cmake -DKIND=physical -DINPUT_PORT="<input name>" -P cmake/owner/midi_device_check.cmake
+```
 
 For a virtual loopback port (for example loopMIDI with a port named `MG Loop`):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\owner\midi-device-check.ps1 -Kind virtual -OutputPort "MG Loop" -InputPort "MG Loop" -RoundTrip -NoPrompt
+cmake -DKIND=virtual -DOUTPUT_PORT="MG Loop" -DINPUT_PORT="MG Loop" -DROUND_TRIP=ON -P cmake/owner/midi_device_check.cmake
 ```
 
 - Proves: the studio's Windows MIDI code opens, sends to and receives from that port on this machine.
-- Does not prove: other devices or drivers, sound quality, or timing under full studio load. A `-Kind virtual` run is
-  never physical-device evidence.
+- Does not prove: other devices or drivers, sound quality, or timing under full studio load. A `KIND=virtual` run is
+  never physical-device evidence; `KIND` accepts only `physical` and `virtual`.
+
+## DAW import runners (MG-104, MG-295, MG-526)
+
+`cmake/owner/reaper_import.cmake` (REAPER) and `cmake/owner/ableton_import.cmake` (Ableton Live, actions `stage`,
+`wait`, `cleanup`) run the DAW import checks; the steps are in `docs/guides/daw-compatibility.md`. Without the DAW
+they report `SKIPPED` (exit 4) and start nothing.
 
 ## Shared helpers
 
-`owner-common.ps1` holds the shared functions (evidence folders, redaction, Remote Desktop detection, the benchmark
-runner). It only defines functions.
+`cmake/owner/owner_common.cmake` holds the shared functions (evidence folders, redaction, runner lookup). It only
+defines functions. `hyperv-clean-vm.ps1` carries its own copies of the helpers it needs.
+
+## What moved to CMake loses (MG-865)
+
+Standard CMake cannot reproduce a few Windows-only behaviours of the former PowerShell scripts; they are documented
+instead of faked: the Remote Desktop check reads the session name only (no `SM_REMOTESESSION` system call); the GPU
+names and driver versions come from the benchmark's renderer line, not an operating-system query; the MIDI check has
+no interactive prompts; the REAPER runner does not minimize REAPER or answer its MIDI import question (see the DAW
+guide); the Live clean-up does not check for a running Live.
