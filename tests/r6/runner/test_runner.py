@@ -1,7 +1,12 @@
 """MG-666 governance.r6_runner: a dry run of a planted census entry through the studio CLI writes manifest.json with
 every reuse-key and provenance field, attempts.jsonl with one line per studio call, deviations.md ('none'),
 result.json and result.md; runs under `python -I` from another working directory; copies the run files to
---evidence-dir with their sha256; writes no home-directory path; records a missing fixture manifest as null."""
+--evidence-dir with their sha256; writes no home-directory path; records a missing fixture manifest as null; keeps
+the song a studio call wrote (to a temp folder) under out/experiments/E-93/<run-utc>/songs/ with its plan source and a
+songs/index.csv whose sha256 match, records the folder and index sha256 in the manifest, and a second run with the
+same clock gets its own folder without removing the first run's songs."""
+import csv
+import hashlib
 import json
 import os
 import sys
@@ -21,6 +26,30 @@ FIELDS = ("entry", "entry_sha256", "mode", "runner_version", "scripts_r6_sha256"
 def home_variants():
     h = str(Path.home())
     return {h, h.replace("\\", "/"), h.replace("\\", "\\\\"), h.lower(), h.replace("\\", "/").lower()}
+
+
+def check_songs(pl, man, run):
+    """The song of the E93 snapshot call, its plan source and index.csv in out/experiments/E-93/<run>/songs."""
+    f = []
+    songs = pl.root / "out/experiments/E-93" / run / "songs"
+    mid = songs / "release" / "reference_plan_s7.mid"
+    if not mid.is_file() or mid.read_bytes()[:4] != b"MThd":
+        return [f"{run}: song not kept as a standard MIDI file: {mid}"]
+    if not (songs / "release" / "reference_plan_s7.plan.json").is_file():
+        f.append(f"{run}: plan source not kept beside the song")
+    index = songs / "index.csv"
+    rows = list(csv.DictReader(index.read_text(encoding="utf-8").splitlines()))
+    want = {"file": "release/reference_plan_s7.mid", "kind": "midi", "experiment": "E93", "arm": "release",
+            "unit": "reference_plan", "seed": "7", "sha256": hashlib.sha256(mid.read_bytes()).hexdigest()}
+    if not any(all(row.get(k) == v for k, v in want.items()) for row in rows):
+        f.append(f"{run}: index.csv does not list the song with its sha256: {rows}")
+    if not all(row.get("command", "").startswith("midigenesis_studio_core studio snapshot") for row in rows):
+        f.append(f"{run}: index.csv command column: {rows}")
+    rec = man.get("songs") or {}
+    if rec != {"folder": f"out/experiments/E-93/{run}/songs", "count": 1,
+               "index_sha256": hashlib.sha256(index.read_bytes()).hexdigest()}:
+        f.append(f"{run}: manifest songs block: {rec}")
+    return f
 
 
 def main():
@@ -68,7 +97,6 @@ def main():
             f.append(f"result: {res}")
         # evidence copy
         rr = json.loads((ev / "runner-run.json").read_text(encoding="utf-8"))
-        import hashlib
         for name, sha in rr["files_sha256"].items():
             if hashlib.sha256((ev / name).read_bytes()).hexdigest() != sha:
                 f.append(f"evidence copy sha256 mismatch: {name}")
@@ -81,6 +109,12 @@ def main():
                 t = p.read_text(encoding="utf-8")
                 if any(h in t for h in hv):
                     f.append(f"home-directory path in {p.name}")
+        # kept songs (owner 2026-12-05: every experiment song stays importable into a DAW)
+        f += check_songs(pl, man, "20261204T000000Z")
+        r = pl.run("E93", "--dev-bin", dev, "--clock", "2026-12-04T00:00:00Z", cwd=str(other))
+        f += check_songs(pl, pl.read(d, "manifest.json"), "20261204T000000Z-2")
+        if not (pl.root / "out/experiments/E-93/20261204T000000Z/songs/release/reference_plan_s7.mid").is_file():
+            f.append("the second run removed the first run's song")
         # missing fixture manifest
         (pl.root / "tests/fixtures/r6/manifest.json").unlink()
         r = pl.run("E93", "--dev-bin", dev)
