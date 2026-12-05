@@ -1,0 +1,23 @@
+# MG-858 red run: rules stubbed (worktree_dirty, known-commit and failed-summary checks in gate-evidence; fresh-recomputation and owner-status checks in quality-gate; the \b rule of the word matcher); the planted cases were written first
+$ mg_repo_check gate-evidence --self-test
+FAIL gate-evidence/planted-table: planted table: self-test: defect 'dirty worktree' not detected
+self-test: defect 'failed summary' not detected
+
+FAIL gate-evidence/reason/dirty worktree: missing finding: worktree_dirty is True (must be false)
+FAIL gate-evidence/reason/unknown commit: missing finding: is not in this repository's history
+FAIL gate-evidence/manifests/unknown-commit: unknown commit passed
+gate-evidence self-test: 4 of 22 cases failed
+exit 1
+$ mg_repo_check gate-evidence selftest --head <HEAD>
+self-test: defect 'dirty worktree' not detected
+self-test: defect 'failed summary' not detected
+gate_evidence_check self-test: 2 undetected
+exit 1
+$ mg_repo_check quality-gate --self-test
+FAIL quality-gate/check/static-edited: T10 edit accepted
+FAIL quality-gate/check/owner-pass: owner pass accepted
+FAIL quality-gate/check/probe-target: probe below target: stale-check: skipped (no --build-dir) | quality gate report: OK (technical fail; release: research preview; good-music claim: not permitted)
+FAIL quality-gate/scan/word-before: output: f.txt:1: forbidden term #1 | scan: 1 wording hit(s) (1 walked files; commit messages not available); 0 secret hit(s) (1 walked files)
+FAIL quality-gate/scan/letter-before-utf8: output: f.txt:1: forbidden term #1 | scan: 1 wording hit(s) (1 walked files; commit messages not available); 0 secret hit(s) (1 walked files)
+quality-gate self-test: 5 of 29 cases failed
+exit 1

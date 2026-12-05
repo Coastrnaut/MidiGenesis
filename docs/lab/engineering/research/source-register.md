@@ -6152,7 +6152,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Documentation paraphrased; nothing copied.
 - Design hypothesis: The registered test set of a preset at a commit is obtained without building; comparing it with the names in the gate log detects tests that never ran.
 - Alternatives: Count only the summary total (misses a swapped or dropped test); parse CMakeLists (misses globbed and conditional tests).
-- Test: scripts/gate_evidence_check.py --self-test (missing and extra test cases); ctest-list evidence in .autonomy/evidence/MG-570/
+- Test: mg_repo_check gate-evidence selftest (CTest governance.gate_evidence_negative) (missing and extra test cases); ctest-list evidence in .autonomy/evidence/MG-570/
 - Decision: MG-570: verify compares each gate test log with the ctest -N list of the same preset produced at the gated commit and refuses missing, extra or other-revision lists.
 - Informs: MG-570
 
@@ -6164,7 +6164,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Documentation paraphrased; nothing copied.
 - Design hypothesis: A green summary can hide skipped tests, so any Not Run, skipped or disabled result must refuse the evidence.
 - Alternatives: Trust the percentage line (rejected: skips are not failures there).
-- Test: scripts/gate_evidence_check.py --self-test (skipped, not run, disabled cases)
+- Test: mg_repo_check gate-evidence selftest (CTest governance.gate_evidence_negative) (skipped, not run, disabled cases)
 - Decision: MG-570: not-run, skipped, disabled, failed and timeout results on ctest result lines or in the summary list refuse the gate.
 - Informs: MG-570
 
@@ -6176,7 +6176,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Documentation paraphrased; nothing copied.
 - Design hypothesis: Reading the run of the exact gated commit read-only gives a verifiable CI verdict without tokens in scripts.
 - Alternatives: REST calls with a token in the script (credential handling); web scraping.
-- Test: scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/
+- Test: mg_repo_check gate-evidence selftest (CTest governance.gate_evidence_negative) (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/
 - Decision: MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.
 - Informs: MG-570
 

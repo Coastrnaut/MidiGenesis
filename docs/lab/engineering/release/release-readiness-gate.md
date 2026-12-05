@@ -73,4 +73,4 @@ import observed); no human-participant study (human-only gates not applicable or
 - Performance blockers make the area no-go for any claim that the design targets are met; the MG-551 regression gate
   itself passed on its own rule.
 - The CI verdict is the newest recorded MG-570 report; a later green CI run counts only once it is verified and
-  recorded with `scripts/gate_evidence_check.py verify`.
+  recorded with `cmake/GateEvidence.cmake` MODE=verify (`mg_repo_check gate-evidence verify`).
