@@ -47,6 +47,7 @@ corruption and refusal cases and compares with the committed golden label files 
   track (such places are skipped; no place left gives `transform.no_target`). Pitches stay in 0..127. PASS.
 - V Test-first: `core.r6_transform_suite` is registered and fails before the library exists (red phase). PASS.
 - VI Honest claims: labels describe construction only; no listening claim. PASS.
+- Privacy: labels, golden files and evidence hold musical data, song ids, hashes and repository-relative paths only (spec FR-012).
 - VII Provenance: inputs are the MG-659 fixtures (LLM-written plans, recorded in the golden files' header via the
   fixture manifest reference); MIT preserved. PASS.
 

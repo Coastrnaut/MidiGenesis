@@ -75,6 +75,7 @@ A reviewer or a downstream feature (R6-094 fault set, R6-016 development detecto
 - Pitches leaving MIDI range 0..127 after transposition or octave placement: the target octave is chosen so every planted pitch stays in range, otherwise `transform.no_target`.
 - Augmentation or re-rhythm making the occurrence longer than one bar: the label records the true end and every bar the occurrence spans.
 - Drum and percussion tracks are never a source, target or accompaniment track.
+- Locked tracks, notes or chords in the way: the place is skipped (FR-011).
 
 ## Requirements *(mandatory)*
 
@@ -83,13 +84,16 @@ A reviewer or a downstream feature (R6-094 fault set, R6-016 development detecto
 - **FR-001**: The suite MUST offer exactly seven transforms with these stable names: `transpose`, `re_rhythm`, `ornament`, `inner_voice`, `reharmonise`, `fragment`, `augment`, each at size levels 1..4 taken from one documented, frozen parameter grid (the grid E04 uses: 24 songs x 7 transforms x 4 sizes); changing a grid value changes the generator version and the golden label files.
 - **FR-002**: For each (song, transform, level, seed) the suite MUST take a source passage of the song's top voice and plant one transformed occurrence of it at another place of the song, and MUST return the output song and one label document.
 - **FR-003**: The label document MUST record: label schema id and version, generator name and version, song id, input song hash, output song hash, transform, level, the level's parameters, seed, ticks per quarter, the source passage (track, 1-based bar and beat, tick span, notes) and every planted occurrence (type, track, 1-based bar and beat, tick span, bars spanned, section name, the planted notes with their role `motif` or `ornament`), plus every other change made (notes removed under the occurrence, chord symbols replaced, accompaniment notes moved).
-- **FR-004**: Labels MUST come from construction only: the suite never calls a detector, metric or analysis whose result a label would later be scored against.
+- **FR-004**: Labels MUST come from construction only: the suite never calls a detector, metric or analysis whose result a label would later be scored against, and the output song carries no hint of the planting (planted notes have no motif id).
 - **FR-005**: Planting MUST be deterministic: the same inputs give byte-identical output song and label; the seed MUST select the source passage and target place.
 - **FR-006**: Invalid requests MUST be refused with a named error and no output: `transform.unknown`, `transform.bad_level`, `transform.no_source`, `transform.no_target`, `transform.no_inner_voice`.
 - **FR-007**: A verifier MUST check a (input, output, label) triple and report every disagreement: a labelled note missing from the output, an unlabelled note in a labelled window, a change outside the labelled changes, a planted note set that does not stand in the declared transform relation to the source, and an output hash that does not match.
 - **FR-008**: The planted set for the 24 frozen R6-004 songs x 7 transforms x 4 levels with the frozen seeds MUST be written as committed golden label files (one per song) by a test tool, and the test MUST regenerate the set and compare it byte for byte.
 - **FR-009**: The label schema MUST be documented in the feature's contracts with every field, its unit and base (ticks, 1-based bar and beat), so later features (development detector, construct levels, fault set, lab plant command) reuse it unchanged.
 - **FR-010**: The suite MUST work offline in the Qt-free core, with zero outbound connections and no provider call (0 USD).
+- **FR-011**: Planting MUST respect locks: it never removes, moves or replaces a locked note or chord and never plants into a locked track; places that would need it are skipped (no place left: `transform.no_target`).
+- **FR-012**: Labels, golden files and evidence MUST contain only musical data, song ids, hashes and repository-relative paths: no credentials, no personal data, no user home paths.
+- **FR-013**: This feature adds no CLI command, MCP tool or exit code; refusals are library error codes. The studio surface (`studio lab plant`, R6-061 exit-code table) is added by MG-720 on top of this library.
 
 ### Key Entities
 
