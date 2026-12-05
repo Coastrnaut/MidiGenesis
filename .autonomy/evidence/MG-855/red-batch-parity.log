@@ -1,0 +1,16 @@
+DEFECT tests/repo_check/parity/r6-279.json:13 check panel-reference: replaced file scripts/panel_reference.py still exists
+DEFECT tests/repo_check/parity/r6-279.json:14 check panel-reference: replaced file tests/scripts/test_panel_reference.py still exists
+DEFECT tests/repo_check/parity/r6-279.json:260 check prompt-kit-ab: replaced file scripts/prompt_kit_ab_check.py still exists
+DEFECT tests/repo_check/parity/r6-279.json:467 check songwriter-guide-ab: replaced file scripts/songwriter_guide_ab_check.py still exists
+DEFECT tests/repo_check/parity/r6-279.json:713 check round4-journeys: replaced file scripts/round4_journeys_report.py still exists
+DEFECT tests/repo_check/parity/r6-279.json:868 check round4-accessibility-gate: replaced file scripts/round4_accessibility_gate_check.py still exists
+DEFECT tests/repo_check/parity/r6-279.json:9 test docs.panel_reference is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:10 test docs.panel_reference_negative is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:256 test docs.prompt_kit_ab_mg625 is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:257 test docs.prompt_kit_ab_negative is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:709 test docs.round4_scripted_journeys is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:710 test docs.round4_scripted_journeys_negative is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:463 test docs.songwriter_guide_ab_mg628 is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:464 test docs.songwriter_guide_ab_negative is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:864 test governance.round4_accessibility_gate is not registered (lost test name)
+DEFECT tests/repo_check/parity/r6-279.json:865 test governance.round4_accessibility_gate_negative is not registered (lost test name)
