@@ -77936,13 +77936,76 @@
       "spec_path": "specs/868-mg-868-portability-guard-for-the-tooling",
       "scope": "Add governance.r6_tooling_portable: it scans tools/, tests/oracles/, cmake/*.cmake (except cmake/owner/) and the CTest drivers for windows.h, objbase.h, comdef.h, `#import`, Win32 calls, `cmd /c`, `cmd.exe`, `powershell` and Windows-only CMake commands, and fails on any hit outside an explicit allowlist (cmake/owner/ and scripts/owner/hyperv-clean-vm.ps1, each with a reason). Self-test with planted hits. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "a planted windows.h include in tools/ and a planted `powershell` call in a CTest driver each fail the guard; the current tooling passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_tooling_portable|governance\\.r6_tooling_portable_selftest)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2b9c30374bd10470afbde6a6dd03b7c6010217c4",
+      "started_utc": "2026-12-05T06:06:07+00:00",
+      "updated_utc": "2026-12-05T07:50:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-868/20261205T073956Z/configure.log",
+          "log_sha256": "1a24ea7b15473d3b663fce61c89ee73f08b96ea18520dbc9d3b8f55a97101fcf",
+          "kind": "native-windows",
+          "run_id": "20261205T073956Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-868/20261205T073956Z/build-release.log",
+          "log_sha256": "8171d48c8d41afc6ff94a2c234460ce9ee238c99b4a82134cfc19efc7738524e",
+          "kind": "native-windows",
+          "run_id": "20261205T073956Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-868/20261205T073956Z/test-release.log",
+          "log_sha256": "db590715fc81ef3b3c6fa069889b9a63c84e25a2dcc1d98f44c15b7982bffe4c",
+          "kind": "native-windows",
+          "run_id": "20261205T073956Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-868/20261205T073956Z/core-configure.log",
+          "log_sha256": "6f603b9b25cadc132280fcdf660408c31c3d8f33a57691e60611dc206396bae5",
+          "kind": "native-windows",
+          "run_id": "20261205T073956Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-868/20261205T073956Z/core-build-release.log",
+          "log_sha256": "ed346e2f96514769e5bcf606f719203f302e28f50d341496c5436a116fdbcc1a",
+          "kind": "native-windows",
+          "run_id": "20261205T073956Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-868/20261205T073956Z/core-test-release.log",
+          "log_sha256": "3cd6dbad8febe078c039c52d2ad683a263c0ea9c2796b1836254b2e4189da17b",
+          "kind": "native-windows",
+          "run_id": "20261205T073956Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-868/20261205T073956Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -78034,7 +78097,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T07:22:44+00:00",
+  "updated_utc": "2026-12-05T07:50:19+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
