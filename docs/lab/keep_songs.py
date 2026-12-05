@@ -103,6 +103,14 @@ class Songs:
         return dest
 
 
+def command_of(argv):
+    """A short, path-free command for the index: the program's base name and every argument except file paths."""
+    argv = [str(a) for a in argv]
+    rest = [a for a in argv[1:] if not (os.path.splitext(a)[1].lower() in (".mid", ".midi", ".mgl", ".mgproj", ".wav")
+                                         or "/" in a or "\\" in a)]
+    return " ".join([os.path.basename(argv[0])] + rest) if argv else ""
+
+
 def set_aside(path):
     """Keep an earlier run's log instead of clearing it: rename `x.jsonl` to `x.<utc>.jsonl` (never overwrites)."""
     path = Path(path)

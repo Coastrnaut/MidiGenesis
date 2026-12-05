@@ -5,7 +5,7 @@ names the engines (the answer key), so it is never the listening folder."""
 import json, os, random, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from keep_songs import Songs  # noqa: E402
+from keep_songs import Songs, command_of  # noqa: E402
 
 B = r"C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis.exe"
 OUT = sys.argv[1]
@@ -36,7 +36,7 @@ def gen(preset, role, engine, stem, songs):
     r = subprocess.run([B, "render", proj, "--out", wav], capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(f"render failed {stem}: {r.stderr or r.stdout}")
-    songs.keep(mid, "pairs", os.path.basename(stem), SEED, command=" ".join(a for a in args if not a.endswith((".mid", ".mgproj"))), sources=[proj])
+    songs.keep(mid, "pairs", os.path.basename(stem), SEED, command=command_of([B] + args), sources=[proj])
     os.remove(proj)  # the kept copy above has it
     return g.stdout.splitlines()[0].split("bars=")[1], r.stdout.strip().split("seconds=")[1].split()[0]
 

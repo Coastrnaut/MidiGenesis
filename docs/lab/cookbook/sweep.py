@@ -5,7 +5,7 @@ import json, os, subprocess, sys, tempfile, csv
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from keep_songs import Songs  # noqa: E402
+from keep_songs import Songs, command_of  # noqa: E402
 
 B = r"C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis.exe"
 OUT = sys.argv[1]
@@ -55,7 +55,7 @@ def one(job):
             rec["err"] = str(e)[:200]
     else:
         rec["err"] = (g.stderr or g.stdout)[-200:]
-    SONGS.keep(mid, preset, f"{role}-{engine or 'default'}", seed, command=" ".join(a for a in args if not a.endswith((".mid", ".mgproj"))), sources=[proj])
+    SONGS.keep(mid, preset, f"{role}-{engine or 'default'}", seed, command=command_of([B] + args), sources=[proj])
     for f in (mid, proj):  # temporary copies; the song was kept above
         if os.path.exists(f):
             os.remove(f)
