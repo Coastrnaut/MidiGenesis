@@ -12,7 +12,7 @@
 ## Phase 2: Foundational (blocks all stories)
 
 - [ ] T004 `git mv` the 38 `move` files of classification-v2.csv to `docs/lab/reference/<p>` (`docs/process/speckit.md` → `docs/lab/process/speckit.md`), run `links.py rewrite` over every markdown file in scope, commit and push (one commit)
-- [ ] T005 Copy the pre-trim text of every kept page that will be trimmed to `docs/lab/reference/<p>` (README.md, CONTRIBUTING.md → `docs/lab/reference/root/`), rewrite links inside the copies, commit and push
+- [ ] T005 Copy the pre-trim text of the 13 kept pages that will be trimmed (docs/README.md, docs/guides/{quickstart,build,professional,ai-composer,engines,privacy-security,troubleshooting}.md, docs/mgl/{README,grammar}.md, docs/samples/README.md) to `docs/lab/reference/<p>`, and README.md, CONTRIBUTING.md to `docs/lab/reference/root/`, rewrite links inside the copies, commit and push
 
 ## Phase 3: User Story 1 - A newcomer finds the right page (P1)
 
@@ -52,7 +52,7 @@
 ## Phase 7: Polish
 
 - [ ] T021 Run `out/rp186/runchecks.sh out/rp186/after.txt` and the claims_docs Python checks; record differences in `specs/rp-186-doc-layout/status.md`
-- [ ] T022 `links.py scope` (FR-010) and a scan of public pages for MG/RP ids, round names, personal paths and the two banned words
+- [ ] T022 `links.py scope` (FR-010, FR-011: no SECURITY.md, no tracked .py added), public page count ≤ 20 and line total ≤ 3,000 (SC-001), and a scan of public pages for MG/RP ids, round names, personal paths and the two banned words
 - [ ] T023 Write `specs/rp-186-doc-layout/status.md` (counts, deviations, check results) and commit
 
 ## Dependencies

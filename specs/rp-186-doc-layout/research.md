@@ -56,3 +56,9 @@ against origin/main 1014c5442) and the branch base 14bfa905a.
   joins as listed in references-v2.md), and write the follow-up with base line numbers, two engineering slots and the
   check-string locations. Agreed targets: `src/export/production_midi.cpp:476` → `docs/guides/professional.md#export`;
   `src/cli/adherence_cli.cpp` → `docs/cli/README.md#adherence`.
+
+## Analyze pass (2026-12-05)
+
+`/speckit-analyze` findings, all fixed in tasks.md: U1 (MEDIUM) T005 did not name the pages to copy; now lists the 13
+pages plus the two root files. C1 (MEDIUM) FR-011 and SC-001 had no explicit task; T022 now checks them. No CRITICAL
+or HIGH finding; coverage 13/13 FR and 6/6 SC have at least one task; constitution alignment PASS.
