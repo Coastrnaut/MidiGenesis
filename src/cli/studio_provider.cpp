@@ -516,7 +516,7 @@ R cmdConsentRecord(Invocation& inv) {
     rec["scope"] = scope;
     rec["flag"] = "--i-agree";
     rec["actor"] = "cli";
-    rec["recorded_at"] = formatUtc(inv.now ? inv.now() : utcNow());
+    rec["recorded_at"] = ws::formatUtc(inv.now ? inv.now() : ws::utcNow());
     if (!inv.dryRun) {
         if (auto s = inv.service.setViewPreference(kConsentPreferenceScope, scope, rec.dump()); !s.ok()) return R(s.error());
     }
@@ -565,11 +565,17 @@ R cmdBudgetShow(Invocation& inv) {
         if (!s.ok()) return s;
         arr.push(s.value());
     } else {
-        auto rd = inv.service.store().read();
-        if (!rd.ok()) return R(rd.error());
-        auto all = rd.value()->sessionBudgets();
-        if (!all.ok()) return R(all.error());
-        for (const auto& b : all.value()) {
+        // Copy the rows and release the read transaction first: sessionJson
+        // reads usage and attempts through the ledger, which opens its own.
+        std::vector<ws::ProviderBudgetRecord> budgets;
+        {
+            auto rd = inv.service.store().read();
+            if (!rd.ok()) return R(rd.error());
+            auto all = rd.value()->sessionBudgets();
+            if (!all.ok()) return R(all.error());
+            budgets = all.value();
+        }
+        for (const auto& b : budgets) {
             auto s = sessionJson(ledger, b);
             if (!s.ok()) return s;
             arr.push(s.value());
