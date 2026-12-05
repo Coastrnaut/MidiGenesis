@@ -206,7 +206,7 @@ models: Table D1).
 
 ## 3. System
 
-This section describes the code at the pinned commit (`6e97dd06`) only, with five status words: **implemented** (code
+This section describes the code at the pinned commit (`f30c9b8d`) only, with five status words: **implemented** (code
 exists and was read), **tested-repo** (a named repository test exists; the suite was not re-run for this paper),
 **tested-X*n*** (measured in experiment X*n*), **observed** (seen in exploratory provider logs) and **planned** (not
 in the product). Later changes on the main branch are listed in Appendix A (effect on our results: none). Metric,
@@ -339,7 +339,7 @@ screening that exists in the core.
 ### 4.1 Analysis plans committed before the runs
 
 The X1-X7 analysis plan (`preregistration.json`) is internal and written by the same team; "preregistered" below
-means only "fixed in that plan". It was committed at d45e6eb6 (2026-12-03 04:36 UTC), 11 minutes before the first
+means only "fixed in that plan". It was committed at 8e671c2c (2026-12-03 04:36 UTC), 11 minutes before the first
 logged run, and lodged with no registry. It fixes experiments, units, endpoints, tests, multiplicity policy, intervals
 and missing-data rules, and it forbids changing any brief, seed, level or threshold after the first run. It does not
 name the X4 fault types; the X4 harness that fixes them was committed after the X4 run. X8 has its own plan, committed
@@ -348,7 +348,7 @@ added after an adversarial review are labelled post hoc.
 
 ### 4.2 Build and environment
 
-The source was pinned at `6e97dd06f563ef370748d0d44026196355d76552`; a diff of all source, test and build paths
+The source was pinned at `f30c9b8df05c47f5569f60d12fd0d29c05294b0a`; a diff of all source, test and build paths
 against the pin was empty. We built the Release configuration (MSVC, Qt 6.11.1) on Windows 11 x64. The manifest
 records the compiler only as "MSVC" (deviation 18); recovered post hoc from the build tree, it was MSVC 19.51.36260.0
 (Visual Studio 2026). The executables were `midigenesis.exe` (sha256 `d5590d71...f67b7`) and `midigenesis_ws.exe`
@@ -531,7 +531,7 @@ two read-only MGL tools; its offline arms are those of Section 5.10. Its harness
 fallback off) sent the compiler's diagnostics back after a rejected plan and allowed up to two such repair turns,
 where the product allows one (Section 3.1). The repair content also differed: the harness returned the full
 diagnostics with hints, while the product's repair turn sends only diagnostic codes and locations, without the rejected
-plan (`llm_song_plan.cpp:155-166` at 6e97dd06). It recorded each accepted plan's hash and MIDI hash (export version 1).
+plan (`llm_song_plan.cpp:155-166` at f30c9b8d). It recorded each accepted plan's hash and MIDI hash (export version 1).
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
 with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37 failed on the output budget or the tool protocol, 4 on syntax
 (all after truncated earlier turns), 3 on unknown names and 2 in other checks (an engine precondition after validation
@@ -543,8 +543,8 @@ plans stay valid on another build, not how often models write valid MGL. Every p
 each cell holds one model answer. Measure 5 uses the 176 plans at seeds 2026 (30 prompts) and 7 (25-26 prompts); 7
 extra Qwen plans at seed 99 enter the other measures only.
 
-**The earlier build.** By timestamps, the Claude cells ran on the harness of commit 15ddf6f1 and the Qwen cells on
-the same branch up to 2f289c59, with identical engine, MGL and export code. Between 15ddf6f1 and the pin (315 commits), the
+**The earlier build.** By timestamps, the Claude cells ran on the harness of commit d1a4b24a and the Qwen cells on
+the same branch up to cb7a4656, with identical engine, MGL and export code. Between d1a4b24a and the pin (315 commits), the
 sources and headers of the plan language, engines, analysis, core, MIDI, export and evolution changed in 10 files
 (+164/-19 lines) from three commits: MIDI export version 2, and performance and import-bound changes that keep
 results identical; the plan-language sources, engines and command line did not change (Appendix G.8). Both builds ran
@@ -553,7 +553,7 @@ was not recorded. The harness compiled through the core library,
 X8 through the CLI's `mgl compile`. Cross-build identity is therefore expected from this small code distance; it shows
 that the export change stayed confined to overlaps and that the two entry points agree.
 
-**Plan and run.** The X8 analysis plan was committed (582394f2, 2026-12-03 23:53:39 UTC) before any measurement and
+**Plan and run.** The X8 analysis plan was committed (0f939fec, 2026-12-03 23:53:39 UTC) before any measurement and
 discloses a pre-plan look (one plan compiled once to learn the hash convention; keyword frequencies over the plans).
 The analysis script was written after the run, and the post hoc analyses are listed in deviation 22 and Appendix G.8. The run
 issued 1,036 commands in 26 seconds, none with a non-zero exit, using only the pinned `midigenesis.exe`, with no
@@ -916,8 +916,10 @@ and LLM results remain recorded, not reproducible.
 ## Reproducibility statement and artifact availability
 
 Source, scripts, briefs, both analysis plans, the deviations file, the manifest and the run logs are in the
-repository ([URL withheld for review]) at pinned commit `6e97dd06`, under the MIT licence; executables are identified
-in Section 4.2, and run outputs, stored outside version control, by the hashes in `artifact-manifest.json`. X8's 187
+repository ([URL withheld for review]) at pinned commit `f30c9b8d`, under the MIT licence; executables are identified
+in Section 4.2, and run outputs, stored outside version control, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
+repository history that gave every commit a new id with source content unchanged; the frozen preregistration and
+X8 analysis plan keep the pre-rewrite id of the same pinned build. X8's 187
 inputs are hashed in `exp/x8-results.json`; `x8_run.py` and `x8_analyze.py` regenerate its results, which a
 same-team repetition by a second agent session (not an independent reproduction; its working note is not in the
 repository) reproduced byte for byte. Every deterministic result (X1, X4, X5
@@ -1095,7 +1097,7 @@ Appendices C-I keep the detailed text of the first revision, moved out of the ma
 
 ## Appendix A. Changes after the pinned build
 
-Every experiment ran on the pinned build `6e97dd06`, which Section 3 describes. The rows below record behaviour and
+Every experiment ran on the pinned build `f30c9b8d`, which Section 3 describes. The rows below record behaviour and
 documentation that changed on the main branch afterwards (the first ten rows 2026-12-03, the next eight 2026-12-04 and the last four 2026-12-05, UTC), from the
 claims-versus-code audit (Section 5.12; item numbers refer to its list in Appendix G.10). None of them changes an X1-X8
 number. The 22 rows cover 21 audit item numbers and seven changes without one; 21 rows are fixes, and after the
@@ -1106,28 +1108,28 @@ after the pin rather than fixed.
 
 | Audit item | Pinned behaviour (described in the paper) | Change on main | Effect on our results |
 |---|---|---|---|
-| 9, 21: tool-result redaction | Tool results were not redacted; withheld track names reached the provider through `song.summary` and `song.notes` (Section 3.4) | 926478c7: `sanitizeRequest` redacts and caps tool results and replaces withheld track names with "<role> <n>" aliases in system text, turns, tool results and earlier tool inputs; the real names are restored in the reply. The loopback-bind check is still absent | None: no experiment used a provider |
-| 18 (and 4): per-call records | The product audit held no latency; only the developer wire log recorded wall time and the provider's stop reason (Section 3.4) | 71c309d2: audit format 2 records `latency_ms` and `stop_reason_raw`; the default and opt-in transcript fields are listed in code and in `docs/guides/privacy-security.md`, checked by `docs.audit_fields` | None: no result uses latency |
-| 7, 20: section locks | Section locks guarded only section metadata at commit; a whole-score edit to a locked section's notes passed (Section 3.6) | 01326a11: a commit that changes notes, controller events or chords inside a locked section's bars on any track is refused (`ws.service.locked`, exit 7) | None: X4 did not test section locks |
-| 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (Section 3.2) | 26fa60e6: `docs/mgl/grammar.md` documents all 53 keywords, checked by `docs.mgl_grammar_complete`; the generated model reference still omits four | None: documentation only |
-| 6: ranking order | Score-first order inside a front, crowding only for ties (Section 3.7) | 82c27ea5 (merged a7b6f391): the order and the product caps are documented and exposed as `kRankingOrder`; no behaviour change | None |
-| 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Appendix G.9) | b17e7f04 (merged a7b6f391): documentation states this; no behaviour change; a product entry point is pending | None |
-| 5: genre tempo ranges | Soft in generation; the genre specialist checked tempo with a 0.01 BPM tolerance; the AI layer warned beyond ±10% (Section 3.3) | ebe068d8 (merged a7b6f391): soft everywhere through a shared penalty; the tempo clamp stays an approval-gated proposal | None |
-| 11 (in part), 22: key estimate | `estimateKey` weighted the chord map's final root by 1.25, and section estimates used the song's final chord (Appendix I.1.1) | 5133b933: a notes-only option (`KeyEvidence::NotesOnly`), used for section estimates and shown by `promptAdherence`, which still scores the declared key; the default keeps the weight; accuracy unmeasured | None: X2 scored the declared key |
-| (P1a) plan-prompt tempo | The plan prompt added a default `Tempo: 120 BPM` line when no structured tempo was given (Section 5.11) | 115ed397: when the structured fields are unset, the brief now reads a tempo or metre stated in the prose, so the plan prompt no longer defaults to 120 BPM in that case | None on X1-X7; the P1a Claude arm ran after this fix, the Qwen arm before it |
-| 1 (not a fix): album layer | No album, setlist or collection layer (Section 3.9) | MG-629/630, passed at the batch gate on main a3408665: `midigenesis_ws album`; palette and harmonic signature stored but never checked; one fixed arc template | None: RQ18 not run; the layer is not evaluated |
-| 2, 3, 19: resend, model pinning, capabilities | A durable retry policy, called only by tests, would retry HTTP 500, 502, 503 and 408 up to twice; Claude connect picked the newest Opus, with no requested-versus-served check; capability checks used declared capabilities (Section 3.4, Appendix E.4) | 3196e3e5: an uncertain outcome (500, 502, 503, 408, timeouts) is sent once and then held for the person; only rate limits and an unresolved host name before sending (proven unsent) are resent automatically; an optional pinned Claude model is used as is, and connect fails with `connect.pinned_unavailable` instead of falling back; the audit writes `requested_model` when the served id differs; capabilities are labelled declared, not probed | None: no experiment used a provider; X8 replayed recorded answers |
-| 8 (in part), 10 (in part): lineage and export | The engine version was stored per workspace, not per revision; MusicXML export dropped later tempo and key changes without notice (Section 3.8) | c7f9ed1c: workspace schema 9 stores `engine_version` per revision; MusicXML exports tempo and key changes and reports what it cannot write in `quality_report.json` and as CLI `musicxml_not_exported:` lines. Still open: the screen's stored provenance (item 8), MODULATE key changes and a MIDI overlap report (item 10) | None: no experiment used MusicXML or revision lineage |
-| 14: TENSION and CADENCE | Section TENSION was stored and measured but realised by no engine; CADENCE produced only a no-effect warning (Appendix G.10) | fecbe504: the MGL engines realise section TENSION (melody notes move toward tension or stable chord tones) and harmony CADENCE (the goal chord is voiced with the target on top and the root at the bottom); goldens re-pinned; fc36fd36: the song-engine path (plan JSON `tension` field, full-song composition) realises section TENSION through the same shared step | None: no result uses TENSION or CADENCE as a realised control |
-| 11 (rest), 12 (route): adherence reach, plan tempo, revision loop | Adherence scorers ran only from test tools; an accepted plan's TEMPO and METER replaced the brief's without comparison; the critique/revision loop ran only through `real_validation` (Appendices G.9, G.10) | ae422378: `midigenesis adherence` and MCP `evaluate.adherence`; a differing plan tempo or metre is announced and the brief's value kept unless the person chooses the plan's; `midigenesis_ws compose` runs the offline full song with critique/revision rounds on draft branches; the reviser is still seeded regeneration | None for the pinned results; X8 scored the tempo each plan declared, which this build would replace with the brief's |
-| 10 (rest): MODULATE and MIDI overlaps | MGL MODULATE changed no song key; MIDI export version 2 rewrote same-pitch overlaps without a report (Sections 3.8, 5.5) | dbe635bb: MODULATE writes song key changes; MIDI export reports every same-pitch overlap it rewrites | None for the counts: X5 and X8 counted the overlaps through the decompiler's warnings, which this report would duplicate, not change |
-| (X8) rule-parser key and tempo reading | The rule parser read the stated key in 18 of 30 prompts and fell back to the genre default without notice; tempo reading covered few written phrasings (Section 5.8, Appendix G.8) | 7e3a7591: the parser reads the stated key in all 30 tuning prompts, reads written tempi (units, tempo words, ranges as the midpoint) and announces a default key or tempo; the MG-286 benchmark keeps the earlier grammar so its committed report stays reproducible | The P-text and P-hint key rows and the 18-of-30 count describe the pinned parser; the LLM rows are unaffected |
-| 13, 15, 23 (rest): metric reach, density, model reference | `analyze` reported 39 of 110 metrics; fractional `density` was truncated without warning; drum `energy` had an undocumented no-effect zone from 0 to 0.5; the model reference omitted BPM, TENSION, LOCK and CLEAR (Sections 3.2, 3.7, 5.3, 5.6) | 5d3fecfe: `analyze --all` reports all 118 catalogue metrics; fractional `density` still truncates but warns (`mgl.sem.param_truncated`); the drum energy mapping is documented as it behaves; the model reference covers TEMPO BPM, TENSION, LOCK BARS and CLEAR | None for the pinned results: X3 still samples three integer levels and X6 gap fill stays not measured on the pinned build; a rerun could measure gap fill |
-| (X5, X8) decompile of same-pitch overlaps | The decompiler dropped same-pitch overlapping notes with a warning (`mgl.decompile.overlap`); the X5 roundtrip lost 2,521 events and the X8 roundtrip 8, all such overlaps (Sections 5.5, 5.8) | 7ab065e2 (MG-665): overlapping notes move to overflow lanes (`<track>_overlap`) and `mgl.decompile.overlap` becomes a note naming the lanes; engineering's rerun of the X8 plans lost 0 and added 0 notes | The X5 and X8 loss counts describe the pinned decompiler; X5 was not rerun on this build. `exp/x8_analyze.py` now counts the code as moved, not dropped, when the lane wording is present |
-| (C12-R3) resend by the HTTP library | The application does not resend an uncertain request; whether the HTTP library below it resends on HTTP/1.1 was untested (Section 3.4) | 00289d6b (merged 2bd9dc0c): provider POSTs use a one-shot upload body the library cannot rewind, so a transport loss after the body was sent is reported as `net.uncertain_delivery`, with no resend and no provider switch; a 401-challenge control shows the library does resend without it. On Qt 6.11.1 over Windows loopback, the drop-after-body case delivered one POST even before the fix | None: no experiment called a provider |
-| (reproducibility) fixture line endings | The fixture hashes are of LF files and failed on a default Windows checkout that converts them to CRLF (0 of 20); three manifest entries were hashed as CRLF working-copy bytes (reproducibility statement) | 81d9f14a: `.gitattributes` keeps the MGL fixtures, the experiment scripts, `briefs.json` and `preregistration.json` LF on every checkout; on a fresh CRLF-converting clone the manifest fixtures match 20 of 20 and the scripts 10 of 12; the other two scripts and `briefs.json` had been hashed as CRLF bytes and were re-recorded as their stored LF bytes (contents unchanged) | None: the hashed contents are unchanged |
-| (reproducibility) X1 census in CI | X1 kept booleans, not output hashes, for the fixture compiles; running the census in CI was future work (reproducibility statement) | 81d9f14a: CTest `regression.x1_census` and a negative test pin 132 output hashes (20 fixtures by seeds 1-3 compiled, 24 briefs by seeds 1-3 generated) for the current main build, not the pinned one; the seed-1 compile outputs equal the recorded renders | None for the pinned X1 counts; the table pins a later build |
-| (limitation 10) library transcendental functions | The Gaussian sampler and four chaotic engines called the C math library (`log`, `sin`, `cos`), whose results can differ between runtime versions, so X1 identity held for one runtime library (Section 5.1, limitation 10) | 65f65e1d: a portable implementation (fdlibm/musl algorithms, no fused multiply-add, error at most 2.3e-16) replaces `sin`, `cos`, `log` and the Box-Muller step in the Gaussian sampler and the four chaotic engines, checked against 600 reference values and bit-exact goldens (`core.portable_math`); `ds_ikeda_dynamics` output changed and was re-pinned as version 2. Other generator files that call the C library were not part of this change | None for the pinned results; the X1 scope statement describes the pinned build |
+| 9, 21: tool-result redaction | Tool results were not redacted; withheld track names reached the provider through `song.summary` and `song.notes` (Section 3.4) | 6a3fe843: `sanitizeRequest` redacts and caps tool results and replaces withheld track names with "<role> <n>" aliases in system text, turns, tool results and earlier tool inputs; the real names are restored in the reply. The loopback-bind check is still absent | None: no experiment used a provider |
+| 18 (and 4): per-call records | The product audit held no latency; only the developer wire log recorded wall time and the provider's stop reason (Section 3.4) | 791e516d: audit format 2 records `latency_ms` and `stop_reason_raw`; the default and opt-in transcript fields are listed in code and in `docs/guides/privacy-security.md`, checked by `docs.audit_fields` | None: no result uses latency |
+| 7, 20: section locks | Section locks guarded only section metadata at commit; a whole-score edit to a locked section's notes passed (Section 3.6) | 027ec269: a commit that changes notes, controller events or chords inside a locked section's bars on any track is refused (`ws.service.locked`, exit 7) | None: X4 did not test section locks |
+| 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (Section 3.2) | a68a277c: `docs/mgl/grammar.md` documents all 53 keywords, checked by `docs.mgl_grammar_complete`; the generated model reference still omits four | None: documentation only |
+| 6: ranking order | Score-first order inside a front, crowding only for ties (Section 3.7) | 6bb94756 (merged 872a6615): the order and the product caps are documented and exposed as `kRankingOrder`; no behaviour change | None |
+| 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Appendix G.9) | 184cb886 (merged 872a6615): documentation states this; no behaviour change; a product entry point is pending | None |
+| 5: genre tempo ranges | Soft in generation; the genre specialist checked tempo with a 0.01 BPM tolerance; the AI layer warned beyond ±10% (Section 3.3) | 4f7b94c6 (merged 872a6615): soft everywhere through a shared penalty; the tempo clamp stays an approval-gated proposal | None |
+| 11 (in part), 22: key estimate | `estimateKey` weighted the chord map's final root by 1.25, and section estimates used the song's final chord (Appendix I.1.1) | b95cdac8: a notes-only option (`KeyEvidence::NotesOnly`), used for section estimates and shown by `promptAdherence`, which still scores the declared key; the default keeps the weight; accuracy unmeasured | None: X2 scored the declared key |
+| (P1a) plan-prompt tempo | The plan prompt added a default `Tempo: 120 BPM` line when no structured tempo was given (Section 5.11) | 08892d1e: when the structured fields are unset, the brief now reads a tempo or metre stated in the prose, so the plan prompt no longer defaults to 120 BPM in that case | None on X1-X7; the P1a Claude arm ran after this fix, the Qwen arm before it |
+| 1 (not a fix): album layer | No album, setlist or collection layer (Section 3.9) | MG-629/630, passed at the batch gate on main ef73eb90: `midigenesis_ws album`; palette and harmonic signature stored but never checked; one fixed arc template | None: RQ18 not run; the layer is not evaluated |
+| 2, 3, 19: resend, model pinning, capabilities | A durable retry policy, called only by tests, would retry HTTP 500, 502, 503 and 408 up to twice; Claude connect picked the newest Opus, with no requested-versus-served check; capability checks used declared capabilities (Section 3.4, Appendix E.4) | dde52f17: an uncertain outcome (500, 502, 503, 408, timeouts) is sent once and then held for the person; only rate limits and an unresolved host name before sending (proven unsent) are resent automatically; an optional pinned Claude model is used as is, and connect fails with `connect.pinned_unavailable` instead of falling back; the audit writes `requested_model` when the served id differs; capabilities are labelled declared, not probed | None: no experiment used a provider; X8 replayed recorded answers |
+| 8 (in part), 10 (in part): lineage and export | The engine version was stored per workspace, not per revision; MusicXML export dropped later tempo and key changes without notice (Section 3.8) | 99d77469: workspace schema 9 stores `engine_version` per revision; MusicXML exports tempo and key changes and reports what it cannot write in `quality_report.json` and as CLI `musicxml_not_exported:` lines. Still open: the screen's stored provenance (item 8), MODULATE key changes and a MIDI overlap report (item 10) | None: no experiment used MusicXML or revision lineage |
+| 14: TENSION and CADENCE | Section TENSION was stored and measured but realised by no engine; CADENCE produced only a no-effect warning (Appendix G.10) | 5189a7a7: the MGL engines realise section TENSION (melody notes move toward tension or stable chord tones) and harmony CADENCE (the goal chord is voiced with the target on top and the root at the bottom); goldens re-pinned; c9b11ec8: the song-engine path (plan JSON `tension` field, full-song composition) realises section TENSION through the same shared step | None: no result uses TENSION or CADENCE as a realised control |
+| 11 (rest), 12 (route): adherence reach, plan tempo, revision loop | Adherence scorers ran only from test tools; an accepted plan's TEMPO and METER replaced the brief's without comparison; the critique/revision loop ran only through `real_validation` (Appendices G.9, G.10) | c6c4fc05: `midigenesis adherence` and MCP `evaluate.adherence`; a differing plan tempo or metre is announced and the brief's value kept unless the person chooses the plan's; `midigenesis_ws compose` runs the offline full song with critique/revision rounds on draft branches; the reviser is still seeded regeneration | None for the pinned results; X8 scored the tempo each plan declared, which this build would replace with the brief's |
+| 10 (rest): MODULATE and MIDI overlaps | MGL MODULATE changed no song key; MIDI export version 2 rewrote same-pitch overlaps without a report (Sections 3.8, 5.5) | 2894e557: MODULATE writes song key changes; MIDI export reports every same-pitch overlap it rewrites | None for the counts: X5 and X8 counted the overlaps through the decompiler's warnings, which this report would duplicate, not change |
+| (X8) rule-parser key and tempo reading | The rule parser read the stated key in 18 of 30 prompts and fell back to the genre default without notice; tempo reading covered few written phrasings (Section 5.8, Appendix G.8) | 1fe09d72: the parser reads the stated key in all 30 tuning prompts, reads written tempi (units, tempo words, ranges as the midpoint) and announces a default key or tempo; the MG-286 benchmark keeps the earlier grammar so its committed report stays reproducible | The P-text and P-hint key rows and the 18-of-30 count describe the pinned parser; the LLM rows are unaffected |
+| 13, 15, 23 (rest): metric reach, density, model reference | `analyze` reported 39 of 110 metrics; fractional `density` was truncated without warning; drum `energy` had an undocumented no-effect zone from 0 to 0.5; the model reference omitted BPM, TENSION, LOCK and CLEAR (Sections 3.2, 3.7, 5.3, 5.6) | c68c9b4d: `analyze --all` reports all 118 catalogue metrics; fractional `density` still truncates but warns (`mgl.sem.param_truncated`); the drum energy mapping is documented as it behaves; the model reference covers TEMPO BPM, TENSION, LOCK BARS and CLEAR | None for the pinned results: X3 still samples three integer levels and X6 gap fill stays not measured on the pinned build; a rerun could measure gap fill |
+| (X5, X8) decompile of same-pitch overlaps | The decompiler dropped same-pitch overlapping notes with a warning (`mgl.decompile.overlap`); the X5 roundtrip lost 2,521 events and the X8 roundtrip 8, all such overlaps (Sections 5.5, 5.8) | f75e3cb3 (MG-665): overlapping notes move to overflow lanes (`<track>_overlap`) and `mgl.decompile.overlap` becomes a note naming the lanes; engineering's rerun of the X8 plans lost 0 and added 0 notes | The X5 and X8 loss counts describe the pinned decompiler; X5 was not rerun on this build. `exp/x8_analyze.py` now counts the code as moved, not dropped, when the lane wording is present |
+| (C12-R3) resend by the HTTP library | The application does not resend an uncertain request; whether the HTTP library below it resends on HTTP/1.1 was untested (Section 3.4) | 185e8261 (merged 72c88a48): provider POSTs use a one-shot upload body the library cannot rewind, so a transport loss after the body was sent is reported as `net.uncertain_delivery`, with no resend and no provider switch; a 401-challenge control shows the library does resend without it. On Qt 6.11.1 over Windows loopback, the drop-after-body case delivered one POST even before the fix | None: no experiment called a provider |
+| (reproducibility) fixture line endings | The fixture hashes are of LF files and failed on a default Windows checkout that converts them to CRLF (0 of 20); three manifest entries were hashed as CRLF working-copy bytes (reproducibility statement) | abe6b4e4: `.gitattributes` keeps the MGL fixtures, the experiment scripts, `briefs.json` and `preregistration.json` LF on every checkout; on a fresh CRLF-converting clone the manifest fixtures match 20 of 20 and the scripts 10 of 12; the other two scripts and `briefs.json` had been hashed as CRLF bytes and were re-recorded as their stored LF bytes (contents unchanged) | None: the hashed contents are unchanged |
+| (reproducibility) X1 census in CI | X1 kept booleans, not output hashes, for the fixture compiles; running the census in CI was future work (reproducibility statement) | abe6b4e4: CTest `regression.x1_census` and a negative test pin 132 output hashes (20 fixtures by seeds 1-3 compiled, 24 briefs by seeds 1-3 generated) for the current main build, not the pinned one; the seed-1 compile outputs equal the recorded renders | None for the pinned X1 counts; the table pins a later build |
+| (limitation 10) library transcendental functions | The Gaussian sampler and four chaotic engines called the C math library (`log`, `sin`, `cos`), whose results can differ between runtime versions, so X1 identity held for one runtime library (Section 5.1, limitation 10) | b9fd5893: a portable implementation (fdlibm/musl algorithms, no fused multiply-add, error at most 2.3e-16) replaces `sin`, `cos`, `log` and the Box-Muller step in the Gaussian sampler and the four chaotic engines, checked against 600 reference values and bit-exact goldens (`core.portable_math`); `ds_ikeda_dynamics` output changed and was re-pinned as version 2. Other generator files that call the C library were not part of this change | None for the pinned results; the X1 scope statement describes the pinned build |
 
 ## Appendix B. Exploratory provider-run counts
 
@@ -1420,7 +1422,7 @@ This appendix keeps the first revision's fuller system text, with code locations
 
 ### E.1 Provenance of counts, repository gate and architecture
 
-The last full repository gate at a known commit ran on `10d1e791`, the parent of the pin, with a clean tree: the
+The last full repository gate at a known commit ran on `8e738030`, the parent of the pin, with a clean tree: the
 Release suite passed 1,059 of 1,059 tests and the core-only suite passed 468 of 468. The pin is the record commit
 that follows that gate. The strategy, genre-preset and MGL-construct counts in this section were taken from the pinned
 Release binary (`midigenesis.exe`, sha256 `d5590d71...`; commands `strategies`, `presets` and `mgl coverage`) and equal
@@ -1517,7 +1519,7 @@ prompt or reply text; redacted text is kept only with opt-in transcripts. This c
 keep its own plaintext prompt log (sensitive-data logging was on in the default configuration of the one installation
 measured, LM Studio 0.4.21 on Linux; Ibrahim et al. 2026). With transcripts, `ReplayProvider`
 (`src/ai/audit.cpp`) feeds the recorded answers back offline and stops with `replay.diverged` when a request's hash
-differs from the recorded one (commit 29120a86, before the pin). Capability checks use the capabilities each
+differs from the recorded one (commit 72aae59f, before the pin). Capability checks use the capabilities each
 provider declares and the per-model parameters from the provider's model list and a documented capability table
 (`src/ai/provider.cpp:184-187`, `src/ai/claude_connect.cpp:175`, `src/ai/model_parameters.cpp:94-123`); no empirical
 capability probe is shipped. There is no traffic capture, so we claim no privacy guarantee. The provider layer is
@@ -1683,14 +1685,14 @@ analyses (Sections 5.2, 5.3, 5.5 and 5.7) read the saved outputs; two of them al
 
 The analysis plan (`preregistration.json`) is internal and written by the same team; we do not call it a
 preregistration in the registry sense, and "preregistered" below means only "fixed in that plan". It was committed to the repository at
-d45e6eb6 (2026-12-03 04:36 UTC), 11 minutes before the first logged run (04:47 UTC), and was not lodged with any
+8e671c2c (2026-12-03 04:36 UTC), 11 minutes before the first logged run (04:47 UTC), and was not lodged with any
 third-party registry. It fixes the experiments, units, endpoints, tests, multiple-comparison policy, interval methods
 and missing-data rules. It does not name the X4 fault types or their order; the X4 harness (`exp/x4_run.py`) that
 fixes them was committed after the X4 run. The rule on tuning is strict: no brief, seed, parameter level or threshold
 may change after the first run. Every departure is recorded in an append-only deviations file with its reason and
 timing (Section 4.5). Analyses added after the adversarial review are labelled post hoc and exploratory.
 
-The source was pinned at commit `6e97dd06f563ef370748d0d44026196355d76552`. The paper worktree carried only
+The source was pinned at commit `f30c9b8df05c47f5569f60d12fd0d29c05294b0a`. The paper worktree carried only
 paper-document commits on top of the pin. A diff of all source, test and build paths against the pin was empty, so the
 built source equals the pin. We built the Release configuration with the `windows-msvc` preset (MSVC, Qt 6.11.1
 msvc2022_64) on Windows 11 x64 (10.0.26300). The analysis plan promised the compiler version in the artifact
@@ -1990,7 +1992,7 @@ et al. (2022), where the share of non-dominated solutions grows quickly with the
 
 All values are from `exp/x8-results.json` and `exp/x8-results.md` (generated by `x8_analyze.py`), except the repair-turn and code-distance paragraphs, which come from the MG-286 `cells.jsonl`, `real-run-meta.json` and git (post hoc, pass 3); the plan is
 `exp/x8-plan.md`. Binaries: `midigenesis.exe` d5590d71...f67b7 and `midigenesis_ws.exe` 69333a75...e83371, both
-hash-verified and not rebuilt; only `midigenesis.exe` was run. Plan commit 582394f2 (2026-12-03T18:53:39-05:00);
+hash-verified and not rebuilt; only `midigenesis.exe` was run. Plan commit 0f939fec (2026-12-03T18:53:39-05:00);
 first command 23:54:48Z, last 23:55:14Z; 1,036 commands, 0 with a non-zero exit; 0 USD, 0 provider calls (the run and
 analysis scripts contain no provider or network path); 187 inputs hashed (183 plans, two `cells.jsonl` files, the
 MG-286 comparative report and the prompt set).
@@ -2001,12 +2003,12 @@ all keys unique). Qwen direct and Qwen with tools include 4 seed-99 cells each f
 
 **Repair turns** (added in pass 3; post hoc). In the MG-286 `cells.jsonl`, `repairs` counts the further attempts after
 a plan the compiler rejected: the benchmark's real-arm loop (`bench::generateRealArm` in
-`src/evolution/comparative_benchmark.cpp` at 15ddf6f1) increments it before each new attempt and sends the compiler
+`src/evolution/comparative_benchmark.cpp` at d1a4b24a) increments it before each new attempt and sends the compiler
 diagnostics back with "Answer again with the complete corrected MGL 1 document only", for at most `maxRepairs = 2`
 (`real-run-meta.json`: `"repairs": 2`); `requests` = `repairs` + 1 for direct cells. In the tool arms the model could
 also call `mgl_check` (parse and compile with the cell seed) inside the tool loop, which is not counted as a repair,
 and a tool-loop failure ended the cell without a repair turn. The product's song-session planner allows one repair
-turn (`kMaxLlmPlanRepairTurns = 1` in `include/midigenesis/orchestration/llm_song_plan.h` at 6e97dd06). Accepted cells
+turn (`kMaxLlmPlanRepairTurns = 1` in `include/midigenesis/orchestration/llm_song_plan.h` at f30c9b8d). Accepted cells
 with 0 / 1 / 2 repair turns: Claude direct 0 / 12 / 42; Claude with tools 14 / 41 / 0 (6 of the 14 with tool calls);
 Qwen direct 6 / 24 / 16; Qwen with tools 28 / 0 / 0 (all 28 with tool calls); in all 48 / 77 / 58. Within the product's
 limit of one repair turn, 125 of the 183 were accepted. Because the harness's repair message carried full diagnostics
@@ -2014,15 +2016,15 @@ with hints and the product's carries only codes and locations without the reject
 how often the product would accept these plans.
 
 **Generation build and code distance to the pin.** The Claude cells' first request (2026-12-01 21:43:34 UTC) came one
-minute after commit 15ddf6f1; the Qwen cells ran 2026-12-02 11:37-18:08 UTC on the same branch, whose head moved from
-4bfaadf0 to 2f289c59 during the run; `git diff 15ddf6f1 4bfaadf0 -- src` is empty and `git diff 15ddf6f1 2f289c59 --
-src` touches only `src/orchestration/full_song_workflow.cpp`. `git diff --stat 15ddf6f1 6e97dd06` over `src/` and `include/midigenesis/`
+minute after commit d1a4b24a; the Qwen cells ran 2026-12-02 11:37-18:08 UTC on the same branch, whose head moved from
+df6fd00a to cb7a4656 during the run; `git diff d1a4b24a df6fd00a -- src` is empty and `git diff d1a4b24a cb7a4656 --
+src` touches only `src/orchestration/full_song_workflow.cpp`. `git diff --stat d1a4b24a f30c9b8d` over `src/` and `include/midigenesis/`
 for mgl, generators, theory, analysis, arrange, core, midi, export and evolution: 10 files changed, 164 insertions, 19
 deletions (src/core/project.cpp 12, src/core/score.cpp 16, src/core/validate.cpp 71, src/evolution/comparative_benchmark.cpp
 4, src/export/package.cpp 10, src/export/production_midi.cpp 4, src/midi/smf.cpp 40, and headers core/project.h,
 core/validate.h, midi/smf.h); no change under src/mgl, src/generators, src/theory, src/analysis, src/arrange or
-src/cli. The non-merge commits behind these paths are 884a10d5 (SMF export version 2; the benchmark's identity hash
-pinned to version 1), 667f9405 and 638aedf8 (faster large-song validation and score reading with identical results;
+src/cli. The non-merge commits behind these paths are 522bafc3 (SMF export version 2; the benchmark's identity hash
+pinned to version 1), 679fb3ca and df653226 (faster large-song validation and score reading with identical results;
 bounds for 1,000,000-note project import). The range holds 315 commits (233 without merges) and changes 186 files
 under `src/`. Both builds ran from the same repository path and Qt installation (machine identity was not recorded); the pinned build used MSVC
 19.51.36260.0, and the generation build's compiler version was not recorded.
@@ -2129,7 +2131,7 @@ as substrings.
 | ROLE | 54/54 | 55/55 | 45/46 | 28/28 |
 | Median SECTION / TRACK count | 5 / 5 | 5 / 5 | 5 / 5 | 5 / 5 |
 
-**Same-team repetition.** A separate read-only review (an agent session; its working note is not in the repository, and its fixes are commit fd2fef82) reran `x8_analyze.py` and obtained byte-identical
+**Same-team repetition.** A separate read-only review (an agent session; its working note is not in the repository, and its fixes are commit 660fa39a) reran `x8_analyze.py` and obtained byte-identical
 `x8-results.json` and `x8-results.md`; recompiled 10 randomly drawn plans plus 3 Qwen direct plans and 1 overlap plan
 twice in separate processes (all pairs byte-identical and equal to the run's hashes); repeated 3 roundtrips (values
 equal to the run's); and confirmed the plan's commit order, the input counts and that no measure, arm, exclusion or
@@ -2179,7 +2181,7 @@ exploitation remains a live risk there. The unknown values above change how the 
 After the first draft, the paper's statements were read against the code, as a check of the paper rather than of the
 product. **Method.** A separate planning session listed every place where a statement in the manuscript, an
 argument node or the analysis plan rested on design text, documentation or node wording, and re-read the cited code
-on the main branch of the day (inventory and re-reads at commits 089194fa to 85739b61); the research lead added items
+on the main branch of the day (inventory and re-reads at commits f008bc68 to b7fdcf55); the research lead added items
 from the literature review rounds and from its own code checks. Each item names the statement, the code locations
 and the fix. The list is kept with the round-6 planning documents (`paper-code-mismatches.md`).
 
@@ -2538,7 +2540,7 @@ Authors, affiliations, repository URL and the venue-required statement on AI ass
   pass 3 because no passage cites it.
 
 - 2.2 Roles and multiple agents: bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (arxiv:2604.02460) and OneFlow (arxiv:2601.12307) are lit/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d).
-- 5.8 Earlier negative results: verified at pin 6e97dd06 (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main
+- 5.8 Earlier negative results: verified at pin f30c9b8d (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main
 
 ### J.4 Pass-2 placement of X8
 

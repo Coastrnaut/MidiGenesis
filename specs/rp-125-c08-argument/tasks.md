@@ -41,7 +41,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 6: Convergence
 
-- [X] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial) — done: lit/review-round3-C08.json and review-round4/5-C08.json node_review (C05 non-edge confirmed; no '(unreviewed)' marker left in argument-nodes/C08.md), applied in 0bcb5a4e; ledger RP-125 done 28db304c
+- [X] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial) — done: lit/review-round3-C08.json and review-round4/5-C08.json node_review (C05 non-edge confirmed; no '(unreviewed)' marker left in argument-nodes/C08.md), applied in 6007d81a; ledger RP-125 done c984103d
 
 ## Phase 7: Convergence
 
@@ -62,7 +62,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 10: Code alignment (paper-code-mismatches item(s) 10, 2026-12-03)
 
-**Goal**: paper text for C08 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C08 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T020 Verify the code facts of paper-code-mismatches item(s) 10 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/export/package.cpp:223, :229, :244, :249-250 (unlisted MusicXML drops), src/midi/smf.cpp:231-245 (overlap rewrite), src/mcp/export_tools.cpp:116 (structure check MCP-only)
 - [X] T021 Correct `docs/lab/paper/lit/C08.json` to match the code, neutrally and without product promises: `revised_claim` (known drops sentence), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
@@ -73,7 +73,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 11: Convergence (review round 5)
 
 - [X] T025 Correct the claim-level `counterargument` ("six of seven pairs"; "in the quartet texture, 1 vs 43 points") and redteam_response CL-02 (same two facts) per review-round5-C08.json claim_wording / redteam_coverage (contradicts)
-- [X] T026 Verify at origin/main (a3408665) and apply the code-alignment precision fixes: `revised_claim` "tempo changes after the first tick" (src/export/package.cpp:249-250 uses bpmAt(0) only) and `gaps` "src/midi/smf.cpp:231-251, applied at :317"; report the manuscript Sec 3.8 replacement to the lead instead of editing manuscript.md per review-round5-C08.json code_alignment_review (contradicts)
+- [X] T026 Verify at origin/main (ef73eb90) and apply the code-alignment precision fixes: `revised_claim` "tempo changes after the first tick" (src/export/package.cpp:249-250 uses bpmAt(0) only) and `gaps` "src/midi/smf.cpp:231-251, applied at :317"; report the manuscript Sec 3.8 replacement to the lead instead of editing manuscript.md per review-round5-C08.json code_alignment_review (contradicts)
 - [X] T027 Correct `docs/lab/paper/argument-nodes/C08.md` Qualifiers: "six of seven pairs between diff tools"; "doubled pitches, unequal chord durations" (chord durations are unified, not dropped; package.cpp:223); keep the whole file at most 275 words per review-round5-C08.json node_review (contradicts)
 - [X] T028 Add claim-level `review_response` items with `answer_type` for every round-5 finding and `wording_log` entries with the previous wording; run `python -I scripts/quality_gate.py scan` and check C08.json parses per FR-007 / FR-008 (partial)
 

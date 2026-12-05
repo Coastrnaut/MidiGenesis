@@ -25,7 +25,7 @@ links list but not counted (verdict partial): SyncTrack (arxiv:2603.01101) and L
 (doi:10.1609/aaai.v32i1.11312, coupling overshoots human values), Makris et al. 2019 (doi:10.1007/s00521-018-3708-6,
 metre alone did as well) and JukeDrummer Sec 7 (one reference drum part understates valid alternatives). The round-2
 review judged the argument note "overstated" and asked for the Lattner and Grachten rewrite; the review-fix pass
-(commit f274dff4) appears to have applied it.
+(commit 560379dd) appears to have applied it.
 
 Scout round 3 offered one candidate (`candidates/scout-music/C16-R2.json`):
 - Makris, Guo, Kaliakatsos-Papakostas and Herremans 2022, Conditional Drums Generation Using Compound Word

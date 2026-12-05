@@ -20,7 +20,7 @@ and artists' catalogues."
 - Round-2 review (`lit/review-round2-C15-C16-C18-C19.json`, reviewer independent-rereview-round2-c): note "sound with
   edits" (say classifiers do markedly better when test songs share albums with training songs, which the authors
   attribute largely to production; Kim et al. hypothesise with one example rather than show it). The review-fix pass
-  (commit f274dff4) appears to have applied these edits; this feature confirms them against the review text.
+  (commit 560379dd) appears to have applied these edits; this feature confirms them against the review text.
 - Contrary already recorded: Kim, Williamson and Pilli 2006 ("album effect" may be production and mastering imprint).
 - Unreviewed scout candidate (revision 3): `lit/candidates/scout-music/C18-R1.json` with one work, Flexer and Schnitzer
   2009 (SMC, "Album and Artist Effects for Audio Similarity at the Scale of the Web"), offered as a direct link.
@@ -42,7 +42,7 @@ Standing lead decisions (2026-12-03, recorded here, not re-asked):
   tagged with the RP id.
 - The reviewer checklist (`checklists/evidence.md`) stays open for the independent reviewer; when implement flags it,
   note it and proceed.
-- `lit/C18.json` was updated by the review-fix pass (commit f274dff4); re-read it before any edit.
+- `lit/C18.json` was updated by the review-fix pass (commit 560379dd); re-read it before any edit.
 - Closure counts only reviewed (counted) links: merged links end "implemented, awaiting re-review" and the report
   reads "counted N + merged pending M". Ledger baselines are lead-owned: report, do not edit.
 

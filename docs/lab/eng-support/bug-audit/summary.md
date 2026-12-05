@@ -2,8 +2,8 @@
 
 Owner request (2026-12-04): "check through the software and program again for more fixes and bugs, its needs to be easy and fully
 tested for end users". Research audit, offline, mock providers only, no product changes. Spec: specs/rp-178-end-user-bug-audit/.
-Programs: copies of the main Release build (reports source 46d75dd-dirty, built 2026-12-04 11:19); source re-checked on
-research/paper 78e708ea (main 7ab065e2). Area files: area-1..area-8; lead re-runs: verification.md; brief: BRIEF.md.
+Programs: copies of the main Release build (reports source a77af73-dirty, built 2026-12-04 11:19); source re-checked on
+research/paper b12537c8 (main f75e3cb3). Area files: area-1..area-8; lead re-runs: verification.md; brief: BRIEF.md.
 
 ## Verified findings by area and severity
 

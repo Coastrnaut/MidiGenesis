@@ -29,7 +29,7 @@ Contrary item recorded: Kleppmann et al. 2019, "Local-first software" (doi:10.11
 non-text formats cannot be meaningfully merged.
 
 Round-2 review verdict on the R3 argument note: accept with note. MOODS supports R2 and R3 from the same Sec 5 design,
-so those two links do not confirm each other independently. The current note (after f274dff4) contains this point
+so those two links do not confirm each other independently. The current note (after 560379dd) contains this point
 on a first reading; implement confirms it against the live file. SHARP likewise supports both R2 and R3 (different sections), which the review did not flag.
 
 Scout candidates: none. `lit/candidates/scout-*/` holds only `scout-repro/C09-R1.json`, `scout-repro/C09-R4.json` and

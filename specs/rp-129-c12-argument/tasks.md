@@ -91,7 +91,7 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 
 ## Phase 10: Code alignment (paper-code-mismatches item(s) 2, 2026-12-03)
 
-**Goal**: paper text for C12 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C12 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T036 Verify the code facts of paper-code-mismatches item(s) 2 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/workspace/retry_policy.cpp:60-63, :94; include/midigenesis/workspace/retry_policy.h:45; runWithRetryPolicy called only from tests
 - [X] T037 Correct `docs/lab/paper/lit/C12.json` to match the code, neutrally and without product promises: C12-R3 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files

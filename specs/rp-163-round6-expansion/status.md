@@ -10,7 +10,7 @@
 
 a0_studio_cli, a1_evidence_pipeline, a2_autonomous_production, a3_replay_toolsafety, a4_redteam_stats,
 a5_metamorphic_validity, a6_cost_critique, a8_mgl_theory, a9_agent_session_harness: all import (no a7 block exists).
-a9 was included because it imports (committed by its own agent as cf9a00c7); it was not edited.
+a9 was included because it imports (committed by its own agent as 38ef8edd); it was not edited.
 
 ## Render and validate (T002-T003)
 
@@ -81,4 +81,4 @@ Three independent critiques (paper, Round 6 ideas, Spec Kit prompts) led to a re
 src/CMakeLists.txt; prompts.md -47% on equal tables). A fresh review of the rework (grades C/C) led to review-3 fixes: frozen evidence
 build R6-230 before any registered run, machine-readable statistics contract (methods, fallback, reason-level families, moves,
 support rules; Holm once in R6-090), reanalysis/check weights, new units E63 + holdout unseal R6-235, release split R6-242..244,
-baseline refreshed to main d6ed945d. Result: 179 features, 44 experiments, 35 batches, validator 0 errors (commit 686fe3c9).
+baseline refreshed to main 0a590456. Result: 179 features, 44 experiments, 35 batches, validator 0 errors (commit 0fff0f30).

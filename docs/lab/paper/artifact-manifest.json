@@ -1,7 +1,7 @@
 {
  "schema": "midigenesis.paper.manifest.v1",
- "source_sha": "6e97dd06f563ef370748d0d44026196355d76552",
- "worktree_head_at_run": "c3d16288 (paper docs only on top of the pin; source diff empty)",
+ "source_sha": "f30c9b8df05c47f5569f60d12fd0d29c05294b0a",
+ "worktree_head_at_run": "c35938de (paper docs only on top of the pin; source diff empty)",
  "executables": {
   "build/windows-msvc/Release/midigenesis.exe": "d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7",
   "build/windows-msvc/Release/midigenesis_ws.exe": "69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371"
@@ -14,7 +14,7 @@
  },
  "inputs": {
   "docs/lab/paper/exp/briefs.json": "3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72",
-  "docs/lab/paper/preregistration.json": "b99cfe4e87efb6008f293278597ce3d9f7d6f698185512d6dacd5e4fc11953f7"
+  "docs/lab/paper/preregistration.json": "b7d7ebb9e5d4dd1f1e9c97df80d78f39e35f61443a95b6096e408a0589d4c711"
  },
  "scripts": {
   "docs/lab/paper/exp\\briefs.py": "96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906",

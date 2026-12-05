@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round5-C05",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C05 (RP-054..RP-057, RP-122): every change in lit/C05.json and argument-nodes/C05.md since review-round4-C05 (f528775b), i.e. commit dc48a6bc: source_url restored on seven links and recorded on four more; Tao et al. moved from R2 contrary to links; Nguyen et al. moved from R2 links to a context_entry; Done Is Not Correct corrected; Repair or Resample moved from R4 contrary to links; ReAct and Cococo moved to R4 context_links; MAST finding rewritten; 19 contrary entries edited (round4_fixes); all four revised_text, notes and argument_notes; revised_claim, counterargument, gaps, wording_log; every redteam_response. Commit 1d809e76 (code alignment) does not touch C05; the code facts in the C05 text were checked against origin/main a3408665. The file name sorts after review-round4-C05, so its link verdicts override earlier ones per reason and work_key.",
+ "scope": "Round-5 independent re-review of C05 (RP-054..RP-057, RP-122): every change in lit/C05.json and argument-nodes/C05.md since review-round4-C05 (441f2d6e), i.e. commit 94897a2b: source_url restored on seven links and recorded on four more; Tao et al. moved from R2 contrary to links; Nguyen et al. moved from R2 links to a context_entry; Done Is Not Correct corrected; Repair or Resample moved from R4 contrary to links; ReAct and Cococo moved to R4 context_links; MAST finding rewritten; 19 contrary entries edited (round4_fixes); all four revised_text, notes and argument_notes; revised_claim, counterargument, gaps, wording_log; every redteam_response. Commit b58910aa (code alignment) does not touch C05; the code facts in the C05 text were checked against origin/main ef73eb90. The file name sorts after review-round4-C05, so its link verdicts override earlier ones per reason and work_key.",
  "method": "Identity: DataCite for the four arXiv DOIs whose entries changed materially (2609.38257, 2611.10063, 2608.25920, 2503.13657): titles exact, author counts 10/3/6/13, years match. OpenAlex: one batched works call with the bearer key returned HTTP 429; not retried, no keyless call, so OpenAlex IDs stay unverified. sha256 recomputed for every docs/pdf copy named by a C05 link, contrary or context entry (49 entries with a hash): all match. First-page arXiv version read for ten links with arXiv sources (Toolformer v1, ReAct v3, CRITIC v4, Self-Debug v2, SWE-agent v3, SWE-bench v3, MAST v3, Tao v1, Done v1, Repair v2): the versioned source_urls match. Text extracted with pdftotext -raw/-layout; every locator below read by the reviewer. Code facts read with git show origin/main. integrate.py simulated (load_reviews, countable, prov_ok, per-reason dedupe) on the current C05.json with and without this file.",
  "links": [
   {
@@ -257,7 +257,7 @@
    "comment": "MAST, Who&When, AI Chains, Repair or Resample (all direct). AGDebugger stays in links, unreviewed and uncounted (described as mixed); 5 entries, within RP-057 FR-006."
   }
  ],
- "matrix_check": "claim-evidence-matrix.csv (regenerated after dc48a6bc) matches the simulation without this file: R1 3/1, R2 3/2, R3 4/3, R4 4/4. With this file: R1 3/1, R2 4/2 (Tao indirect), R3 5/4 (Done Is Not Correct direct), R4 4/4. Regenerate after merging this file.",
+ "matrix_check": "claim-evidence-matrix.csv (regenerated after 94897a2b) matches the simulation without this file: R1 3/1, R2 3/2, R3 4/3, R4 4/4. With this file: R1 3/1, R2 4/2 (Tao indirect), R3 5/4 (Done Is Not Correct direct), R4 4/4. Regenerate after merging this file.",
  "argument_notes": [
   {
    "reason": "C05-R1",
@@ -319,7 +319,7 @@
  "code_alignment": [
   {
    "statement": "X4 commits whole scores / an edit replaces the whole score (node warrant; R2 argument_note; experiments.md deviation 7)",
-   "verdict": "true at origin/main a3408665",
+   "verdict": "true at origin/main ef73eb90",
    "evidence": "src/workspace/commands.cpp:82-86 (changeFrom: a 'score' parameter replaces proposed.score whole); command 'change.commit' registered at commands.cpp:154"
   },
   {
@@ -333,9 +333,9 @@
    "evidence": "src/workspace/commands.cpp:86 proposed.locks = orch::lockSummaryOf(proposed.score)"
   },
   {
-   "statement": "commit 1d809e76 code-alignment edits",
+   "statement": "commit b58910aa code-alignment edits",
    "verdict": "not applicable",
-   "evidence": "git show --stat 1d809e76 lists no C05 file"
+   "evidence": "git show --stat b58910aa lists no C05 file"
   }
  ],
  "no_direct_search_review": [

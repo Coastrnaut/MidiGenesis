@@ -13,7 +13,7 @@
 Answered by the research agent with documented defaults (all reversible, no owner question needed).
 
 - Q: How is the expected saving of a fix computed? → A: Projected post-fix time = MG-638 time x (1 - share of the profiled run spent in the work the fix removes, from cProfile cumulative time or launch counts); saving = MG-638 time - projected time, rounded to 5 s. The acceptance ceiling is the projected time plus 50% headroom, at least 5 s.
-- Q: Which failed CI runs are read for governance.owner_scripts? → A: The most recent 2-3 failed windows-ci runs whose `--log-failed` output names governance.owner_scripts, plus one run after fix commit 483cd629 if one exists, to say whether the cause persists.
+- Q: Which failed CI runs are read for governance.owner_scripts? → A: The most recent 2-3 failed windows-ci runs whose `--log-failed` output names governance.owner_scripts, plus one run after fix commit 47579a21 if one exists, to say whether the cause persists.
 - Q: What counts as a whole-repo walk or scan? → A: Any `git ls-files`/`git grep` launch, any `os.walk`/`rglob`/recursive glob rooted at the repository root, or a directory-listing count above 1000 in one run; each is reported with its count.
 
 ## User Scenarios & Testing *(mandatory)*

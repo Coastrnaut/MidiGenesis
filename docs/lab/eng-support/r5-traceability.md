@@ -1,7 +1,7 @@
 # RP-173 Round 5 requirement-to-test traceability
 
 Research audit (RP-173). Doc-only: no product, test or build files were changed. Audited commit of origin/main:
-**`b6f72f14caee420d359191d8204e25d8ca9ed455`** (after `git fetch`; every file read with `git cat-file` at that id).
+**`44c59d65fb660ac8d2d37d7bda0f51af5d2a9193`** (after `git fetch`; every file read with `git cat-file` at that id).
 Full per-requirement table: [rp173-data.json](rp173-data.json). Helper: [tools/rp173_trace.py](tools/rp173_trace.py).
 Spec Kit record: `specs/rp-173-r5-traceability/`.
 
@@ -189,7 +189,7 @@ T1, T2, T3 and T6 target tier 1 or 2 rows with no test; T5 targets a metric the 
 
 ```bash
 git fetch origin
-python -I docs/lab/eng-support/tools/rp173_trace.py --rev b6f72f14caee420d359191d8204e25d8ca9ed455 \
+python -I docs/lab/eng-support/tools/rp173_trace.py --rev 44c59d65fb660ac8d2d37d7bda0f51af5d2a9193 \
     --json docs/lab/eng-support/rp173-data.json --md-out <scratch>/tables.md
 ```
 

@@ -2,7 +2,7 @@
 
 Applied 2026-12-04 from `peer-review/objections.md` (Group G5) against the verifier files
 `lit/review-round15-systems.json`, `-hci.json`, `-ethics.json` and `-stats.json`. No G5 candidate received the verdict
-"supports", so no counted link was added. Code facts were taken from the verifiers' argument_notes at pin 6e97dd06
+"supports", so no counted link was added. Code facts were taken from the verifiers' argument_notes at pin f30c9b8d
 (systems-02, hci-02, hci-03, ethics-09), plus one read-only check of my own for systems-08.
 
 | Objection | Claim/reason | Answer | Fields changed | New links (work_key, reason) | Contrary entries | Note |

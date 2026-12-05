@@ -126,7 +126,7 @@ batch, split where a step is over 3 hours).
 ## Documentation moves that need engineering
 
 These files are read by a check, CMake, product code or the ledger, so engineering moved them with the reader
-changed in the same commit (main 78981e52 and a79775e4, 2026-12-04).
+changed in the same commit (main f6b5114c and 14285769, 2026-12-04).
 
 | File | Read by | Outcome |
 |---|---|---|

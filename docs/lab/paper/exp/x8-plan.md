@@ -14,7 +14,7 @@ MG-286) through the pinned build offline, at 0 USD, with no provider and no netw
   estimates model variability.
 - **Plans generated on an earlier build.** MG-286 ran 2026-12-01/02 (Claude `claude-opus-5-5`, effort low; Qwen
   `qwen/qwen3.8-27b` Q4_K_M at 66048 context) through `real_validation bench`, which compiles with engine fallback
-  off and hashes MIDI export version 1. The pinned build is 6e97dd06 (`midigenesis.exe` sha256 d5590d71…f67b7,
+  off and hashes MIDI export version 1. The pinned build is f30c9b8d (`midigenesis.exe` sha256 d5590d71…f67b7,
   `midigenesis_ws.exe` 69333a75…e83371). The CLI writes MIDI export version 2.
 - **Tuning prompts.** The 30 prompts (`docs/protocol/prompts/tuning.json`) were development prompts, not held out.
 - **Selection.** Only accepted plans have files; plans exist for 54 claude-direct-mgl, 55 claude-tools, 46 local-llm

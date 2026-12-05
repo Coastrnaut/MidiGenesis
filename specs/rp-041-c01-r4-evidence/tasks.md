@@ -114,5 +114,5 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 ## Phase 15: Convergence
 
 - [X] T052 Add the meter-family header check (M: header plus every bar's duration, App. C; gate rejections count as failures) to the MusicConstraintBench R4 limitations; write MuseBarControl "chord accuracy 65.27-78.33%" and de-duplicate its bearing; add the Mustango predictor note to the R4 contrary per review-round8-C01 and FR-005 (partial)
-- [X] T053 Add code alignment (mismatch item 11, verified at main 753a1b38) to the R4 argument_note and gaps: promptAdherence and evaluateStructureAdherence reachable only from test tools; the key item scores the declared key, not the estimate; an accepted LLM plan's TEMPO/METER replace the brief's unchecked per FR-005 (missing)
+- [X] T053 Add code alignment (mismatch item 11, verified at main e0efad1c) to the R4 argument_note and gaps: promptAdherence and evaluateStructureAdherence reachable only from test tools; the key item scores the declared key, not the estimate; an accepted LLM plan's TEMPO/METER replace the brief's unchecked per FR-005 (missing)
 - [X] T054 Clear review_status "awaiting re-review" on the R4 revision-3 entries reviewed in review-round7/round8-C01 and add R4-R8-* redteam_response items per FR-008 (partial)

@@ -2,7 +2,7 @@
 
 Repository evidence only. None of it is literature, and none of it fills an evidence slot in the assertion outline.
 Every number below comes from files under `out/paper-exp/run1/` (gitignored), produced by the scripts in `exp/`
-under the internal [preregistration.json](preregistration.json) (committed at d45e6eb6, 11 minutes before the first
+under the internal [preregistration.json](preregistration.json) (committed at 8e671c2c, 11 minutes before the first
 run; no external registry). Deviations are in [deviations.md](deviations.md). Corrections and post hoc, exploratory
 analyses added after the adversarial review ([adversarial-review.md](adversarial-review.md)) are marked **post hoc**;
 their scripts are `exp/posthoc_*.py` and their outputs are in `out/paper-exp/run1/posthoc/`. No X experiment includes
@@ -17,10 +17,10 @@ a language model; X1-X7 test the deterministic substrate (engines, compiler, wor
 | **Exploratory provider logs** | MG-286 real arms, MG-375, MG-607, P1a (Qwen Q1-Q4, Claude C1-C2) | Exploratory system observations (feasibility, failure modes, cost); never confirmatory |
 | **Exploratory lab** | P0 EP pilot, parameter sweep, song trials, MCP trial | Exploratory; the planner in P0 was this research session (Claude Code), not an in-app provider |
 | **Excluded** | Owner listening and ratings, human-study tooling | Out of scope (no human-participant evidence) |
-| **Blocked arms** | Direct-notation LLM vs MGL+engines (RQ01), roles vs generalist (RQ04), LLM tool-grounded diagnosis (RQ05), matched Claude vs Qwen (RQ11), album plan (RQ18; no longer blocked by software: an album layer was merged after the pinned build, MG-629/630, pass at the batch gate on main a3408665, 2026-12-03; not evaluated), and the deferred RQ09, RQ10, RQ19 tests | Listed in preregistration.json; need a provider cap, a product feature or more harness work |
+| **Blocked arms** | Direct-notation LLM vs MGL+engines (RQ01), roles vs generalist (RQ04), LLM tool-grounded diagnosis (RQ05), matched Claude vs Qwen (RQ11), album plan (RQ18; no longer blocked by software: an album layer was merged after the pinned build, MG-629/630, pass at the batch gate on main ef73eb90, 2026-12-03; not evaluated), and the deferred RQ09, RQ10, RQ19 tests | Listed in preregistration.json; need a provider cap, a product feature or more harness work |
 
 ## 2. Setup
-- **Source:** pinned at 6e97dd06. The worktree builds equal the pin for every source path (deviations.md item 4).
+- **Source:** pinned at f30c9b8d. The worktree builds equal the pin for every source path (deviations.md item 4).
 - **Binaries:** `midigenesis.exe` sha256 `d5590d71…f67b7`; `midigenesis_ws.exe` sha256 `69333a75…e83371`. Both are
   Release builds, MSVC, Qt 6.11.1, Windows 11 x64.
 - **Network and spend:** no network and no provider for any X experiment.
@@ -59,7 +59,7 @@ a language model; X1-X7 test the deterministic substrate (engines, compiler, wor
 - In the structured arm the metre is fixed by the preset, and duration has no flag. That arm's durations (for
   example 77.8 s for a 180 s request) are the preset defaults, and duration was never scored there, as preregistered.
 - **Not shown:** adherence for free-form prose or for LLM plans. The P1a pilot found the opposite failure in the LLM
-  plan path (a default 120 BPM line overriding the prose tempo, since fixed in 115ed397). That is exploratory.
+  plan path (a default 120 BPM line overriding the prose tempo, since fixed in 08892d1e). That is exploratory.
 
 ### X3 Parameter control (RQ16, RQ03)
 - **`density` (6 strategies, all `contour_*` lead engines):** 6 of 6 have Spearman ρ ≥ 0.8 between level and notes

@@ -1,6 +1,6 @@
 # RP-177 opportunities, theme B: LLM agents, tool use, verification, reliability and cost
 
-Tree read: 9f3cac6e (research/paper worktree; src/ and include/ identical to 67611a81, checked with git diff --stat)
+Tree read: 9299b8e3 (research/paper worktree; src/ and include/ identical to 8bd65cb9, checked with git diff --stat)
 RP-176 reread files read: none present (docs/lab/paper/audit/ held only manifest.json when read, 2026-12-04)
 Literature queries: none run; all sources are counted corpus works read from the hash-verified cache listed in docs/lab/paper/audit/manifest.json (pdftotext -layout; 2026-12-04)
 
@@ -21,11 +21,11 @@ idempotence R6-168).
 - Sources:
   - arxiv:2609.29095 | p.1 abstract; p.4 Proposition 2; p.19 harness instruction list | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2609.29095.pdf | counted | "agents reported success in 90% of the episodes in which they had duplicated"
   - arxiv:2611.23307 | p.1 section 1; p.2 section 2.1 (idempotentHint is a description, not a ledger) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2611.23307.pdf | counted | "Reusing an object identifier has not created an operation-deduplication protocol."
-- Code gap: `src/mcp/song_workspace_tools.cpp:106` (9f3cac6e) - song.propose takes no operation id; a retried call with
+- Code gap: `src/mcp/song_workspace_tools.cpp:106` (9299b8e3) - song.propose takes no operation id; a retried call with
   the same base and score after a lost reply stores a second candidate on a new draft branch.
-- Code gap: `src/workspace/workbench_bridge.cpp:69` (9f3cac6e) - saveCandidate reuses only an empty leftover draft
+- Code gap: `src/workspace/workbench_bridge.cpp:69` (9299b8e3) - saveCandidate reuses only an empty leftover draft
   (MG-560); a committed duplicate is not detected.
-- Code gap: `src/mcp/tool_registry.cpp:65` (9f3cac6e) - idempotentHint is false for every mutating tool and nothing
+- Code gap: `src/mcp/tool_registry.cpp:65` (9299b8e3) - idempotentHint is false for every mutating tool and nothing
   backs a retry; (orchestration candidate_store.cpp:87 dedups by result hash inside one task only).
 - Change: add an optional `operation_key` (client-chosen, 16..64 chars) to every state-changing MCP tool, studio CLI
   command and in-app tool-loop call that writes to the Song Workspace Service. The service records key -> (argument
@@ -62,9 +62,9 @@ idempotence R6-168).
 - Sources:
   - arxiv:2608.12426 | p.1 abstract (k=8: 41% per constraint, 5.7% all); p.9 deployment implications (90% target: most models 1-2 constraints) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2608.12426.pdf | counted | "pre-generation planning does not move the threshold at all"
   - doi:10.48550/arxiv.2609.23665 | p.1 abstract and Figure 1 (all-satisfied rate against k) | C:/GIT/MidiGenesis/docs/lab/pdf/2609.23665.pdf | counted | "satisfies 0.630 of single-constraint items but only 0.044 of four-constraint ones"
-- Code gap: `src/orchestration/llm_song_plan.cpp:312` (9f3cac6e) - one user turn carries the full brief and asks for
+- Code gap: `src/orchestration/llm_song_plan.cpp:312` (9299b8e3) - one user turn carries the full brief and asks for
   the complete plan; every stated brief attribute is a model obligation.
-- Code gap: `src/orchestration/llm_song_plan.cpp:483` (9f3cac6e) - tempo and metre from the model are compared with the
+- Code gap: `src/orchestration/llm_song_plan.cpp:483` (9299b8e3) - tempo and metre from the model are compared with the
   brief and announced as divergences instead of being fixed before the request.
 - Change: an obligation counter classifies each brief attribute as engine-enforceable (tempo, metre, key and mode,
   section order and bar counts, target length, final cadence target) or model-required (melodic idea, harmony
@@ -102,9 +102,9 @@ idempotence R6-168).
 - Sources:
   - arxiv:2601.06007 | p.1 abstract (41-80% cost, 13-31% TTFT); p.5 section 5.1 strategic cache boundary control | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2601.06007.pdf | counted | "naive full-context caching, which can paradoxically increase latency"
   - arxiv:2407.01502 | p.1-2 contributions 1 and 2 (cost-controlled evaluation; accuracy-cost Pareto) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf | counted
-- Code gap: `src/qt/claude.cpp:71` (9f3cac6e) - buildMessagesBody sends tools, system and messages without any
+- Code gap: `src/qt/claude.cpp:71` (9299b8e3) - buildMessagesBody sends tools, system and messages without any
   cache_control breakpoint.
-- Code gap: `src/orchestration/role_context.cpp:97` (9f3cac6e) - the role context carries the base revision token and
+- Code gap: `src/orchestration/role_context.cpp:97` (9299b8e3) - the role context carries the base revision token and
   content revision; where such volatile fields land in the prompt decides whether the prefix can be reused.
 - Change: (1) a request-layout rule for every provider request class: tools (sorted, frozen per role tool-set
   version) -> system (frozen kit text, no ids, dates or revision tokens) -> messages, with all volatile fields
@@ -143,11 +143,11 @@ idempotence R6-168).
   - arxiv:2611.10063 | p.1 abstract (98% claimed completion, 14.1% silently wrong; measure-then-claim 3.2%, claim precision 64% to 96%; ablation attributes it to the claim contract) | C:/GIT/MidiGenesis/docs/lab/pdf/2611.10063.pdf | counted | "attributes the change to the claim contract rather than to the feedback"
   - arxiv:2606.09863 | p.1 abstract and section 1 (judges <= 0.65 AUROC; anchoring on confident closing language) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2606.09863.pdf | counted
   - arxiv:2503.13657 | p.2 Figure 1 taxonomy (3.1 premature termination, 3.2 no or incomplete verification) | C:/GIT/MidiGenesis/docs/lab/pdf/2503.13657.pdf | counted
-- Code gap: `src/orchestration/result_ingestion.cpp:259` (9f3cac6e) - the role result schema has summary, findings and
+- Code gap: `src/orchestration/result_ingestion.cpp:259` (9299b8e3) - the role result schema has summary, findings and
   patch only; no claim field.
-- Code gap: `src/orchestration/prompt_kit.cpp:610` (9f3cac6e) - the critic diff's `expected` effect is checked for
+- Code gap: `src/orchestration/prompt_kit.cpp:610` (9299b8e3) - the critic diff's `expected` effect is checked for
   presence and length, never measured after the change is applied.
-- Code gap: `src/orchestration/genre_specialist.cpp:165` (9f3cac6e) - an offline met/missed pattern already exists
+- Code gap: `src/orchestration/genre_specialist.cpp:165` (9299b8e3) - an offline met/missed pattern already exists
   for genre targets and can be reused as the claim checker.
 - Change: add an optional `claims` array to the role result and critic diff schemas, drawn from a closed vocabulary of
   measurable properties (per track and bar range: note count delta, chord-tone share, register span, density,
@@ -185,9 +185,9 @@ idempotence R6-168).
 - Sources:
   - arxiv:2305.05176 | p.1 abstract (up to 98% cost reduction); section 3, Strategy 3 LLM cascade (generation scoring function plus sequential APIs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.05176.pdf | counted
   - arxiv:2404.14618 | p.1 abstract (up to 40% fewer large-model calls); p.2 cost advantage definition and Llama-2 13b case | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2404.14618.pdf | counted | "make up to 40% fewer calls to the large model"
-- Code gap: `src/orchestration/routing.cpp:26` (9f3cac6e) - a route target is offline or one provider profile; there is
+- Code gap: `src/orchestration/routing.cpp:26` (9299b8e3) - a route target is offline or one provider profile; there is
   no ordered list with an acceptance gate.
-- Code gap: `src/ai/failover_policy.cpp:78` (9f3cac6e) - SwitchProvider is offered only as a pause choice on
+- Code gap: `src/ai/failover_policy.cpp:78` (9299b8e3) - SwitchProvider is offered only as a pause choice on
   rate/spend/overload, never on a failed check.
 - Change: a per-role cascade policy (opt-in, stored in the workspace): ordered targets, for example offline engine ->
   loopback Qwen -> Claude, each step gated by the deterministic acceptance checks the role already has. When a step's
@@ -223,9 +223,9 @@ idempotence R6-168).
 - Sources:
   - arxiv:2407.01502 | p.1 contribution 1 (cost-controlled evaluation); p.2 contribution 2 (joint accuracy-cost optimisation) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf | counted | "AI agent evaluations must be cost-controlled"
   - arxiv:2510.11977 | p.1 abstract (higher reasoning effort reducing accuracy in most runs); p.3 Pareto frontiers of accuracy versus dollar and token cost | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2510.11977.pdf | counted
-- Code gap: `include/midigenesis/workspace/cost_token_view.h:56` (9f3cac6e) - the view has attempts, totals, caps and
+- Code gap: `include/midigenesis/workspace/cost_token_view.h:56` (9299b8e3) - the view has attempts, totals, caps and
   provider shares; no link from spend to approved candidates.
-- Code gap: `src/ai/model_parameters.cpp:66` (9f3cac6e) - effort levels are discovered per model, but nothing records
+- Code gap: `src/ai/model_parameters.cpp:66` (9299b8e3) - effort levels are discovered per model, but nothing records
   which effort produced which accepted output.
 - Change: attribute every settled attempt (including repairs, refusals and rejected candidates) to its task and role,
   join with the person's approvals, and report per role x provider x model x effort: spend, approved candidates,

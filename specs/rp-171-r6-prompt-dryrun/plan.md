@@ -49,8 +49,8 @@ docs/lab/round6/                 prompts.md round6-plan.md experiments-r6.md led
 
 ## Assumptions
 
-- origin/main at fetch time (fc24fa1b) is the baseline.
-- The tempo-parser branch (fix/r5-prompt-tempo-parser, 16d16a5c) is red phase only (failing tests, no implementation), so the documented default is `excluded`; R6-246 records it.
+- origin/main at fetch time (1e7fa694) is the baseline.
+- The tempo-parser branch (fix/r5-prompt-tempo-parser, e0ccb5c0) is red phase only (failing tests, no implementation), so the documented default is `excluded`; R6-246 records it.
 - New features take the next free R6 number (R6-246).
 - Batches are recomputed by the generator; changed counts are reported, not hand-tuned.
 

@@ -1,6 +1,6 @@
 """Round 6 design block A13: portable C++/CMake tooling consolidation (2026-12-04).
 
-Source: docs/lab/process/scripts-consolidation-plan.md (research plan, portable version, commit 51d73805) and the
+Source: docs/lab/process/scripts-consolidation-plan.md (research plan, portable version, commit 7c75bc08) and the
 per-file inventory docs/lab/process/cleanup-2026-12/scripts-inventory.md (115 files under scripts/, callers with CTest
 names and file:line). Owner direction, quoted in the plan: the repository stays primarily C++, Python is reserved for
 experiments and for build steps that truly need it, everything else runs through standard CMake commands, and the
@@ -59,7 +59,7 @@ th("T34", "C20-R3",
    "developer needs only cmake --preset, cmake --build, ctest and cmake --workflow, plus mg_ledger for bookkeeping.",
    "A ported check gives a different verdict from the script it replaces on the current tree or on a planted defect, "
    "a test name disappears, or the new tooling uses a Windows API.",
-   "The inventory at research/paper 51d73805 (main bf9b838a): 96 Python and 15 PowerShell files under scripts/, about "
+   "The inventory at research/paper 7c75bc08 (main e6e3e50a): 96 Python and 15 PowerShell files under scripts/, about "
    "24,000 lines of Python under tests/, every CTest name listed by ctest -N.",
    OFF, "The owner asked for fewer scripts and a C++ repository with standard CMake commands, portable to Linux later "
         "(2026-12-04), and placed the work in Round 6 to start at once.",

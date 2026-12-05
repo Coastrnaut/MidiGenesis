@@ -1,8 +1,8 @@
 # RP-178 lead verification (FR-005, FR-006)
 
 Lead re-runs and traces of every blocker/major finding; programs from out/rp178/bin (copied 2026-12-04 from the
-main Release build; the programs report source 46d75dd-dirty, see summary), Qt 6.11.1 on PATH, scratch dir
-out/rp178/lead. Source traces on research/paper 78e708ea (main 7ab065e2 merged). Dedup: grep of
+main Release build; the programs report source a77af73-dirty, see summary), Qt 6.11.1 on PATH, scratch dir
+out/rp178/lead. Source traces on research/paper b12537c8 (main f75e3cb3 merged). Dedup: grep of
 docs/lab/engineering/rounds/round6/round6-plan.md, docs/lab/engineering/rounds/round7/backlog.md and the four chores
 (plus chore/studio-help-flag queued 2026-12-04).
 
@@ -42,9 +42,9 @@ docs/lab/engineering/rounds/round6/round6-plan.md, docs/lab/engineering/rounds/r
 | F7-03 (lead finding from L7-01/W7-57/W7-58) File > New in a song workspace commits an empty song to main without asking | trace: src/gui/mainwindow.cpp:648 `actionNew` → `doc_->setComposition(Composition{}, "New")` → src/gui/document.cpp:354-357 `if (ws_) { commitEdit(c, label, nullptr); return; }`: an attached document commits an empty composition as a new main revision; no confirmation in either mode (file mode pushes to undo history, so Undo recovers there) | confirmed (major: main head becomes an empty song; earlier revisions stay in history) | new |
 
 ## Notes
-- The programs in out/rp178/bin report source `46d75dd-dirty` (area 6), not 04c1082c as the brief assumed (04c1082c was main's
+- The programs in out/rp178/bin report source `a77af73-dirty` (area 6), not 3c6faaa9 as the brief assumed (3c6faaa9 was main's
   head when the build finished). Every confirmed finding above was re-checked against the current source on research/paper
-  78e708ea (main 7ab065e2) by file:line; no finding is fixed on current main.
+  b12537c8 (main f75e3cb3) by file:line; no finding is fixed on current main.
 - Correction: F2-04 was first recorded as "no studio command restores a backup"; the studio has File > Restore Backup as New
   Workspace (mainwindow.cpp:688), so the finding is downgraded to minor (CLI-only gap).
 

@@ -125,7 +125,7 @@ node words 275 by quickstart Step 2 (limit 275).
 | # | Field | Statement | Source | Kind |
 |---|---|---|---|---|
 | Q7'' | Qualifiers | An independent symbolic test matched 30/40 court outcomes in-sample | Yuan et al. 2023, C19-R2 contrary (reviewed); cutoff fitted on the same cases | contrary (reviewed), not sole support |
-| Q8'' | Qualifiers | No shipped GUI, CLI or MCP path runs the screen; it flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies | origin/main a3408665: src/analysis/analysis.cpp:628 (top note per onset), :635 (overlap = shared grams / reference's distinct grams), :640 (flag at >= threshold); include/midigenesis/analysis/analysis.h:86 (default 0.35); callers tests only (test_analysis.cpp:245,250; test_diversity.cpp:212) | code |
+| Q8'' | Qualifiers | No shipped GUI, CLI or MCP path runs the screen; it flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies | origin/main ef73eb90: src/analysis/analysis.cpp:628 (top note per onset), :635 (overlap = shared grams / reference's distinct grams), :640 (flag at >= threshold); include/midigenesis/analysis/analysis.h:86 (default 0.35); callers tests only (test_analysis.cpp:245,250; test_diversity.cpp:212) | code |
 
 ## Checklist-review node fixes (2026-12-03)
 

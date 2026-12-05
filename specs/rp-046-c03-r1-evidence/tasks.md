@@ -52,7 +52,7 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 
 ## Phase 7: Convergence
 
-- [X] T012 Lead: independent re-review of the merged Yeh et al. 2021 contrary entry (revision 3) and the two directness changes in C03-R1 of `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 and ledger acceptance (missing; owned by the lead, I1) — done: lit/review-round3-C03.json (Yeh et al. 2021 contrary and the R1 directness relabels re-reviewed; bearing fixed in 69191f10), later rounds review-round4..8-C03.json; matrix regenerated 47caf2c1; ledger RP-046 done 4a572885
+- [X] T012 Lead: independent re-review of the merged Yeh et al. 2021 contrary entry (revision 3) and the two directness changes in C03-R1 of `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 and ledger acceptance (missing; owned by the lead, I1) — done: lit/review-round3-C03.json (Yeh et al. 2021 contrary and the R1 directness relabels re-reviewed; bearing fixed in 61e1ab5e), later rounds review-round4..8-C03.json; matrix regenerated 58648e90; ledger RP-046 done 0ff62d2e
 
 ## Phase 8: Convergence
 
@@ -71,7 +71,7 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 
 ## Phase 10: Convergence
 
-- [X] T022 Lead: independent re-review of the three revision-3 C03-R1 contrary entries merged from redteam-RP-140 (Anticipation-RNN, rule-guided diffusion, MUS-ROVER), the narrowed revised_text, the MorpheuS directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done: lit/review-round4-C03.json (Anticipation-RNN, rule-guided diffusion, MUS-ROVER, MorpheuS indirect for R1, redteam_response), fixes confirmed in review-round5-C03.json (472bee72); matrix regenerated 47caf2c1
+- [X] T022 Lead: independent re-review of the three revision-3 C03-R1 contrary entries merged from redteam-RP-140 (Anticipation-RNN, rule-guided diffusion, MUS-ROVER), the narrowed revised_text, the MorpheuS directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done: lit/review-round4-C03.json (Anticipation-RNN, rule-guided diffusion, MUS-ROVER, MorpheuS indirect for R1, redteam_response), fixes confirmed in review-round5-C03.json (0e2612ca); matrix regenerated 58648e90
 
 ## Phase 11: Convergence
 

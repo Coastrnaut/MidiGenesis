@@ -27,7 +27,7 @@ note sentence count <= 4; recomputed sha256 equals recorded (pre-checked 2026-12
 **Project Type**: research documentation (evidence record)
 **Performance Goals**: n/a (3 candidates; <= 9 registry calls)
 **Constraints**: open access only; quotes < 15 words; no git writes; `.specify/feature.json` untouched; writes wait
-for the lead's "proceed" and re-read `lit/C15.json` first (review-fix pass f274dff4; another agent edits it);
+for the lead's "proceed" and re-read `lit/C15.json` first (review-fix pass 560379dd; another agent edits it);
 RP-095..RP-097 write the same three files, so edits are serialized and each touches only its own reason
 **Scale/Scope**: 1 reason, 3 candidates, 3 counted links unchanged (2 direct)
 

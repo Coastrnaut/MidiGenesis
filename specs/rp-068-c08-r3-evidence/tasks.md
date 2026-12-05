@@ -52,7 +52,7 @@ MVP = US1 + US2 (verified contrary merge). US3 follows in the same pass over C08
 ## Phase 7: Convergence
 
 - [X] T011 Lead: record in the RP-068 spec the 2026-12-03 lead decision that superseded the playback-clause clarification (C08-R3 revised_text now ends at "that MIDI lacks."; wording_log reason "no counted source") so spec and data agree per spec Clarifications / plan VI (contradicts) — done in T017: the spec decision record covers both the drop and its round-3 reversal
-- [X] T012 Lead: independently re-review the revision-3 "Encoding Matters" contrary entry in C08-R3 (identity, locator Sec. 3.2-3.3 pp. 71-72, directness direct, bearing) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial) — done: lit/review-round3-C08.json contrary_reviews (Encoding Matters 'partly', exporter attribution overstated; fixed in bb1a8900); contrary entries are not matrix rows; ledger RP-068 done 28db304c
+- [X] T012 Lead: independently re-review the revision-3 "Encoding Matters" contrary entry in C08-R3 (identity, locator Sec. 3.2-3.3 pp. 71-72, directness direct, bearing) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial) — done: lit/review-round3-C08.json contrary_reviews (Encoding Matters 'partly', exporter attribution overstated; fixed in 213f6491); contrary entries are not matrix rows; ledger RP-068 done c984103d
 
 ## Phase 8: Convergence
 

@@ -46,7 +46,7 @@ per field counts by verdict, false statements found, and candidates that could n
 
 ## Code checks (second wave)
 
-Several objections state what the code does at the pinned build (file:line@6e97dd06). For every major objection whose
-basis includes a code statement, check it with `git show 6e97dd06:<path>` from the worktree root and record it in
-`argument_notes` as {"objection": "<lens>-NN", "code_check": "holds|partly|wrong", "evidence": "path:line@6e97dd06",
+Several objections state what the code does at the pinned build (file:line@f30c9b8d). For every major objection whose
+basis includes a code statement, check it with `git show f30c9b8d:<path>` from the worktree root and record it in
+`argument_notes` as {"objection": "<lens>-NN", "code_check": "holds|partly|wrong", "evidence": "path:line@f30c9b8d",
 "note": "..."}. Objections are not counted evidence; this check tells the lead whether to concede, narrow or rebut.

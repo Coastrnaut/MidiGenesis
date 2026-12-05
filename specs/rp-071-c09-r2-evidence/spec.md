@@ -38,7 +38,7 @@ crash vulnerabilities, sent to C09-R1).
 
 Round-2 review verdict on the R2 argument note: minor revision. Add that SHARP did not keep version trees between
 sessions (Sec 6.3.2) and that IteraSong does not say whether its history survives a restart. The current note (after
-review-fix pass f274dff4) contains both points on a first reading; implement confirms this against the live file.
+review-fix pass 560379dd) contains both points on a first reading; implement confirms this against the live file.
 
 Scout candidates: none. `lit/candidates/scout-*/` holds only `scout-repro/C09-R1.json`, `scout-repro/C09-R4.json` and
 `scout-contra/C09.json` (items targeting R1 and R4).

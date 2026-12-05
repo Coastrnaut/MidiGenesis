@@ -7,7 +7,7 @@ Rework 2026-12-03 (lead decision D4): the record/replay cassette stack (former R
 is cut. The stored Round 5 wire logs hold metadata, not reply bodies, so sessions cannot be replayed; the recorded LLM
 plans that do exist are read directly by the recorded-plan corpus loader R6-220 (block A10). The hash-keyed replay mode
 is not needed either: the shipped ReplayProvider (include/midigenesis/ai/audit.h) already refuses a request-hash
-mismatch with `replay.diverged` since 29120a86, and no remaining entry needs recorded-response replay. E34 therefore
+mismatch with `replay.diverged` since 72aae59f, and no remaining entry needs recorded-response replay. E34 therefore
 runs on the scripted mock arms only.
 Builds on shipped pieces instead of duplicating them: ScriptedModelProvider (class in include/midigenesis/ai/provider.h,
 behind the R6-032 fault-injection decorator) and MockProvider (class in include/midigenesis/ai/ai.h), MG-489 response

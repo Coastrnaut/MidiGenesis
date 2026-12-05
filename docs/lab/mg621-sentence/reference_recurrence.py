@@ -6,6 +6,8 @@ by Claude in earlier lab rounds, not engine output and not human-composed), comp
 own with the same 4-gram rule) to separate within-section from cross-section recurrence. Also scores the phrase_sentence
 projects from sentence_lab.py the same way.
 
+Every compiled reference song is also kept in out/experiments/mg621-reference-recurrence/<run-utc>/songs/ (RP-185).
+
 Usage: python -I reference_recurrence.py EXE OUTDIR [SENTENCE_LAB_OUTDIR]"""
 import concurrent.futures as cf
 import glob
@@ -21,6 +23,8 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 _spec = importlib.util.spec_from_file_location("sentence_lab", os.path.join(HERE, "sentence_lab.py"))
 LAB = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(LAB)
+from keep_songs import Songs, command_of  # noqa: E402  (docs/lab is on sys.path via sentence_lab)
+KEPT = None  # set in main(): this run's kept songs
 
 
 class _Bar:
@@ -78,6 +82,8 @@ def one(job):
     c = run([exe, "mgl", "compile", mgl, "--seed", str(seed), "--out", base + ".mid", "--project", base + ".mgproj"])
     if c.returncode:
         return {"mgl": mgl, "seed": seed, "error": (c.stderr or c.stdout)[-200:]}
+    KEPT.keep(base + ".mid", os.path.basename(os.path.dirname(mgl)), os.path.splitext(os.path.basename(mgl))[0], seed,
+              command=command_of(c.args), sources=[mgl, base + ".mgproj"])
     return score(exe, base + ".mgproj", {"mgl": os.path.relpath(mgl, ROOT).replace("\\", "/"), "seed": seed})
 
 
@@ -90,7 +96,9 @@ def score(exe, path, rec_):
 
 
 def main(exe, out, lab=None):
+    global KEPT
     os.makedirs(out, exist_ok=True)
+    KEPT = Songs("mg621-reference-recurrence")
     mgls = sorted(glob.glob(os.path.join(ROOT, "docs", "lab", "songs", "*_H.mgl")) + glob.glob(os.path.join(ROOT, "docs", "lab", "songs2", "*_H.mgl")))
     jobs = [(exe, out, m, s) for m in mgls for s in (1, 2, 3)]
     with cf.ThreadPoolExecutor(max_workers=4) as ex:

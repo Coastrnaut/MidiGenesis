@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round5-C16",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C16 (RP-098..RP-101, RP-133) after commit 02cb32cc, which answered review-round4-C16.json: the replaced C16-R2 (status, note with original text, new revised_text, argument_note) judged as a new reason against its counted links; every round-4 fix (Huang R1 entailment/limitations/counterevidence; Fradet, PMT Baseline 3, Jazz Transformer, Oore, MuseGAN, MMT, Sturm and Loughran-O'Neill contrary corrections and source_urls; MMT published DOI; directness relabels JukeDrummer and Oore indirect, PopMAG direct, Cancino-Chacon scope; Nelias R4 tempo half); R3 and R4 argument_notes including the MidiGenesis code facts and the genre profile count at pin 6e97dd06; redteam_response answer_type coverage; revision>=3 provenance; revised_claim, counterargument and gaps; argument-nodes/C16.md; per-reason counts. Sorts after review-round4-C16.json, so its link verdicts and directness override earlier ones for the same reason+work_key.",
- "method": "Field-level diff of lit/C16.json at 02cb32cc^ and 02cb32cc (scratch script). Identity: Crossref works/10.1109/icassp49357.2023.10094628 (MMT) checked by this reviewer; the others carried from rounds 2-4 where the record was unchanged. sha256 recomputed for every file in C:/GIT/MidiGenesis/docs/pdf and matched to all 32 cache_sha256 values in C16.json; three source_urls re-downloaded (Makris 2019, BEAT, JCMS galley), all hash-identical. Text by pdftotext -layout/-raw; read by the reviewer: Huang et al. Table 3 and Table 5, PopMAG Table 5, JukeDrummer Table 1 and Sec 6, Makris 2022 Sec 6.2 and Table 4, MuseGAN Table 2, MMT Tables 2-3 and Sec 4.3, Fradet Table 3, Cancino-Chacon Sec 3.1.2.1. Code facts read only at 6e97dd06 via git show (genre_profiles.cpp; song.cpp lines 18-75, 105, 240-250; ai.cpp 340-350; genre_specialist.cpp 50-72 and 490-512) and docs/research/source-register.md at the same pin. X3 checked against experiments.md and deviations.md items 2 and 13. Counts simulated with tools/integrate.py's own load_reviews/countable rules and its revision>=3 provenance gate. Three arXiv API queries (https, 4 s apart) for missed R2 counterevidence. Directness: umbrella definition of specs/rp-001-evidence-round2/spec.md (symbolic music or LLM-driven music generation; reviews and design arguments indirect). Every link is restated with its directness so integrate.py reads this file's labels.",
+ "scope": "Round-5 independent re-review of C16 (RP-098..RP-101, RP-133) after commit 43499e90, which answered review-round4-C16.json: the replaced C16-R2 (status, note with original text, new revised_text, argument_note) judged as a new reason against its counted links; every round-4 fix (Huang R1 entailment/limitations/counterevidence; Fradet, PMT Baseline 3, Jazz Transformer, Oore, MuseGAN, MMT, Sturm and Loughran-O'Neill contrary corrections and source_urls; MMT published DOI; directness relabels JukeDrummer and Oore indirect, PopMAG direct, Cancino-Chacon scope; Nelias R4 tempo half); R3 and R4 argument_notes including the MidiGenesis code facts and the genre profile count at pin f30c9b8d; redteam_response answer_type coverage; revision>=3 provenance; revised_claim, counterargument and gaps; argument-nodes/C16.md; per-reason counts. Sorts after review-round4-C16.json, so its link verdicts and directness override earlier ones for the same reason+work_key.",
+ "method": "Field-level diff of lit/C16.json at 43499e90^ and 43499e90 (scratch script). Identity: Crossref works/10.1109/icassp49357.2023.10094628 (MMT) checked by this reviewer; the others carried from rounds 2-4 where the record was unchanged. sha256 recomputed for every file in C:/GIT/MidiGenesis/docs/pdf and matched to all 32 cache_sha256 values in C16.json; three source_urls re-downloaded (Makris 2019, BEAT, JCMS galley), all hash-identical. Text by pdftotext -layout/-raw; read by the reviewer: Huang et al. Table 3 and Table 5, PopMAG Table 5, JukeDrummer Table 1 and Sec 6, Makris 2022 Sec 6.2 and Table 4, MuseGAN Table 2, MMT Tables 2-3 and Sec 4.3, Fradet Table 3, Cancino-Chacon Sec 3.1.2.1. Code facts read only at f30c9b8d via git show (genre_profiles.cpp; song.cpp lines 18-75, 105, 240-250; ai.cpp 340-350; genre_specialist.cpp 50-72 and 490-512) and docs/research/source-register.md at the same pin. X3 checked against experiments.md and deviations.md items 2 and 13. Counts simulated with tools/integrate.py's own load_reviews/countable rules and its revision>=3 provenance gate. Three arXiv API queries (https, 4 s apart) for missed R2 counterevidence. Directness: umbrella definition of specs/rp-001-evidence-round2/spec.md (symbolic music or LLM-driven music generation; reviews and design arguments indirect). Every link is restated with its directness so integrate.py reads this file's labels.",
  "links": [
   {
    "reason": "C16-R1",
@@ -21,19 +21,19 @@
    "work_key": "doi:10.1007/s00521-018-3708-6",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref NCA 31(6):1793-1804)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes: source_url (cir.di.ionio.gr author copy) downloaded by this reviewer: sha256 da8681ca... equals the record and docs/pdf/makris2018.pdf",
-   "notes": "Restated with directness for integrate.py; no content change in 02cb32cc."
+   "notes": "Restated with directness for integrate.py; no content change in 43499e90."
   },
   {
    "reason": "C16-R1",
    "work_key": "arxiv:2201.10936",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (OpenAlex W4221148975, prior rounds)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
@@ -45,7 +45,7 @@
    "work_key": "arxiv:2604.19532",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (OpenAlex W7155158103, prior round)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
@@ -81,7 +81,7 @@
    "work_key": "arxiv:2603.01101",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (prior rounds; arXiv v1, ICLR 2026 per comment)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "partial",
    "directness": "indirect",
@@ -93,7 +93,7 @@
    "work_key": "doi:10.1109/waspaa.2019.8937261",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref WASPAA 2019 pp. 35-39)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "partial",
    "directness": "indirect",
@@ -117,7 +117,7 @@
    "work_key": "arxiv:1905.06118",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (arXiv v2; PMLR 97)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
@@ -141,7 +141,7 @@
    "work_key": "doi:10.1007/s00521-018-3758-9",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref NCA 32:955-967)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "indirect",
@@ -153,7 +153,7 @@
    "work_key": "doi:10.1038/s42005-022-00995-z",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
@@ -165,7 +165,7 @@
    "work_key": "ismir:2004-151",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (DataCite 10.5281/zenodo.1416635)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "indirect",
@@ -177,7 +177,7 @@
    "work_key": "ismir:2004-165",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (DataCite 10.5281/zenodo.1416219)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "indirect",
@@ -189,7 +189,7 @@
    "work_key": "doi:10.1007/s00521-018-3849-7",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref NCA 32(9):4773-4784)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
@@ -201,7 +201,7 @@
    "work_key": "doi:10.1038/s42005-022-00995-z",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
@@ -213,7 +213,7 @@
    "work_key": "doi:10.3389/fdigh.2017.00020",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref: Front. Digit. Humanit. 4:20, 2017)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "indirect",
@@ -225,7 +225,7 @@
    "work_key": "doi:10.3758/s13423-016-1093-7",
    "reviewer": "independent-review-round5-C16",
    "identity": "ok (Crossref: Psychon. Bull. Rev. 24:474-480)",
-   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "locator_checked": "yes (prior rounds; record unchanged in 43499e90 except source_url)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "indirect",
@@ -360,7 +360,7 @@
    "id": "C16-R3",
    "countable_links": 4,
    "direct_links": 2,
-   "comment": "Gillick (direct), Nelias (direct), Cancino-Chacon (indirect), Oore (indirect). Status narrowed and the 'Partly accepted' response are honest. Velocity-route sentence (MGL notes, PATCH VELOCITY, song-level energy scaling) checked against the pinned source: song.cpp line 247 at 6e97dd06, velocity x (0.75 + 0.35 x energy)."
+   "comment": "Gillick (direct), Nelias (direct), Cancino-Chacon (indirect), Oore (indirect). Status narrowed and the 'Partly accepted' response are honest. Velocity-route sentence (MGL notes, PATCH VELOCITY, song-level energy scaling) checked against the pinned source: song.cpp line 247 at f30c9b8d, velocity x (0.75 + 0.35 x energy)."
   },
   {
    "id": "C16-R4",
@@ -369,7 +369,7 @@
    "comment": "6 links, 5 independent lines, 2 direct (Yang-Lerch; Nelias tempo half). Code facts now correct and complete (see genre_profile_count and code_facts)."
   }
  ],
- "matrix_check": "claim-evidence-matrix.csv (last written at bf370120) is stale for C16: it shows 3 R1 links, PopMAG indirect, Cancino-Chacon direct, 3 R4 links, and lacks BEAT, Makris 2022, Nelias, Srinivasamurthy and London-Polak-Jacoby. Simulated with integrate.py rules and all review files: R1 4/4, R2 3/2, R3 4/2, R4 6/2 (countable/direct), 17 counted and 10 direct, both before and after this file (no count change). Re-run integrate.py.",
+ "matrix_check": "claim-evidence-matrix.csv (last written at 97301b95) is stale for C16: it shows 3 R1 links, PopMAG indirect, Cancino-Chacon direct, 3 R4 links, and lacks BEAT, Makris 2022, Nelias, Srinivasamurthy and London-Polak-Jacoby. Simulated with integrate.py rules and all review files: R1 4/4, R2 3/2, R3 4/2, R4 6/2 (countable/direct), 17 counted and 10 direct, both before and after this file (no count change). Re-run integrate.py.",
  "argument_notes": [
   {
    "reason": "C16-R1",
@@ -389,7 +389,7 @@
   {
    "reason": "C16-R4",
    "verdict": "follows",
-   "comment": "Follows from counted links and answers Sturm, MMT and Loughran-O'Neill. Code facts verified at 6e97dd06: song.cpp:105 note 'tempo outside the preset's typical range (allowed)'; ai.cpp:345-347 conflict only beyond 0.9 x min or 1.1 x max; genre_specialist.cpp:55-70 met/missed with 0.01 BPM tolerance; 495-510 clamps to [tempoMin, tempoMax]. 'Theory, method or single-study sources' is slightly loose: S059 is a composer's collected writings (Reich); write 'theory, method, composer-writing or single-study sources'."
+   "comment": "Follows from counted links and answers Sturm, MMT and Loughran-O'Neill. Code facts verified at f30c9b8d: song.cpp:105 note 'tempo outside the preset's typical range (allowed)'; ai.cpp:345-347 conflict only beyond 0.9 x min or 1.1 x max; genre_specialist.cpp:55-70 met/missed with 0.01 BPM tolerance; 495-510 clamps to [tempoMin, tempoMax]. 'Theory, method or single-study sources' is slightly loose: S059 is a composer's collected writings (Reich); write 'theory, method, composer-writing or single-study sources'."
   }
  ],
  "why_because_review": {
@@ -403,7 +403,7 @@
  },
  "genre_profile_count": {
   "verdict": "the worker's figure is correct: 52 profiles, 24 'general practice convention', 28 cite source-register entries",
-  "method": "Read-only: git show 6e97dd06:src/generators/genre_profiles.cpp and song.cpp; parsed the 10 historicalProfiles() Doc rows and the 42 newProfiles() make(...) calls by their final sources argument; genrePresets() in song.cpp has 10 entries; genreProfiles() concatenates historical and new.",
+  "method": "Read-only: git show f30c9b8d:src/generators/genre_profiles.cpp and song.cpp; parsed the 10 historicalProfiles() Doc rows and the 42 newProfiles() make(...) calls by their final sources argument; genrePresets() in song.cpp has 10 entries; genreProfiles() concatenates historical and new.",
   "counts": {
    "historical": {
     "profiles": 10,
@@ -424,7 +424,7 @@
   "register_entries_cited": "S001, S017, S020, S021, S048, S049, S052, S053, S054, S055, S058, S059 (two new profiles cite two entries each: 'S054, S058' and 'S058, S059')",
   "prior_reviewer_discrepancy": "Round 4's 40/19/21 matches the new profiles only, with the two two-entry source strings dropped (19 + 21 = 40) and the 10 historical profiles omitted. 52/24/28 is correct; round 4's figure is superseded."
  },
- "code_facts": "Verified at 6e97dd06: song.cpp:105 (out-of-range tempo allowed with a note), song.cpp:247 (velocity x (0.75 + 0.35 x energy) at song level), ai.cpp:345-347 (+-10% warning), genre_specialist.cpp:55-70 (met/missed, 0.01 BPM) and 495-510 (clamp proposal). All as stated in the R3 and R4 argument_notes and the R4 must_answer response.",
+ "code_facts": "Verified at f30c9b8d: song.cpp:105 (out-of-range tempo allowed with a note), song.cpp:247 (velocity x (0.75 + 0.35 x energy) at song level), ai.cpp:345-347 (+-10% warning), genre_specialist.cpp:55-70 (met/missed, 0.01 BPM) and 495-510 (clamp proposal). All as stated in the R3 and R4 argument_notes and the R4 must_answer response.",
  "redteam_response_check": {
   "answer_type_present": "48 of 48 reason-level items and 3 of 3 claim-level items (CL-01..03) carry answer_type; codes a-d per the reconcile brief legend",
   "issues": [

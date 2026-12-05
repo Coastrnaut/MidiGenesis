@@ -32,7 +32,7 @@ Balen 2015).
 Round-2 review: R2 is the weakest reason (2 counted links, hooks only correlational). Huron is partial: fifty
 recorded works (not fifty cultures), vocal works excluded, works selected for identifiable repetition units, so the 94%
 is partly by construction; the note conceded the vocal exclusion but not the selection effect. The current note (after
-f274dff4) states both.
+560379dd) states both.
 
 Open candidates for this reason (4 distinct works, 5 entries):
 
