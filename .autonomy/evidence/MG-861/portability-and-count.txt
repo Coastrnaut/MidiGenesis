@@ -1,0 +1,19 @@
+# T022 portability grep over tests/oracles/fileformat (windows.h, Win32, COM, cmd, powershell, Qt, product includes)
+# command: grep -rnE 'windows\.h|<Windows|CoInitialize|HRESULT|WINAPI|powershell|cmd(\.exe| //c| /c)|#include <Q|midigenesis/|mg_core' tests/oracles/fileformat
+tests/oracles/fileformat/OracleSmfParity.cmake:11:# Portable: standard CMake only, no cmd or powershell.
+tests/oracles/fileformat/ProductionNegative.cmake:6:# "production_oracle_negative: OK (6 tampered exports rejected)". Portable: standard CMake only, no cmd or powershell.
+# matches above (comments only allowed): exit 0
+
+# count check
+  Test  #143: cli.av_package
+  Test  #148: cli.midi_export
+  Test  #846: cli.generate
+  Test  #858: cli.export
+  Test #1311: governance.oracle_independence
+  Test #1314: governance.r6_oracle_smf_parity
+Total Tests: 6
+
+# The plain count lists the 4 fixture-setup tests ctest adds for FIXTURES_REQUIRED (cli.av_package, cli.midi_export, cli.generate, cli.export); named tests only (fixture setups excluded with -FA ".*"):
+  Test #1311: governance.oracle_independence
+  Test #1314: governance.r6_oracle_smf_parity
+Total Tests: 2
