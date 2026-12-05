@@ -5,6 +5,11 @@ Prototypes for engineering to port (not wired into tests): `docs/lab/eng-support
 
 Status 2026-12-04 (UTC): implemented on main at 4c4a5adf (chore/source-register-split). One file per entry under `docs/lab/engineering/research/register/sources/S<id>.json` and `register/feature-map/MG-<id>.json`; `source-register.md` merges by union; validator `scripts/source_register_check.py` (CTest `governance.source_register_duplicates`). On merged main it reports 650 sources, 0 errors and 10 near-duplicate-title warnings. Section 1 below describes the layout before the split.
 
+Later on 2026-12-04, MG-850 replaced `round3_research_check.py`, `round4_research_check.py`, `round5_research_check.py`
+and `round3_guides_check.py` (and their harnesses) with `mg_repo_check round3-research|round4-research|round5-research|
+round3-guides`, which read the register through `tools/repo_check/helpers/source_register.h`; `scripts/source_register.py`
+stays while other scripts import it. The caller tables below list the Python callers as audited.
+
 ## 1. Current state
 
 - `docs/lab/engineering/research/sources.json`: 1.2 MB, 19 088 lines, pretty JSON (indent 2, UTF-8, LF in the blob). Top-level keys `schema_version` (1), `access_date`, `description`, `sources` (650 entries), `feature_map` (472 entries, an object keyed by MG id), `excluded` (24).
