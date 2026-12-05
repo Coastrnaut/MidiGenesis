@@ -41,7 +41,7 @@ tests/oracles/fileformat/parity-baseline.json -text
 # MG-856 install-without-python fixture: golden outputs of the former Python tools are compared byte for byte
 tests/repo_check/r6-281/** -text
 # RP-180 #1 (rse-04): the paper's artifact manifest (docs/lab/paper/artifact-manifest.json "fixtures") and the X1 census
-# table (tests/fixtures/x1_census/hashes.tsv) pin the SHA-256 of the exact LF bytes of these lab MGL fixtures; a CRLF
+# table (tests/fixtures/x1_census/hashes_v1.tsv) pin the SHA-256 of the exact LF bytes of these lab MGL fixtures; a CRLF
 # checkout matched 0 of 20. LF in every checkout; their recorded MIDI renders are binary.
 docs/lab/ep-pilot/*.mgl text eol=lf
 docs/lab/songs/*.mgl text eol=lf

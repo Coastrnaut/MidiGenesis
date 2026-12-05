@@ -13,6 +13,11 @@
       "why": "MG-288 musical regression library: SMF export bytes and metric values per version; a change is a new library_v(N+1).txt with a reason (paper determinism pin)"
     },
     {
+      "glob": "tests/fixtures/x1_census/hashes_v*.tsv",
+      "class": "determinism",
+      "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
       "glob": "tests/fixtures/mgl/corpus/corpus.json",
       "class": "determinism",
       "why": "MGL corpus midi_sha256/text pins; a changed pin keeps previous_midi_sha256 and a reason (paper determinism pin)"

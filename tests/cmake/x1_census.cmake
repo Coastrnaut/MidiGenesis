@@ -7,13 +7,15 @@
 #     docs/lab/paper/exp/briefs.json at seeds 1-3 (72 outputs),
 # and recorded only booleans (same bytes in a second process). This test runs the same 132 commands once and compares
 # each input hash (fixture file bytes; brief prose string) and each SMF output hash with the committed table
-# tests/fixtures/x1_census/hashes.tsv. A changed input, a changed MIDI byte, a missing or an extra row fails it.
+# tests/fixtures/x1_census/hashes_v1.tsv. A changed input, a changed MIDI byte, a missing or an extra row fails it.
 # The table pins the outputs of the build it was written from (see its header), not the paper's pin 6e97dd06.
 #
 # Usage:
 #   check: cmake -DMG=<midigenesis> -DROOT=<source dir> -DTABLE=<hashes.tsv> -DWORK=<dir> -P x1_census.cmake
 #   write: cmake -DMG=<midigenesis> -DROOT=<source dir> -DWORK=<dir> -DWRITE=<hashes.tsv> -DREASON=<text> -P ...
-# A deliberate output change re-writes the table with a reason (recorded in its header) in the same commit.
+# The table is a determinism pin (tests/fixtures/pins-manifest.json): a value never changes in place. A deliberate
+# output change writes hashes_v(N+1).tsv with a reason (recorded in its header), points regression.x1_census at it and
+# regenerates the pin manifest (cmake -DCLASS=pins -DREASON=... -P cmake/goldens_update.cmake), all in one commit.
 # Portable: standard CMake only; no shell, cmd or PowerShell.
 cmake_minimum_required(VERSION 3.25)
 
