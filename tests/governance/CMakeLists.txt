@@ -14,7 +14,7 @@ if(Python3_FOUND)
     # MG-841 (R6-265): the same scenarios on cmake/gate.cmake, the live old-vs-new manifest comparison and
     # `ledger.py record` on the new manifest.
     set_tests_properties(governance.run_gates_worktree PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_CMAKE=${CMAKE_COMMAND}")
-    add_test(NAME governance.sbom COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sbom.py")
+    # MG-133 governance.sbom: mg_repo_check sbom, tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
     add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
     # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
