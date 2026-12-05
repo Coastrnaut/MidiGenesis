@@ -390,7 +390,7 @@ add_test(NAME core.r6_role_request_journalled COMMAND mg_core_tests r6_role_requ
 set_tests_properties(core.r6_role_request_journalled PROPERTIES PASS_REGULAR_EXPRESSION "r6_role_request_journalled_check: OK" TIMEOUT 120)
 
 # RP-179 C12-R1 (chore): the spend preflight is an estimate. core.budget_estimate_vs_recorded compares the preflight
-# input estimate with the provider-reported input tokens of the committed MG-286 real Claude run (documented tolerance
+# input estimate with the provider-reported input tokens of the MG-286 real Claude run (copies in tests/fixtures/r6/spend_safety/mg286) (documented tolerance
 # +/-25 %, deviations reported) and rebuilds first requests with the bench code; core.budget_price_missing_admission:
 # a billable request without a price is refused with budget.price_missing unless the person's recorded approval admits
 # it. Committed files and scripted providers only: Qt-free, no network, 0 USD.

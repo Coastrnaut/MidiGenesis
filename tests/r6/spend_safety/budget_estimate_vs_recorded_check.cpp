@@ -1,7 +1,7 @@
 // RP-179 C12-R1: core.budget_estimate_vs_recorded. The spend preflight admits requests on an estimate (input tokens from
 // a character heuristic, output from max_tokens, cost from the person's prices), not on a provider count. This check
-// compares that estimate with the input-token counts the provider reported in the committed MG-286 real Claude run
-// (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/wire.jsonl: one "dispatch" line with the preflight estimate and
+// compares that estimate with the input-token counts the provider reported in the MG-286 real Claude run (committed copies)
+// (tests/fixtures/r6/spend_safety/mg286/wire.jsonl: one "dispatch" line with the preflight estimate and
 // one "result" line with the reported usage per request) and asserts:
 //   1. the preflight estimate is labelled as an estimate (label text, providerCount = false, cost reason);
 //   2. every recorded request is within the documented tolerance kPreflightInputTolerance (|reported/estimate - 1| <=
@@ -33,7 +33,9 @@ using namespace mg;
 #define EV_CHECK(x) do { if (!(x)) { std::printf("budget_estimate_vs_recorded_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
 
 namespace {
-constexpr const char* kRun = ".autonomy/evidence/MG-286/real-claude-20261201T2103Z";
+// Byte-exact copies (wire.jsonl, cells.jsonl, result.json; -text in .gitattributes) of the MG-286 run recorded in
+// .autonomy/evidence/MG-286/real-claude-20261201T2103Z, which is local-only (owner 2026-12-05): the test reads the copies.
+constexpr const char* kRun = "tests/fixtures/r6/spend_safety/mg286";
 
 bool readFile(const std::string& path, std::string* out) {
     std::ifstream f(path, std::ios::binary);
