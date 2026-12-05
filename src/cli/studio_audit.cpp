@@ -107,27 +107,39 @@ Json schemaOf(const char* text) {
 
 CatalogInfo auditExportCatalog() {
     CatalogInfo c;
-    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
         "args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096},
                  "description": "the audit file (positional word): raw session audit JSON or an MGAUDIT1 plain file"},
-        "audit": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the audit file (request form)"},
+        "audit": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the audit file, request form"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "output JSON-lines file"},
         "overwrite": {"type": "boolean", "description": "replace an existing output file"},
         "prices": {"type": "array", "maxItems": 256, "description": "user prices per million tokens; without one a non-mock call's usd is null",
                    "items": {"type": "object", "additionalProperties": false, "required": ["model"], "properties": {
                        "model": {"type": "string", "minLength": 1, "maxLength": 256},
                        "input_per_mtok": {"type": "number", "minimum": 0}, "output_per_mtok": {"type": "number", "minimum": 0},
-                       "cache_write_per_mtok": {"type": "number", "minimum": 0}, "cache_read_per_mtok": {"type": "number", "minimum": 0}}}}}})");
-    c.output = schemaOf(R"({"type": "object", "required": ["outcome", "records", "overflow", "calls", "summary", "output"], "properties": {
+                       "cache_write_per_mtok": {"type": "number", "minimum": 0}, "cache_read_per_mtok": {"type": "number", "minimum": 0}}}}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "records", "overflow", "calls", "summary", "output"], "properties": {
         "outcome": {"type": "string", "enum": ["exported"]},
         "records": {"type": "integer", "minimum": 0}, "overflow": {"type": "integer", "minimum": 0},
-        "calls": {"type": "array", "items": {"type": "object", "required": ["seq", "provider", "class", "model", "runtime", "weight_format",
-            "quantisation", "stop_reason", "stop_reason_raw", "failure_code", "failure_kind", "tokens", "usd", "millis", "tool_count"]}},
-        "summary": {"type": "array", "items": {"type": "object", "required": ["configuration", "calls", "failures", "tokens", "usd",
-            "usd_unknown_calls", "millis_total", "millis_known_calls", "stop_reasons"]}},
+        "calls": {"type": "array", "items": {"type": "object",
+            "description": "one call; also usd (number, or null when unknown) and millis (integer, or null when unknown)", "required": ["seq", "provider", "class", "model", "runtime", "weight_format",
+            "quantisation", "stop_reason", "stop_reason_raw", "failure_code", "failure_kind", "tokens", "tool_count"],
+            "properties": {"seq": {"type": "integer"}, "provider": {"type": "string"},
+            "class": {"type": "string", "enum": ["mock", "replay", "local", "cloud", "offline"]}, "model": {"type": "string"},
+            "runtime": {"type": "string"}, "weight_format": {"type": "string"}, "quantisation": {"type": "string"},
+            "stop_reason": {"type": "string"}, "stop_reason_raw": {"type": "string"}, "failure_code": {"type": "string"},
+            "failure_kind": {"type": "string"}, "tokens": {"type": "object"},
+            "tool_count": {"type": "integer", "minimum": 0}}}},
+        "summary": {"type": "array", "items": {"type": "object",
+            "description": "one configuration; also usd (number, or null when any call's cost is unknown)", "required": ["configuration", "calls", "failures", "tokens",
+            "usd_unknown_calls", "millis_total", "millis_known_calls", "stop_reasons"],
+            "properties": {"configuration": {"type": "object"}, "calls": {"type": "integer", "minimum": 0},
+            "failures": {"type": "integer", "minimum": 0}, "tokens": {"type": "object"},
+            "usd_unknown_calls": {"type": "integer", "minimum": 0}, "millis_total": {"type": "integer", "minimum": 0},
+            "millis_known_calls": {"type": "integer", "minimum": 0}, "stop_reasons": {"type": "object"}}}},
         "output": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {
             "format": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"},
-            "written": {"type": "boolean"}}}}})");
+            "written": {"type": "boolean"}}}}})json");
     c.outcomes = {"exported"};
     c.sideEffect = "read";  // the audit is only read; --out writes a new file
     c.baseRevision = "none";

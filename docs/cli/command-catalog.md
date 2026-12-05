@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 3
+Catalog version: mg.studio.catalog/1 minor 4
 
-Commands: 3. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 4. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -324,6 +324,271 @@ Output schema (`result`):
 ```json
 {
   "description": "the workspace command's result object",
+  "type": "object"
+}
+```
+
+## studio audit export
+
+the session audit as content-free JSON lines with a per-configuration summary (--out FILE; no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio audit export {outdir}/no-such-audit.json --out {outdir}/calls.jsonl --json` -> exit 3: an audit file that does not exist is refused with studio.io.audit and nothing is written
+- `studio audit export --out {outdir}/calls.jsonl --json` -> exit 2: without the audit file argument the command is refused with studio.usage.audit
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the audit file (positional word): raw session audit JSON or an MGAUDIT1 plain file",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "audit": {
+      "description": "the audit file, request form",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "output JSON-lines file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing output file",
+      "type": "boolean"
+    },
+    "prices": {
+      "description": "user prices per million tokens; without one a non-mock call's usd is null",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_read_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "cache_write_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "input_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "model": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "output_per_mtok": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "type": "object"
+      },
+      "maxItems": 256,
+      "type": "array"
+    }
+  },
+  "required": [
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "calls": {
+      "items": {
+        "description": "one call; also usd (number, or null when unknown) and millis (integer, or null when unknown)",
+        "properties": {
+          "class": {
+            "enum": [
+              "mock",
+              "replay",
+              "local",
+              "cloud",
+              "offline"
+            ],
+            "type": "string"
+          },
+          "failure_code": {
+            "type": "string"
+          },
+          "failure_kind": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "quantisation": {
+            "type": "string"
+          },
+          "runtime": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "stop_reason": {
+            "type": "string"
+          },
+          "stop_reason_raw": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "object"
+          },
+          "tool_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "weight_format": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "provider",
+          "class",
+          "model",
+          "runtime",
+          "weight_format",
+          "quantisation",
+          "stop_reason",
+          "stop_reason_raw",
+          "failure_code",
+          "failure_kind",
+          "tokens",
+          "tool_count"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "format": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "written": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "format",
+        "bytes",
+        "sha256",
+        "written"
+      ],
+      "type": "object"
+    },
+    "overflow": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "records": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "summary": {
+      "items": {
+        "description": "one configuration; also usd (number, or null when any call's cost is unknown)",
+        "properties": {
+          "calls": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "configuration": {
+            "type": "object"
+          },
+          "failures": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "millis_known_calls": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "millis_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stop_reasons": {
+            "type": "object"
+          },
+          "tokens": {
+            "type": "object"
+          },
+          "usd_unknown_calls": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "configuration",
+          "calls",
+          "failures",
+          "tokens",
+          "usd_unknown_calls",
+          "millis_total",
+          "millis_known_calls",
+          "stop_reasons"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "outcome",
+    "records",
+    "overflow",
+    "calls",
+    "summary",
+    "output"
+  ],
   "type": "object"
 }
 ```
