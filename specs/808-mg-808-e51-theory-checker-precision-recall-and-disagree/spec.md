@@ -85,8 +85,8 @@ docs/lab/engineering/rounds/round6/results/E-51/ with disagreements.json. This t
 
 - `theory check --notes` reports `cad.type` not applicable (the cadence checker reads songs): cadence passages are
   checked on their fixture SMF (`--input`), and a passage without an SMF is listed in coverage.
-- A crash or timeout of one passage is an excluded technical failure (counted, listed); any exclusion makes the
-  affected rule `undetermined` only if its n falls below the registered size, otherwise counts proceed.
+- A crash or timeout of one passage is an excluded technical failure, counted and listed in attempts.jsonl and the
+  coverage; tallies use the observed passages only (no exclusion based on a metric value).
 - Definitions version: the primary runs on the version 1 fixtures (the frozen R6-176 definitions); version 2 is a
   secondary only after MG-877 lands (not in this feature).
 - Thresholds are frozen on the development split before the test split is read; the pre-build never reads the test
@@ -103,11 +103,14 @@ docs/lab/engineering/rounds/round6/results/E-51/ with disagreements.json. This t
   vl.spacing_upper, vl.range, vl.unresolved_leading_tone, vl.unresolved_seventh, cad.type) the analysis MUST count
   true positives, false positives and false negatives by the TD 15 match key (rule, subtype, voices, tick; cadence
   also IAC and none reasons), report precision and recall with Wilson 95% intervals and apply the verdict rule of
-  E51. (The entry's ten rules count cadence type as one rule with five subtypes; scored per subtype too.)
+  E51. The entry says "10 rules" but names nine rule families (hidden fifths and octaves are one rule,
+  `vl.hidden_outer`, with two subtypes); the analysis scores the nine and reports cad.type per subtype as well. The
+  count is reported to research as a preregistration wording mismatch (no change to the entry).
 - **FR-003**: The two control checkers MUST be scored; a control inside the passing range voids the scoring.
 - **FR-004**: Secondaries: F1, false alarms on hard negatives, reference precision and recall, per-rule kappa with a
   passage-cluster percentile bootstrap (10,000 resamples, seed 20261203), disagreement categories with counts,
-  written to disagreements.json; descriptive only.
+  written to disagreements.json, and three-way agreement product/reference/brute-force detector per rule; descriptive
+  only.
 - **FR-005**: Outcome: `support` when every rule holds and both controls are outside; `contrary` when a rule fails
   (named); `null` when no rule fails but some are undetermined (listed); `not_estimable` with a reason when the studio
   commands are missing, a control is inside the passing range, or a rule has no scored instance. No p is reported
