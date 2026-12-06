@@ -14,6 +14,7 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/orchestration/critique_check.h"
 #include "midigenesis/orchestration/critique_check_match.h"
+#include "midigenesis/orchestration/prompt_kit.h"
 
 namespace mg::orch {
 
@@ -49,6 +50,9 @@ Json critiqueCountsJson(const CritiqueCounts& counts);
 CritiqueFactSet critiqueFactsFromScore(const Composition& score, const CriticReport& report);
 // Canonical JSON of a fact set in the MG-701 per-song shape ({facts, sections}).
 Json critiqueFactSetJson(const CritiqueFactSet& facts);
+
+// Each accepted critic-diff change's `expected` text checked against the facts (one check per change; nothing applied).
+std::vector<CritiqueCheck> checkCriticDiffClaims(const std::vector<CriticDiffChange>& changes, const CritiqueFactSet& facts);
 
 // The guard result attached to a critic report.
 struct CommentaryCheck {
