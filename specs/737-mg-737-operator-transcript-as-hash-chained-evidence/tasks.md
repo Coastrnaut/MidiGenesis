@@ -37,7 +37,7 @@ governance.r6_operator_transcript_chain, governance.r6_operator_transcript_redac
 
 - [X] T009 Update docs/lab/engineering/rounds/round6/operator/op-cli.md (transcript v1 table, chain, chain-head.txt, verify flags and outcomes incl. schema_invalid, redaction, rejected records) and the studio.py docstring; keep governance.r6_operator_wrapper_table passing
 - [X] T010 Run the MG-729 tests (governance.r6_operator_wrapper_table, governance.r6_operator_exit_codes, governance.r6_operator_wrapper_schema, cli.r6_operator_wrapper_smoke) and the three new tests; fix only schema-version assertions in MG-729 tests if any
-- [ ] T011 Save test logs to .autonomy/evidence/MG-737/ (chain-tamper.log, schema.log, redaction.log) and write evidence.md
+- [X] T011 Save test logs to .autonomy/evidence/MG-737/ (chain-tamper.log, schema.log, redaction.log) and write evidence.md
 
 ## Dependencies
 
