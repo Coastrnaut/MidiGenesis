@@ -21,6 +21,17 @@ ledger dependency list). Before that, this feature pre-builds only what needs no
 census of three evidence bundles, the positive-control stage and their test, all on planted bundles. The run of record
 (two complete pipeline runs and a same-build repeat on the evidence build) waits for MG-769 and every listed entry.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers from docs/lab/round6/prompts.md#r6-087 (Q1-Q4), recorded without prompting.
+
+- Q: Which entries does each arm run? -> A: Every registered entry with cost class offline (recorded data and offline engines); every other entry appears as `not_run` in each arm and must match as a record (FR-002).
+- Q: Which fields are volatile? -> A: The list frozen in E26 (start and end UTC, durations, host name, absolute paths, process ids, sha256 of executables and build trees); they live in the bundle's environment part and are compared descriptively only (FR-005).
+- Q: What is the positive control? -> A: A test-only planted stage that writes a random token; it must be reported as the only mismatch of its pair and is excluded from the release bundle (FR-006).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline check (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A byte-identity verdict for the regenerated evidence bundle (Priority: P1)
@@ -100,8 +111,8 @@ planted `not_run` count that differs between arms is reported.
   `9e9e56eb...`).
 - **FR-002**: The arms are exactly those of the entry: A (main checkout's Release build of the evidence build), B
   (clean-room: fresh detached worktree at the evidence build's source commit and preset, fresh configure and build,
-  fresh run folder) and A' (A repeated in the same build tree); every arm reruns every registered entry (no committed
-  result reused).
+  fresh run folder) and A' (A repeated in the same build tree); every arm reruns every registered offline entry (no
+  committed result reused); entries of another cost class are `not_run` in every arm and compared as records.
 - **FR-003**: The comparison covers every content file of the bundles (a census); the primary metrics are content root
   hash identity A vs B and the file-level identity rate A vs B; no test and no interval.
 - **FR-004**: Every mismatch MUST be listed with its path, the entry and stage that wrote it (from the lineage records)
@@ -118,7 +129,8 @@ planted `not_run` count that differs between arms is reported.
   source commit, preset, compiler full version, seeds, fixture-set hash), attempts, deviations, result.md and
   census.json; `not_run` of the whole entry is a blocker.
 - **FR-009**: Offline only: zero outbound connections, 0 USD, no provider or local model connection; recorded data and
-  offline engines only; the main checkout is left unchanged by the clean-room arm.
+  offline engines only (LLM evidence from recorded data labelled with model and date; a mock arm is a pipeline check,
+  never evidence); the main checkout is left unchanged by the clean-room arm.
 - **FR-010**: E26 reports no p-value, enters no claim family and moves no claim reason.
 
 ### Key Entities
