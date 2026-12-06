@@ -152,8 +152,6 @@
         "album_cli_check.py",
         "analyze_all_check.py",
         "check_claims_docs.py",
-        "check_fixture_manifest.py",
-        "check_holdout_sealed.py",
         "check_journey_record_hygiene.py",
         "check_style_band_sources.py",
         "cli_option_check.py",

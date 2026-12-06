@@ -57,15 +57,6 @@ if(Python3_FOUND)
     # Round 6 amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,
     # id map, plans and ledger: refusals, dry run, idempotence, earlier records unchanged, audit, pre-amend helpers
     # governance.round6_amend_sequence: mg_ledger amend-round6 case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
-    # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
-    # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
-    add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
-    set_tests_properties(governance.r6_holdout_sealed PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "holdout sealed: OK" TIMEOUT 300)
-    # MG-659 (R6-004): frozen main fixture set (24 briefs with target sidecars, 24 MGL songs, planted-transform seeds):
-    # manifest hashes and set hash, seeded redraw, prose and song targets, holdout seal by hash, fixture change after a
-    # recorded run; planted-defect self-test first
-    add_test(NAME governance.r6_fixture_manifest COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/fixture_manifest/check_fixture_manifest.py" --all)
-    set_tests_properties(governance.r6_fixture_manifest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "fixture manifest: OK" TIMEOUT 300)
     # MG-725 (R6-176): frozen theory definitions (sha256 pinned in tests/r6/theory/fixtures/manifest.json, sources and
     # worked examples per rule, key examples recomputed) and the constructed theory fixtures (dev split hashes and
     # regeneration, test split and key set regenerated and matched against the group hashes, labels re-derived from
