@@ -1,0 +1,13 @@
+{
+  "schema": "mg.cli_parity.scripts/1",
+  "comment": "MG-732: one script per seam command for cli.r6_parity_execute and cli.r6_studio_repeat_identity. Each runs as `midigenesis_ws studio run --script S --transcript transcript.jsonl --input seed.mgproj --clock 2026-01-01T00:00:00Z --seed 1 --json` in a fresh folder holding the script, ops/, the listed files, the seed song (written by the check) and an empty output folder pkg. exit is the documented exit code. branch promote runs the refusal path (exit 7, ws.promote.candidate): no offline command saves an assistant candidate without a provider script; its commit path is covered in process by the golden and dry-run cases.",
+  "scripts": [
+    {"command": "branch switch", "script": "branch-switch.jsonl", "exit": 0, "files": []},
+    {"command": "branch merge", "script": "branch-merge.jsonl", "exit": 0, "files": []},
+    {"command": "branch promote", "script": "branch-promote.jsonl", "exit": 7, "files": []},
+    {"command": "revision restore", "script": "revision-restore.jsonl", "exit": 0, "files": []},
+    {"command": "history search", "script": "history-search.jsonl", "exit": 0, "files": []},
+    {"command": "plan apply", "script": "plan-apply.jsonl", "exit": 0, "files": ["tests/fixtures/r6/main/songs/main-02.mgl"]},
+    {"command": "export", "script": "export.jsonl", "exit": 0, "files": []}
+  ]
+}

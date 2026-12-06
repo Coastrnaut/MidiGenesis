@@ -1,6 +1,7 @@
 # MG-729 (R6-182) governance.r6_operator_wrapper_schema: `op studio` checks the command words and parameters against
 # the session's catalog before any process starts: an unknown command or op option exits 2, an invalid parameter exits
 # 5 naming the field, and the transcript gains no child. `cmake -P` with -DPYTHON -DREPO -DBIN -DWORK; offline.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/op_common.cmake")
 foreach(v PYTHON REPO BIN WORK)
     if(NOT DEFINED ${v})

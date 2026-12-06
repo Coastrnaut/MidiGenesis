@@ -9,6 +9,7 @@
 #   4. a literal in an unlisted file and a behaviour entry without a property check fail, naming the file;
 #   5. the paper-critical determinism pins are classified `determinism`.
 #   cmake -DSRC=<repo> -DREPO_CHECK=<mg_repo_check> -DWORK=<build dir> [-DLOG=<parity log>] -P pin_manifest_driver.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/driver_common.cmake")
 set(NAME governance.r6_pin_manifest)
 set(FRONT "${SRC}/cmake/goldens_update.cmake")

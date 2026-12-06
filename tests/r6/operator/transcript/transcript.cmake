@@ -1,6 +1,7 @@
 # MG-737 (R6-184) operator transcript checks (`cmake -P`, planted cases on scratch sessions below the build tree):
 # schema and provenance, the hash chain and its tamper cases, redaction of secret-like arguments. Included from
 # tests/governance/CMakeLists.txt; needs Python 3 and the two studio hosts, like the MG-729 checks.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set(_mg737 "${CMAKE_CURRENT_LIST_DIR}")
     foreach(_name schema chain redaction)
