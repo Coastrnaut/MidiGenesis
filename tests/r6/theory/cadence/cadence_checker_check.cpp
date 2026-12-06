@@ -539,8 +539,7 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_checker_check, int argc, char** argv) {
         std::printf("r6_theory_cadence_checker_check: %d failure(s)\n", failures);
         return 1;
     }
-    std::printf("MG-885 quantisation guard cases: %zu
-", guardCases);
+    std::printf("MG-885 quantisation guard cases: %zu\n", guardCases);
     std::printf("r6_theory_cadence_checker_check: OK passages=%zu classifier_rows=%zu realised_fixtures=%zu songs=%zu "
                 "song_findings=%zu song_entries=%zu unknown_phrase_end=%zu key_mismatch=%zu max_ms=%.1f mean_ms=%.1f\n",
                 passages.size(), rows, variants, songs.size(), songFindings, songLocation, songUnknownEnds, keyMismatches.size(),

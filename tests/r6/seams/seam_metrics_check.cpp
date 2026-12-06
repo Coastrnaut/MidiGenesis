@@ -534,8 +534,7 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         std::printf("r6_seam_metrics_check: %d failure(s)\n", failures);
         return 1;
     }
-    std::printf("MG-885: %zu of %zu songs diagnostic_unquantised under the v1 guard, 0 under the v2 guard
-", v1Unquantised,
+    std::printf("MG-885: %zu of %zu songs diagnostic_unquantised under the v1 guard, 0 under the v2 guard\n", v1Unquantised,
                 songs.size());
     std::printf("r6_seam_metrics_check: OK (%zu songs, %zu boundaries)\n", songs.size(), total);
     return 0;
