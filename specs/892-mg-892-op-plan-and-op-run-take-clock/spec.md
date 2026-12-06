@@ -11,6 +11,20 @@ operator wrapper's `op studio` passes `--clock` to the studio host, but `op plan
 drafts and records they write carry the wall clock and a replay cannot pin them. Dependencies MG-729, MG-737, MG-651,
 MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Does `op run` without `--clock` use the clock its plan was made with? → A: No. Each verb uses only its own
+  `--clock`; a plan never sets a hidden default for the run (autonomous default: explicit and unchanged behaviour
+  without the option, FR-004).
+- Q: What does the plan draft record when `op plan` is given a clock? → A: The plan's planned runner argv carries
+  `--clock T` (it describes the run the plan pins, and it is covered by `plan_sha256`); without the option the plan is
+  byte-identical to before.
+- Q: Does `op studio` change? → A: No. It already passes `--clock` through to the studio host, which validates it
+  itself (`studio.usage.clock`); this feature adds the wrapper-side validation only to `op plan` and `op run`, whose
+  runner does not validate the value.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pin the clock of a planned and run experiment (Priority: P1)
