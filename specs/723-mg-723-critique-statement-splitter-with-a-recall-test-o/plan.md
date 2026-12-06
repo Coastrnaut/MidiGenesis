@@ -79,7 +79,12 @@ tests/fixtures/pins-manifest.json                          (class of the new fil
 
 ## Known issues
 
-None.
+- Analyze HIGH U1 (fixed): the real-recall check writes its report into the build tree; the committed copy only with
+  `--write`, so a gate run leaves the source tree clean.
+- Analyze MEDIUM A1: the recorded MG-642 stage files (.autonomy/evidence/MG-642/real-song/stages/S5a.json, S5b.json)
+  are local evidence that is not present on this machine and was never committed; until the owner restores them the
+  real-recall check prints its named skip and no measured recall exists.
+- Analyze LOW I1: "byte span" in the spec is `begin`/`end` in the data model.
 
 ## Complexity Tracking
 

@@ -26,7 +26,7 @@
 
 **Independent test**: `ctest --preset windows-msvc-release -R "^core\.r6_critique_splitter_real_recall$"`
 
-- [ ] T008 [US2] Write tests/r6/critique/splitter/real_recall_check.cpp: read tests/r6/critique/stored/manifest.json, verify source and item hashes (failure names the item), split the pointed finding text, derive references from cited fact ids (fact text metric and value), count matched (metric id or alias, or value within its written precision), `no reference` statements, write tests/r6/critique/splitter/real-text-recall.json (no reply text, FR-010); with sources absent print `skip: recorded critique sources not available (...)` naming them and the OK line, writing nothing
+- [ ] T008 [US2] Write tests/r6/critique/splitter/real_recall_check.cpp: read tests/r6/critique/stored/manifest.json, verify source and item hashes (failure names the item), split the pointed finding text, derive references from cited fact ids (fact text metric and value), count matched (metric id or alias, or value within its written precision), `no reference` statements, write the report to the output path given by ctest (build tree) and, only with `--write`, to tests/r6/critique/splitter/real-text-recall.json (no reply text, FR-010); with sources absent print `skip: recorded critique sources not available (...)` naming them and the OK line, writing nothing
 - [ ] T009 [US2] Add tests/r6/critique/splitter/README.md (what is measured, small n, skip rule, privacy)
 
 ## Phase 5: Polish

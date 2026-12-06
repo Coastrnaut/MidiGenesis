@@ -114,7 +114,8 @@ manifest (both hashes checked), splits them, derives the references from the cit
   byte-identical output across two runs.
 - **FR-008**: `core.r6_critique_splitter_real_recall` MUST read the MG-672 stored items through their manifest
   (source and item hashes), derive references from the cited fact ids only (never hand labels), compute recall with
-  its n and write `tests/r6/critique/splitter/real-text-recall.json`; with the recorded sources absent it MUST print
+  its n and write the report to the output path ctest passes (build tree); only an explicit `--write` run updates the
+  committed `tests/r6/critique/splitter/real-text-recall.json`; with the recorded sources absent it MUST print
   `skip: recorded critique sources not available (...)` naming them and its OK line, and write nothing.
 - **FR-009**: Offline only, zero outbound connections, 0 USD; recorded data carry their model and date label.
 - **FR-010**: The recall report and the test logs MUST NOT copy stored reply text: they hold item ids, hashes, model
