@@ -10,6 +10,16 @@
 
 **Ledger scope**: A check-driven loop on top of autonomous mode (MG-369): plan -> realise -> check (R6-007 adherence fields, R6-012 recurrence ceiling, R6-014 seam diagnostics) -> locate -> repair (R6-037 located repair; resample only in the resample ablation) -> select -> stop, with replaceable locator, selector and stop policy (defaults: first failed check in lexicographic order, greedy best, fixed 8 iterations). Draft branch only, admission before any provider request, re-check before staging, locks and exclusions honoured, never promotes. Authored mock scripts under tests/r6/autonomy/scripts/. Tests: `core.r6_auto_loop`, `core.r6_auto_loop_draft_only`, `core.r6_auto_loop_recheck`, `core.r6_auto_loop_mock_scripts`.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which check drives the loop? → A: The R6-007 brief fields (tempo, metre, realised key, length, sections, chord fit) as hard constraints, then R6-012 and R6-014 diagnostics as guards; the MG-216 typicality findings are reported, not optimised (FR-003).
+- Q: Repair source? → A: R6-037 located repair for the located fault; the deterministic revision specialist's mechanism (the track's planned engine re-run over the located window with a new seed) for engine faults; plan faults are reported, not repaired by a model (no provider call in Round 6) (FR-004, FR-005).
+- Q: Where do results go? → A: Draft branch of the autonomous session only, staged with checkpoints by the existing MG-368 rules; main changes only by the person's explicit promotion (FR-009).
+- Q: Provider calls? → A: None: plans come from frozen MGL files (R6-004 songs or recorded LLM plans), the deterministic mock provider (R6-032, label mock) is a test fixture only, 0 USD, zero outbound connections; offline-engine outputs are mechanism results, never model results; a paid or live-local arm is an optional extension (not part of pass; needs a new owner cap) (FR-002, FR-012).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A bounded loop improves a draft against the brief (Priority: P1)
@@ -108,10 +118,10 @@ An experiment runner repeats a run with the same plan, brief, options and seed a
 ### Functional Requirements
 
 - **FR-001**: The loop MUST run only for an autonomous session that the person has started, whose branch is a draft branch; otherwise it MUST refuse with a typed error (`orch.auto.mode`, `orch.auto.not_started`, `orch.auto.loop.not_draft`) before writing anything.
-- **FR-002**: The loop MUST take its plan from a frozen MGL plan text (an R6-004 song or a recorded plan) or from the deterministic mock provider's script; it MUST NOT call any other provider, and every mock request MUST be admitted by the autonomous session (request, time and cost limits) before it is sent and journaled as a non-billable 0-cost request.
+- **FR-002**: The loop MUST take its plan from a frozen MGL plan text (an R6-004 song or a recorded plan) or from the deterministic mock provider's script; it MUST NOT call any other provider (the mock provider is a test fixture only; paid or live-local arms are out of scope), and every mock request MUST be admitted by the autonomous session (request, time and cost limits) before it is sent and journaled as a non-billable 0-cost request.
 - **FR-003**: Each evaluation MUST check the realised song against the brief constraints: the brief fields tempo, metre, realised key (notes only), length, sections and chord fit per track, plus any located constraints of the brief (track, bars, pitch bound or note count); the recurrence ceiling (R6-012) and the seam diagnostics (R6-014) MUST be recorded as guards; the song's own typicality findings MUST NOT be optimised.
 - **FR-004**: The default locator MUST pick the first failed repairable check in lexicographic order of check id; tempo, metre, length and sections are plan faults (reported, never repaired); chord fit, key and located constraints are repairable.
-- **FR-005**: The default repair MUST be the located repair (re-realise only the located track and bars with a new seed); the resample arm (whole song with a new seed) MUST be selectable as an option; in a mock script with repair responses, the repair MUST be the mock provider's revised plan.
+- **FR-005**: The default repair MUST be the located repair (re-realise only the located track and bars with the track's planned engine and a new seed; the same mechanism serves engine faults such as chord fit and key); the resample arm (whole song with a new seed) MUST be selectable as an option; in a mock script with repair responses, the repair MUST be the mock provider's revised plan.
 - **FR-006**: Before any candidate is staged, every brief field the current draft song satisfies MUST be re-checked on the candidate (R6-017 gate); a candidate that breaks one MUST be refused, recorded with `orch.recheck.broken` and not staged.
 - **FR-007**: A candidate whose recurrence exceeds the declared ceiling, or that touches a locked track, section or note or an excluded track, MUST be refused and recorded.
 - **FR-008**: The default selector MUST keep the current best unless the candidate satisfies more hard checks (ties keep the current best); the default stop policy MUST stop after 8 repair iterations; locator, selector and stop policy MUST be replaceable by later features without changing the loop.
