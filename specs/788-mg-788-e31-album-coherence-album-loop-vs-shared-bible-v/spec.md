@@ -14,6 +14,16 @@ motif-map`, `album relations`, `album sequence`, `album duplicates`, `album arc`
 the autonomous album loop raise held-out cross-track motif links above chance relative to a shared bible alone,
 without lowering within-album diversity, and is its chosen order better than other orders on the relation plan?
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: How does E31 relate to the removed E12 entry? → A: E12 is removed; E31 owns the shared-bible vs independent-songs contrast (B vs C), analysed once paired by album brief, with the MG-630 detector reported beside the all-voices one; R6-057 keeps only the arc command and the order-profile catalogue used for the order percentiles (FR-005).
+- Q: Is the primary detector independent of the loop's objective? → A: Not fully: one detector library. The loop optimises declared bible-motif coverage (R6-099); the primary is a motif-agnostic all-voice fingerprint link query (R6-019); a secondary uses the R6-219 contour representation, which the loop never reads; the result states the limitation (FR-007).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline check (FR-012).
+- Q: How are the related-by-construction song pairs handled (research ruling 2026-12-06)? → A: main-02/main-03 and main-13/main-15: the primary is reported without albums containing either pair, plus a sensitivity analysis with them (FR-006).
+- Q: Where do the album briefs come from? → A: R6-004 has no album-brief fixtures; 24 album briefs of 6 tracks are derived from the 24 R6-004 songs in frozen rotation (album i = songs i..i+5 mod 24, in that order), recorded as a deviation (the R6-104 plan text says 12 briefs, the entry says 24; the entry wins) (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Primary contrast A vs B on held-out links over chance (Priority: P1)
@@ -92,7 +102,8 @@ slot binaries (never of record).
 - **FR-001**: The analysis MUST call the product only through `midigenesis_ws studio` commands with JSON in and out
   (`auto album`, `album motif-map`, `album relations`, `album sequence`, `album duplicates`, `album arc`), through the
   R6-002 runner.
-- **FR-002**: Arms per album brief x seed: A album loop; B shared bible, songs realised independently, sequenced by
+- **FR-002**: Units: 24 album briefs x 3 seeds x 6 tracks per arm; album brief i holds R6-004 songs i..i+5 (mod 24) in
+  that order (a recorded deviation: no album-brief fixtures exist). Arms per album brief x seed: A album loop; B shared bible, songs realised independently, sequenced by
   classic-v1; C independent songs without a bible, sequenced by classic-v1; D all 720 orders of the arm-A songs.
 - **FR-003**: Primary: per album brief, the seed mean of the held-out cross-track motif link rate minus its chance
   baseline, A minus B, analysed as registered in E31 (the plan copies the entry's fields unchanged).
@@ -102,7 +113,8 @@ slot binaries (never of record).
   `not_run` (a runner refusal) is reported as a blocker naming the cause.
 - **FR-005**: Secondaries as listed in E31, each contrast's raw p recorded once under its id; the diversity check is
   measured on a representation disjoint from the primary's fingerprints and a failure is a trade-off, not the
-  falsifier.
+  falsifier. B vs C is reported once here (E12 removed) with the MG-630 detector beside the all-voices
+  one.
 - **FR-006**: Related-by-construction pairs (main-02/main-03 and main-13/main-15, research ruling 2026-12-06): the
   primary is reported without albums containing them, plus a sensitivity analysis with them.
 - **FR-007**: The result states the limitation that the primary detector is held out from the loop's objective but is
@@ -115,6 +127,9 @@ slot binaries (never of record).
 - **FR-010**: The run-of-record task stays open with a divergence note: pass needs the frozen-build run after MG-769.
 - **FR-011**: The feature's own test runs are recorded under `.autonomy/evidence/MG-788/` (command, exit code, log
   sha256, revision; gitignored, never committed).
+- **FR-012**: Offline only: zero outbound connections, 0 USD, no provider call, no silent provider fallback; LLM
+  evidence only from recorded data labelled with model and date; the mock arm is a pipeline check, never a model
+  result.
 
 ### Key Entities
 
@@ -133,5 +148,5 @@ slot binaries (never of record).
 
 ## Assumptions
 
-- R6-004 has no album-brief fixtures; album briefs are derived from the 24 R6-004 songs (see plan).
+- R6-004 has no album-brief fixtures; album briefs are derived from the 24 R6-004 songs (FR-002, recorded deviation).
 - No live or paid model arm (optional extension, needs a new owner cap).
