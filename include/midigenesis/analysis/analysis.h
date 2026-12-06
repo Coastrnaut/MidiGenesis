@@ -70,6 +70,9 @@ std::vector<Note> melodyNotes(const Composition& c);
 // multiplies the bin of the composition's last chord root by 1.25 (cadential emphasis), so it partly reads the
 // declared chord map. KeyEvidence::NotesOnly ignores the chord map and estimates the realised key from notes alone;
 // adherence and diagnostics that compare a declared key against the realised one use NotesOnly.
+// MG-736: a wrapper over analysis::estimateKeyWith (midigenesis/analysis/key_estimate.h; NotesAndFinalChord ->
+// KeyMode::Shipped, NotesOnly -> KeyMode::NotesOnly, default options) returning its legacy fields, bit-identical to
+// the estimator before MG-736. New checks read the module's D7 `key` instead.
 enum class KeyEvidence { NotesAndFinalChord, NotesOnly };
 struct KeyEstimate { KeySignature key; double correlation; };
 KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence = KeyEvidence::NotesAndFinalChord);
