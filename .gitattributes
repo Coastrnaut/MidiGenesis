@@ -94,3 +94,5 @@ scripts/experiments/theory_reference/** text eol=lf
 specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/** -text
 # MG-683 journey goldens: compared line by line, LF in every checkout
 tests/journeys/r6/goldens/*.txt text eol=lf
+# MG-743 similarity-representation goldens: compared byte-exactly with the LF report
+tests/r6/autonomy/similarity_repr/golden/*.json -text
