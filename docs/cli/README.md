@@ -172,6 +172,13 @@ options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` 
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
 
+Repeated pinned runs on a project (MG-883, change note 2026-12-06): with both `--seed` and `--clock` on `--project
+DIR`, the minted workspace identifiers (events, revisions, branches and the rest) also depend on how many of the
+project's stored events were created at that clock. A first pinned run at a clock mints exactly what it minted before;
+a later pinned run at the same clock (the same command again, or `song create --resume`) mints new identifiers instead
+of failing with `ws.store.constraint` (exit 3), and its content hashes are unchanged. Two byte-identical projects given
+the same pinned command print byte-identical output, identifiers included.
+
 `run --script FILE.jsonl --transcript OUT.jsonl [--atomic] [--continue-on-error]` runs one studio request per line in
 order (at most 10000 lines and 4 MiB). A parameter value `{"$ref": "N.path"}` takes a value from the result of an
 earlier, successful line (for example `{"$ref": "2.revision"}`). With `--atomic` every line runs on a draft branch
