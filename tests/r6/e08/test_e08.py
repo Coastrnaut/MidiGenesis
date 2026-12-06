@@ -214,13 +214,16 @@ def main(argv=None) -> int:
     mod.N_HISTORIES, mod.N_CALIBRATION = 1000, 20
     with EP.EntryRoot("E08") as p:
         r, res = p.run(dev_bin=a.dev_bin)
-        if (EP.REPO / "scripts" / "experiments" / "validated_methods.json").is_file():
-            c.expect(res is not None and "method_not_validated" not in (res or {}).get("reason", ""),
-                     f"with validated_methods.json the method gate passes: {res and res.get('reason')}")
-        else:
-            c.expect(res is not None and res.get("outcome") == "not_run" and "method_not_validated" in res.get("reason", ""),
-                     f"dry run without MG-721 -> not_run: method_not_validated: {res and res.get('reason')} "
-                     f"{r.stdout[-300:]}")
+        # The planted root carries no validated_methods.json, so the dry run is refused at the method gate; every
+        # method it names must be validated in the repository's file (MG-721), so the run of record passes the gate.
+        c.expect(res is not None and res.get("outcome") == "not_run" and "method_not_validated" in res.get("reason", ""),
+                 f"planted dry run -> not_run: method_not_validated: {res and res.get('reason')} {r.stdout[-300:]}")
+        named = [x.strip() for x in (res or {}).get("reason", "").partition(":")[2].split(",") if x.strip()]
+        vm = EP.REPO / "scripts" / "experiments" / "validated_methods.json"
+        listed = json.loads(vm.read_text(encoding="utf-8")).get("methods", {}) if vm.is_file() else {}
+        unvalidated = [x for x in named if (listed.get(x) or {}).get("status") != "validated"]
+        c.expect(named and (not vm.is_file() or not unvalidated),
+                 f"every entry method is validated in validated_methods.json (or MG-721 not merged): {named} -> {unvalidated}")
     return c.done()
 
 
