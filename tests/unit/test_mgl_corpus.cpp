@@ -218,6 +218,7 @@ void TestMglCorpus::songsLastFiveMinutesAndExercisesAreShort() {
 }
 
 void TestMglCorpus::everyPlanCompilesAndReproducesItsPin() {
+    std::string mismatches;  // every changed pin is listed at once (MG-894), not only the first
     for (const auto& e : manifest()) {
         auto p = mgl::parseText(e.text);
         QVERIFY(p.ok());
@@ -227,11 +228,13 @@ void TestMglCorpus::everyPlanCompilesAndReproducesItsPin() {
         QVERIFY2(a.ok() && b.ok(), e.file.c_str());
         const std::string sa = midiSha(*a.composition), sb = midiSha(*b.composition);
         QCOMPARE(sa, sb);
-        QVERIFY2(sa == e.sha, (e.file + ": pinned " + e.sha + ", compiled " + sa).c_str());
+        if (sa != e.sha) mismatches += e.file + ": pinned " + e.sha + ", compiled " + sa + "
+";
         // the bytes read back as a valid MIDI file
         auto back = midi::readSmf(midi::writeSmf(midi::compositionToSmf(*a.composition)));
         QVERIFY2(back.ok(), e.file.c_str());
     }
+    QVERIFY2(mismatches.empty(), mismatches.c_str());
 }
 
 void TestMglCorpus::originalityGuards() {
