@@ -444,6 +444,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     set_tests_properties(cli.r6_studio_script_kill_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" RUN_SERIAL TRUE
         TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
 endif()
+# MG-716 (R6-142) cli.r6_brief_robustness: the brief-perturbation robustness harness on the plan path through
+# `midigenesis_ws studio song create` (offline arm on main-01 and main-08 with their paraphrases, labelled mock arm on
+# main-01), run twice for byte identity, then the report check. Offline; Qt builds only.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND Python3_EXECUTABLE)
+    add_test(NAME cli.r6_brief_robustness
+        COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_brief_robustness" -P "${PROJECT_SOURCE_DIR}/tests/r6/metamorphic/plan_path/robustness_cli.cmake")
+    set_tests_properties(cli.r6_brief_robustness PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_brief_robustness: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-686 (R6-066) cli.r6_studio_plan: `midigenesis_ws studio plan apply` on real project directories equals `midigenesis mgl
 # compile --project` plus `midigenesis_ws import` (music hash) for R6-004 songs; invalid plans exit 4/5 through the real
 # executable and leave the project byte-identical; writes the evidence transcript r6_studio_plan_transcript.txt.
