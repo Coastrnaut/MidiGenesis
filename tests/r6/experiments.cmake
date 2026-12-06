@@ -104,6 +104,17 @@ foreach(_mg_r6x IN ITEMS family_holm_once claim_table_rules claim_table_no_instr
                          PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
 
+# MG-821 (R6-082): Results v2 tables (evidence.py tables): marked Markdown fragments and inline numbers rendered from
+# the result files, the experiments file and the claims family table, on planted roots from
+# tests/r6/paper/tables/fixtures/scenario.json (plus the committed table specs on the repository); offline, never of
+# record. Tests: governance.r6_tables_render, governance.r6_tables_deterministic, governance.r6_tables_all_outcomes.
+foreach(_mg_r6x IN ITEMS render deterministic all_outcomes)
+    add_test(NAME governance.r6_tables_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/tables/test_tables.py" ${_mg_r6x})
+    set_tests_properties(governance.r6_tables_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_tables_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
 # the real E11 entry on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e11 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e11/test_e11.py"
