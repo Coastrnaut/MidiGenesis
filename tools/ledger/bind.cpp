@@ -257,8 +257,7 @@ std::optional<int> abnormalStatus(int rc, const std::string& script, const std::
     std::snprintf(hex, sizeof hex, "0x%08X", static_cast<unsigned int>(rc));
     std::fprintf(stderr,
                  "mg_ledger: the Spec Kit step %s did not run (status %s after %d start%s; interpreter %s); "
-                 "nothing was bound, run bind again
-",
+                 "nothing was bound, run bind again\n",
                  script.c_str(), hex, attempts, attempts == 1 ? "" : "s", py.c_str());
     return 3;
 }
