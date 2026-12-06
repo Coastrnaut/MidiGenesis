@@ -88,7 +88,7 @@ A reader of the decision log or of `studio auto faults` looks up any code in one
 - **FR-004**: When several faults are located, all MUST be returned in the fixed order (hard constraint first, then earliest first bar, then track, then code); the loop repairs the first and logs the rest.
 - **FR-005**: Every failure step of a loop run (refusals, malformed replies, re-check refusals, budget stops and the others of FR-001's process family) MUST be classified to exactly one process code from its step kind and refusal code; anything not mapped is `unclassified` with its raw code kept.
 - **FR-006**: Every fault the loop logs MUST carry its taxonomy code in the decision log record (MG-762 schema, `fault.code`), so the counts per code per run can be computed from the log alone.
-- **FR-007**: A per-run count function MUST return counts per code whose sum equals the number of located faults plus classified failure steps of the run (nothing dropped); `studio auto faults --json` (MG-767) prints it.
+- **FR-007**: A per-run count function MUST return counts per code whose sum equals the number of located faults plus classified failure steps of the run (nothing dropped); `studio auto faults --json` (MG-767) prints it. A located or counted fault is data in the run record, never an error result or a process exit code.
 - **FR-008**: The taxonomy MUST be frozen: the table in the contract, the library's code list and a frozen sha256 of the canonical table agree; a later code is an addition with a version bump, never a rename or removal.
 - **FR-009**: The locator MUST be offline, deterministic and part of the Qt-free core; it makes no provider call, costs 0 USD and records no credentials or transcripts.
 
@@ -106,7 +106,7 @@ A reader of the decision log or of `studio auto faults` looks up any code in one
 - **SC-002**: 100% of the nine planted process faults in the mock scripts get their expected code (9/9); the unknown-failure probe gets `unclassified` (1/1).
 - **SC-003**: In 100% of test runs the per-code counts sum to the number of faults and failure steps (no drop).
 - **SC-004**: The contract table, the library list and the frozen hash agree; a planted rename is detected (1/1).
-- **SC-005**: `ctest --preset windows-msvc-release -R "^(core\.r6_auto_fault_locator|core\.r6_auto_failure_taxonomy)$"` passes.
+- **SC-005** (test map: US1 and US2 -> `core.r6_auto_fault_locator`; US3 -> `core.r6_auto_failure_taxonomy`; evidence: their ctest log): `ctest --preset windows-msvc-release -R "^(core\.r6_auto_fault_locator|core\.r6_auto_failure_taxonomy)$"` passes.
 
 ## Assumptions
 
