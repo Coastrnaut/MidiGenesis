@@ -204,7 +204,7 @@ def bootstrap_rank_biserial(diffs, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP
     rng = RandomStream(seed)
     rs = []
     for _ in range(resamples):
-        sample = [d[rng.range(0, len(d) - 1)] for _ in range(len(d))]
+        sample = _draw(rng, d)
         if not any(x != 0.0 for x in sample):
             out["degenerate"] += 1
         rs.append(rank_biserial(sample))
@@ -231,6 +231,40 @@ def holm(cells, alpha=0.05):
     return out
 
 
+
+def bh(cells, q=0.05):
+    """Benjamini-Hochberg step-up over one exploratory family (MG-709). cells: (id, p or None); None means not run
+    and counts as p = 1. Returns {id, p, run, adjusted_p, rejected} in input order."""
+    out = [{"id": cid, "p": min(1.0, max(0.0, float(p))) if p is not None else 1.0, "run": p is not None,
+            "adjusted_p": 1.0, "rejected": False} for cid, p in cells]
+    m = len(out)
+    order = sorted(range(m), key=lambda i: out[i]["p"])
+    running, cut = 1.0, 0
+    for rank in range(m, 0, -1):  # adjusted p = min over j >= rank of m * p(j) / j
+        i = order[rank - 1]
+        running = min(running, m * out[i]["p"] / rank)
+        out[i]["adjusted_p"] = running
+        if not cut and out[i]["p"] <= rank * q / m:
+            cut = rank
+    for rank in range(1, cut + 1):
+        out[order[rank - 1]]["rejected"] = out[order[rank - 1]]["run"]
+    return out
+
+
+def adjust_families(reg, raw):
+    """Adjust every family of a multiplicity registry once (MG-709, called by R6-090 only). raw: {key: p or None};
+    a confirmatory member missing from raw did not run and enters Holm as p = 1 (listed). Exploratory families take
+    the reported keys under their prefix and use BH. Returns {family: {kind, correction, rows}}."""
+    out = {}
+    for fid, fam in sorted(reg["families"].items()):
+        if fam["kind"] == "confirmatory":
+            rows = holm([(k, raw.get(k)) for k in fam["members"]], fam.get("alpha", 0.05))
+        else:
+            keys = sorted(k for k in raw if k.startswith(fam["member_prefix"]))
+            rows = bh([(k, raw[k]) for k in keys], fam.get("q", 0.05))
+        out[fid] = {"kind": fam["kind"], "correction": fam["correction"], "rows": rows}
+    return out
+
 def bootstrap_ci(values, stat=mean, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
     """Percentile bootstrap interval of stat over independent units; (nan, nan) without units."""
     v = list(values)
@@ -238,7 +272,7 @@ def bootstrap_ci(values, stat=mean, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRA
     if n == 0:
         return (float("nan"), float("nan"))
     rng = RandomStream(seed)
-    stats = [stat([v[rng.range(0, n - 1)] for _ in range(n)]) for _ in range(resamples)]
+    stats = [stat(_draw(rng, v)) for _ in range(resamples)]
     tail = (1.0 - level) / 2.0
     return (quantile7(stats, tail), quantile7(stats, 1.0 - tail))
 
@@ -278,7 +312,7 @@ def spearman_bootstrap_ci(x, y, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SE
     rng = RandomStream(seed)
     rs = []
     for _ in range(resamples):
-        idx = [rng.range(0, n - 1) for _ in range(n)]
+        idx = _draw(rng, list(range(n)))
         r = spearman([x[i] for i in idx], [y[i] for i in idx])
         if math.isnan(r):
             out["undefined"] += 1
@@ -307,6 +341,444 @@ def kendall_tau_b(x, y):
                 disc += 1
     den = math.sqrt((conc + disc + tx) * (conc + disc + ty))
     return (conc - disc) / den if den else float("nan")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Effect sizes (MG-710, R6-124). Every effect is returned as a row that states the estimate, a two-sided interval, the
+# method, n units, n clusters and the zero differences. Intervals are percentile bootstraps (quantile7) built on the
+# one resampling routine `_draw`; a declared cluster (brief, song, workspace, album) is resampled first and its units
+# next. BCa and the Newcombe intervals are not validated method ids: BCa is a sensitivity figure only.
+# ---------------------------------------------------------------------------------------------------------------------
+NAN = float("nan")
+
+
+def _draw(rng, items):
+    """n draws with replacement: the package's one resampling routine. A one-item list takes no random number."""
+    n = len(items)
+    if n == 1:
+        return [items[0]]
+    return [items[rng.range(0, n - 1)] for _ in range(n)]
+
+
+def effect_row(effect, estimate, interval, method, n_units, n_clusters=None, zeros=0, level=0.95, **extra):
+    row = {"effect": effect, "estimate": estimate, "interval": [interval[0], interval[1]], "level": level,
+           "method": method, "n_units": n_units, "n_clusters": n_units if n_clusters is None else n_clusters,
+           "zeros": zeros}
+    row.update(extra)
+    return row
+
+
+def _undefined(v):
+    return v is None or (isinstance(v, float) and math.isnan(v))
+
+
+def _resample(rng, units=None, clusters=None):
+    if clusters is None:
+        return _draw(rng, units)
+    return [u for c in _draw(rng, clusters) for u in _draw(rng, c)]
+
+
+def _boot_values(stat, resamples, seed, units=None, clusters=None):
+    """(statistics of the resamples that are defined, count of undefined ones)."""
+    rng, vals, undefined = RandomStream(seed), [], 0
+    for _ in range(resamples):
+        v = stat(_resample(rng, units, clusters))
+        if _undefined(v):
+            undefined += 1
+        else:
+            vals.append(v)
+    return vals, undefined
+
+
+def _limits(vals, level):
+    tail = (1.0 - level) / 2.0
+    return (quantile7(vals, tail), quantile7(vals, 1.0 - tail)) if vals else (NAN, NAN)
+
+
+def percentile_bootstrap_ci(units, stat=mean, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95,
+                            effect="statistic", zeros=0):
+    """Percentile bootstrap over independent units (validated method id `percentile_bootstrap_ci`)."""
+    u = list(units)
+    if not u:
+        return effect_row(effect, NAN, (NAN, NAN), "percentile_bootstrap_ci", 0, 0, zeros, level, reason="no units")
+    vals, undefined = _boot_values(stat, resamples, seed, units=u)
+    return effect_row(effect, stat(u), _limits(vals, level), "percentile_bootstrap_ci", len(u), len(u), zeros, level,
+                      resamples=resamples, seed=seed, undefined=undefined)
+
+
+def cluster_bootstrap_ci(clusters, stat=mean, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95,
+                         effect="statistic", zeros=0):
+    """Two-stage percentile bootstrap: clusters with replacement, then units inside each drawn cluster; the
+    statistic sees the drawn units (validated method id `cluster_bootstrap_ci`)."""
+    cl = [list(c) for c in clusters if len(c)]
+    units = [x for c in cl for x in c]
+    if not units:
+        return effect_row(effect, NAN, (NAN, NAN), "cluster_bootstrap_ci", 0, 0, zeros, level, reason="no units")
+    vals, undefined = _boot_values(stat, resamples, seed, clusters=cl)
+    return effect_row(effect, stat(units), _limits(vals, level), "cluster_bootstrap_ci", len(units), len(cl), zeros,
+                      level, resamples=resamples, seed=seed, undefined=undefined)
+
+
+def bca_ci(units, stat=mean, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95, clusters=None,
+           effect="statistic"):
+    """Bias-corrected and accelerated interval (Efron 1987), jackknife acceleration over units (over clusters when
+    clustered). Sensitivity only: never an entry's result method."""
+    method = "bca_ci (sensitivity only)"
+    cl = [list(c) for c in clusters if len(c)] if clusters is not None else None
+    u = [x for c in cl for x in c] if cl is not None else list(units)
+    groups = cl if cl is not None else [[x] for x in u]
+    if len(groups) < 2:
+        return effect_row(effect, stat(u) if u else NAN, (NAN, NAN), method, len(u), len(groups), 0, level,
+                          reason="fewer than 2 units or clusters")
+    est = stat(u)
+    vals, undefined = _boot_values(stat, resamples, seed, units=u if cl is None else None, clusters=cl)
+    share = sum(v < est for v in vals) / len(vals) if vals else 0.0
+    jack = [stat([x for j, g in enumerate(groups) if j != i for x in g]) for i in range(len(groups))]
+    jm = mean(jack)
+    num, den = sum((jm - t) ** 3 for t in jack), sum((jm - t) ** 2 for t in jack)
+    a = num / (6.0 * den ** 1.5) if den > 0 else 0.0
+    if not vals or share <= 0.0 or share >= 1.0:
+        return effect_row(effect, est, (NAN, NAN), method, len(u), len(groups), 0, level, resamples=resamples,
+                          seed=seed, undefined=undefined, bias=NAN, acceleration=a,
+                          reason="bias correction undefined (every resample on one side of the estimate)")
+    z0 = _phi_inv(share)
+
+    def adjusted(q):
+        z = _phi_inv(q)
+        return _phi(z0 + (z0 + z) / (1.0 - a * (z0 + z)))
+
+    tail = (1.0 - level) / 2.0
+    lo, hi = quantile7(vals, adjusted(tail)), quantile7(vals, adjusted(1.0 - tail))
+    return effect_row(effect, est, (lo, hi), method, len(u), len(groups), 0, level, resamples=resamples, seed=seed,
+                      undefined=undefined, bias=z0, acceleration=a)
+
+
+def _finite(v):
+    return [float(x) for x in v if isinstance(x, (int, float)) and math.isfinite(x)]
+
+
+def _walsh_median(d):
+    return median([(d[i] + d[j]) / 2.0 for i in range(len(d)) for j in range(i, len(d))]) if d else NAN
+
+
+def hodges_lehmann(diffs, clusters=None, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Paired Hodges-Lehmann shift: median of the Walsh averages of all finite differences (zeros kept, counted)."""
+    if clusters is not None:
+        cl = [_finite(c) for c in clusters]
+        d = [x for c in cl for x in c]
+        row = cluster_bootstrap_ci(cl, _walsh_median, resamples, seed, level, "hodges_lehmann_shift")
+    else:
+        d = _finite(diffs)
+        row = percentile_bootstrap_ci(d, _walsh_median, resamples, seed, level, "hodges_lehmann_shift")
+    row["zeros"] = sum(1 for x in d if x == 0.0)
+    return row
+
+
+def hodges_lehmann_two_sample(x, y, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Two-sample Hodges-Lehmann shift: median of all differences x_i - y_j; each sample resampled on its own."""
+    a, b = _finite(x), _finite(y)
+    method = "percentile_bootstrap_ci (each sample resampled)"
+    if not a or not b:
+        return effect_row("hodges_lehmann_shift_two_sample", NAN, (NAN, NAN), method, len(a) + len(b),
+                          level=level, reason="a sample is empty")
+
+    def shift(p, q):
+        return median([u - v for u in p for v in q])
+
+    rng = RandomStream(seed)
+    vals = [shift(_draw(rng, a), _draw(rng, b)) for _ in range(resamples)]
+    return effect_row("hodges_lehmann_shift_two_sample", shift(a, b), _limits(vals, level), method, len(a) + len(b),
+                      level=level, resamples=resamples, seed=seed, n_x=len(a), n_y=len(b))
+
+
+def rank_biserial_row(diffs, clusters=None, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Matched-pairs rank-biserial r (zero differences dropped, as the test) with the zero count beside it."""
+    if clusters is not None:
+        cl = [_finite(c) for c in clusters]
+        row = cluster_bootstrap_ci(cl, rank_biserial, resamples, seed, level, "rank_biserial")
+        d = [x for c in cl for x in c]
+    else:
+        d = _finite(diffs)
+        b = bootstrap_rank_biserial(d, resamples, seed, level)
+        row = effect_row("rank_biserial", b["estimate"], (b["low"], b["high"]), "percentile_bootstrap_ci", len(d),
+                         level=level, resamples=b["resamples"], seed=seed, degenerate=b["degenerate"])
+    row["zeros"] = sum(1 for x in d if x == 0.0)
+    return row
+
+
+def _z(level):
+    return _phi_inv(1.0 - (1.0 - level) / 2.0)
+
+
+def risk_difference(k1, n1, k2, n2, level=0.95):
+    """p1 - p2 of two independent proportions with Newcombe's hybrid score interval (1998, method 10)."""
+    method = "newcombe_hybrid_score"
+    if n1 <= 0 or n2 <= 0:
+        return effect_row("risk_difference", NAN, (NAN, NAN), method, n1 + n2, level=level, reason="an arm is empty")
+    z = _z(level)
+    p1, p2 = k1 / n1, k2 / n2
+    l1, u1 = wilson(k1, n1, z)
+    l2, u2 = wilson(k2, n2, z)
+    d = p1 - p2
+    lo = d - math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2)
+    hi = d + math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2)
+    return effect_row("risk_difference", d, (lo, hi), method, n1 + n2, level=level, n_1=n1, n_2=n2)
+
+
+def paired_risk_difference(a, b, c, d, level=0.95):
+    """Paired p1 - p2 = (b - c) / n from the 2 x 2 table (a both, b arm 1 only, c arm 2 only, d neither) with
+    Newcombe's paired score interval (1998, method 10; plain phi, 0 when its denominator is 0)."""
+    method = "newcombe_paired_score"
+    n = a + b + c + d
+    if n <= 0:
+        return effect_row("paired_risk_difference", NAN, (NAN, NAN), method, 0, level=level, reason="no pairs")
+    z = _z(level)
+    p1, p2 = (a + b) / n, (a + c) / n
+    l1, u1 = wilson(a + b, n, z)
+    l2, u2 = wilson(a + c, n, z)
+    den = float(a + b) * (c + d) * (a + c) * (b + d)
+    phi = (a * d - b * c) / math.sqrt(den) if den > 0 else 0.0
+    diff = p1 - p2
+    dl1, du1, dl2, du2 = p1 - l1, u1 - p1, p2 - l2, u2 - p2
+    lo = diff - math.sqrt(max(0.0, dl1 ** 2 - 2 * phi * dl1 * du2 + du2 ** 2))
+    hi = diff + math.sqrt(max(0.0, du1 ** 2 - 2 * phi * du1 * dl2 + dl2 ** 2))
+    return effect_row("paired_risk_difference", diff, (max(-1.0, lo), min(1.0, hi)), method, n, level=level, phi=phi,
+                      discordant=b + c)
+
+
+def _binom_cdf(k, n, p):
+    """P(X <= k) for X ~ Binomial(n, p), summed in log space."""
+    if k < 0:
+        return 0.0
+    if k >= n or p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 0.0
+    lp, lq = math.log(p), math.log1p(-p)
+    return min(1.0, sum(math.exp(math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * lp
+                                 + (n - i) * lq) for i in range(k + 1)))
+
+
+def clopper_pearson(k, n, level=0.95):
+    """Exact two-sided interval of k / n with equal tails (alpha / 2 each), by bisection on the binomial tails:
+    the lower limit solves P(X >= k | p) = alpha / 2, the upper P(X <= k | p) = alpha / 2."""
+    if n <= 0:
+        return (NAN, NAN)
+    tail = (1.0 - level) / 2.0
+
+    def solve(f, rising):  # p with f(p) = tail; f rises (or falls) with p
+        lo, hi = 0.0, 1.0
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if (f(mid) < tail) == rising:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    low = 0.0 if k <= 0 else solve(lambda p: 1.0 - _binom_cdf(k - 1, n, p), True)
+    high = 1.0 if k >= n else solve(lambda p: _binom_cdf(k, n, p), False)
+    return (low, high)
+
+
+def mcnemar_odds_ratio(b, c, level=0.95):
+    """Conditional odds ratio b / c of McNemar's discordant pairs with the exact (Clopper-Pearson) interval of
+    b / (b + c) mapped by p / (1 - p); conditional on b + c."""
+    method = "clopper_pearson_exact (conditional on b + c)"
+    n = b + c
+    if n <= 0:
+        return effect_row("mcnemar_odds_ratio", NAN, (NAN, NAN), method, 0, level=level,
+                          reason="no discordant pairs (b = c = 0)")
+    lo, hi = clopper_pearson(b, n, level)
+    est = b / c if c > 0 else math.inf
+    return effect_row("mcnemar_odds_ratio", est, (lo / (1.0 - lo), hi / (1.0 - hi) if hi < 1.0 else math.inf), method,
+                      n, level=level, b=b, c=c)
+
+
+def _pairs_stat(f):
+    return lambda s: f([p[0] for p in s], [p[1] for p in s])
+
+
+def _correlation_row(name, f, x, y, clusters, resamples, seed, level):
+    stat = _pairs_stat(f)
+    if clusters is not None:
+        return cluster_bootstrap_ci([list(c) for c in clusters], stat, resamples, seed, level, name)
+    return percentile_bootstrap_ci(list(zip(x, y)), stat, resamples, seed, level, name)
+
+
+def spearman_row(x=(), y=(), clusters=None, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Spearman rho over (x, y) pairs (clusters: lists of pairs); resamples with a constant side are counted."""
+    return _correlation_row("spearman_rho", spearman, x, y, clusters, resamples, seed, level)
+
+
+def kendall_row(x=(), y=(), clusters=None, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Kendall tau-b over (x, y) pairs (clusters: lists of pairs); resamples with a constant side are counted."""
+    return _correlation_row("kendall_tau_b", kendall_tau_b, x, y, clusters, resamples, seed, level)
+
+
+def _icc1_parts(groups):
+    k, n = len(groups), sum(len(g) for g in groups)
+    if k < 2 or n <= k:
+        return None
+    grand = sum(x for g in groups for x in g) / n
+    means = [sum(g) / len(g) for g in groups]
+    msb = sum(len(g) * (m - grand) ** 2 for g, m in zip(groups, means)) / (k - 1)
+    msw = sum((x - m) ** 2 for g, m in zip(groups, means) for x in g) / (n - k)
+    n0 = (n - sum(len(g) ** 2 for g in groups) / n) / (k - 1)
+    den = msb + (n0 - 1.0) * msw
+    return {"icc": (msb - msw) / den if den > 0 else NAN, "between": (msb - msw) / n0, "within": msw, "n0": n0}
+
+
+def icc1(groups, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """ICC(1) of units (seeds) nested in clusters (briefs) by one-way random-effects ANOVA (n0 for unbalanced
+    groups); negative estimates are reported as computed. Interval: percentile bootstrap over whole clusters."""
+    gs = [_finite(g) for g in groups]
+    gs = [g for g in gs if g]
+    n = sum(len(g) for g in gs)
+    method = "cluster_bootstrap_ci (clusters resampled whole)"
+    parts = _icc1_parts(gs)
+    if parts is None:
+        return effect_row("icc1", NAN, (NAN, NAN), method, n, len(gs), level=level,
+                          reason="fewer than 2 clusters or no replicate within a cluster")
+
+    def stat(sample):
+        p = _icc1_parts(sample)
+        return p["icc"] if p else NAN
+
+    rng, vals, undefined = RandomStream(seed), [], 0
+    for _ in range(resamples):
+        v = stat(_draw(rng, gs))
+        if _undefined(v):
+            undefined += 1
+        else:
+            vals.append(v)
+    return effect_row("icc1", parts["icc"], _limits(vals, level), method, n, len(gs), level=level,
+                      components={"between": parts["between"], "within": parts["within"]}, n0=parts["n0"],
+                      resamples=resamples, seed=seed, undefined=undefined)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Equivalence (MG-708, R6-122). Two one-sided tests against the margin m (the smallest effect size of interest) that
+# the frozen entry declares in its null branch, in the unit of the primary estimate. Equivalence needs the 90%
+# interval inside (-m, m) (and, for paired location, the TOST p below 0.05 as well); the difference test is the
+# two-sided Wilcoxon p for paired location and "the 95% interval excludes 0" otherwise. Every result carries one of
+# four outcomes (equivalence_outcome).
+# ---------------------------------------------------------------------------------------------------------------------
+ALPHA_TOST = 0.05
+
+
+def equivalence_outcome(different, equivalent, margin):
+    """The four labels: difference / equivalent within +/-m / difference but within margin / inconclusive."""
+    if different and equivalent:
+        return "difference but within margin"
+    if equivalent:
+        return f"equivalent within +/-{margin:g}"
+    return "difference" if different else "inconclusive"
+
+
+def _check_margin(margin):
+    if not (isinstance(margin, (int, float)) and math.isfinite(margin) and margin > 0):
+        raise ValueError(f"margin must be a positive number, got {margin!r}")
+
+
+def _tost_row(kind, margin, estimate, iv90, iv95, method, n, different, equivalent, **extra):
+    return dict(kind=kind, margin=margin, estimate=estimate, interval90=list(iv90), interval95=list(iv95),
+                p_lower=extra.pop("p_lower", None), p_upper=extra.pop("p_upper", None),
+                p_tost=extra.pop("p_tost", None), p_difference=extra.pop("p_difference", None),
+                equivalent=bool(equivalent), different=bool(different),
+                outcome=equivalence_outcome(different, equivalent, margin), method=method, n=n, **extra)
+
+
+def _inside(iv, margin):
+    return all(math.isfinite(v) for v in iv) and -margin < iv[0] and iv[1] < margin
+
+
+def hl_exact_interval(diffs, level=0.90):
+    """Exact Hodges-Lehmann interval of paired differences: the C-th smallest and C-th largest Walsh averages, where
+    C = 1 + max{k : P(T+ <= k) <= (1 - level) / 2} under the no-ties signed-rank null on all n finite differences
+    (Hollander and Wolfe). Infinite limits when n is too small for any such k."""
+    d = _finite(diffs)
+    n = len(d)
+    walsh = sorted((d[i] + d[j]) / 2.0 for i in range(n) for j in range(i, n))
+    m = len(walsh)
+    dist = [1.0] + [0.0] * m  # P(T+ = t) for ranks 1..n
+    for r in range(1, n + 1):
+        dist = [dist[t] * 0.5 + (dist[t - r] * 0.5 if t >= r else 0.0) for t in range(m + 1)]
+    half, cum, c = (1.0 - level) / 2.0, 0.0, 0
+    for k in range(m + 1):
+        cum += dist[k]
+        if cum > half + 1e-12:
+            break
+        c = k + 1
+    if c == 0:
+        return (-math.inf, math.inf), 0
+    return (walsh[c - 1], walsh[m - c]), c
+
+
+def tost_paired(diffs, margin):
+    """Paired-location TOST: one-sided Wilcoxon tests of d + m > 0 and d - m < 0, TOST p = the larger, with the
+    exact Hodges-Lehmann 90% (and 95%) interval. Equivalent when the TOST p < 0.05 and the 90% interval lies inside
+    (-m, m); different when the two-sided Wilcoxon p on d < 0.05."""
+    _check_margin(margin)
+    d = _finite(diffs)
+    lo = wilcoxon_signed_rank([x + margin for x in d])
+    hi = wilcoxon_signed_rank([x - margin for x in d])
+    p_lower, p_upper = lo["p_greater"], hi["p_less"]
+    p_tost = max(p_lower, p_upper)
+    p_diff = wilcoxon_signed_rank(d)["p_two_sided"]
+    iv90, c90 = hl_exact_interval(d, 0.90)
+    iv95, _ = hl_exact_interval(d, 0.95)
+    est = _walsh_median(d) if d else NAN
+    return _tost_row("paired_location", margin, est, iv90, iv95, "wilcoxon_tost_hl_exact", len(d),
+                     p_diff < ALPHA_TOST, p_tost < ALPHA_TOST and _inside(iv90, margin), p_lower=p_lower,
+                     p_upper=p_upper, p_tost=p_tost, p_difference=p_diff, hl_order=c90)
+
+
+def _interval_tost(kind, row90, row95, margin, n, method):
+    iv90, iv95 = tuple(row90["interval"]), tuple(row95["interval"])
+    if _undefined(row90["estimate"]):
+        return _tost_row(kind, margin, NAN, iv90, iv95, method, n, False, False, reason=row90.get("reason"))
+    different = all(math.isfinite(v) for v in iv95) and (iv95[0] > 0 or iv95[1] < 0)
+    return _tost_row(kind, margin, row90["estimate"], iv90, iv95, method, n, different, _inside(iv90, margin))
+
+
+def tost_proportions(k1, n1, k2, n2, margin):
+    """Independent proportions: equivalence when Newcombe's hybrid score 90% interval of p1 - p2 lies in (-m, m)."""
+    _check_margin(margin)
+    return _interval_tost("independent_proportions", risk_difference(k1, n1, k2, n2, 0.90),
+                          risk_difference(k1, n1, k2, n2, 0.95), margin, n1 + n2, "newcombe_hybrid_score_tost")
+
+
+def tost_paired_proportions(a, b, c, d, margin):
+    """Paired proportions (2 x 2 table a, b, c, d): equivalence when Newcombe's paired score 90% interval lies in
+    (-m, m)."""
+    _check_margin(margin)
+    return _interval_tost("paired_proportions", paired_risk_difference(a, b, c, d, 0.90),
+                          paired_risk_difference(a, b, c, d, 0.95), margin, a + b + c + d,
+                          "newcombe_paired_score_tost")
+
+
+def tost_correlation(r, n, margin, kind="spearman"):
+    """Correlation TOST by Fisher z: one-sided z tests of rho > -m and rho < m, 90% and 95% intervals by tanh.
+    Standard error 1/sqrt(n - 3) (Pearson) or sqrt((1 + r^2 / 2) / (n - 3)) (Spearman; Bonett and Wright 2000).
+    The margin must lie in (0, 1)."""
+    _check_margin(margin)
+    if margin >= 1:
+        raise ValueError(f"a correlation margin must be below 1, got {margin!r}")
+    method = f"fisher_z_tost ({kind})"
+    if not (isinstance(r, (int, float)) and math.isfinite(r)) or abs(r) >= 1 or n <= 3:
+        return _tost_row("correlation", margin, NAN, (NAN, NAN), (NAN, NAN), method, n, False, False,
+                         reason="n <= 3 or |r| = 1: Fisher z not estimable")
+    se = math.sqrt((1 + r * r / 2) / (n - 3)) if kind == "spearman" else 1 / math.sqrt(n - 3)
+    z = math.atanh(r)
+    p_lower = 1 - _phi((z - math.atanh(-margin)) / se)
+    p_upper = _phi((z - math.atanh(margin)) / se)
+    p_diff = 2 * (1 - _phi(abs(z) / se))
+    iv90 = (math.tanh(z - _z(0.90) * se), math.tanh(z + _z(0.90) * se))
+    iv95 = (math.tanh(z - _z(0.95) * se), math.tanh(z + _z(0.95) * se))
+    p_tost = max(p_lower, p_upper)
+    return _tost_row("correlation", margin, r, iv90, iv95, method, n, p_diff < ALPHA_TOST, p_tost < ALPHA_TOST,
+                     p_lower=p_lower, p_upper=p_upper, p_tost=p_tost, p_difference=p_diff, se=se)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

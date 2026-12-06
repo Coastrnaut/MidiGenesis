@@ -2,10 +2,11 @@
 # per group (MG-652, R6-250, RP-167 P4). Runs every case of the former Python harness tests/r6/process/test_merge_order.py
 # on `mg_ledger premerge order` instead of scripts/premerge_check.py: six planted branches (golden fixture, golden file
 # name, `.expected.` name, a generated file and two plain ones) in input order and reversed, options before the branch
-# list, and an unknown branch (exit 2). With -DPYTHON= each case also runs scripts/premerge_check.py order on the same
-# repository (exit code and stdout must be equal). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# list, and an unknown branch (exit 2). Each case also compares exit code and normalized stdout with its fixture under
+# tests/r6/process/expected/merge_order/ (MG-873: recorded after the last differential run against the retired Python
+# script; -DRECORD=ON rewrites them). cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>]
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DRECORD=ON]
 #   Writes <SCRATCH>/parity.md.
 cmake_minimum_required(VERSION 3.28)
 file(REMOVE_RECURSE "${SCRATCH}")

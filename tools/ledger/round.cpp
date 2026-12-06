@@ -878,7 +878,7 @@ std::string pendingHint(const Value& r6, const Value& prop, const std::set<std::
         for (const auto& [x, m] : a.map)
             if (pyEq(Value::str(x), r6))
                 return "; it belongs to amendment " + a.name + ", declared in round6_bootstrap.AMENDMENTS but not "
-                       "applied: run `python -I scripts/round6_bootstrap.py amend-apply --amendment " + a.name + "`";
+                       "applied: run `mg_ledger round amend apply --amendment " + a.name + "`";
     }
     return "";
 }
