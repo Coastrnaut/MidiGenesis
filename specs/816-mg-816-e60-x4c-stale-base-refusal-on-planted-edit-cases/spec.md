@@ -79,17 +79,21 @@ documented design property stated.
 - **FR-004**: Primary: refusal rate on stale-but-non-conflicting cases, reported as the documented property of
   src/workspace/service.cpp (every change whose base differs from the branch head is refused as `ws.service.stale`;
   1.0 by construction), never as a measured false-refusal rate. Secondary: refusal rate on stale-conflicting cases,
-  commit rate on control cases, refusal codes per class, observed cases per class per workspace.
+  commit rate on control cases, refusal codes per class, observed cases per class per workspace. A case edit is
+  committed when the command exits 0 with an envelope whose `ok` is true; any other observed answer is a refusal,
+  recorded with its exit code and error code. Rates are over observed cases only.
 - **FR-005**: Counts and proportions only: no test, no interval, no p (descriptive census of a frozen set).
 - **FR-006**: Outcome: `not_estimable` when any case is not observed (failed import, crash, timeout, too few editable
   notes) or cases.json is not the frozen set; `contrary` when a stale case commits or a control case is refused (each
-  named); `support` otherwise. `null` is not used (by_construction).
+  named); `support` otherwise. `null` is not used (by_construction). `not_run` (wrong build, entry hash mismatch) is a
+  blocker, never a result.
 - **FR-007**: Exclusions only for pre-declared technical failures (crash with recorded exit code, timeout), each counted
-  and listed in attempts.jsonl.
+  and listed in attempts.jsonl; no exclusion based on a metric value.
 - **FR-008**: Evidence: result.md, cases-result.json (one row per case: class, workspace, committed, exit, error code)
   and a copy of cases.json under docs/lab/engineering/rounds/round6/results/E-60/.
 - **FR-009**: Exit codes follow the R6-061 table only; the verdict is in result.outcome. Offline only: no provider, no
-  network, 0 USD; no product source change.
+  network, 0 USD; no product source change. The workspaces live in a temporary folder removed after the run; evidence
+  holds no home-directory path, user or machine name.
 
 ### Key Entities
 
