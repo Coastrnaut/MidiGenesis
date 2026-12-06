@@ -59,9 +59,10 @@ def campaign(arm, requests):
     return {"schema": "midigenesis.campaign", "version": 1, "name": f"E10-{arm}", "evolution": dict(ARMS[arm][0]), "jobs": jobs}
 
 
-def failed(ctx, unit, code):
-    ctx.exclude(unit, "timeout" if code is None else f"crash exit {code}")
-    return "timeout" if code is None else f"crash exit {code}"
+def failed(ctx, unit, code, note=""):
+    reason = ("timeout" if code is None else f"crash exit {code}") + note
+    ctx.exclude(unit, reason)
+    return reason
 
 
 def pass_rate(envelope):
@@ -88,7 +89,8 @@ def run_arm(ctx, arm, requests, cells):
             except (OSError, ValueError):
                 res = None
             if res is None or not (job / "best.mid").is_file():
-                cell["status"] = "excluded: " + failed(ctx, f"{arm}|{song}|{seed}", code if code else "no job result")
+                reason = failed(ctx, f"{arm}|{song}|{seed}", code, " (no job result)")
+                cell["status"] = "excluded: " + reason
                 continue
             cell.update(composite=num(res.get("bestScore")), generations_run=res.get("generationsRun"),
                         flagged=res.get("flagged"))
