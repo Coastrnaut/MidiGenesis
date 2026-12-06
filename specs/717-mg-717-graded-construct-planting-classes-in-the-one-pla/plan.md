@@ -106,3 +106,5 @@ None.
 
 - `studio validity levels` is deferred (spec Assumptions); the library and the `--write` mode give access.
 - Construct label verification lives in the tests (recount), not in `verifyPlanting` (which stays the transform verifier).
+- Analyze round 1 (LOW): C1 the 60 s bound is enforced by the CTest TIMEOUT of `core.r6_construct_levels`; I1 the
+  pitch-order label writes `selected` (= `planted`) and `changed`.
