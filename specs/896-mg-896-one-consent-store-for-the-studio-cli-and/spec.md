@@ -22,7 +22,10 @@ option where a security rule is involved.
 
 - Q: Should the one store be the per-user consent file or the song workspace? → A: The per-user consent file (lead
   decision). Consent is a decision of the person, not part of the musical work; a song copied, archived or shared must
-  not carry consent to another person. Song binding keeps CLI grants as narrow as before.
+  not carry consent to another person. Song binding keeps CLI grants as narrow as before. A song grant is bound to the song's project id and to a random
+  per-song consent anchor (a non-secret token kept in the song's view preferences, made at the first grant or import),
+  because pinned runs (`--seed` with `--clock`) mint the same project id again; a new song with a reused id therefore
+  never inherits an older song's grant.
 - Q: When the store file is damaged, does a legacy song row or settings key still count as consent? → A: No (lead
   decision, fail closed): a damaged store yields no grant for any read; legacy locations are read only by the import,
   never as a second source of consent.
@@ -99,7 +102,8 @@ refuses `studio provider send --provider mock` with `studio.consent.required`.
 
 **Acceptance Scenarios**:
 
-1. **Given** consent for `mock` on song A, **When** song B (another project id) sends through the mock provider,
+1. **Given** consent for `mock` on song A, **When** song B (another project id, or the same id minted again by a
+   pinned run) sends through the mock provider,
    **Then** the send is refused with `studio.consent.required` and no budget is reserved.
 2. **Given** a persistent grant for model M, **When** the window checks model M2 at the same destination, **Then** no
    grant is found.
@@ -143,7 +147,7 @@ the two consent dialogs naming the seam command.
 - **FR-001**: One per-user consent store MUST be the store of record for consent recorded through the studio CLI and
   the studio window.
 - **FR-002**: The store MUST hold two kinds of grant: song grants (scope `mock` or `replay`, bound to one song's project
-  id) and provider grants (provider, destination, model; user-wide). A song grant MUST NOT be returned for any other
+  id and consent anchor) and provider grants (provider, destination, model; user-wide). A song grant MUST NOT be returned for any other
   project id; a provider grant MUST NOT be returned for any other provider, destination or model.
 - **FR-003**: `studio consent record` and `studio consent show` MUST record and read through the same store entry
   points the studio window uses; `studio provider send` and `studio provider show` MUST read song consent from the
@@ -183,10 +187,12 @@ the two consent dialogs naming the seam command.
 ### Key Entities
 
 - **Consent store**: one per-user file (`mg.consent.store/1`): a list of grants and a list of import markers.
-- **Song grant**: kind `song`, project id, scope (`mock`|`replay`), actor (`cli`|`studio`), recorded_at (UTC), source
+- **Song grant**: kind `song`, project id, consent anchor, scope (`mock`|`replay`), actor (`cli`|`studio`), recorded_at (UTC), source
   (`recorded`|`imported`).
 - **Provider grant**: kind `provider`, provider, destination, model, actor, recorded_at, source.
-- **Import marker**: which legacy item was imported (`song:<project id>:<scope>` or `settings:<legacy key hash>`) and
+- **Consent anchor**: a random token per song (view preference `studio.consent`/`anchor`), not consent and not a
+  secret; made on the first grant or import of that song, never by a dry run.
+- **Import marker**: which legacy item was imported (`song:<project id>:<anchor>:<scope>` or `settings:<legacy key hash>`) and
   when.
 
 ## Success Criteria *(mandatory)*
