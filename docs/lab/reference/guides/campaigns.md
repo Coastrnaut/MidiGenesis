@@ -31,6 +31,11 @@ resume it later. Each run reports the wall time and CPU time it measured.
 - `weightProfile` (optional): the analysis weight profile used for scoring. The default is the job's preset.
 - `timeBudgetSeconds`: the time limit for one session. When it is used up, no new job is started. A job
   that is already running is never cut short, and the first job of each session always runs.
+- `theme` (optional, campaign or job; MG-671): `{"recurrenceCeiling": 0..1}`, the plan's upper bound on exact melodic
+  recurrence. A job's `theme` overrides the campaign's. Without one there is no ceiling and the job's guard block says
+  "no recurrence ceiling declared". Values outside 0..1 are refused (`campaign.bad_theme`, exit 5).
+- `guard` (optional; MG-671): `false` runs the unguarded arm. It is written to the file only when false, so a
+  campaign file without `theme` or `guard` keeps its configuration hash. The command line sets it with `--guard off`.
 - Evolution has no time budget inside a job, so its results don't depend on machine speed.
   See `tests/fixtures/campaign_small.json` and `.autonomy/evidence/MG-129/real-campaign/campaign_input.json`.
 
@@ -61,6 +66,22 @@ All files are written atomically (a temp file, then a rename). Resume refuses to
 - `campaign.json` no longer matches the checkpoint's config hash (`campaign.config_mismatch`). The same
   error applies when `runCampaign` is pointed at a directory that holds a different campaign.
 - The checkpoint is truncated, edited, or has the wrong schema or version (`campaign.checkpoint_corrupt`).
+
+## Campaign guard (MG-671)
+
+Every candidate a job evaluates goes through one guard (`mg.campaign_guards.v1`). It measures exact recurrence: the
+share of 4-note windows of the melody line, compared on exact pitch and on onset gaps snapped to a sixteenth-note
+grid, that occur more than once (no transposition; durations are ignored because the humanizer varies them). A
+candidate is flagged when that value is above the ceiling, or when a hard song-scope melody guard of
+`mg.melody_guards.v1` fails. With the guard on (the default) a flagged candidate is rejected: it scores -1 inside the
+search, so it is never selected, and nothing is repaired. A job whose best candidate is still flagged fails
+(`campaign.job_failed`, "no candidate passed the guards"). With `--guard off` nothing is rejected.
+`jobs/<id>/result.json` holds a `guard` block: `state`, `version`, `melodyGuards`, `ceiling`, `ceilingSource`
+(`job`, `campaign` or `none`), `selected` (id, `exactRecurrence`, `overCeiling`, codes), `flagged[]` (evaluation
+index, `exactRecurrence`, codes, `action` `rejected` or `recorded`; the first 64) and `flaggedTotal`. Staged
+campaigns (MG-282) apply the same guard to their evolve and refine stages; a staged job whose final result is still
+flagged ends `failed` with failure `guard_rejected` and is not a finalist. The bands are heuristic guards, not
+judgements of musical quality.
 
 Each job is deterministic. The best-candidate hashes of an interrupted-then-resumed campaign are the
 same as those of an uninterrupted run. This is covered by `test_campaign` and was confirmed on the real

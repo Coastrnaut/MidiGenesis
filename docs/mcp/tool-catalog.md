@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 76 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 71 | `tools/list` |
+| Tool contracts | 77 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 72 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -107,6 +107,7 @@ Counts are reported per kind and never summed.
 | `score.harmony` | List the chord timeline | read_only | score.read, workspace.session | project_id, session_id | candidate_id, from_bar, limit, offset, to_bar |
 | `score.motifs` | List motifs and themes | read_only | score.read, workspace.session | project_id, session_id | candidate_id, limit, offset |
 | `score.notes` | List the notes of a track | read_only | score.read, workspace.session | project_id, session_id, track | candidate_id, from_bar, limit, offset, to_bar |
+| `score.screen` | Near-literal originality screen | read_only | score.read, workspace.session | project_id, references, session_id | candidate_id, threshold |
 | `score.sections` | List score sections | read_only | score.read, workspace.session | project_id, session_id | candidate_id, limit, offset |
 | `score.summary` | Summarize a score | read_only | score.read, workspace.session | project_id, session_id | candidate_id |
 | `workspace.close_session` | Close a workspace session | candidate_write | workspace.session | session_id | - |
