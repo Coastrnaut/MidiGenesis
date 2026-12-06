@@ -687,3 +687,30 @@ problem, not an MG-885 defect, and is handed to engineering.
   fixed from the theory v2 V7 text and the R6-004 plans only. Nobody runs the seam metrics on MG-760 or MG-766 output
   before deviation 3 is recorded, and research checks this in the tool logs. MG-785's run of record waits for MG-890,
   or uses the 10-song fallback in the E17 row.
+
+## MG-891 (studio CLI route to the E17 measures): seam deviation needed? (2026-12-06, PM request)
+
+Answer: **no seam deviation and no owner approval**, provided the conditions below hold.
+
+- **Contract.** The guard section of the contract (`seam-metrics.md`, "Freeze and held-out guard") says that CLI
+  sources use the seam functions "only in the listed analysis commands, with the listed counts". The list itself is
+  `_cli_allow` in `tests/r6/seams/seam_contract_frozen.cmake:51-55`. It is not part of the hashed contract text or of
+  the code map (`_code_files`: the measure's nine files). A new `_cli_allow` line therefore changes neither
+  `seam-metrics.md`'s sha256 nor a code hash, and the contract's own rule asks for no deviation.
+- **What the guard protects.** It keeps the seam functions out of engines, the compiler and CLI generation commands. A
+  `studio analyze` that compiles an `.mgl` in a given engine mode and then analyses the finished song keeps the engine
+  blind, because the engine path never sees a seam value.
+
+Conditions (research reviews the actual line on the MG-891 branch):
+1. The new line names one file, one pattern and an exact count, with a reason naming MG-891 and "analysis only". It
+   sits in an analysis command's source, never in `src/cli/mgl_cli.cpp` or any generation or compile path. The
+   `--engine-mode` value is passed to the realisation and never to the analysis code.
+2. `studio snapshot --out` gains no seam pattern. If it needs one, that is a second line and research reviews it
+   separately.
+3. A planted self-test shows that one use more than the listed count still fails, as the existing M1 cases do.
+4. The structured `seams` block is the unchanged `seamReportToJson` output. Acceptance: for each of the 24 R6-004 songs
+   in default mode, the block equals the seam report from `midigenesis analyze --all` byte for byte.
+5. **No peek (MG-890 condition).** Until seam deviation 3 is recorded, MG-891's tests and dry runs use
+   `--engine-mode boundary-aware` only on hand-built fixtures or planted songs, never on the R6-004 songs or the E17
+   transition variants. Its default-mode checks may use the R6-004 songs. Research includes MG-891's slot in the
+   tool-log check that comes before deviation 3.
