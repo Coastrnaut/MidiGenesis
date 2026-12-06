@@ -80,6 +80,8 @@ How the analysis applies it (no change to the entry; decisions from spec Clarifi
 | album from planted songs | `album create`, `album add-track` with a `song` parameter (a composition file, not only an MGL plan) | `album create` present; `add-track` takes `--mgl` only |
 | the guard | `album duplicates` | present (MG-746) |
 | album loop | `auto album` with `album_brief`, `seed` and a `guard` switch (`off`, `on`) | missing (MG-768 in slot 3; its contract has no guard switch) |
+| reuse pairs | fixture `tests/fixtures/r6/album-reuse/pairs.json` | missing |
+| album briefs | fixture `tests/fixtures/r6/album-briefs/*.json` (E31 arm A) | missing |
 
 A missing item refuses the run before anything else is called (FR-002); the refusal names every missing item. The
 names in this table are the analysis's one route adapter (`ROUTE`); reconciling them with the product features that
@@ -126,7 +128,9 @@ docs/lab/engineering/rounds/round6/results/E-32/   # run of record (after MG-768
   the test checks E32 uses the same folds.
 - Planting seeds: two seeds per type from the 20261203 family (20261203 and 20261204), listed in the manifest.
 - Intended-reuse negatives: per fold, 100 pairs of independent fold songs (not related by construction) that each carry
-  the same declared bible motif, built through the same route; unrelated negatives: the same pairs without the motif.
+  the same declared bible motif, read from the frozen fixture `tests/fixtures/r6/album-reuse/pairs.json` (pair id, kind
+  reuse or unrelated, song files, album file declaring the bible); unrelated negatives come from the same fixture.
+  Part 2 briefs: `tests/fixtures/r6/album-briefs/*.json`. Both fixtures are route items: absent, the run is refused.
 - Part 2 arms: guard off and guard on from the album loop, arm C as the E31 entry names it; the album loop uses the
   offline provider and its default budget.
 
@@ -139,6 +143,9 @@ docs/lab/engineering/rounds/round6/results/E-32/   # run of record (after MG-768
 
 - Analyze round 1 (LOW F1): the entry says "Holm across secondaries" while the multiplicity registry declares
   `E32:exploratory` with BH; the analysis records raw secondary p only, and the adjustment is R6-090's.
+
+- Arm C counts of part 2 are E31's albums; no studio step here builds them, so that secondary is reported
+  not_estimable with the reason until E31's albums are available to the guard (implementation note).
 
 ## Complexity Tracking
 
