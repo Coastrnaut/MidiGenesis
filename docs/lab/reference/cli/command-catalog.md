@@ -981,16 +981,14 @@ Output schema (`result`):
     },
     "files": {
       "items": {
-        "description": "bytes and sha256 are null in a dry run of a folder or archive output",
+        "description": "also bytes (integer) and sha256 (string), both null in a dry run of a folder or archive output",
         "properties": {
           "name": {
             "type": "string"
           }
         },
         "required": [
-          "name",
-          "bytes",
-          "sha256"
+          "name"
         ],
         "type": "object"
       },
@@ -1001,7 +999,14 @@ Output schema (`result`):
     },
     "manifest": {
       "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
         "name": {
+          "type": "string"
+        },
+        "sha256": {
           "type": "string"
         }
       },
@@ -1134,6 +1139,28 @@ Output schema (`result`):
     },
     "report": {
       "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "schema": {
+          "enum": [
+            "mg.registry_report.v1"
+          ],
+          "type": "string"
+        }
+      },
       "required": [
         "schema",
         "count",
@@ -1160,6 +1187,15 @@ Output schema (`result`):
       "type": "object"
     },
     "source": {
+      "properties": {
+        "mgl": {
+          "description": "file name and sha256 of an --mgl input",
+          "type": "object"
+        },
+        "revision": {
+          "type": "object"
+        }
+      },
       "required": [
         "revision"
       ],
@@ -1701,6 +1737,64 @@ Output schema (`result`):
       "type": "string"
     },
     "palette": {
+      "properties": {
+        "palette_programs": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "checked",
+            "not_applicable"
+          ],
+          "type": "string"
+        },
+        "tracks": {
+          "items": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "off_palette": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "outcome": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_applicable"
+                ],
+                "type": "string"
+              },
+              "programs": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "outcome",
+              "programs",
+              "off_palette"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unused_parts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
       "required": [
         "status",
         "palette_programs",
@@ -1805,16 +1899,14 @@ Output schema (`result`):
     },
     "files": {
       "items": {
-        "description": "bytes and sha256 are null in a dry run of a folder or archive output",
+        "description": "also bytes (integer) and sha256 (string), both null in a dry run of a folder or archive output",
         "properties": {
           "name": {
             "type": "string"
           }
         },
         "required": [
-          "name",
-          "bytes",
-          "sha256"
+          "name"
         ],
         "type": "object"
       },

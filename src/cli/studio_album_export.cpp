@@ -667,7 +667,8 @@ const char* kRevisionSchema =
         "score_hash": {"type": "string"}, "plan_state": {"type": "string"}}})";
 
 const char* kFilesSchema =
-    R"({"type": "array", "items": {"type": "object", "required": ["name", "bytes", "sha256"], "description": "bytes and sha256 are null in a dry run of a folder or archive output",
+    R"({"type": "array", "items": {"type": "object", "required": ["name"],
+        "description": "also bytes (integer) and sha256 (string), both null in a dry run of a folder or archive output",
         "properties": {"name": {"type": "string"}}}})";
 
 const char* kAlbumRevSchema =
@@ -693,7 +694,8 @@ CatalogInfo exportCatalog() {
     c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],
         "properties": {"outcome": {"type": "string", "enum": ["exported"]},
         "format": {"type": "string"}, "revision": @REV@, "files": @FILES@,
-        "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": {"name": {"type": "string"}}},
+        "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": {"name": {"type": "string"},
+            "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}}},
         "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js",
                              {{"@REV@", kRevisionSchema}, {"@FILES@", kFilesSchema}})
                             .c_str());
@@ -722,8 +724,11 @@ CatalogInfo analyzeCatalog() {
         "schema": {"type": "string", "enum": ["mg.studio.analyze/1"]},
         "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]},
         "scope": {"type": "string", "enum": ["all", "baseline"]},
-        "source": {"type": "object", "required": ["revision"]},
-        "report": {"type": "object", "required": ["schema", "count", "registry_size", "metrics"],
+        "source": {"type": "object", "required": ["revision"], "properties": {"revision": {"type": "object"},
+            "mgl": {"type": "object", "description": "file name and sha256 of an --mgl input"}}},
+        "report": {"type": "object", "required": ["schema", "count", "registry_size", "metrics"], "properties": {
+            "schema": {"type": "string", "enum": ["mg.registry_report.v1"]}, "count": {"type": "integer", "minimum": 0},
+            "registry_size": {"type": "integer", "minimum": 0}, "metrics": {"type": "array", "items": {"type": "object"}}},
             "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)"},
         "unknown_count": {"type": "integer", "minimum": 0},
         "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"}}})js");
@@ -834,7 +839,14 @@ void addAlbumExportCommands(Registry& r) {
                            R"js({"type": "object", "required": ["outcome", "album", "order", "palette", "note"], "properties": {
                   "outcome": {"type": "string", "enum": ["pass", "fail"]}, "album": @ALBUM@,
                   "order": {"type": "object", "description": "arc template rules, violations, findings, key flow"},
-                  "palette": {"type": "object", "required": ["status", "palette_programs", "tracks", "unused_parts"]},
+                  "palette": {"type": "object", "required": ["status", "palette_programs", "tracks", "unused_parts"], "properties": {
+                      "status": {"type": "string", "enum": ["checked", "not_applicable"]},
+                      "palette_programs": {"type": "array", "items": {"type": "integer"}},
+                      "tracks": {"type": "array", "items": {"type": "object", "required": ["id", "outcome", "programs", "off_palette"], "properties": {
+                          "id": {"type": "string"}, "outcome": {"type": "string", "enum": ["pass", "fail", "not_applicable"]},
+                          "programs": {"type": "array", "items": {"type": "integer"}},
+                          "off_palette": {"type": "array", "items": {"type": "integer"}}}}},
+                      "unused_parts": {"type": "array", "items": {"type": "string"}}}},
                   "note": {"type": "string"}}})js",
                            "read",
                            {{{"studio", "album", "check", "--project", "{project}", "--json"}, 7, "without an album there is nothing to check"}},
