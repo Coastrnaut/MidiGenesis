@@ -312,6 +312,85 @@ def synthetic_cases():
     expect(findings_of(bass) == [(LT, None, ("B",), 0)], f"leading tone: the bass gets no exception: {findings_of(bass)}")
 
 
+def v2_cases():
+    """Reference version 2 (MG-875): cases typed from theory-definitions-v2.md V5-V13. Returns the case count."""
+    def f2(data, rule=None, performed=False):
+        return sorted(match_key(f) for f in ref.check(data, version=2, performed=performed)["findings"]
+                      if f["rule_id"] != "key.estimate" and (rule is None or f["rule_id"] == rule))
+    cases = 0
+
+    def case(ok, what):
+        nonlocal cases
+        cases += 1
+        expect(ok, f"v2 {what}")
+    # V5: the note sounding at tc - 1, whatever its onset (version 1 checks only onsets inside the ending span).
+    iii_v_i = [(0, 960, "iii"), (960, 960, "V"), (1920, 960, "I")]
+    data = passage([("S", [(0, 1920, 71), (1920, 960, 67)]), ("B", halves(52, 43, 48))], iii_v_i)
+    case(f2(data, LT) == [(LT, None, ("S",), 0)] and findings_of(data, LT) == [], "V5 leading tone held from iii")
+    ii_v7_i = [(0, 960, "ii"), (960, 960, "V7"), (1920, 960, "I")]
+    for last, want in ((67, [(S7, None, ("S",), 0)]), (64, [])):
+        data = passage([("S", [(0, 1920, 65), (1920, 960, last)]), ("B", halves(50, 43, 48))], ii_v7_i)
+        case(f2(data, S7) == want, f"V5 prepared seventh into {last}")
+    # V6: persistence of at least one beat; a crossed whole note equals four re-struck quarters.
+    whole = passage([("U", [(0, 1920, 64)]), ("L", [(0, 1920, 67)])])
+    struck = passage(two((64,) * 4, (67,) * 4, dur=480))
+    ev = [f["evidence"] for f in ref.check(whole, version=2)["findings"] if f["rule_id"] == VC]
+    case(f2(whole, VC) == f2(struck, VC) == [(VC, None, ("U", "L"), 0)] and ev and ev[0]["persistence_ticks"] == 1920
+         and findings_of(whole, VC) == [], "V6 whole note and re-struck quarters")
+    short = passage([("U", [(0, 240, 64), (240, 240, 69)]), ("L", [(0, 480, 67)])])
+    case(f2(short, VC) == [], "V6 one onset inverted for an eighth")
+    # V7: sep/1 splits an overlapping pad track; pop melody findings have severity info.
+    pad = passage([("M", [(0, 1920, 60)]), ("C1", [(0, 1920, 64), (0, 1920, 67)]), ("Bs", [(0, 1920, 36)])])
+    result = ref.check(pad, version=2)
+    cross = [f for f in result["findings"] if f["rule_id"] == VC]
+    case(len(cross) == 1 and cross[0]["voices"] == ["M", "C1.1"] and cross[0]["tracks"] == [0, 1] and
+         cross[0]["severity"] == "info" and cross[0]["evidence"]["separation"] == "sep/1", f"V7 sep/1 {cross}")
+    try:
+        ref.check(pad)
+        case(False, "V7 version 1 refuses overlapping notes")
+    except ref.InputError:
+        case(True, "V7 version 1 refuses overlapping notes")
+    pop = passage([("M", halves(71, 67)), ("C1", halves(62, 64)), ("Bs", halves(43, 48))], V_I)
+    lt = [f for f in ref.check(pop, version=2)["findings"] if f["rule_id"] == LT]
+    case(len(lt) == 1 and lt[0]["severity"] == "info", "V7 leading tone on the pop melody is info")
+    # V8: one non-chord tone between n and the resolution; a tendency tone left inside the span.
+    bass = ("B", halves(43, 48))
+    for name, line, want in [
+            ("retardation", [(0, 1200, 71), (1200, 720, 72)], []),
+            ("appoggiatura (non-chord tone)", [(0, 960, 71), (960, 240, 74), (1200, 720, 72)], []),
+            ("leap to a chord tone first", [(0, 960, 71), (960, 240, 76), (1200, 720, 72)], [(LT, None, ("S",), 0)])]:
+        case(f2(passage([("S", line), bass], V_I), LT) == want, f"V8 {name}")
+    v7_i = [(0, 960, "V7"), (960, 960, "I")]
+    data = passage([("S", [(0, 1200, 65), (1200, 720, 64)]), bass], v7_i)
+    case(f2(data, S7) == [], "V8 suspended seventh")
+    data = passage([("S", [(0, 960, 71), (960, 960, 69), (1920, 1920, 67)]), ("B", [(0, 1920, 43), (1920, 1920, 48)])],
+                   [(0, 1920, "V"), (1920, 1920, "I")])
+    case(f2(data, LT) == [(LT, None, ("S",), 0)] and findings_of(data, LT) == [], "V8 leading tone passing away")
+    # V11: diminished to perfect fifth in similar motion, not in contrary motion.
+    case(f2(passage(two((77, 79), (71, 72))), DP) == [(DP, None, ("U", "L"), 960)], "V11 similar")
+    case(f2(passage(two((77, 79), (71, 60))), DP) == [], "V11 contrary")
+    # V13: pre/1 bridges a short rest (so D5 sees a transition), snaps near-grid ticks, and keeps off-grid notes as
+    # diagnostics.
+    gap = passage([("U", [(10, 890, 74), (975, 945, 76)]), ("L", halves(67, 69))])
+    case(f2(gap, PF) == [] and f2(gap, PF, performed=True) == [(PF, None, ("U", "L"), 960)], "V13 snap and bridge")
+    off = passage([("U", [(1000, 400, 90)])], ranges={"U": (60, 81)})
+    result = ref.check(off, version=2, performed=True)
+    case(result["preprocessing"] == "pre/1" and not [f for f in result["findings"] if f["rule_id"] == RG] and
+         {"tick": 1000, "voices": ["U"], "reason": "off_grid"} in result["diagnostics"] and
+         any(d.get("rule_id") == RG for d in result["diagnostics"]), "V13 off-grid note gives diagnostics")
+    # Result fields and command line.
+    result = ref.check(WORKED[0][1], version=2)
+    case(result["definitions_version"] == 2 and result["definitions_sha256"] == ref.DEFINITIONS_V2_SHA256 and
+         all(not schema_problems(f, 2) for f in result["findings"]) and "definitions_version" not in
+         ref.check(WORKED[0][1]), "version 2 result fields; version 1 unchanged")
+    with tempfile.TemporaryDirectory() as tmp:
+        good = pathlib.Path(tmp, "good.json")
+        good.write_text(json.dumps(WORKED[0][1]), encoding="utf-8")
+        case(run_cli("check", str(good), "--performed")[0] == 2 and
+             run_cli("check", str(good), "--definitions", "2", "--performed")[0] == 0, "--performed needs version 2")
+    return cases
+
+
 def _set(path, value):
     def apply(d):
         target = d
@@ -382,6 +461,7 @@ def selftest():
            {(LT, "no_chord_map"), (S7, "no_chord_map"), (CAD, "no_chord_map"), (SP, "no_upper_pair")}, f"no chord map: {na}")
     unknown_chord_cases()
     synthetic_cases()
+    n_v2 = v2_cases()
     # Planted input defects (scope of definitions section 2): each is refused with the field named.
     for field, mutate in INPUT_DEFECTS:
         data = passage(satb((67, 67), (62, 64), (59, 60), (43, 48)), V_I, [960])
@@ -404,7 +484,7 @@ def selftest():
         expect(run_cli("check", str(pathlib.Path(tmp, "missing.json")))[0] == 3, "check: io exit 3")
         expect(run_cli("nonsense")[0] == 2, "check: usage exit 2")
     print(f"worked examples {len(WORKED)} (cross-checked with the we-* note lists), key examples "
-          f"{len(KEY_EXAMPLES) + 2}, input defects {len(INPUT_DEFECTS)}")
+          f"{len(KEY_EXAMPLES) + 2}, input defects {len(INPUT_DEFECTS)}, version 2 cases {n_v2}")
     return finish("theory reference selftest: OK")
 
 
