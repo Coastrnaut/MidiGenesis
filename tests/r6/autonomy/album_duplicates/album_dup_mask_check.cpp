@@ -72,8 +72,14 @@ MG_TEST_MAIN_ARGS(album_dup_mask_check, int argc, char** argv) {
         std::size_t inTwo = 0, inFour = 0;
         for (const auto& m : declared->masked) {
             CHECK(m.motif == "HOOK" && m.track == "motif" && m.notes == 5 && m.barLast >= m.bar);
-            if (m.song == "two") ++inTwo, CHECK(m.bar >= 5 && m.barLast <= 13);
-            if (m.song == "four") ++inFour, CHECK(m.bar >= 13 && m.barLast <= 21);
+            if (m.song == "two") {
+                ++inTwo;
+                CHECK(m.bar >= 5 && m.barLast <= 13);
+            }
+            if (m.song == "four") {
+                ++inFour;
+                CHECK(m.bar >= 13 && m.barLast <= 21);
+            }
         }
         std::printf("declared: masked %zu + %zu, verdict %s\n", inTwo, inFour, declared->verdict.c_str());
         CHECK(inTwo == 4 && inFour == 4);
