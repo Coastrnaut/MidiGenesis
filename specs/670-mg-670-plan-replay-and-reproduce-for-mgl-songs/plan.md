@@ -113,3 +113,8 @@ docs/mcp/tool-catalog.md, tests/fixtures/mcp/interop/tools.catalog.txt, docs/lab
 - A stored plan compiled over locked material (a base) is replayed without the base; a difference is then reported as
   `not_reproduced` like any other.
 - The MG-286 accepted plans are local evidence; tests use R6-004 songs and workspace fixtures.
+
+## Known issues
+
+- LOW (analyze C1): FR-010 (offline) has no dedicated test; the replay calls no provider and prints file names and hashes only.
+- LOW (analyze C2): FR-008 (legacy `midigenesis reproduce` unchanged) is covered by its existing tests; this feature does not edit src/cli/main.cpp.
