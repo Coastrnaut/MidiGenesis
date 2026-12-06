@@ -148,6 +148,11 @@ folder; no new Python file.
   (R1). A product option to print the plan fields at the plan step would remove the generate step; proposed to the lead,
   not done here (no src/ change in this feature).
 - Mock replies are authored from the offline plan, so the mock arm checks the pipeline, never parser robustness.
+- Analyze C1: zero outbound connections is enforced by construction (only `offline` and a local `mock:` script are
+  ever passed; the report check refuses any other provider name); no socket probe is added.
+- Analyze D1: the prompt's core-release build is not run by the agent (CLAUDE.md B6, owner 2026-12-03); the batch gate
+  builds and tests the Release core. This feature changes no core code.
+- Analyze U1: the mock arm's budget is `--max-requests` = number of mock texts + 2.
 
 ## Complexity Tracking
 
