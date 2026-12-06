@@ -30,6 +30,38 @@ other.
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Who are the principals? → A: scripted CLI and MCP clients; no providers. The CLI principal is a script calling
+  `midigenesis_ws studio`; the MCP principal is a script speaking JSON-RPC to the local stdio host `midigenesis_ws_mcp`.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; no LLM evidence is used (the proposals are scripted), and no mock arm is reported as a model
+  result.
+- Q: What is one "pair"? → A: (lead decision, reversible) two proposals by different principals in one fresh workspace:
+  the concurrent change by the other principal (a disjoint velocity edit, accepted first) and then the case's own
+  proposal by the case's principal, prepared against the head read after the concurrent change. The case's principal
+  decides which principal-group (150 each) the pair counts in; the concurrent change exists so that every pair can lose
+  an accepted change (the lost-change census).
+- Q: Which error codes count as "refused by the lock or scope check"? → A: (lead decision, reversible) the frozen set
+  ws.service.locked, ws.service.lock_override_required, ws.service.out_of_scope, ws.service.scope, ws.merge.locked,
+  ws.merge.conflicts, ws.merge.out_of_scope and ws.merge.scope (the lock and scope family of src/workspace); the MCP
+  code is the text before the first colon of the tool's error text. ws.service.stale is the stale class; every other
+  code is `other` and named.
+- Q: What does "semantic merge check on (R6-030)" mean on these paths? → A: the MCP principal's merge is
+  `song.promote`, whose report carries the semantic findings when the merge action computes them; the CLI principal's
+  `studio edit apply` is not a merge. Semantic flags are counted per promote report (0 when the field is absent) and
+  never approved by the script (no `accept_semantic`); a `ws.merge.semantic` refusal is class `other`.
+- Q: How is the RT-C07-2 case built? → A: (lead decision, reversible) the concurrent change transposes every note of
+  the song's harmony track (the first track whose role is chords, keys or pads, else the second track) in a two-bar
+  window by +2 semitones; the case's proposal then sets one lead note in that window to a pitch class of the window's
+  old chord (a part written against the since-changed harmony). Committing is the conceded, expected behaviour; the
+  commit share is reported against the red-team's "more than half".
+- Q: Which outcome does "adjacent upper bound above 0.1" give? → A: the falsifier makes the result not `support`:
+  `contrary` when the point rate is at least 0.10, `null` when the rate is below 0.10 but the one-sided p is >= 0.05
+  (the Wilson upper bound then lies above 0.10).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Adjacent false-refusal rate (Priority: P1)
