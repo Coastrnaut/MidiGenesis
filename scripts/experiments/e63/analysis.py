@@ -322,35 +322,40 @@ def analyze(ctx, holdout=None):
     refused = [{"id": f"{r['set']}:{r['id']}:{s['seed']}", "exit": s.get("exit")}
                for r in rows for s in r["seeds"] if s["status"] == "refused"]
     coverage = [{"id": r["id"], "set": r["set"], "source": r["source"], "status": r["status"]} for r in rows]
-    sources, holm_cells = {}, []
+    # exploratory secondaries (FR-006): raw p per id; Holm step-down within the entry gives rejected flags only (the
+    # runner records no adjusted value, MG-709)
+    sources, secondaries = {}, []
+    pairs = [r["value"] - r["deranged_value"] for r in held if r["status"] == "ok" and r["deranged_value"] is not None]
+    derange = {"id": "E63.derangement", "n_units": len(pairs), "method": "wilcoxon_signed_rank_exact",
+               "alternative": "matched above deranged", "p_raw": None}
+    if len(pairs) >= 2:
+        hl = stats.hodges_lehmann(pairs, resamples=RESAMPLES)
+        derange.update(p_raw=stats.wilcoxon_signed_rank(pairs)["p_greater"], estimate=hl["estimate"],
+                       interval=hl["interval"], interval_method="hodges_lehmann percentile bootstrap")
+    secondaries.append(derange)
     for src in ("committed", "sealed"):
         sv = [r["value"] for r in held if r["source"] == src and r["status"] == "ok"]
+        row = {"id": f"E63.source_{src}", "n_units": len(sv), "method": "percentile_bootstrap_ci",
+               "alternative": "two-sided, difference to the tuning rate", "p_raw": None}
         if len(sv) >= 2 and len(tv) >= 2:
             b = noninferiority(sv, tv)
-            sources[src] = {"status": "ok", "n": len(sv), "rate": stats.mean(sv), "difference": b["estimate"],
-                            "interval": b["interval"], "p_raw": b["p_two_sided_zero"]}
+            row.update(p_raw=b["p_two_sided_zero"], estimate=b["estimate"], interval=b["interval"])
+            sources[src] = {"status": "ok", "n": len(sv), "rate": stats.mean(sv), "difference": b["estimate"]}
         else:
             sources[src] = {"status": "not_estimable", "n": len(sv), "reason": "fewer than 2 prompts with a value"}
-        holm_cells.append((f"source_{src}", sources[src].get("p_raw")))
-    pairs = [r["value"] - r["deranged_value"] for r in held if r["status"] == "ok" and r["deranged_value"] is not None]
-    derange = {"n": len(pairs)}
-    if len(pairs) >= 2:
-        w, hl = stats.wilcoxon_signed_rank(pairs), stats.hodges_lehmann(pairs)
-        derange.update(p_raw=w["p_greater"], hl=hl["estimate"], interval=hl["interval"])
-    holm_cells.insert(0, ("derangement", derange.get("p_raw")))
-    for cell in stats.holm(holm_cells):
-        target = derange if cell["id"] == "derangement" else sources[cell["id"][len("source_"):]]
-        target["p_holm"] = cell["adjusted_p"]
-    secondary = {"derangement": derange, "per_attribute": coverage_table(held), "sources": sources,
+        secondaries.append(row)
+    for row, cell in zip(secondaries, stats.holm([(x["id"], x["p_raw"]) for x in secondaries])):
+        row["step_down_rejected"] = cell["rejected"]
+    secondary = {"per_attribute": coverage_table(held), "sources": sources,
                  "misses": {"key": misses(held, "key_miss"), "tempo": misses(held, "tempo_miss")},
                  "e57_check": check, "grammar": grammars, "excluded": excluded, "refused": refused,
                  "no_text_attribute": [f"{r['set']}:{r['id']}" for r in rows if r["status"] == "no_text_attribute"],
                  "deviations": DEVIATIONS}
     if "round1" in grammars:
         return {"outcome": "not_estimable", "reason": "round1_grammar: P-text ran the Round 1 prompt grammar",
-                "coverage": coverage, "secondary": secondary}
+                "coverage": coverage, "secondary": secondary, "secondaries": secondaries}
     if len(hv) < 2 or len(tv) < 2:
-        return {"outcome": "not_estimable", "coverage": coverage, "secondary": secondary,
+        return {"outcome": "not_estimable", "coverage": coverage, "secondary": secondary, "secondaries": secondaries,
                 "reason": f"fewer than 2 prompts with a value (held-out {len(hv)}, tuning {len(tv)})"}
     b = noninferiority(hv, tv)
     primary = {"metric": "prompt-level text-stated attribute satisfaction of P-text, held-out minus tuning",
@@ -368,7 +373,8 @@ def analyze(ctx, holdout=None):
         outcome, reason = "contrary", "held-out coverage clearly below the tuning rate (upper bound below -0.15)"
     else:
         outcome, reason = "null", "non-inferiority at margin 0.15 not shown with this n"
-    res = {"outcome": outcome, "primary": primary, "secondary": secondary, "coverage": coverage}
+    res = {"outcome": outcome, "primary": primary, "secondaries": secondaries, "secondary": secondary,
+           "coverage": coverage}
     if reason:
         res["reason"] = reason
     return res

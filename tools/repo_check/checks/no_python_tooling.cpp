@@ -100,6 +100,7 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e57/", Kind::Permanent, "", "tests of the E57 analysis in scripts/experiments/"},
             {"tests/r6/e58/", Kind::Permanent, "", "tests of the E58 analysis in scripts/experiments/"},
             {"tests/r6/e60/", Kind::Permanent, "", "tests of the E60 analysis in scripts/experiments/"},
+            {"tests/r6/e63/", Kind::Permanent, "", "tests of the E63 analysis in scripts/experiments/"},
             {"tests/r6/e11/", Kind::Permanent, "", "tests of the E11 analysis in scripts/experiments/"},
             {"tests/r6/e13/", Kind::Permanent, "", "tests of the E13 analysis in scripts/experiments/"},
             {"tests/r6/e14/", Kind::Permanent, "", "tests of the E14 analysis in scripts/experiments/"},

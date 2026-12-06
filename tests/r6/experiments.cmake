@@ -202,6 +202,16 @@ add_test(NAME research.r6_e43 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e43 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e43: OK" TIMEOUT 900)
 
+# MG-817 (R6-226): E63 parser-only route on held-out phrasings (scripts/experiments/e63/analysis.py) on a simulated
+# studio CLI over the real committed held-out and tuning prompts and a synthetic stand-in folder of 30 briefs with
+# brief_targets.v1 sidecars (support, null, contrary, sealed, Round 1 grammar, hint exclusion, crash, refusal, E57
+# check), and a dry run of the real E63 entry on a planted root whose holdout is a synthetic stand-in unsealed in the
+# MG-776 layout, bounded to two prompts per source and one seed with the slot binaries. Never the real holdout; never
+# of record.
+add_test(NAME research.r6_e63 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e63/test_e63.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e63 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e63: OK" TIMEOUT 900)
+
 # MG-808 (R6-179): E51 theory-checker precision, recall and disagreement (scripts/experiments/e51/analysis.py) on a
 # simulated studio CLI over the development split (planted misses, controls, product and reference errors) and a
 # bounded dry run of the real E51 entry on a planted root; offline only, never of record (pre-build: MG-769, MG-721).

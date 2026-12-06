@@ -210,6 +210,7 @@
         "test_e57.py",
         "test_e58.py",
         "test_e60.py",
+        "test_e63.py",
         "test_e65.py",
         "test_effects.py",
         "test_family_holm_once.py",
