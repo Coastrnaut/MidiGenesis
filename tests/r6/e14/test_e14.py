@@ -189,9 +189,13 @@ def main(argv=None) -> int:
     with EP.EntryRoot("E14") as p:  # AC4: the registered entry on this build
         r, res = p.run(dev_bin=a.dev_bin)
         cov = (res or {}).get("coverage", [])
-        c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 21
-                 and {x["status"] for x in cov} == {"no_provider_command"},
-                 f"AC4 no provider command -> not_estimable, 21 cells: {r.stdout[-400:]} {r.stderr[-400:]}")
+        # before MG-685 the build has no provider command; with it (provider list/show, no fault-policy parameter
+        # yet) every cell is no_policy_parameter; either way the entry is not estimable on this build
+        statuses = {x["status"] for x in cov}
+        c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 21 and len(statuses) == 1
+                 and statuses <= {"no_provider_command", "no_policy_parameter"},
+                 f"AC4 no provider command or no policy parameter -> not_estimable, 21 cells: {statuses} "
+                 f"{r.stdout[-400:]} {r.stderr[-400:]}")
         calls = [x for x in p.attempts() if x.get("kind") == "call"]
         c.expect(len(calls) == 1 and calls[0]["program"] == "midigenesis_ws" and calls[0]["args"] == ["--help"],
                  f"AC4 the catalog is the only studio call: {calls}")

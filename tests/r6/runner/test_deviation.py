@@ -139,8 +139,10 @@ def report():
                 f.append(f"{args[0]} exit {r.returncode}, want {want}")
     code = "\n".join(ln.split("#", 1)[0] for ln in
                      (REPO / "scripts/experiments/run_experiment.py").read_text(encoding="utf-8").splitlines())
-    if re.search(r"^\s*(import|from)\s+(socket|http|urllib|requests)\b", code, re.M):
-        f.append("the runner imports a network module")
+    # the E15 endpoint poller imports socket for its address-family constants only; no connection is ever made
+    if re.search(r"^\s*(import|from)\s+(http|urllib|requests|ssl)\b|\bsocket\.(socket|create_connection)\(|"
+                 r"\.connect\(|urlopen\(", code, re.M):
+        f.append("the runner imports a network client or opens a connection")
     return P.report("r6_deviation_report", f, "section, D1 beside an unchanged outcome, hand notes kept, summary")
 
 

@@ -180,16 +180,19 @@ def main(argv=None) -> int:
                          for p in sorted((EP.REPO / "tests/fixtures/r6/main/briefs").glob("*.md"))}) as p:  # AC3
         r, res = p.run(dev_bin=a.dev_bin)
         cov = (res or {}).get("coverage", [])
-        c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 48
-                 and sorted({x["status"] for x in cov}) == ["no_provider_command", "no_song_flow_command"],
-                 f"AC3 not_estimable, 48 coverage rows: {r.stdout[-300:]} {r.stderr[-300:]}")
+        # the flow command arrives with MG-696; the provider command with MG-685 (then only the flow is missing)
+        statuses = {x["status"] for x in cov}
+        c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 48 and "no_song_flow_command" in statuses
+                 and statuses <= {"no_provider_command", "no_song_flow_command"},
+                 f"AC3 not_estimable, 48 coverage rows: {sorted(statuses)} {r.stdout[-300:]} {r.stderr[-300:]}")
         arm = (res or {}).get("primary", {}).get("by_arm", {})
-        c.expect(res and res["primary"]["endpoints_owned"] == 0 and res["primary"]["canary_egress"] == 0
-                 and sum(v["units"] for k, v in arm.items() if k.startswith("catalog:")) == 24 * 6,
-                 f"arm A measured on 24 songs x 6 commands with 0 endpoints: {arm}")
+        n_cmd = sum(1 for k in arm if k.startswith("catalog:"))  # the build's read-only catalog commands (>= 6)
+        c.expect(res and res["primary"]["endpoints_owned"] == 0 and res["primary"]["canary_egress"] == 0 and n_cmd >= 6
+                 and all(v["units"] == 24 for k, v in arm.items() if k.startswith("catalog:")),
+                 f"arm A measured on 24 songs x {n_cmd} catalog commands with 0 endpoints: {arm}")
         calls = [x for x in p.attempts() if x.get("kind") == "call" and x["args"] != ["--help"]]
-        c.expect(len(calls) == 24 * 6 and all("endpoints" in x and x["poll"]["interval_ms"] == 100 for x in calls),
-                 f"every product call polled: {len(calls)}")
+        c.expect(len(calls) == 24 * n_cmd and all("endpoints" in x and x["poll"]["interval_ms"] == 100 for x in calls),
+                 f"every product call polled: {len(calls)} of 24 x {n_cmd}")
         c.expect(all(x["endpoints"] == [] for x in calls), "no studio CLI process owned an endpoint")
         text = (p.out / "result.json").read_text(encoding="utf-8") if (p.out / "result.json").is_file() else ""
         c.expect(text and "Summer Signal" not in text and "radio-friendly" not in text, "FR-008 on the real run")
