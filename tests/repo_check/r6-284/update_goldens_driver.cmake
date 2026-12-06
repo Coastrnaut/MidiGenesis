@@ -2,7 +2,8 @@
 # tests/r6/goldens/test_update_goldens.py. Runs cmake/goldens_update.cmake against a planted git repository and a planted
 # build folder (the MCP class runs the planted server `mg_repo_check goldens serve-planted`; staleness is judged on the
 # planted build binary):
-#   1. no REASON or an empty/blank reason -> exit 2, nothing written;   5. an unknown class -> exit 2 listing classes;
+#   1. no REASON or an empty/blank reason -> exit 2, nothing written;   5. an unknown class -> exit 2 listing classes
+#      (5b. the catalogs class without the built studio programs -> exit 2, nothing written);
 #   2. a dirty tree -> exit 2 naming the path;   3. a build binary older than a tracked src/ file -> exit 2 naming it;
 #   4. with a reason -> exit 0 and the JSON diff report; a rerun reports 0 changed files; one added tool reports exactly
 #      one changed catalogue line.
@@ -70,9 +71,18 @@ endforeach()
 # 5. unknown class
 run("unknown-class" "${CMAKE_COMMAND}" "-DROOT=${repo}" -DCLASS=nosuch -DREASON=x "-DREPO_CHECK=${REPO_CHECK}" -P "${FRONT}")
 expect_rc(2 "unknown class")
-foreach(c mcp regression journeys pins)
+foreach(c mcp regression journeys catalogs pins)
     expect_out("${c}" "unknown class must list ${c}")
 endforeach()
+# 5b. C7: the catalogs class needs the built studio programs; the planted build has none -> exit 2 naming one, no write
+run("catalogs-no-ws" "${CMAKE_COMMAND}" "-DROOT=${repo}" "-DBUILD_DIR=${build}" -DCLASS=catalogs -DREASON=x
+    "-DREPO_CHECK=${REPO_CHECK}" -P "${FRONT}")
+expect_rc(2 "catalogs class without studio programs")
+expect_out("mg_core_tests" "catalogs refusal must name the missing program")
+snapshot("${repo}" s)
+if(NOT s STREQUAL base_snap)
+    fail("catalogs refusal must write nothing")
+endif()
 # 2. dirty tree
 file(WRITE "${repo}/stray.txt" "dirty\n")
 upd("dirty" "${tmp}/reg.json" "-DREASON=planted")

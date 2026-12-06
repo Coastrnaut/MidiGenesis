@@ -1,6 +1,7 @@
 # MG-684 (R6-062): the machine-readable studio command catalog. One Qt-free check program (mg_core_tests runner, links
 # mg_studio_cli) with five modes; included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
-# Regenerate docs/lab/reference/cli/command-catalog.md after registering a studio command:
+# Regenerate docs/lab/reference/cli/command-catalog.md (with the other studio catalogs) after registering a studio
+# command: cmake -DCLASS=catalogs "-DREASON=TEXT" -P cmake/goldens_update.cmake (C7); the page alone:
 #   mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write
 set(_mg_r6_cat_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog")
 mg_test_program(mg_core_tests r6_studio_catalog_check "${_mg_r6_cat_dir}/catalog_check.cpp")
