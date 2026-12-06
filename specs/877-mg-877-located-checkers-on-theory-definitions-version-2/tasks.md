@@ -41,8 +41,8 @@ data-model.md, contracts/voice-checker-v2-api.md, quickstart.md)
 
 ## Phase 7: Polish
 
-- [ ] T015 Reconfigure, build Release, run the ledger acceptance tests plus `core.r6_theory_v2_checkers` and `governance.r6_seam_contract_frozen`
-- [ ] T016 Final `git merge main`, one full Release ctest through the build token, governance|docs run; seam diff empty
+- [x] T015 Reconfigure, build Release, run the ledger acceptance tests plus `core.r6_theory_v2_checkers` and `governance.r6_seam_contract_frozen`
+- [x] T016 Final `git merge main`, one full Release ctest through the build token, governance|docs run; seam diff empty
 
 ## Dependencies
 

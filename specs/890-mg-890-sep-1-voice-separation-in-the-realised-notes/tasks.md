@@ -59,9 +59,9 @@ deviation 3 is recorded, nobody runs any seam, cadence, key-estimate or analyze 
 
 ## Phase 7: Polish and verification
 
-- [ ] T022 Run `ctest --preset agent-ninja-release -R "^(core\.r6_theory_cadence_checker|core\.r6_theory_cadence_modes|core\.r6_theory_cadence_sep1|core\.r6_seam_metrics|governance\.r6_seam_contract_frozen)$"` (ledger acceptance tests) and confirm the held-out guard still passes with no new allow-list line
-- [ ] T023 `git merge main`, commit the merge at once, then the full Release suite through the build token (`ctest --preset agent-ninja-release -j 8 --timeout 900`); report per test
-- [ ] T024 Confirm in the branch history that the T005 commit precedes every commit touching a code file of the measure (`git log --format=%H -- <nine files>`), and report it with the T005 sha to the lead (SC-005)
+- [x] T022 Run `ctest --preset agent-ninja-release -R "^(core\.r6_theory_cadence_checker|core\.r6_theory_cadence_modes|core\.r6_theory_cadence_sep1|core\.r6_seam_metrics|governance\.r6_seam_contract_frozen)$"` (ledger acceptance tests) and confirm the held-out guard still passes with no new allow-list line
+- [x] T023 `git merge main`, commit the merge at once, then the full Release suite through the build token (`ctest --preset agent-ninja-release -j 8 --timeout 900`); report per test
+- [x] T024 Confirm in the branch history that the T005 commit precedes every commit touching a code file of the measure (`git log --format=%H -- <nine files>`), and report it with the T005 sha to the lead (SC-005)
 
 ## Dependencies
 
