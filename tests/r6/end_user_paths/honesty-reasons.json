@@ -164,6 +164,8 @@
         "test_bundle_volatile_split.py",
         "test_citations.py",
         "test_claim_table_rules.py",
+        "test_cleanroom_compare.py",
+        "test_cleanroom_planted_diff.py",
         "test_corpus_census.py",
         "test_corpus_loader.py",
         "test_critique_stored_corpus.py",

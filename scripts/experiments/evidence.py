@@ -24,6 +24,16 @@ stale_journal when a record before the last is damaged). It runs the self-check'
 postflight before the summary (selfcheck.json; outcome selfcheck_failed on a failed check) and ends with a
 deterministic bundle (bundle.zip, bundle-manifest.json: content root over the canonical, non-volatile part;
 environment root over timings, hosts, paths and raw files). Contracts: specs/789-*, 790-*, 791-*/contracts/.
+
+  python -I scripts/experiments/evidence.py cleanroom --reference BUNDLE (--candidate BUNDLE | --commit SHA [--dev-bin DIR])
+                                                      [--report-dir DIR]                                   (MG-795)
+
+cleanroom compares the content part of two bundles byte for byte (outcome identical, content_differs naming each file
+with its first differing offset, invalid_bundle; environment differences are listed by field and never change the
+verdict). With --commit it first checks the commit out into a fresh detached worktree under out/cleanroom/, builds the
+Release targets with the committed presets (skipped with --dev-bin: development, never of record), runs the pipeline
+there and bundles it; the worktree is always removed and the main checkout is left unchanged (cleanroom_failed names a
+failed step). Report: cleanroom-report.json and .md. Contract: specs/795-*/contracts/cleanroom.md.
 """
 import argparse
 import concurrent.futures
@@ -780,7 +790,7 @@ def run_all(root: Path, reg: dict, a) -> dict:
             journal.rec["removed"].append(t.relative_to(out).as_posix())
         note(f"resume: {journal.rec['records']} journal records" +
              "".join(f"; {d}" for d in journal.rec["deviations"]))
-    registry_sha = sha256(Path(a.registry_path).read_bytes())
+    registry_sha = sha256_lf(Path(a.registry_path))  # LF-normalised: the same in every checkout (MG-795)
     plan_bytes = dumps(p).encode("utf-8")
     fm = root / FIXTURE_MANIFEST
     base = {"registry_sha256": registry_sha, "experiments_sha256": sha256_lf(root / freeze.EXPERIMENTS),
@@ -1149,11 +1159,257 @@ def results_main(args) -> int:
     return 2
 
 
+# ------------------------------------------------------------------------------------------------------ clean room (MG-795)
+CLEANROOM_SCHEMA = "midigenesis.r6.cleanroom_report.v1"
+CLEANROOM_DIR = "out/cleanroom"
+DEFAULT_CLIS = ("midigenesis", "midigenesis_studio_core")
+
+
+def bundle_entries(path: Path):
+    """MG-791 verify of one bundle, then its entries (name -> bytes) and manifest."""
+    v = verify(path)
+    with zipfile.ZipFile(path) as z:
+        entries = {n: z.read(n) for n in z.namelist() if n != "bundle-manifest.json"}
+        man = json.loads(z.read("bundle-manifest.json"))
+    return v, entries, man
+
+
+def field_diff(a, b, at=""):
+    """Dotted names of the leaves that differ between two JSON values (lists indexed [i])."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for k in sorted(set(a) | set(b)):
+            name = f"{at}.{k}" if at else str(k)
+            out += [name] if (k in a) != (k in b) else field_diff(a[k], b[k], name)
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [d for i, (x, y) in enumerate(zip(a, b)) for d in field_diff(x, y, f"{at}[{i}]")]
+    return [] if a == b else [at or "."]
+
+
+def env_fields(name: str, a: bytes, b: bytes) -> list:
+    """The differing fields of one environment file: JSON leaves, JSON-lines `[line].leaf`, else `bytes`."""
+    try:
+        if name.endswith(".json"):
+            return field_diff(json.loads(a), json.loads(b)) or ["bytes"]
+        if name.endswith(".jsonl"):
+            la, lb = [json.loads(x) for x in a.splitlines() if x.strip()], [json.loads(x) for x in b.splitlines() if x.strip()]
+            return field_diff(la, lb) or ["bytes"]
+    except ValueError:
+        pass
+    return ["bytes"]
+
+
+def first_offset(a: bytes, b: bytes) -> int:
+    n = min(len(a), len(b))
+    return next((i for i in range(n) if a[i] != b[i]), n)
+
+
+def compare_bundles(ref: Path, cand: Path) -> dict:
+    """The comparison part of the clean-room report: verdict, roots, content and environment differences."""
+    (rv, re_, rm), (cv, ce, cm) = bundle_entries(ref), bundle_entries(cand)
+    doc = {"reference": {"bundle": ref.name, "content_root": rm.get("content_root")},
+           "candidate": {"bundle": cand.name, "content_root": cm.get("content_root")},
+           "content_differences": [], "environment_differences": [], "invalid": []}
+    for side, v in (("reference", rv), ("candidate", cv)):
+        if v["outcome"] != "verified":
+            doc["invalid"].append({"bundle": side, "mismatches": v["mismatches"]})
+    if doc["invalid"]:
+        doc["outcome"] = "invalid_bundle"
+        return doc
+    for name in utf8_sorted(set(re_) | set(ce)):
+        a, b = re_.get(name), ce.get(name)
+        if a == b:
+            continue
+        rel = name.split("/", 1)[1]
+        if name.startswith("content/"):
+            if a is None or b is None:
+                kind = "missing_in_reference" if a is None else "missing_in_candidate"
+                doc["content_differences"].append({"path": rel, "kind": kind})
+            else:
+                doc["content_differences"].append({"path": rel, "kind": "bytes", "offset": first_offset(a, b)})
+        else:
+            fields = ["missing"] if a is None or b is None else env_fields(name, a, b)
+            doc["environment_differences"].append({"path": rel, "fields": fields})
+    same = rm.get("content_root") == cm.get("content_root") and not doc["content_differences"]
+    doc["outcome"] = "identical" if same else "content_differs"
+    return doc
+
+
+def rel_to(root: Path, p: str) -> str:
+    try:
+        return Path(p).resolve().relative_to(root).as_posix()
+    except ValueError:
+        return "<external>/" + Path(p).name
+
+
+def checkout_state(root: Path) -> dict:
+    """HEAD, branches, worktrees (relative to the root) and porcelain status of the main checkout."""
+    wt = git(root, "worktree", "list", "--porcelain") or ""
+    return {"head": (git(root, "rev-parse", "HEAD") or "").strip(),
+            "branches": sorted((git(root, "branch", "--list", "--format=%(refname)") or "").split()),
+            "worktrees": sorted(rel_to(root, ln[9:]) for ln in wt.splitlines() if ln.startswith("worktree ")),
+            "status": (git(root, "status", "--porcelain") or "").splitlines()}
+
+
+def step(steps, name, cmd, cwd=None, timeout=7200) -> bool:
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        code = p.returncode
+    except (OSError, subprocess.TimeoutExpired):
+        code, p = -1, None
+    steps.append({"name": name, "exit_code": code})
+    return code == 0
+
+
+def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
+    """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None."""
+    record = read_json(root / EVIDENCE_BUILD) or {}
+    rel = (record.get("configurations") or {}).get("release") or {}
+    build_preset = rel.get("preset") or "windows-msvc-release"
+    clis = rel.get("clis") or list(DEFAULT_CLIS)
+    presets = read_json(src / "CMakePresets.json") or {}
+    configure = next((b.get("configurePreset") for b in presets.get("buildPresets", []) if b.get("name") == build_preset),
+                     None)
+    if not configure or not step(steps, "configure", ["cmake", "--preset", configure], cwd=src):
+        if not configure:
+            steps.append({"name": "configure", "exit_code": EXIT_VALIDATION})
+        return None
+    build = f"start /belownormal /wait /b cmake --build --preset {build_preset} -j 8 --target {' '.join(clis)} " \
+            "& call exit %^errorlevel%"
+    if not step(steps, "build", ["cmd", "/c", build], cwd=src):
+        return None
+    exe = next((p for p in sorted((src / "build").rglob(f"{clis[0]}.exe")) if p.parent.name == "Release"), None)
+    if exe is None:
+        steps.append({"name": "build_output", "exit_code": EXIT_IO})
+        return None
+    shutil.copytree(exe.parent, work / "bin" / "release")
+    return work / "bin"
+
+
+def cleanroom(root: Path, a) -> dict:
+    """Check the commit out into a fresh detached worktree, (build,) run the pipeline, bundle, compare, clean up."""
+    ref = Path(a.reference).resolve()
+    if not ref.is_file():
+        raise Fail(EXIT_IO, f"reference bundle {ref.name} missing")
+    sha = (git(root, "rev-parse", "--verify", "--quiet", f"{a.commit}^{{commit}}") or "").strip()
+    rid = f"cleanroom-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{(sha or 'nocommit')[:10]}"
+    base = root / CLEANROOM_DIR
+    n, work = 1, base / rid
+    while work.exists() or (base / f"{work.name}-report").exists():
+        n += 1
+        work = base / f"{rid}-{n}"
+    src, steps = work / "src", []
+    doc = {"mode": "dev" if a.dev_bin else "registered", "commit": sha or None,
+           "worktree": work.relative_to(root).as_posix() + "/src", "steps": steps}
+    before = checkout_state(root)
+    try:
+        work.mkdir(parents=True)
+        ok = bool(sha) and step(steps, "worktree_add", ["git", "-C", str(root), "worktree", "add", "--detach",
+                                                       str(src), sha], timeout=600)
+        if not sha:
+            steps.append({"name": "worktree_add", "exit_code": EXIT_USAGE})
+        if ok:
+            bins = (["--dev-bin", str(Path(a.dev_bin).resolve())] if a.dev_bin else None)
+            if bins is None:
+                bin_root = cleanroom_build(src, root, work, steps)
+                bins = ["--bin-root", str(bin_root)] if bin_root else None
+            run = work / "run"
+            ok = bins is not None and step(steps, "run_all", [sys.executable, "-I", str(src / "scripts/experiments/evidence.py"),
+                                                              "run-all", "--root", str(src), "--out", str(run), *bins],
+                                           cwd=str(work))
+            cand = run / "bundle.zip"
+            if ok and not cand.is_file():
+                steps.append({"name": "bundle", "exit_code": EXIT_IO})
+                ok = False
+            if ok:
+                doc.update(compare_bundles(ref, cand))
+                steps.append({"name": "compare", "exit_code": 0})
+    finally:
+        removed = step(steps, "worktree_remove", ["git", "-C", str(root), "worktree", "remove", "--force", str(src)],
+                       timeout=600) if src.exists() else True
+        git(root, "worktree", "prune")
+        if src.exists():
+            shutil.rmtree(src, ignore_errors=True)
+            git(root, "worktree", "prune")
+        doc["worktree_removed"] = removed and not src.exists()
+        if work.is_dir() and not any(work.iterdir()):
+            work.rmdir()  # nothing ran: leave only the report
+        after = checkout_state(root)
+        doc["main_checkout"] = {"before": before, "after": after, "unchanged": before == after}
+    failed = next((s["name"] for s in steps if s["exit_code"] != 0), None)
+    if "outcome" not in doc or failed:
+        doc.setdefault("reference", {"bundle": ref.name, "content_root": None})
+        doc["outcome"], doc["failed_step"] = "cleanroom_failed", failed
+    doc["report_dir"] = (Path(a.report_dir).resolve() if a.report_dir else base / f"{work.name}-report")
+    return doc
+
+
+def cleanroom_md(doc) -> str:
+    lines = [f"# Clean-room report ({doc['mode']})", "", f"- Outcome: **{doc['outcome']}**",
+             f"- Commit: {doc.get('commit') or 'n/a'}",
+             f"- Reference content root: {(doc.get('reference') or {}).get('content_root')}",
+             f"- Candidate content root: {(doc.get('candidate') or {}).get('content_root')}"]
+    if doc.get("failed_step"):
+        lines.append(f"- Failed step: {doc['failed_step']}")
+    if doc.get("main_checkout"):
+        lines.append(f"- Main checkout unchanged: {doc['main_checkout']['unchanged']}; worktree removed: "
+                     f"{doc.get('worktree_removed')}")
+    lines += ["", "## Content differences", ""]
+    lines += [f"- {d['path']}: {d['kind']}" + (f" at offset {d['offset']}" if "offset" in d else "")
+              for d in doc.get("content_differences", [])] or ["- none"]
+    lines += ["", "## Environment differences", ""]
+    lines += [f"- {d['path']}: {', '.join(d['fields'])}" for d in doc.get("environment_differences", [])] or ["- none"]
+    for inv in doc.get("invalid", []):
+        lines.append(f"- invalid {inv['bundle']} bundle: " + ", ".join(f"{m['path']} ({m['reason']})"
+                                                                         for m in inv["mismatches"]))
+    return "\n".join(lines) + "\n"
+
+
+def cleanroom_main(args) -> int:
+    """`evidence.py cleanroom` (MG-795): compare two bundles, or rebuild a commit in a clean room and compare."""
+    ap = argparse.ArgumentParser(prog="evidence.py cleanroom")
+    for opt in ("--reference", "--candidate", "--commit", "--dev-bin", "--report-dir", "--root"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    try:
+        if not a.reference or bool(a.candidate) == bool(a.commit) or (a.dev_bin and not a.commit):
+            raise Fail(EXIT_USAGE, "cleanroom needs --reference and exactly one of --candidate and --commit "
+                                   "(--dev-bin only with --commit)")
+        if a.candidate:
+            for p in (a.reference, a.candidate):
+                if not Path(p).is_file():
+                    raise Fail(EXIT_IO, f"bundle {Path(p).name} missing")
+            doc = dict(compare_bundles(Path(a.reference).resolve(), Path(a.candidate).resolve()), mode="compare",
+                       commit=None, steps=[], worktree=None, worktree_removed=None, main_checkout=None)
+            report = Path(a.report_dir).resolve() if a.report_dir else root / CLEANROOM_DIR / "compare-report"
+        else:
+            doc = cleanroom(root, a)
+            report = doc.pop("report_dir")
+        doc = dict({"schema": CLEANROOM_SCHEMA, "failed_step": None, "invalid": [], "candidate": None,
+                    "content_differences": [], "environment_differences": []}, **doc)
+        report.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(doc, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+        atomic_write(report / "cleanroom-report.json", text.encode("utf-8"))
+        atomic_write(report / "cleanroom-report.md", cleanroom_md(doc).encode("utf-8"))
+        print(text, end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 # ------------------------------------------------------------------------------------------------------ main
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "results":  # MG-679
         return results_main(argv[1:])
+    if argv and argv[0] == "cleanroom":  # MG-795
+        return cleanroom_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
