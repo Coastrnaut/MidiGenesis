@@ -27,7 +27,8 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import freeze  # noqa: E402
-from run_experiment import RESULTS, git, read_json, scripts_sha256, sha256, sha256_lf  # noqa: E402
+from run_experiment import (RESULTS, git, read_json, scripts_sha256, sha256, sha256_lf,  # noqa: E402
+                            wording_problems)
 
 EXIT_OK, EXIT_USAGE, EXIT_IO, EXIT_VALIDATION = 0, 2, 3, 5
 REGISTRY = "scripts/experiments/evidence_registry.json"
@@ -377,6 +378,27 @@ def run_all(root: Path, reg: dict, a) -> dict:
     return summary
 
 
+def wording(root: Path, paths) -> int:
+    """MG-708: the wording guard over the named result.md files (default: every result.md under the results folder).
+    Exit 0 clean, 5 on any violation, 3 when a named file cannot be read."""
+    files = [Path(x) for x in paths] or sorted((root / RESULTS).rglob("result.md"))
+    found, unreadable = [], []
+    for f in files:
+        try:
+            text = f.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            unreadable.append(f"{f}: {getattr(e, 'strerror', None) or e}")
+            continue
+        found += [dict(v, file=str(f)) for v in wording_problems(text)]
+    for v in found:
+        print(f"{v['file']}:{v['line']}: {v['rule']} ({v['text']})")
+    for u in unreadable:
+        print(f"error: cannot read {u}", file=sys.stderr)
+    print(json.dumps({"schema": "midigenesis.r6.wording_guard.v1", "files": len(files), "violations": len(found),
+                      "unreadable": len(unreadable)}))
+    return EXIT_IO if unreadable else (EXIT_VALIDATION if found else EXIT_OK)
+
+
 # ------------------------------------------------------------------------------------------------------ main
 
 
@@ -634,7 +656,8 @@ def main(argv=None) -> int:
     if argv and argv[0] == "results":  # MG-679
         return results_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
-    ap.add_argument("command", choices=("check", "registry", "run-all"))
+    ap.add_argument("command", choices=("check", "registry", "run-all", "wording"))
+    ap.add_argument("paths", nargs="*", help="wording: result.md files to scan")
     ap.add_argument("--write", action="store_true")
     for opt in ("--root", "--registry", "--out", "--only", "--bin-root", "--dev-bin", "--clock"):
         ap.add_argument(opt)
@@ -647,6 +670,11 @@ def main(argv=None) -> int:
         return EXIT_OK if e.code == 0 else EXIT_USAGE
     root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
     a.registry_path = Path(a.registry).resolve() if a.registry else root / REGISTRY
+    if a.command == "wording":
+        return wording(root, a.paths)
+    if a.paths:
+        print(f"error: {a.command} takes no paths", file=sys.stderr)
+        return EXIT_USAGE
     try:
         if a.command == "registry":
             if not a.write:

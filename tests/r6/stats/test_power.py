@@ -128,6 +128,7 @@ ENTRY_TEMPLATE = """## {eid}
 - **Research question**: test entry.
 - **Units, sample size and power or precision**: {units}
 - **Claim family (Holm)**: C99-R1
+- **Claim reasons it may move**: C99-R1
 - **Evidence weight**: contrast
 """
 

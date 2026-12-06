@@ -4327,7 +4327,7 @@ Output schema (`result`):
 
 ## studio branch merge
 
-merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic)
+merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -4344,10 +4344,6 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "accept_semantic": {
-      "description": "explicit approval of the merge's semantic findings (--accept-semantic)",
-      "type": "boolean"
-    },
     "branch": {
       "description": "branch name or id, default main",
       "maxLength": 256,
@@ -4373,9 +4369,6 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "accept_semantic": {
-      "type": "boolean"
-    },
     "ancestor_revision": {
       "type": "string"
     },
@@ -4468,64 +4461,6 @@ Output schema (`result`):
         "score_hash"
       ],
       "type": "object"
-    },
-    "semantic": {
-      "items": {
-        "properties": {
-          "bar": {
-            "type": "integer"
-          },
-          "beat": {
-            "type": "number"
-          },
-          "evidence": {
-            "type": "object"
-          },
-          "key": {
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "register_collision",
-              "parallel_fifths",
-              "parallel_octaves",
-              "chord_fit_drop"
-            ],
-            "type": "string"
-          },
-          "rule": {
-            "type": "string"
-          },
-          "tick": {
-            "type": "integer"
-          },
-          "track_names": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "tracks": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "kind",
-          "rule",
-          "key",
-          "tick",
-          "bar",
-          "beat",
-          "tracks",
-          "track_names",
-          "evidence"
-        ],
-        "type": "object"
-      },
-      "type": "array"
     },
     "taken": {
       "items": {
@@ -4626,9 +4561,6 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "accept_semantic": {
-      "type": "boolean"
-    },
     "ancestor_revision": {
       "type": "string"
     },
@@ -4721,64 +4653,6 @@ Output schema (`result`):
         "score_hash"
       ],
       "type": "object"
-    },
-    "semantic": {
-      "items": {
-        "properties": {
-          "bar": {
-            "type": "integer"
-          },
-          "beat": {
-            "type": "number"
-          },
-          "evidence": {
-            "type": "object"
-          },
-          "key": {
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "register_collision",
-              "parallel_fifths",
-              "parallel_octaves",
-              "chord_fit_drop"
-            ],
-            "type": "string"
-          },
-          "rule": {
-            "type": "string"
-          },
-          "tick": {
-            "type": "integer"
-          },
-          "track_names": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "tracks": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "kind",
-          "rule",
-          "key",
-          "tick",
-          "bar",
-          "beat",
-          "tracks",
-          "track_names",
-          "evidence"
-        ],
-        "type": "object"
-      },
-      "type": "array"
     },
     "taken": {
       "items": {
@@ -6677,20 +6551,20 @@ Output schema (`result`):
 }
 ```
 
-## studio theory check
+## studio validity metamorphic
 
-theory checker reports for the song (--rules all|<id>,...; voice, metric, cadence)
+metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `findings`, `clean`
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
 
 Examples:
 
-- `studio theory check --input {song} --rules all --json` -> exit 0: every theory checker's report for the song (voice, metric, cadence)
-- `studio theory check --input {song} --rules vl.parallel_fifths,cad.type --json` -> exit 0: only the parallel-fifths rule and the cadence checker
-- `studio theory check --input {song} --rules vl.no_such_rule --json` -> exit 2: an unknown rule id is refused with studio.usage.rules
+- `studio validity metamorphic --component canary --out {outdir} --json` -> exit 0: harness self-check: the planted bug is found (outcome violations) and its counterexample written
+- `studio validity metamorphic --metrics harmony.scale_alignment --relation transpose --cases 20 --json` -> exit 0: one registered metric under transposition, 20 generated cases
+- `studio validity metamorphic --relation rotate --json` -> exit 2: an unknown relation is refused with studio.usage.relation
 
 Parameter schema:
 
@@ -6698,188 +6572,53 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "branch": {
-      "description": "branch whose head is checked (--project)",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "rules": {
-      "description": "all (default) or comma-separated rule ids: the eight vl.* ids, the six metric.voice.* ids, cad.type",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "families": {
-      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses; families with no selected rule are omitted",
-      "type": "object"
-    },
-    "outcome": {
-      "enum": [
-        "findings",
-        "clean"
-      ],
-      "type": "string"
-    },
-    "rules": {
+    "args": {
+      "description": "no positional words",
       "items": {
         "type": "string"
       },
+      "maxItems": 0,
       "type": "array"
     },
-    "schema": {
-      "enum": [
-        "mg.studio.theory_check/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "rules",
-    "families",
-    "outcome"
-  ],
-  "type": "object"
-}
-```
-
-## studio theory key
-
-key estimate with a chosen mode, profile and bass weight (MG-736 key module)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `defined`, `undefined`
-
-Examples:
-
-- `studio theory key --input {song} --mode notes_only --profile temperley --json` -> exit 0: the key estimated from the notes only with the Temperley profile
-- `studio theory key --input {song} --profile as --json` -> exit 2: the as profile is not verified (MG-876) and is refused with key.unknown_option
-- `studio theory key --input {song} --bass-weight 0 --json` -> exit 2: a bass weight that is not a number > 0 is refused with key.invalid_option
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "bass_weight": {
-      "description": "multiplier of bass-role notes, a number > 0 (default 2)",
-      "maxLength": 32,
-      "minLength": 1,
-      "type": "string"
-    },
     "branch": {
-      "description": "branch whose head is read (--project)",
+      "description": "branch whose head is read, default main",
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },
-    "mode": {
-      "description": "shipped (default) | notes_only",
-      "maxLength": 32,
+    "cases": {
+      "description": "generated cases per metric and relation, 1..10000, default 100",
+      "maxLength": 6,
       "minLength": 1,
       "type": "string"
     },
-    "profile": {
-      "description": "kk (default) | temperley (as is refused until MG-876)",
-      "maxLength": 32,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "key": {
-      "description": "the key module's canonical result (MG-736)",
-      "type": "object"
-    },
-    "options": {
-      "description": "the options as given (mode, profile, bass_weight)",
-      "type": "object"
-    },
-    "outcome": {
+    "component": {
+      "description": "metric (registered metrics, default) or canary (the harness self-check)",
       "enum": [
-        "defined",
-        "undefined"
+        "metric",
+        "canary"
       ],
       "type": "string"
     },
-    "schema": {
-      "enum": [
-        "mg.studio.theory_key/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "options",
-    "key",
-    "outcome"
-  ],
-  "type": "object"
-}
-```
-
-## studio theory export-notes
-
-the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio theory export-notes --input {song} --passage-id p1 --json` -> exit 0: the song's plain note list (mg.theory.notes/1) for the reference checkers
-- `studio theory export-notes --input {song} --out {outdir}/notes.json --json` -> exit 0: also writes the note list to a file
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "branch whose head is exported (--project)",
-      "maxLength": 256,
+    "metrics": {
+      "description": "comma-separated metric ids or all (default all non-audio metrics)",
+      "maxLength": 65536,
       "minLength": 1,
       "type": "string"
     },
     "out": {
-      "description": "also write the note list (canonical JSON, final LF) to this file",
+      "description": "existing folder for counterexample files",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
     "overwrite": {
-      "description": "replace an existing --out file",
+      "description": "replace existing counterexample files",
       "type": "boolean"
     },
-    "passage_id": {
-      "description": "passage id written to the note list (default: the song title)",
-      "maxLength": 256,
+    "relation": {
+      "description": "comma-separated relation keys or all (default all; canary: transpose)",
+      "maxLength": 1024,
       "minLength": 1,
       "type": "string"
     }
@@ -6893,79 +6632,524 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "notes": {
-      "description": "mg.theory.notes/1 plus not_carried (fields the song does not carry, left empty or null); key is {tonic_pc, mode} or null",
+    "cases": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "component": {
+      "enum": [
+        "metric",
+        "canary"
+      ],
+      "type": "string"
+    },
+    "manifest": {
       "properties": {
-        "bars": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
           "minimum": 0,
           "type": "integer"
         },
-        "chords": {
-          "items": {
-            "description": "tick, dur, roman, symbol, root_pc, pcs, bass_pc, seventh_pc",
-            "type": "object"
-          },
-          "type": "array"
-        },
-        "meter": {
-          "items": {
-            "type": "integer"
-          },
-          "type": "array"
-        },
-        "not_carried": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "passage_id": {
+        "relation_declarations_sha256": {
           "type": "string"
-        },
-        "phrase_ends": {
-          "items": {
-            "type": "integer"
-          },
-          "type": "array"
-        },
-        "ppq": {
-          "minimum": 1,
-          "type": "integer"
         },
         "schema": {
-          "enum": [
-            "mg.theory.notes/1"
-          ],
           "type": "string"
         },
-        "voices": {
-          "items": {
-            "description": "name, rank, profile, range, notes [{tick, dur, pitch}]",
-            "type": "object"
-          },
-          "type": "array"
+        "seed": {
+          "type": "string"
         }
       },
       "required": [
         "schema",
-        "passage_id",
-        "ppq",
-        "meter",
-        "bars",
-        "voices",
-        "chords",
-        "phrase_ends",
-        "not_carried"
+        "command",
+        "build",
+        "seed",
+        "relation_declarations_sha256",
+        "metric_registry_size"
       ],
       "type": "object"
     },
-    "output": {
-      "description": "with --out: {format, bytes, sha256, written}",
+    "metrics": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "violations",
+        "incomplete"
+      ],
+      "type": "string"
+    },
+    "relations": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "runs": {
+      "items": {
+        "properties": {
+          "cases": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "counterexample_files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "violations": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema",
+          "metric",
+          "relation",
+          "cases",
+          "violations",
+          "counterexample_files"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.validity_metamorphic.v1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "relation",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "totals": {
       "type": "object"
     }
   },
   "required": [
-    "notes"
+    "schema",
+    "component",
+    "outcome",
+    "seed",
+    "cases",
+    "metrics",
+    "relations",
+    "runs",
+    "skipped",
+    "totals",
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity levels
+
+construct planting levels 0..5 of the song with metric values per piece and per song
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
+
+Examples:
+
+- `studio validity levels --input {song} --construct repetition --json` -> exit 0: the six repetition levels of the song with every non-audio metric value per piece
+- `studio validity levels --input {song} --levels 6 --json` -> exit 2: a level outside 0..5 is refused with studio.usage.level
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "branch": {
+      "description": "branch whose head is read, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "construct": {
+      "description": "comma-separated construct names or all (default all)",
+      "maxLength": 1024,
+      "minLength": 1,
+      "type": "string"
+    },
+    "levels": {
+      "description": "comma-separated levels 0..5 (default all)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "metrics": {
+      "description": "comma-separated metric ids or all (default all non-audio metrics)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "input_sha256": {
+      "type": "string"
+    },
+    "levels": {
+      "items": {
+        "maximum": 5,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "seed",
+        "relation_declarations_sha256",
+        "metric_registry_size"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "violations",
+        "incomplete"
+      ],
+      "type": "string"
+    },
+    "pieces": {
+      "items": {
+        "properties": {
+          "construct": {
+            "type": "string"
+          },
+          "label": {
+            "type": "object"
+          },
+          "level": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "piece_sha256": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "inconsistent",
+              "inapplicable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "construct",
+          "level",
+          "status",
+          "label",
+          "piece_sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.validity_levels.v1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "song": {
+      "type": "object"
+    },
+    "song_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "seed",
+    "song_id",
+    "input_sha256",
+    "columns",
+    "levels",
+    "pieces",
+    "song",
+    "skipped",
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity matrix
+
+registered metric values of the song head (per piece and per song)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `pass`, `incomplete`
+
+Examples:
+
+- `studio validity matrix --input {song} --json` -> exit 0: every non-audio registered metric value of the song head
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "branch": {
+      "description": "branch whose head is read, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "metrics": {
+      "description": "comma-separated metric ids or all (default all non-audio metrics)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "seed",
+        "relation_declarations_sha256",
+        "metric_registry_size"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "incomplete"
+      ],
+      "type": "string"
+    },
+    "pieces": {
+      "items": {
+        "properties": {
+          "piece": {
+            "type": "string"
+          },
+          "piece_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "piece",
+          "piece_sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.validity_matrix.v1"
+      ],
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "song": {
+      "type": "object"
+    },
+    "song_id": {
+      "type": "string"
+    },
+    "unknown": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "song_id",
+    "columns",
+    "pieces",
+    "song",
+    "unknown",
+    "skipped",
+    "manifest"
   ],
   "type": "object"
 }
