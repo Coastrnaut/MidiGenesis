@@ -25,6 +25,18 @@ registered run on the R6-230 evidence build over the recorded cells and its resu
 docs/lab/engineering/rounds/round6/results/E-56/result.md remain the only open task. MG-721 (statistics helpers) is in
 another slot; this feature uses only the helpers already on main (Hodges-Lehmann, percentile bootstrap).
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answered by the feature agent as reversible lead decisions (autonomous run; recommended option taken each time).
+
+- Q: Do attributes the sidecar marks as stated through a hint (the tempo of every tuning prompt) count in a cell's adherence? → A: Yes: the recorded arms received the hints, so hint and text attributes are both stated; only null attributes and genre are left out.
+- Q: How does a prompt with cells at two seeds enter the prompt-level rate? → A: As the mean of its cells' pass values (0 or 1) in that arm; a prompt with no cell in an arm is absent from that arm's rate and from its pairings.
+- Q: Is an accepted plan that the evidence build refuses to realise a per-protocol failure or left out? → A: A failure in both ITT and per protocol (score 0, listed): it was accepted by the recorded run and only a crash or timeout excludes.
+- Q: Does a crash or timeout on one cell make the whole result `not_estimable` even though the tables can still be written? → A: Yes: the census is then incomplete, so no X8 agreement is claimed; tables and the excluded list are still written.
+- Q: Which declared attributes does the X8 statement "tempo, key and metre met per protocol by 100%" cover for a prompt that states no metre? → A: Only the attributes the prompt states (metre in 2 of 30 prompts): the per-protocol declared-attribute rate is the share of accepted Claude plans whose `plan_vs_brief` passes every stated field.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recorded Claude arms re-described on the evidence build (Priority: P1)
@@ -122,7 +134,8 @@ side and are never pooled or compared.
   integrity census (plan hash matching, differing, no plan) per arm; Claude and local tables never pooled or compared.
 - **FR-006**: X8 agreement, stated before the run: at seed 2026 claude-direct-mgl has 28 accepted and 2 failed cells
   and claude-tools 30 accepted; tempo, key and metre declared by the plan meet the stated attributes in 100% of the
-  accepted plans of both Claude arms (per protocol, `plan_vs_brief`). Each is compared with the observed value.
+  accepted plans of both Claude arms (per protocol, `plan_vs_brief`, every field the prompt states passing). Each is
+  compared with the observed value.
 - **FR-007**: Outcome: `support` when every X8 count of FR-006 agrees; `contrary` when any disagrees (each named with
   the X8 and observed values); `not_estimable` when the recorded sources are absent, a cell is excluded for a crash or
   timeout, or no accepted plan is observed; `null` is not used (no predicate on an interval). `not_run` (wrong build,
@@ -159,6 +172,5 @@ side and are never pooled or compared.
   the reproduce hash). Method note.
 - No `studio lab` mode is called A4; the MG-281 refinement that A4 recorded is `studio lab critique-loop --mode a1`
   (default budget 24 proposals; the recorded A4 budget is not in the cells). Method note.
-- Attributes stated through a hint (the tempo of every tuning prompt) count as stated: the recorded arms received
-  the hints. Genre is never scored.
+- Genre is never scored (MGL has no genre field); hint-stated attributes count (see Clarifications).
 - No product change: mg_core stays Qt-free.
