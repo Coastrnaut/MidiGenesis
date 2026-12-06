@@ -89,9 +89,11 @@ const std::vector<Entry>& realAllowlist() {
             // unseal in corpus.py, the E13/E14/E15 analyses and the evidence orchestrator; their shared planted root
             // is tests/r6/runner/entry_plant.py).
             {"tests/r6/holdout/", Kind::Permanent, "", "tests of the holdout unseal in scripts/experiments/corpus.py"},
+            {"tests/r6/e11/", Kind::Permanent, "", "tests of the E11 analysis in scripts/experiments/"},
             {"tests/r6/e13/", Kind::Permanent, "", "tests of the E13 analysis in scripts/experiments/"},
             {"tests/r6/e14/", Kind::Permanent, "", "tests of the E14 analysis in scripts/experiments/"},
             {"tests/r6/e15/", Kind::Permanent, "", "tests of the E15 analysis and the runner's endpoint poller"},
+            {"tests/r6/e65/", Kind::Permanent, "", "tests of the E65 analysis in scripts/experiments/"},
             {"tests/r6/pipeline/orchestrator/", Kind::Permanent, "",
              "tests of the evidence pipeline orchestrator in scripts/experiments/"},
             {"specs/rp-", Kind::Permanent, "",

@@ -17,6 +17,7 @@ RANK_CMD = {"id": "lab rank", "params_schema": {"properties": {"pool": {}, "rank
 
 
 def load():
+    sys.path.insert(0, str(ANALYSIS.parent.parent))  # stats.py, as the runner provides it
     spec = importlib.util.spec_from_file_location("e11_analysis", ANALYSIS)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -82,7 +83,7 @@ def main(argv=None) -> int:
     c.expect(len(mod.pools()) == 48 and all(len(p["seeds"]) == 32 for p in mod.pools()), "FR-002 48 pools of 32")
     seeds = [s for p in mod.pools() if p["song"] == "main-01" for s in p["seeds"]]
     c.expect(len(set(seeds)) == 64, "blocks a and b of one song use 64 distinct seeds")
-    c.expect(mod.kendall_tau_b([1, 2, 3], [3, 2, 1]) == -1.0 and mod.kendall_tau_b([1, 2, 3], [1, 2, 3]) == 1.0,
+    c.expect(mod.tau([1, 2, 3], [3, 2, 1]) == -1.0 and mod.tau([1, 2, None], [1, 2, 5]) == 1.0,
              "Kendall tau-b of reversed and equal orders")
 
     def run(**kw):

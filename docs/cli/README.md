@@ -233,6 +233,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
+| studio.replay.start | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

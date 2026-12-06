@@ -13,7 +13,10 @@ figures (optional paper_figures.py beside this file) differ from the census; sup
 The pool folder format and the ranking fields are an adapter checked on the frozen build (a difference is a deviation).
 """
 import json
+import math
 from itertools import combinations
+
+import stats
 
 RANKERS = ("pareto", "composite", "chebyshev", "sweep")
 SONGS = [f"main-{n:02d}" for n in range(1, 25)]
@@ -41,24 +44,11 @@ def discover(catalog):
     return None
 
 
-def kendall_tau_b(xs, ys):
-    """Kendall tau-b of two equal-length lists (pairs with a None skipped); None when undefined."""
+def tau(xs, ys):
+    """Kendall tau-b (stats.kendall_tau_b) over the pairs where both values are present; None when undefined."""
     pts = [(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]
-    conc = disc = tx = ty = 0
-    for (x1, y1), (x2, y2) in combinations(pts, 2):
-        dx, dy = (x1 > x2) - (x1 < x2), (y1 > y2) - (y1 < y2)
-        if dx == 0 and dy == 0:
-            continue
-        if dx == 0:
-            tx += 1
-        elif dy == 0:
-            ty += 1
-        elif dx == dy:
-            conc += 1
-        else:
-            disc += 1
-    denom = ((conc + disc + tx) * (conc + disc + ty)) ** 0.5
-    return round((conc - disc) / denom, 6) if denom else None
+    t = stats.kendall_tau_b([p[0] for p in pts], [p[1] for p in pts])
+    return None if math.isnan(t) else round(t, 6)
 
 
 def non_dominated(cands, names, directions):
@@ -115,7 +105,7 @@ def census_pool(pool, cells, plan_pass):
             objective_names = sorted({n for c in ranking for n in (c.get("objectives") or {})})
             missing = sum(1 for c in ranking for n in objective_names if (c.get("objectives") or {}).get(n) is None)
     slots = len(cands) * len(objective_names)
-    taus = {f"{a}~{b}": kendall_tau_b([c["objectives"].get(a) for c in cands], [c["objectives"].get(b) for c in cands])
+    taus = {f"{a}~{b}": tau([c["objectives"].get(a) for c in cands], [c["objectives"].get(b) for c in cands])
             for a, b in combinations(objective_names, 2)}
     nd = non_dominated(cands, objective_names, directions) if objective_names else set()
     passes = {v for v in tops.values() if v is not None}
