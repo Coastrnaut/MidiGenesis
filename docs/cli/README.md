@@ -143,7 +143,22 @@ in memory. Request: `{"command": "<words>", "params": {...}, "base_revision": "<
 exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `revision`, `content_hash`, `dry_run`,
 `warnings`), described by [studio-envelope.schema.json](schema/studio-envelope.schema.json).
 
-The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds` and `audit export`. Useful
+The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
+`branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
+`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list` and `reproduce`. Promotion is the
+person's explicit action (`branch promote --branch NAME --promote ...`); `branch merge` and `branch promote` need
+`--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
+the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
+plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
+path and commits it against `--base-revision`; music that did not come from the current plan is replaced only with
+`--replace` (`ws.plan.replace`, exit 7). `plan lint` needs no song; `plan diff` prints the change by track and section
+without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
+transpose by note id; [edit-ops.schema.json](schema/edit-ops.schema.json)) with the piano roll's rules as one version and
+lists the changed note ids; `lock add|remove --kind track|section|region|note|chord` locks or unlocks one unit as a
+`lock_change` version, and a command line clears a lock only with `--allow-lock-override`. `reproduce --mgl FILE --seed N`
+re-realises a recorded plan as `midigenesis mgl compile --out` does and compares the SMF with `--recorded FILE.mid` (per
+track) and/or `--expect-sha256 H` (`result.outcome` reproduced, not_reproduced or not_compared); without `--mgl` it
+replays the song's attached plan with its stored seed against the stored music and labels the recording build. Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
