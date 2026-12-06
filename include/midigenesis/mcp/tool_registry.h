@@ -83,8 +83,12 @@ public:
     // Refusal codes: mcp.registry.{duplicate_name, bad_name, forbidden_name, bad_text, bad_version, bad_capability,
     // forbidden_capability, side_effect_mismatch, bad_input_schema, bad_output_schema, no_handler}. Unchanged on error.
     Status add(ToolSpec spec);
-    const ToolSpec* find(std::string_view name) const;
-    std::vector<const ToolSpec*> tools() const;  // sorted by name
+    // find() and tools() return pointers into this registry, so they are refused on a temporary (builtinRegistry()
+    // returns by value; `builtinRegistry().find(...)` would dangle at the end of the full expression).
+    const ToolSpec* find(std::string_view name) const&;
+    const ToolSpec* find(std::string_view name) const&& = delete;
+    std::vector<const ToolSpec*> tools() const&;  // sorted by name
+    std::vector<const ToolSpec*> tools() const&& = delete;
     std::size_t size() const { return tools_.size(); }
     Json exportDocument() const;
     static Json toolListEntry(const ToolSpec& spec);  // MCP Tool object
