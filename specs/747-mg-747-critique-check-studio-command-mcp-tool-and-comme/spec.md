@@ -15,6 +15,15 @@ planted contradicted statements in mock commentary are marked and counted; suppo
 the R6-061 table. Failure that must be detectable: a contradicted statement is shown unmarked, or a supported statement
 is altered. Tests: cli.r6_critique_check, mcp.r6_critique_check, core.r6_commentary_guard."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Are contradicted or unsupported statements removed or marked? → A: Mark; removal would hide evidence of the model's behaviour.
+- Q: Does the guard block a run? → A: Never blocks a run; the mark and count are advisory.
+- Q: Is the MCP tool added to the in-app role tool sets? → A: The MCP tool is available to Claude Code; adding it to in-app role subsets stays within the 20-tool cap and is a separate decision.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check a critique against measured facts from the command line (Priority: P1)
