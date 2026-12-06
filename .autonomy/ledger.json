@@ -67981,13 +67981,76 @@
       "spec_path": "specs/680-mg-680-development-detector",
       "scope": "Detect developed (varied, transposed, re-rhythmed) motif occurrences, not only exact recurrence; report occurrence type",
       "acceptance": "Planted developments in fixtures are found by type; error rates are left to E04; `ctest --preset windows-msvc-release -R \"^(core\\.r6_development_detector)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d2b6441287059bd4286561589f6cf742c38c8e85",
+      "started_utc": "2026-12-06T00:12:22+00:00",
+      "updated_utc": "2026-12-06T02:26:11+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/configure.log",
+          "log_sha256": "2c79fe3a7004a68631ee00ad95d36c564b40016646aed25935364a9fd99e6f7b",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(core\\.r6_development_detector)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/build-release.log",
+          "log_sha256": "65776cac27527e2f8fa4d625c34233d1c2426ddd3585477367d67f4cd9d40643",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(core\\.r6_development_detector)"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/test-release.log",
+          "log_sha256": "27554960617e2802522d274497dc3e0db625a91db07f1c76b2ab20c04a01dd79",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(core\\.r6_development_detector)"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/core-configure.log",
+          "log_sha256": "d9f2c639e36f1c7bcbe4bf6b61dfab1927410d234398bfc34cad1b2ec3c305de",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(core\\.r6_development_detector)"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/core-build-release.log",
+          "log_sha256": "44e36014d891ac1a16863ebb1e67cb50d03f6c63cd018138a398250fb8bd5af1",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(core\\.r6_development_detector)"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/core-test-release.log",
+          "log_sha256": "efe0fb639b37cc2c4b36cbda7e3e5768062a5a0f17594807491526373b62058d",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(core\\.r6_development_detector)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-680/20261206T020227Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -68545,13 +68608,76 @@
       "spec_path": "specs/693-mg-693-operator-guide-for-research-sessions-written-con",
       "scope": "Write a short operator guide for a research Claude Code session (the Claude desktop app (Code tab) session opened on the research worktree, or a terminal `claude` session started in the same worktree; neither needs a command-line flag, a hook or any .claude/ settings change): what it should do so its results can count as evidence. Work offline with the mock (R6-032) and replay providers only; write experiment scripts, MGL test songs, preregistration drafts and results write-ups under docs/lab/** of its own worktree; reach the studio from scripts through scripts/experiments/studio.py (R6-196) so every call is recorded, or through `python -I scripts/experiments/studio.py op`; scaffold with `op.py new-experiment`, fill all 23 fields, freeze with `op.py freeze` before the first run and never edit a frozen entry (a change is a new entry); show the dry-run plan (`op.py plan`) before running; after a run verify the transcript chain, replay it agent-free (R6-185) and report hashes and outcomes as the runner wrote them; stop and report on any exit code outside the plan's expected set or any replay mismatch, never retry with changed arguments; leave product code, tests and frozen Round 6 entries to the engineering session. No safety guard is used (owner decision 2026-12-03): no hook, settings entry, marker file or command-refusing profile is installed, and the session works under the desktop app's ordinary permission prompts. The guide is advice and a checklist, not a policy: nothing reads it at run time. A docs test checks that every command the guide names exists (op.py verbs, catalogued studio commands, skill names)",
       "acceptance": "The guide covers offline providers, recording through the client, freeze before run, plan, replay and the stop rule; every op.py verb, studio command and skill it names exists in op-cli.md, the R6-062 catalog and .claude/skills/; it states that no guard is used; tests named here pass; `ctest --preset windows-msvc-release -R \"^(docs\\.r6_operator_guide_commands)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d2b6441287059bd4286561589f6cf742c38c8e85",
+      "started_utc": "2026-12-05T23:36:40+00:00",
+      "updated_utc": "2026-12-06T02:26:11+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/configure.log",
+          "log_sha256": "2c79fe3a7004a68631ee00ad95d36c564b40016646aed25935364a9fd99e6f7b",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(docs\\.r6_operator_guide_commands)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/build-release.log",
+          "log_sha256": "65776cac27527e2f8fa4d625c34233d1c2426ddd3585477367d67f4cd9d40643",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(docs\\.r6_operator_guide_commands)"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/test-release.log",
+          "log_sha256": "27554960617e2802522d274497dc3e0db625a91db07f1c76b2ab20c04a01dd79",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(docs\\.r6_operator_guide_commands)"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/core-configure.log",
+          "log_sha256": "d9f2c639e36f1c7bcbe4bf6b61dfab1927410d234398bfc34cad1b2ec3c305de",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(docs\\.r6_operator_guide_commands)"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/core-build-release.log",
+          "log_sha256": "44e36014d891ac1a16863ebb1e67cb50d03f6c63cd018138a398250fb8bd5af1",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(docs\\.r6_operator_guide_commands)"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-680/20261206T020227Z/core-test-release.log",
+          "log_sha256": "efe0fb639b37cc2c4b36cbda7e3e5768062a5a0f17594807491526373b62058d",
+          "kind": "native-windows",
+          "run_id": "20261206T020227Z",
+          "tests": "^(docs\\.r6_operator_guide_commands)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-680/20261206T020227Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -79021,7 +79147,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-06T01:30:25+00:00",
+  "updated_utc": "2026-12-06T02:26:12+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
