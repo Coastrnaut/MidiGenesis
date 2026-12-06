@@ -111,3 +111,10 @@ tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
 tests/r6/pipeline/bundle/fixture-run/** -text
 # MG-796 synthetic run folder: lineage hashes its canonical content; keep the bytes as committed
 tests/r6/paper/lineage/fixtures/** -text
+# MG-721 statistics validation: reference files, the coverage record and the generated validated-methods file are
+# regenerated and compared byte for byte
+tests/r6/stats/reference/*.json text eol=lf
+tests/r6/stats/cluster_bootstrap_coverage.json text eol=lf
+scripts/experiments/validated_methods.json text eol=lf
+# MG-741 first scored run of the critique matcher: compared byte for byte
+tests/r6/critique/matcher/validation-report.json text eol=lf

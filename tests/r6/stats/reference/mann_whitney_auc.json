@@ -1,0 +1,48 @@
+{
+ "cases": [
+  {
+   "args": {
+    "high": [
+     3,
+     5,
+     7,
+     9
+    ],
+    "low": [
+     1,
+     4,
+     5,
+     6,
+     2
+    ]
+   },
+   "expect": {
+    "auc": 0.775
+   },
+   "name": "groups_0"
+  },
+  {
+   "args": {
+    "high": [
+     1.0,
+     1.0,
+     2.0
+    ],
+    "low": [
+     1.0,
+     1.0,
+     0.5
+    ]
+   },
+   "expect": {
+    "auc": 0.7777777777777778
+   },
+   "name": "groups_1"
+  }
+ ],
+ "function": "auc_mann_whitney",
+ "id": "mann_whitney_auc",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}
