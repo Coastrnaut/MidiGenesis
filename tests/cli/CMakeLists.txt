@@ -380,3 +380,25 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_export_report_every_path PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_every_path: OK" TIMEOUT 900
         ENVIRONMENT "QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-694 (R6-206) studio action audit: governance.r6_studio_action_audit regenerates
+# docs/lab/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
+# fixture, the frozen experiment entries and tests/cli/studio/audit/coverage-map.json and fails on a stale file, an
+# unmapped row or a hidden violation; docs.r6_studio_action_audit checks the committed audit's rows and counts.
+if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
+    foreach(mg_audit_mode check rows)
+        if(mg_audit_mode STREQUAL "check")
+            set(mg_audit_name governance.r6_studio_action_audit)
+            set(mg_audit_pass "studio action audit: [0-9]+ rows .*, 0 defects")
+        else()
+            set(mg_audit_name docs.r6_studio_action_audit)
+            set(mg_audit_pass "studio action audit rows: OK")
+        endif()
+        add_test(NAME ${mg_audit_name}
+            COMMAND ${CMAKE_COMMAND} "-DMG_EXE=$<TARGET_FILE:midigenesis>" "-DMG_WS_EXE=$<TARGET_FILE:midigenesis_ws>"
+                "-DRC_EXE=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_action_audit_${mg_audit_mode}" -DMODE=${mg_audit_mode}
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/audit/studio_action_audit.cmake")
+        set_tests_properties(${mg_audit_name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "${mg_audit_pass}")
+    endforeach()
+endif()
