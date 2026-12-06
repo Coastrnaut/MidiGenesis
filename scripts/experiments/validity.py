@@ -2303,7 +2303,7 @@ def build_v2():
     manifest = {"schema": "mg.theory.fixture_manifest/2",
                 "definitions": {"v1": {"path": DEFINITIONS, "sha256": V1_DEFINITIONS_SHA},
                                 "v2": {"path": V2_DEFINITIONS, "sha256": defs2}},
-                "base_manifest": {"path": FIXTURES + "/manifest.json", "sha256": V1_MANIFEST_SHA},
+                "base_manifest_sha256": V1_MANIFEST_SHA,
                 "generator": {"path": GENERATOR, "action": "theory write-v2"},
                 "files": hashes, "set_sha256": set_hash(hashes),
                 "counts": {"labels": len(labels), "notes": sum(p.endswith(".notes.json") for p in files),

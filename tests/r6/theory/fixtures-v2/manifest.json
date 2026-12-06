@@ -1,8 +1,5 @@
 {
- "base_manifest": {
-  "path": "tests/r6/theory/fixtures/manifest.json",
-  "sha256": "970ddce905b75e92d78b0433014241fe49676b4934d6c3542c6f7d80776df1b5"
- },
+ "base_manifest_sha256": "970ddce905b75e92d78b0433014241fe49676b4934d6c3542c6f7d80776df1b5",
  "counts": {
   "labels": 158,
   "new_passages": 17,
