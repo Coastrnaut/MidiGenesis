@@ -42,10 +42,12 @@ set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXP
 # entry on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
          ${_mg_r6x_bins})
-# Bound: the dev run took 747 s under a loaded parallel suite (one PowerShell bound sweep per second per unit), so the
-# ctest TIMEOUT is 2700 s with the runner subprocess at 2400 s (tests/r6/e15/test_e15.py RUN_TIMEOUT), and PROCESSORS 2
-# reserves CPU for the sweep. Not RUN_SERIAL: that would hold the whole parallel suite for the test's duration.
-set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 2700
+# Bound: the dev run took 747 s under a loaded parallel suite (one PowerShell bound sweep per second per unit); with
+# the C8 socket holds and measurement retries it takes about 950-1085 s alone and timed out under gate and slot load
+# (chore C8, 2026-12-06), so the ctest TIMEOUT is 3600 s with the runner subprocess at 3300 s
+# (tests/r6/e15/test_e15.py RUN_TIMEOUT), and PROCESSORS 2 reserves CPU for the sweep. Not RUN_SERIAL: that would hold
+# the whole parallel suite for the test's duration.
+set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 3600
                      PROCESSORS 2)
 
 # MG-791 (R6-079): hashed evidence bundle (evidence.py bundle/verify), MG-789 (R6-077): crash-resumable journal
@@ -157,7 +159,10 @@ set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXP
 # seed, on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e03 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e03/test_e03.py"
          ${_mg_r6x_bins})
-set_tests_properties(research.r6_e03 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e03: OK" TIMEOUT 300)
+# TIMEOUT (chore C8, 2026-12-06): 205 s alone, over the former 300 s under slot load; 1200 s keeps the runner's own
+# 900 s bound inside it. PROCESSORS 2 reserves CPU for the simulated studio runs. Not RUN_SERIAL (it would hold the suite).
+set_tests_properties(research.r6_e03 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e03: OK" TIMEOUT 1200
+                     PROCESSORS 2)
 # MG-818 (R6-228): E64 null control and graded perturbations (scripts/experiments/e64/analysis.py) on a simulated studio
 # CLI (two songs, planted null movers, writer and crash faults) and a bounded dry run of the real E64 entry on a planted
 # root (two songs, one perturbation cell each); offline only, never of record.

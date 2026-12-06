@@ -16,7 +16,7 @@ import entry_plant as EP  # noqa: E402
 import run_experiment as RX  # noqa: E402  (entry_plant put scripts/experiments on sys.path)
 
 DEV_SONGS, DEV_BRIEFS = 4, 4  # fixed dev-run subset (main()); the run of record uses all 24 of each
-RUN_TIMEOUT = 2400  # the runner subprocess; inside ctest's TIMEOUT 2700 with margin (747 s seen under load)
+RUN_TIMEOUT = 3300  # the runner subprocess; inside ctest's TIMEOUT 3600 with margin (about 1085 s alone, C8)
 ANALYSIS = EP.REPO / "scripts" / "experiments" / "e15" / "analysis.py"
 # Load-robust (chore C8, 2026-12-06): research.r6_e15 failed under parallel ctest and build load and passed alone. The
 # planted child slept a fixed 3 s and the cmdlet comparison ran 0.5 s after its start, so a slow PowerShell start
