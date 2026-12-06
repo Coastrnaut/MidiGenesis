@@ -1,20 +1,22 @@
-# Differential harness for `mg_ledger bind` (MG-840, R6-264; CTest governance.r6_ledger_cpp_bind_diff). Every case
-# builds two identical scratch roots (a copy of Spec Kit's .specify/ scripts, templates and memory, a planted ledger,
-# planted plan documents and spec directories, and a copy of scripts/speckit_feature.py in the root's scripts/ folder,
-# from which the Python script derives its ROOT). One root is bound with `python -I scripts/speckit_feature.py ID`, the
-# other with `mg_ledger --root <root> bind ID` (MG_PYTHON set to the same interpreter); the harness compares the exit
-# codes, stdout and stderr (each root's path written as @ROOT@ in its plain, forward-slash and JSON-escaped forms) and
-# every file under the two roots (relative list plus SHA-256; Python's __pycache__ folders are left out).
+# Expected-output harness for `mg_ledger bind` (MG-840, R6-264; MG-873; CTest governance.r6_ledger_cpp_bind_diff).
+# Every case builds a scratch root (a copy of Spec Kit's .specify/ scripts, templates and memory, a planted ledger,
+# planted plan documents and spec directories), binds it with `mg_ledger --root <root> bind ID` (MG_PYTHON set to the
+# given interpreter for the vendored Spec Kit create step) and compares exit code, stdout, stderr and the files of the
+# root with the case's fixture tests/ledger_cpp/expected/bind/<case>.txt (contract:
+# specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b/contracts/fixture-format.md). Normalization: each
+# root path in its plain, forward-slash and JSON-escaped forms becomes @ROOT@, CRLF becomes LF, a newly written start
+# time (cases marked MASK; MG_LEDGER_NOW fixes it) becomes @NOW@. Files: every file outside .specify/ and __pycache__/,
+# with its SHA-256, except the files under specs/ other than started.json, which the vendored Spec Kit step writes from
+# its templates and which are compared by name only.
 #
-# Intended difference: the Python script cannot take a fixed time, so where started.json is newly written with "now"
-# (cases marked MASK) mg_ledger runs with MG_LEDGER_NOW and must show exactly that value, and the comparison masks the
-# timestamp as @NOW@ in stdout and in started.json on both sides.
+# MG-873: until MG-873 the harness also ran scripts/speckit_feature.py on a second root and compared both; the
+# fixtures were recorded right after the last green differential run (parity record in specs/873-*/parity.md).
+# -DRECORD=ON rewrites the fixtures (the only way to update them). Without -DPYTHON the cases that start the Spec Kit
+# create step are skipped. Covers what tests/r6/process/test_ledger_lint.py checked of the started.json rules (first
+# bind wins, an existing ledger value is used). cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
-# Without -DPYTHON only mg_ledger runs, on the cases that start no Spec Kit create step, and the expected exit codes
-# and lines are checked. Covers what tests/r6/process/test_ledger_lint.py checked of speckit_feature.write_started
-# (first bind wins, an existing ledger value is used). cmake -P; CMake only (portable rule, owner 2026-12-04).
-#
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>] [-DREPORT=<markdown file>]
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python for Spec Kit>] [-DRECORD=ON] [-DREPORT=<md>]
+#   [-DEXPECTED=<fixture dir, default tests/ledger_cpp/expected/bind>]
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
@@ -24,6 +26,9 @@ endforeach()
 set(_have_py OFF)
 if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT "${PYTHON}" MATCHES "NOTFOUND$")
     set(_have_py ON)
+endif()
+if(NOT DEFINED EXPECTED OR "${EXPECTED}" STREQUAL "")
+    set(EXPECTED "${CMAKE_CURRENT_LIST_DIR}/expected/bind")
 endif()
 if(NOT DEFINED REPORT OR "${REPORT}" STREQUAL "")
     set(REPORT "${SCRATCH}/parity.md")
@@ -47,7 +52,7 @@ endfunction()
 # ------------------------------------------------------------------------------------------------------- scratch roots
 file(GLOB _spk_py "${REPO}/.specify/scripts/python/*.py")
 function(_mg_root root)
-    file(MAKE_DIRECTORY "${root}/.autonomy" "${root}/scripts" "${root}/.specify/scripts/python")
+    file(MAKE_DIRECTORY "${root}/.autonomy" "${root}/.specify/scripts/python")
     file(COPY ${_spk_py} DESTINATION "${root}/.specify/scripts/python")
     file(COPY "${REPO}/.specify/templates" "${REPO}/.specify/memory" DESTINATION "${root}/.specify")
     foreach(f init-options.json integration.json)
@@ -55,7 +60,6 @@ function(_mg_root root)
             file(COPY_FILE "${REPO}/.specify/${f}" "${root}/.specify/${f}")
         endif()
     endforeach()
-    file(COPY_FILE "${REPO}/scripts/speckit_feature.py" "${root}/scripts/speckit_feature.py")
 endfunction()
 
 function(_mg_ledger_file root features)
@@ -179,23 +183,39 @@ function(_mg_setup name root)
     endif()
 endfunction()
 
-# the files under root: relative paths and SHA-256 (started.json masked when mask is ON)
-function(_mg_tree root mask out_list out_hashes)
+# the files block of a fixture: "<path>=<sha256|name>" lines, sorted (see the header)
+function(_mg_files root mask out)
+    file(GLOB_RECURSE files LIST_DIRECTORIES false RELATIVE "${root}" "${root}/*")
+    list(FILTER files EXCLUDE REGEX "(^|/)__pycache__/")
+    list(FILTER files EXCLUDE REGEX "^\\.specify/")
+    list(SORT files)
+    set(lines "")
+    foreach(f IN LISTS files)
+        if(f MATCHES "^specs/" AND NOT f MATCHES "(^|/)started\\.json$")
+            string(APPEND lines "${f}=name\n")
+        elseif(mask AND f MATCHES "(^|/)started\\.json$")
+            file(READ "${root}/${f}" x)
+            string(REGEX REPLACE "${_ts_re}" "@NOW@" x "${x}")
+            string(SHA256 h "${x}")
+            string(APPEND lines "${f}=${h}\n")
+        else()
+            file(SHA256 "${root}/${f}" h)
+            string(APPEND lines "${f}=${h}\n")
+        endif()
+    endforeach()
+    set(${out} "${lines}" PARENT_SCOPE)
+endfunction()
+
+# every file's SHA-256 (refusal cases: nothing may change)
+function(_mg_tree root out_hashes)
     file(GLOB_RECURSE files LIST_DIRECTORIES false RELATIVE "${root}" "${root}/*")
     list(FILTER files EXCLUDE REGEX "(^|/)__pycache__/")
     list(SORT files)
     set(hashes "")
     foreach(f IN LISTS files)
-        if(mask AND f MATCHES "(^|/)started\\.json$")
-            file(READ "${root}/${f}" t)
-            string(REGEX REPLACE "${_ts_re}" "@NOW@" t "${t}")
-            string(SHA256 h "${t}")
-        else()
-            file(SHA256 "${root}/${f}" h)
-        endif()
+        file(SHA256 "${root}/${f}" h)
         list(APPEND hashes "${f}=${h}")
     endforeach()
-    set(${out_list} "${files}" PARENT_SCOPE)
     set(${out_hashes} "${hashes}" PARENT_SCOPE)
 endfunction()
 
@@ -225,34 +245,22 @@ function(_mg_run_cpp root id rc_var out_var err_var)
     set(${err_var} "${err}" PARENT_SCOPE)
 endfunction()
 
-function(_mg_run_py root id rc_var out_var err_var)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E env ${_unset} "${PYTHON}" -I scripts/speckit_feature.py ${id}
-        WORKING_DIRECTORY "${root}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
-    _mg_norm("${root}" "${out}" out)
-    _mg_norm("${root}" "${err}" err)
-    set(${rc_var} "${rc}" PARENT_SCOPE)
-    set(${out_var} "${out}" PARENT_SCOPE)
-    set(${err_var} "${err}" PARENT_SCOPE)
-endfunction()
-
 # _mg_case(name id expected_rc mask needs_create LINES <line>... [ERR <stderr line>] [UNCHANGED] [SECOND <ledger json>])
 # LINES: whole stdout lines mg_ledger must print (always checked; a ";" written as @SEMI@); UNCHANGED: no file may
-# change; SECOND: the ledger features are replaced by this text and both sides bind again (the start time of the
-# first bind must stay).
+# change; SECOND: the ledger features are replaced by this text and mg_ledger binds again (the start time of the
+# first bind must stay). Then exit, stdout, stderr and files are compared with the fixture (or written with RECORD).
 function(_mg_case name id expected_rc mask needs_create)
     cmake_parse_arguments(C "UNCHANGED" "ERR;SECOND" "LINES" ${ARGN})
     if(needs_create AND NOT _have_py)
         list(APPEND _rows
-            "| ${name} | ${expected_rc} | skipped | skipped | skipped (Spec Kit create step needs Python) | - |")
+            "| ${name} | ${expected_rc} | skipped | skipped (Spec Kit create step needs Python) | - |")
         set(_rows "${_rows}" PARENT_SCOPE)
         return()
     endif()
-    set(cpp "${SCRATCH}/${name}/cpp")
-    set(py "${SCRATCH}/${name}/py")
+    set(cpp "${SCRATCH}/${name}/root")
     _mg_setup(${name} "${cpp}")
-    _mg_tree("${cpp}" OFF before_list before_hashes)
+    _mg_tree("${cpp}" before_hashes)
     _mg_run_cpp("${cpp}" ${id} crc cout cerr)
-    set(prc "-")
     set(verdict "SAME")
     set(nfiles 0)
     # expected values on mg_ledger
@@ -278,7 +286,7 @@ function(_mg_case name id expected_rc mask needs_create)
         set(verdict "DIFF")
     endif()
     if(C_UNCHANGED)
-        _mg_tree("${cpp}" OFF after_list after_hashes)
+        _mg_tree("${cpp}" after_hashes)
         if(NOT after_hashes STREQUAL before_hashes)
             _mg_fail("${name}: mg_ledger changed files although it refused")
             set(verdict "DIFF")
@@ -304,55 +312,32 @@ function(_mg_case name id expected_rc mask needs_create)
         endif()
     endif()
 
-    if(_have_py)
-        _mg_setup(${name} "${py}")
-        _mg_run_py("${py}" ${id} prc pout perr)
-        if(DEFINED C_SECOND)
-            _mg_ledger_file("${py}" "${C_SECOND}")
-            _mg_run_py("${py}" ${id} prc2 pout2 perr2)
-            if(NOT prc2 STREQUAL "0" OR NOT pout2 STREQUAL pout)
-                _mg_fail("${name}: second Python bind differs from the first:\n${pout}---\n${pout2}")
-                set(verdict "DIFF")
-            endif()
-        endif()
-        set(cmp_out "${cout}")
-        if(mask)
-            string(REGEX REPLACE "${_ts_re}" "@NOW@" cmp_out "${cmp_out}")
-            string(REGEX REPLACE "${_ts_re}" "@NOW@" pout "${pout}")
-        endif()
-        if(NOT crc STREQUAL prc)
-            _mg_fail("${name}: exit codes differ: mg_ledger ${crc}, python ${prc}")
-            set(verdict "DIFF")
-        endif()
-        if(NOT cmp_out STREQUAL pout)
-            _mg_fail("${name}: stdout differs\n--- mg_ledger\n${cmp_out}--- python\n${pout}")
-            set(verdict "DIFF")
-        endif()
-        if(NOT cerr STREQUAL perr)
-            _mg_fail("${name}: stderr differs\n--- mg_ledger\n${cerr}--- python\n${perr}")
-            set(verdict "DIFF")
-        endif()
-        _mg_tree("${cpp}" ${mask} clist chashes)
-        _mg_tree("${py}" ${mask} plist phashes)
-        list(LENGTH clist nfiles)
-        if(NOT clist STREQUAL plist)
-            _mg_fail("${name}: file lists differ\n--- mg_ledger\n${clist}\n--- python\n${plist}")
-            set(verdict "DIFF")
-        elseif(NOT chashes STREQUAL phashes)
-            foreach(c p IN ZIP_LISTS chashes phashes)
-                if(NOT c STREQUAL p)
-                    _mg_fail("${name}: file content differs: ${c} vs ${p}")
-                endif()
-            endforeach()
-            set(verdict "DIFF")
-        endif()
-    else()
-        _mg_tree("${cpp}" OFF clist chashes)
-        list(LENGTH clist nfiles)
-        set(verdict "${verdict} (mg_ledger only)")
+    # fixture: exit, stdout, stderr, files
+    set(cmp_out "${cout}")
+    if(mask)
+        string(REGEX REPLACE "${_ts_re}" "@NOW@" cmp_out "${cmp_out}")
     endif()
-    message(STATUS "case ${name}: expected ${expected_rc}, mg_ledger ${crc}, python ${prc}: ${verdict}")
-    list(APPEND _rows "| ${name} | ${expected_rc} | ${crc} | ${prc} | ${verdict} | ${nfiles} |")
+    _mg_files("${cpp}" ${mask} files)
+    string(REGEX MATCHALL "\n" _nl "${files}")
+    list(LENGTH _nl nfiles)
+    set(got "exit ${crc}\n--- stdout\n${cmp_out}--- stderr\n${cerr}--- files\n${files}")
+    set(fx "${EXPECTED}/${name}.txt")
+    if(RECORD)
+        file(WRITE "${fx}" "${got}")
+        set(verdict "${verdict} (recorded)")
+    elseif(NOT EXISTS "${fx}")
+        _mg_fail("${name}: fixture ${fx} missing (record with -DRECORD=ON)")
+        set(verdict "DIFF")
+    else()
+        file(READ "${fx}" want)
+        string(REPLACE "\r\n" "\n" want "${want}")
+        if(NOT got STREQUAL want)
+            _mg_fail("${name}: output differs from the fixture ${fx}\n--- mg_ledger\n${got}--- fixture\n${want}")
+            set(verdict "DIFF")
+        endif()
+    endif()
+    message(STATUS "case ${name}: expected ${expected_rc}, mg_ledger ${crc}: ${verdict}")
+    list(APPEND _rows "| ${name} | ${expected_rc} | ${crc} | ${verdict} | ${nfiles} |")
     set(_rows "${_rows}" PARENT_SCOPE)
     set(_failures ${_failures} PARENT_SCOPE)
 endfunction()
@@ -428,9 +413,9 @@ function(cutover_docs)
     if(fails GREATER 0)
         math(EXPR n "${_failures} + ${fails}")
         set(_failures ${n} PARENT_SCOPE)
-        list(APPEND _rows "| cutover_docs | 0 | ${fails} failure(s) | - | DIFF | CLAUDE.md, CONTRIBUTING.md, docs/guides/build.md |")
+        list(APPEND _rows "| cutover_docs | 0 | ${fails} failure(s) | DIFF | CLAUDE.md, CONTRIBUTING.md, docs/guides/build.md |")
     else()
-        list(APPEND _rows "| cutover_docs | 0 | 0 | - | ok | CLAUDE.md, CONTRIBUTING.md, docs/guides/build.md |")
+        list(APPEND _rows "| cutover_docs | 0 | 0 | ok | CLAUDE.md, CONTRIBUTING.md, docs/guides/build.md |")
     endif()
     set(_rows "${_rows}" PARENT_SCOPE)
 endfunction()
@@ -438,9 +423,9 @@ cutover_docs()
 
 # ------------------------------------------------------------------------------------------------------------ report
 list(JOIN _rows "\n" _table)
-set(_head "| Case | Expected exit | mg_ledger exit | python exit | Verdict | Files compared |")
-string(APPEND _head "\n|---|---|---|---|---|---|")
-file(WRITE "${REPORT}" "# mg_ledger bind parity (bind_diff.cmake)\n\n${_head}\n${_table}\n")
+set(_head "| Case | Expected exit | mg_ledger exit | Verdict | Files in fixture |")
+string(APPEND _head "\n|---|---|---|---|---|")
+file(WRITE "${REPORT}" "# mg_ledger bind fixtures (bind_diff.cmake)\n\n${_head}\n${_table}\n")
 if(_failures GREATER 0)
     message(FATAL_ERROR "bind_diff.cmake: ${_failures} failure(s); table in ${REPORT}")
 endif()
