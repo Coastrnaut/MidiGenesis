@@ -21,7 +21,7 @@ from collections import Counter
 
 sys.dont_write_bytecode = True  # never leave a cache inside the frozen directory
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[3]
+ROOT = HERE.parents[2]
 _spec = importlib.util.spec_from_file_location("theory_reference", HERE / "theory_reference.py")
 ref = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ref)
@@ -502,6 +502,8 @@ def dev():
 FORBIDDEN = ["src" + "/theory", "metric" + "_voice", "src/analysis/" + "analysis.cpp", "metric_family" + "_oracle",
              "validity" + ".py", "scripts" + "/experiments", "import " + "validity", "import " + "stats",
              "sys" + ".path", "eng-support" + "/theory-definitions", "mg725" + "-redteam", "tests" + "/oracles"]
+# Repository-relative folder of the frozen files (derived, so this file does not name its own path).
+PREFIX = HERE.relative_to(ROOT).as_posix() + "/"
 NETWORK = re.compile(r"^\s*(import|from)\s+(socket|urllib|http|ssl|ftplib|smtplib|requests)\b", re.M)
 
 
@@ -510,7 +512,7 @@ def frozen_files(directory):
     out = {}
     for p in sorted(directory.rglob("*")):
         if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
-            rel = "tests/r6/theory/reference/" + p.relative_to(directory).as_posix()
+            rel = PREFIX + p.relative_to(directory).as_posix()
             out[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
     return out
 
@@ -558,10 +560,10 @@ def frozen():
     with tempfile.TemporaryDirectory() as tmp:
         for name, plant, needle in [
                 ("changed byte", lambda d: d.joinpath("theory_reference.py").write_bytes(
-                    d.joinpath("theory_reference.py").read_bytes() + b"#"), "changed tests/r6/theory/reference/theory_reference.py"),
-                ("added file", lambda d: d.joinpath("extra.txt").write_text("x"), "unlisted tests/r6/theory/reference/extra.txt"),
+                    d.joinpath("theory_reference.py").read_bytes() + b"#"), "changed " + PREFIX + "theory_reference.py"),
+                ("added file", lambda d: d.joinpath("extra.txt").write_text("x"), "unlisted " + PREFIX + "extra.txt"),
                 ("removed file", lambda d: d.joinpath("test_theory_reference.py").unlink(),
-                 "missing tests/r6/theory/reference/test_theory_reference.py")]:
+                 "missing " + PREFIX + "test_theory_reference.py")]:
             copy = pathlib.Path(tmp, name.replace(" ", "_"))
             shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("__pycache__"))
             plant(copy)

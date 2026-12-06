@@ -1,11 +1,11 @@
 # Reference theory checkers: clean-room protocol and frozen hashes (MG-728, R6-178)
 
-Status: **frozen** when MG-728 closes. The files under `tests/r6/theory/reference/` are pinned by the sha256 list at
+Status: **frozen** when MG-728 closes. The files under `scripts/experiments/theory_reference/` are pinned by the sha256 list at
 the end of this file; CTest `governance.r6_theory_reference_frozen` fails when any of them changes, is added or is
 removed. A different reference is a new MG id, never an edit of this one (spec FR-011, section 9 below).
 
 Product checker features (MG-736, MG-742, MG-753) and their agents do not read sections 5-8 of this file or the files
-under `tests/r6/theory/reference/`; they call the `check` command of the contract only (spec FR-005, red-team B5).
+under `scripts/experiments/theory_reference/`; they call the `check` command of the contract only (spec FR-005, red-team B5).
 
 ## 1. Purpose
 
@@ -159,12 +159,25 @@ kept; E51 reports agreement with them as the pre-registered result and agreement
   the spacing bound or the closed window end, taking n as the note sounding at tc - 1, widening the tie tolerance, or
   reversing the profile rotation, each makes `selftest` fail.
 
+## 11. Location (moved before merge)
+
+Lead decision 2026-12-05 (reversible), before MG-728 merged: the two files moved from tests/r6/theory/reference/ to
+scripts/experiments/theory_reference/, because the only Python the repository allows is the experiment and
+paper-evidence pipeline in scripts/experiments/ (CLAUDE.md, owner 2026-12-05) and the reference feeds E51. The
+no-python-tooling allowlist entry for the old folder was removed; scripts/experiments/ is already allowed. The rules
+are unchanged: `theory_reference.py` is byte-identical (same sha256 cba40495...); `test_theory_reference.py` changed
+only in its repository root depth (`HERE.parents[2]`) and in deriving the frozen-file prefix from its own folder
+(`PREFIX`), so it still names no experiment path. Everything else holds: `python -I`, standard library only, no import
+of product or other experiment code (the clean-room scan still rejects `validity`, `stats`, `scripts/experiments` path
+names, `sys.path` and network imports in the frozen folder), and the frozen check covers every file in the new folder.
+The R6 plan, prompts and id map still name the old folder; the path change goes to the daily amendment window.
+
 ## Frozen hashes
 
 `<sha256>  <path>` per file, then `set` = sha256 of the sorted `<path> <sha256>\n` lines.
 
 ```text
-331ab55ba9cf87912e87f4baef3a4e6c5d2db481ac9e51a97c19ba07bbc2953a  tests/r6/theory/reference/test_theory_reference.py
-cba404951f08493326e0f3cafb94e685eff1d0fad0c6ef65f4c48dffc7422d02  tests/r6/theory/reference/theory_reference.py
-set 5d2810d859d7aab8ba270a54e496a9e0a2abb06b22ad01d3c41d7b608a3e14e8
+7c315f34cf1e3760b7d75e50d8afadf291b6a541850d3a1bb1b224bfbd930cd7  scripts/experiments/theory_reference/test_theory_reference.py
+cba404951f08493326e0f3cafb94e685eff1d0fad0c6ef65f4c48dffc7422d02  scripts/experiments/theory_reference/theory_reference.py
+set f316d0ecf50dd19ffbbdc9d99524b0615c0a65027cb85b1aa0e486e4f0a72b3c
 ```

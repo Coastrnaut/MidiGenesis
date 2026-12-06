@@ -9,7 +9,7 @@
 A clean-room, standard-library Python reference of the nine theory rules and the key-finding procedure of the frozen
 definitions (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md, sha256 `c89e75d8...`), written only
 from that document, the fixture contract and the cited sources. It reads the plain note list `mg.theory.notes/1` and
-writes `mg.theory.finding/1` findings. Two files under tests/r6/theory/reference/: `theory_reference.py` (the rules, the
+writes `mg.theory.finding/1` findings. Two files under scripts/experiments/theory_reference/: `theory_reference.py` (the rules, the
 key procedure and a `check` command) and `test_theory_reference.py` (three modes: `selftest` on the hand-worked examples,
 `dev` on the 415 development passages, `frozen` on the hash list and clean-room scan). The protocol
 docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md records author, date, sources read, files not
@@ -35,13 +35,13 @@ Nothing is written into the repository at run time; the frozen self-test copies 
 **Performance Goals**: the 415 development passages checked in under 30 s; each mode under 60 s.
 
 **Constraints**: offline, 0 USD, no provider; no `src/` change (Qt-free core untouched); clean-room rule (FR-005);
-deterministic output; stdlib only. Two side changes outside the reference directory: the `mg_repo_check
-no-python-tooling` allowlist gains a permanent entry for tests/r6/theory/reference/ (tools/repo_check, C++), and the
-pins manifest gains a rule for the definitions hash literal in the reference (class `input`).
+deterministic output; stdlib only. The reference lives in scripts/experiments/theory_reference/, inside the
+experiments exception of the `mg_repo_check no-python-tooling` check (no allowlist entry; lead decision 2026-12-05, moved
+from tests/r6/theory/reference/ before merge, protocol section 11), and the pins manifest gains a rule for the definitions hash literal in the reference (class `input`).
 
 **Boundary note (lead decision, reversible)**: the prompts' "no C++ or CMake" means no product code and no new build
-target: the three `add_test` lines and the one allowlist entry in the existing `mg_repo_check` tool are the tooling
-consequences of placing Python under tests/, not product changes; `src/` is untouched.
+target: the three `add_test` lines are the tooling consequence of the reference, not product
+changes; `src/` is untouched.
 
 **Evidence**: the slot's full Release ctest log and the batch gate log hold the three tests; the `dev` mode prints one
 line per rule (passages checked, mismatches) and per key profile (correct of total) into the CTest log.
@@ -54,14 +54,14 @@ line per rule (passages checked, mismatches) and per key profile (correct of tot
 
 | principle | status |
 |---|---|
-| I. Native Windows toolchain | Pass: no build-system change beyond test registration and one allowlist entry in an existing C++ tool. |
+| I. Native Windows toolchain | Pass: no build-system change beyond test registration. |
 | II. Local-first, offline, deterministic core | Pass: no network, no provider; core untouched; deterministic output. |
 | III. Modular engines, safe optional integrations | Pass: reference lives on the test side; no runtime path uses it. |
 | IV. Verified MIDI correctness | Pass: reads the plain note lists that MG-725 pinned; no MIDI writing. |
 | V. Test-first, evidence-backed | Pass: the three named tests are written before the rules; negative self-tests (planted defects) first. |
 | VI. Honest, measurable quality | Pass: agreement with the product is inter-implementation agreement, never accuracy (spec assumptions). |
 | VII. Provenance, privacy, licence | Pass: profile values from the definitions text; no code copied from any library; MIT preserved. |
-| CLAUDE.md Python rule | Pass with a recorded allowlist entry: Python here is the experiment-pipeline reference of E51 (Q1); brief, two files. |
+| CLAUDE.md Python rule | Pass: the reference is experiment-pipeline Python of E51 and lives in scripts/experiments/ (Q1); brief, two files. |
 
 No violations; Complexity Tracking is empty.
 
@@ -83,14 +83,13 @@ specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/
 ### Source Code (repository root)
 
 ```text
-tests/r6/theory/reference/
+scripts/experiments/theory_reference/
 ├── theory_reference.py         # rules 3-11, key procedure 12, `check NOTES.json [--profile kk|temperley|as]`
 └── test_theory_reference.py    # selftest | dev | frozen
 docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md   # clean-room record + frozen hashes
 tests/governance/CMakeLists.txt                                             # three add_test entries
-tools/repo_check/checks/no_python_tooling.cpp                               # permanent allowlist entry
 tests/fixtures/pins-manifest.json                                           # rule for the reference (class input)
-.gitattributes                                                              # tests/r6/theory/reference/** text eol=lf
+.gitattributes                                                              # scripts/experiments/theory_reference/** text eol=lf
 ```
 
 **Structure Decision**: two Python files (implementation, tests) under the directory named by the plan entry; the frozen

@@ -77,11 +77,11 @@ if(Python3_FOUND)
     # MG-728 (R6-178): clean-room Python reference of the nine theory rules and the key procedure, written only from the
     # frozen theory-definitions.md: hand-worked examples (selftest), the 415 development passages (dev) and the frozen
     # sha256 list in contracts/theory-reference-protocol.md with the clean-room scan (frozen). All three only read files.
-    add_test(NAME governance.r6_theory_reference_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/theory/reference/test_theory_reference.py" selftest)
+    add_test(NAME governance.r6_theory_reference_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/test_theory_reference.py" selftest)
     set_tests_properties(governance.r6_theory_reference_selftest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference selftest: OK" TIMEOUT 300)
-    add_test(NAME governance.r6_theory_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/theory/reference/test_theory_reference.py" dev)
+    add_test(NAME governance.r6_theory_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/test_theory_reference.py" dev)
     set_tests_properties(governance.r6_theory_reference PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference: OK" TIMEOUT 300)
-    add_test(NAME governance.r6_theory_reference_frozen COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/theory/reference/test_theory_reference.py" frozen)
+    add_test(NAME governance.r6_theory_reference_frozen COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/test_theory_reference.py" frozen)
     set_tests_properties(governance.r6_theory_reference_frozen PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference frozen: OK" TIMEOUT 300)
     # MG-664 (R6-220): recorded-plan corpus loader (single reader of recorded LLM data): planted duplicate, conflicting
     # duplicate, hash mismatch and unknown source on a fixture tree; frozen prompt attribute sidecars; single-reader scan

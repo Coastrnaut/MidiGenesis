@@ -2,21 +2,21 @@
 
 Frozen with the reference when MG-728 closes. Successors (MG-736, MG-742, MG-753, E51) call the `check` command only.
 Independence rule (red-team B5): the product checker features and their agents never open
-`tests/r6/theory/reference/**` or the protocol's reading-decisions and adjudication sections, and record this in their
+`scripts/experiments/theory_reference/**` or the protocol's reading-decisions and adjudication sections, and record this in their
 specs; the MG-728 author writes none of them. They read this contract and the frozen definitions only.
 
 ## Commands
 
-- `python -I tests/r6/theory/reference/theory_reference.py check NOTES.json [--profile kk|temperley|as]`
+- `python -I scripts/experiments/theory_reference/theory_reference.py check NOTES.json [--profile kk|temperley|as]`
   writes one `mg.theory.reference_result/1` object (sorted keys, LF) to stdout. Exit codes from the R6-061 table: 0 ok;
   1 internal error (a bug in the reference, never a verdict); 2 usage; 3 io (unreadable file); 5 validation (the field
   is named on stderr): not JSON; schema not `mg.theory.notes/1`; ppq not 480; meter not [4, 4]; no voice; a missing or
   mistyped field; tick < 0; dur <= 0; pitch outside 0..127; notes of a voice unsorted or overlapping; duplicate voice
   names; range low > high; chord spans unsorted or overlapping; a phrase end that is not a chord-span onset; key mode
   other than major or minor.
-- `python -I tests/r6/theory/reference/test_theory_reference.py selftest` -> `theory reference selftest: OK`
-- `python -I tests/r6/theory/reference/test_theory_reference.py dev` -> `theory reference: OK`
-- `python -I tests/r6/theory/reference/test_theory_reference.py frozen` -> `theory reference frozen: OK`
+- `python -I scripts/experiments/theory_reference/test_theory_reference.py selftest` -> `theory reference selftest: OK`
+- `python -I scripts/experiments/theory_reference/test_theory_reference.py dev` -> `theory reference: OK`
+- `python -I scripts/experiments/theory_reference/test_theory_reference.py frozen` -> `theory reference frozen: OK`
   Any failure prints `FAIL ...` lines and exits 1.
 
 ## Result object
@@ -60,7 +60,7 @@ voices; its correctness by definitions section 12 is counted per profile and rep
 
 - The people who maintain the reference checkers do not edit the product checker sources: src/theory/checkers_voice.cpp
   and its cadence, harmony and key counterparts under src/theory/, or any other product checker. Product checker
-  maintainers do not edit tests/r6/theory/reference/** (rule B5 above).
+  maintainers do not edit scripts/experiments/theory_reference/** (rule B5 above).
 - Every reference fix is versioned. The frozen set at MG-728 close is reference version 1, identified by the set hash
   in theory-reference-protocol.md. A fix is a new MG id with a new protocol entry that bumps the version (v2, v3, ...),
   records the new set hash, and logs the change: the quoted definitions sentence, the rule, the files and the reason.

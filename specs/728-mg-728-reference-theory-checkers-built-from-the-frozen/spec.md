@@ -94,7 +94,7 @@ after this feature closes.
 product code, gives no procedural independence.
 
 **Independent Test**: `governance.r6_theory_reference_frozen` recomputes the sha256 of every file under
-tests/r6/theory/reference/ and compares them with the frozen list in the protocol
+scripts/experiments/theory_reference/ and compares them with the frozen list in the protocol
 (docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md); it also scans the reference files for any
 reference to product code.
 
@@ -146,11 +146,11 @@ reference to product code.
   ties and null results per D7, and the product parameters `bass_weight` 1.0 and `final_root_boost` none.
 - **FR-005**: The reference MUST be written only from the frozen definitions, the fixture contract
   (theory-fixtures.md) and the cited sources; its author MUST NOT open src/theory/**, src/analysis/metric_voice.cpp,
-  src/analysis/analysis.cpp, tests/oracles/**, scripts/experiments/** (the fixture generator and its helpers),
+  src/analysis/analysis.cpp, tests/oracles/**, scripts/experiments/** other than scripts/experiments/theory_reference/ (the fixture generator and its helpers),
   docs/lab/eng-support/theory-definitions/ or out/mg725-redteam/; the protocol records author, date, sources read, the
   authoring session's opened-file list (the lead checks it against the tool log) and files not read. In the other
   direction (red-team B5), the product checker features (MG-736, MG-742, MG-753) and their agents MUST NOT open
-  tests/r6/theory/reference/** or the protocol's reading-decisions and adjudication sections; they call the `check`
+  scripts/experiments/theory_reference/** or the protocol's reading-decisions and adjudication sections; they call the `check`
   command only and record this in their specs; the MG-728 author writes none of them.
 - **FR-006**: The reference MUST use only the language's standard library, run under isolated mode (`python -I`), make
   zero network connections and write nothing into the repository when run.
@@ -171,7 +171,7 @@ reference to product code.
   `text ambiguity`, change made). Only a `reference defect` changes code; a `text ambiguity` goes to the lead as a
   definitions-version request and is never settled by copying a label; no row is decided by "matches the label" alone.
 - **FR-009**: CTest `governance.r6_theory_reference_frozen` MUST compare the sha256 of every file under
-  tests/r6/theory/reference/ (excluding interpreter caches) with the frozen list in the protocol, run its negative
+  scripts/experiments/theory_reference/ (excluding interpreter caches) with the frozen list in the protocol, run its negative
   self-tests (changed byte, added file, removed file, planted forbidden path) and print `theory reference frozen: OK`
   only when all pass.
 - **FR-010**: Findings MUST be deterministic: the same note list gives byte-identical output (sorted findings, sorted

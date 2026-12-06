@@ -2,8 +2,8 @@
 
 Contract commit with the shared scoring rule: `481d4333`. Source: research blind red team, 2026-12-05 (.claude/worktrees/research-paper/out/mg728-redteam/findings.md), 23
 findings. Fold-in commit `695fa545` on `feat/mg-728-theory-checkers` unless a row names another. P = the protocol
-docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md; R = tests/r6/theory/reference/theory_reference.py;
-T = tests/r6/theory/reference/test_theory_reference.py; S = spec.md; C = contracts/reference-cli.md (this directory).
+docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md; R = scripts/experiments/theory_reference/theory_reference.py;
+T = scripts/experiments/theory_reference/test_theory_reference.py; S = spec.md; C = contracts/reference-cli.md (this directory). Rows dated before the move (protocol section 11) cite R and T at tests/r6/theory/reference/.
 
 | id | severity | disposition | evidence |
 |---|---|---|---|
@@ -31,6 +31,7 @@ T = tests/r6/theory/reference/test_theory_reference.py; S = spec.md; C = contrac
 | m7 | minor | fixed | S SC-001/FR-007 and P section 10: the 31 worked-example passages include 3b-alt; `selftest` prints 31 @ 695fa545 |
 | m8 | minor | fixed | Same fix as M7: the opened-file list is in P section 3 and the lead checks it against the tool log @ 695fa545 |
 | MG-742 M7(b) | major (handed to MG-728) | fixed | C "Reference maintenance rule": reference maintainers do not edit the product checker sources; every reference fix gets a new MG id, a version bump and a change log entry in the protocol; v1 = the frozen set hash @ 3e8d0fcf |
+| Lead 2026-12-05 (Python rule) | major (lead) | fixed | Reference moved to scripts/experiments/theory_reference/, allowlist entry removed from tools/repo_check/checks/no_python_tooling.cpp; B5 scan and `python -I` unchanged; P section 11 and Frozen hashes (set f316d0ec...) @ MOVE_SHA |
 
 Open blockers: 0. Open majors: 0. Deferred to MG-875 (MG-728 red-team follow-up): none of these 23 findings. The two
 MG-725 fixture defects that the review surfaced (the we-10c `bass_pc`, and the double listing of the 12 hn.cadence_*

@@ -42,7 +42,8 @@ All Technical Context items are resolved; no NEEDS CLARIFICATION remains.
 
 ## R6. Repository rules touched
 
-- Decision: add a permanent `mg_repo_check no-python-tooling` allowlist entry for tests/r6/theory/reference/ and a
-  pins-manifest rule (class `input`) for the definitions hash literal the reference carries.
+- Decision (revised 2026-12-05, lead): place the reference in scripts/experiments/theory_reference/, inside the
+  experiments exception, with no allowlist entry (the first version used tests/r6/theory/reference/ plus an allowlist
+  entry, which broke the CLAUDE.md Python rule); and a pins-manifest rule (class `input`) for the definitions hash literal the reference carries.
 - Rationale: CLAUDE.md keeps Python in the experiment pipeline; this reference is the E51 second implementation (plan
   entry fixes its path). The pins manifest requires a class for every 64-hex literal under tests/.
