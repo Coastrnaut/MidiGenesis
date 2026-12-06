@@ -896,3 +896,17 @@ target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_labels_check)
 add_test(NAME core.r6_construct_levels_labels COMMAND mg_core_tests r6_construct_labels_check "${MG_FIXTURE_DIR}/r6/main/songs")
 set_tests_properties(core.r6_construct_levels_labels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_labels_check: OK" TIMEOUT 600)
+# MG-723 (R6-158): rule-based critique statement splitter on the frozen MG-701 set (read through its manifest) and its
+# recall on the real stored MG-672 critiques (named skip when the recorded sources are absent; report in the build tree).
+mg_test_program(mg_core_tests r6_critique_splitter_check r6/critique/splitter/splitter_check.cpp)
+target_link_libraries(r6_critique_splitter_check PRIVATE mg_core)
+mg_apply_flags(r6_critique_splitter_check)
+add_test(NAME core.r6_critique_splitter COMMAND mg_core_tests r6_critique_splitter_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_critique_splitter PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_splitter_check: OK")
+mg_test_program(mg_core_tests r6_critique_splitter_real_recall_check r6/critique/splitter/real_recall_check.cpp)
+target_link_libraries(r6_critique_splitter_real_recall_check PRIVATE mg_core)
+mg_apply_flags(r6_critique_splitter_real_recall_check)
+add_test(NAME core.r6_critique_splitter_real_recall COMMAND mg_core_tests r6_critique_splitter_real_recall_check
+         "${PROJECT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/r6_critique_splitter")
+set_tests_properties(core.r6_critique_splitter_real_recall PROPERTIES
+                     PASS_REGULAR_EXPRESSION "r6_critique_splitter_real_recall_check: OK")
