@@ -93,9 +93,11 @@ The analysis applies every pre-run ruling in code so the result cannot be graded
    bootstrap CI excluding 0 or an absolute shift above 0.10, **Then** "support" additionally requires the defined-only
    secondary (boundaries defined in both arms, paired by section index) to have a positive shift with a 95% CI excluding
    0; otherwise the outcome is graded inconclusive (definability confound) and reported as `null` with that reason (B1).
-2. **Given** the scored-notes identity hashes of a song differ between the arms (pitch sequence per track, ignoring onset,
-   duration and velocity), **When** the analysis runs, **Then** that song is void, listed and excluded from every seam
-   number, and counted (M4a note identity).
+2. **Given** the scored-notes identity hashes of a song differ, within one arm and seed, between the unhumanised
+   realisation and the default (humanised) realisation of the same plan and seed (pitch sequence per track, ignoring
+   onset, duration and velocity), **When** the analysis runs, **Then** that song is void, listed and excluded from every
+   seam number, and counted (M4a note identity; both arms get the same check). The default realisation's cadence scope
+   is reported per arm as a diagnostic (count of flagged songs).
 3. **Given** the boundary-aware arm's SMF bytes differ from a run with MG-766 off for some song and seed, **When** the
    analysis runs, **Then** the song is listed and its density step is labelled by_construction (MG-766 attribution
    rule); the contrast is reported as the effect of the R6-200 melody engine.
@@ -174,8 +176,9 @@ is restricted to entry, fixture and refusal checks.
 - **FR-002**: The manifest/result MUST assert humanize = off and groove = 0 for every scored realisation and record the
   sha256 of every scored note list (`scored_notes.notes_sha256` per song); missing or false assertions refuse every E17
   number (M4a).
-- **FR-003**: The analysis MUST check note identity per song and track between arms (pitch sequence; onset, duration and
-  velocity ignored) and void mismatching songs from every seam number, listing them.
+- **FR-003**: The analysis MUST check note identity per song, seed, arm and track between the unhumanised and the default
+  (humanised) realisation (pitch sequence; onset, duration and velocity ignored) and void mismatching songs from every
+  seam number, listing them; the arms are never compared for identity (the melody engine changes notes by design).
 - **FR-004**: The primary MUST be the per-song (seed mean) rate of boundaries whose `cadence_subtype` is PAC, IAC or HC
   over all boundaries (undefined = 0, kept), compared by the exact one-sided Wilcoxon signed-rank test (boundary-aware
   above current) with raw p, HL shift and percentile bootstrap CI (10,000 resamples, seed 20261203, 95%) and the

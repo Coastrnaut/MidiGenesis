@@ -12,7 +12,8 @@ Entry point: `analyze(ctx) -> dict`, called by `run_experiment.py E17`. Studio c
 4. Realise and analyse 24 x 5 x 2 (crash/timeout: `ctx.exclude`, technical).
 5. M4a: any scored realisation without humanize false, groove 0 and `scored_notes.notes_sha256`: `not_estimable`
    (`m4a_assertion_missing`).
-6. Note identity: per song, per seed, per track `identity_sha256` equal across arms, else the song is void (listed).
+6. Note identity: per song, seed and arm, per track `identity_sha256` of the unhumanised realisation equals that of the
+   default (humanised) realisation, else the song is void (listed).
 7. `sep/1`: polyphonic songs and no `sep/1`: `not_estimable` (`sep1_missing`) with strata diagnostics.
 8. Grade (R2 of research.md), definability may turn support into null (`definability_confound`).
 

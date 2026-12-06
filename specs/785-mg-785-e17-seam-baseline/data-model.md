@@ -14,7 +14,8 @@
 
 ## Song record (song, mode)
 
-- per seed: rate, undefined share, metric means; seed mean over paired seeds; `cadence_scope`; `void` (note identity).
+- per seed: rate, undefined share, metric means; seed mean over paired seeds; `cadence_scope`; `void` (note identity of
+  the unhumanised vs the default realisation in the same arm); `default_scope` (diagnostic).
 
 ## E17 result
 
