@@ -30,8 +30,8 @@ with its three drivers `premerge_freshness.cmake`, `merge_order.cmake` and `spec
 `tests/ledger_cpp/round_diff.cmake` (round6_bootstrap.py; its Python side was already removed by MG-870, so it is only
 checked here). The **guarded docs** are those of `governance.r6_no_python_tooling` (`CLAUDE.md`, `CONTRIBUTING.md`,
 `README.md`, `docs/lab/process/speckit.md` and the Markdown files under `docs/guides/`, `docs/cli/`, `docs/mcp/` and
-`docs/architecture/`). The **base commit** is the branch's merge base with main when the feature started
-(`5d11ef85d` plus the merged MG-776..786 group, `af078bbb1`).
+`docs/architecture/`). The **base commit** is `af078bbb1` (main `5d11ef85d` with slot-1's merged MG-776..786 group), the
+branch head when this feature started; its `ctest -N` list is the reference of FR-003.
 
 A **fixture** is a tracked text file under `tests/ledger_cpp/expected/bind/<case>.txt` or
 `tests/r6/process/expected/<driver>/<case>.txt` holding, for one case, the exit code of mg_ledger and its normalized
@@ -142,7 +142,7 @@ local logs.
   or name a part B script; historical records (ledger records, evidence manifests, archived plans, research-owned
   `docs/lab/**` pages and committed renders) stay unchanged.
 - **FR-003**: Every CTest name of the base commit MUST stay registered (when its prerequisites, such as Python for
-  Python-only tests, are present as before); the before/after list diff MUST be recorded.
+  Python-only tests, are present as before); the before/after list diff MUST be recorded in the parity record.
 - **FR-004**: Before deletion, every differential driver MUST run once with the part B script beside mg_ledger on this
   branch, all cases equal; the parity record MUST name every converted case with mg_ledger exit, Python exit and
   verdict and the SHA-256 of each local log.
