@@ -76,6 +76,21 @@ only Holm and BH. Tests: `governance.r6_multiplicity_registry`, `governance.r6_m
 `governance.r6_multiplicity_claim_families` (the ctest writes its self-test record under the MG-709 evidence folder;
 scripts here never read it).
 
+## Effect sizes (MG-710)
+
+Every effect is returned as a row: `effect`, `estimate`, `interval` (two-sided, equal tails), `level`, `method`,
+`n_units`, `n_clusters` and `zeros` (zero differences), plus method fields. `percentile_bootstrap_ci(units, stat)` and
+`cluster_bootstrap_ci(clusters, stat)` (clusters such as briefs, songs, workspaces or albums drawn with replacement,
+then units inside each drawn cluster) use the package's one resampling routine `_draw` (the same draws as
+`bootstrap_ci`, so the C++ parity holds); defaults 10,000 resamples, seed 20261203, level 0.95. Effects:
+`hodges_lehmann` (paired, Walsh averages, zeros kept and counted), `hodges_lehmann_two_sample`, `rank_biserial_row`
+(zeros dropped as in the test and counted beside the value), `risk_difference` (Newcombe hybrid score, 1998 method
+10), `paired_risk_difference` (Newcombe paired score, method 10, plain phi), `mcnemar_odds_ratio` (b / c with the
+Clopper-Pearson interval of b / (b + c)), `spearman_row`, `kendall_row`, `icc1` (one-way ANOVA, n0 for unbalanced
+clusters, between and within components). `bca_ci` is a sensitivity figure only; BCa and the Newcombe intervals are
+not validated method ids. Test: `governance.r6_stats_effects` (published values in
+`tests/r6/stats/effects_reference.json`: Newcombe 1998 Table II, Shrout and Fleiss 1979 ICC(1,1)).
+
 ## Power and minimum detectable effect (MG-705)
 
 The power section at the end of `stats.py` sizes an entry before its run: `python -I scripts/experiments/stats.py E05
