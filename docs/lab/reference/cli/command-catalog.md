@@ -247,6 +247,11 @@ Output schema (`result`):
         "format": {
           "type": "string"
         },
+        "overlap_rewrites": {
+          "description": "SMF output: same-pitch overlaps the writer shortened, so the file differs from the realised notes there",
+          "minimum": 0,
+          "type": "integer"
+        },
         "sha256": {
           "type": "string"
         },
