@@ -507,6 +507,8 @@ FORBIDDEN = ["src" + "/theory", "metric" + "_voice", "src/analysis/" + "analysis
 OTHER_EXPERIMENTS = re.compile("scripts" + r"/experiments/(?!theory_reference/)")
 # Repository-relative folder of the frozen files (derived, so this file does not name its own path).
 PREFIX = HERE.relative_to(ROOT).as_posix() + "/"
+# MG-875: the own folder followed by a `..` segment leaves it (for example <own folder>/../corpus.py).
+ESCAPE = re.compile(re.escape(PREFIX) + r"(?:[^\s\"'`]*/)?\.\.(?=/|[\s\"'`]|$)", re.M)
 NETWORK = re.compile(r"^\s*(import|from)\s+(socket|urllib|http|ssl|ftplib|smtplib|requests)\b", re.M)
 
 
@@ -554,6 +556,7 @@ def scan_problems(directory):
         text = p.read_text(encoding="utf-8")
         problems += [f"{p.name}: names {frag}" for frag in FORBIDDEN if frag in text]
         problems += [f"{p.name}: names another experiments path" for _ in OTHER_EXPERIMENTS.finditer(text)]
+        problems += [f"{p.name}: {m.group(0)} escapes the reference folder" for m in ESCAPE.finditer(text)]
         problems += [f"{p.name}: imports network module" for _ in NETWORK.finditer(text)]
     return problems
 
@@ -583,6 +586,10 @@ def frozen():
         copy.joinpath("theory_reference.py").write_text("# " + "scripts" + "/experiments/corpus.py\n")
         expect(any("another experiments path" in p for p in scan_problems(copy)),
                "clean-room self-test: another experiments path not detected")
+        # MG-875: a path that enters the own folder and leaves it again by `..` is another experiments path.
+        copy.joinpath("theory_reference.py").write_text("# " + PREFIX + ".." + "/corpus.py\n")
+        expect(any("escapes the reference folder" in p for p in scan_problems(copy)),
+               "clean-room self-test: a .. escape from the reference folder not detected")
     for problem in frozen_problems(HERE, listed, listed_set):
         expect(False, f"frozen: {problem}")
     for problem in scan_problems(HERE):
