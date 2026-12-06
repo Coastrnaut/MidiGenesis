@@ -20,6 +20,18 @@ run (the ledger dependency list). This group runs specify..analyze only: no anal
 later implement run may pre-build the analysis on planted tables (schedule rule 1); the run of record waits for MG-769
 and every listed primary.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers from docs/lab/round6/prompts.md#r6-128 (Q1-Q5), recorded without prompting.
+
+- Q: Does E39 make new runs? -> A: None: only re-analysis of stored raw data; a missing raw file makes that primary `not_run` in E39 (FR-003).
+- Q: Which primaries? -> A: Exactly the primaries listed in the frozen R6-123 registry's claim-reason families (the final family table), read from the registry, never chosen after results are seen (FR-002).
+- Q: Why only the confirmatory primaries? -> A: A multiverse over censuses is meaningless and over every entry multiplies analyses; the curve is kept for the inferential primaries the paper leads with (D4).
+- Q: Does a fragile label change the entry's outcome? -> A: No: the frozen outcome and R6-090's Holm adjustment stand; the label is reported beside them and never adds a p-value to any family (FR-006).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A robustness label beside each confirmatory result (Priority: P1)
