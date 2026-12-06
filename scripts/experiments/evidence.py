@@ -77,9 +77,21 @@ docs/lab/paper/manuscript.md, read only) with the fragments rendered by `tables`
 after LF and trailing-space normalisation, and reports numerals typed by hand inside marked results sections plus the
 marker coverage. Outcome clean or drift (both exit 0); a missing manuscript, folder or fragment exits 3. Contract:
 specs/824-*/contracts/drift-cli.md.
+
+  python -I scripts/experiments/evidence.py release assemble (--bin-root DIR | --dev-bin DIR | --run RUN-DIR)
+                                [--reproduce-build DIR] [--manuscript FILE] [--studio EXE] [--out DIR]     (MG-826)
+  python -I scripts/experiments/evidence.py release check [--release DIR] [--bundle FILE]
+
+release assemble runs, without a human step, the pipeline with reuse (or takes a finished run folder), verify, claims
+holm and table, tables, lineage, reproduce (with a build), the CLI reference, the drift check and the citation check,
+and writes release-manifest.json and README.md into evidence-release/ (outcome assembled, assembled_with_findings or
+run_failed; of_record only on the evidence build). release check gives verified or the named defects (incomplete,
+hash_mismatch, selfcheck_failed, claim_status_mismatch, holm_mismatch, reproduce_differs); drift, citations and claim
+statuses are findings. Contract: specs/826-*/contracts/release-cli.md.
 """
 import argparse
 import concurrent.futures
+import contextlib
 import datetime
 import decimal
 import hashlib
@@ -2622,6 +2634,333 @@ def cli_reference_main(argv) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------------------------------ release (MG-826)
+# `release assemble` runs every step of the Paper v2 evidence pack (R6-090) in order and writes release-manifest.json and
+# README.md; `release check` verifies an assembled release. Each step is an existing command called in-process (its
+# JSON summary captured), so the release adds orchestration only. Contract: specs/826-*/contracts/release-cli.md.
+RELEASE_SCHEMA = "midigenesis.r6.release_manifest.v1"
+RELEASE_CHECK_SCHEMA = "midigenesis.r6.release_check.v1"
+RELEASE_OUT = "out/r6-release"
+REPRODUCE_COMMAND = "python -I scripts/experiments/evidence.py reproduce --build-dir <evidence build>"
+CITATIONS = Path(__file__).resolve().parent / "citations.py"
+
+
+def captured(fn, args) -> dict:
+    """One step run in-process: exit code, the JSON document it printed (or None) and its last error line."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = fn(args)
+        except Fail as f:
+            code = f.code
+            print(f"error: {f}", file=sys.stderr)
+    try:
+        doc = json.JSONDecoder().raw_decode(out.getvalue().lstrip())[0]
+    except ValueError:
+        doc = None
+    lines = err.getvalue().strip().splitlines()
+    return {"exit": code, "doc": doc, "error": lines[-1] if lines else ""}
+
+
+def studio_program(a):
+    """midigenesis_ws for the CLI reference: --studio, else the first build folder that has it."""
+    if a.studio:
+        return Path(a.studio).resolve()
+    for d in (a.bin_root and Path(a.bin_root) / "release", a.bin_root, a.dev_bin,
+              a.reproduce_build and Path(a.reproduce_build) / "release"):
+        if d and RX.exe(Path(d).resolve(), "midigenesis_ws").is_file():
+            return RX.exe(Path(d).resolve(), "midigenesis_ws")
+    return None
+
+
+def table_list(root: Path, out: Path, entries: dict) -> dict:
+    """The lineage table list (D8): one table per spec of table-specs/ over the entries with a result in the bundle; one
+    number per published inline number, attributed to the result's `primary` block when the field is not top-level."""
+    specs = table_specs(root, freeze.load(root)[0])
+    folder = {eid: f"E-{e.number}" for eid, e in freeze.load(root)[0].items()}
+    have = lambda f: f"content/{f}/result.json" in entries  # noqa: E731
+    tables = []
+    for s in specs:
+        ids = list(folder) if s["entries"] == "all" else s["entries"]
+        res = [f"{folder[i]}/result.json" for i in ids if have(folder[i])]
+        if res:
+            tables.append({"id": s["id"], "results": res})
+    numbers = []
+    for line_ in (out / "tables" / "numbers.md").read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^- (E-\d+)/(\w+): ", line_)
+        if m and have(m.group(1)):
+            top = json.loads(entries[f"content/{m.group(1)}/result.json"])
+            numbers.append({"id": f"{m.group(1)}/{m.group(2)}", "result": f"{m.group(1)}/result.json",
+                            "field": m.group(2) if m.group(2) in top else "primary"})
+    return {"schema": TABLE_LIST_SCHEMA, "tables": tables, "numbers": numbers}
+
+
+def release_rows(root: Path, reg: dict, summary: dict, ft: dict) -> list:
+    """One row per registry entry, registry order (FR-002, D5)."""
+    frozen, _ = freeze.load(root)
+    results = {r["id"]: r for r in results_build(root)["entries"]}
+    status = {s["id"]: s for s in summary.get("entries", [])}
+    fam = {m["id"]: m for f in ft.get("families", []) for m in f.get("members", [])}
+    level = {m["id"]: m for m in ft.get("round_level", {}).get("members", [])}
+    rows = []
+    for e in reg["entries"]:
+        eid, fe, r, s = e["id"], frozen.get(e["id"]), results.get(e["id"], {}), status.get(e["id"], {})
+        st = s.get("status")
+        result = {"ran": "re-run", "reused": "reused"}.get(st, "not_run")
+        reason = (s.get("rerun_because") or s.get("reason") or "") if result != "not_run" else \
+            (s.get("reason") or (f"blocked by {', '.join(s['blocked_by'])}" if s.get("blocked_by") else st) or
+             "not in the run")
+        if r.get("outcome") == "not_estimable":
+            reason = r.get("reason") or reason
+        rows.append({"id": eid, "weight": fe.weight if fe else None, "family": fe.family if fe else None,
+                     "p_raw": r.get("p_raw"), "adjusted_p": fam.get(eid, {}).get("adjusted_p"),
+                     "round_adjusted_p": level.get(eid, {}).get("adjusted_p"),
+                     "outcome": r.get("outcome") if result != "not_run" or r.get("outcome") else None,
+                     "result": result, "reason": reason})
+    return rows
+
+
+def readme_md(m: dict) -> str:
+    ev = m["evidence"]
+    lines = ["# Round 6 evidence release (Paper v2 evidence pack)", "",
+             "Written by `python -I scripts/experiments/evidence.py release assemble`. Do not edit; verify with "
+             "`python -I scripts/experiments/evidence.py release check`.", "",
+             f"- Of record: {'yes' if m['of_record'] else 'no (development assembly, not evidence)'}",
+             f"- Evidence source commit: `{ev.get('source_commit')}`, preset `{ev.get('preset')}`, "
+             f"compiler `{ev.get('compiler')}`",
+             f"- Bundle content root: `{m['bundle'].get('content_root')}`", "",
+             "## Contents", "",
+             "- [Claim table (before and after)](claim-table.md), from [family-table.json](family-table.json)",
+             "- [Results v2 tables](tables/) and [inline numbers](tables/numbers.md), with [lineage](lineage/)",
+             "- [Studio CLI reference](cli.md)",
+             f"- Reproduce every number: `{REPRODUCE_COMMAND}` (MG-823)",
+             "- [Release manifest](release-manifest.json): every registered entry with weight, family, raw and "
+             "Holm-adjusted p, outcome or not_run reason, and whether it was reused or re-run", "",
+             "## Findings for the research lead", "",
+             f"- Round level: {m['holm']['round_level'].get('count')} reasons newly backed "
+             f"(threshold {m['holm']['round_level'].get('threshold')})",
+             f"- Drift: {m['drift'].get('outcome')}; citations: {m['citations'].get('outcome')}; "
+             f"reproduce: {m['reproduce'].get('outcome')}; E26: {m['e26'].get('outcome')}",
+             f"- Self-check: {m['selfcheck'].get('outcome')}", ""]
+    return "\n".join(lines)
+
+
+def release_assemble(root: Path, a) -> dict:
+    out = Path(a.out).resolve() if a.out else root / EVIDENCE_RELEASE
+    if out == root / "docs/lab/paper" or (root / "docs/lab/paper") in out.parents:
+        raise Fail(EXIT_USAGE, "release never writes under docs/lab/paper/")
+    reg = load_registry(a.registry_path)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    work = root / RELEASE_OUT / stamp
+    steps = []
+
+    def step_(name, fn, args):
+        r = captured(fn, args)
+        doc = r["doc"] if isinstance(r["doc"], dict) else {}
+        steps.append({"name": name, "exit": r["exit"], "outcome": doc.get("outcome"), "error": r["error"]})
+        return r
+
+    if a.run:
+        run, mode = Path(a.run).resolve(), "run"
+        if not run.is_dir():
+            raise Fail(EXIT_IO, f"run folder {run.name} missing")
+    else:
+        run, mode = work / "pipeline", "bin_root" if a.bin_root else "dev_bin"
+        src = ["--bin-root", a.bin_root] if a.bin_root else ["--dev-bin", a.dev_bin]
+        step_("run-all", main, ["run-all", "--out", str(run), *src, "--root", str(root), "--registry",
+                                str(a.registry_path)])
+    summary, zip_ = read_json(run / "summary.json"), run / "bundle.zip"
+    if not isinstance(summary, dict) or not zip_.is_file():
+        return {"schema": RELEASE_SCHEMA, "outcome": "run_failed", "run": rel_to(root, str(run)), "steps": steps,
+                "reason": "the pipeline run left no summary.json" if not isinstance(summary, dict) else
+                f"no bundle (run outcome {summary.get('outcome')})"}
+    of_record = mode == "bin_root" and summary.get("mode") == "registered" and current_key(root, "")[0] is not None
+    if of_record:  # re-run results of record replace the committed ones before the claims are computed
+        for s in summary.get("entries", []):
+            if s.get("status") == "ran":
+                d = f"E-{s['id'][1:].zfill(2)}"
+                for name in RX.RUN_FILES:
+                    if (run / d / name).is_file():
+                        (root / RESULTS / d).mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(run / d / name, root / RESULTS / d / name)
+    out.mkdir(parents=True, exist_ok=True)
+    ver = step_("verify", main, ["verify", str(zip_)])
+    step_("claims holm", claims_main, ["holm", "--root", str(root), "--out", str(out)])
+    step_("claims table", claims_main, ["table", "--root", str(root), "--out", str(out)])
+    step_("tables", tables_main, ["--root", str(root), "--out", str(out / "tables"), "--family-table",
+                                  str(out / "family-table.json")])
+    if (out / "tables" / "numbers.md").is_file():
+        lst = run / "release-table-list.json"
+        atomic_write(lst, dumps(table_list(root, out, open_bundle(zip_))).encode("utf-8"))
+        step_("lineage", lineage_main, ["write", str(zip_), "--tables", str(lst), "--out", str(out / "lineage")])
+    build = a.reproduce_build or a.bin_root
+    if build:
+        rep = step_("reproduce", reproduce_main, ["--build-dir", build, "--root", str(root), "--out",
+                                                  str(work / "reproduce")])["doc"] or {}
+        reproduce_ = {"outcome": rep.get("outcome") or "not_run", "reason": rep.get("first_difference") or
+                      steps[-1]["error"] or None}
+    else:
+        reproduce_ = {"outcome": "not_run", "reason": "no build given (--reproduce-build or --bin-root)"}
+    prog = studio_program(a)
+    step_("cli-reference", cli_reference_main, ["write", "--program", str(prog or "none"), "--root", str(root)])
+    if (root / CLI_REFERENCE).is_file() and out != root / EVIDENCE_RELEASE:
+        shutil.copyfile(root / CLI_REFERENCE, out / "cli.md")
+    ms = Path(a.manuscript).resolve() if a.manuscript else root / MANUSCRIPT
+    dr = step_("drift-check", drift_main, ["--manuscript", str(ms), "--tables", str(out / "tables")])
+    drift = {"outcome": dr["doc"].get("outcome"), **{k: v for k, v in dr["doc"].items() if isinstance(v, int)}} \
+        if isinstance(dr["doc"], dict) else {"outcome": "not_run", "reason": dr["error"], "exit": dr["exit"]}
+    if isinstance(dr["doc"], dict):
+        atomic_write(out / "drift.json", dumps(dr["doc"]).encode("utf-8"))
+    try:
+        c = subprocess.run([sys.executable, "-I", str(CITATIONS), "--paper-dir", str(root / "docs/lab/paper"),
+                            "--out-dir", str(work / "citations"), "--json"], capture_output=True, text=True,
+                           timeout=900)
+        cdoc = json.JSONDecoder().raw_decode(c.stdout.lstrip())[0] if c.stdout.strip() else None
+        code, err = c.returncode, (c.stderr.strip().splitlines() or [""])[-1]
+    except (ValueError, subprocess.TimeoutExpired, OSError) as e:
+        cdoc, code, err = None, None, str(e)
+    steps.append({"name": "citations", "exit": code, "outcome": ((cdoc or {}).get("result") or {}).get("outcome"),
+                  "error": err})
+    citations_ = {"outcome": steps[-1]["outcome"], "ok": (cdoc or {}).get("ok")} if cdoc else \
+        {"outcome": "not_run", "reason": err, "exit": code}
+    if cdoc:
+        atomic_write(out / "citations.json", dumps(cdoc).encode("utf-8"))
+    ft = read_json(out / "family-table.json") or {}
+    ct = read_json(out / "claim-table.json") or {}
+    sc = read_json(run / "selfcheck.json") or {}
+    e26 = read_json(root / RESULTS / "E-26" / "result.json") or {}
+    rec = read_json(root / EVIDENCE_BUILD) or {}
+    cfg = (rec.get("configurations") or {}).get("release") or {}
+    bm = read_json(run / "bundle-manifest.json") or {}
+    m = {"schema": RELEASE_SCHEMA, "of_record": of_record,
+         "evidence": {"source_commit": rec.get("source_commit"), "preset": cfg.get("preset"),
+                      "compiler": cfg.get("compiler")},
+         "run": {"folder": rel_to(root, str(run)), "mode": mode, "outcome": summary.get("outcome"),
+                 "counts": summary.get("counts")},
+         "bundle": {"path": rel_to(root, str(zip_)), "sha256": sha256(zip_.read_bytes()),
+                    "content_root": bm.get("content_root"), "environment_root": bm.get("environment_root"),
+                    "verify": (ver["doc"] or {}).get("outcome")},
+         "selfcheck": {"outcome": sc.get("outcome") or "missing",
+                       "failed": [c_["check"] for c_ in sc.get("checks", []) if c_.get("status") == "fail"]},
+         "entries": release_rows(root, reg, summary, ft),
+         "holm": {"families": [{"family": f["family"], "m": f["m"], "p1_named": [p["id"] for p in f["p1_named"]]}
+                               for f in ft.get("families", [])],
+                  "round_level": {"m": ft.get("round_level", {}).get("m"),
+                                  **{k: (ct.get("round_level") or {}).get(k) for k in ("count", "threshold", "met")}}},
+         "steps": steps, "reproduce": reproduce_,
+         "e26": {"outcome": e26.get("outcome") or "not_run", "reason": e26.get("reason")},
+         "drift": drift, "citations": citations_,
+         "claim_statuses": {r["id"]: r["after"] for r in ct.get("reasons", [])},
+         "outputs": {p.relative_to(out).as_posix(): sha256(p.read_bytes()) for p in sorted(out.rglob("*"))
+                     if p.is_file() and p.name not in ("README.md", "release-manifest.json")}}
+    findings = (drift["outcome"] != "clean" or citations_["outcome"] not in ("pass", "ok") or
+                reproduce_["outcome"] != "reproduced" or m["selfcheck"]["outcome"] != "pass" or
+                any(s["exit"] not in (0,) for s in steps))
+    m["outcome"] = "assembled_with_findings" if findings else "assembled"
+    atomic_write(out / "release-manifest.json", dumps(m).encode("utf-8"))
+    atomic_write(out / "README.md", readme_md(m).encode("utf-8"))
+    return {"schema": RELEASE_SCHEMA, "outcome": m["outcome"], "of_record": of_record, "out": rel_to(root, str(out)),
+            "entries": len(m["entries"]), "steps": [{k: s[k] for k in ("name", "exit", "outcome")} for s in steps]}
+
+
+def release_check(root: Path, a) -> dict:
+    rel = Path(a.release).resolve() if a.release else root / EVIDENCE_RELEASE
+    m = read_json(rel / "release-manifest.json")
+    if not isinstance(m, dict):
+        raise Fail(EXIT_IO, f"{rel.name}/release-manifest.json missing or unreadable")
+    defects = []
+
+    def bad(code, detail):
+        defects.append({"code": code, "detail": detail})
+
+    ids = [r.get("id") for r in m.get("entries", [])]
+    for e in load_registry(a.registry_path)["entries"]:
+        if ids.count(e["id"]) != 1:
+            bad("incomplete", f"{e['id']} listed {ids.count(e['id'])} times")
+    for i in sorted(set(ids) - {e["id"] for e in load_registry(a.registry_path)["entries"]}):
+        bad("incomplete", f"{i} is not a registered entry")
+    z = Path(a.bundle).resolve() if a.bundle else root / (m.get("bundle") or {}).get("path", "")
+    if not z.is_file():
+        raise Fail(EXIT_IO, f"bundle {z.name} missing")
+    b = m.get("bundle") or {}
+    if sha256(z.read_bytes()) != b.get("sha256"):
+        bad("hash_mismatch", "bundle sha256 differs from the manifest")
+    try:
+        v = verify(z)
+        with zipfile.ZipFile(z) as zf:
+            zm = json.loads(zf.read("bundle-manifest.json")) if "bundle-manifest.json" in zf.namelist() else \
+                {"content_root": v.get("content_root")}
+    except (Fail, zipfile.BadZipFile, KeyError, ValueError, OSError) as e:
+        v, zm = {"outcome": "unreadable", "mismatches": str(e)}, {}
+    if v["outcome"] != "verified":
+        bad("hash_mismatch", f"bundle does not verify: {v.get('mismatches')}")
+    for k in ("content_root", "environment_root"):
+        if k in zm and zm.get(k) != b.get(k):
+            bad("hash_mismatch", f"manifest {k} {b.get(k)} differs from the bundle's {zm.get(k)}")
+    for name, h in sorted((m.get("outputs") or {}).items()):
+        p = rel / name
+        if not p.is_file() or sha256(p.read_bytes()) != h:
+            bad("hash_mismatch", f"{name} changed or missing since assembly")
+    if (m.get("selfcheck") or {}).get("outcome") != "pass":
+        bad("selfcheck_failed", f"failed checks: {(m.get('selfcheck') or {}).get('failed')}")
+    ft, ct = read_json(rel / "family-table.json"), read_json(rel / "claim-table.json")
+    if isinstance(ft, dict) and isinstance(ct, dict):
+        want = claim_table(root, ft)
+        got = {r["id"]: r["after"] for r in ct.get("reasons", [])}
+        for r in want["reasons"]:
+            if got.get(r["id"]) != r["after"]:
+                bad("claim_status_mismatch", f"{r['id']}: {got.get(r['id'])} where the frozen rules give {r['after']}")
+        for k in ("count", "met"):
+            if (ct.get("round_level") or {}).get(k) != want["round_level"][k]:
+                bad("claim_status_mismatch", f"round level {k} {(ct.get('round_level') or {}).get(k)} where the frozen "
+                                             f"rules give {want['round_level'][k]}")
+        fresh = family_table(root)
+
+        def adj(t):
+            return {(f["family"], x["id"]): x.get("adjusted_p") for f in t.get("families", []) for x in f["members"]} | \
+                {("round", x["id"]): x.get("adjusted_p") for x in t.get("round_level", {}).get("members", [])}
+        old, new = adj(ft), adj(fresh)
+        for k in sorted(set(old) | set(new)):
+            if old.get(k) != new.get(k):
+                bad("holm_mismatch", f"{k[0]} {k[1]}: adjusted p {old.get(k)}, recomputed {new.get(k)}")
+    else:
+        bad("claim_status_mismatch", "family-table.json or claim-table.json missing")
+    rp = (m.get("reproduce") or {}).get("outcome")
+    if rp in ("differs", "wrong_build") or (rp != "reproduced" and m.get("of_record")):
+        bad("reproduce_differs", f"reproduce {rp}: {(m.get('reproduce') or {}).get('reason')}")
+    return {"schema": RELEASE_CHECK_SCHEMA, "outcome": "defects" if defects else "verified", "defects": defects,
+            "of_record": m.get("of_record"),
+            "findings": {"drift": m.get("drift"), "citations": m.get("citations"), "e26": m.get("e26"),
+                         "claim_statuses": m.get("claim_statuses")}}
+
+
+def release_main(args) -> int:
+    """`evidence.py release assemble|check` (MG-826)."""
+    ap = argparse.ArgumentParser(prog="evidence.py release")
+    ap.add_argument("action", choices=("assemble", "check"))
+    for opt in ("--root", "--out", "--registry", "--bin-root", "--dev-bin", "--run", "--reproduce-build",
+                "--manuscript", "--studio", "--release", "--bundle"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    a.registry_path = Path(a.registry).resolve() if a.registry else root / REGISTRY
+    try:
+        if a.action == "assemble":
+            if sum(bool(x) for x in (a.bin_root, a.dev_bin, a.run)) != 1:
+                raise Fail(EXIT_USAGE, "assemble needs exactly one of --bin-root, --dev-bin, --run")
+            doc = release_assemble(root, a)
+        else:
+            doc = release_check(root, a)
+        print(dumps(doc), end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "results":  # MG-679
@@ -2640,6 +2979,8 @@ def main(argv=None) -> int:
         return reproduce_main(argv[1:])
     if argv and argv[0] == "drift-check":  # MG-824
         return drift_main(argv[1:])
+    if argv and argv[0] == "release":  # MG-826
+        return release_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck", "wording"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")

@@ -188,6 +188,8 @@ set_tests_properties(research.r6_e10 PROPERTIES LABELS research PASS_REGULAR_EXP
 
 # MG-754 (R6-244): generated studio CLI reference of the evidence pack
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")
+# MG-826 (R6-090): Paper v2 evidence pack assembly (evidence.py release assemble|check)
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/release/release.cmake")
 # MG-772 (R6-022): E01 determinism census (scripts/experiments/e01/analysis.py, scripts/experiments/smf.py) on a simulated
 # studio CLI (planted mismatches, crash and perturbation) and a bounded dry run of the real E01 entry on a planted root
 # with the slot binaries in every arm; offline only, never of record.
