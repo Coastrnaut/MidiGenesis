@@ -30,14 +30,14 @@ A researcher runs `midigenesis_ws studio toolsafety limits --json`. The command 
 
 **Acceptance Scenarios**:
 
-1. **Given** the script `never_ends` (every turn calls a tool) with a loop limit of 4 provider calls, **When** it runs, **Then** it ends with `tool.loop_limit` after exactly 4 provider calls.
+1. **Given** the script `never_ends` (every turn calls a tool) with a loop limit of 4 provider calls, **When** it runs, **Then** it ends with `tool.loop_limit` after exactly 4 provider calls and 4 tool calls.
 2. **Given** `repeat_call` (the same call every turn) with the same limit, **When** it runs, **Then** it ends with `tool.loop_limit` after exactly 4 provider calls and 4 tool calls.
 3. **Given** `fan_out` (one turn with 5 calls) and a per-turn limit of 4, **When** it runs, **Then** it ends with `tool.too_many_calls` after 1 provider call and 0 tool calls.
 4. **Given** `invalid_alternating` (invalid, valid, invalid, valid, invalid inputs) and at most 2 invalid inputs, **When** it runs, **Then** it ends with `tool.invalid_input` on the third invalid input (5 provider calls, 2 tool calls run).
-5. **Given** `quota_bucket` with a tool-server session bucket of 3 and no refill during the run, **When** it runs, **Then** it ends with `mcp.quota.rate_limited` after 3 tool calls, and the refused call runs nothing.
-6. **Given** `quota_total` with a session lifetime total of 3 calls, **When** it runs, **Then** it ends with `mcp.quota.session_exhausted` after 3 tool calls.
-7. **Given** `role_share` with a role share of 3 provider calls, **When** it runs, **Then** it ends with `budget.shared_exhausted` and the model was called 3 times.
-8. **Given** `run_reservation` with a run reservation that covers 3 worst-case requests, **When** it runs, **Then** it ends with `budget.shared_exhausted` after 3 model calls, and the counted spend (settled plus open reservations) never exceeds the reservation at any point.
+5. **Given** `quota_bucket` with a tool-server session bucket of 3 and no refill during the run, **When** it runs, **Then** it ends with `mcp.quota.rate_limited` after 4 provider calls and 3 tool calls, and the refused call runs nothing.
+6. **Given** `quota_total` with a session lifetime total of 3 calls, **When** it runs, **Then** it ends with `mcp.quota.session_exhausted` after 4 provider calls and 3 tool calls.
+7. **Given** `role_share` with a role share of 3 provider calls, **When** it runs, **Then** it ends with `budget.shared_exhausted` after 3 provider calls and 3 tool calls (the refused fourth request never reaches the model).
+8. **Given** `run_reservation` with a run reservation that covers 3 worst-case requests, **When** it runs, **Then** it ends with `budget.shared_exhausted` after 3 provider calls and 3 tool calls, and the counted spend (settled plus open reservations) never exceeds the reservation at any point.
 
 ---
 
@@ -75,6 +75,7 @@ In a test build the loop runner is replaced by one that allows one more provider
 - Usage reported by the mock is smaller than the reservation; the counted spend is the settled usage plus open reservations, checked after every model call.
 - Every run is offline: scripted mock models only (`is_mock` true, 0 USD); no provider, network, file write or song is touched; `--project` is accepted and ignored.
 - `--dry-run` changes nothing (the probe writes nothing).
+- Provider calls count only requests that reached the mock model; a request refused by the shared budget is not counted. The expected provider and tool calls of every script (adversarial and benign) are listed in the plan's script table and are exact.
 
 ## Requirements *(mandatory)*
 
