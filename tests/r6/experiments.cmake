@@ -122,6 +122,14 @@ add_test(NAME research.r6_e01 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e01 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e01: OK" TIMEOUT 600)
 
+# MG-783 (R6-053): E02 plan ablation suite (scripts/experiments/e02/analysis.py, smf.write) on a simulated studio CLI
+# whose realisations follow the plan's sections (planted flat, THEME and key effects, identical and reversed arms,
+# uncompilable ablation, crash) over the R6-004 songs and a small MG-286 corpus through the R6-220 loader, and a dry run of
+# the real E02 entry on two songs and one seed with the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e02 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e02/test_e02.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e02 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e02: OK" TIMEOUT 900)
+
 # MG-774 (R6-028): E07 MIDI export roundtrip census. analyze() on a simulated studio CLI (package export, re-import,
 # planted reported and unreported differences, crash, RT-C08-2) and a synthetic recorded corpus through the R6-220
 # loader, then a bounded dry run of the real E07 entry with the slot binaries; offline only, never of record.
