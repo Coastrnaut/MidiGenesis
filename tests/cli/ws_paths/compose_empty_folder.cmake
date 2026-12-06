@@ -2,6 +2,7 @@
 # before opening anything (ws.cli.not_found / ws.cli.not_workspace, exit 3, message names create), leave the folder as
 # it was, and a following `create` works; compose on a created workspace still works.
 #   cmake -DWS=<midigenesis_ws> -DWORK=<dir> -P compose_empty_folder.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(v WS WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "compose_empty_folder: -D${v}=... is required")
