@@ -1,7 +1,7 @@
 # Contract: engine transposition exemptions (MG-884)
 
-The engine suite `core.r6_mt_engines` (program `r6_mt_engines_check <verdicts.json> [--write]`) prints, after the
-verdict lines, one line per exemption:
+The engine suite `core.r6_mt_engines` (program `r6_mt_engines_check <verdicts.json> [--write]`) prints, before the
+verdict lines and the summary, one line per exemption:
 
 `exemption <engine> transpose_equivariant <kind> <bound text>: bound holds (<n> cases) - <reason>`
 
