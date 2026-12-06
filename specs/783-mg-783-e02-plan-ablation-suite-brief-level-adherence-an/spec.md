@@ -133,10 +133,10 @@ adherence of realisations whose notes were swapped across sections with the sect
   configuration, and read recorded plans only through the R6-220 corpus loader with mgl_sha256 verified.
 - **FR-002**: Ablations are mechanical rewrites of the plan text, written to the run's output folder with a sha256
   manifest (each ablated file and the analysis file) before any realisation: flat (every SECTION replaced by one
-  SECTION of the total bar count with the bar-weighted mean energy; track SECTIONS lists and IN blocks removed);
+  SECTION of the total bar count with the bar-weighted mean of each section's first ENERGY value, 0.5 where a section states none; track SECTIONS lists and IN blocks removed);
   THEME stripped (THEME definitions, track THEME clauses and THEME clauses inside IN blocks removed, emptied IN blocks
   dropped); REGISTER off (track REGISTER clauses removed); looped control (the first VERSE section, else the first
-  section, repeated to the song's length; SECTIONS lists and IN blocks removed). FOLLOW HARMONY and engine-dependency
+  section, repeated round(total bars / its bars) times; SECTIONS lists and IN blocks removed). FOLLOW HARMONY and engine-dependency
   ablations are not run (the entry excludes them).
 - **FR-003**: Notes-only segmentation, applied identically to every arm: one feature vector per bar from the realised
   notes of all voices (per-channel onset counts, log-scaled and normalised); cosine self-similarity; checkerboard
@@ -147,13 +147,13 @@ adherence of realisations whose notes were swapped across sections with the sect
   tags are never read.
 - **FR-004**: Primary (S3): per brief, the mean over five seeds (the first five of the runner's seed list) of the share of the two form targets met (segment count
   equal to the brief's section count; segment label sequence equal to the brief's section order, both relabelled in
-  order of first appearance, brief section names compared without their trailing numbers); paired difference full
+  order of first appearance, brief section names compared case-insensitively without their trailing numbers); paired difference full
   minus flat over the 24 briefs; exact one-sided Wilcoxon signed-rank (full above flat) raw p as `primary.p_raw`;
   Hodges-Lehmann shift with a percentile bootstrap 95% interval (10,000 resamples, seed 20261203, briefs resampled) as
   `primary.estimate`'s companion and `primary.interval`; MDE (standardised paired effect d at power 0.8, one-sided alpha
   0.05, at the achieved n) as `primary.mde`. Fallback when the runner activates it: the paired sign test's one-sided p.
 - **FR-005**: Secondaries (S3): THEME and REGISTER ablations on the same form measure, one-sided exact Wilcoxon each
-  (`secondaries[i].id`, `secondaries[i].p_raw`), Holm step-down within the entry over the two, reported as a
+  (`secondaries[i].id` "E02.theme" and "E02.register", `secondaries[i].p_raw`), Holm step-down within the entry over the two, reported as a
   rejected/kept flag only; realised-key satisfaction (notes-only realised key against the brief's key, tonic and mode)
   full minus flat with paired TOST at margin 0.05; tempo and metre of the realised song as by-construction checks;
   per ablation the paired change in each normalised registry metric (unit 0..1, `baseline.*` families) of the families
@@ -175,7 +175,8 @@ adherence of realisations whose notes were swapped across sections with the sect
 - **FR-008**: Outcome: `support` when the primary raw p < 0.05 and the Hodges-Lehmann shift > 0 (the runner and R6-090
   apply the family adjustment; the entry's family has one member); `contrary` when flat is above full (the opposite
   one-sided p < 0.05 and a negative shift, named in the reason only); `null` otherwise; `not_estimable` when no S3 pair
-  is left. The result never records an adjusted p and carries a p only at `primary.p_raw` and `secondaries[i].p_raw`.
+  is left. The outcome follows the primary only; off-target changes outside the margin (key or
+  metric TOST not equivalent) are listed as off-target effects in the result and result.md, never hidden. The result never records an adjusted p and carries a p only at `primary.p_raw` and `secondaries[i].p_raw`.
 - **FR-009**: Evidence under docs/lab/engineering/rounds/round6/results/E-02/: result.md, ablations.json (manifest of
   ablated files with sha256, not-ablatable and uncompilable lists), realisations.json (one row per brief, arm and
   seed: segmentation, scores, realised key), pairs.json (per stratum and ablation: per-unit values and the paired
