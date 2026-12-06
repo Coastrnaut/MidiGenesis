@@ -20,9 +20,10 @@ Dependencies MG-882, MG-875, MG-651, MG-652.
   A new file `theory-definitions-v2-amendment-2.md` beside A1. A1's text belongs to MG-882 (its status and A1.3 result
   lines are MG-882's to record); version 3 is reserved for the open held-degree-5 case. The fixture manifest records A2
   under `amendments.A2`.
-- Q: Does the reference version number change? → A: No new reference version: the definitions version stays 2 and
-  the change is a reference change-log row (R2-12) under FR-011 with new frozen hashes, as MG-882 did for the test file
-  (R2-11). The checker change is behind `version == 2`, so version 1 output is byte-identical.
+- Q: Does the reference version number change? → A: Yes, because a checker changes (the MG-887 scope: "version bump
+  only if a checker changes"): reference version 3 (MG-887) runs definitions version 2 with amendment A2, under the same
+  `--definitions 2` option (no CLI change); protocol section 12.1 gains its row, the change log a row R3-1 and the
+  frozen hashes block the new hashes. The change is behind `version == 2`, so version 1 output is byte-identical.
 - Q: Do the two labels keep `A1` in `changes`? → A: No: A2 supersedes A1's finding for these two passages, so the
   label is the C2 relabel plus A2 (`changes` ["C2", "A2"]) and A1's table row stays as history in the A1 file.
 - Q: What exactly is r in step 4 under version 2? → A: TD 9 step 3's r: the voice's first note with onset in
@@ -90,7 +91,7 @@ mismatches.
 - **FR-003**: The reference checker (definitions version 2) MUST apply step 4 with that r before the V8 item 1 test;
   version 1 behaviour MUST stay unchanged.
 - **FR-004**: The reference protocol MUST gain a section 9 entry (FR-011 of MG-875) quoting TD 9 step 4 as the
-  deciding text, a change-log row and the new frozen hashes.
+  deciding text, a reference version 3 row, a change-log row and the new frozen hashes.
 - **FR-005**: No other label, note list, definitions file or product checker changes; the change is in the dev split.
 
 ### Key Entities
