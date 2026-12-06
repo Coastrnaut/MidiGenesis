@@ -272,6 +272,7 @@ std::vector<MetricSpec> buildRegistry() {
     for (auto& s : detail::songSpecs()) r.push_back(std::move(s));         // MG-623
     for (auto& s : r) if (s.source.empty()) s.source = familySource(s.family);  // MG-275
     for (auto& s : r) fillMetricCard(s);  // MG-646
+    for (auto& s : r) s.card.relations = detail::metricRelationsFor(s.id);  // MG-712
     return r;
 }
 
