@@ -67,8 +67,8 @@ comparison.
 **Acceptance Scenarios**:
 
 1. **Given** a planted defect that ignores one template's tempo form, **When** the self-test runs the comparison,
-   **Then** exactly the paraphrases that applied that template (and state a tempo) are reported with a tempo flip, and
-   no other paraphrase gains a tempo flip.
+   **Then** exactly the paraphrases that applied that template (and state a tempo whose target differs from the planted
+   default) are reported with a tempo flip, and no other paraphrase gains a tempo flip.
 2. **Given** the planted defect is removed (control run), **When** the comparison runs on the same inputs, **Then** no
    planted tempo flip is reported.
 3. **Given** a harness change that misses the planted flips (or reports extra ones), **When** the self-test runs,
@@ -110,13 +110,18 @@ count as real models).
 ### Functional Requirements
 
 - **FR-001**: The harness MUST run each original brief text and each of its frozen paraphrases through
-  `midigenesis_ws studio song create` with JSON in and out, on the offline provider, and read the plan's explicit fields:
-  tempo (BPM), metre, key (tonic pitch class and mode), length in bars, section count and section names, genre.
+  `midigenesis_ws studio song create` as a prose-only brief with JSON in and out, on the offline provider, and read the
+  explicit fields of the plan the plan step made: tempo (BPM), metre, key (tonic pitch class and mode), length in bars,
+  section count and section names, genre. Because the plan step's result names no field values, the fields are read
+  from the generation plan the same flow writes after review; for a prose-only brief review restores nothing, and a
+  run where review restored a field is a harness failure.
 - **FR-002**: The harness MUST compare fields per pair (original, paraphrase) with the rules of the Clarifications:
   exact for tempo, metre and section count; key by pitch class and mode; length within one bar; genre by catalog id.
 - **FR-003**: The harness MUST report per pair the field flips, the silent defaults (a field stated in the brief text,
-  `stated_in_text: true` in the sidecar, whose plan value differs from the target and equals the plan's default), and
-  parse failures with the studio diagnostic code.
+  `stated_in_text: true` in the sidecar, whose plan value differs from the target and equals the plan's default, where
+  the default is the value the plan takes for a neutral brief text that states no field, measured by a default probe
+  on the same build, and no announcement names that field), misses (a stated field whose plan value differs from the
+  target and is not the default), and parse failures with the studio diagnostic code as reported (no new codes).
 - **FR-004**: The report MUST include totals per field (flips, silent defaults) and per template (flips among
   paraphrases that applied it), and the hash of the paraphrase set manifest it read.
 - **FR-005**: The mock arm MUST run with authored replies through `--provider mock:<script>`, and every mock row and
