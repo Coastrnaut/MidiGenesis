@@ -78,6 +78,7 @@ planted bound violation is refused.
 - A case that is inapplicable (a moved note outside MIDI 0..127) is not checked against the bound, as today.
 - An engine error in a moved run stays a failure; an exemption never covers an error.
 - No other engine gains an exemption; the exemption list is a fixed reviewed table of exactly seven entries.
+- An exemption whose engine id is not in the catalog (renamed or removed engine) fails the suite as a table error.
 - Engines not named here keep byte-identical results; their verdict rows do not change.
 
 ## Requirements *(mandatory)*
@@ -93,11 +94,13 @@ planted bound violation is refused.
   requested range), or `voicing` (the same set of onsets; every note at an onset has that onset's base duration and
   velocity; every pitch is a chord tone of the moved chord at its onset and inside a stated fixed range; used only
   where a voicing engine re-picks its chord shape per key). Each engine gets the tightest kind that holds on the
-  fixture cases.
+  fixture cases, in the order velocity (pitches exact), pitch_class, grid_range, voicing; the choice per engine is the
+  probe evidence in plan research R1.
 - **FR-003**: The suite MUST check the bound on every applied case of an exempt engine and report a violation with the
   engine, the shift and the first offending note.
 - **FR-004**: The suite MUST fail on a `transpose_equivariant` `fails` verdict without exemption and on a stale
-  exemption (exact equivariance holds), each covered by a planted self-test.
+  exemption (the exact verdict of an exempted engine is not `fails`, that is exact equivariance holds on every applied
+  case), each covered by a planted self-test.
 - **FR-005**: The recorded verdict file MUST keep the honest exact-equivariance verdict (`fails` with its
   counterexample) and add, on the seven rows only, the exemption (reason, bound, bound verdict); all other rows stay
   byte-identical. The printed report MUST list every exemption.
@@ -116,7 +119,7 @@ planted bound violation is refused.
 
 - **SC-001**: 0 unexplained `transpose_equivariant` failures among the 292 engines; exactly 7 exemptions, each with a
   holding bound.
-- **SC-002**: 285 engine rows of the engine verdict file and both other suites' files are unchanged.
+- **SC-002**: 577 of the 584 rows (292 engines times two relations) of the engine verdict file and both other suites' files are unchanged.
 - **SC-003**: Each planted defect (unexplained failure, stale exemption, bound violation) is refused.
 - **SC-004**: `ctest --preset windows-msvc-release -R "^(core\.r6_mt_engines|core\.r6_mt_analyzers|core\.r6_mt_export)$"`
   passes.
