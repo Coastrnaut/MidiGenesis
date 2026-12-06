@@ -1,0 +1,214 @@
+#pragma once
+// Multi-key Claude key ring and announced key rollover (MG-871). Contract:
+// specs/871-mg-871-multi-key-claude-credential-store-and-announced-key/contracts/key-ring.md.
+//
+// Owner decision 2026-12-05: up to five Claude API keys of at most 200 USD each, a combined Round 6 cap of
+// 491.711733 USD, and an announced rollover to the next key. Pure C++20 in the composition core: no Qt, no network,
+// no Windows calls. Key material never enters this module: keys are addressed by label only, and the secret store
+// (src/qt, Windows Credential Manager) is reached through the KeyVault interface. The active key rolls over ONLY when
+// it cannot cover a request's worst case within its own cap (before sending) or when a sent request meets a
+// credit-exhausted refusal (FailureKind::SpendLimit). Rate limits, overload, timeouts, network and server failures
+// never roll over. Nothing is ever resent automatically: one KeyRolloverProvider::send makes at most one inner call.
+// Every rollover and every stop is announced (notice) and recorded once in the ledger and once in the journal sink.
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai {
+
+inline constexpr std::size_t kMaxRingKeys = 5;
+inline constexpr std::int64_t kDefaultKeyCapMicros = 200'000'000;  // 200 USD
+inline constexpr std::int64_t kCombinedCapMicros = 491'711'733;    // 491.711733 USD (owner 2026-12-05)
+inline constexpr std::size_t kMaxRolloverRecords = 10'000;
+inline constexpr const char* kKeyRingLedgerFormat = "mg.keyring_ledger/1";
+inline constexpr const char* kKeyRolloverEvent = "provider.key_rollover";
+
+// 1..32 characters of A-Z a-z 0-9 . _ -, not starting with "sk-" (a pasted key is never a label). keyring.bad_label.
+Status validateKeyLabel(std::string_view label);
+
+// Key shape check (Qt-free twin of mg::qt::validateApiKey, same codes): trimmed of surrounding white space, 20..512
+// printable ASCII characters without spaces. Errors: cred.empty, cred.too_short, cred.too_long, cred.bad_chars. The
+// messages never contain key text. Returns the trimmed key.
+Result<std::string> validateKeySecret(std::string_view raw);
+
+// "12.345678 USD" (six decimals, never rounded up or down beyond the micro unit).
+std::string formatMicrosUsd(std::int64_t micros);
+
+struct RingKey {
+    std::string label;
+    std::int64_t capMicros = kDefaultKeyCapMicros;
+    std::int64_t spentMicros = 0;
+    std::int64_t reservedMicros = 0;  // uncertain requests keep their worst case here until resolved
+    bool exhausted = false;           // credit-exhausted refusal seen; cleared only by clearExhausted (a person action)
+    bool removed = false;             // removed keys keep their spend and never become active
+    std::int64_t remainingMicros() const { return capMicros - spentMicros - reservedMicros; }
+};
+
+enum class RolloverReason { KeyCapReached, CreditExhausted, AllKeysExhausted, CombinedCap, KeyRemoved };
+std::string rolloverReasonName(RolloverReason r);  // key_cap_reached | credit_exhausted | all_keys_exhausted | combined_cap | key_removed
+std::optional<RolloverReason> rolloverReasonFromName(std::string_view n);
+bool isStopReason(RolloverReason r);  // all_keys_exhausted, combined_cap
+
+struct RolloverRecord {
+    std::string at;    // UTC "YYYY-MM-DDTHH:MM:SS.mmmZ"
+    std::string from;  // "" when no key was active
+    std::string to;    // "" for a stop
+    RolloverReason reason = RolloverReason::KeyCapReached;
+    std::map<std::string, std::int64_t> spentMicros;  // label -> spent (removed keys included)
+};
+Json rolloverRecordJson(const RolloverRecord& r);
+// Person-facing text: labels, reason and amounts only.
+std::string rolloverNoticeText(const RolloverRecord& r);
+
+struct KeyRingLedger {
+    std::vector<RingKey> keys;  // ring order (the order keys were added)
+    std::string active;         // "" = none
+    std::int64_t combinedCapMicros = kCombinedCapMicros;
+    std::vector<RolloverRecord> rollovers;
+
+    const RingKey* find(std::string_view label) const;
+    RingKey* find(std::string_view label);
+    std::size_t liveKeys() const;
+    std::int64_t combinedSpentMicros() const;     // every key, removed ones included
+    std::int64_t combinedReservedMicros() const;
+};
+
+// Mutators. Errors: keyring.bad_label, keyring.too_many_keys, keyring.duplicate_label (removed labels included),
+// keyring.unknown_label, keyring.cap_invalid (<= 0), keyring.cap_above_default (> 200 USD without ownerOverride),
+// keyring.cap_below_spent (< spent + reserved). addKey makes the key active when none is.
+Status addKey(KeyRingLedger& l, std::string_view label, std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false);
+Status setCap(KeyRingLedger& l, std::string_view label, std::int64_t capMicros, bool ownerOverride = false);
+Status clearExhausted(KeyRingLedger& l, std::string_view label);
+
+// Serialised form mg.keyring_ledger/1 (closed objects; no key text exists to serialise).
+Json ledgerToJson(const KeyRingLedger& l);
+Result<KeyRingLedger> ledgerFromJson(const Json& j);  // keyring.ledger_corrupt
+// A missing file is an empty ring. Errors: keyring.ledger_corrupt, keyring.ledger_read.
+Result<KeyRingLedger> loadKeyRingLedger(const std::string& pathUtf8);
+// Atomic: temp file in the same folder, then rename. Error: keyring.ledger_write.
+Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l);
+
+// Person-facing view of the ring (MG-872 `studio keys list` and the keys panel): keys[] = {label, active, cap_usd,
+// spent_usd, reserved_usd, remaining_usd, exhausted, removed, credential_present}, active, combined_cap_usd,
+// combined_spent_usd, combined_reserved_usd, combined_remaining_usd, rollovers[] (rolloverRecordJson). Labels and
+// amounts only. `has` may be empty (every credential_present false).
+Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::string&)>& has);
+
+// ---------------- decision (pure) ----------------
+enum class RolloverTrigger { Preflight, CreditExhausted };
+struct RolloverDecision {
+    enum class Action { Stay, Rollover, Stop } action = Action::Stay;
+    std::string to;  // Rollover only
+    RolloverReason reason = RolloverReason::KeyCapReached;
+};
+using HasCredential = std::function<bool(const std::string& label)>;
+// Preflight: combined spent + reserved + worst > combined cap -> Stop combined_cap; the active key usable and covering
+// worst -> Stay; else the next usable key after the active one (ring order, wrapping once) covering worst -> Rollover
+// key_cap_reached; none -> Stop all_keys_exhausted. CreditExhausted (the active key is treated as exhausted): the next
+// usable key with any remaining cap -> Rollover credit_exhausted; none -> Stop all_keys_exhausted.
+RolloverDecision decideRollover(const KeyRingLedger& l, RolloverTrigger trigger, std::int64_t worstMicros, const HasCredential& has);
+
+// ---------------- secret store port ----------------
+// Implemented in the Qt layer over the Windows Credential Manager (midigenesis/qt/key_ring_vault.h); tests use fakes.
+class KeyVault {
+public:
+    virtual ~KeyVault() = default;
+    virtual Status put(const std::string& label, const std::string& secret) = 0;  // validates the key shape first
+    virtual Result<bool> remove(const std::string& label) = 0;                   // true if something was deleted
+    virtual bool has(const std::string& label) const = 0;
+};
+
+// ---------------- session ----------------
+struct KeyRingNotice {
+    std::string kind;  // rollover | stop | skipped_missing_credential | key_removed
+    std::string text;  // labels, reasons and amounts only
+};
+
+class KeyRingSession {
+public:
+    using Persist = std::function<Status(const KeyRingLedger&)>;
+    using JournalSink = std::function<Status(const RolloverRecord&)>;
+    using NoticeSink = std::function<void(const KeyRingNotice&)>;
+    using Clock = std::function<std::string()>;  // UTC text
+
+    KeyRingSession(KeyRingLedger ledger, Persist persist, JournalSink journal = {}, NoticeSink notices = {}, Clock clock = {});
+
+    void setCredentialCheck(HasCredential has);
+    KeyRingLedger snapshot() const;
+    std::string activeLabel() const;
+    std::vector<KeyRingNotice> notices() const;      // every notice of this session, in order
+    std::vector<RolloverRecord> journal() const;     // every record handed to the journal sink, in order
+
+    // Person actions (MG-872). Each persists before returning.
+    Status add(const std::string& label, std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false);
+    Status setKeyCap(const std::string& label, std::int64_t capMicros, bool ownerOverride = false);
+    Status clearKeyExhausted(const std::string& label);
+    // Deletes the credential first (vault), then marks the key removed (spend kept). When it was the active key, the
+    // next usable key becomes active with an announced key_removed record.
+    Status removeKey(const std::string& label, KeyVault& vault);
+
+    // Request lifecycle (KeyRolloverProvider). preflight applies a rollover (announced, recorded) and reserves `worst`
+    // on the resulting active key. Errors (nothing may be sent): keyring.combined_cap, keyring.all_keys_exhausted,
+    // keyring.ledger_write.
+    Result<std::string> preflight(std::int64_t worstMicros);
+    // Moves the reservation: charged = actual cost (reported) or the worst case (unknown/uncertain); released when
+    // `released` is true (the request was refused before it was billed).
+    Status settle(const std::string& label, std::int64_t worstMicros, std::optional<std::int64_t> chargedMicros, bool released, bool keepReserved);
+    // Credit-exhausted refusal on `label`: marks it exhausted and rolls over (announced, recorded) or stops.
+    Status creditExhausted(const std::string& label);
+
+private:
+    mutable std::mutex m_;
+    KeyRingLedger ledger_;
+    Persist persist_;
+    JournalSink journalSink_;
+    NoticeSink noticeSink_;
+    Clock clock_;
+    HasCredential has_;
+    std::vector<KeyRingNotice> notices_;
+    std::vector<RolloverRecord> journal_;
+
+    bool usable(const RingKey& k) const;
+    Status persistLocked();
+    Status recordLocked(RolloverRecord r, const std::string& noticeKind);
+    void noticeLocked(KeyRingNotice n);
+};
+
+// Decorator around the Claude adapter whose credential source reads the session's active label. One send() makes at
+// most one inner call. Refusals before sending carry FailureKind::SpendLimit and code keyring.<reason>.
+class KeyRolloverProvider : public ModelProvider {
+public:
+    KeyRolloverProvider(ModelProvider& inner, KeyRingSession& session, PriceTable prices)
+        : inner_(inner), session_(session), prices_(std::move(prices)) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    StructuredResponse send(const StructuredRequest& req) override;  // never throws
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+
+private:
+    ModelProvider& inner_;
+    KeyRingSession& session_;
+    PriceTable prices_;
+};
+
+// Failure classes of the settlement (plan Design 4).
+// Uncertain (the request may have reached the provider; the worst case stays reserved until a person resolves it):
+// timeout, network, cancelled, server_error, malformed_response.
+bool keyRingFailureUncertain(FailureKind k);
+// Refused without billing (reservation released): every other failure kind except refusal (a model refusal is a
+// completed, billed answer).
+bool keyRingFailureUnbilled(FailureKind k);
+
+}  // namespace mg::ai

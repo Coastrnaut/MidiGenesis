@@ -6,6 +6,9 @@
 #include "off_ui_thread.h"
 
 #include <QCheckBox>
+#include <QClipboard>
+#include <QDialog>
+#include <QGuiApplication>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDir>
@@ -24,9 +27,12 @@
 #include <memory>
 
 #include "consentdialog.h"
+#include "keys_panel.h"
 #include "panels.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/providersettings.h"
@@ -161,6 +167,20 @@ void ProviderStudio::build() {
     keyRow->addWidget(keyFilePath_, 1);
     keyRow->addWidget(loadKeyFile_);
     credForm->addRow(tr("Key file"), keyRow);
+    // MG-872: the Claude key ring (up to five keys, per-key caps, announced rollover) in its own window.
+    auto* keysButton = named(new QPushButton(tr("Claude keys..."), credBox), "studioClaudeKeys",
+                             tr("Open the Claude keys panel: labels, caps, spend and the rollover log"));
+    credForm->addRow(tr("Key ring"), keysButton);
+    connect(keysButton, &QPushButton::clicked, this, [this] {
+        auto* dlg = new QDialog(this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->setWindowTitle(tr("Claude keys"));
+        auto* lay = new QVBoxLayout(dlg);
+        auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+        lay->addWidget(new KeysPanel(vault, qt::defaultKeyRingLedgerPath(), [] { return QGuiApplication::clipboard()->text(); }, dlg));
+        dlg->resize(640, 480);
+        dlg->show();
+    });
     root->addWidget(credBox);
 
     auto* costBox = new QGroupBox(tr("Cost and budget"), this);

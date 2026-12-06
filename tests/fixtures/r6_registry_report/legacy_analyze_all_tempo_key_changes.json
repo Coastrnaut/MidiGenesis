@@ -828,12 +828,48 @@
    "diagnostic_unquantised",
    "monophonic_tracks"
   ],
+  "cadence_theory": "v1",
   "consumer_rule": "boundaries whose cadence scope is diagnostic_polyphonic or diagnostic_unquantised are excluded from primaries or reported separately with their counts, never pooled (MG-753 FR-023)",
   "key": {
    "scale": "major",
    "tonic": 0
   },
-  "schema": "mg.seam_report/1",
+  "schema": "mg.seam_report/2",
+  "scored_notes": {
+   "identity_rule": "per track, notes in onset order (stable); identity = sha256 of the pitch sequence, notes = sha256 of start:duration:pitch:velocity lines",
+   "identity_sha256": "bdf4c9879572b28e92cf6a95e75372cfb66307514d9edc1d040abb873971be60",
+   "notes_sha256": "c723dbed7f78b8610576a61910cfeb6b71a9a37e6636870f21723060a94644c6",
+   "tracks": [
+    {
+     "identity_sha256": "4d43400b6c31a196fed5bf810e02978e705bebb4489743603d28f24863d40f17",
+     "index": 0,
+     "name": "drums",
+     "notes": 53,
+     "notes_sha256": "df489f75a9b7fd1735182830cb115d36da013bcb34fcf72dfb17942593aaf05a"
+    },
+    {
+     "identity_sha256": "83b0b7545fd1227cbedecead92ab6db6e617e3ed6a1ce9fd08e3b8eba5a9037a",
+     "index": 1,
+     "name": "bass",
+     "notes": 32,
+     "notes_sha256": "1edd39a75160e7cd05685203654ed865e5a2fecf642c5b72267982d5c391853f"
+    },
+    {
+     "identity_sha256": "eb373aa64cf4621fc837f3b021a5da10eb6c06d33bd7137d9b04ba490fafd8c4",
+     "index": 2,
+     "name": "piano",
+     "notes": 144,
+     "notes_sha256": "dec0f29e6bb569b369b93b1f85631e9acd16d0be704327efa6124ea39afebb29"
+    },
+    {
+     "identity_sha256": "b64544b8db393d1cde0f145fd2f9dc72466a964410815ddc64802a68424e8a0d",
+     "index": 3,
+     "name": "lead",
+     "notes": 12,
+     "notes_sha256": "da3ecfa76ebf833038f2d5718d8bf605c5e90f3f54d2e324cd45c1d32abdbf7b"
+    }
+   ]
+  },
   "song": {
    "seam.cadence_at_boundary": {
     "defined": 0,

@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "decision": "run",
+      "id": "E81"
+    },
+    {
+      "decision": "run",
+      "id": "E82"
+    }
+  ],
+  "schema": "midigenesis.r6.evidence_plan.v1"
+}
