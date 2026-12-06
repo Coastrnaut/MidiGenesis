@@ -17,6 +17,16 @@ engine never changes the primary result or writes outside the entry's results fo
 detectable: a planted fragile result is labelled robust, or the engine alters the frozen primary. Named test:
 governance.r6_multiverse."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which analysis-choice dimensions may an entry declare? → A: Unit aggregation (seed mean, seed median), zero handling (drop, Pratt), exclusions (as registered, technical failures counted as failures), unknown-value policy (exclude, pessimistic, incomparable), test (Wilcoxon, sign test, permutation of the mean), interval (BCa, percentile); an entry may declare fewer.
+- Q: Is a multiverse a second primary? → A: No: it is a sensitivity analysis; the paper reports the frozen primary and its robustness label.
+- Q: How is the curve drawn? → A: SVG written by the script (no plotting library); the JSON table is the source of truth.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+- Q: How is "the reference used" (C13-R2) varied, given it is not among the Q1 dimensions? → A: As an optional reference dimension whose options are the references for which the stored raw data hold a value (one value per reference per unit and seed); the engine never recomputes a reference, and an entry without stored per-reference values declares no reference dimension. (Reversible lead default.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A primary carries its robustness label (Priority: P1)
@@ -106,8 +116,10 @@ a seeded stratified sample of 512 that always contains the preregistered specifi
 ### Functional Requirements
 
 - **FR-001**: An entry declares analysis-choice dimensions, each with its options and exactly one marked
-  preregistered option; the allowed dimensions are unit aggregation, zero handling, exclusions, unknown-value policy,
-  test, interval and reference, and an entry may declare fewer.
+  preregistered option. The allowed dimensions and options are: unit aggregation (seed mean, seed median), zero
+  handling (drop, Pratt), exclusions (as registered, technical failures counted as failures), unknown-value policy
+  (exclude, pessimistic, incomparable), test (Wilcoxon signed-rank, sign test, permutation of the mean), interval (BCa,
+  percentile) and reference (the references with stored values); an entry may declare fewer dimensions or options.
 - **FR-002**: The engine enumerates the full factorial of the declared options; above 512 specifications it analyses
   a seeded stratified sample of 512 that includes the preregistered specification.
 - **FR-003**: Each specification re-runs only the analysis over the stored raw data of the run; the engine never
@@ -123,6 +135,8 @@ a seeded stratified sample of 512 that always contains the preregistered specifi
 - **FR-008**: The engine writes only the curve table (JSON, the source of truth) and its drawing (SVG) inside the
   entry's results folder, and refuses any other output location with exit 2.
 - **FR-009**: Runs are deterministic: the same raw data and declaration give byte-identical outputs.
+- **FR-011**: The engine is offline: zero outbound connections, no provider, 0 USD; it is a sensitivity analysis and
+  never a second primary.
 - **FR-010**: The test governance.r6_multiverse runs with `python -I`, offline, and checks the planted robust,
   fragile and mixed tables, the no-change and no-write-outside rules, the sampling and the refusals.
 
