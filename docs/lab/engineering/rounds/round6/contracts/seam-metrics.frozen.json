@@ -13,7 +13,7 @@
       "old": "59752071b59c9e3506b074caa4eca0fd3d87565215b4899dfd2149a5cff90679",
       "new": "0b3d19f94d5ae22ffd071cd36e2c96ae62b0195c7c63bfce84fa225a02354441",
       "e17_reference": "docs/lab/paper/v2/deviation-log.md (E17 pre-run notes of 2026-12-06 on MG-756 B1-B3, M2, M4, M6 and the E29 guard note on M3; research/paper commits 36c7e6b1 and abb8da63)",
-      "approved_by": "pending: recorded at 2026-12-06T08:17:00Z, after MG-760 started (started_utc 2026-12-06T06:25:12Z, slot-4 commit fe8005cbc on feat/mg-739-760-diag-boundary); owner approval pending through the PM, none claimed here",
+      "approved_by": "owner, 2026-12-06: approved both seam deviations (owner words in the PM session: 'approve both deviations'; confirmed directly by the owner in the engineering lead session); recorded at 2026-12-06T08:17:00Z, after MG-760 started (started_utc 2026-12-06T06:25:12Z, slot-4 commit fe8005cbc on feat/mg-739-760-diag-boundary); research C4: no deviation-1 change came from MG-760 output",
       "code": {
         "src/analysis/metric_seam.cpp": "ec3d6f1af7043fb5fa3b0352f2345bef086e08fed136506c3d7962a6f1df6043",
         "include/midigenesis/analysis/seam_metrics.h": "0ebaa1a3f981a6d7225345a3688dae4eda82a2d188df56981e7dc5e562efb023",

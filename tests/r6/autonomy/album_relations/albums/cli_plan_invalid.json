@@ -1,0 +1,7 @@
+{
+  "schema": "mg.album.relations/1",
+  "pairs": [
+    {"key": "tritone"},
+    {}
+  ]
+}

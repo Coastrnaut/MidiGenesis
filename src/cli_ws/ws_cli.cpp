@@ -34,6 +34,7 @@
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -481,6 +482,20 @@ Result<OpenedWorkspace> openForWrite(const std::string& dir) {
     return opened;
 }
 
+// MG-878: write commands other than create and import never start a workspace. They refuse a missing folder or a
+// folder without the workspace database file (kDatabaseFileName) before the writable open (which takes the lock
+// and creates the database).
+Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
+    using R = Result<OpenedWorkspace>;
+    std::error_code ec;
+    const fs::path p = pathFromUtf8(dir);
+    if (!fs::is_directory(p, ec))
+        return R::fail("ws.cli.not_found", "'" + dir + "' is not a song workspace directory; nothing was created (run create first for a new workspace)");
+    if (!fs::is_regular_file(p / kDatabaseFileName, ec))
+        return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (run create first for a new workspace)");
+    return openForWrite(dir);
+}
+
 // ---------------- create ----------------
 int cmdCreate(Ctx& c, const Args& a) {
     if (a.positional.size() != 1 || !a.has("title")) return usage(c.err);
@@ -727,6 +742,12 @@ int cmdImport(Ctx& c, const Args& a) {
         Json ws = Json::array();
         for (const auto& w : warnings) ws.push(w);
         j["warnings"] = ws;
+        Json mig = Json::object();  // MG-878: every import announces its migration
+        mig["from_format"] = std::string(legacyFormatName(mainSrc.format));
+        mig["from_version"] = mainSrc.sourceVersion.empty() ? Json() : Json(mainSrc.sourceVersion);
+        mig["to_schema"] = Json(static_cast<std::uint64_t>(mg::ws::kSchemaVersion));
+        mig["dropped"] = Json(static_cast<std::uint64_t>(dropped.size()));
+        j["migration"] = mig;
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "imported " << legacyFormatName(mainSrc.format) << " " << mainSrc.fileName << " as version #" << outcome->main.sequence
@@ -735,6 +756,10 @@ int cmdImport(Ctx& c, const Args& a) {
             c.out << "recovered journal snapshot stored on branch " << kRecoveredBranchName << " (compare it with main; nothing was merged)\n";
         for (const auto& d : dropped) c.out << "not imported: " << d.where << " - " << d.what << "\n";
         for (const auto& w : warnings) c.out << "warning: " << w << "\n";
+        c.out << "migration: " << legacyFormatName(mainSrc.format) << " "
+              << (mainSrc.sourceVersion.empty() ? std::string("version not recorded") : mainSrc.sourceVersion) << " -> workspace schema "
+              << mg::ws::kSchemaVersion << "; "
+              << (dropped.empty() ? std::string("nothing dropped") : std::to_string(dropped.size()) + " items dropped") << "\n";  // MG-878
         c.out << "the source files were not changed\n";
     }
     return kExitOk;
@@ -1040,7 +1065,7 @@ Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, b
     auto s = std::make_unique<AlbumSession>();
     WorkspaceStore* target = nullptr;
     if (write) {
-        auto o = openForWrite(dir);
+        auto o = openExistingForWrite(dir);
         if (!o.ok()) return o.error();
         s->opened = std::move(o).take();
         s->store = s->opened.store;
@@ -1421,7 +1446,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.usage", "--rounds must lie in 0..3"}, kExitUsage);
     if (custom) o.request = req;
     const std::string dir = a.positional[0];
-    auto opened = openForWrite(dir);
+    auto opened = openExistingForWrite(dir);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -1503,7 +1528,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     std::unique_ptr<HealthGuardedStore> guard;
     WorkspaceStore* target = nullptr;
     if (apply) {
-        auto o = openForWrite(dir);
+        auto o = openExistingForWrite(dir);
         if (!o.ok()) return refuse(c, o.error());
         opened = std::move(o).take();
         store = opened.store;
@@ -1592,7 +1617,7 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     std::unique_ptr<HealthGuardedStore> guard;
     WorkspaceStore* target = nullptr;
     if (isWriteCommand(name)) {
-        auto o = openForWrite(dir);
+        auto o = openExistingForWrite(dir);
         if (!o.ok()) return refuse(c, o.error());
         opened = std::move(o).take();
         store = opened.store;

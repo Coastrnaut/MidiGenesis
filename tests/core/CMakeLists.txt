@@ -449,6 +449,29 @@ add_test(NAME core.r6_album_dup_screen COMMAND mg_core_tests album_dup_screen_ch
 set_tests_properties(core.r6_album_palette PROPERTIES PASS_REGULAR_EXPRESSION "album_palette_check: OK")
 set_tests_properties(core.r6_album_arc_shuffle PROPERTIES PASS_REGULAR_EXPRESSION "album_arc_shuffle_check: OK")
 set_tests_properties(core.r6_album_dup_screen PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_screen_check: OK")
+# MG-759 (R6-100): song-to-song key, tempo and seam relations of an album (declared relations checked against the notes-only
+# key and the realised tempo; album seams on the joined 4-bar windows equal the frozen MG-756 section-seam values).
+foreach(_albumrel album_relations_check album_seams_check)
+  mg_test_program(mg_core_tests ${_albumrel} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations/${_albumrel}.cpp")
+  target_link_libraries(${_albumrel} PRIVATE mg_core)
+  mg_apply_flags(${_albumrel})
+endforeach()
+set(_albumrel_dir "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations")
+add_test(NAME core.r6_album_relations COMMAND mg_core_tests album_relations_check "${_albumrel_dir}/albums" "${MG_FIXTURE_DIR}/r6/main/songs")
+add_test(NAME core.r6_album_seams COMMAND mg_core_tests album_seams_check "${_albumrel_dir}/albums" "${MG_FIXTURE_DIR}/r6/main/songs" "${_albumrel_dir}/golden")
+set_tests_properties(core.r6_album_relations PROPERTIES PASS_REGULAR_EXPRESSION "album_relations_check: OK" TIMEOUT 300)
+set_tests_properties(core.r6_album_seams PROPERTIES PASS_REGULAR_EXPRESSION "album_seams_check: OK" TIMEOUT 300)
+# MG-750 (R6-170): machine-applicable fixes for the most frequent MGL diagnostics (offered, never applied; seeded set
+# >= 95% offered per covered code; every offered fix applied alone removes its diagnostic with no new error code).
+foreach(_fixit fixits_check fixits_no_new_errors_check)
+  mg_test_program(mg_core_tests ${_fixit} "${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits/${_fixit}.cpp")
+  target_link_libraries(${_fixit} PRIVATE mg_core)
+  mg_apply_flags(${_fixit})
+endforeach()
+add_test(NAME core.r6_mgl_fixits COMMAND mg_core_tests fixits_check "${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits")
+add_test(NAME core.r6_mgl_fixits_no_new_errors COMMAND mg_core_tests fixits_no_new_errors_check)
+set_tests_properties(core.r6_mgl_fixits PROPERTIES PASS_REGULAR_EXPRESSION "fixits_check: OK" TIMEOUT 300)
+set_tests_properties(core.r6_mgl_fixits_no_new_errors PROPERTIES PASS_REGULAR_EXPRESSION "fixits_no_new_errors_check: OK" TIMEOUT 300)
 # MG-674 (R6-017): brief-constraint re-check gate (a revision that breaks a satisfied brief field is refused naming it;
 # the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
 # default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.
@@ -941,3 +964,46 @@ target_link_libraries(r6_critique_consistency_check PRIVATE mg_core)
 mg_apply_flags(r6_critique_consistency_check)
 add_test(NAME core.r6_critique_consistency COMMAND mg_core_tests r6_critique_consistency_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_critique_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_consistency_check: OK" TIMEOUT 900)
+# MG-883: per-run identifiers for pinned studio runs (pinned run ordinal and seed derivation, Qt-free).
+mg_test_program(mg_core_tests ws_event_ids_per_run_check core_standalone/ws_event_ids_per_run_check.cpp)
+target_link_libraries(ws_event_ids_per_run_check PRIVATE mg_core)
+mg_apply_flags(ws_event_ids_per_run_check)
+add_test(NAME core.ws_event_ids_per_run COMMAND mg_core_tests ws_event_ids_per_run_check)
+set_tests_properties(core.ws_event_ids_per_run PROPERTIES PASS_REGULAR_EXPRESSION "ws_event_ids_per_run_check: OK" TIMEOUT 300)
+# MG-879 (RP-178 F3-09): named warnings for implausible SMF values on import (limits, planted files, repository MIDI).
+mg_test_program(mg_core_tests r6_smf_plausibility_check core_standalone/r6_smf_plausibility_check.cpp)
+target_link_libraries(r6_smf_plausibility_check PRIVATE mg_core)
+mg_apply_flags(r6_smf_plausibility_check)
+add_test(NAME core.r6_smf_plausibility COMMAND mg_core_tests r6_smf_plausibility_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_smf_plausibility PROPERTIES PASS_REGULAR_EXPRESSION "r6_smf_plausibility_check: OK" TIMEOUT 600)
+# MG-886 (MG-716 finding): the brief prose tempo reader reads "beats per minute", "tempo N" and the other common forms
+# and names unusable tempo phrases (Qt-free).
+mg_test_program(mg_core_tests r6_prose_tempo_units_check core_standalone/r6_prose_tempo_units_check.cpp)
+target_link_libraries(r6_prose_tempo_units_check PRIVATE mg_core)
+mg_apply_flags(r6_prose_tempo_units_check)
+add_test(NAME core.r6_prose_tempo_units COMMAND mg_core_tests r6_prose_tempo_units_check)
+set_tests_properties(core.r6_prose_tempo_units PROPERTIES PASS_REGULAR_EXPRESSION "r6_prose_tempo_units_check: OK" TIMEOUT 300)
+# MG-703 (R6-099): album motif map with chance baseline (planted uses located by form, type, track, voice and bar;
+# unrelated songs within the Poisson-binomial chance band, planted songs above it; golden map). Frozen R6-004 songs;
+# every preset incl. core-only.
+foreach(_motifmap album_motif_map_check album_motif_chance_check)
+  mg_test_program(mg_core_tests ${_motifmap} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/${_motifmap}.cpp")
+  target_link_libraries(${_motifmap} PRIVATE mg_core)
+  mg_apply_flags(${_motifmap})
+endforeach()
+add_test(NAME core.r6_album_motif_map COMMAND mg_core_tests album_motif_map_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif")
+add_test(NAME core.r6_album_motif_chance COMMAND mg_core_tests album_motif_chance_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_map_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_album_motif_chance PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_chance_check: OK" TIMEOUT 600)
+# MG-746 (R6-102): album near-duplicate guard with intended-reuse exemption (planted transposed, re-rhythmed,
+# re-voiced and transplanted copies flagged on the right pair and span; unplanted frozen songs clear; declared bible
+# motif uses masked). Frozen R6-004 songs; every preset incl. core-only.
+foreach(_dupguard album_dup_guard_check album_dup_mask_check)
+  mg_test_program(mg_core_tests ${_dupguard} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/${_dupguard}.cpp")
+  target_link_libraries(${_dupguard} PRIVATE mg_core)
+  mg_apply_flags(${_dupguard})
+endforeach()
+add_test(NAME core.r6_album_dup_guard COMMAND mg_core_tests album_dup_guard_check "${MG_FIXTURE_DIR}")
+add_test(NAME core.r6_album_dup_mask COMMAND mg_core_tests album_dup_mask_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_dup_guard PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_guard_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_mask_check: OK" TIMEOUT 600)

@@ -19,7 +19,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->78 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->79 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](tool-catalog.md).
 
 ## Set up

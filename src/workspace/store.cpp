@@ -1109,4 +1109,14 @@ bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string
     return true;
 }
 
+Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {
+    constexpr std::size_t kAllEvents = 1000000;
+    auto events = reader.events(kAllEvents);
+    if (!events.ok()) return events.error();
+    std::uint64_t n = 0;
+    for (const auto& e : events.value())
+        if (e.createdAt.ms == clock.ms) ++n;
+    return n;
+}
+
 }  // namespace mg::ws

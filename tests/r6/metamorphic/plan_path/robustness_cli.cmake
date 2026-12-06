@@ -3,6 +3,7 @@
 # main-01), twice, requires byte-identical reports, then checks the report (every mock row labelled `mock`, no provider
 # other than offline or mock). Prints "cli.r6_brief_robustness: OK" only after every step passed; any failure stops with
 # FATAL_ERROR before that line. Offline: the built midigenesis_ws and a local mock script only.
+# MG-886: also requires 0 silent tempo defaults in the report and the song create warning for an unusable tempo phrase.
 #   cmake -DPYTHON=<python> -DWS=<midigenesis_ws> -DROOT=<repo> -DWORK=<dir> -P tests/r6/metamorphic/plan_path/robustness_cli.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(v PYTHON WS ROOT WORK)
@@ -42,4 +43,28 @@ if(NOT rc EQUAL 0 OR NOT out MATCHES "brief robustness report: OK")
     message(FATAL_ERROR "check-report exited ${rc}: ${out}${err}")
 endif()
 message(STATUS "report sha256 ${h1}")
+
+# MG-886: the offline plan path reads every stated tempo form, so the report has no silent tempo default.
+file(READ "${WORK}/report-1.json" report)
+string(JSON tempo_silent ERROR_VARIABLE jerr GET "${report}" totals tempo silent_defaults)
+if(jerr OR NOT tempo_silent EQUAL 0)
+    message(FATAL_ERROR "the report has ${tempo_silent} silent tempo defaults (expected 0) ${jerr}")
+endif()
+
+# MG-886: a tempo phrase that cannot be used is announced by song create with the tempo the plan uses.
+file(MAKE_DIRECTORY "${WORK}/tempo_warning")
+file(WRITE "${WORK}/tempo_warning/brief.json" "{\"schema\":\"mg.composer.brief/1\",\"prompt\":\"a slow ballad, tempo 2\"}")
+execute_process(COMMAND "${WS}" import "${ROOT}/tests/fixtures/mgl/valid/reference_plan.json" --into "${WORK}/tempo_warning/proj" --json
+                RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE err TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "tempo warning: import exited ${rc}: ${err}")
+endif()
+execute_process(COMMAND "${WS}" studio song create --brief brief.json --until plan --project proj --json
+                WORKING_DIRECTORY "${WORK}/tempo_warning" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "tempo warning: song create exited ${rc}: ${out}${err}")
+endif()
+if(NOT out MATCHES "tempo phrase 'tempo 2' not used [(]outside 20[.][.]300 BPM[)]; the plan uses [0-9]+ BPM")
+    message(FATAL_ERROR "tempo warning: song create did not announce the unused tempo phrase: ${out}")
+endif()
 message("cli.r6_brief_robustness: OK")

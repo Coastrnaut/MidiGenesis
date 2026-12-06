@@ -83,10 +83,19 @@ std::optional<std::string> briefArtistReference(const SongBrief& b);
 // duration. Instruments and constraints have no lead-composer field; they stay in the brief and the ticket.
 orch::CompositionBrief toCompositionBrief(const SongBrief& b);
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
-// "BPM: <n>" (case-insensitive, whole word, 20..300); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
+// "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
+// "tempo <n>" ("tempo: <n>", "tempo of <n>"); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
 // 4, 8, 16 or 32 that is not part of a longer number. toCompositionBrief and toPlanBrief use them only when the
 // structured tempo or metre is unset; a structured field always wins.
 std::optional<double> tempoFromText(std::string_view text);
+// MG-886: a tempo-like phrase of the prose as written and the number it states.
+struct TempoPhrase {
+    std::string text;
+    double value = 0.0;
+};
+// MG-886: the tempo-like phrases (same forms as tempoFromText) whose value is outside 20..300, in order, when the text
+// states no usable tempo; empty when tempoFromText finds one. Callers announce them instead of defaulting silently.
+std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view text);
 std::optional<Meter> meterFromText(std::string_view text);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
 // BPM), metre, duration (rounded to whole seconds), instruments and constraints. Fields the brief leaves unset keep the

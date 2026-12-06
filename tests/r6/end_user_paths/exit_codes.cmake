@@ -2,8 +2,8 @@
 # 4 parse, 5 validation), one table for the nine converted tests and cli.r6_exit_codes_exact.
 #   cmake -DCLI=<midigenesis> -DWORK=<dir> -DCASE=<name> [-DPLANT_CODE=<n>] -P exit_codes.cmake   one case (test cli.<name>)
 #   cmake -DCLI=<midigenesis> -DWORK=<dir> -P exit_codes.cmake                                    every case plus a plant
-# midi_export_missing_input is pinned at the observed 4 (parse); the reference lists 3 for a missing file (reported as
-# a follow-up, spec Edge Cases).
+# Change note (MG-878, 2026-12-06): midi_export_missing_input was pinned at the observed 4 by MG-835; midi-export now
+# exits 3 (I/O) for an input it cannot read, as the reference lists, and keeps 4 for a file that is not a song.
 cmake_minimum_required(VERSION 3.25)
 include("${CMAKE_CURRENT_LIST_DIR}/expect_exit.cmake")
 if(NOT CLI OR NOT WORK)
@@ -21,7 +21,7 @@ set(generate_strategy_unknown_role 5 "error: .*unknown role 'kazoo'" generate --
 set(generate_strategy_malformed 5 "error: .*must be ROLE=ID" generate --strategy arp_up --out "${WORK}/x.mid")
 set(campaign_resume_missing 3 "[[]campaign[.]no_campaign[]]" campaign --resume "${WORK}/no-such-campaign")
 set(midi_export_usage 2 "usage:" midi-export)
-set(midi_export_missing_input 4 "cannot read" midi-export "${WORK}/no-such-piece.mgproj" --dir "${WORK}")
+set(midi_export_missing_input 3 "cannot read" midi-export "${WORK}/no-such-piece.mgproj" --dir "${WORK}")
 
 macro(run_case name)
     if(NOT DEFINED ${name})

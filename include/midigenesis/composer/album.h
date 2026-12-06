@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/composer/autonomous_album_plan.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -92,13 +93,17 @@ struct Album {
     // MG-695: the order profile chosen for the arc baseline; absent = no profile chosen (JSON "order_profile", written
     // only when set, so albums without it keep their canonical bytes). Never filled in by default.
     std::optional<std::string> orderProfile;
+    // MG-759: the song-to-song relation plan (mg.album.relations/1, JSON "relations", written only when set, so albums
+    // without it keep their canonical bytes). validateAlbum checks its shape; the pair count is checked when the
+    // relations are measured (so adding a track never makes a stored album invalid).
+    std::optional<RelationPlan> relations;
     bool operator==(const Album&) const = default;
 };
 
 // ---------------- schema ----------------
 // Errors: ws.album.schema, ws.album.field (unknown or missing field, wrong type, arc_template not an order profile),
 // ws.album.text, ws.album.track, ws.album.bible, ws.album.key, ws.album.size, ws.album.order_profile (MG-695:
-// order_profile not an order profile).
+// order_profile not an order profile), ws.album.relations.* (MG-759: the relation plan, see autonomous_album_plan.h).
 Status validateAlbum(const Album& a);
 Result<Album> albumFromJson(const Json& j);
 Json albumToJson(const Album& a);

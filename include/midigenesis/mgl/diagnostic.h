@@ -20,6 +20,24 @@ struct SourceLocation {
     bool operator==(const SourceLocation&) const = default;
 };
 
+// MG-750: one edit of a machine-applicable fix. Exactly one form: text form [start, end) UTF-8 byte span of the exact
+// input (BOM included) with `replacement` (pointer empty), or JSON form `pointer` (non-empty JSON pointer) with `value`.
+struct FixEdit {
+    std::size_t start = 0;
+    std::size_t end = 0;
+    std::string replacement;
+    std::string pointer;
+    std::string value;
+    bool operator==(const FixEdit&) const = default;
+};
+
+// MG-750: a fix offered with a diagnostic (never applied by validation): a one-line rationale and at least one edit.
+struct Fix {
+    std::string rationale;
+    std::vector<FixEdit> edits;
+    bool operator==(const Fix&) const = default;
+};
+
 struct Diagnostic {
     Severity severity = Severity::Error;
     std::string code;     // e.g. "mgl.schema.unknown_field"
@@ -27,6 +45,7 @@ struct Diagnostic {
     std::string path;     // JSON pointer for JSON input ("/tracks/0/engine"), empty for text input
     SourceLocation location;
     std::string hint;     // optional suggestion ("did you mean 'bass_octave'?")
+    std::vector<Fix> fixes;  // MG-750: offered fixes (at most one today); filled by mgl::attachFixes, empty by default
 };
 
 std::string severityName(Severity s);

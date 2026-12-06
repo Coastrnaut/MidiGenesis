@@ -1,0 +1,207 @@
+{
+  "key_evidence": "notes_only",
+  "note": "descriptors and guards, not quality judgements",
+  "outcome": "pass",
+  "pairs": [
+    {
+      "key": {
+        "declared": "dominant",
+        "measured": {
+          "after": "G major",
+          "before": "C major",
+          "fifths": 1,
+          "profile_distance": 0.409026
+        },
+        "outcome": "pass"
+      },
+      "pair": [
+        1,
+        2
+      ],
+      "tempo": {
+        "declared": {
+          "max": 1.0,
+          "min": 0.85,
+          "relation": "band"
+        },
+        "measured": {
+          "bpm_end": 123.999992,
+          "bpm_start": 113.000096,
+          "ratio": 0.911291
+        },
+        "outcome": "pass"
+      },
+      "tracks": [
+        "main-01",
+        "main-03"
+      ]
+    },
+    {
+      "key": {
+        "declared": "dominant",
+        "measured": {
+          "after": "D major",
+          "before": "G major",
+          "fifths": 1,
+          "profile_distance": 0.409026
+        },
+        "outcome": "pass"
+      },
+      "pair": [
+        2,
+        3
+      ],
+      "tempo": {
+        "declared": {
+          "max": 1.0,
+          "min": 0.85,
+          "relation": "band"
+        },
+        "measured": {
+          "bpm_end": 113.000096,
+          "bpm_start": 104.999921,
+          "ratio": 0.929202
+        },
+        "outcome": "pass"
+      },
+      "tracks": [
+        "main-03",
+        "main-02"
+      ]
+    }
+  ],
+  "plan_source": "album",
+  "schema": "mg.album.relations_report/1",
+  "seams": [
+    {
+      "cadence_subtype": "",
+      "metrics": {
+        "cadence_at_boundary": {
+          "band": null,
+          "outcome": "not_measured",
+          "reason": "unknown_phrase_end",
+          "value": null
+        },
+        "closing_long_note": {
+          "band": null,
+          "outcome": "measured",
+          "value": 1.0
+        },
+        "closing_tonic": {
+          "band": null,
+          "outcome": "measured",
+          "value": 1.0
+        },
+        "density_step": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.703704
+        },
+        "harmonic_continuity": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.0
+        },
+        "key_distance_fifths": {
+          "band": null,
+          "outcome": "measured",
+          "value": 1.0
+        },
+        "key_profile_distance": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.409026
+        },
+        "pitch_jump": {
+          "band": null,
+          "outcome": "measured",
+          "value": 5.0
+        },
+        "tempo_ratio": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.911291
+        }
+      },
+      "pair": [
+        1,
+        2
+      ],
+      "tracks": [
+        "main-01",
+        "main-03"
+      ],
+      "windows": {
+        "bars_after": 4,
+        "bars_before": 4,
+        "window_short": false
+      }
+    },
+    {
+      "cadence_subtype": "",
+      "metrics": {
+        "cadence_at_boundary": {
+          "band": null,
+          "outcome": "not_measured",
+          "reason": "unknown_phrase_end",
+          "value": null
+        },
+        "closing_long_note": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.0
+        },
+        "closing_tonic": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.0
+        },
+        "density_step": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.75
+        },
+        "harmonic_continuity": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.5
+        },
+        "key_distance_fifths": {
+          "band": null,
+          "outcome": "measured",
+          "value": 1.0
+        },
+        "key_profile_distance": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.409026
+        },
+        "pitch_jump": {
+          "band": null,
+          "outcome": "not_measured",
+          "reason": "no_melody_after",
+          "value": null
+        },
+        "tempo_ratio": {
+          "band": null,
+          "outcome": "measured",
+          "value": 0.929202
+        }
+      },
+      "pair": [
+        2,
+        3
+      ],
+      "tracks": [
+        "main-03",
+        "main-02"
+      ],
+      "windows": {
+        "bars_after": 4,
+        "bars_before": 4,
+        "window_short": false
+      }
+    }
+  ],
+  "window_bars": 4
+}

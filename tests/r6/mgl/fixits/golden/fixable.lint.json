@@ -1,0 +1,62 @@
+{
+  "errors": 0,
+  "findings": [
+    {
+      "column": 1,
+      "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+      "line": 3,
+      "message": "track 'T' runs engine bass_octav without REGISTER, so it may use the whole E1..G4 (28..67) range",
+      "path": "/tracks/0",
+      "rule": "lint.register.missing",
+      "section": "",
+      "severity": "warning",
+      "theme": "",
+      "track": "T"
+    }
+  ],
+  "ok": true,
+  "rulesRun": [
+    "lint.names.duplicate",
+    "lint.channels.budget",
+    "lint.range.role_gate",
+    "lint.register.engine_minimum",
+    "lint.register.missing",
+    "lint.theme.bar_sum",
+    "lint.theme.barline_crossing"
+  ],
+  "rulesSkipped": [
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.band.sustained_overlap"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.theme.loop_length"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.theme.section_length"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.theme.strong_beat_chord"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.directive.no_effect"
+    }
+  ],
+  "validation": [
+    {
+      "code": "mgl.sem.unknown_engine",
+      "column": 1,
+      "hint": "did you mean bass_octave?",
+      "line": 3,
+      "message": "engine 'bass_octav' is not a registered strategy",
+      "path": "/tracks/0/engine",
+      "severity": "error"
+    }
+  ],
+  "validationOk": false,
+  "warnings": 1
+}
