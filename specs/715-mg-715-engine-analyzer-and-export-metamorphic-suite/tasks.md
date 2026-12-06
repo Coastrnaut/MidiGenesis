@@ -42,3 +42,7 @@ files) after T002. MVP: Phases 1-3.
   T009, FR-007 T001-T008; SC-001..004 T004/T006/T008/T009). 0 critical, 0 high.
 - Medium (fixed): spec US3-AS4 said "at least two sections" while T007 needs three (with section 0 fixed, two sections
   only rotate to the identity); the spec now says three and names the inapplicable case.
+
+## Phase 7: Convergence
+
+- [ ] T011 Make the mgl_compile x enharmonic_respell counterexample name the expected and actual values (both SMF sizes and the first differing byte offset) in tests/r6/metamorphic/export/export_check.cpp per FR-005 (partial)
