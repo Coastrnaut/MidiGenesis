@@ -30,7 +30,7 @@ contracts/transcript-build.md, quickstart)
 
 ## Phase 5: Polish
 
-- [ ] T009 Regenerate any generated doc the change touches (governance/docs ctest on the slot build) and record the result in the feature notes
+- [X] T009 Regenerate any generated doc the change touches (governance/docs ctest on the slot build) and record the result in the feature notes
 
 ## Dependencies
 

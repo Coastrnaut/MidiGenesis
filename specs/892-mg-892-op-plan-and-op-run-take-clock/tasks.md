@@ -33,7 +33,7 @@ with `op.usage.unknown_option`).
 
 ## Phase 6: Polish
 
-- [ ] T010 Run the governance/docs ctest on the slot build and regenerate any generated doc the change touches
+- [X] T010 Run the governance/docs ctest on the slot build and regenerate any generated doc the change touches
 
 ## Dependencies
 
