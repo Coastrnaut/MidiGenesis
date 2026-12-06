@@ -16,6 +16,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/lint.h"
@@ -454,7 +455,8 @@ void addPlanCommands(Registry& r) {
     add(r, "plan lint", "parse, validation and lint findings of --mgl FILE with locations and fix hints (no song needed; errors exit 4 or 5)",
         false, cmdPlanLint,
         info(closed(mgl, "\"mgl\""), lintOutput, "read",
-             {{{"studio", "plan", "lint", "--mgl", "{song}", "--json"}, 0, "lint a plan file (an MGL song passes with errors 0)"}}, "none"),
+             {{{"studio", "plan", "lint", "--mgl", "{song}", "--json"}, 5,
+               "lint a plan file: a lint error (here the reference plan's BASS register outside its role gate) exits 5 with the located findings"}}, "none"),
         true);
 
     const std::string diffOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "from_hash", "to_hash",
@@ -464,8 +466,8 @@ void addPlanCommands(Registry& r) {
     add(r, "plan diff", "how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing", false,
         cmdPlanDiff,
         info(closed(branch + ", " + mgl, "\"mgl\""), diffOutput, "read",
-             {{{"studio", "plan", "diff", "--mgl", "{song}", "--input", "{song}", "--json"}, 0,
-               "the same plan over its own compile changes nothing"}},
+             {{{"studio", "plan", "diff", "--mgl", "{song}", "--input", "{song}", "--json"}, 5,
+               "a plan with a lint error is refused before any compile (exit 5); a clean plan prints the change by track and section"}},
              "optional"));
 
     const std::string applyOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "revision", "token",
@@ -481,8 +483,8 @@ void addPlanCommands(Registry& r) {
         info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"})js",
                     "\"mgl\""),
              applyOutput, "write",
-             {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 0,
-               "apply a plan to a copy of the song (dry run)"}},
+             {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 5,
+               "dry run on a copy: a plan with a lint error is refused (exit 5) and nothing is written"}},
              "required"));
 }
 

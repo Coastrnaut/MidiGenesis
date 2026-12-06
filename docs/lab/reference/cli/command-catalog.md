@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 16
+Catalog version: mg.studio.catalog/1 minor 20
 
-Commands: 16. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 20. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2120,6 +2120,606 @@ Output schema (`result`):
   "required": [
     "entries",
     "examined"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan show
+
+plan state (none | attached | detached), canonical plan text and detach reason of the head or --revision
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan show --input {song} --json` -> exit 0: the plan of the head of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "detach_reason": {
+      "type": "string"
+    },
+    "plan_state": {
+      "enum": [
+        "none",
+        "attached",
+        "detached"
+      ],
+      "type": "string"
+    },
+    "plan_text": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision",
+    "plan_state"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan lint
+
+parse, validation and lint findings of --mgl FILE with locations and fix hints (no song needed; errors exit 4 or 5)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan lint --mgl {song} --json` -> exit 5: lint a plan file: a lint error (here the reference plan's BASS register outside its role gate) exits 5 with the located findings
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "mgl"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "diagnostics": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "column": {
+            "type": "integer"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "note"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "parse",
+              "validation",
+              "lint",
+              "compile"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "code",
+          "severity",
+          "line",
+          "column",
+          "path",
+          "message",
+          "hint"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "errors": {
+      "type": "integer"
+    },
+    "file": {
+      "type": "string"
+    },
+    "lint_rules_run": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "lint_rules_skipped": {
+      "items": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "file",
+    "sha256",
+    "errors",
+    "warnings",
+    "diagnostics",
+    "lint_rules_run",
+    "lint_rules_skipped"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan diff
+
+how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan diff --mgl {song} --input {song} --json` -> exit 5: a plan with a lint error is refused before any compile (exit 5); a clean plan prints the change by track and section
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "mgl"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "change": {
+      "properties": {
+        "by_section": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "label": {
+                "type": "string"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "start_bar": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "label",
+              "start_bar",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "by_track": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "track": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "track",
+              "name",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "chords": {
+          "type": "integer"
+        },
+        "locks": {
+          "type": "integer"
+        },
+        "plan_changed": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "by_track",
+        "by_section",
+        "tracks",
+        "chords",
+        "sections",
+        "locks",
+        "plan_changed",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "file": {
+      "type": "string"
+    },
+    "from_hash": {
+      "type": "string"
+    },
+    "music_hash": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "to_hash": {
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "file",
+    "sha256",
+    "seed",
+    "from_hash",
+    "to_hash",
+    "music_hash",
+    "change",
+    "warnings"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan apply
+
+check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan apply --mgl {song} --input {song} --replace --dry-run --json` -> exit 5: dry run on a copy: a plan with a lint error is refused (exit 5) and nothing is written
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "replace": {
+      "description": "replace music that did not come from the current plan (--replace)",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "mgl"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "change": {
+      "properties": {
+        "by_section": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "label": {
+                "type": "string"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "start_bar": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "label",
+              "start_bar",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "by_track": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "track": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "track",
+              "name",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "chords": {
+          "type": "integer"
+        },
+        "locks": {
+          "type": "integer"
+        },
+        "plan_changed": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "by_track",
+        "by_section",
+        "tracks",
+        "chords",
+        "sections",
+        "locks",
+        "plan_changed",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "music_hash": {
+      "type": "string"
+    },
+    "plan_state": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    },
+    "versions": {
+      "type": "integer"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "file",
+    "sha256",
+    "seed",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash",
+    "music_hash",
+    "plan_state",
+    "versions",
+    "change",
+    "warnings"
   ],
   "type": "object"
 }
