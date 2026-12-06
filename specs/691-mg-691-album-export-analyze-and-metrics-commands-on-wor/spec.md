@@ -10,6 +10,25 @@
 C13-R1, C09-R4 (inventory.md; moves no claim reason). Spec Kit prompts: docs/lab/round6/prompts.md#r6-069. Basis:
 Pimentel et al. 2021, doi:10.1007/s10664-021-09961-9 (hidden state and out-of-order manual steps break reproducibility).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Where do the commands live? → A: `midigenesis_ws studio <group> <verb>`; the logic is in the Qt-free studio
+  command library (src/cli/studio_*.cpp), the persistent store (and the store opener the archive needs) is injected by
+  the `midigenesis_ws` studio host; `midigenesis` stays mg_core-only and gains no command. The Qt-free host
+  `midigenesis_studio_core` runs analyze, metrics and the deterministic exports on `--input`/`--mgl` files.
+- Q: How does this overlap with the legacy `midigenesis analyze`? → A: The legacy command keeps its current behaviour;
+  every Round 6 experiment uses `studio analyze --all [--seeds]` here, which also accepts `--mgl <file>` for scores
+  outside a workspace; there is no second registry-wide analyze implementation (both read the one registry report
+  engine).
+- Q: What does the archive contain? → A: The portable archive of the whole song workspace holding the revision,
+  without transcripts (and without local-only drafts) by default, as in the studio.
+- Q: Where may outputs be written? → A: Only into the `--out` folder outside the workspace; exports are derivatives
+  and never change a revision.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export an exact revision headless (Priority: P1)
