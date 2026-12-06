@@ -50,7 +50,9 @@ and the outcome.
 **Acceptance Scenarios**:
 
 1. **Given** planted realisations where k metric columns are independent noise, **When** the analysis runs, **Then**
-   the effective number is close to k, the interval contains it and the outcome is `support` (descriptive estimate).
+   the effective number is close to k, the interval is reported and the outcome is `support` (descriptive estimate).
+   The percentile interval of a ratio bounded above by the metric count can lie below the estimate (resampled
+   duplicate realisations add chance correlation); it is reported as achieved, never shifted.
 2. **Given** planted columns that are copies of one another, **When** the analysis runs, **Then** they form one
    cluster at |rho| >= 0.8, are named as redundancy partners, and the effective number drops accordingly.
 3. **Given** a duplicated-metric control that does not reach |rho| = 1 with its source (planted by a defect in the

@@ -186,3 +186,11 @@ set_tests_properties(research.r6_e36 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e41 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e41/test_e41.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e41 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e41: OK" TIMEOUT 600)
+
+# MG-801 (R6-149): E44 effective number of metrics (scripts/experiments/e44/analysis.py) on a simulated studio CLI
+# (planted independent, copied, unknown and constant columns; a broken duplicated-metric control; a synthetic recorded
+# corpus), the fast bootstrap ratio checked equal to the MG-718 toolkit, and a dry run of the real E44 entry bounded to
+# three songs, two seeds and a few resamples with the slot binaries. Offline, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e44 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e44/test_e44.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e44 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e44: OK" TIMEOUT 600)
