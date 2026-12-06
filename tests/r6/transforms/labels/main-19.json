@@ -1,7 +1,7 @@
 {
  "compile_seed": 20261203,
  "generator_version": 1,
- "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+ "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
  "plantings": [
   {
    "changes": {
@@ -13,7 +13,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 1,
    "occurrences": [
     {
@@ -27,35 +27,35 @@
        "pitch": 67,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 71,
        "role": "motif",
        "start": 2400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 2640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 2880,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 64,
        "role": "motif",
        "start": 3360,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -65,7 +65,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "05b770879e9b4085fb6a4f9a4f3e86c58df4aea9d2f9f22c56fd48993104ae3f",
+   "output_sha256": "dc9e5de623eae4d0443cecfe6d3b611f7fd130093900279e97170b57b1526699",
    "params": {
     "semitones": 2
    },
@@ -83,31 +83,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -126,7 +126,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 2,
    "occurrences": [
     {
@@ -140,35 +140,35 @@
        "pitch": 69,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 73,
        "role": "motif",
        "start": 2400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 71,
        "role": "motif",
        "start": 2640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 69,
        "role": "motif",
        "start": 2880,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 66,
        "role": "motif",
        "start": 3360,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -178,7 +178,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "aff257bb29828dbbc5b0b945d9b261c844e211d111661383cd09c932933018ba",
+   "output_sha256": "89e463fc0c7c270230ab9d6aa2f1e65769207e649c022590bbd968553f219946",
    "params": {
     "semitones": 4
    },
@@ -196,31 +196,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -239,7 +239,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 3,
    "occurrences": [
     {
@@ -253,35 +253,35 @@
        "pitch": 70,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 74,
        "role": "motif",
        "start": 2400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 72,
        "role": "motif",
        "start": 2640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 70,
        "role": "motif",
        "start": 2880,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 3360,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -291,7 +291,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "c76a66fca199d18d92ee597946cca97efc195bb0458d88645def0f82f3ea87f1",
+   "output_sha256": "59ed7373000e1f495afbf155d331db12ab2994d5cdccb1f73ee7ecddb29b512f",
    "params": {
     "semitones": 5
    },
@@ -309,31 +309,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -352,7 +352,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 4,
    "occurrences": [
     {
@@ -366,35 +366,35 @@
        "pitch": 72,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 76,
        "role": "motif",
        "start": 2400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 74,
        "role": "motif",
        "start": 2640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 72,
        "role": "motif",
        "start": 2880,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 69,
        "role": "motif",
        "start": 3360,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -404,7 +404,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "e2006e8d6deba4fe52012999aef287987ccbd410b8e8ae1c486586883c28587a",
+   "output_sha256": "0391b06cdb2d6152f3dccb25681c593947e1f0fbab887980315bf311eb445d62",
    "params": {
     "semitones": 7
    },
@@ -422,31 +422,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -465,7 +465,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 1,
    "occurrences": [
     {
@@ -479,35 +479,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 34560,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 35040,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 35280,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 64,
        "role": "motif",
        "start": 35520,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 62,
        "role": "motif",
        "start": 36240,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_2",
@@ -517,7 +517,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "5d46c4be13ee0d4ce5104e70e21d742d12478b51c56db2b381f1173ef652784d",
+   "output_sha256": "4cb4713a24b1a00d54440477d0cbfcf63d0269c6a7090912037a45a9bde0411d",
    "params": {
     "changed": 2,
     "fraction": "1/4",
@@ -542,31 +542,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -585,7 +585,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 2,
    "occurrences": [
     {
@@ -599,35 +599,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 34560,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 69,
        "role": "motif",
        "start": 35040,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 36000,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 64,
        "role": "motif",
        "start": 36240,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 62,
        "role": "motif",
        "start": 36960,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_2",
@@ -637,7 +637,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "9c250f5421af0e5f03a19c77c71185e32d00a544abcb569b46afbbc6839cbec9",
+   "output_sha256": "80031f96f08f96924d747c19972de3ac1bf08c18e7009e0ef335f1292ecc6966",
    "params": {
     "changed": 3,
     "fraction": "2/4",
@@ -662,31 +662,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -705,7 +705,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 3,
    "occurrences": [
     {
@@ -719,35 +719,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 34560,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 69,
        "role": "motif",
        "start": 35520,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 36480,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 64,
        "role": "motif",
        "start": 36720,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 62,
        "role": "motif",
        "start": 37440,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_2",
@@ -757,7 +757,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "8cab09c0bf4e3c9616df32fbd8f2616912027f5e50de5a5664aab6ec51927d6e",
+   "output_sha256": "eb8b07bdffd6dd59c2145e6bcff28afeb7ca39316b24262a66dfab37c2f7f303",
    "params": {
     "changed": 4,
     "fraction": "3/4",
@@ -782,31 +782,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -826,7 +826,7 @@
       "start": 15360,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -834,7 +834,7 @@
       "start": 15840,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -842,7 +842,7 @@
       "start": 16080,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -850,7 +850,7 @@
       "start": 16320,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -858,7 +858,7 @@
       "start": 16800,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -866,7 +866,7 @@
       "start": 17280,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      }
     ]
    },
@@ -874,7 +874,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 4,
    "occurrences": [
     {
@@ -888,35 +888,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 13440,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 69,
        "role": "motif",
        "start": 14400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 15360,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 64,
        "role": "motif",
        "start": 15840,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 62,
        "role": "motif",
        "start": 16560,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -926,7 +926,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "371fd07377848b656f3d60a7780d901b0657bc48d1981c39e035c93e1cf1377d",
+   "output_sha256": "62a98fdaf9ab7578554de4d986be74355f6d6df5166031701b8cdc73f7aedea2",
    "params": {
     "changed": 5,
     "fraction": "4/4",
@@ -951,31 +951,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -995,7 +995,7 @@
       "start": 55680,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1003,7 +1003,7 @@
       "start": 56160,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1011,7 +1011,7 @@
       "start": 56400,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1019,7 +1019,7 @@
       "start": 56640,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1027,7 +1027,7 @@
       "start": 57120,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      }
     ]
    },
@@ -1035,7 +1035,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 1,
    "occurrences": [
     {
@@ -1049,42 +1049,42 @@
        "pitch": 67,
        "role": "ornament",
        "start": 55680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 360,
        "pitch": 65,
        "role": "motif",
        "start": 55800,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 56160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 56400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 56640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 57120,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "HOOK_2",
@@ -1094,7 +1094,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "6bf545e1ee88036a47fa02caa0daed8f1873910f138a6fd29bae4111d2aa06ec",
+   "output_sha256": "9b47f13d11e7316968e01b933b0109c0f170d5f6aee684502809fe246bff8a91",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1114,31 +1114,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 19200,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 19680,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 19920,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 20160,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 20640,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 19200,
@@ -1158,7 +1158,7 @@
       "start": 55680,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1166,7 +1166,7 @@
       "start": 56160,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1174,7 +1174,7 @@
       "start": 56400,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1182,7 +1182,7 @@
       "start": 56640,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1190,7 +1190,7 @@
       "start": 57120,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      }
     ]
    },
@@ -1198,7 +1198,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 2,
    "occurrences": [
     {
@@ -1212,49 +1212,49 @@
        "pitch": 67,
        "role": "ornament",
        "start": 55680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 360,
        "pitch": 65,
        "role": "motif",
        "start": 55800,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 56160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 69,
        "role": "ornament",
        "start": 56400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 67,
        "role": "motif",
        "start": 56520,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 56640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 57120,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "HOOK_2",
@@ -1264,7 +1264,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "e6bc9be79a040bc20b748aa563ffa781b58294758065e4e1a1bd8442e69f366a",
+   "output_sha256": "8629f0d76f454159c8c6c7befa70c406ca6d8cbeb53cc12a77b403d8d3e6ef12",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1284,31 +1284,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 19200,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 19680,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 19920,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 20160,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 20640,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 19200,
@@ -1328,7 +1328,7 @@
       "start": 55680,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1336,7 +1336,7 @@
       "start": 56160,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1344,7 +1344,7 @@
       "start": 56400,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1352,7 +1352,7 @@
       "start": 56640,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1360,7 +1360,7 @@
       "start": 57120,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      }
     ]
    },
@@ -1368,7 +1368,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 3,
    "occurrences": [
     {
@@ -1382,56 +1382,56 @@
        "pitch": 67,
        "role": "ornament",
        "start": 55680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 360,
        "pitch": 65,
        "role": "motif",
        "start": 55800,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 71,
        "role": "ornament",
        "start": 56160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 69,
        "role": "motif",
        "start": 56280,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 69,
        "role": "ornament",
        "start": 56400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 67,
        "role": "motif",
        "start": 56520,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 56640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 57120,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "HOOK_2",
@@ -1441,7 +1441,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "df5d5fcfcb010b1294c488959f2c0bfd9abda72b03375c4816104510bce83954",
+   "output_sha256": "07d7c7205b5c022c32c05951b18b4488a57a6dd39634721790b6ef1d13334c87",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1461,31 +1461,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 19200,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 19680,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 19920,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 20160,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 20640,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 19200,
@@ -1505,7 +1505,7 @@
       "start": 55680,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1513,7 +1513,7 @@
       "start": 56160,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
@@ -1521,7 +1521,7 @@
       "start": 56400,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1529,7 +1529,7 @@
       "start": 56640,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
@@ -1537,7 +1537,7 @@
       "start": 57120,
       "track": "LEAD",
       "track_id": 4,
-      "velocity": 103
+      "velocity": 90
      }
     ]
    },
@@ -1545,7 +1545,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 4,
    "occurrences": [
     {
@@ -1559,63 +1559,63 @@
        "pitch": 67,
        "role": "ornament",
        "start": 55680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 360,
        "pitch": 65,
        "role": "motif",
        "start": 55800,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 71,
        "role": "ornament",
        "start": 56160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 69,
        "role": "motif",
        "start": 56280,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 69,
        "role": "ornament",
        "start": 56400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 67,
        "role": "motif",
        "start": 56520,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 120,
        "pitch": 67,
        "role": "ornament",
        "start": 56640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 360,
        "pitch": 65,
        "role": "motif",
        "start": 56760,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 57120,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "HOOK_2",
@@ -1625,7 +1625,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "7e145cdfb821d5ceb283331da70b52e7dcfbb1d5a643e4c04607d17147f478e4",
+   "output_sha256": "3906935424265a94e61b42794445edc14c848416678e523a9bf1b43959337d3b",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1645,31 +1645,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 19200,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 19680,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 19920,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 20160,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 20640,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 19200,
@@ -1689,7 +1689,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 94
+      "velocity": 82
      },
      {
       "duration": 930,
@@ -1697,7 +1697,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 89
+      "velocity": 77
      },
      {
       "duration": 930,
@@ -1705,7 +1705,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 87
+      "velocity": 76
      },
      {
       "duration": 930,
@@ -1713,7 +1713,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 93
+      "velocity": 81
      },
      {
       "duration": 930,
@@ -1721,7 +1721,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      },
      {
       "duration": 930,
@@ -1729,7 +1729,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 90
+      "velocity": 78
      },
      {
       "duration": 930,
@@ -1737,7 +1737,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 92
+      "velocity": 80
      },
      {
       "duration": 930,
@@ -1745,7 +1745,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      }
     ]
    },
@@ -1753,7 +1753,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 1,
    "occurrences": [
     {
@@ -1767,35 +1767,35 @@
        "pitch": 53,
        "role": "motif",
        "start": 51840,
-       "velocity": 84
+       "velocity": 79
       },
       {
        "duration": 240,
        "pitch": 57,
        "role": "motif",
        "start": 52320,
-       "velocity": 84
+       "velocity": 79
       },
       {
        "duration": 240,
        "pitch": 55,
        "role": "motif",
        "start": 52560,
-       "velocity": 84
+       "velocity": 79
       },
       {
        "duration": 480,
        "pitch": 53,
        "role": "motif",
        "start": 52800,
-       "velocity": 84
+       "velocity": 79
       },
       {
        "duration": 480,
        "pitch": 50,
        "role": "motif",
        "start": 53280,
-       "velocity": 84
+       "velocity": 79
       }
      ],
      "section": "HOOK_2",
@@ -1805,7 +1805,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "ef5c0c037993e08ef7f502ce01c39c164d934a2a05eac9870e8cfe0f861eeecf",
+   "output_sha256": "101df9b10c1c44e23b4a96df91e0eee14fb3cd9923add73a834ec5a9d1eb106e",
    "params": {
     "octave_shift": -12,
     "velocity_offset": 0
@@ -1824,31 +1824,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -1868,7 +1868,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 94
+      "velocity": 82
      },
      {
       "duration": 930,
@@ -1876,7 +1876,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 89
+      "velocity": 77
      },
      {
       "duration": 930,
@@ -1884,7 +1884,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 87
+      "velocity": 76
      },
      {
       "duration": 930,
@@ -1892,7 +1892,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 93
+      "velocity": 81
      },
      {
       "duration": 930,
@@ -1900,7 +1900,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      },
      {
       "duration": 930,
@@ -1908,7 +1908,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 90
+      "velocity": 78
      },
      {
       "duration": 930,
@@ -1916,7 +1916,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 92
+      "velocity": 80
      },
      {
       "duration": 930,
@@ -1924,7 +1924,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      }
     ]
    },
@@ -1932,7 +1932,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 2,
    "occurrences": [
     {
@@ -1946,35 +1946,35 @@
        "pitch": 53,
        "role": "motif",
        "start": 51840,
-       "velocity": 74
+       "velocity": 69
       },
       {
        "duration": 240,
        "pitch": 57,
        "role": "motif",
        "start": 52320,
-       "velocity": 74
+       "velocity": 69
       },
       {
        "duration": 240,
        "pitch": 55,
        "role": "motif",
        "start": 52560,
-       "velocity": 74
+       "velocity": 69
       },
       {
        "duration": 480,
        "pitch": 53,
        "role": "motif",
        "start": 52800,
-       "velocity": 74
+       "velocity": 69
       },
       {
        "duration": 480,
        "pitch": 50,
        "role": "motif",
        "start": 53280,
-       "velocity": 74
+       "velocity": 69
       }
      ],
      "section": "HOOK_2",
@@ -1984,7 +1984,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "b61d4c82d31a6f79df10dcf957b93110e4642da50d35dd366a3c124d2b8f3969",
+   "output_sha256": "bad8b5f462f454c72f3ce32da029c67661837945a00fdbed028a1d8020254723",
    "params": {
     "octave_shift": -12,
     "velocity_offset": -10
@@ -2003,31 +2003,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -2047,7 +2047,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 94
+      "velocity": 82
      },
      {
       "duration": 930,
@@ -2055,7 +2055,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 89
+      "velocity": 77
      },
      {
       "duration": 930,
@@ -2063,7 +2063,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 87
+      "velocity": 76
      },
      {
       "duration": 930,
@@ -2071,7 +2071,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 93
+      "velocity": 81
      },
      {
       "duration": 930,
@@ -2079,7 +2079,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      },
      {
       "duration": 930,
@@ -2087,7 +2087,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 90
+      "velocity": 78
      },
      {
       "duration": 930,
@@ -2095,7 +2095,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 92
+      "velocity": 80
      },
      {
       "duration": 930,
@@ -2103,7 +2103,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      }
     ]
    },
@@ -2111,7 +2111,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 3,
    "occurrences": [
     {
@@ -2125,35 +2125,35 @@
        "pitch": 53,
        "role": "motif",
        "start": 51840,
-       "velocity": 64
+       "velocity": 59
       },
       {
        "duration": 240,
        "pitch": 57,
        "role": "motif",
        "start": 52320,
-       "velocity": 64
+       "velocity": 59
       },
       {
        "duration": 240,
        "pitch": 55,
        "role": "motif",
        "start": 52560,
-       "velocity": 64
+       "velocity": 59
       },
       {
        "duration": 480,
        "pitch": 53,
        "role": "motif",
        "start": 52800,
-       "velocity": 64
+       "velocity": 59
       },
       {
        "duration": 480,
        "pitch": 50,
        "role": "motif",
        "start": 53280,
-       "velocity": 64
+       "velocity": 59
       }
      ],
      "section": "HOOK_2",
@@ -2163,7 +2163,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "af7cc58f3f5e02b34491b1c20ace33ac44c6e7632e706b25f22f3e41f0657491",
+   "output_sha256": "f996d7292b34bae32c665775f73f3d3e21b69dd653d326f4be945e1fbcf0702c",
    "params": {
     "octave_shift": -12,
     "velocity_offset": -20
@@ -2182,31 +2182,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -2226,7 +2226,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 94
+      "velocity": 82
      },
      {
       "duration": 930,
@@ -2234,7 +2234,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 89
+      "velocity": 77
      },
      {
       "duration": 930,
@@ -2242,7 +2242,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 87
+      "velocity": 76
      },
      {
       "duration": 930,
@@ -2250,7 +2250,7 @@
       "start": 51840,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 93
+      "velocity": 81
      },
      {
       "duration": 930,
@@ -2258,7 +2258,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      },
      {
       "duration": 930,
@@ -2266,7 +2266,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 90
+      "velocity": 78
      },
      {
       "duration": 930,
@@ -2274,7 +2274,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 92
+      "velocity": 80
      },
      {
       "duration": 930,
@@ -2282,7 +2282,7 @@
       "start": 52800,
       "track": "KEYS",
       "track_id": 3,
-      "velocity": 95
+      "velocity": 83
      }
     ]
    },
@@ -2290,7 +2290,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 4,
    "occurrences": [
     {
@@ -2304,35 +2304,35 @@
        "pitch": 53,
        "role": "motif",
        "start": 51840,
-       "velocity": 54
+       "velocity": 49
       },
       {
        "duration": 240,
        "pitch": 57,
        "role": "motif",
        "start": 52320,
-       "velocity": 54
+       "velocity": 49
       },
       {
        "duration": 240,
        "pitch": 55,
        "role": "motif",
        "start": 52560,
-       "velocity": 54
+       "velocity": 49
       },
       {
        "duration": 480,
        "pitch": 53,
        "role": "motif",
        "start": 52800,
-       "velocity": 54
+       "velocity": 49
       },
       {
        "duration": 480,
        "pitch": 50,
        "role": "motif",
        "start": 53280,
-       "velocity": 54
+       "velocity": 49
       }
      ],
      "section": "HOOK_2",
@@ -2342,7 +2342,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "ed1ab147a568c1e1ca95cc642b74cbe1f6051a87a299d2faa09acd76429cbada",
+   "output_sha256": "d6faefce3f481f0e2ece790167b5a39d5487cd251be3daa98a12f25192848f19",
    "params": {
     "octave_shift": -12,
     "velocity_offset": -30
@@ -2361,31 +2361,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 26880,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 27360,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 27600,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 27840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 28320,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 26880,
@@ -2459,7 +2459,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 1,
    "occurrences": [
     {
@@ -2473,35 +2473,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 67200,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 67680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 67920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 64,
        "role": "motif",
        "start": 68160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 68640,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "OUTRO",
@@ -2511,7 +2511,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "601880980b00b832ea3a2aa2421313daa73d5d3a006154e2351649a2daa45014",
+   "output_sha256": "bbee37dd9aa185425f8a9901d587b4c7c91a767eeff2f312fff7622e4e19dd23",
    "params": {
     "root_shift": 9,
     "substitution": "relative"
@@ -2530,31 +2530,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -2655,7 +2655,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 2,
    "occurrences": [
     {
@@ -2669,35 +2669,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 67200,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 67680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 67920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 64,
        "role": "motif",
        "start": 68160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 68640,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "OUTRO",
@@ -2707,7 +2707,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "b3603fbf128e59a3c8d591130c7a7da245d7f402a13bfdd22c818f3dea0caf4e",
+   "output_sha256": "b7ff1a0d216d0245ed06afcbb4a2855b4bce103c67ab35151af8204c765e82e0",
    "params": {
     "root_shift": 4,
     "substitution": "mediant"
@@ -2726,31 +2726,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -2842,7 +2842,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 3,
    "occurrences": [
     {
@@ -2856,35 +2856,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 67200,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 67680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 67920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 64,
        "role": "motif",
        "start": 68160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 68640,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "OUTRO",
@@ -2894,7 +2894,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "a09ef008cf46adf19347dcddee2cb5aaf707a956757c1bcc433bada2e6290e52",
+   "output_sha256": "c084de3e96629fad6c394dd445eb73b2dc176848a4aec314b5be93ce427cbd57",
    "params": {
     "root_shift": 5,
     "substitution": "subdominant"
@@ -2913,31 +2913,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -3020,7 +3020,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 4,
    "occurrences": [
     {
@@ -3034,35 +3034,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 67200,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 67680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 67920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 64,
        "role": "motif",
        "start": 68160,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 62,
        "role": "motif",
        "start": 68640,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "OUTRO",
@@ -3072,7 +3072,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "2f5b7b3314ba09bdae4eb62f642cdb771288692627a876f2505cf85a48bc0120",
+   "output_sha256": "17c68a05dcbfc77f286798e28e4a8248103e2997305f8818b7fb071122cbc7e3",
    "params": {
     "root_shift": 6,
     "substitution": "tritone"
@@ -3091,31 +3091,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 59520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 60000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 60240,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 60480,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 60960,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 59520,
@@ -3134,7 +3134,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 1,
    "occurrences": [
     {
@@ -3148,28 +3148,28 @@
        "pitch": 65,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 2400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 2640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 2880,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -3179,7 +3179,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "5a193060ad3dda48bc72494058c6e4f7ab84fe2ce869cdfd45b599ea9de63875",
+   "output_sha256": "51d7423aa694bb9cba6ad463241b626e177637dcb05588c5f2b7a26f4f819a16",
    "params": {
     "keep": "3/4",
     "kept_notes": 4,
@@ -3199,31 +3199,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 23040,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 23520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 23760,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 24000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 24480,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 23040,
@@ -3242,7 +3242,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 2,
    "occurrences": [
     {
@@ -3256,21 +3256,21 @@
        "pitch": 65,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 2400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 2640,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -3280,7 +3280,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "2d0bd3a317c6676cbc6058c549eee68076c65b3e03777ec4eb02c17137902ee8",
+   "output_sha256": "48149f3617bb7f8407ab5185abaab38d3afec97211c8b44c41409299d6d3a231",
    "params": {
     "keep": "2/3",
     "kept_notes": 3,
@@ -3300,31 +3300,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 23040,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 23520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 23760,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 24000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 24480,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 23040,
@@ -3343,7 +3343,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 3,
    "occurrences": [
     {
@@ -3357,21 +3357,21 @@
        "pitch": 65,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 69,
        "role": "motif",
        "start": 2400,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 240,
        "pitch": 67,
        "role": "motif",
        "start": 2640,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -3381,7 +3381,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "2d0bd3a317c6676cbc6058c549eee68076c65b3e03777ec4eb02c17137902ee8",
+   "output_sha256": "48149f3617bb7f8407ab5185abaab38d3afec97211c8b44c41409299d6d3a231",
    "params": {
     "keep": "1/2",
     "kept_notes": 3,
@@ -3401,31 +3401,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 23040,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 23520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 23760,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 24000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 24480,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 23040,
@@ -3444,7 +3444,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 4,
    "occurrences": [
     {
@@ -3458,14 +3458,14 @@
        "pitch": 67,
        "role": "motif",
        "start": 1920,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 2160,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -3475,7 +3475,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "4ac473cf4e40483c4a7994fd83843feaac63da2502e504fc4024517a6ff5db40",
+   "output_sha256": "eefc8a5285fe328d2cf13f02951123a918d6b3aad57ef16d840d1ba627ef0857",
    "params": {
     "keep": "1/3",
     "kept_notes": 2,
@@ -3495,31 +3495,31 @@
       "duration": 480,
       "pitch": 65,
       "start": 23040,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 23520,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 23760,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 65,
       "start": 24000,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 24480,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 23040,
@@ -3538,7 +3538,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 1,
    "occurrences": [
     {
@@ -3552,35 +3552,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 5760,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 360,
        "pitch": 69,
        "role": "motif",
        "start": 6480,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 360,
        "pitch": 67,
        "role": "motif",
        "start": 6840,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 64,
        "role": "motif",
        "start": 7200,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 62,
        "role": "motif",
        "start": 7920,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -3590,7 +3590,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "1c8a520fe61d042d40a062cdacf08edec9638969cd4ccb719d28dcb2102d7840",
+   "output_sha256": "18cf0f9bac0a77b8d6c5922dbb4bb81b3375d9adf9071c1a7e290a11076c6b67",
    "params": {
     "factor": "3/2"
    },
@@ -3608,31 +3608,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 51840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 52320,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 52560,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 52800,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 53280,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 51840,
@@ -3651,7 +3651,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 2,
    "occurrences": [
     {
@@ -3665,35 +3665,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 5760,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 69,
        "role": "motif",
        "start": 6720,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 7200,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 64,
        "role": "motif",
        "start": 7680,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 960,
        "pitch": 62,
        "role": "motif",
        "start": 8640,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "VERSE_1",
@@ -3703,7 +3703,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "223cb4ce8b9ef818c9548212edbd6d7483038bae09af7026f22efc5040e7bf4f",
+   "output_sha256": "be2e5e5cdef85174bd3dfd8414e0e49a2f78c7731e607b884b8ad9cc3aa3b454",
    "params": {
     "factor": "2/1"
    },
@@ -3721,31 +3721,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 51840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 52320,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 52560,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 52800,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 53280,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 51840,
@@ -3764,7 +3764,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 3,
    "occurrences": [
     {
@@ -3778,35 +3778,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 61440,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 600,
        "pitch": 69,
        "role": "motif",
        "start": 62640,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 600,
        "pitch": 67,
        "role": "motif",
        "start": 63240,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 1200,
        "pitch": 64,
        "role": "motif",
        "start": 63840,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 1200,
        "pitch": 62,
        "role": "motif",
        "start": 65040,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "OUTRO",
@@ -3816,7 +3816,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "db7124434584164d7706c6b7296cb57d62e5d9853b587dbb3199cc62c9b098ce",
+   "output_sha256": "305cbd9c39c4d67b4ec42564dfb1a2d2904f8184095d115662c1f5eda064f70c",
    "params": {
     "factor": "5/2"
    },
@@ -3834,31 +3834,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 51840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 52320,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 52560,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 52800,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 53280,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 51840,
@@ -3877,7 +3877,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "cc5ee116db49136e17016494c439970ce881b471a5ad788284de9e8e6890ebf9",
+   "input_sha256": "af8efab5f700ba63f2df642dd767fc50bb6eb81309201993c5d9d2351369fb8c",
    "level": 4,
    "occurrences": [
     {
@@ -3891,35 +3891,35 @@
        "pitch": 64,
        "role": "motif",
        "start": 61440,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 69,
        "role": "motif",
        "start": 62880,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 720,
        "pitch": 67,
        "role": "motif",
        "start": 63600,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 1440,
        "pitch": 64,
        "role": "motif",
        "start": 64320,
-       "velocity": 103
+       "velocity": 90
       },
       {
        "duration": 1440,
        "pitch": 62,
        "role": "motif",
        "start": 65760,
-       "velocity": 103
+       "velocity": 90
       }
      ],
      "section": "OUTRO",
@@ -3929,7 +3929,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "2c4b16a1feddaf0fed4f9e82b076a3cc864f63e054e1a8b91a30230b03982f0f",
+   "output_sha256": "54286dfa1a2628850b4762821f8074c4f375b48b0355318c9d8ff401e1ed0891",
    "params": {
     "factor": "3/1"
    },
@@ -3947,31 +3947,31 @@
       "duration": 480,
       "pitch": 64,
       "start": 51840,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 69,
       "start": 52320,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 240,
       "pitch": 67,
       "start": 52560,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 64,
       "start": 52800,
-      "velocity": 103
+      "velocity": 90
      },
      {
       "duration": 480,
       "pitch": 62,
       "start": 53280,
-      "velocity": 103
+      "velocity": 90
      }
     ],
     "start_tick": 51840,
