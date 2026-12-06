@@ -73,6 +73,21 @@ def find(obj, key, default=None):
     return default
 
 
+def metric_values(env):
+    """{metric id: {"normalised": value}} from studio analyze: `report.metrics` is a list of {id, value, unknown}."""
+    report = find(env, "report")
+    m = report.get("metrics") if isinstance(report, dict) else find(env, "metrics")
+    if isinstance(m, list):
+        m = {e.get("id"): {"normalised": None if e.get("unknown") else e.get("value")} for e in m if isinstance(e, dict)}
+    return m or {}
+
+
+def fallback_warning(w):
+    """A TRANSITION engine fallback: studio prints warnings as text ("input: mgl.compile.engine_fallback: ...")."""
+    text = w if isinstance(w, str) else json.dumps(w)
+    return "mgl.compile.engine_fallback" in text and "TRANSITION" in text
+
+
 def defined_mean(values):
     v = [x for x in values if x is not None]
     return sum(v) / len(v) if v else None
@@ -205,12 +220,11 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
         "scope": seams.get("cadence_scope"), "default_scope": seams_default.get("cadence_scope"),
         "sep1": seams.get("voice_separation") == "sep/1" or "sep/1" in (seams.get("cadence_scope_flags") or []),
         "boundaries": boundary_rows(seams, smf_bytes, problems),
-        "metrics": {k: v.get("normalised") for k, v in (find(envs[1], "metrics") or {}).items()
+        "metrics": {k: v.get("normalised") for k, v in metric_values(envs[1]).items()
                     if not k.startswith("seam.") and isinstance(v, dict)
                     and isinstance(v.get("normalised"), (int, float)) and not isinstance(v.get("normalised"), bool)},
         "transition_counts": find(envs[1], "transition_counts") or {},
-        "transition_fallback": any(isinstance(w, dict) and w.get("code") == "mgl.compile.engine_fallback"
-                                   and "TRANSITION" in json.dumps(w) for w in find(envs[1], "warnings") or []),
+        "transition_fallback": any(fallback_warning(w) for w in find(envs[1], "warnings") or []),
         "density_problems": problems, "mg766_differs": None,
     }
     if mode == "boundary-aware":

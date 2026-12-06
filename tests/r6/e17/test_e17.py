@@ -133,8 +133,9 @@ class Sim:
                 self.plant_route(song, seed, mode, "snapshot", env, variant)
             return 0, env
         unhum = opt.get("--humanize") == "off"  # the .mgl route never humanises: both calls report humanize off
-        env = {"ok": True, "result": {"seams": seams(song, mode, variant), "metrics": {
-            "seam.pitch_jump": {"normalised": 0.4}, "m.flow": {"normalised": 0.51 if mode == "boundary-aware" else 0.5}},
+        env = {"ok": True, "result": {"seams": seams(song, mode, variant), "report": {"metrics": [  # the real shape
+            {"id": "seam.pitch_jump", "value": 0.4, "unknown": False},
+            {"id": "m.flow", "value": 0.51 if mode == "boundary-aware" else 0.5, "unknown": False}]},
             "realisation": dict(real),
             "transition_counts": {"transition.tr_lift": 3 if variant and mode == "boundary-aware" else 0},
             "warnings": []}}
@@ -374,7 +375,7 @@ def main() -> int:
 
     def fallback(song, seed, mode, kind, env, variant):
         if variant and song == "main-10":
-            env["result"]["warnings"] = [{"code": "mgl.compile.engine_fallback", "section": "TRANSITION"}]
+            env["warnings"] = ["input: mgl.compile.engine_fallback: TRANSITION in CHORUS fell back"]  # studio text form
     res, sim = run(mod, plant=fallback, variants=lambda t: holder.update(h=plant_variants(t)))
     expect(res["exploratory"]["status"] == "refused", "set hash differs from the registered value -> refused")
     mod.VARIANT_SET_SHA256 = None
