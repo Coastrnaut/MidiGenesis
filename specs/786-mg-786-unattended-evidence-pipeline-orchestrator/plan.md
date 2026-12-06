@@ -26,7 +26,7 @@ docs/lab/engineering/rounds/round6/results/E-NN/
 **Performance Goals**: each named test under 300 s on the slot machine
 **Constraints**: offline, 0 USD, R6-061 exit classes only (0, 2, 3, 5), deterministic plan bytes, no home-directory
 path in the plan or summary, mg_core untouched
-**Scale/Scope**: 43 registered entries; one script, one registry, four tests
+**Scale/Scope**: 42 registered entries; one script, one registry, four tests
 
 ## Constitution Check
 

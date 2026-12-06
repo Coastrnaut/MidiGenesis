@@ -182,7 +182,7 @@ manifest whose reuse key differs in one field.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 100% of preregistered entries appear exactly once in the registry (43 of 43 at the time of writing).
+- **SC-001**: 100% of preregistered entries appear exactly once in the registry (42 of 42 at the time of writing).
 - **SC-002**: Two dry-run plans of the same inputs are byte-identical (2 of 2 invocations).
 - **SC-003**: 0 processes are started for an entry whose cost class is not offline.
 - **SC-004**: An entry with a matching manifest starts 0 runner processes; an entry with one differing key field is

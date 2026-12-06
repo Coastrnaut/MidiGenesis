@@ -671,6 +671,13 @@ class Run:
         return self.finish(res, EXIT_REFUSED if res["outcome"] == "not_run" else EXIT_OK)
 
 
+def ctx_rel(root: Path, p: Path) -> str:
+    try:
+        return p.relative_to(root).as_posix()
+    except ValueError:
+        return p.name
+
+
 def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -719,9 +726,10 @@ def main(argv) -> int:
     tree = (head.strip() if head else None, status is not None and status.strip() == "",
             "not a git tree" if status is None else ("uncommitted changes" if status.strip() else "clean"))
     if mode == "registered":
-        out_dir = root / RESULTS / f"E-{nn}"
+        # MG-786: a pipeline re-run names its own --out folder, so a committed result is never overwritten
+        out_dir = Path(a.out).resolve() if a.out else root / RESULTS / f"E-{nn}"
         if (out_dir / "result.json").is_file():
-            print(f"error: a recorded result exists in {RESULTS}/E-{nn}; a recorded outcome is never re-run",
+            print(f"error: a recorded result exists in {ctx_rel(root, out_dir)}; a recorded outcome is never re-run",
                   file=sys.stderr)
             return EXIT_REFUSED
     else:
