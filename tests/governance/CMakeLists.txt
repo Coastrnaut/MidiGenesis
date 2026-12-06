@@ -105,6 +105,15 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>")
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)
+    # MG-706 (R6-126): automatic preregistration-deviation report in scripts/experiments/run_experiment.py; planted runs
+    # for the Round 5 classes D1-D10 and the plan items X1-X6 (tests/r6/stats/planted_deviations), and the runner
+    # integration (generated section, hand notes kept, round summary, exit codes) on a planted root
+    foreach(_mg_r6_dev IN ITEMS planted report)
+        add_test(NAME governance.r6_deviation_${_mg_r6_dev} COMMAND ${Python3_EXECUTABLE} -I
+                 "${PROJECT_SOURCE_DIR}/tests/r6/stats/test_deviation.py" ${_mg_r6_dev})
+        set_tests_properties(governance.r6_deviation_${_mg_r6_dev} PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_deviation_${_mg_r6_dev}: OK" TIMEOUT 600)
+    endforeach()
     # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
     # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).

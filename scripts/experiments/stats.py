@@ -307,3 +307,33 @@ def kendall_tau_b(x, y):
                 disc += 1
     den = math.sqrt((conc + disc + tx) * (conc + disc + ty))
     return (conc - disc) / den if den else float("nan")
+
+
+# ---------------------------------------------------------------------------------------------------------- call log
+# MG-706: the runner copies CALLS into attempts.jsonl (`stats` lines) so the deviation report can compare the methods
+# an analysis called with the entry's methods and fallback. Only the outermost call of a logged method is recorded
+# (bootstrap_ci inside spearman_bootstrap_ci is not); descriptive helpers (mean, median, quantile7, rank_biserial)
+# are not methods and are not logged. Results are unchanged.
+CALLS = []
+LOGGED_METHODS = {"wilson": "wilson_ci", "mcnemar_exact": "exact_mcnemar",
+                  "wilcoxon_signed_rank": "wilcoxon_signed_rank_exact", "bootstrap_ci": "percentile_bootstrap_ci",
+                  "bootstrap_rank_biserial": "percentile_bootstrap_ci", "spearman": "spearman",
+                  "spearman_bootstrap_ci": "percentile_bootstrap_ci", "kendall_tau_b": "kendall_tau_b", "holm": "holm"}
+_depth = [0]
+
+
+def _logged(fn, method):
+    def call(*args, **kwargs):
+        if _depth[0] == 0:
+            CALLS.append({"function": fn.__name__, "method": method})
+        _depth[0] += 1
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _depth[0] -= 1
+    call.__name__, call.__doc__ = fn.__name__, fn.__doc__
+    return call
+
+
+for _name, _method in LOGGED_METHODS.items():
+    globals()[_name] = _logged(globals()[_name], _method)
