@@ -25,6 +25,18 @@ started, that entry needs `approved_by "owner ..."`. This group therefore runs s
 converge wait for that owner-approved deviation (or for a lead decision to split the voice-checker part, whose files
 are not in the map, into its own run).
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run, reversible lead decisions (no prompts.md section; engineering-only amendment).
+
+- Q: How does a caller choose version 2? → A: By a definitions-version option on the checker options, default 1; no global switch.
+- Q: Where do the V7 melody-pair results with severity info go? → A: In their own report section (`melody_pair`), kept apart from the chorale verdicts and never counted as verdicts.
+- Q: How does a checker know an input is performed MIDI? → A: Only by the caller's declaration (input kind `performed`); no timing heuristic guesses it.
+- Q: What if the product and reference checkers disagree on a version 2 fixture? → A: The test fails and names the fixture and both findings.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No: offline, Qt-free core, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Version 2 voice-leading verdicts (Priority: P1)
@@ -46,7 +58,7 @@ compares every scored label.
 2. **Given** `vc.crossed_whole` and `vc.crossed_restruck`, **Then** each has one crossing finding with the same match key
    and evidence `persistence_ticks` 1920; `hn.crossing_one_onset` stays without a finding (V6).
 3. **Given** `pf.crossed_pop`, **Then** its crossing finding is on C1-C2 with evidence `separation: "sep/1"`, and
-   melody-pair spacing, crossing and leading-tone results have severity `info` (V7).
+   melody-pair spacing, crossing and leading-tone results have severity `info` in a separate `melody_pair` section (V7).
 4. **Given** `hn.lt_retardation` and `hn.seventh_suspended`, **Then** no finding; **Given** `lt.passing_away`, **Then**
    a finding at B4's onset (V8).
 5. **Given** `dp.similar`, **Then** one `vl.dim_to_perfect_fifth` finding at t2; **Given** `hn.dp_contrary`, **Then**
@@ -126,8 +138,9 @@ sources.
 - **FR-002**: The cadence checker MUST apply V8 (appoggiatura resolution) for version 2 and stay byte-identical for
   version 1.
 - **FR-003**: Version 1 results of every existing checker test MUST stay byte-identical.
-- **FR-004**: V13: a performed input MUST be refused without a declared preprocessing step (named reason); with `pre/1`
-  the report records it and off-grid residue is diagnostic only.
+- **FR-004**: V13: an input the caller declares performed MUST be refused without a declared preprocessing step (named
+  reason); with `pre/1` the report records it and off-grid residue is diagnostic only. No heuristic detects performed
+  input.
 - **FR-005**: The reference checkers MUST implement the same changes under a reference version bump with a change-log
   entry; reference maintainers do not edit product checker sources.
 - **FR-006**: Every one of the 7 MG-874 version 2 disposition rows (MG-725 #3, #4, #5, #10, #18, MG-742 M4, MG-742
