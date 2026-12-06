@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E44 effective number of metrics on untouched realisations (MG-801, pre-build)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-797-806-exp-prebuild3` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/e44/analysis.py` implements E44's registered analysis for the R6-002 runner. It realises the 24
+R6-004 songs at the five run seeds 20261203..20261207 through `studio validity matrix` (one call each, 120 untouched
+realisations), builds the Spearman matrix over realisations with the MG-718 toolkit (`correlation_matrix`,
+`effective_number`, `clusters_at`), reports the participation ratio with a two-stage song-cluster bootstrap interval
+(MG-721 `cluster_bootstrap_ci`, 10,000 resamples, seed 20261203) computed through an exact fast form of the same ratio,
+checks the duplicated-metric control, adds the column-shuffle null, the eigenvalue profile, clusters, redundancy
+partners and per-seed cluster stability, and analyses the recorded-plan stratum (R6-220 corpus loader) separately.
+`tests/r6/e44/test_e44.py` (CTest `research.r6_e44`) runs it on a simulated studio CLI and dry-runs the real entry
+bounded to a few songs and resamples. The run of record stays open (MG-769).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, `python -I` (experiments pipeline only)
+**Primary Dependencies**: scripts/experiments/stats.py (MG-718 toolkit, MG-721 `cluster_bootstrap_ci`,
+`RandomStream`, `quantile7`), scripts/experiments/corpus.py (R6-220 loader), the runner's `ctx.studio`
+**Storage**: run folder (out/r6-dry or results/E-44): realisations.json, matrix.json
+**Testing**: CTest `research.r6_e44`, simulated studio CLI plus a bounded slot dry run
+**Target Platform**: Windows x64; platform-neutral analysis
+**Project Type**: registered experiment analysis + test
+**Performance Goals**: measured 2026-12-06 on the slot build: one `validity matrix` call about 0.5 s (120 calls about
+1 min); toolkit matrix plus Jacobi for 117 metrics a few seconds; the fast ratio must keep 10,000 resamples to well
+under an hour; CTest under 300 s
+**Constraints**: product only through `ctx.studio`; no network, no subprocess; never reads out/r6-holdout; 0 USD
+**Scale/Scope**: analysis about 250 lines, test about 250 lines
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Registered analysis (E44, entry sha256 e89739ee...91e)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- Weight census; no family; methods `spearman` and `cluster_bootstrap_ci` (validated); fallback descriptive.
+- Unit = realisation clustered by song (24 clusters); primary: participation ratio with its 95% song-cluster interval.
+- Baselines: column-shuffle null (reported beside, no test); duplicated-metric control (void when it does not cluster).
+- Outcome: support (descriptive estimate) or not_estimable; mde not_applicable; never moves a claim.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: Python only in scripts/experiments and its tests; allow-list entry |
+| II Offline, deterministic core | pass: no provider; fixed seeds; core untouched |
+| III Modular engines | pass: engines only realise songs |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: planted structures in research.r6_e44 before the run of record |
+| VI Honest quality claims | pass: census weight, moves no claim; exclusions listed, no imputation; mismatches stated |
+| VII Provenance, privacy | pass: piece sha256 per realisation, registry size, recorded plans labelled |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e44/analysis.py
+tests/r6/e44/test_e44.py
+tests/r6/experiments.cmake                       # research.r6_e44
+tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e44/
+tests/r6/end_user_paths/honesty-reasons.json     # test_e44.py under the experiment tests reason
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Divergence note (pre-build)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Open predecessor MG-769. Pass needs the frozen-build run (`run_experiment.py E44 --bin-root <evidence build>`) and its
+committed result under docs/lab/engineering/rounds/round6/results/E-44/ (result.md, manifest.json, realisations.json,
+matrix.json).
