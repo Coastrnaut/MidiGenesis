@@ -20,7 +20,7 @@ The owner approved (2026-12-05) a Round 6 paid budget with a combined total cap 
 - Q: Is the request that met a credit-exhausted refusal sent again on the next key? → A: No. Nothing is ever resent automatically, on the old or the new key. The refused request ends with its failure; the next request the person (or the script) starts uses the new key. An uncertain request (sent, no answer) is likewise never resent, and it does not roll over.
 - Q: What is the combined cap and how is it counted? → A: 491.711733 USD (491711733 micro-USD), counted over the spend of every key ever in the ring, removed keys included. When the combined cap or every key's own cap is reached, paid work stops with the usual announced offline fallback.
 - Q: Which identifiers may be shown or logged? → A: Only the key label (1..32 printable characters chosen by the person, never key text) and the amounts. Key material never appears in the workspace, the key-ring ledger, the request journal, logs, notices, test evidence or the portable archive.
-- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline default unchanged; zero outbound connections in every test; 0 USD. One provider (Claude), several keys: a rollover never switches to another provider.
+- Q: Which provider calls do the tests make, and does this feature contact a provider or change offline behaviour? → A: None beyond in-process provider doubles; zero outbound connections in every test; 0 USD; offline default unchanged. One provider (Claude), several keys: a rollover never switches to another provider.
 
 ## User Scenarios & Testing *(mandatory)*
 
