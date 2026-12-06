@@ -24,6 +24,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
+#include "midigenesis/orchestration/critique_iteration.h"  // kRecheckBrokenCode
 #include "midigenesis/orchestration/revision_arms.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"

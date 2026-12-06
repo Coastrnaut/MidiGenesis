@@ -85,6 +85,7 @@ Contract: [contracts/stop-rules.md](contracts/stop-rules.md). Data model: [data-
 ## Known issues
 
 - Wall time is the session clock's elapsed whole seconds; sub-second compute is not resolved.
+- Analyze round 1 (2026-12-06): 0 critical, 0 high, 3 low (FR-009 structural, T001 bind already done, scenario 3 vs FR-001 consistent); no change needed.
 
 ## Complexity Tracking
 
