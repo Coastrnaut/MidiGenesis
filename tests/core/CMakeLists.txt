@@ -186,7 +186,8 @@ endforeach()
 mg_test_program(mg_core_tests r6_seam_metrics_check ${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_metrics_check.cpp)
 target_link_libraries(r6_seam_metrics_check PRIVATE mg_core)
 mg_apply_flags(r6_seam_metrics_check)
-add_test(NAME core.r6_seam_metrics COMMAND mg_core_tests r6_seam_metrics_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+add_test(NAME core.r6_seam_metrics COMMAND mg_core_tests r6_seam_metrics_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs"
+         "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json")
 set_tests_properties(core.r6_seam_metrics PROPERTIES PASS_REGULAR_EXPRESSION "r6_seam_metrics_check: OK" TIMEOUT 300)
 # MG-745 (R6-030): semantic merge check (planted clashes flagged, clean merges pass) and the scripted approval.
 mg_test_program(mg_core_tests r6_semantic_merge_check ${PROJECT_SOURCE_DIR}/tests/r6/semantic_merge/semantic_merge_check.cpp)
@@ -417,6 +418,37 @@ foreach(_r6 IN ITEMS inner_voice_motif all_voices_fingerprint)
     add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
 endforeach()
+# MG-743 (R6-219): near-duplicate representations of the shared detector library (interval, contour, onset; exact
+# resemblance and containment): the R6-018 invariance table on the 24 frozen songs, containment of a transplanted
+# section, determinism and the unchanged MG-270 batch diversity golden (Qt-free; every preset incl. core-only).
+set(_simrepr_dir "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/similarity_repr")
+mg_test_program(mg_core_tests simrepr_invariance_check ${_simrepr_dir}/simrepr_invariance_check.cpp)
+mg_test_program(mg_core_tests simrepr_containment_check ${_simrepr_dir}/simrepr_containment_check.cpp)
+mg_test_program(mg_core_tests simrepr_deterministic_check ${_simrepr_dir}/simrepr_deterministic_check.cpp)
+foreach(_p IN ITEMS simrepr_invariance_check simrepr_containment_check simrepr_deterministic_check)
+    target_link_libraries(${_p} PRIVATE mg_core)
+    mg_apply_flags(${_p})
+endforeach()
+add_test(NAME core.r6_simrepr_invariance COMMAND mg_core_tests simrepr_invariance_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+add_test(NAME core.r6_simrepr_containment COMMAND mg_core_tests simrepr_containment_check)
+add_test(NAME core.r6_simrepr_deterministic COMMAND mg_core_tests simrepr_deterministic_check "${MG_FIXTURE_DIR}" "${_simrepr_dir}")
+set_tests_properties(core.r6_simrepr_invariance PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_invariance_check: OK")
+set_tests_properties(core.r6_simrepr_containment PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_containment_check: OK")
+set_tests_properties(core.r6_simrepr_deterministic PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_deterministic_check: OK")
+# MG-695 (R6-056): album checks on the realised tracks: palette and harmonic signature, the arc baseline of a chosen
+# order profile against every (or 10,000 seeded) shuffled orders, and the cross-track duplication screen on the MG-743
+# interval representation. Fixtures: the frozen R6-004 songs and hand-built readings; every preset incl. core-only.
+foreach(_albumcheck album_palette_check album_arc_shuffle_check album_dup_screen_check)
+  mg_test_program(mg_core_tests ${_albumcheck} "${PROJECT_SOURCE_DIR}/tests/r6/album_checks/${_albumcheck}.cpp")
+  target_link_libraries(${_albumcheck} PRIVATE mg_core)
+  mg_apply_flags(${_albumcheck})
+endforeach()
+add_test(NAME core.r6_album_palette COMMAND mg_core_tests album_palette_check "${MG_FIXTURE_DIR}")
+add_test(NAME core.r6_album_arc_shuffle COMMAND mg_core_tests album_arc_shuffle_check "${MG_FIXTURE_DIR}")
+add_test(NAME core.r6_album_dup_screen COMMAND mg_core_tests album_dup_screen_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_palette PROPERTIES PASS_REGULAR_EXPRESSION "album_palette_check: OK")
+set_tests_properties(core.r6_album_arc_shuffle PROPERTIES PASS_REGULAR_EXPRESSION "album_arc_shuffle_check: OK")
+set_tests_properties(core.r6_album_dup_screen PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_screen_check: OK")
 # MG-674 (R6-017): brief-constraint re-check gate (a revision that breaks a satisfied brief field is refused naming it;
 # the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
 # default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.
@@ -809,6 +841,14 @@ target_link_libraries(r6_metric_relation_declarations_check PRIVATE mg_core)
 mg_apply_flags(r6_metric_relation_declarations_check)
 add_test(NAME core.r6_metric_relation_declarations COMMAND mg_core_tests r6_metric_relation_declarations_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_metric_relation_declarations PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_relation_declarations_check: OK")
+# MG-733 (R6-147): Qt-free metric documentation cards (one complete card per registered metric, untested without a cited
+# result, no quality reading, byte-identical renderings, result-file citations and refusals, committed pages under
+# docs/lab/engineering/rounds/round6/metric-cards/ current).
+mg_test_program(mg_core_tests r6_metric_cards_check r6/metric_cards/metric_cards_check.cpp)
+target_link_libraries(r6_metric_cards_check PRIVATE mg_core)
+mg_apply_flags(r6_metric_cards_check)
+add_test(NAME core.r6_metric_cards COMMAND mg_core_tests r6_metric_cards_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_metric_cards PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_cards_check: OK")
 # MG-711 (R6-137): Qt-free property-based harness (seeded generator with size control, relation runner judged against
 # the MG-712 declarations, greedy shrinker to a replayable MGL/SMF/JSON counterexample; committed planted-bug sample).
 mg_test_program(mg_core_tests r6_property_harness_check r6/metamorphic/harness/harness_check.cpp)

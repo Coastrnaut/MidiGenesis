@@ -12,9 +12,12 @@
 // network, no file I/O; read-only and deterministic.
 #include <array>
 #include <cstddef>
+#include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/composer/album.h"
@@ -127,5 +130,86 @@ struct AlbumMetricSpec {
     std::string direction;  // what a higher value means (never "better")
 };
 const std::vector<AlbumMetricSpec>& albumMetricSpecs();
+
+// ---------------- MG-695 album checks ----------------
+// Contract: specs/695-mg-695-album-checks-palette-signature-arc-baseline-and/contracts/album-checks.md. Every declared
+// constraint is checked on the realised tracks: palette and harmonic signature here, tempo band and key set by checkArc,
+// motifs by measureAlbum. Guards and descriptions, never quality scores.
+inline constexpr std::uint64_t kArcBaselineSeed = 20261203;
+inline constexpr std::size_t kArcBaselineSamples = 10000;  // sampled orders above kExhaustiveLimit tracks
+inline constexpr double kDupThresholdDefault = 0.5;        // provisional, uncalibrated
+
+// Arc baseline: the album order's score under a chosen order profile against every order (exhaustive up to 8
+// tracks) or 10,000 seeded Fisher-Yates shuffles. Percentile = 100 x (orders scoring worse + half the orders scoring
+// equal, the observed order included) / orders compared, so a high percentile means few orders beat the album order.
+struct ArcBaseline {
+    bool scored = false;       // false: no profile chosen ("no profile chosen", no arc test)
+    std::string profile;
+    std::string rule;
+    std::size_t observedScore = 0;
+    std::size_t orders = 0;
+    std::string method;        // exhaustive | sampled
+    std::uint64_t seed = kArcBaselineSeed;
+    std::map<std::size_t, std::size_t> distribution;  // score -> orders
+    double percentile = 0.0;
+    std::size_t bestScore = 0;
+    std::size_t worstScore = 0;
+};
+// Profile = `orderProfile`, else a.orderProfile, else no profile. `readings` in album order (size = a.tracks).
+// Errors: ws.album.order_profile (unknown name), ws.album.metrics (sizes).
+Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>& readings,
+                                const std::optional<std::string>& orderProfile = std::nullopt, std::uint64_t seed = kArcBaselineSeed);
+Json arcBaselineToJson(const ArcBaseline& b);
+
+// Outcomes: pass | fail | not_applicable (nothing declared) | not_measured (no song version).
+struct TrackCheck {
+    std::string track;
+    std::string outcome;
+    std::optional<int> bar;  // signature: 1-based bar of the first chord of the match
+};
+struct PaletteViolation {
+    std::string track;  // album track id
+    std::string part;   // song track name
+    int program = 0;
+};
+struct AlbumChecks {
+    std::string paletteOutcome;
+    std::vector<int> programs;  // sorted unique palette programs
+    std::vector<TrackCheck> paletteTracks;
+    std::vector<PaletteViolation> violations;
+    std::string signatureOutcome;
+    std::string signature;
+    std::vector<TrackCheck> signatureTracks;
+};
+// Palette: every pitched part (role not Drums/Percussion, channel != 9) of a produced track whose program is not a
+// palette program is a violation. Signature: the '-'-separated numerals must occur contiguously in the track's chord
+// sequence (time order, each roman reduced to its numeral, consecutive repeats merged). `scores` parallel to a.tracks
+// (nullptr = no song version). Errors: ws.album.metrics (sizes).
+Result<AlbumChecks> checkAlbumConstraints(const Album& a, const std::vector<const Composition*>& scores);
+Json albumChecksToJson(const AlbumChecks& c);
+std::string romanNumeral(std::string_view roman);  // "bVII7" -> "bVII", "ii6/5" -> "ii", "viio7" -> "viio"
+// The realised chord sequence (roman, onset) in time order: romans read by the theory song adapter from each chord's
+// root and quality against the key at its onset, else the stored roman.
+std::vector<std::pair<std::string, Tick>> realisedRomans(const Composition& score);
+
+// Duplication screen: every pair of produced tracks in the MG-743 `interval` representation (n 6, voices all) of the
+// whole song; flagged when resemblance >= threshold.
+struct DuplicatePair {
+    std::string a, b;
+    bool known = false;
+    double resemblance = 0.0, containmentAinB = 0.0, containmentBinA = 0.0;
+    bool flagged = false;
+};
+struct DuplicationScreen {
+    std::string outcome;  // clear | flagged | not_applicable (fewer than 2 produced tracks)
+    double threshold = kDupThresholdDefault;
+    std::string thresholdStatus;  // provisional | caller_set
+    std::vector<DuplicatePair> pairs;
+    std::vector<std::string> notMeasured;  // tracks without a song version
+};
+// Errors: ws.album.dup_threshold (threshold outside (0, 1]), ws.album.metrics (sizes).
+Result<DuplicationScreen> duplicationScreen(const Album& a, const std::vector<const Composition*>& scores,
+                                           std::optional<double> threshold = std::nullopt);
+Json duplicationScreenToJson(const DuplicationScreen& d);
 
 }  // namespace mg::album

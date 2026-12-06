@@ -165,6 +165,20 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_null_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_null_wording.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/wording-selftest.json")
     set_tests_properties(governance.r6_null_wording PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_null_wording: OK" TIMEOUT 600)
+    # MG-714 (R6-125): multiverse and specification-curve engine (stats.py multiverse) on the planted tables of
+    # tests/r6/stats/multiverse_reference.json: robust, fragile, mixed labels, no write outside the results folder.
+    add_test(NAME governance.r6_multiverse COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_multiverse.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-714/multiverse-selftest.json")
+    set_tests_properties(governance.r6_multiverse PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_multiverse: OK" TIMEOUT 600)
+    # MG-718 (R6-146): construct-validity statistics in scripts/experiments/stats.py against the hand-computed values of
+    # tests/r6/metamorphic/stats/expected.json; both parts also scan for package functions defined twice.
+    foreach(_mg_r6_cv IN ITEMS construct mtmm)
+        add_test(NAME governance.r6_${_mg_r6_cv}_stats COMMAND ${Python3_EXECUTABLE} -I
+                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_construct_stats.py" --part ${_mg_r6_cv}
+                 --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-718/${_mg_r6_cv}-selftest.json")
+        set_tests_properties(governance.r6_${_mg_r6_cv}_stats PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_cv}_stats: OK" TIMEOUT 600)
+    endforeach()
     # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
     # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run serially.
     foreach(_mg_r6_mp IN ITEMS registry:registry unregistered_refused:unregistered claim_families:claim_families)
@@ -370,12 +384,13 @@ add_test(NAME governance.build_token
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]7 cases[)]")
-# MG-756 (R6-014): the seam contract is frozen by its sha256 (deviation entries only), recorded before the boundary-aware
-# engines MG-760/MG-766 started, and no generator source refers to the seam metrics (cmake -P, with self-test cases).
+# MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
+# before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or
+# CLI generation source refers to the seam metrics, the cadence checker or the registry (cmake -P, planted self-tests).
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]5 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]49 self-test cases[)]")
 # MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen

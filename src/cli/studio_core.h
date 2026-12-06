@@ -21,6 +21,10 @@
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/service.h"
 
+namespace mg::ai {
+class KeyVault;
+}
+
 namespace mg::studio {
 
 inline constexpr const char* kEnvelopeSchema = "mg.studio.cli/1";
@@ -69,6 +73,15 @@ struct ProjectAccess {
     std::shared_ptr<ws::WorkspaceStore> store;
 };
 
+// MG-872: the Claude key ring of a host (`studio keys ...`). The vault stores keys by label in secure storage; the
+// default ledger is the studio's machine-wide key-ring ledger; readClipboard returns the clipboard text (empty: not
+// supported). Key text never leaves these ports except into the vault.
+struct KeyRingAccess {
+    std::shared_ptr<ai::KeyVault> vault;
+    std::string defaultLedger;
+    std::function<Result<std::string>()> readClipboard;
+};
+
 struct Host {
     std::string program;  // shown in usage text
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
@@ -77,6 +90,8 @@ struct Host {
     // MG-691: opens a database file as a store (the portable archive snapshots the project through it). Empty: this host
     // cannot write archives (studio.host.no_persistent_store). Trailing, so existing initialisers stay valid.
     ws::StoreOpener storeOpener;
+    // MG-872: the key ring. Empty: this host has no secure key store (studio.host.no_key_store).
+    std::function<Result<KeyRingAccess>()> keyRing;
 };
 
 // ---------------- commands ----------------
@@ -142,6 +157,8 @@ void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, b
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
 void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
 void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
+void addToolSafetyProposeOnlyCommand(Registry& r);  // MG-699 (R6-115): toolsafety propose-only (src/mcp/studio/studio_toolsafety_propose.cpp)
+void addToolSafetyFuzzCommand(Registry& r);  // MG-698 (R6-114): toolsafety fuzz (src/mcp/studio/studio_toolsafety_fuzz.cpp)
 void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
 // MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
 void addAlbumExportCommands(Registry& r);
@@ -155,10 +172,15 @@ void addBranchCommands(Registry& r);
 void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
+// MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio_lab.cpp).
+void addLabCommand(Registry& r);
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
 void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
+void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
+void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
+void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
@@ -189,6 +211,10 @@ public:
     // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
     ws::WorkspaceStore* store = nullptr;
     const Host* host = nullptr;
+    // MG-872: the standard input (keys add --key-from stdin).
+    std::istream* in = nullptr;
+    // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
+    std::ostream* err = nullptr;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".
