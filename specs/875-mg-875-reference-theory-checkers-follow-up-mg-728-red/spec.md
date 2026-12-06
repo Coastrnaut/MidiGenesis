@@ -149,6 +149,9 @@ set hash a317540b... as reference version 1 and the new set as reference version
   v2, the fixture files and manifests, the MG-874 spec text and the MG-875 entry. It MUST NOT open src/**, include/**,
   tests/r6/theory/*.cpp or any product checker. No new Python file; standard library only; run with `python -I`.
 - **FR-013**: Offline: no network, no provider, 0 USD; no user paths or personal data in any committed file.
+- **FR-014**: Evidence: each of the three modes and the version 1 byte-identity comparison is run once on the final
+  revision and logged under `.autonomy/evidence/MG-875/` (one log per command plus `evidence.md` listing command,
+  exit code, log sha256 and revision); each mode finishes well inside the CTest TIMEOUT of 300 s.
 
 ### Reading decisions (version 2)
 
@@ -176,7 +179,8 @@ set hash a317540b... as reference version 1 and the new set as reference version
   records `"preprocessing": "pre/1"`. Snapping uses grid points k * 120 and k * 80 within 30 ticks, nearest first,
   120 grid on a tie; a note whose snapped end is not after its onset keeps one grid step; a rest shorter than 120 ticks
   between two notes of a voice is bridged by extending the earlier note. A note whose onset or end stays off both grids
-  is listed in `diagnostics`; findings located at its onset move from `findings` to `diagnostics`.
+  is listed in `diagnostics`; findings located at its onset move from `findings` to `diagnostics`. `--performed`
+  with version 1 is a usage error (exit 2): version 1 has no preprocessing step.
 - **RD-V2-8** (V11): `vl.dim_to_perfect_fifth` uses the pair transitions of TD 2 on every pair; class 6 at t1, class 7
   at t2, motion similar (non-parallel, as the classes differ); evidence as TD 3 plus `motion: "similar"`; it is never
   rule-level not applicable.
