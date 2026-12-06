@@ -1,113 +1,73 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Crash-resumable pipeline journal
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-873-790-ledger-b-pipeline` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/789-mg-789-crash-resumable-pipeline-journal/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`run-all` gains a stage journal (`journal.jsonl`), atomic writes for its own files and `--resume <run-dir>`. Resume
+verifies every completed stage (record checksum, inputs hash, output hashes), reuses the verified prefix, removes
+partial outputs and left-over temporary files, re-runs the rest and records its decisions in resume.json. Two hidden
+test options (`--test-no-verify`, `--test-pause-at N --test-pause-file F`) let the tests show verification matters and
+kill at known points. Pre-built before MG-769.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 (`python -I`, standard library only)
+**Primary Dependencies**: scripts/experiments/evidence.py (MG-786 run-all, MG-791 bundle, MG-790 self-check stage)
+**Storage**: run folder under out/r6-pipeline/ (gitignored): journal.jsonl, resume.json added
+**Testing**: CTest, four Python governance tests in tests/r6/pipeline/resume/ on planted roots (pipeline_plant.py)
+**Target Platform**: native Windows x64 (`taskkill /F /T` for the kill-point test)
+**Project Type**: research tooling in a desktop application repository
+**Performance Goals**: kill-point test under 1800 s (60 killed runs plus resumes of a three-entry registry)
+**Constraints**: offline, 0 USD, R6-061 exit classes only, no new exit code, content root of a resumed run equals the
+uninterrupted one
+**Scale/Scope**: about 200 lines in evidence.py, four tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: Python experiment-pipeline exception; `taskkill` only in a test. PASS
+- II Local-first, offline, deterministic: no socket; stage order fixed by the plan. PASS
+- III Safe optional integrations: no provider, no resend (offline entries only). PASS
+- IV MIDI correctness: not affected. PASS
+- V Test-first: each named test written and seen failing first. PASS
+- VI Honest quality: damaged journals are reported (`stale_journal`), never repaired silently. PASS
+- VII Provenance: per-stage input and output hashes; no credentials. PASS
+- Round 6: no new exit code; verdict in `outcome`. PASS
 
-[Gates determined based on constitution file]
+## Design (contracts/journal.md)
 
-## Project Structure
+- Journal writer: append `json.dumps(record, sort_keys=True, separators=(",", ":"))` plus LF, flush, fsync; the
+  checksum is sha256 of the same serialization without `checksum`.
+- Stage inputs hash: sha256 of the canonical JSON `{stage, registry_sha256, plan_sha256, upstream}` where `upstream` is
+  the list of every earlier stage's output hashes in order (the `plan` stage uses the registry, experiments and fixture
+  manifest hashes instead of plan_sha256).
+- Fresh run: for each stage, `start` record, run the stage, `done` record with outputs and status.
+- Resume: read and verify records; the reused prefix ends at the first stage without a verified `done` record, with a
+  different inputs hash or with a mismatching output; a stage whose entry folder holds files not listed in its `done`
+  record also ends the prefix. Before re-running: remove `*.tmp` files and the partial entry folders of the re-run
+  stages; append to the same journal (sequence continues).
+- Kill points: `_point(label)` is called before each journal append (`start:<stage>`, `done:<stage>`), inside the atomic
+  write after the temporary file is complete and before the rename (`atomic:<file>`) and in the bundle after the content
+  entries are written (`bundle:mid`). With `--test-pause-file` every point is appended to that file; at the N-th point
+  the line `PAUSED <n> <label>` is written and the process sleeps until killed.
 
-### Documentation (this feature)
+## Files
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+- scripts/experiments/evidence.py (journal, atomic writes, resume, test options), scripts/experiments/README.md
+- tests/r6/pipeline/resume/: test_journal_atomic.py, test_journal_resume.py, test_journal_torn_record.py,
+  test_journal_kill_points.py, resume_common.py (shared kill/resume helpers)
+- tests/r6/experiments.cmake (registration; kill points TIMEOUT 1800, RUN_SERIAL)
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Assumptions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- Reversible lead decision: journal in evidence.py, `run-all --resume` instead of a run_all.py script (owner few-files
+  rule; scripts/r6 renamed to scripts/experiments).
+- Reversible lead decision: downstream = every later stage (conservative).
+- Reversible lead decision: the test-only options are hidden argparse options (`help=SUPPRESS`) with a `--test-` prefix,
+  inert unless given.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Pass needs the frozen-build run after MG-769 (divergence note in spec.md).
