@@ -10,7 +10,18 @@
 //   (g) the 24 R6-004 songs: boundaries = distinct section starts after tick 0, six entries per boundary;
 //   (h) byte-identical JSON on a second run;
 //   (i) the registry holds the six ids, family seam, descriptors with unchecked cards, after the song family.
-// Usage: r6_seam_metrics_check <R6-004 songs dir>
+// Red-team fixes (specs/756-*/redteam-dispositions.md):
+//   (j) M5 value tests: a four-boundary fixture with hand-computed values where the binary metrics are not all 1
+//       (DC and PC score 0, HC and IAC score 1, a 16-semitone jump, a short and a non-tonic closing note, mixed
+//       defined and undefined boundaries), the >12 cap, no_melody_after, no_harmony_after, silent_both and the
+//       section tie-breaks;
+//   (k) M5 mutation self-tests: an always-1, an always-0, a first-boundary-only and an undefined-as-0 implementation
+//       (planted by rewriting the real report) each fail the (j) oracle;
+//   (l) M4 scored notes: a humanised copy (onsets, durations and velocities moved) keeps every identity hash and
+//       changes the note-list hashes;
+//   (m) B4 behaviour freeze: the sha256 of the hand-built fixtures' report JSON equals fixture_reports_sha256 of the
+//       last deviation in seam-metrics.frozen.json (a planted change to the measure or its checker fails here).
+// Usage: r6_seam_metrics_check <R6-004 songs dir> <seam-metrics.frozen.json>
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -20,6 +31,7 @@
 #include <vector>
 
 #include "../theory/cadence/cadence_support.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/seam_metrics.h"
 
@@ -119,6 +131,132 @@ std::string why(const SeamBoundary& b, const std::string& id) {
     return it == b.unknown.end() ? std::string() : it->second;
 }
 
+// (j) four boundaries, sections A..E of two bars each (bars 1-2, 3-4, 5-6, 7-8, 9-10), 4/4, Q = 480.
+//   chords (pad triad + bass root): G Am | F C | C G | G C | C C
+//   lead: D5 | A4 dotted half, E5 quarter | C4 | C5 | G4 | B4 half, D5 half | (rest) | (rest) | E5 | C5
+//   boundary bar 3:  DC (V vi), jump E5->C4 = 16, E5 quarter: long 0, tonic 0, continuity {A,C,E}|{F,A,C} = 0.5,
+//                    density 6/4 -> 5/4 = 1/6
+//   boundary bar 5:  PC (IV I), jump C5->G4 = 5, C5 whole: long 1, tonic 1, continuity 1, density 5/4 -> 5/4 = 0
+//   boundary bar 7:  HC (I V), no melody in D: no_melody_after, D5 half: long 1, tonic 0, continuity 1,
+//                    density 6/4 -> 4/4 = 1/3
+//   boundary bar 9:  IAC (V I, no top note), no melody before: pitch jump, long and tonic unknown, continuity 1,
+//                    density 4/4 -> 5/4 = 0.2
+Composition multiExample() {
+    Composition c;
+    c.timeMap = TimeMap(480);
+    const Tick W = 1920;
+    Track lead = makeTrack(c, "Lead", TrackRole::Lead, 0);
+    addNote(lead, c, 0, W, 74);
+    addNote(lead, c, W, 1440, 69);
+    addNote(lead, c, W + 1440, 480, 76);
+    addNote(lead, c, 2 * W, W, 60);
+    addNote(lead, c, 3 * W, W, 72);
+    addNote(lead, c, 4 * W, W, 67);
+    addNote(lead, c, 5 * W, 960, 71);
+    addNote(lead, c, 5 * W + 960, 960, 74);
+    addNote(lead, c, 8 * W, W, 76);
+    addNote(lead, c, 9 * W, W, 72);
+    Track pad = makeTrack(c, "Pad", TrackRole::Pad, 1);
+    Track bass = makeTrack(c, "Bass", TrackRole::Bass, 2);
+    const std::vector<std::vector<int>> triads = {{55, 59, 62}, {57, 60, 64}, {53, 57, 60}, {60, 64, 67}, {60, 64, 67},
+                                                  {55, 59, 62}, {55, 59, 62}, {60, 64, 67}, {60, 64, 67}, {60, 64, 67}};
+    const std::vector<int> roots = {43, 45, 41, 48, 48, 43, 43, 48, 48, 48};
+    for (int bar = 0; bar < 10; ++bar) {
+        for (int p : triads[std::size_t(bar)]) addNote(pad, c, bar * W, W, p);
+        addNote(bass, c, bar * W, W, roots[std::size_t(bar)]);
+    }
+    for (auto* t : {&lead, &pad, &bass}) {
+        t->sortEvents();
+        c.tracks.push_back(std::move(*t));
+    }
+    c.sections = {section("A", 0, 2), section("B", 2, 2), section("C", 4, 2), section("D", 6, 2), section("E", 8, 2)};
+    return c;
+}
+
+const double U = std::nan("");  // unknown in the expectation tables
+struct Expect {
+    const char* subtype;
+    double pitch, density, continuity, cadence, longNote, tonic;
+};
+const Expect kMulti[4] = {
+    {"DC", 16, 1.0 / 6.0, 0.5, 0, 0, 0},
+    {"PC", 5, 0, 1, 0, 1, 1},
+    {"HC", U, 1.0 / 3.0, 1, 1, 1, 0},
+    {"IAC", U, 0.2, 1, 1, U, U},
+};
+// Song raw values: mean over defined boundaries.
+const double kMultiSong[6] = {10.5, (1.0 / 6.0 + 0 + 1.0 / 3.0 + 0.2) / 4, 3.5 / 4, 0.5, 2.0 / 3.0, 1.0 / 3.0};
+
+// Number of mismatches of a report against the (j) oracle (quiet when `report` is false: mutation self-tests).
+int multiMismatches(const SeamReport& r, bool report) {
+    int bad = 0;
+    auto miss = [&](const std::string& what) {
+        if (report) fail("multi: " + what);
+        ++bad;
+    };
+    if (r.boundaries.size() != 4) {
+        miss("four boundaries, got " + std::to_string(r.boundaries.size()));
+        return bad;
+    }
+    const auto& ids = seamMetricIds();
+    for (std::size_t k = 0; k < 4; ++k) {
+        const auto& b = r.boundaries[k];
+        const Expect& e = kMulti[k];
+        const double want[6] = {e.pitch, e.density, e.continuity, e.cadence, e.longNote, e.tonic};
+        if (b.cadenceSubtype != e.subtype) miss("boundary " + std::to_string(k) + " subtype '" + b.cadenceSubtype + "' != " + e.subtype);
+        for (std::size_t m = 0; m < 6; ++m) {
+            auto it = b.values.find(ids[m]);
+            if (std::isnan(want[m])) {
+                if (it != b.values.end()) miss("boundary " + std::to_string(k) + " " + ids[m] + " should be unknown");
+            } else if (it == b.values.end() || !near(it->second, want[m])) {
+                miss("boundary " + std::to_string(k) + " " + ids[m] + " != " + std::to_string(want[m]));
+            }
+        }
+    }
+    for (std::size_t m = 0; m < 6; ++m) {
+        const auto& v = r.song.at(ids[m]);
+        if (v.unknown || !near(v.raw, kMultiSong[m])) miss("song raw " + ids[m] + " != " + std::to_string(kMultiSong[m]));
+    }
+    if (r.song.at("seam.pitch_jump").unknown || !near(r.song.at("seam.pitch_jump").value, 10.5 / 12.0)) miss("song pitch jump value 0.875");
+    if (report) {
+        if (why(r.boundaries[2], "seam.pitch_jump") != "no_melody_after") miss("bar 7 pitch jump reason no_melody_after");
+        if (why(r.boundaries[3], "seam.closing_tonic") != "no_melody_before") miss("bar 9 tonic reason no_melody_before");
+    }
+    return bad;
+}
+
+enum class Mutant { AlwaysOne, AlwaysZero, FirstBoundaryOnly, UndefinedAsZero };
+
+// (k) a planted wrong implementation, made by rewriting the real report the way that implementation would compute it.
+SeamReport mutate(SeamReport r, Mutant m) {
+    const std::set<std::string> binary = {"seam.cadence_at_boundary", "seam.closing_long_note", "seam.closing_tonic"};
+    if (m == Mutant::AlwaysOne || m == Mutant::AlwaysZero)
+        for (auto& b : r.boundaries)
+            for (auto& [id, v] : b.values)
+                if (binary.count(id)) v = m == Mutant::AlwaysOne ? 1.0 : 0.0;
+    for (const auto& id : seamMetricIds()) {
+        double sum = 0;
+        int n = 0;
+        for (std::size_t k = 0; k < r.boundaries.size(); ++k) {
+            if (m == Mutant::FirstBoundaryOnly && k > 0) break;
+            auto it = r.boundaries[k].values.find(id);
+            if (it != r.boundaries[k].values.end()) sum += it->second;
+            if (it != r.boundaries[k].values.end() || m == Mutant::UndefinedAsZero) ++n;
+        }
+        auto& v = r.song[id];
+        v.raw = n ? sum / n : 0;
+        v.value = id == "seam.pitch_jump" ? std::min(1.0, v.raw / 12.0) : v.raw;
+        v.defined = n;
+    }
+    return r;
+}
+
+std::string fixtureReportsSha(const std::vector<Composition>& fixtures) {
+    std::string all;
+    for (const auto& c : fixtures) all += seamReportToJson(seamReport(c)).dump() + "\n";
+    return sha256Hex(all);
+}
+
 void checkComplete(const SeamReport& r, const std::string& where) {
     for (const auto& b : r.boundaries) {
         std::set<std::string> ids;
@@ -137,8 +275,8 @@ void checkComplete(const SeamReport& r, const std::string& where) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
-    if (argc < 2) {
-        std::printf("usage: r6_seam_metrics_check <R6-004 songs dir>\n");
+    if (argc < 3) {
+        std::printf("usage: r6_seam_metrics_check <R6-004 songs dir> <seam-metrics.frozen.json>\n");
         return 2;
     }
     // (a) worked example
@@ -225,7 +363,7 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
     // (f) scope fields
     {
         const Json j = seamReportToJson(r);
-        EXPECT(j["schema"].asString() == "mg.seam_report/1", "schema");
+        EXPECT(j["schema"].asString() == "mg.seam_report/2", "schema mg.seam_report/2");
         EXPECT(j.contains("cadence_scope") && j["cadence_scope"].isString() && !j["cadence_scope"].asString().empty(), "cadence_scope present");
         EXPECT(j["cadence_scope_flags"].isArray(), "cadence_scope_flags present");
         EXPECT(j["consumer_rule"].asString().find("never pooled") != std::string::npos, "consumer rule stated");
@@ -236,11 +374,11 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
     for (const auto& e : errors) fail(e);
     std::size_t total = 0;
     for (const auto& s : songs) {
-        std::set<Tick> starts;
-        for (const auto& sec : s.comp.sections) {
-            const Tick t = s.comp.timeMap.barToTick(sec.startBar);
-            if (t > 0) starts.insert(t);
-        }
+        // Expected count from the declared start bars alone (bar ticks are strictly increasing, so distinct start
+        // bars after bar 0 are the distinct start ticks after tick 0; independent of the code's barToTick use).
+        std::set<int> starts;
+        for (const auto& sec : s.comp.sections)
+            if (sec.startBar > 0) starts.insert(sec.startBar);
         const auto rep = seamReport(s.comp);
         EXPECT(rep.boundaries.size() == starts.size(), s.name + ": boundary count " + std::to_string(rep.boundaries.size()) + " != " + std::to_string(starts.size()));
         EXPECT(!starts.empty(), s.name + ": has boundaries");
@@ -267,6 +405,125 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         for (const auto& v : computeAllMetrics(ex))
             if (v.id.rfind("seam.", 0) == 0) ++inValues;
         EXPECT(inValues == 6, "computeAllMetrics holds the six seam values");
+    }
+    // (j) four-boundary values
+    const Composition multi = multiExample();
+    const SeamReport mr = seamReport(multi);
+    EXPECT(mr.key && mr.key->tonic == 0 && mr.key->scale == "major", "multi: notes_only key C major");
+    multiMismatches(mr, true);
+    checkComplete(mr, "multi");
+    // DC and PC count 0 and HC and IAC 1 in the registry song value too
+    for (const auto& v : computeAllMetrics(multi))
+        if (v.id == "seam.cadence_at_boundary") EXPECT(!v.unknown && near(v.raw, 0.5), "registry cadence value 0.5 (DC, PC = 0; HC, IAC = 1)");
+    EXPECT(seamCadenceCounts("PAC") && seamCadenceCounts("IAC") && seamCadenceCounts("HC") && !seamCadenceCounts("PC") &&
+               !seamCadenceCounts("DC") && !seamCadenceCounts("none") && !seamCadenceCounts(""),
+           "seamCadenceCounts: PAC, IAC, HC only");
+    // (k) mutation self-tests
+    {
+        const std::pair<Mutant, const char*> mutants[] = {{Mutant::AlwaysOne, "always-1"}, {Mutant::AlwaysZero, "always-0"},
+                                                          {Mutant::FirstBoundaryOnly, "first-boundary-only"},
+                                                          {Mutant::UndefinedAsZero, "undefined-as-0"}};
+        for (const auto& [m, name] : mutants)
+            EXPECT(multiMismatches(mutate(mr, m), false) > 0, std::string("mutation self-test: the ") + name + " implementation passed the value oracle");
+        EXPECT(multiMismatches(mutate(mr, Mutant::AlwaysZero), false) > 0 && multiMismatches(mr, false) == 0, "mutation self-test baseline");
+    }
+    // >12 cap: the worked example with A5 raised to C7 (jump 24): raw 24, value 1
+    {
+        Composition c = ex;
+        for (auto& n : c.tracks[0].notes)
+            if (n.pitch == 81) n.pitch = 96;
+        const auto& v = seamReport(c).song.at("seam.pitch_jump");
+        EXPECT(!v.unknown && near(v.raw, 24) && near(v.value, 1), "pitch jump cap: raw 24, value 1");
+    }
+    // no_melody_after and no_harmony_after: melody and harmony stop at the boundary, a pad note returns in bar 4
+    {
+        Composition c;
+        c.timeMap = TimeMap(480);
+        Track lead = makeTrack(c, "Lead", TrackRole::Lead, 0);
+        addNote(lead, c, 0, 1920, 72);
+        addNote(lead, c, 1920, 1920, 74);
+        Track pad = makeTrack(c, "Pad", TrackRole::Pad, 1);
+        addNote(pad, c, 5760, 1920, 60);
+        c.tracks.push_back(lead);
+        c.tracks.push_back(pad);
+        c.sections = {section("A", 0, 2), section("B", 2, 2)};
+        const auto n = seamReport(c);
+        if (n.boundaries.size() == 1) {
+            EXPECT(why(n.boundaries[0], "seam.pitch_jump") == "no_melody_after", "no_melody_after, got '" + why(n.boundaries[0], "seam.pitch_jump") + "'");
+            EXPECT(why(n.boundaries[0], "seam.harmonic_continuity") == "no_harmony_after", "no_harmony_after");
+            EXPECT(n.boundaries[0].values.count("seam.closing_long_note"), "no_melody_after: closing long note still defined");
+        } else {
+            fail("no_melody_after: one boundary");
+        }
+        checkComplete(n, "no melody after");
+    }
+    // silent_both and no_harmony_before: bars 2 and 3 are silent
+    {
+        Composition c;
+        c.timeMap = TimeMap(480);
+        Track lead = makeTrack(c, "Lead", TrackRole::Lead, 0);
+        addNote(lead, c, 0, 1920, 72);
+        addNote(lead, c, 5760, 1920, 76);
+        c.tracks.push_back(lead);
+        c.sections = {section("A", 0, 2), section("B", 2, 2)};
+        const auto n = seamReport(c);
+        if (n.boundaries.size() == 1) {
+            EXPECT(why(n.boundaries[0], "seam.density_step") == "silent_both", "silent_both");
+            EXPECT(why(n.boundaries[0], "seam.harmonic_continuity") == "no_harmony_before", "no_harmony_before");
+            EXPECT(near(val(n.boundaries[0], "seam.pitch_jump"), 4), "silent bars: pitch jump C5 -> E5 = 4");
+        } else {
+            fail("silent_both: one boundary");
+        }
+    }
+    // tie-breaks: P and R start at bar 1, X and Y at bar 3: one boundary, before P (first declared), after X
+    {
+        Composition c = ex;
+        c.sections = {section("P", 0, 2), section("R", 0, 2), section("X", 2, 2), section("Y", 2, 2)};
+        const auto t = seamReport(c);
+        EXPECT(t.boundaries.size() == 1 && t.boundaries[0].sectionBefore == "P" && t.boundaries[0].sectionAfter == "X",
+               "tie-breaks: one boundary, before P, after X");
+    }
+    // (l) scored notes: a humanised copy keeps the identity and changes the note list
+    {
+        Composition h = multi;
+        for (auto& tr : h.tracks)
+            for (std::size_t i = 0; i < tr.notes.size(); ++i) {
+                auto& n = tr.notes[i];
+                n.start += Tick(i % 3) * 5;  // never reorders: onsets are at least a quarter apart within a voice
+                n.duration = n.duration * 9 / 10;
+                n.velocity = 70;
+            }
+        const auto hr = seamReport(h);
+        EXPECT(hr.scoredTracks.size() == 3 && mr.scoredTracks.size() == 3, "scored notes: three tracks");
+        for (std::size_t i = 0; i < std::min(hr.scoredTracks.size(), mr.scoredTracks.size()); ++i) {
+            EXPECT(hr.scoredTracks[i].identitySha256 == mr.scoredTracks[i].identitySha256, "scored notes: identity kept, track " + std::to_string(i));
+            EXPECT(hr.scoredTracks[i].notesSha256 != mr.scoredTracks[i].notesSha256, "scored notes: note list changed, track " + std::to_string(i));
+        }
+        EXPECT(hr.scoredIdentitySha256 == mr.scoredIdentitySha256 && hr.scoredNotesSha256 != mr.scoredNotesSha256, "scored notes: song hashes");
+        const Json j = seamReportToJson(mr);
+        EXPECT(j["scored_notes"]["identity_sha256"].asString().size() == 64 && j["cadence_theory"].asString() == "v1",
+               "report JSON carries scored_notes and cadence_theory v1");
+    }
+    // (m) behaviour freeze over the hand-built fixtures
+    {
+        Composition cap = ex;
+        for (auto& n : cap.tracks[0].notes)
+            if (n.pitch == 81) n.pitch = 96;
+        const std::string got = fixtureReportsSha({ex, multi, cap});
+        auto text = readText(argv[2]);
+        std::string want;
+        if (text) {
+            auto fj = Json::parse(text.value());
+            const Json root = fj ? fj.value() : Json();
+            if (root["deviations"].isArray()) {
+                for (const auto& d : root["deviations"].asArray())
+                    if (d.contains("fixture_reports_sha256")) want = d["fixture_reports_sha256"].asString();
+            }
+        }
+        EXPECT(!want.empty(), "freeze record has fixture_reports_sha256");
+        EXPECT(got == want, "fixture report sha256 " + got + " differs from the frozen " + want +
+                                " (a change to the measure or its checker needs a deviation entry)");
+        std::printf("fixture reports sha256 %s\n", got.c_str());
     }
     if (failures) {
         std::printf("r6_seam_metrics_check: %d failure(s)\n", failures);
