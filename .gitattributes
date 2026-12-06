@@ -72,6 +72,8 @@ docs/lab/engineering/rounds/round6/contracts/theory-definitions.md text eol=lf
 tests/r6/theory/fixtures/** -text
 tests/r6/theory/fixtures/**/*.mid binary
 scripts/experiments/validity.py text eol=lf
+# MG-717 construct level set: manifest.json and frozen.json are hashed byte for byte
+tests/r6/metamorphic/levels/*.json -text
 # MG-728 frozen reference theory checkers: sha256 in theory-reference-protocol.md over the exact LF bytes
 scripts/experiments/theory_reference/** text eol=lf
 # MG-728 blind v1 archive: sha256 recorded in theory-reference-protocol.md over the exact bytes

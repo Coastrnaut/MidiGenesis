@@ -97,6 +97,21 @@ class Sim:
         return code, {"ok": code == 0, "result": {"run": res}}
 
 
+def build_catalog(dev_bin):
+    """The studio command catalog this build reports (`midigenesis_ws studio --help --json`, as the analysis reads it
+    through the runner), or None."""
+    import subprocess
+    import run_experiment as RX
+    folder = Path(dev_bin).resolve()
+    try:
+        cmd = [str(RX.exe(folder, "midigenesis_ws")), "studio", "--help", "--json"]
+        out = subprocess.run(cmd, capture_output=True, text=True,
+                             timeout=120, env=RX.qt_path_env(folder)).stdout
+        return json.loads(out)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
 def main(argv=None) -> int:
     a = EP.args(argv)
     c = EP.Checks("r6_e14")
@@ -186,19 +201,25 @@ def main(argv=None) -> int:
     c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(n for n in names if n)}")
 
-    with EP.EntryRoot("E14") as p:  # AC4: the registered entry on this build
+    # AC4: the registered entry on this build. The expectation follows the catalog this build reports (the catalog
+    # grows as studio commands land), read the same way the analysis reads it: no provider command, a provider command
+    # without a retry policy, or a full adapter whose cells are then measured.
+    adapter = mod.discover(build_catalog(a.dev_bin))
+    with EP.EntryRoot("E14") as p:
         r, res = p.run(dev_bin=a.dev_bin)
         cov = (res or {}).get("coverage", [])
-        # before MG-685 the build has no provider command; with it (provider list/show, no fault-policy parameter
-        # yet) every cell is no_policy_parameter; either way the entry is not estimable on this build
-        statuses = {x["status"] for x in cov}
-        c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 21 and len(statuses) == 1
-                 and statuses <= {"no_provider_command", "no_policy_parameter"},
-                 f"AC4 no provider command or no policy parameter -> not_estimable, 21 cells: {statuses} "
-                 f"{r.stdout[-400:]} {r.stderr[-400:]}")
         calls = [x for x in p.attempts() if x.get("kind") == "call"]
-        c.expect(len(calls) == 1 and calls[0]["program"] == "midigenesis_ws" and calls[0]["args"] == ["--help"],
-                 f"AC4 the catalog is the only studio call: {calls}")
+        first = calls[:1] == [] or (calls[0]["program"] == "midigenesis_ws" and calls[0]["args"] == ["--help"])
+        if adapter is None or adapter["policy_option"] is None:
+            want = "no_provider_command" if adapter is None else "no_policy_parameter"
+            c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 21 and {x["status"] for x in cov} == {want},
+                     f"AC4 catalog without a usable provider command ({want}) -> not_estimable, 21 cells: "
+                     f"{r.stdout[-400:]} {r.stderr[-400:]}")
+            c.expect(len(calls) == 1 and first, f"AC4 the catalog is the only studio call: {calls}")
+        else:
+            c.expect(res and res["outcome"] in ("support", "contrary", "not_estimable") and len(calls) > 1 and first,
+                     f"AC4 provider command {adapter['command']} with {adapter['policy_option']}: the grid is measured "
+                     f"({len(calls)} calls): {r.stdout[-400:]} {r.stderr[-400:]}")
         text = (p.out / "result.json").read_text(encoding="utf-8") if (p.out / "result.json").is_file() else ""
         c.expect(text and not re.search(r'"(prompt|reply|transcript)"', text), "FR-009 no prompt or reply text")
     return c.done()

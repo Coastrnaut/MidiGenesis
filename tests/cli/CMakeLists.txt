@@ -268,6 +268,48 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-755 (R6-248, RP-168 N9): the top-level `midigenesis_ws` usage lists every album verb of the album usage, and each
+# listed verb answers `album <verb> --help` with exit 0 (C++ check program driving the real CLI; offline, no workspace).
+if(TARGET midigenesis_ws)
+    mg_test_program(mg_core_tests r6_ws_album_usage_verbs_check ${PROJECT_SOURCE_DIR}/tests/r6/claims_code/ws_album_usage_verbs_check.cpp)
+    target_link_libraries(r6_ws_album_usage_verbs_check PRIVATE mg_core)
+    mg_apply_flags(r6_ws_album_usage_verbs_check)
+    add_test(NAME cli.r6_ws_album_usage_verbs COMMAND mg_core_tests r6_ws_album_usage_verbs_check $<TARGET_FILE:midigenesis_ws>)
+    set_tests_properties(cli.r6_ws_album_usage_verbs PROPERTIES PASS_REGULAR_EXPRESSION "r6_ws_album_usage_verbs_check: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-719 (R6-151): `studio bench run` smoke grid, three invocations (the third merges the first two), schema and rules
+# per report, refusals 2/3/5. Timings are printed, never asserted; RUN_SERIAL and label `bench` so other tests do not
+# disturb (or get disturbed by) the measurements.
+if(TARGET midigenesis_ws)
+    mg_test_program(mg_core_tests r6_bench_smoke_check ${PROJECT_SOURCE_DIR}/tests/r6/bench/bench_smoke_check.cpp)
+    target_link_libraries(r6_bench_smoke_check PRIVATE mg_core mg_mcp)
+    mg_apply_flags(r6_bench_smoke_check)
+    add_test(NAME cli.r6_bench_smoke COMMAND mg_core_tests r6_bench_smoke_check $<TARGET_FILE:midigenesis_ws>
+             ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+             ${CMAKE_CURRENT_BINARY_DIR}/r6_bench_smoke)
+    set_tests_properties(cli.r6_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_smoke_check: OK" TIMEOUT 900 RUN_SERIAL TRUE
+        LABELS "bench" ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-730 (R6-199): `studio metrics card` for every id of the committed registry export, --all, negative cases and the
+# evidence_status of `studio analyze seeds` rows (cmake -P through midigenesis_ws; offline).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_studio_metric_card
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DEXPORT=${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_metric_card"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metric_card/r6_studio_metric_card.cmake")
+    set_tests_properties(cli.r6_studio_metric_card PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_metric_card: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-730 (R6-199) mcp.r6_metrics_catalog_validity: every metrics.catalog item carries the registry validity card
+# (Qt-free program over mg_mcp; runs in every preset).
+mg_test_program(mg_core_tests r6_metrics_catalog_validity_check ${PROJECT_SOURCE_DIR}/tests/r6/metric_cards/mcp_catalog_validity_check.cpp)
+target_link_libraries(r6_metrics_catalog_validity_check PRIVATE mg_mcp)
+mg_apply_flags(r6_metrics_catalog_validity_check)
+add_test(NAME mcp.r6_metrics_catalog_validity COMMAND mg_core_tests r6_metrics_catalog_validity_check)
+set_tests_properties(mcp.r6_metrics_catalog_validity PROPERTIES PASS_REGULAR_EXPRESSION "r6_metrics_catalog_validity_check: OK" TIMEOUT 300)
+
 # MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
 # midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
 add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
@@ -296,6 +338,74 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_ws_cli)
     add_test(NAME cli.r6_ws_promote_merge COMMAND mg_qt_tests r6_ws_promote_merge)
     set_tests_properties(cli.r6_ws_promote_merge PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories
+# against `midigenesis_ws merge|promote` (R6-025) and the studio path on byte-identical copies, plus the real executable
+# for the stale-base exit code; writes the evidence transcript r6_studio_branch_transcript.txt (Qt builds only).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests r6_studio_branch cli/studio/branch/test_r6_studio_branch.cpp)
+    target_link_libraries(r6_studio_branch PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_studio_branch PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>")
+    set_target_properties(r6_studio_branch PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_studio_branch)
+    add_dependencies(r6_studio_branch midigenesis_ws)
+    add_test(NAME cli.r6_studio_branch COMMAND mg_qt_tests r6_studio_branch)
+    set_tests_properties(cli.r6_studio_branch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_BRANCH_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_branch_transcript.txt")
+endif()
+# MG-686 (R6-066) cli.r6_studio_plan: `midigenesis_ws studio plan apply` on real project directories equals `midigenesis mgl
+# compile --project` plus `midigenesis_ws import` (music hash) for R6-004 songs; invalid plans exit 4/5 through the real
+# executable and leave the project byte-identical; writes the evidence transcript r6_studio_plan_transcript.txt.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
+    mg_test_program(mg_qt_tests r6_studio_plan cli/studio/plan/test_r6_studio_plan.cpp)
+    target_link_libraries(r6_studio_plan PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_studio_plan PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_EXE="$<TARGET_FILE:midigenesis>"
+        MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(r6_studio_plan PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_studio_plan)
+    add_dependencies(r6_studio_plan midigenesis_ws midigenesis)
+    add_test(NAME cli.r6_studio_plan COMMAND mg_qt_tests r6_studio_plan)
+    set_tests_properties(cli.r6_studio_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_PLAN_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_plan_transcript.txt")
+endif()
+# MG-689 (R6-067) cli.r6_studio_edit: `midigenesis_ws studio edit apply` equals the studio's document-bridge edit on an
+# identical imported R6-004 song (content and score hash); a track locked with `studio lock add` refuses an op through
+# the real executable and leaves the database bytes unchanged; writes the evidence transcript r6_studio_edit_transcript.txt.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests r6_studio_edit cli/studio/edit/test_r6_studio_edit.cpp)
+    target_link_libraries(r6_studio_edit PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_studio_edit PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(r6_studio_edit PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_studio_edit)
+    add_dependencies(r6_studio_edit midigenesis_ws)
+    add_test(NAME cli.r6_studio_edit COMMAND mg_qt_tests r6_studio_edit)
+    set_tests_properties(cli.r6_studio_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
+endif()
+
+# MG-670 (R6-009) mcp.r6_plan_replay: Qt-free check (mg_mcp, mg_core) of the read-only MCP tool plan.replay against the
+# core replay for the R6-004 songs, with compareTracks and buildMatch units; runs in every preset including core-only.
+mg_test_program(mg_core_tests r6_plan_replay_check cli/studio/reproduce/plan_replay_mcp_check.cpp)
+target_link_libraries(r6_plan_replay_check PRIVATE mg_mcp)
+mg_apply_flags(r6_plan_replay_check)
+add_test(NAME mcp.r6_plan_replay COMMAND mg_core_tests r6_plan_replay_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(mcp.r6_plan_replay PROPERTIES PASS_REGULAR_EXPRESSION "r6_plan_replay_check: OK" TIMEOUT 300)
+
+# MG-670 (R6-009) cli.r6_studio_reproduce_mgl: `midigenesis_ws studio reproduce` against SMFs recorded with
+# `midigenesis mgl compile --out` (R6-004 songs, seed 20261203), a planted mismatch, two fresh processes, a stored
+# workspace plan and the error cases; writes the evidence report r6_studio_reproduce_report.txt.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
+    mg_test_program(mg_qt_tests r6_studio_reproduce cli/studio/reproduce/test_r6_studio_reproduce.cpp)
+    target_link_libraries(r6_studio_reproduce PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_studio_reproduce PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_EXE="$<TARGET_FILE:midigenesis>"
+        MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(r6_studio_reproduce PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_studio_reproduce)
+    add_dependencies(r6_studio_reproduce midigenesis_ws midigenesis)
+    add_test(NAME cli.r6_studio_reproduce_mgl COMMAND mg_qt_tests r6_studio_reproduce)
+    set_tests_properties(cli.r6_studio_reproduce_mgl PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_REPRODUCE_REPORT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_reproduce_report.txt")
 endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
@@ -330,3 +440,24 @@ add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGE
          "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6_campaign_guard.json"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_campaign_guard_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_campaign_guard_flag.cmake")
 set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
+# MG-694 (R6-206) studio action audit: governance.r6_studio_action_audit regenerates
+# docs/lab/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
+# fixture, the frozen experiment entries and tests/cli/studio/audit/coverage-map.json and fails on a stale file, an
+# unmapped row or a hidden violation; docs.r6_studio_action_audit checks the committed audit's rows and counts.
+if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
+    foreach(mg_audit_mode check rows)
+        if(mg_audit_mode STREQUAL "check")
+            set(mg_audit_name governance.r6_studio_action_audit)
+            set(mg_audit_pass "studio action audit: [0-9]+ rows .*, 0 defects")
+        else()
+            set(mg_audit_name docs.r6_studio_action_audit)
+            set(mg_audit_pass "studio action audit rows: OK")
+        endif()
+        add_test(NAME ${mg_audit_name}
+            COMMAND ${CMAKE_COMMAND} "-DMG_EXE=$<TARGET_FILE:midigenesis>" "-DMG_WS_EXE=$<TARGET_FILE:midigenesis_ws>"
+                "-DRC_EXE=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_action_audit_${mg_audit_mode}" -DMODE=${mg_audit_mode}
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/audit/studio_action_audit.cmake")
+        set_tests_properties(${mg_audit_name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "${mg_audit_pass}")
+    endforeach()
+endif()
