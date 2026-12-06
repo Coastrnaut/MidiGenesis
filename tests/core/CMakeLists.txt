@@ -919,3 +919,10 @@ mg_apply_flags(r6_critique_match_check)
 add_test(NAME core.r6_critique_match COMMAND mg_core_tests r6_critique_match_check "${PROJECT_SOURCE_DIR}"
          "${CMAKE_BINARY_DIR}/r6_critique_match")
 set_tests_properties(core.r6_critique_match PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_match_check: OK")
+# MG-747 (R6-159): critique check and commentary guard: planted contradicted/unsupported statements marked and counted,
+# supported text byte-identical, nothing removed; the critic's mock commentary and diff claims through the guard.
+mg_test_program(mg_core_tests r6_commentary_guard_check r6/critique/check/guard_check.cpp)
+target_link_libraries(r6_commentary_guard_check PRIVATE mg_core)
+mg_apply_flags(r6_commentary_guard_check)
+add_test(NAME core.r6_commentary_guard COMMAND mg_core_tests r6_commentary_guard_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_commentary_guard PROPERTIES PASS_REGULAR_EXPRESSION "r6_commentary_guard_check: OK")
