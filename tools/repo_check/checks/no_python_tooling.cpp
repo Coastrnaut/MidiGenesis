@@ -105,6 +105,7 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e13/", Kind::Permanent, "", "tests of the E13 analysis in scripts/experiments/"},
             {"tests/r6/e14/", Kind::Permanent, "", "tests of the E14 analysis in scripts/experiments/"},
             {"tests/r6/e15/", Kind::Permanent, "", "tests of the E15 analysis and the runner's endpoint poller"},
+            {"tests/r6/e17/", Kind::Permanent, "", "tests of the E17 analysis in scripts/experiments/"},
             // MG-789/790/791: the journal, self-check and bundle tests sit beside the orchestrator's (resume/,
             // selfcheck/, bundle/), so the whole pipeline test folder is allowed.
             {"tests/r6/pipeline/", Kind::Permanent, "",
@@ -119,6 +120,10 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e05/", Kind::Permanent, "", "tests of the E05 analysis in scripts/experiments/"},
             {"tests/r6/e08/", Kind::Permanent, "", "tests of the E08 analysis in scripts/experiments/"},
             {"tests/r6/e09/", Kind::Permanent, "", "tests of the E09 analysis in scripts/experiments/"},
+            // MG-775 (2026-12-06): tests of the E06 analysis.
+            {"tests/r6/e06/", Kind::Permanent, "", "tests of the E06 analysis in scripts/experiments/"},
+            // MG-781 (2026-12-06): tests of the E10 analysis.
+            {"tests/r6/e10/", Kind::Permanent, "", "tests of the E10 analysis in scripts/experiments/"},
             {"tests/r6/e52/", Kind::Permanent, "", "tests of the E52 analysis in scripts/experiments/"},
             {"tests/r6/e34/", Kind::Permanent, "", "tests of the E34 analysis in scripts/experiments/"},
             {"specs/rp-", Kind::Permanent, "",

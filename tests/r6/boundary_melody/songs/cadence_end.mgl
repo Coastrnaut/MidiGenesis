@@ -1,0 +1,12 @@
+// MG-760 planted song: a HALF cadence on the last bar of section A (closing tones G and D), tonic closing in B.
+MGL 1
+COMPOSITION "Boundary cadence end"
+KEY C_MAJOR
+TEMPO 96
+METER 4/4
+SECTION A 4 BARS { TYPE VERSE; HARMONY ask }
+SECTION B 4 BARS { TYPE CHORUS; HARMONY answer }
+HARMONY ask { C | Am | F | G; CADENCE HALF }
+HARMONY answer { F | C | Dm | Am }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+TRACK LEAD { ENGINE contour_wave; ROLE LEAD; REGISTER A4..A5 }

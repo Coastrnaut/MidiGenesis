@@ -189,6 +189,20 @@ mg_apply_flags(r6_seam_metrics_check)
 add_test(NAME core.r6_seam_metrics COMMAND mg_core_tests r6_seam_metrics_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs"
          "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json")
 set_tests_properties(core.r6_seam_metrics PROPERTIES PASS_REGULAR_EXPRESSION "r6_seam_metrics_check: OK" TIMEOUT 300)
+# MG-760 (R6-200): boundary-aware melody mode (closing tones on planted songs, default identity on the R6-004 songs).
+mg_test_program(mg_core_tests r6_boundary_melody_check ${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/boundary_melody_check.cpp)
+target_link_libraries(r6_boundary_melody_check PRIVATE mg_core)
+mg_apply_flags(r6_boundary_melody_check)
+add_test(NAME core.r6_boundary_melody COMMAND mg_core_tests r6_boundary_melody_check "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/songs"
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(core.r6_boundary_melody PROPERTIES PASS_REGULAR_EXPRESSION "r6_boundary_melody_check: OK" TIMEOUT 600)
+# MG-766 (R6-201): boundary-aware transition step (pickups, fill ramps, default identity, rule set vs the E29 guard set).
+mg_test_program(mg_core_tests r6_boundary_transitions_check ${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/boundary_transitions_check.cpp)
+target_link_libraries(r6_boundary_transitions_check PRIVATE mg_core)
+mg_apply_flags(r6_boundary_transitions_check)
+add_test(NAME core.r6_boundary_transitions COMMAND mg_core_tests r6_boundary_transitions_check "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/songs"
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(core.r6_boundary_transitions PROPERTIES PASS_REGULAR_EXPRESSION "r6_boundary_transitions_check: OK" TIMEOUT 600)
 # MG-745 (R6-030): semantic merge check (planted clashes flagged, clean merges pass) and the scripted approval.
 mg_test_program(mg_core_tests r6_semantic_merge_check ${PROJECT_SOURCE_DIR}/tests/r6/semantic_merge/semantic_merge_check.cpp)
 target_link_libraries(r6_semantic_merge_check PRIVATE mg_core)
