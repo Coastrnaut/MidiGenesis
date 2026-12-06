@@ -500,8 +500,11 @@ def dev():
 
 # Path names and imports the reference must never use (built by concatenation so this file does not name them).
 FORBIDDEN = ["src" + "/theory", "metric" + "_voice", "src/analysis/" + "analysis.cpp", "metric_family" + "_oracle",
-             "validity" + ".py", "scripts" + "/experiments", "import " + "validity", "import " + "stats",
-             "sys" + ".path", "eng-support" + "/theory-definitions", "mg725" + "-redteam", "tests" + "/oracles"]
+             "validity" + ".py", "stats" + ".py", "import " + "validity", "from " + "validity", "import " + "stats",
+             "from " + "stats", "sys" + ".path", "eng-support" + "/theory-definitions", "mg725" + "-redteam",
+             "tests" + "/oracles"]
+# Any other path under the experiments folder (the reference's own folder is allowed).
+OTHER_EXPERIMENTS = re.compile("scripts" + r"/experiments/(?!theory_reference/)")
 # Repository-relative folder of the frozen files (derived, so this file does not name its own path).
 PREFIX = HERE.relative_to(ROOT).as_posix() + "/"
 NETWORK = re.compile(r"^\s*(import|from)\s+(socket|urllib|http|ssl|ftplib|smtplib|requests)\b", re.M)
@@ -550,6 +553,7 @@ def scan_problems(directory):
     for p in sorted(directory.rglob("*.py")):
         text = p.read_text(encoding="utf-8")
         problems += [f"{p.name}: names {frag}" for frag in FORBIDDEN if frag in text]
+        problems += [f"{p.name}: names another experiments path" for _ in OTHER_EXPERIMENTS.finditer(text)]
         problems += [f"{p.name}: imports network module" for _ in NETWORK.finditer(text)]
     return problems
 
@@ -574,6 +578,11 @@ def frozen():
         found = scan_problems(copy)
         expect(any(FORBIDDEN[0] in p for p in found) and any("network" in p for p in found),
                "clean-room self-test: planted forbidden path or network import not detected")
+        copy.joinpath("theory_reference.py").write_text("# " + PREFIX + "x.py\n")
+        expect(not scan_problems(copy), "clean-room self-test: the reference's own folder was refused")
+        copy.joinpath("theory_reference.py").write_text("# " + "scripts" + "/experiments/corpus.py\n")
+        expect(any("another experiments path" in p for p in scan_problems(copy)),
+               "clean-room self-test: another experiments path not detected")
     for problem in frozen_problems(HERE, listed, listed_set):
         expect(False, f"frozen: {problem}")
     for problem in scan_problems(HERE):

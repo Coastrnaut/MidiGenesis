@@ -2,7 +2,8 @@
 
 Frozen with the reference when MG-728 closes. Successors (MG-736, MG-742, MG-753, E51) call the `check` command only.
 Independence rule (red-team B5): the product checker features and their agents never open
-`scripts/experiments/theory_reference/**` or the protocol's reading-decisions and adjudication sections, and record this in their
+`scripts/experiments/theory_reference/**` (the reference's directory; tests/r6/theory/reference/** before the move of
+protocol section 11) or the protocol's reading-decisions and adjudication sections, and record this in their
 specs; the MG-728 author writes none of them. They read this contract and the frozen definitions only.
 
 ## Commands

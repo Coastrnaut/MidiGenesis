@@ -4,8 +4,9 @@ Status: **frozen** when MG-728 closes. The files under `scripts/experiments/theo
 the end of this file; CTest `governance.r6_theory_reference_frozen` fails when any of them changes, is added or is
 removed. A different reference is a new MG id, never an edit of this one (spec FR-011, section 9 below).
 
-Product checker features (MG-736, MG-742, MG-753) and their agents do not read sections 5-8 of this file or the files
-under `scripts/experiments/theory_reference/`; they call the `check` command of the contract only (spec FR-005, red-team B5).
+Product checker features (MG-736, MG-742, MG-753) and their agents do not read sections 5-8 of this file or any file
+under `scripts/experiments/theory_reference/` (the reference's directory since the move of section 11; before it,
+tests/r6/theory/reference/); they call the `check` command of the contract only (spec FR-005, red-team B5).
 
 ## 1. Purpose
 
@@ -17,7 +18,9 @@ access, separate tests), not a different human author. Agreement between this re
 reported as inter-implementation agreement, never as accuracy; accuracy is measured only against the construction
 labels of R6-176. The development labels are themselves the output of the MG-725 detector applied to the same text
 (theory-fixtures.md section 1.3), so agreement with them is not independent evidence; the blind counts of section 6
-are.
+are. Wording rule (research verification 2026-12-05): "0 mismatches on dev" anywhere in this file or the spec is an
+agreement check between two agent implementations (this reference and the MG-725 detector that wrote the labels),
+never an accuracy result and never an E51 number.
 
 ## 2. Record
 
@@ -52,19 +55,27 @@ Files the authoring session opened (self-reported; the lead checks it against th
   tools/repo_check/checks/no_python_tooling.cpp, tests/fixtures/pins-manifest.json, cmake/goldens_update.cmake (header),
   CMakePresets.json (preset names), .gitattributes, tests/repo_check/batches/r6-293.cmake (one grep).
 - After v1 and the first dev run: the research red-team findings (out/mg728-redteam/findings.md, research worktree).
+- During the move to scripts/experiments/theory_reference/ (section 11, after the dev runs): the directory listing of
+  scripts/experiments/, its README.md, and the output of a grep for `rglob\|glob(` over scripts/experiments/*.py,
+  which printed path-globbing lines of citations.py, corpus.py and run_experiment.py and two lines of validity.py
+  (`sorted(d.glob(pattern))[0]` and a `*.label.json` loop; no rule code). Nothing else under scripts/experiments/ was
+  opened.
 
 ## 4. Files not read, and label exposure before v1
 
 Never opened, searched or grepped: `src/theory/**`, `src/analysis/metric_voice.cpp`, `src/analysis/analysis.cpp`,
-`tests/oracles/**`, `scripts/experiments/**` (including the MG-725 generator `validity.py`, whose detector implements
+`tests/oracles/**`, `scripts/experiments/**` other than the move reads listed in section 3 (including the MG-725 generator `validity.py`, whose detector implements
 the same rules, and `stats.py`), the rest of `docs/lab/eng-support/theory-definitions/` and `out/mg725-redteam/`. The
 clean-room scan of the frozen check refuses these names, `sys.path` and network imports in the reference files.
 
-Honest record of label exposure before v1 (red-team B2): while learning the file formats the author read four labels in
-full (cd.dc-chorale-k03min-0199, contra-fifth-b4-k01min-v0, key-k1-b4-k00maj-v0, we-10a) and ran a survey that printed
+Honest record of label exposure before v1 (red-team B2): while learning the file formats the author read five labels in
+full (cd.dc-chorale-k03min-0199, contra-fifth-b4-k01min-v0, key-k1-b4-k00maj-v0, we-10a, we-12c) and ran a survey that printed
 the label field names, the count of each `kind`, the first `expected[0].evidence` object of each rule and one
 `rules_not_applicable` value (`{"cad.type": "no_phrase_end"}`). This informed the scoring code of the dev mode and
-the `run` evidence field name (which the definitions also state); it gave no rule outcome. No rule function was written
+the `run` evidence field name (which the definitions also state). What it showed of outcomes: one cadence outcome
+(the cd.dc label), three worked-example outcomes that the definitions text itself states (we-10a and we-12c among
+them), and one evidence shape per rule. After v1 was written and before the first dev run the author also printed the
+we-3a label; v1 did not change (its sha256 in section 6 is the one written before that print). No rule function was written
 or changed from a label, so no rule had to be rebuilt; v1 (section 6) is the version written from the text and the
 selftest alone.
 
@@ -119,7 +130,8 @@ Every dev mismatch of v1 and every later change:
 | F2 | all | input | silent acceptance of out-of-scope input | - | section 2, "Input scope" and "Time" | fold-in M6 | validation list with exit 5; exit 1 for an internal error |
 | F3 | all | key.estimate | ranking inline | - | 12.3 (D7) | fold-in M9 (testability) | `rank` function, same ordering |
 
-Dev counts after the fold-in: 0 mismatches on every rule and on all 216 not-applicable dicts; key passages kk 165/168,
+Dev counts after the fold-in (an agreement check between two agent implementations, not accuracy and not an E51
+number): 0 mismatches on every rule and on all 216 not-applicable dicts; key passages kk 165/168,
 temperley 166/168 (reported per class by the dev mode). No row is decided by "matches the label" alone.
 
 ## 8. Known label defects and fixture notes
@@ -152,7 +164,8 @@ kept; E51 reports agreement with them as the pre-registered result and agreement
   synthetic cases (crossing over E(i, j), D7 order and the 1e-9 tolerance, Euclidean normalisation, the leading-tone
   note and the closed window, held across V -> V7, the inner-voice exception in minor and never in the bass); 17 planted
   input defects; CLI exit codes 0/2/3/5 and a byte-identical repeat.
-- `dev`: 415 development passages; 0 mismatches on the 247 rule and worked-example passages and the 216 not-applicable
+- `dev` (agreement between two agent implementations, not accuracy, not an E51 number): 415 development passages;
+  0 mismatches on the 247 rule and worked-example passages and the 216 not-applicable
   dicts; key passages reported per class and profile.
 - Mutation sanity checks during authoring (not part of the tests): removing the octave-shift exception, the step
   exemption, the D1 run length, the inner-voice exception or its inner-only condition, the leading-tone pitch class,
@@ -167,9 +180,22 @@ paper-evidence pipeline in scripts/experiments/ (CLAUDE.md, owner 2026-12-05) an
 no-python-tooling allowlist entry for the old folder was removed; scripts/experiments/ is already allowed. The rules
 are unchanged: `theory_reference.py` is byte-identical (same sha256 cba40495...); `test_theory_reference.py` changed
 only in its repository root depth (`HERE.parents[2]`) and in deriving the frozen-file prefix from its own folder
-(`PREFIX`), so it still names no experiment path. Everything else holds: `python -I`, standard library only, no import
-of product or other experiment code (the clean-room scan still rejects `validity`, `stats`, `scripts/experiments` path
-names, `sys.path` and network imports in the frozen folder), and the frozen check covers every file in the new folder.
+(`PREFIX`), and in its scan list: the generic `scripts/experiments` fragment, which would bar the reference's own
+directory, became a pattern for any other path under scripts/experiments/, and `stats.py` plus the `from validity` /
+`from stats` import forms were added. Everything else holds: `python -I`, standard library only, no import of product
+or other experiment code (the scan rejects `validity.py`, `stats.py`, both import forms of each, other
+scripts/experiments/ paths, `sys.path` and network imports in the frozen folder), and the frozen check covers every
+file in the new folder.
+
+Pre-freeze change log (the feature had not merged, so this is not a post-freeze change of section 9):
+
+| file | before the move (tests/r6/theory/reference/) | after the move (scripts/experiments/theory_reference/) |
+|---|---|---|
+| theory_reference.py | cba404951f08493326e0f3cafb94e685eff1d0fad0c6ef65f4c48dffc7422d02 | cba404951f08493326e0f3cafb94e685eff1d0fad0c6ef65f4c48dffc7422d02 (byte-identical) |
+| test_theory_reference.py | 331ab55ba9cf87912e87f4baef3a4e6c5d2db481ac9e51a97c19ba07bbc2953a | d71300a4607fda2a6fcd9b49e34319ed64a70263ee49c973dbcee1e77a2e6642 |
+| set | 5d2810d859d7aab8ba270a54e496a9e0a2abb06b22ad01d3c41d7b608a3e14e8 | a317540b2e5f237cb521b49ad644ac4ca7cd8eaf6181f5d163743c4345172bf7 |
+
+The blind v1 archive (specs/728-.../blind-v1/theory_reference.py.txt, sha256 5c445ddc...) is unchanged.
 The R6 plan, prompts and id map still name the old folder; the path change goes to the daily amendment window.
 
 ## Frozen hashes
@@ -177,7 +203,7 @@ The R6 plan, prompts and id map still name the old folder; the path change goes 
 `<sha256>  <path>` per file, then `set` = sha256 of the sorted `<path> <sha256>\n` lines.
 
 ```text
-7c315f34cf1e3760b7d75e50d8afadf291b6a541850d3a1bb1b224bfbd930cd7  scripts/experiments/theory_reference/test_theory_reference.py
+d71300a4607fda2a6fcd9b49e34319ed64a70263ee49c973dbcee1e77a2e6642  scripts/experiments/theory_reference/test_theory_reference.py
 cba404951f08493326e0f3cafb94e685eff1d0fad0c6ef65f4c48dffc7422d02  scripts/experiments/theory_reference/theory_reference.py
-set f316d0ecf50dd19ffbbdc9d99524b0615c0a65027cb85b1aa0e486e4f0a72b3c
+set a317540b2e5f237cb521b49ad644ac4ca7cd8eaf6181f5d163743c4345172bf7
 ```
