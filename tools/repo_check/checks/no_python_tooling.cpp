@@ -84,6 +84,15 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/experiments/"},
             {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/experiments/"},
             {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/experiments/"},
+            // MG-776/777/778/779/786 (2026-12-05): tests of the experiment pipeline in scripts/experiments/ (holdout
+            // unseal in corpus.py, the E13/E14/E15 analyses and the evidence orchestrator; their shared planted root
+            // is tests/r6/runner/entry_plant.py).
+            {"tests/r6/holdout/", Kind::Permanent, "", "tests of the holdout unseal in scripts/experiments/corpus.py"},
+            {"tests/r6/e13/", Kind::Permanent, "", "tests of the E13 analysis in scripts/experiments/"},
+            {"tests/r6/e14/", Kind::Permanent, "", "tests of the E14 analysis in scripts/experiments/"},
+            {"tests/r6/e15/", Kind::Permanent, "", "tests of the E15 analysis and the runner's endpoint poller"},
+            {"tests/r6/pipeline/orchestrator/", Kind::Permanent, "",
+             "tests of the evidence pipeline orchestrator in scripts/experiments/"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
             {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},
@@ -318,6 +327,7 @@ void selfTest(Cases& c, const Context&) {
                                 {"tests/r6/runner/x.py", ""},
                                 {"tests/r6/corpus/x.py", ""},
                                 {"tests/r6/paper/x/y.py", ""},
+                                {"tests/r6/e14/x.py", ""},
                                 {".autonomy/evidence/MG-1/x.py", ""},
                                 {"specs/rp-001-x/contracts/y.py", ""},
                                 {"tests/r6/hardening/x.py", ""},
@@ -326,7 +336,7 @@ void selfTest(Cases& c, const Context&) {
                                 {"tools/x/a.pyc", ""},
                                 {"tests/x/notes.md", "python x.py\n"}});
         c.expect("allowed-places-pass", o.exit == kExitOk &&
-                                            o.contains("no python tooling: OK (13 files, 10 allowed, 3 pending)"),
+                                            o.contains("no python tooling: OK (14 files, 11 allowed, 3 pending)"),
                  "permanent places pass; temporary entries pass as pending; .pyc and .md are ignored");
         c.expect("allowed-line", o.contains("ALLOWED docs/lab/ (1 files): research and experiments"), "ALLOWED line with reason");
         c.expect("pending-866", o.contains("PENDING MG-866 tests/r6/hardening/ (1 files)"), "PENDING MG-866 line");
