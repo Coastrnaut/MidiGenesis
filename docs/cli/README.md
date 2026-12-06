@@ -144,15 +144,18 @@ exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `re
 `warnings`), described by [studio-envelope.schema.json](schema/studio-envelope.schema.json).
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
-`branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search` and
-`plan show|lint|diff|apply`. Promotion is the
+`branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
+`plan show|lint|diff|apply`, `edit apply` and `lock add|remove|list`. Promotion is the
 person's explicit action (`branch promote --branch NAME --promote ...`); `branch merge` and `branch promote` need
 `--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
 plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
 path and commits it against `--base-revision`; music that did not come from the current plan is replaced only with
 `--replace` (`ws.plan.replace`, exit 7). `plan lint` needs no song; `plan diff` prints the change by track and section
-without writing. Useful
+without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
+transpose by note id; [edit-ops.schema.json](schema/edit-ops.schema.json)) with the piano roll's rules as one version and
+lists the changed note ids; `lock add|remove --kind track|section|region|note|chord` locks or unlocks one unit as a
+`lock_change` version, and a command line clears a lock only with `--allow-lock-override`. Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.

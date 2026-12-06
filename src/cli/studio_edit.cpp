@@ -100,9 +100,22 @@ Error opError(std::size_t i, std::string message) {
 }
 
 // Piano-roll refusals: a lock is a refusal of the change (7, the lock named), the rest are invalid ops (5).
-Error mapRollError(std::size_t i, const Error& e) {
+// The locked tracks among an edit's targets and creations, named ("track 3 'Bass'").
+std::string lockedTracksOf(const Composition& c, const roll::NoteEdit& e) {
+    std::set<StableId> ids;
+    for (const auto& t : e.targets) ids.insert(t.trackId);
+    for (const auto& n : e.creations) ids.insert(n.trackId);
+    std::string out;
+    for (const auto& t : c.tracks)
+        if (t.locked && ids.count(t.id)) out += (out.empty() ? "" : ", ") + std::string("track ") + std::to_string(t.id) + " '" + t.name + "'";
+    return out;
+}
+
+// Piano-roll refusals: a lock is a refusal of the change (7, the lock named), the rest are invalid ops (5).
+Error mapRollError(std::size_t i, const Error& e, const std::string& lockedTracks = {}) {
     if (e.code == "pianoroll.track_locked" || e.code == "pianoroll.note_locked")
-        return Error{"ws.service.locked", opText(i) + ": " + e.message + " (" + e.code + "); nothing was written"};
+        return Error{"ws.service.locked", opText(i) + ": " + e.message + (lockedTracks.empty() ? "" : " (locked: " + lockedTracks + ")") + " (" +
+                                              e.code + "); nothing was written"};
     return opError(i, e.message + " (" + e.code + ")");
 }
 
@@ -122,7 +135,7 @@ Status applyRoll(Composition& c, std::size_t i, roll::NoteEdit e, std::vector<st
     const roll::EditScope scope = allTracks(c);
     e.scopeToken = scope.token();
     const std::string text = roll::describeEdit(c, e);
-    if (auto st = roll::applyEdit(c, e, scope); !st.ok()) return Status(mapRollError(i, st.error()));
+    if (auto st = roll::applyEdit(c, e, scope); !st.ok()) return Status(mapRollError(i, st.error(), lockedTracksOf(c, e)));
     summary.push_back(opText(i) + ": " + text);
     return okStatus();
 }

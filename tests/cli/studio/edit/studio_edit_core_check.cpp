@@ -36,6 +36,7 @@
 
 using mg::Json;
 using namespace mg::ws;
+using mg::StableId;
 namespace st = mg::studio;
 namespace fs = std::filesystem;
 

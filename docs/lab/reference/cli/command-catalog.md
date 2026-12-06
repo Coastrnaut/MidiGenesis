@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 20
+Catalog version: mg.studio.catalog/1 minor 24
 
-Commands: 20. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 24. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2720,6 +2720,565 @@ Output schema (`result`):
     "versions",
     "change",
     "warnings"
+  ],
+  "type": "object"
+}
+```
+
+## studio edit apply
+
+apply the note edit operations of --ops FILE (add, remove, modify, move, quantize, transpose by note id; at most 512) as one version with the piano roll's rules (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio edit apply --ops {outdir}/missing-ops.json --input {song} --dry-run --json` -> exit 3: an op file that cannot be read exits 3 and writes nothing (ops name notes by id from studio snapshot --out song.json)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "ops": {
+      "description": "the op file (JSON, docs/cli/schema/edit-ops.schema.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "ops"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "changed": {
+      "properties": {
+        "added": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "modified": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "added",
+        "removed",
+        "modified"
+      ],
+      "type": "object"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "ops": {
+      "type": "integer"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "summary": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "file",
+    "sha256",
+    "ops",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash",
+    "changed",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio lock list
+
+locked tracks, sections, notes, chords and region locks of the head or --revision
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lock list --input {song} --json` -> exit 0: the locks of the head of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "chords": {
+      "items": {
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "symbol": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "regions": {
+      "items": {
+        "properties": {
+          "end": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kinds": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tracks": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "tracks",
+          "kinds",
+          "reason",
+          "scope",
+          "text"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "properties": {
+          "bars": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "start_bar": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "start_bar",
+          "bars"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tracks": {
+      "items": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "revision",
+    "tracks",
+    "sections",
+    "notes",
+    "chords",
+    "regions"
+  ],
+  "type": "object"
+}
+```
+
+## studio lock add
+
+lock a track (--track ID), section (--section LABEL), bar region (--start-bar A --end-bar B [--tracks IDS] --reason TEXT), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lock add --kind region --start-bar 0 --end-bar 1 --reason approved opening --input {song} --dry-run --json` -> exit 0: lock bar 1 on every track (dry run on a copy)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "chord": {
+      "description": "chord index (kind chord)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "end_bar": {
+      "description": "end bar, exclusive (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "track",
+        "section",
+        "region",
+        "note",
+        "chord"
+      ],
+      "type": "string"
+    },
+    "lock": {
+      "description": "region lock id rlN (kind region, remove)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "notes": {
+      "description": "note ids ID,ID,... (kind note)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "description": "why the region is locked (kind region, add)",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "section": {
+      "description": "section label (kind section)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start_bar": {
+      "description": "first bar, 0-based (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "track id (kind track)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tracks": {
+      "description": "track ids ID,ID,... (kind region, add; default all)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "lock": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "lock",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio lock remove
+
+unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lock remove --kind region --lock rl1 --input {song} --dry-run --json` -> exit 5: removing a region lock the song does not have exits 5 and writes nothing
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "chord": {
+      "description": "chord index (kind chord)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "end_bar": {
+      "description": "end bar, exclusive (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "track",
+        "section",
+        "region",
+        "note",
+        "chord"
+      ],
+      "type": "string"
+    },
+    "lock": {
+      "description": "region lock id rlN (kind region, remove)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "notes": {
+      "description": "note ids ID,ID,... (kind note)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "description": "why the region is locked (kind region, add)",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "section": {
+      "description": "section label (kind section)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start_bar": {
+      "description": "first bar, 0-based (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "track id (kind track)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tracks": {
+      "description": "track ids ID,ID,... (kind region, add; default all)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "lock": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "lock",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash"
   ],
   "type": "object"
 }
