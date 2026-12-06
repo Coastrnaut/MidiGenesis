@@ -34,6 +34,7 @@
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/autonomy_loop.h"
+#include "midigenesis/orchestration/autonomy_stop.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
 
