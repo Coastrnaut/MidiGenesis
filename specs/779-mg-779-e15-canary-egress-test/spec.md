@@ -30,6 +30,15 @@ offline runs with planted canary strings, so the claim rests on observation rath
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Is a packet capture part of the pass? → A: No; the registered result uses out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock, and in-process counters as secondary. An OS packet capture (pktmon) is an optional extension, not part of the pass.
+- Q: What is the polling interval? → A: 100 ms, frozen in E15; the result states that connections shorter than the interval may be missed.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline check.
+- Q: Where can a canary "leave the process" without a packet capture? → A: Over a network endpoint (none may exist, so any owned endpoint during a canary run counts as possible egress and is reported with the canary's unit) and in a mock-provider payload of an undeclared category; canaries found in the run's own output files are counted in the transcript content census, not as egress.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline runs own no endpoint and leak no canary (Priority: P1)
@@ -103,6 +112,8 @@ records every TCP or UDP endpoint the process owns (loopback included) every 100
 - **FR-007**: The poller MUST be shown to see a loopback TCP and UDP endpoint of a planted process before its zero
   counts are trusted.
 - **FR-008**: The result MUST hold the canary counts and where they were found, never brief or song text.
+- **FR-009**: Canary egress MUST count a canary in a mock payload of an undeclared category; canaries in the run's
+  own output files MUST be reported in the transcript content census and never counted as egress.
 
 ### Key Entities
 
