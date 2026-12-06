@@ -10,6 +10,16 @@
 
 **Ledger scope**: A generated registry of every MGL diagnostic code (lex, parse, schema, semantic, lint, compile, patch, transaction): code, severity, stage, message template, whether a hint is emitted, the grammar production or rule it belongs to, and a seeded example; a census that seeds each code at least 25 times (R6-167 invalid mode plus hand-written seeds for codes the generator cannot reach) and scores every produced error on four quality fields: Q1 stable registered code, Q2 locator inside or adjacent to the seeded span, Q3 message names the offending token or value, Q4 non-empty hint; codes that no seed reaches are listed as unreachable or dead. Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_diag_registry|core\.r6_mgl_diag_quality|governance\.r6_mgl_diag_registry_fresh)"` passes. Predecessors MG-726, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: How is Q3 scored? → A: Mechanical: the offending token text or value appears in the message; no judgement (FR-005).
+- Q: What locator tolerance does Q2 use? → A: Same line and within the seeded token span, or one token before or after; JSON pointer equal or a prefix (FR-005).
+- Q: Does this feature add missing hints? → A: Not here; a later feature of this phase adds machine-applicable fixes for the most frequent codes (FR-009, Assumptions).
+- Q: How are warnings and notes scored? → A: Scored separately; the primary rates cover errors only (FR-006, User Story 2 scenario 4).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every emitted MGL diagnostic code is registered (Priority: P1)
