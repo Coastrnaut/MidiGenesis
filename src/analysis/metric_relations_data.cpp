@@ -277,6 +277,13 @@ const std::vector<Row>& table() {
         MG_R("song.melody_fit_section_min", "keyrel", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_persec", "vel0"),
         MG_R("song.section_contrast", "relpitch", "tick", "b_block", "t_secnote", "ord", "chan", "resp", "x_seqsec", "vel0"),
         MG_R("song.energy_curve_fit", "notpitch", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_persecpair", "v_energy"),
+        // MG-756 seam family (section boundaries; reordering sections changes which material meets at each boundary)
+        MG_R("seam.pitch_jump", "relpitch", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("seam.density_step", "notpitch", "tick", "bar", "t_barwin", "ord", "chan", "resp", "x_seq", "vel0"),
+        MG_R("seam.harmonic_continuity", "pchist", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_seq", "vel0"),
+        MG_R("seam.cadence_at_boundary", "keyrel", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_seq", "vel0"),
+        MG_R("seam.closing_long_note", "relpitch", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("seam.closing_tonic", "keyrel", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_seq", "vel0"),
     };
     return t;
 }

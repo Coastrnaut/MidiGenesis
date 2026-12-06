@@ -75,6 +75,10 @@ private slots:
         for (auto it = specs.begin(); it != specs.end() && removed < need;) {
             if (it->overlap == "independent" && !it->baseline) { it = specs.erase(it); ++removed; } else ++it;
         }
+        // MG-756: then shared-input metrics (they never merge, so each removal lowers the distinct count by one).
+        for (auto it = specs.begin(); it != specs.end() && removed < need;) {
+            if (it->overlap.rfind("shared-input", 0) == 0 && !it->baseline) { it = specs.erase(it); ++removed; } else ++it;
+        }
         QCOMPARE(removed, need);
         auto s = summarizeCatalog(specs);
         QCOMPARE(s.distinctAfterDedup, metricCatalogSummary().distinctAfterDedup - std::size_t(need));

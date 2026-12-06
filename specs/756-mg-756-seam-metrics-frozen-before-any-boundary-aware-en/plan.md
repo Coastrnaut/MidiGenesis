@@ -88,8 +88,7 @@ k has the section before (the last section starting before B, by start then decl
 
 `MetricSpec` per id: family `seam`, category LongForm, kind Descriptor, version 1, formula text copied from the
 contract, scope "song (section boundaries)", confidence `min(1, defined / 4)`, unknownWhen "no boundary or no defined
-boundary", overlap: `seam.pitch_jump` shared-input `interval.*` melody line; `seam.cadence_at_boundary` shared-input
-with the cadence checker. Source text assigned in `familySource("seam")`. Cards come from `fillMetricCard` (unchecked,
+boundary", overlap (registry ids only): `seam.pitch_jump` shared-input `interval.mean_abs, interval.leap_ratio` (melody line); `seam.closing_long_note` with `seam.pitch_jump`, `seam.closing_tonic` with `seam.closing_long_note` (same closing note); `seam.cadence_at_boundary` shared-input `harmony.cadence_strength` (cadence reading, MG-753 checker). Source text assigned in `familySource("seam")`. Cards come from `fillMetricCard` (unchecked,
 MG-646). Explanation: `"<n> boundaries, <d> defined; per boundary: bar <b>: <value|unknown reason>; ..."` plus the
 cadence scope.
 

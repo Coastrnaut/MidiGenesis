@@ -296,17 +296,17 @@ MetricSpec seamSpec(std::string id, std::string formula, std::string units, std:
 std::vector<MetricSpec> seamSpecs() {
     return {
         seamSpec(kPitchJump, "per boundary B: abs(pitch of the first melody note in [B, end of the section after) - pitch of the last melody note in [start of the section before, B)); normalised min(1, raw / 12)",
-                 "semitones", "a larger melodic leap across the section boundary", 0.0, 0.6, "shared-input: interval.* (melody line)"),
+                 "semitones", "a larger melodic leap across the section boundary", 0.0, 0.6, "shared-input: interval.mean_abs, interval.leap_ratio"),
         seamSpec(kDensity, "per boundary B: abs(a - b) / max(a, b), b and a = note onsets of all tracks per quarter note in the bar holding B - 1 and in the bar holding B",
                  "ratio 0..1", "a larger change of onset density across the boundary", 0.0, 0.6, "independent"),
         seamSpec(kContinuity, "per boundary B: Jaccard similarity of the pitch-class sets of pitched notes sounding in [B - Q, B) and [B, B + Q), Q = one quarter note",
                  "similarity 0..1", "more pitch classes shared across the boundary", 0.0, 1.0, "independent"),
         seamSpec(kCadence, "per boundary B: 1 when the MG-753 realised-notes cadence checker (MG-736 notes_only key) finds PAC, IAC, HC, PC or DC at the phrase end of the section that ends at B, 0 for none; unknown with the checker's not-applicable reason",
-                 "share of boundaries", "more section ends close with a cadence (realised notes)", 0.0, 1.0, "shared-input: theory cadence checker (MG-753)"),
+                 "share of boundaries", "more section ends close with a cadence (realised notes)", 0.0, 1.0, "shared-input: harmony.cadence_strength"),
         seamSpec(kLongNote, "per boundary B: 1 when the last melody note before B lasts at least 1.25 quarter notes, else 0",
-                 "share of boundaries", "more section ends close on a long melody note", 0.0, 1.0, "shared-input: seam.pitch_jump (same closing note)"),
+                 "share of boundaries", "more section ends close on a long melody note", 0.0, 1.0, "shared-input: seam.pitch_jump"),
         seamSpec(kTonic, "per boundary B: 1 when the last melody note before B has the tonic pitch class of the notes_only key (MG-736), else 0",
-                 "share of boundaries", "more section ends close on the tonic", 0.0, 1.0, "shared-input: seam.closing_long_note (same closing note)"),
+                 "share of boundaries", "more section ends close on the tonic", 0.0, 1.0, "shared-input: seam.closing_long_note"),
     };
 }
 
