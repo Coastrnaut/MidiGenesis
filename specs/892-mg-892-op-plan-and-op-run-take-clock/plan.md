@@ -1,113 +1,61 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `op plan` and `op run` take `--clock`
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-887-893-amend1206b` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: specs/892-mg-892-op-plan-and-op-run-take-clock/spec.md; scope and acceptance from the MG-892 entry of
+docs/lab/engineering/autocreator.md (amendment followups1206b).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The operator wrapper (scripts/experiments/studio.py) starts the experiment runner (scripts/experiments/run_experiment.py)
+through the `runner-dry-run` and `runner` templates without a clock, so the runner's `started_utc`/`ended_utc`
+(result.json) and the deviations file carry the wall clock, the child records hash different files every time, and an
+agent-free replay mismatches (cli.r6_operator_wrapper_smoke documents this). The runner already accepts `--clock` and
+writes it verbatim. Fix: `op plan` and `op run` declare `--clock`, validate it (UTC, whole or millisecond seconds, a real
+date) before any session change or child start, and splice `--clock T` into the runner argv through a `{clock}`
+placeholder that is empty without the option.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library (`python -I`), CMake script tests.
+**Primary Dependencies**: operator wrapper (MG-729/737/740), runner (MG-666 planted root, entry E93).
+**Storage**: session folders under the test's WORK folder.
+**Testing**: new `governance.r6_operator_clock` (cmake -P); unchanged `governance.r6_operator_wrapper_table`,
+`governance.r6_operator_wrapper_schema`, `cli.r6_operator_wrapper_smoke`.
+**Target Platform**: Windows x64.
+**Project Type**: experiment pipeline (scripts/experiments/, the only allowed Python).
+**Performance Goals**: the new test runs the E93 plan+run twice and one replay (about the smoke test's time).
+**Constraints**: without `--clock` argv and outputs byte-identical to today; validation before any process starts.
+**Scale/Scope**: verb option table, one validator, two templates, guide rows, one test file and its registration.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Python only in scripts/experiments/: wrapper change in studio.py; test in CMake. PASS
+- Offline, no provider, no budget: E93 on the planted root. PASS
+- No silent defaults: no clock unless given; the plan never sets the run's clock. PASS
+- Exit-code table: the one EXIT table; invalid value -> `validation` (5). PASS
 
-[Gates determined based on constitution file]
+## Design
+
+1. `VERB_OPTIONS["plan"]` and `["run"]` gain `"clock": "value"`.
+2. `clock_args(opts)`: none -> `[]`; else the value must match `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$` and
+   parse as a calendar date-time, else `OpError("validation", "op.validation.clock", "field clock: ...")`; returns
+   `["--clock", T]`. Called first in both verbs (before `Session(...)`), so no session is created and no child starts.
+3. Templates `runner-dry-run` and `runner` gain a `{clock}` list placeholder (spliced like `{build}`); `fill` treats it
+   as a list; the planned runner argv in plan.json gets the plan's clock args.
+4. op-cli.md: Verbs rows for `plan` and `run` show `[--clock T]`, exit code 5, and that each verb uses its own clock;
+   Templates rows show `[--clock T]`; the smoke test's change note stays true (it runs without the option).
+5. `tests/r6/operator/wrapper/wrapper_clock.cmake`: plant the runner root twice; session `clk` in two session folders,
+   `op plan E93 --clock T` and `op run --clock T` in each; compare plan.json, scratch/plan and scratch/run files and
+   transcript.jsonl byte for byte; read result.json `started_utc`/`ended_utc` == T in both runner folders; `op replay`
+   gives `replayed`; invalid clocks: `op plan ... --clock 2026-13-01T00:00:00Z` exits 5 `op.validation.clock`, no
+   session folder; `op run --clock yesterday` on a planned session exits 5 and the transcript is unchanged.
+   Registered as governance.r6_operator_clock next to the MG-729 checks in tests/governance/CMakeLists.txt.
 
 ## Project Structure
 
-### Documentation (this feature)
-
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+scripts/experiments/studio.py, docs/lab/engineering/rounds/round6/operator/op-cli.md,
+tests/r6/operator/wrapper/wrapper_clock.cmake (new), tests/governance/CMakeLists.txt.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
