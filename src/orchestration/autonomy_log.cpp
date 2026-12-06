@@ -161,6 +161,7 @@ Result<ChainCheck> checkReplay(ws::WorkspaceService& song, std::string_view bran
     if (!hist.value().empty() && hist.value().front().record.sequence > hist.value().back().record.sequence) std::reverse(order.begin(), order.end());
     ChainCheck c;
     std::size_t from = 0;
+    const DecisionRecord* lastStage = nullptr;
     for (const auto& r : records) {
         if (r.run != run || r.step["kind"].asString() != "stage") continue;
         auto fail = [&](std::string why) {
@@ -178,6 +179,20 @@ Result<ChainCheck> checkReplay(ws::WorkspaceService& song, std::string_view bran
         const std::string stored = mgl::revisionOf(mgl::Project{*snap.value().envelope.plan, snap.value().envelope.score});
         if (stored != r.step["revision_out"].asString()) return fail("the stored song differs from the logged revision");
         ++c.checked;
+        lastStage = &r;
+    }
+    // The newest run's last stage record must name the draft head: a draft revision written without its record (a kill
+    // between the write and the record) is reported, not silent.
+    int newest = 0;
+    for (const auto& r : records) newest = std::max(newest, r.run);
+    if (lastStage && run == newest) {
+        auto head = song.snapshot(branch);
+        if (!head.ok()) return head.error();
+        if (head.value().revision.id.str() != lastStage->workspaceRevision) {
+            c.intact = false;
+            c.firstBad = lastStage->seq;
+            c.reason = "the draft head has no stage record";
+        }
     }
     return c;
 }

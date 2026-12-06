@@ -2,7 +2,7 @@
 // verifies intact; an edited, a removed and a swapped record are each detected at the right position (3/3); two runs in
 // one session continue one chain (runs 1 and 2); the staged revisions named in the log equal the run's staged list, the
 // draft branch's stored songs (checkReplay) and the staged list of a fresh run with the same inputs; a planted wrong
-// draft revision in a record is detected; an empty log is intact.
+// draft revision in a record is detected; a draft write without its record is detected; an empty log is intact.
 //   mg_core_tests r6_auto_log_chain_check ROOT
 // mg_core only (Qt-free), offline, 0 USD.
 #include "mg_test_main.h"
@@ -90,6 +90,23 @@ MG_TEST_MAIN_ARGS(r6_auto_log_chain_check, int argc, char** argv) {
         auto rp2 = checkReplay(*w.song, "draft-auto", all, 2);
         CHECK(rp2.ok() && rp2.value().intact);
         std::printf("two runs in one session: %zu records, chain intact\n", all.size());
+        // a draft write without its record (as if killed between the write and the record) is reported by replay
+        auto snap = w.song->snapshot("draft-auto").take();
+        ws::ChangeRequest req;
+        req.branch = "draft-auto";
+        req.baseToken = snap.token.str();
+        req.proposed = snap.envelope;
+        for (auto& t : req.proposed.score.tracks)
+            if (!t.notes.empty()) {
+                t.notes.front().velocity = t.notes.front().velocity > 60 ? t.notes.front().velocity - 1 : t.notes.front().velocity + 1;
+                break;
+            }
+        req.kind = ws::ChangeKind::AgentPatch;
+        req.reason = "planted unrecorded stage";
+        CHECK(w.song->commit(req, ws::Actor::agent("auto_loop")).ok());
+        auto rp3 = checkReplay(*w.song, "draft-auto", all, 2);
+        CHECK(rp3.ok() && !rp3.value().intact && rp3.value().reason == "the draft head has no stage record");
+        std::printf("planted unrecorded draft write: detected (%s)\n", rp3.value().reason.c_str());
     }
     for (const auto& s : mockScripts(root)) {
         World w(s.limits);

@@ -106,5 +106,5 @@ Promotion of a draft to accepted main remains the person's explicit act (the R6-
 
 - The log lives in the song workspace's event records (MG-340 journal style), one event per record, subject the session id; this keeps it with the project and inside the portable archive (raw transcripts stay opt-in and outside the log).
 - 16 KiB per record is the workspace's event payload limit and is below the 64 KiB ceiling of the plan; check results are stored as id, satisfied and distance only.
-- A kill between a stage write and its record leaves a draft revision without a record; replay reports the difference (detectable, not silent).
+- A kill between a stage write and its record leaves a draft revision without a record; replay reports it ("the draft head has no stage record": the newest run's last stage record must name the draft head), so it is detectable, not silent.
 - The CLI listing of the log (`studio auto log`) belongs to MG-767.

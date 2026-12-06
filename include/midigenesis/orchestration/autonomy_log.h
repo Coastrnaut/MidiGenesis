@@ -77,7 +77,9 @@ ChainCheck verifyDecisionChain(const std::vector<DecisionRecord>& records);
 // The song revisions of the run's stage records, in log order.
 std::vector<std::string> replayStaged(const std::vector<DecisionRecord>& records, int run);
 // Every stage record of `run` names a revision of `branch` (in history order) whose stored song revision equals the
-// logged one. intact = false with firstBad = the seq of the first record that does not match.
+// logged one; for the newest run in `records`, the last stage record also names the branch head (a draft write without
+// its record is reported as "the draft head has no stage record"). intact = false with firstBad = the seq of the first
+// record that does not match.
 Result<ChainCheck> checkReplay(ws::WorkspaceService& song, std::string_view branch, const std::vector<DecisionRecord>& records, int run);
 
 }  // namespace mg::orch
