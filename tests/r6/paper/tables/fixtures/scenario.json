@@ -1,0 +1,29 @@
+{
+  "note": "MG-821 synthetic scenario (never a result of record): one entry per evidence weight and outcome, a two-member family, a one-member family with p below 0.001, decimal ties for half-even rounding, a reason holding a pipe and a line break, and an entry with no result folder.",
+  "entries": [
+    {"n": 1, "weight": "contrast", "family": "C01-R1", "outcome": "support",
+     "primary": {"p_raw": 0.004, "estimate": 0.12345, "interval": [0.0125, 0.2335], "mde": 0.0805, "n_units": 40}},
+    {"n": 2, "weight": "contrast", "family": "C01-R1", "outcome": "null",
+     "primary": {"p_raw": 0.4, "estimate": 0.0025, "interval": [-0.05, 0.055], "mde": 0.0815, "n_units": 40}},
+    {"n": 3, "weight": "contrast", "family": "C01-R2", "outcome": "contrary",
+     "primary": {"p_raw": 0.0002, "estimate": -0.3125, "interval": [-0.4, -0.2], "mde": 0.1, "n_units": 30}},
+    {"n": 4, "weight": "census", "family": "none", "outcome": "support",
+     "primary": {"estimate": 17, "interval": [1, 2], "n_units": 120}},
+    {"n": 5, "weight": "check", "family": "none", "outcome": "not_estimable", "reason": "no paired units | see\nlog"},
+    {"n": 6, "weight": "by_construction", "family": "none"},
+    {"n": 7, "weight": "reanalysis", "family": "none", "outcome": "support",
+     "primary": {"estimate": 0.5, "interval": [0.375, 0.625], "n_units": 183}},
+    {"n": 8, "weight": "contrast", "family": "C02-R1", "outcome": "not_run", "reason": "freeze_mismatch"}
+  ],
+  "specs": {
+    "results-summary": {"title": "Results summary", "entries": "all",
+      "columns": [["Entry", "id"], ["Title", "title"], ["Weight", "weight"], ["Family", "family"], ["Outcome", "outcome"],
+                  ["n", "n"], ["Estimate", "estimate", 3], ["Interval", "interval", 3], ["MDE", "mde", 3],
+                  ["p", "p_raw", 3], ["Holm p", "adjusted_p", 3], ["Reason", "reason"], ["Label", "label"]],
+      "numbers": ["estimate", "p_raw", "adjusted_p"]},
+    "topic": {"title": "Topic table", "entries": ["E07", "E01", "E05"],
+      "columns": [["Entry", "id"], ["Outcome", "outcome"], ["Estimate", "estimate", 3], ["Interval", "interval", 2],
+                  ["n", "n"]],
+      "numbers": ["estimate", "interval", "n"]}
+  }
+}
