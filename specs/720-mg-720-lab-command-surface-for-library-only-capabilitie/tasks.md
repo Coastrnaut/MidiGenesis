@@ -32,11 +32,11 @@ Independent test: `cli.r6_studio_lab_commands` arm part: A0-A3 twice identical; 
 
 Independent test: `cli.r6_studio_lab_plant_detect_rank`.
 
-- [ ] T010 [US2] Write the test first: tests/cli/studio/lab/r6_studio_lab_plant_detect_rank.cmake: plant transpose L2 on tests/fixtures/r6/main/songs/main-01.mgl twice (JSON and `--out` bytes identical, labels {type, track, bar, beat}); detect `--detector motif --labels` on the planted output finds a match on the labelled track at the labelled bar, twice identical; `--detector development` prints matches and threshold; rank a pool dir of three copied R6-004 songs with each of pareto, composite, chebyshev, sweep twice identical with `ranking` and `missing_objectives`; unknown transform, detector, ranker exit 2; level 9 exits 2; missing song exits 3; empty pool exits 5; register in tests/cli/CMakeLists.txt
+- [ ] T010 [US2] Write the test first: tests/cli/studio/lab/r6_studio_lab_plant_detect_rank.cmake: plant transpose L2 on tests/fixtures/r6/main/songs/main-01.mgl twice (JSON and `--out planted.mgproj` bytes identical, labels {type, track, bar, beat}); detect `--detector motif --labels` on the planted output finds a match on the labelled track at the labelled bar, twice identical; `--detector development` prints matches and threshold; rank a pool dir of three copied R6-004 songs with each of pareto, composite, chebyshev, sweep twice identical with `ranking` and `missing_objectives`; unknown transform, detector, ranker exit 2; level 9 exits 2; missing song exits 3; empty pool exits 5; register in tests/cli/CMakeLists.txt
 - [ ] T011 [US2] Implement `plant` in src/evolution/lab_commands.cpp: `analysis::plantTransform`, labels from the label document's occurrences, output song sha256
 - [ ] T012 [US2] Implement `detect` in src/evolution/lab_commands.cpp: motif from label `source.notes` or a track window's top voice (highest note per onset); `searchMotifAllVoices` (motif) or `detectDevelopments` (development); matches with score = matched / motif notes; threshold = `DevelopmentOptions` fields
 - [ ] T013 [US2] Implement `rank` in src/evolution/lab_commands.cpp: objectives default `bench::fitnessMetrics()` sense more weight 1 or parsed `id[:more|less][:weight]`; `computeSymbolicMetrics` per candidate; `selectCandidates`; `ranking` from `selectionJson`; `missing_objectives`
-- [ ] T014 [US2] Implement the `lab plant`, `lab detect`, `lab rank` rows in src/cli/studio_lab.cpp (MGL read with compile seed 20261203 default, `.mgl` files of the pool in name order, `--out` SMF, `--labels-out` JSON)
+- [ ] T014 [US2] Implement the `lab plant`, `lab detect`, `lab rank` rows in src/cli/studio_lab.cpp (songs read by extension .mgl/.mid/.mgproj, MGL compile seed 20261203 default, `.mgl` files of the pool in name order, `--out` `.mgproj` or `.mid` by extension, `--labels-out` JSON; summaries start "experimental research command")
 
 ## Phase 5: User Story 3 - critic ablation, critique loop, QD, retry (P2)
 
@@ -44,7 +44,7 @@ Independent test: `cli.r6_studio_lab_commands` capability part.
 
 - [ ] T015 [US3] Extend tests/cli/studio/lab/r6_studio_lab_commands.cmake: critic-ablation, critique-loop (`loop` and `a1`), qd and retry each run twice byte-identical; retry result `is_mock` true, `cost_usd` 0 and a `retry_now` step; unknown mode/method exits 2; invalid script exits 5
 - [ ] T016 [US3] Implement `criticAblation`, `critiqueLoop`, `qd`, `retry` in src/evolution/lab_commands.cpp (fitness = composite over `bench::fitnessMetrics()`; loop snapshot via `orch::CompositionState::create`, provider null; QD grid [0,1]^2 4x4; retry over `ScriptedModelProvider` + `FaultInjectionProvider`, in-memory store, one session and task, deterministic fields only)
-- [ ] T017 [US3] Implement the four rows in src/cli/studio_lab.cpp
+- [ ] T017 [US3] Implement the four rows in src/cli/studio_lab.cpp (summaries start "experimental research command", FR-010)
 
 ## Phase 6: Polish
 

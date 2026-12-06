@@ -128,7 +128,9 @@ CLI, offline, with fixed seeds.
 - **FR-005**: `lab plant --transform T --level L --seed N --song F [--out O] [--labels-out L]` MUST plant through the
   one planted-transform generator (R6-018) and print the output file name, the output song sha256, the labels {type,
   track, bar, beat} of every planted occurrence and the full label document; `--labels-out` writes the label document.
-  Songs are MGL files compiled with the frozen R6-004 compile seed 20261203 unless `--compile-seed` is given.
+  `--out` writes the output song in the format of its extension: `.mgproj` (lossless project, the input of
+  `lab detect`) or `.mid`. Every lab song input (`--song`, pool files) is read by extension (`.mgl`, `.mid`,
+  `.mgproj`); MGL is compiled with the frozen R6-004 compile seed 20261203 unless `--compile-seed` is given.
 - **FR-006**: `lab detect --detector motif|development --song F (--labels L | --motif-track N --motif-bar B
   --motif-bars K)` MUST run the within-song all-voices motif finder (R6-019) or the top-voice development detector
   (R6-016) for the motif given by a planted-label document (its source notes) or by the top-voice notes of a track

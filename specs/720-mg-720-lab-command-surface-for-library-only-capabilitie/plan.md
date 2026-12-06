@@ -105,7 +105,9 @@ Post-design re-check: Pass.
   `addReproduceCommand`): `lab arm`, `lab plant`, `lab detect`, `lab rank`, `lab critic-ablation`,
   `lab critique-loop`, `lab qd`, `lab retry`; each summary starts with "experimental research command"; options added
   to the whitelist in `studio_core.cpp run()`; songs read with `ws::readLegacy(path, LegacyFormat::Mgl, compileSeed)`
-  (default compile seed 20261203, the R6-004 freeze); `--out` written through `inv.writeOutput`. Exit codes: unknown
+  for `.mgl` (default compile seed 20261203, the R6-004 freeze), the legacy reader by extension for `.mid` and
+  `.mgproj`; `lab plant --out` writes `.mgproj` (lossless, `saveProject` bytes) or `.mid` (SMF V3) by extension;
+  every row's summary starts "experimental research command". Exit codes: unknown
   arm/transform/detector/ranker/method/mode or bad number -> `studio.usage.*` (2); unreadable file -> `studio.io.*`
   (3); song that does not parse/compile, refused planting, empty pool, invalid script -> `studio.validation.*` (5).
 - **Catalog and audit**: coverage map `tests/cli/studio/audit/coverage-map.json` entry `lab` (R6-011) for each row;
