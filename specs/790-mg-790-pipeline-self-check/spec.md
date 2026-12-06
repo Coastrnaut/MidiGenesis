@@ -62,7 +62,7 @@ to be reproducible).
 ### Session 2026-12-05
 
 - Q: Command or separate script? → A: `evidence.py selfcheck <run-dir> [--phase pre|post|all]` plus automatic preflight and postflight in `run-all` (owner few-files rule).
-- Q: What does run-all do when preflight fails? → A: Nothing runs; the summary outcome is `selfcheck_failed` (exit 0). When postflight fails, the summary outcome becomes `selfcheck_failed` too (the results stay on disk for inspection).
+- Q: What does run-all do when preflight fails? → A: Nothing runs; the summary outcome is `selfcheck_failed` (exit 0); a stale entry hash alone keeps MG-786's per-entry `entry_hash_mismatch` (FR-005). When postflight fails, the summary outcome becomes `selfcheck_failed` too (the results stay on disk for inspection).
 - Q: What is the probe command? → A: The studio CLI `midigenesis_studio_core --version --json` from the binaries in use, under the poller; a hidden test-only option replaces the command so the planted outbound attempt can be shown (the planted child connects to the machine's own non-loopback address, so no packet leaves the host).
 - Q: How is a swapped binary detected without comparing binary hashes? → A: By the `--version --json` fields (R6-003): a binary from another build or another program reports different fields or none.
 - Q: What counts as "a result with outcome, interval and MDE" for a census entry? → A: The result has an `outcome`; its `primary` block has an `interval` member (two numbers for a contrast entry, null allowed where the runner's validation allows it for census and descriptive entries) and an `mde` (a number or a `not_applicable ...` statement); a `not_run` or `not_estimable` result needs a reason instead.
@@ -116,8 +116,9 @@ claim more than it shows.
 
 ### User Story 3 - Every planted defect fails the right check (Priority: P1)
 
-**Independent Test**: `governance.r6_selfcheck_planted` writes `planted-report.json` (one row per defect: the check
-that failed, the outcome, the exit code) and requires all eight rows correct.
+**Independent Test**: `governance.r6_selfcheck_planted` builds the planted report (one row per defect: the check that
+failed, the outcome, the exit code) in a scratch file and requires all eight rows correct; `--write-report` refreshes the
+committed `planted-report.json`.
 
 **Acceptance Scenarios**:
 
@@ -150,7 +151,9 @@ that failed, the outcome, the exit code) and requires all eight rows correct.
 - **FR-004**: selfcheck.json MUST hold one line per check with phase, check, status, detail and observed values, and an
   overall `outcome` `pass` or `selfcheck_failed`; it MUST hold no timing, no home-directory path and no credential.
 - **FR-005**: A failed preflight MUST stop `run-all` before any entry runs; any failed check MUST make the summary
-  outcome `selfcheck_failed`.
+  outcome `selfcheck_failed`. One exception keeps MG-786's passed behaviour: an `entry_hashes` failure that is only a
+  stale entry hash (no registry problem) does not stop the run; that entry is `entry_hash_mismatch`, the others run, the
+  summary outcome is `entry_hash_mismatch` and selfcheck.json still records the failed `entry_hashes` line.
 - **FR-006**: Exit codes MUST be the R6-061 classes only (0, 2, 3, 5); a verdict is never an exit code and no new exit
   code is added.
 - **FR-007**: The self-check MUST be offline and spend 0 USD; the planted outbound attempt MUST stay on the host.

@@ -17,7 +17,7 @@
 - [ ] T004 [US1] Write tests/r6/pipeline/resume/test_journal_resume.py: kill after the first entry's `done`, resume, completed stages reused (no runner started), content root equals the uninterrupted reference; a finished run resumed reuses every stage; an output altered after completion re-runs that stage and later ones (named in resume.json); `--test-no-verify` reuses it
 - [ ] T005 [US1] Implement the journal writer (record fields per data-model "Journal record", checksum, fsync) and stage inputs hash in scripts/experiments/evidence.py
 - [ ] T006 [US1] Implement `run-all --resume <run-dir>` (verify records, reused prefix, removal of partial entry folders and `*.tmp`, resume.json "schema midigenesis.r6.resume.v1", reused stage status kept) in scripts/experiments/evidence.py
-- [ ] T007 [US1] Write tests/r6/pipeline/resume/test_journal_kill_points.py: list the reference run's kill points, take one of each kind plus seeded draws (seeds 1..60) to 60 points, kill each with taskkill /F /T, resume, content root equals the reference
+- [ ] T007 [US1] Write tests/r6/pipeline/resume/test_journal_kill_points.py: list the reference run's kill points, take one of each kind plus seeded draws (seeds 1..56) to 60 points, kill each with taskkill /F /T, resume, content root equals the reference
 
 ## Phase 4: User Story 2 - Damaged or changed evidence is never reused (P1)
 
@@ -27,7 +27,7 @@
 ## Phase 5: User Story 3 - No partial file is read as complete (P1)
 
 - [ ] T010 [US3] Write tests/r6/pipeline/resume/test_journal_atomic.py: pause at each `atomic:` point, kill, target absent or previous complete version, temporary file present; resume removes it (listed in resume.json) and completes; a `start` without `done` has its entry folder removed before the re-run
-- [ ] T011 [US3] Usage and io errors (`--resume` with `--out`, `--dry-run` or `--rerun-all`: exit 2; no journal or plan: exit 3) in scripts/experiments/evidence.py
+- [ ] T011 [US3] Usage and io errors (`--resume` with `--out`, `--dry-run` or `--rerun-all`: exit 2; no journal: exit 3; a journal without plan.json re-runs the plan stage) in scripts/experiments/evidence.py
 
 ## Phase 6: Polish
 
