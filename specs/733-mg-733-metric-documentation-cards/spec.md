@@ -1,131 +1,139 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Metric documentation cards
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-714-733-multiverse-cards`
 
-**Created**: [DATE]
+**Created**: 2026-12-06
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-733 (R6-147) Metric documentation cards. Why: theme T25 (Metric construct validity);
+informs paper reasons C13-R1, C13-R2, C14-R1 (moves no claim reason). Who: people and agents using the MidiGenesis CLI
+and MCP tools, and experiment runners. Behaviour: each metric documents its definition, unit and validity status in one
+place, and the status changes only with a cited result (C13-R1). Basis: Yang & Lerch 2020,
+doi:10.1007/s00521-018-3849-7. Acceptance: 100% of registered metrics have a card; every non-`untested` verdict cites a
+result file and its entry hash; a card never states a quality reading; card JSON is byte-identical across two runs.
+Failure that must be detectable: a card claims a verdict without a cited result, or a registered metric has no card.
+Named tests: core.r6_metric_cards, cli.r6_metric_cards_results."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - One complete card per metric (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person or agent using `midigenesis_ws studio metrics card <id>` (or `--all`) wants, in one place, what a metric
+computes and how far it has been validated: its definition (formula), unit, scope, direction, unknown conditions and
+source; its validity record (construct, evidence status, known failure modes, "diagnostic, not quality"); its declared
+metamorphic relations; and its validity results (relation verdicts, known-groups sensitivity, monotonicity, redundancy
+cluster and closest partners), each `untested` until a result file supports it.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: reason C13-R1 needs every metric documented with its evidence, and readers must never mistake a
+metric for a quality score.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: render every registered metric's card without any result file.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the registry, **When** every card is rendered, **Then** there is exactly one card per registered metric
+   (100%), each with the definition fields, the validity record and the relation declarations.
+2. **Given** no result file, **When** a card is rendered, **Then** every result field reads `untested` and cites nothing.
+3. **Given** any card, **When** its text is read, **Then** it states "diagnostic, not quality" and contains no quality
+   reading (no "better", "worse", "good", "bad", "quality score", "higher quality", "lower quality").
+4. **Given** the same inputs, **When** cards are rendered twice, **Then** the JSON is byte-identical.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A verdict changes only with a cited result (Priority: P1)
 
-[Describe this user journey in plain language]
+An experiment runner has result files of the validity experiments (E41 metamorphic census, E43 known groups and graded
+levels, E44 effective number) and renders the cards with them; the lead verifying evidence must be able to follow each
+verdict to its file.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a verdict without a source would be an unbacked claim (C13-R1, C14-R1).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted result files with and without entry hashes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted result file naming its entry hash and a verdict for a metric, **When** the cards are rendered
+   with it, **Then** that metric's field shows the verdict (with interval where the result has one) and cites the file
+   path, the file's sha256 and the entry hash; the other metrics stay `untested`.
+2. **Given** a planted result file without an entry hash (or with a verdict outside the allowed words), **When** the
+   cards are rendered with it, **Then** the command refuses with a validation error (exit 5) and prints no card.
+3. **Given** a result file naming a metric that is not registered, **When** the cards are rendered, **Then** the
+   command refuses with a validation error (exit 5).
+4. **Given** the same result files, **When** the cards are rendered twice, **Then** the JSON is byte-identical.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Reader-facing pages (Priority: P2)
 
-[Describe this user journey in plain language]
+The paper and readers need the same cards as Markdown: one page per metric and an index under
+docs/lab/engineering/rounds/round6/metric-cards/.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the cards are cited from the paper's metric tables (MG-807 later fills them with results).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: write the pages into a folder and compare with the committed pages.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** an existing folder, **When** `studio metrics card --all --markdown <folder>` runs, **Then** it writes one
+   page per registered metric and an index listing every metric with its evidence status and result verdicts.
+2. **Given** the committed pages, **When** they are compared with a fresh rendering without result files, **Then** they
+   are identical.
+3. **Given** a folder where a page already exists, **When** the command runs without `--overwrite`, **Then** it refuses
+   (exit 7) and writes nothing; with `--overwrite` it replaces the pages. A missing folder is refused (exit 3).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A result file lists a metric more than once: refused (exit 5).
+- Two result files give the same field of the same metric: refused (exit 5); one source per field.
+- A result field with an interval whose bounds are not numbers or are reversed: refused (exit 5).
+- `--markdown` without `--all`: refused as a usage error (exit 2).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every registered metric has exactly one card, available through `studio metrics card <id>|--all`; there
+  is no second card command and the MCP catalog and tooltip keep showing the same card text.
+- **FR-002**: A card holds the definition fields (formula, unit, scope, direction, unknown conditions, source), the
+  validity record (construct, evidence status, reference, known failure modes, "diagnostic, not quality"), the relation
+  declarations and the result fields.
+- **FR-003**: Result fields: per declared relation a verdict (`holds`, `fails` or `untested`); known-groups sensitivity
+  and monotonicity verdicts (`supported`, `not_supported`, `undetermined` or `untested`) with estimate and interval when
+  given; redundancy cluster and closest partners (with their correlation) or `untested`.
+- **FR-004**: A field other than `untested` exists only with a citation: the result file path (relative to the
+  repository), the file's sha256 and the experiment entry hash; a result file without an entry hash, with an unknown
+  verdict word, an unregistered metric, a repeated metric or a second source for one field is refused (exit 5).
+- **FR-005**: No card states a quality reading; every card carries "diagnostic, not quality".
+- **FR-006**: Card output is deterministic: the same registry and result files give byte-identical JSON.
+- **FR-007**: `--markdown <folder>` (with `--all`) writes one page per metric and an index; a missing folder exits 3, an
+  existing page without `--overwrite` exits 7, `--markdown` without `--all` exits 2.
+- **FR-008**: The committed pages under docs/lab/engineering/rounds/round6/metric-cards/ equal a fresh rendering without
+  result files.
+- **FR-009**: Offline only: zero outbound connections, no provider, 0 USD; the card data comes from the registry and
+  the given result files only; the core stays Qt-free.
+- **FR-010**: The tests core.r6_metric_cards (every metric has a complete card, `untested` without results, no quality
+  reading, committed pages current) and cli.r6_metric_cards_results (planted result files cited, refusals, byte-identical
+  runs, Markdown writer) pass and keep their logs as evidence under `.autonomy/evidence/MG-733/`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Metric card**: the one per-metric record: definition, validity record, relation declarations, result fields.
+- **Result field**: a verdict with optional estimate and interval, or a cluster with partners, plus its citation.
+- **Citation**: result file path, file sha256, entry hash.
+- **Result file**: a validity-results document written by an experiment, naming its entry hash and per-metric results.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of registered metrics have a card (count of cards equals the registry count).
+- **SC-002**: 0 non-`untested` fields without a citation across all cards in every test run.
+- **SC-003**: 0 cards with a quality reading.
+- **SC-004**: Two renderings with the same inputs are byte-identical (JSON and Markdown).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The E41/E43/E44 result files do not exist yet; this feature defines the result-file shape the experiments write and
+  ships planted files for its tests. The committed pages therefore read `untested` everywhere until MG-807.
+- The existing card schema (`midigenesis.r6.metric_card.v1`) gains fields; existing fields are unchanged.
