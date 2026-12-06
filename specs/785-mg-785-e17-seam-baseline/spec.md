@@ -30,6 +30,26 @@ pairs, MG-766-off SMF equality, polyphonic scope, exploratory transition seconda
   `studio snapshot --out`, structured `seams` block in `studio analyze --all`). Research binding condition (2026-12-06):
   no seam metric or `studio analyze` may run on output produced by MG-760 or MG-766 until seam deviation 3 is recorded.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: When is the E17 outcome support, contrary or null? → A: support = raw one-sided exact Wilcoxon p < 0.05 and HL
+  shift > 0 (Holm is applied once in R6-090), and the definability and `sep/1` rules pass; contrary = HL shift < 0 and
+  the lower-tail exact Wilcoxon p < 0.05 (worse seams); null otherwise.
+- Q: Which bootstrap settings do the primary and the secondaries use? → A: the shared stats defaults: 10,000
+  resamples, seed 20261203, 95% percentile interval, songs resampled.
+- Q: How is a song valued when some seeds fail technically in one arm? → A: per arm, the song value is the mean over the
+  seeds where both arms completed (paired seeds); a song with no paired seed is excluded as technical, listed, and n is
+  reported.
+- Q: When is the pre-named sign-test fallback used? → A: the exact two-sided and one-sided sign test is always reported
+  beside the primary; it grades the outcome only if the exact Wilcoxon cannot be computed (reported with the reason).
+- Q: How are per-boundary secondary values aggregated and which metrics form the secondary Holm family? → A: per song
+  and seed, the mean over boundaries with a defined value (unknown values skipped and counted), then the seed mean; the
+  Holm family is pitch jump, density step signed, density step absolute and harmonic continuity (4 members).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registered E17 analysis is ready to run (Priority: P1)
@@ -133,7 +153,8 @@ is restricted to entry, fixture and refusal checks.
 
 - A song with no boundary: unknown (`no_boundary`), excluded from the primary with a count (technical, not metric-based);
   R6-004 songs all have boundaries (MG-756 census: 93 boundaries).
-- A crash or timeout of a studio call: listed in attempts.jsonl as a pre-declared technical exclusion with its exit code.
+- A crash or timeout of a studio call: listed in attempts.jsonl as a pre-declared technical exclusion with its exit code;
+  the song's arm values use only the seeds where both arms completed, and a song with no such seed is excluded (listed).
 - All differences zero: exact Wilcoxon drops zeros; HL shift and CI are reported over all pairs; p = 1.
 - A seed list other than the registered one: refused (seeds are pinned in the analysis and the manifest).
 - Variant plan folder missing (before research merges it): the exploratory secondary is reported `not_run` with reason;
@@ -153,14 +174,19 @@ is restricted to entry, fixture and refusal checks.
   velocity ignored) and void mismatching songs from every seam number, listing them.
 - **FR-004**: The primary MUST be the per-song (seed mean) rate of boundaries whose `cadence_subtype` is PAC, IAC or HC
   over all boundaries (undefined = 0, kept), compared by the exact one-sided Wilcoxon signed-rank test (boundary-aware
-  above current) with raw p, HL shift and percentile bootstrap CI; Holm is never applied by the runner (R6-090).
+  above current) with raw p, HL shift and percentile bootstrap CI (10,000 resamples, seed 20261203, 95%); Holm is never
+  applied by the runner (R6-090). Outcome: support when p < 0.05 and HL > 0 (and FR-005/FR-009 allow grading); contrary
+  when HL < 0 and the lower-tail p < 0.05; null otherwise. The paired sign test is always reported as the pre-named
+  fallback and grades only when the exact Wilcoxon cannot be computed.
 - **FR-005**: The analysis MUST report per song and arm the undefined share and reasons, the paired HL shift of the
   undefined share with its bootstrap CI, the defined-only secondary, and the worst/best-case bounds; it MUST apply the
   definability rule of User Story 2, scenario 1, to the outcome.
 - **FR-006**: The analysis MUST report the primary also without the related-by-construction pairs (sensitivity row).
 - **FR-007**: Secondaries MUST follow M6 (pitch jump raw semitones, density step signed and absolute, harmonic
   continuity; two-sided exact Wilcoxon; Holm within the entry; no claim) plus TOST non-inferiority (margin 0.05) for
-  within-section metrics; closing metrics labelled by_construction for the boundary-aware arm and never E17 metrics.
+  within-section metrics; per song and seed the mean over boundaries with a defined value (unknowns skipped and
+  counted), then the seed mean; the Holm family is pitch jump, density step signed, density step absolute and harmonic
+  continuity; closing metrics labelled by_construction for the boundary-aware arm and never E17 metrics.
 - **FR-008**: The analysis MUST compare, per song and seed, the boundary-aware arm's SMF sha256 with a run where MG-766 is
   off, list differences and label those songs' density step by_construction; the result attributes the contrast to R6-200.
 - **FR-009**: The analysis MUST read the cadence scope per song; while the build reports no `sep/1` step it MUST refuse to
