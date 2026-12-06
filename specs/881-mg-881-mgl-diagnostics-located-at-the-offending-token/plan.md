@@ -1,113 +1,106 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MGL diagnostics located at the offending token
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-763-768-auto-cli-mglfix` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/881-mg-881-mgl-diagnostics-located-at-the-offending-token/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The text parser records, beside the document, the source position of every token it reads under the JSON pointer of the
+plan part the token belongs to (`Document::spans`, plus `Document::nameSpans` for map keys such as parameter names). The
+later stages already report a JSON pointer (`Diagnostic::path`) for every diagnostic; a central step
+`locateAtTokens(doc, diagnostics)` replaces the statement-level location by the position of the deepest recorded pointer
+that is the diagnostic's path or a prefix of it. It runs at the end of `validateSemantics` (semantic, harmony, motif,
+arrangement, patch rules), `buildTimeline`, `previewCompile` and `compile`. A few sites whose seeded span is not the part
+the pointer names set the location themselves from the side table (parameter names, cycle references, tempo positions
+before the pickup); the central step leaves a location that is already a recorded token alone. JSON input and documents
+built in code have empty tables, so nothing changes for them. The census is re-run with `--write`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core mgl (parser, semantic, harmony, motif, arrangement, patch, timeline, preview, compiler,
+diagnostic census)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (side table in memory only; never serialized)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r6_mgl_diag_locators` (new mg_core_tests program in tests/r6/mgl/diagnostics/locators_check.cpp with a
+baseline file tests/r6/mgl/diagnostics/locator-baseline.json generated from the census before the change),
+`core.r6_mgl_diag_quality` (committed report regenerated), `core.r6_mgl_diag_registry`,
+`governance.r6_mgl_diag_registry_fresh`; the MGL suites in the full Release ctest
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 | **Project Type**: library + tests
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Performance Goals**: parse cost grows by one map insert per located token; census run time within its 900 s timeout
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; diagnostic codes, messages, hints and JSON pointers unchanged; canonical JSON, formatter and
+`sameAst` unchanged; census seeds and scoring unchanged
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 40 error codes across six stages
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+I toolchain PASS; II offline deterministic PASS; III no new engine, existing checks unchanged PASS; IV no MIDI change PASS;
+V test-first (baseline and locator test before the parser change) PASS; VI honest records (generated report, seeds
+untouched) PASS; VII no data or credentials PASS. Post-design: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/mgl/ast.h            (Document::spans, nameSpans; tokenSpan(), nameSpan(), locateAtTokens())
+src/mgl/ast_json.cpp                     (tokenSpan, nameSpan, locateAtTokens definitions)
+src/mgl/parser.cpp                       (records spans while parsing)
+src/mgl/semantic.cpp                     (locateAtTokens at the end of run(); parameter-name sites)
+src/mgl/arrangement.cpp                  (parameter-name sites of overrides)
+src/mgl/motif.cpp                        (cycle located at the closing reference)
+src/mgl/timeline.cpp                     (locateAtTokens on the result; before_start at the beat)
+src/mgl/preview.cpp, src/mgl/compiler.cpp (locateAtTokens on the returned diagnostics)
+tests/r6/mgl/diagnostics/locators_check.cpp, locator-baseline.json
+tests/core/CMakeLists.txt                (core.r6_mgl_diag_locators)
+docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md (regenerated)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Pointer map recorded by the parser (value token unless noted): `/ppq`, `/pickup`, `/key/tonic`, `/key/mode`;
+`/tempos/i/bpm`, `/tempos/i/at` (bar number), `/tempos/i/at/bar`, `/tempos/i/at/beat`; `/meters/i/numerator`,
+`/meters/i/denominator`, `/meters/i/bar`; `/sections/i` and `/sections/i/name` (name), `/bars`, `/type`, `/energy`,
+`/energy_to`, `/tension`, `/harmony`; `/harmonies/i/name`, `/harmonies/i/bars` (first element), each element
+`.../bars/j` (first chord or `[`), chord `.../bars/j/c`, group `.../bars/j/bars/...` and `.../repeat`, `/voicing`,
+`/cadences/k` (type word), `/cadences/k/bar`, `/modulations/k` (MODULATE keyword), `/modulations/k/key[/tonic|/mode]`,
+`/modulations/k/bar`, `/locks/k` (first number), `/locks/k/from`, `/locks/k/to`; `/themes/i` and `/name` (name),
+`/from`, `/motif` and `/motif/k`, `/rhythm` and `/rhythm/k`, `/intervals` (INTERVALS keyword), `/intervals/start`,
+`/development`, `/transforms/k` (op word); `/phrases/i` and `/name`, `/items/j` and `/items/j/ref`, `/items/j/rest`,
+`/items/j/transforms/k`; `/tracks/i` and `/name` (name), `/instrument`, `/density`, `/engine`, `/role`, `/follow` and
+`/follow/target` (target), `/register/low`, `/register/high`, `/theme`, `/variation`, `/params` (first PARAM keyword),
+`/params/<name>` (value; name in nameSpans), `/sections/k`, `/channel`, `/program`, `/overrides/k` (IN keyword),
+`/overrides/k/section`, and the override items as for tracks; `/patches/i` (first region bar), `/patches/i/track`,
+`/patches/i/from`, `/patches/i/to`, `/patches/i/ops/k` (op keyword) and their argument tokens.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+Lookup: `tokenSpan(doc, path, fallback)` returns the span of the longest prefix of `path` (whole pointer segments) that is
+recorded, else `fallback`. `locateAtTokens` applies it to every diagnostic whose path is non-empty and whose location is not
+already a recorded token position.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+Per-site rules: `mgl.sem.unknown_param` and `mgl.sem.param_range` use the parameter name (nameSpans);
+`mgl.motif.cycle` uses the item of the first phrase that references the next member of the cycle;
+`mgl.time.before_start` uses the beat token. `mgl.motif.too_deep` is reported at the phrase where depth overflows, while the
+seeded span is the use site in a track; relocating it would change which statement reports the error, so it stays as is
+(the motif target is met without it).
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+## Assumptions
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+- The census window rule (same line; columns from the token before to the token after the seeded span) is the meaning of
+  "next to".
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
+## Golden change note
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- (filled during implement: every golden whose line or column changed, with the reason)
+
+## Known issues
+
+- None yet.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
