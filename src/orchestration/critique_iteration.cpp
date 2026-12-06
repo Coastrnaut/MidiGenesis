@@ -27,16 +27,6 @@ struct Measured {
 };
 
 // MG-674: the instrument's verdict per brief field on one song (brief targets as the plan, the song as realised plan).
-Result<Json> scoreVsBrief(const analysis::AdherenceTargets& brief, const Composition& song) {
-    analysis::InstrumentPlan plan;
-    plan.targets = brief;
-    plan.realised = song;
-    auto r = analysis::adherenceInstrumentJson(nullptr, plan, song);
-    if (!r.ok()) return r.error();
-    const Json& doc = r.value();
-    return doc[std::string_view("score_vs_plan")];
-}
-
 bool stated(const analysis::AdherenceTargets& b, const std::string& field) {
     if (field == "tempo") return b.tempo.has_value();
     if (field == "metre") return b.metre.has_value();
@@ -123,9 +113,9 @@ Json RecheckResult::toJson() const {
 }
 
 Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after) {
-    auto b = scoreVsBrief(brief, before);
+    auto b = analysis::scoreVsTargets(brief, before);
     if (!b.ok()) return b.error();
-    auto a = scoreVsBrief(brief, after);
+    auto a = analysis::scoreVsTargets(brief, after);
     if (!a.ok()) return a.error();
     const Json& sb = b.value();
     const Json& sa = a.value();

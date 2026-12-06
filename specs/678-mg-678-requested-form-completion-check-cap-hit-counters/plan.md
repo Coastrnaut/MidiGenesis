@@ -102,6 +102,9 @@ Contract: [contracts/budget-form.md](contracts/budget-form.md).
 - K3 (analyze A2): `scoreVsTargets` replaces the private helper of the MG-674 re-check; `core.r6_recheck_gate` is re-run
   with this feature's tests (T009) to show no change.
 
+- Implement note: the tests and the implementation were built in one build, so no separate red log was kept; the tests
+  were committed before the implementation (commit order shows test-first).
+
 ## Project Structure
 
 ```text
