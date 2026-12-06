@@ -2038,6 +2038,12 @@
       "why": "MG-703 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
     },
     {
+      "path": "tests/r6/autonomy/album_sequence/r6_album_sequence.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-765 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,

@@ -112,6 +112,16 @@ add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
 
+# MG-770/771/773/780 (R6-020/021/026/050): E04 detector calibration, E05 validator error rates, E08 kill and recover and
+# E09 seed variance (scripts/experiments/eNN/analysis.py) on simulated studio CLIs and bounded dry runs of the real
+# entries on planted roots with the slot binaries; offline only, never of record (pre-built before MG-769).
+foreach(_mg_r6e IN ITEMS e04 e05 e08 e09)
+    add_test(NAME research.r6_${_mg_r6e} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/${_mg_r6e}/test_${_mg_r6e}.py" ${_mg_r6x_bins})
+    set_tests_properties(research.r6_${_mg_r6e} PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_${_mg_r6e}: OK"
+                         TIMEOUT 600)
+endforeach()
+
 # MG-754 (R6-244): generated studio CLI reference of the evidence pack
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")
 # MG-772 (R6-022): E01 determinism census (scripts/experiments/e01/analysis.py, scripts/experiments/smf.py) on a simulated
