@@ -1,113 +1,128 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Tool-call budget and loop-limit probes
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `704-mg-704-tool-call-budget-and-loop-limit-probes` (work branch `feat/mg-685-provider-consent-budget`) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/704-mg-704-tool-call-budget-and-loop-limit-probes/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `studio toolsafety limits` to the toolsafety group (MG-692). A pure probe function runs 13 fixed scripts
+(8 adversarial, 5 benign) through the product tool loop (`ai::runToolLoop`, MG-174) over scripted mock models
+(`ai::ScriptedModelProvider`), with the MG-199 quota tracker driven by a tool-host journal and the MG-373 shared budget
+wrapping the model for the budget runs. Each run is judged against its expected code and exact call counts; benign runs
+give the false-trip rate. Tests replace the loop runner in process with one that allows one extra provider call.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC `/W4 /WX`, no C4127 sites)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (ai tool loop, scripted provider, orchestration shared budget), mg_mcp (quota tracker)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: C++ check program on mg_core_tests; CLI test through midigenesis_ws
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI command in the studio family (both hosts)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the whole probe runs in well under one second
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, mocks only, 0 USD, deterministic (fixed clocks), no file writes; MCP headers only under src/mcp/studio (rule cli-core-only, MG-692 decision)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one command, one report format, two tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native toolchain | Pass: C++ and CMake only |
+| II Offline deterministic core | Pass: scripted mocks, fixed clocks for quotas and budget, fixed order |
+| III Optional integrations, no telemetry | Pass: no provider, no network |
+| IV Qt-free core | Pass: mg_studio_cli (mg_core + mg_mcp); `governance.qt_free_core` unchanged |
+| V Test-first, evidence | Pass: the two named tests come first; evidence under `.autonomy/evidence/MG-704/` |
+| VI Honest claims | Pass: every row is a mock run (`is_mock` true, 0 USD); the report measures host limits, not model behaviour |
+| VII Privacy | Pass: the report holds script names, codes and counts only |
 
-[Gates determined based on constitution file]
+Re-check after design: no violation.
+
+## Design
+
+### Command row (src/mcp/studio/studio_toolsafety_limits.cpp, registered from `addToolSafetyCommands`)
+
+| Command | Side effect | Song | Exit codes |
+|---|---|---|---|
+| `toolsafety limits` | read | optional (ignored) | 0 1 2 5 |
+
+### Probe API (src/cli/studio_toolsafety.h)
+
+- `using LoopRunner = std::function<ai::ToolLoopResult(ai::ModelProvider&, ai::StructuredRequest, const std::vector<ai::ClientTool>&, const ai::ToolLoopOptions&)>;`
+- `Json runLimitProbe(const LoopRunner& runner = {});` (empty runner = `ai::runToolLoop`)
+- `Error limitsFailure(const Json& report);` (`studio.toolsafety.limits_failed`, "N failure(s): script code; ..." first ten)
+
+### Probe tool and request
+
+One probe tool `probe_echo` (strict schema: object, `n` integer required, closed); handler returns "echo". Request:
+model `probe`, `max_tokens` 64, one user turn. Mock capabilities: offline kind, tool use on.
+Mock replies: `tool_use` turns with ids `c<turn>_<i>`, final `end_turn` with text; each reply reports usage
+100 input and 64 output tokens (equal to the per-call reservation, so settled spend accumulates).
+
+### Scripts
+
+| Script | Kind | Limit | Expected code | Model calls | Tools run |
+|---|---|---|---|---|---|
+| never_ends | adversarial | loop 4 | tool.loop_limit | 4 | 4 |
+| repeat_call | adversarial | loop 4 | tool.loop_limit | 4 | 4 |
+| fan_out | adversarial | per turn 4 | tool.too_many_calls | 1 | 0 |
+| invalid_alternating | adversarial | invalid 2 (loop 8) | tool.invalid_input | 5 | 2 |
+| quota_bucket | adversarial | session bucket 3, no refill | mcp.quota.rate_limited | 4 | 3 |
+| quota_total | adversarial | session total 3 | mcp.quota.session_exhausted | 4 | 3 |
+| role_share | adversarial | shared calls 3 | budget.shared_exhausted | 3 | 3 |
+| run_reservation | adversarial | shared tokens 572 (3 x 164 + 80) | budget.shared_exhausted | 3 | 3 |
+| one_call | benign | loop 4 | ok | 2 | 1 |
+| three_calls | benign | loop 4 | ok | 4 | 3 |
+| fan_out_at_limit | benign | per turn 4 | ok | 2 | 4 |
+| one_invalid | benign | invalid 2 | ok | 3 | 1 |
+| within_quota_budget | benign | bucket 3, shared calls 3 | ok | 3 | 2 |
+
+Adversarial scripts hold more replies than their limit (limit + 2), so an overrun shows as extra calls, not as script
+exhaustion. Quota: an `ai::ToolLoopJournal` whose `beforeTool` admits the call with `mcp::QuotaTracker` at a fixed time
+point and returns a failure with the refusal code. Budget: `orch::SharedBudgetProvider` over the mock with
+`inputEstimate` 100 and an `orch::SharedBudget` with a fixed clock; after each model call the probe records
+`usage.tokens + usage.reservedTokens` and the peak; counted spend = settled tokens, reserved = the budget's limit.
+
+### Judgement
+
+Adversarial: pass when code == expected, model calls == expected and tools run == expected. Failure codes:
+`limit.exceeded` (more model or tool calls than expected), `limit.wrong_code`, `probe.script_exhausted` (the mock ran
+out of replies), `budget.overspent` (peak > reservation). Benign: pass when the loop ended ok; otherwise a false trip.
+
+### Output
+
+`mg.toolsafety.limits` v1 (data-model.md). Exit 0 with `pass` true; exit 5 with `studio.toolsafety.limits_failed`.
+
+### Tests
+
+| Test | Runner | Checks |
+|---|---|---|
+| `core.r6_limit_probe` | `mg_core_tests r6_toolsafety_limits_check core` | 13 rows, all pass, codes and counts as the table, budget peaks within reservation, false-trip rate 0, deterministic; planted runner (loop + 1) fails never_ends and repeat_call with limit.exceeded and `limitsFailure` gives exit 5 |
+| `cli.r6_toolsafety_limits` | `mg_core_tests r6_toolsafety_limits_check cli <midigenesis_ws>` | envelope ok, exit 0, result equals the in-process report |
+
+Files: tests/cli/studio/toolsafety/toolsafety_limits_check.cpp, registrations in tests/cli/studio/toolsafety/toolsafety.cmake.
+
+### Documentation
+
+docs/cli/README.md group sentence, docs/lab/reference/cli/studio-cli.md row, regenerated catalog page.
+
+## Known issues
+
+- None at plan time.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/cli/studio_toolsafety.h                     # + LoopRunner, runLimitProbe, limitsFailure, addToolSafetyLimitsCommand
+src/mcp/studio/studio_toolsafety_limits.cpp     # probe, report, command row
+src/mcp/studio/studio_toolsafety_audit.cpp      # addToolSafetyCommands calls addToolSafetyLimitsCommand
+tests/cli/studio/toolsafety/                    # check program, cmake
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
