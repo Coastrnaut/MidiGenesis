@@ -114,8 +114,10 @@ service with a scripted approver (no person, no prompt).
 - **FR-002**: Register collisions and parallel fifths and octaves MUST come from the MG-742 located voice-leading
   checker's metric reading (rules `metric.voice.crossing`, `metric.voice.parallel_fifths`,
   `metric.voice.parallel_octaves_unisons`), not from new voice-leading code.
-- **FR-003**: A `chord_fit_drop` MUST be reported for a part present in both versions whose chord-tone duration share
-  (the existing per-track melody-chord fit) is lower in the merged candidate by more than 0.10.
+- **FR-003**: A `chord_fit_drop` MUST be reported for a part (a pitched, non-percussion track with notes, matched by
+  name) present in both versions whose chord-tone duration share (the existing per-track melody-chord fit: duration on
+  chord tones of the chord sounding / total duration) is lower in the merged candidate than in the target by more than
+  0.10 (strictly). A song without a chord map gives no chord-fit finding.
 - **FR-004**: Each finding MUST give kind, rule, tick, bar (1-based), beat, the stable ids and names of the parts, and
   evidence (pitches or both chord-fit shares); its key is `semantic:<kind>:<tick>:<ids>`; findings are sorted by tick,
   kind, key.
