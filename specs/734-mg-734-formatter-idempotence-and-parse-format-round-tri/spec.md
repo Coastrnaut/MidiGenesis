@@ -10,6 +10,15 @@
 
 **Ledger scope**: One checker for the five properties the formatter contract states or implies: P1 format(format(x)) == format(x) byte for byte; P2 parse(format(parse(x))) equals parse(x) as AST (source locations ignored); P3 compile(format(x)) gives the same SMF sha256 as compile(x) for the same seed; P4 text -> JSON -> text equals the canonical text; P5 patch apply then format equals format then patch apply; each failure is minimised (delta debugging over statements and items) and stored as a counterexample with its seed. Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_roundtrip_properties|core\.r6_mgl_roundtrip_shrink)"` passes. Predecessors MG-726, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: What does AST equality mean for P2 and P4? → A: Structural equality of the canonical AST JSON with source locations removed (FR-002).
+- Q: How are comments handled? → A: Canonical form drops comments by contract; P1-P4 compare after that documented normalisation (Edge Cases).
+- Q: What happens to failures in product code? → A: Recorded with counterexamples; product fixes are separate scoped bugs, not part of this feature (Edge Cases, FR-008).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The formatter's round-trip contract is measured on real and generated documents (Priority: P1)
