@@ -2,10 +2,10 @@
   "format": "midigenesis.round6.ledger_amendment_provenance",
   "amendment": "followups1206",
   "date": "2026-12-06",
-  "provenance": "lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings) and the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators); engineering-only, no research id",
+  "provenance": "lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id",
   "base_count": 876,
-  "new_count": 5,
-  "cumulative_count": 881,
+  "new_count": 8,
+  "cumulative_count": 884,
   "plan": "docs/lab/engineering/autocreator.md",
   "owner_plan": "docs/lab/round6/round6-plan.md",
   "id_map": "docs/lab/engineering/rounds/round6/id-map.json",
@@ -37,7 +37,7 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings) and the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators); engineering-only, no research id"
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -67,7 +67,7 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings) and the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators); engineering-only, no research id"
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -97,7 +97,7 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings) and the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators); engineering-only, no research id"
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -127,7 +127,7 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings) and the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators); engineering-only, no research id"
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -157,7 +157,98 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings) and the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators); engineering-only, no research id"
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-882",
+      "name": "Theory definitions version 2 label fixes found by MG-875 (B1 crossing, B2 tendency tones)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-874",
+        "MG-875",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-882-theory-definitions-version-2-label-fixes-found-by",
+      "spec_path": "specs/882-mg-882-theory-definitions-version-2-label-fixes-found-by",
+      "scope": "The 21 version 2 label defects the MG-875 reference checkers decided against the MG-874 labels (scripts/experiments/theory_reference/test_theory_reference.py `KNOWN_LABEL_DEFECTS[2]`, adjudication rows B1 and B2 of the theory reference protocol; specs/875-mg-875-reference-theory-checkers-follow-up-mg-728-red/ research R6): B1 voice crossing (V6, 6 passages: worked examples we-3c and we-6b and four `hn.crossing_one_onset` passages, including the contradiction inside V6 between \"two inverted onsets or one beat\" and \"`hn.crossing_one_onset` stays a negative\"), B2 tendency tones (V8, 15 entries: 14 `vl.leading_tone` passages and one `vl.seventh` passage, hn.seventh_held_chord_tone-chorale-k04min-0189). Resolve the V6 contradiction in a theory-definitions version 2 amendment (or a version 3, if a frozen sentence must change: versioned, with a change note), relabel the affected passages of tests/r6/theory/fixtures-v2/ (or a new fixtures version that keeps the old one), regenerate the fixture manifest and freeze the corrected fixtures by hash; empty `KNOWN_LABEL_DEFECTS[2]` in the reference (MG-875 change-log entry, reference version unchanged unless a checker changes). Labels only: no product checker change (MG-877 implements the checkers). Research rechecks the corrected labels and the V6 wording before the freeze (research-owned definitions text is changed only with that recheck recorded)",
+      "acceptance": "the MG-875 reference checkers agree with every corrected version 2 label (0 mismatches and 0 known label defects in `dev`); the V6 text has no internal contradiction; the corrected fixtures are frozen by sha256 in the manifest and the frozen check passes; version 1 fixtures and their results are byte-identical; the research recheck is recorded; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_reference|governance\\.r6_theory_reference_frozen|governance\\.r6_theory_reference_selftest|governance\\.r6_theory_definitions_v2|core\\.r6_theory_fixtures_v2_load)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-883",
+      "name": "Unique workspace event ids for repeated runs with a pinned seed and clock",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-696",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-883-unique-workspace-event-ids-for-repeated-runs",
+      "spec_path": "specs/883-mg-883-unique-workspace-event-ids-for-repeated-runs",
+      "scope": "Product bug: two studio runs on the same project with the same `--seed` and `--clock` generate identical workspace event ids, so SQLite refuses the second run with `ws.store.constraint` (exit 3); this breaks `studio song create --resume` (MG-696) whenever a caller pins both values. Event ids become unique per run while staying deterministic (for example a per-project counter or the run id folded into the id derivation), so a repeated or resumed run with a pinned seed and clock succeeds; every other output (score, revision content hashes, envelopes apart from event ids) stays byte-identical for the same inputs. Qt-free core where the ids are derived; existing goldens change only in event-id fields, with a change note",
+      "acceptance": "with a pinned seed and clock, running the same studio command twice on one project and `studio song create --resume` after an interrupted run both exit 0 with no `ws.store.constraint`; two fresh projects given the same inputs produce identical outputs, including event ids; outputs of a repeated run differ from the first only in event ids; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.ws_event_ids_per_run|cli\\.r6_studio_pinned_rerun|cli\\.r6_song_create_resume_pinned)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-884",
+      "name": "Transposition equivariance of seven engines found by the MG-715 metamorphic suite",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-715",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-884-transposition-equivariance-of-seven-engines-found-by",
+      "spec_path": "specs/884-mg-884-transposition-equivariance-of-seven-engines-found-by",
+      "scope": "The MG-715 metamorphic suite (`core.r6_mt_engines`) found 7 engines that fail `transpose_equivariant`: bi_contrary_to_lead, ii_guitar_voicing, ii_string_divisi, riser_build, sa_beat_accents, vl_register_aware and xenakis_sieve. Each failure is either fixed in the engine (Qt-free core; the engine's existing goldens change only with a change note) or documented as intended (for example register clamping, or drum and riser engines whose pitch carries no tonal meaning) with a declared exemption in the suite that names the engine, the relation, the reason and the bound of the allowed deviation; an exemption is reviewed like code and listed in the suite's report",
+      "acceptance": "`core.r6_mt_engines` reports no unexplained `transpose_equivariant` failure (each of the 7 engines passes or carries a declared, reasoned exemption, and no other engine gains one); engines not named here keep their results byte-identical; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_mt_engines)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883) and the transposition findings of MG-715 (MG-884); engineering-only, no research id"
       ],
       "real_validation": {
         "state": "not_applicable"
