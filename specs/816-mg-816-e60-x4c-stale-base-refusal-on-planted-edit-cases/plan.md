@@ -1,113 +1,88 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E60 X4c stale-base refusal on planted edit cases
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-772-816-experiment-prebuild` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Run E60 through the R6-002 runner (`python -I scripts/experiments/run_experiment.py E60 --bin-root
+<main>/out/r6-evidence/<commit>`, outside ctest): a new registered analysis scripts/experiments/e60/analysis.py checks
+the frozen case set scripts/experiments/e60/cases.json against its generator, creates one workspace per R6-004 song
+with the catalog's documented setup (`midigenesis_ws import`, through a new runner method `ctx.workspace_import`
+recorded as a `setup` attempt), and runs each case with `studio info`, `studio snapshot --out` and `studio edit apply
+--ops --base-revision`. It reports refusal and commit counts per class with the documented property of
+src/workspace/service.cpp. Pre-built before MG-769: the test drives the analysis on a simulated workspace CLI with
+planted defects and dry-runs the real entry, bounded to one workspace and one case per class, on a planted root with
+the slot binaries (never of record).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I` (scripts/experiments only)
+**Primary Dependencies**: run_experiment.py Context (`ctx.studio`, new `ctx.workspace_import`, `ctx.exclude`);
+`midigenesis_ws import`; `studio info`, `studio snapshot`, `studio edit apply` (R6-061, R6-067)
+**Storage**: results/E-60/ (result.md, cases-result.json, cases.json copy, deviations.md); workspaces in a temporary
+folder removed after the run
+**Testing**: `research.r6_e60` (tests/r6/e60/test_e60.py, registered in tests/r6/experiments.cmake)
+**Target Platform**: Windows x64
+**Project Type**: experiment analysis
+**Performance Goals**: 120 cases x about 4 studio calls; seconds per case
+**Constraints**: no src/ change; offline; no process/socket module in the analysis (the runner owns processes)
+**Scale/Scope**: about 170 lines of analysis, 180 lines of test, 25 lines of runner extension
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: PASS (no product change). Offline, 0 USD, no provider: PASS. Python only in scripts/experiments and
+  tests: PASS.
+- No fabricated evidence: PASS (the rate is stated as a design property, never a measured false-refusal rate; dry runs
+  never of record; run of record open).
 
-[Gates determined based on constitution file]
+## Registered analysis (copied unchanged from E60, entry sha256 `3d9fbb96770576e838b1fc485990d355a0d1f3389dd299a727f272ad8866d15f`)
+
+- **Primary metric**: Refusal rate on stale-but-non-conflicting cases (documented property 1.0; any commit is a deviation from the design and is reported as a defect).
+- **Secondary metrics**: Refusal rate on stale-conflicting cases (expected 1.0) and commit rate on control cases (expected 1.0); refusal codes per class; counts per workspace.
+- **Analysis plan**: Descriptive census: counts and proportions per class and workspace; no tests and no intervals.
+- **Support predicate**: none
+- **Stopping rule**: Fixed n; single pass.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Falsifier**: A stale case commits, or a control case is refused.
+
+Cited from the entry (not restated): weight by_construction, family none, moves none, methods none, fallback
+descriptive, seeds and pinning, Back-to-the-paper fields.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e60/analysis.py     registered analysis (new); DEVIATIONS: workspace setup and `studio do` notes
+scripts/experiments/e60/cases.json      frozen case set (new; output of make_cases())
+scripts/experiments/run_experiment.py   Context.workspace_import (new method; `setup` attempt, not a studio call)
+scripts/experiments/README.md           E60 row
+tests/r6/e60/test_e60.py                research.r6_e60 (new)
+tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/repo_check/checks/no_python_tooling.cpp
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. Freeze: cases.json must equal make_cases() (8 songs main-01, 04, 07, 10, 13, 16, 19, 22; 5 cases per class per
+   workspace; order shuffled with random.Random("20261203|<song>")); otherwise `not_estimable` before any edit.
+2. Per song: `ctx.workspace_import("release", <song>.mgl, <tmp>/ws-<song>, 20261203)`; a failure leaves its 15 cases
+   not observed (crash/timeout excluded).
+3. Per case: head from `studio info --project WS` (result.head.revision); editable notes from `studio snapshot --project
+   WS --out song.json --overwrite` (notes of unlocked tracks whose locked flag is false), sorted by id; A = note at
+   rank `note_rank` mod n, B = the next one. Stale classes first commit an intervening velocity edit of A against the
+   head; the case then edits A (control, stale_conflict) or B (stale_disjoint) against the read base with a velocity
+   that differs from the current one, via `studio edit apply --project WS --ops ops.json --base-revision BASE`.
+4. Rates per class (observed cases only): stale refusal = not committed; control commit = exit 0 and ok. Refusal codes
+   per class; observed cases per class per workspace.
+5. Outcome: any case not observed -> `not_estimable`; a stale commit or a refused control -> `contrary` (each named as
+   a design deviation (defect)); else `support`. Primary carries `estimate`, `refused`, `n_units`, `mde`
+   "not_applicable: by-construction census".
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- The entry says `studio do`; edits use `studio edit apply` (R6-067 edit-op command that takes `--base-revision`).
+- No studio command creates a workspace; the catalog's documented setup `midigenesis_ws import` runs through the new
+  runner method (attempt kind `setup`, excluded from the studio call count).
+- The head is read with `studio info` rather than `studio do`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
