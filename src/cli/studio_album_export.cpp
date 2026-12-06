@@ -725,9 +725,9 @@ const char* kAnalyzeParams = R"js({"type": "object", "additionalProperties": fal
 
 // MG-891: realisation options of analyze and snapshot (MGL plan inputs only; the mode reaches the realisation only).
 const char* kRealiseProps =
-    R"(, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"], "description": "realise the MGL plan in this engine mode (MGL plan inputs only)"},
+    R"js(, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"], "description": "realise the MGL plan in this engine mode (MGL plan inputs only)"},
        "humanize": {"type": "string", "enum": ["off"], "description": "assert the unhumanised realisation (MGL plan inputs only)"},
-       "groove": {"type": "string", "enum": ["0"], "description": "assert no groove (MGL plan inputs only)"})";
+       "groove": {"type": "string", "enum": ["0"], "description": "assert no groove (MGL plan inputs only)"})js";
 
 CatalogInfo analyzeCatalog() {
     CatalogInfo c;

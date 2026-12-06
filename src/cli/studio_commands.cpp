@@ -159,9 +159,9 @@ CatalogInfo snapshotCatalog() {
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "output file outside the project"},
         "format": {"type": "string", "enum": ["mid", "mgproj", "json"], "description": "output format, default from the file name"},
         "overwrite": {"type": "boolean", "description": "replace an existing output file"},
-        "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"], "description": "realise the MGL plan in this engine mode (MGL plan inputs only, MG-891)"},
-        "humanize": {"type": "string", "enum": ["off"], "description": "assert the unhumanised realisation (MGL plan inputs only)"},
-        "groove": {"type": "string", "enum": ["0"], "description": "assert no groove (MGL plan inputs only)"}}})");
+        "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"], "description": "realise the MGL plan in this engine mode; MGL plan inputs only, MG-891"},
+        "humanize": {"type": "string", "enum": ["off"], "description": "assert the unhumanised realisation; MGL plan inputs only"},
+        "groove": {"type": "string", "enum": ["0"], "description": "assert no groove; MGL plan inputs only"}}})");
     c.output = schemaOf((std::string(R"({"type": "object", "required": ["branch", "revision", "sequence", "content_hash", "score_hash", "tracks", "notes"],
         "properties": {)") +
                          kHeadProps + R"(, "score_hash": {"type": "string"}, "tracks": {"type": "integer", "minimum": 0},
