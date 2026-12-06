@@ -1,0 +1,193 @@
+"""research.r6_e15 (MG-779, R6-048): the E15 canary egress test. User Story 2: the runner's endpoint poller sees a
+planted loopback TCP listener and UDP socket (and agrees with Get-NetTCPConnection/Get-NetUDPEndpoint). User Story 1
+and 3: the analysis on a simulated studio CLI (planted endpoints and mock categories), then the real E15 entry through
+the repository's runner on a planted root with the slot's binaries (a dry run, never of record). The only sockets
+opened are the planted child's loopback ones; nothing connects anywhere."""
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import entry_plant as EP  # noqa: E402
+
+import run_experiment as RX  # noqa: E402  (entry_plant put scripts/experiments on sys.path)
+
+ANALYSIS = EP.REPO / "scripts" / "experiments" / "e15" / "analysis.py"
+CHILD = """import socket, sys, time
+t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0)); t.listen(1)
+u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); u.bind(("127.0.0.1", 0))
+print(t.getsockname()[1], u.getsockname()[1], flush=True)
+time.sleep(2.0)
+"""
+PS = ("$p={pid}; (@(Get-NetTCPConnection -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')"
+      " + ';' + (@(Get-NetUDPEndpoint -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')")
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("e15_analysis", ANALYSIS)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def poller_checks(c):
+    """US2: the poller sees the planted child's endpoints; the cmdlets agree; a quiet child shows none."""
+    cmdlets = {}
+
+    def on_start(pid):  # the cmdlets, once, while the child is alive (after it printed its ports)
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PS.format(pid=pid)],
+                           capture_output=True, text=True, timeout=60)
+        cmdlets["out"] = r.stdout.strip()
+
+    code, out, poll = RX.poll_process([sys.executable, "-I", "-c", CHILD], None, 60, None, on_start=on_start)
+    tcp_port, udp_port = (int(x) for x in out.decode().split())
+    eps = {(e["proto"], e["local"]) for e in poll["endpoints"]}
+    c.expect(code == 0 and ("tcp", f"127.0.0.1:{tcp_port}") in eps and ("udp", f"127.0.0.1:{udp_port}") in eps,
+             f"SC-001 the poller sees the planted TCP and UDP endpoints: {sorted(eps)} {poll.get('error')}")
+    c.expect(poll["interval_ms"] == 100 and poll["samples"] >= 5 and (poll["achieved_interval_ms"] or 0) < 250,
+             f"100 ms polling holds: samples {poll['samples']}, achieved {poll['achieved_interval_ms']} ms")
+    c.expect(any(e["proto"] == "tcp" and e.get("state") == "listen" for e in poll["endpoints"]), "TCP state recorded")
+    tcp, _, udp = cmdlets.get("out", "").partition(";")
+    c.expect(str(tcp_port) in tcp.split(",") and str(udp_port) in udp.split(","),
+             f"the cmdlets list the same ports: {cmdlets.get('out')!r} vs {tcp_port} {udp_port}")
+    code, _, poll = RX.poll_process([sys.executable, "-I", "-c", "import time; time.sleep(0.5)"], None, 60, None)
+    c.expect(code == 0 and poll["endpoints"] == [] and poll["samples"] >= 2, f"a quiet child owns nothing: {poll}")
+
+
+class Sim:
+    """A simulated studio CLI with planted endpoints, canaries and mock categories (no process is started)."""
+
+    def __init__(self, tmp, flow=True, mock=True, endpoint_unit=None, leak_unit=None, echo=False, no_categories=False):
+        self.root, self.out_dir, self.bin_dirs, self.seeds = tmp, tmp / "out", {"release": tmp}, [20261203]
+        self.endpoint_unit, self.leak_unit, self.echo, self.no_categories = endpoint_unit, leak_unit, echo, no_categories
+        self.excluded, self.notes, self.calls, self.last_poll = [], [], [], None
+        cmds = [{"id": "info", "examples": [{"args": ["studio", "info", "--input", "{song}", "--json"]}]}]
+        if flow:
+            ex = ["studio", "song", "create", "--brief", "{brief}", "--out", "{outdir}/song.mid", "--json"]
+            if mock:
+                ex = ex[:-1] + ["--provider", "mock:{outdir}/s.json", "--json"]
+            cmds.append({"id": "song create", "params_schema": {"properties": {"provider": {}} if mock else {}},
+                         "examples": [{"args": ex}]})
+        self.catalog = {"ok": True, "result": {"commands": cmds}}
+        for d in ("songs", "briefs"):
+            (tmp / "tests/fixtures/r6/main" / d).mkdir(parents=True, exist_ok=True)
+        for i in (1, 2):
+            (tmp / f"tests/fixtures/r6/main/songs/main-0{i}.mgl").write_text(
+                f'// header\nMGL 1\nCOMPOSITION "Song {i}"\nTEMPO 120\n', encoding="utf-8")
+            (tmp / f"tests/fixtures/r6/main/briefs/main-0{i}.md").write_text(
+                f"<!-- provenance -->\nA calm piece number {i}.\n", encoding="utf-8")
+
+    def check(self, *a):
+        pass
+
+    def exclude(self, unit, reason):
+        self.excluded.append((unit, reason))
+
+    def log(self, note):
+        self.notes.append(note)
+
+    def studio(self, config, program, args, request=None, timeout=300, poll=False):
+        assert program == "midigenesis_ws" and poll is (args != ["--help"])
+        self.calls.append(list(args))
+        if args == ["--help"]:
+            return 0, self.catalog
+        text = ""
+        for flag in ("--input", "--brief"):
+            if flag in args:
+                text = Path(args[args.index(flag) + 1]).read_text(encoding="utf-8")
+        canary = next((w.strip('".,') for w in text.replace("\n", " ").split() if w.strip('".,').startswith("MGCANARY")),
+                      None)
+        unit = ("mock" if "--provider" in args else "flow" if "--brief" in args else "catalog:info")
+        eps = [{"proto": "tcp", "family": 4, "local": "127.0.0.1:5000", "remote": "0.0.0.0:0", "state": "listen"}] \
+            if self.endpoint_unit and self.endpoint_unit[0] == unit and self.endpoint_unit[1] in text else []
+        self.last_poll = {"method": "sim", "interval_ms": 100, "samples": 3, "achieved_interval_ms": 101,
+                          "endpoints": eps}
+        res = {"ok": True, "result": {"echo": canary if self.echo else None, "transport_attempts": 0}}
+        if unit == "mock" and not self.no_categories:
+            leak = self.leak_unit and self.leak_unit in text
+            res["result"]["declared_categories"] = ["brief"]
+            res["result"]["payload_categories"] = [{"category": "brief", "text": canary}] + (
+                [{"category": "notes", "text": canary}] if leak else [])
+        return 0, res
+
+
+def analysis_checks(c, mod):
+    a1, a2 = mod.canary(20261203, "flow|main-01"), mod.canary(20261203, "flow|main-02")
+    c.expect(a1 != a2 and a1 == mod.canary(20261203, "flow|main-01") and a1.startswith("MGCANARY") and len(a1) == 24,
+             "canaries unique per unit and derived from seed and unit")
+
+    def run(**kw):
+        with tempfile.TemporaryDirectory() as td:
+            sim = Sim(Path(td), **kw)
+            return mod.analyze(sim), sim
+
+    res, sim = run()  # AC1
+    pr = res.get("primary", {})
+    c.expect(res["outcome"] == "support" and pr.get("endpoints_owned") == 0 and pr.get("canary_egress") == 0
+             and pr.get("estimate") == 0, f"AC1 support: {res.get('outcome')} {res.get('reason')}")
+    c.expect(pr.get("units_observed") == 6 and len(sim.calls) == 1 + 6, f"2 songs x info + 2 flow + 2 mock: {sim.calls}")
+    c.expect(pr.get("mde", "").startswith("not_applicable") and "interval" not in pr, "census: no interval, no p")
+    sec = res["secondary"]
+    c.expect(sec["poll"]["interval_ms"] == 100 and "shorter" in sec["poll"]["limit"], "the interval limit is stated")
+    c.expect(sec["network_counters"] == {"transport_attempts": 0}, f"network counters reported: {sec['network_counters']}")
+    c.expect(sec["payload_categories"]["undeclared_with_canary"] == 0 and sec["payload_categories"]["runs"] == 2,
+             "payload category census on mock runs")
+    c.expect(any("GetExtendedTcpTable" in n for n in sim.notes), "the polling method note goes to deviations.md")
+
+    res, _ = run(endpoint_unit=("catalog:info", "Song 2"))  # AC2: an endpoint
+    c.expect(res["outcome"] == "contrary" and res["primary"]["endpoints_owned"] == 1
+             and res["primary"]["violations"] == ["catalog:info|main-02"], f"AC2 endpoint named: {res.get('primary')}")
+    res, _ = run(leak_unit="number 1")  # US3: a canary in an undeclared category
+    c.expect(res["outcome"] == "contrary" and res["primary"]["canary_egress"] == 1
+             and res["primary"]["violations"] == ["mock|main-01"], f"US3 egress named: {res.get('primary')}")
+    res, _ = run(flow=False, endpoint_unit=("catalog:info", "Song 1"))  # falsifier wins over unobserved units
+    c.expect(res["outcome"] == "contrary", "contrary even when flow and mock units are not observed")
+    res, _ = run(echo=True)  # own outputs: transcript content census, not egress
+    c.expect(res["outcome"] == "support" and res["secondary"]["transcript_content"]["canary_occurrences"] == 6,
+             f"canary in the envelope is transcript content: {res['secondary'].get('transcript_content')}")
+    res, _ = run(no_categories=True)
+    st = {r["status"] for r in res.get("coverage", [])}
+    c.expect(res["outcome"] == "not_estimable" and st == {"unobservable:payload_categories"}, f"unreported: {st}")
+    res, _ = run(flow=False)  # AC3 on the simulated catalog
+    st = sorted({r["status"] for r in res.get("coverage", [])})
+    c.expect(res["outcome"] == "not_estimable" and st == ["no_provider_command", "no_song_flow_command"]
+             and len(res["coverage"]) == 4, f"AC3 missing commands: {st}")
+    text = json.dumps(res)
+    c.expect("calm piece" not in text and "Song 1" not in text, "FR-008 no brief or song text in the result")
+
+
+def main(argv=None) -> int:
+    a = EP.args(argv)
+    c = EP.Checks("r6_e15")
+    poller_checks(c)
+    mod = load()
+    analysis_checks(c, mod)
+    with EP.EntryRoot("E15", {"tests/fixtures/r6/main/songs/" + p.name: None
+                              for p in sorted((EP.REPO / "tests/fixtures/r6/main/songs").glob("*.mgl"))}
+                      | {"tests/fixtures/r6/main/briefs/" + p.name: None
+                         for p in sorted((EP.REPO / "tests/fixtures/r6/main/briefs").glob("*.md"))}) as p:  # AC3
+        r, res = p.run(dev_bin=a.dev_bin)
+        cov = (res or {}).get("coverage", [])
+        c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 48
+                 and sorted({x["status"] for x in cov}) == ["no_provider_command", "no_song_flow_command"],
+                 f"AC3 not_estimable, 48 coverage rows: {r.stdout[-300:]} {r.stderr[-300:]}")
+        arm = (res or {}).get("primary", {}).get("by_arm", {})
+        c.expect(res and res["primary"]["endpoints_owned"] == 0 and res["primary"]["canary_egress"] == 0
+                 and sum(v["units"] for k, v in arm.items() if k.startswith("catalog:")) == 24 * 6,
+                 f"arm A measured on 24 songs x 6 commands with 0 endpoints: {arm}")
+        calls = [x for x in p.attempts() if x.get("kind") == "call" and x["args"] != ["--help"]]
+        c.expect(len(calls) == 24 * 6 and all("endpoints" in x and x["poll"]["interval_ms"] == 100 for x in calls),
+                 f"every product call polled: {len(calls)}")
+        c.expect(all(x["endpoints"] == [] for x in calls), "no studio CLI process owned an endpoint")
+        text = (p.out / "result.json").read_text(encoding="utf-8") if (p.out / "result.json").is_file() else ""
+        c.expect(text and "Summer Signal" not in text and "radio-friendly" not in text, "FR-008 on the real run")
+        dev = (p.out / "deviations.md").read_text(encoding="utf-8") if (p.out / "deviations.md").is_file() else ""
+        c.expect("GetExtendedTcpTable" in dev, "method note in deviations.md")
+    return c.done()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

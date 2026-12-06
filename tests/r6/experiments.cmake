@@ -36,3 +36,10 @@ endforeach()
 add_test(NAME research.r6_e14 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e14/test_e14.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e14: OK" TIMEOUT 300)
+
+# MG-779 (R6-048): E15 canary egress test (scripts/experiments/e15/analysis.py and the runner's endpoint poller): the
+# poller self-test on a planted loopback process, the analysis on a simulated studio CLI and a dry run of the real E15
+# entry on a planted root with the slot binaries; offline only, never of record.
+add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 300)
