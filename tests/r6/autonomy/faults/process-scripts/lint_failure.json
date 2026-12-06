@@ -1,0 +1,24 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "lint_failure",
+  "description": "The mock replies with MGL that parses but puts the bass register outside the bass role's range (lint.range.role_gate, error).",
+  "seed": 1,
+  "max_iterations": 1,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": false,
+  "located": [],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "plan",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C6..C7 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C4 }\n"
+    }
+  ],
+  "expect_codes": [
+    "auto.process.lint_failure"
+  ]
+}

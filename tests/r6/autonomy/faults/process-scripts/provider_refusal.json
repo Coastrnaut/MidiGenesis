@@ -1,0 +1,23 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "provider_refusal",
+  "description": "The mock refuses the plan request.",
+  "seed": 1,
+  "max_iterations": 1,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": false,
+  "located": [],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "refusal"
+    }
+  ],
+  "expect_codes": [
+    "auto.process.provider_refusal"
+  ]
+}
