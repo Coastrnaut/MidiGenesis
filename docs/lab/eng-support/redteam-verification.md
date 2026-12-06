@@ -614,3 +614,20 @@ MG id and a new protocol entry (protocol section 9, FR-011), with this step-4 se
 MG-882 can pass with A1.3 recording this result (engineering 2026-12-06: recorded at the next batch gate; A2 is MG-887,
 entering the plan at the next amendment window). Both passages are in the dev split, so no E51 test-split number
 depends on them.
+
+## MG-756 owner approval of seam deviation 1 checked (2026-12-06, main 08c1dddc6)
+
+- The `approved_by` value on deviation 1 in `seam-metrics.frozen.json` starts with "owner, 2026-12-06". It quotes the
+  owner's words ("approve both deviations") and records that the owner confirmed directly in the engineering session.
+  It keeps the 08:17Z / 06:25:12Z timing and cites research C4. No "pending" text remains.
+- Self-test (`tests/r6/seams/seam_contract_frozen.cmake:392-403`):
+  - The real record must now pass against MG-760's start.
+  - A copy whose approval is replaced by "lead, approval pending" must still fail.
+  - A guard fails if the replacement did not change the text, so the negative case cannot pass vacuously.
+  - The macro (`:353-359`) fails when its condition is true. Research read each of the three conditions against it, and
+    each is the right way round.
+  - The M8 rule ("owner" prefix for entries after an engine start) is not edited in this commit. 51 cases; the CTest
+    pass regex was updated from 49.
+- Still open: the MG-885 deviation 2 entry, chained from 0b3d19f9... with its own owner `approved_by`. It comes with
+  MG-885's checker change, and research checks it when the PM sends that sha. MG-756 records after a batch gate on a
+  commit that contains 08c1dddc6, together with C1.
