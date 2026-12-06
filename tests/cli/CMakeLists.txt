@@ -370,6 +370,13 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
         set_tests_properties(cli.r6_studio_${_mg_script_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_cli: OK" TIMEOUT 600
             WORKING_DIRECTORY "${_mg_script_dir}/census" ENVIRONMENT "${_mg_script_env}")
     endforeach()
+    # MG-696 (R6-064) cli.r6_studio_song: song create|status on real SQLite projects (resume equals a straight run,
+    # no approval without --approve, main unchanged, dry run, uncertain request refused on resume until abandoned).
+    mg_test_program(mg_qt_tests r6_studio_song_cli cli/studio/song/song_cli_check.cpp)
+    target_link_libraries(r6_studio_song_cli PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(r6_studio_song_cli)
+    add_test(NAME cli.r6_studio_song COMMAND mg_qt_tests r6_studio_song_cli "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
+    set_tests_properties(cli.r6_studio_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_cli: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
     target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_script_kill_census)

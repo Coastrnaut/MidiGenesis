@@ -1,4 +1,4 @@
-"""research.r6_e65 (MG-819, R6-229): the E65 preset check. The analyze() path runs on a simulated studio CLI over two
+"""research.r6_e65 (MG-819, R6-229; bounded dry run MG-696 T015): the E65 preset check. The analyze() path runs on a simulated studio CLI over two
 presets and two briefs (plus planted violations); the registered entry then runs through the repository's runner on a
 planted root with the slot's binaries (a dry run, never of record). Offline only."""
 import ast
@@ -76,6 +76,41 @@ def has_song_create(dev_bin) -> bool:
         return False
 
 
+# T015 (MG-696): the bounded dry run of the registered entry on a planted root with this build's `studio song create`:
+# two briefs (main-01, main-02) and two presets (the default and the first non-default one), bounded by editing two
+# lines of the planted copy of the analysis (the frozen analysis and its run of record keep all 24 briefs and every
+# preset). Never of record.
+BOUNDS = [('BRIEFS = [f"main-{n:02d}" for n in range(1, 25)]', 'BRIEFS = ["main-01", "main-02"]'),
+          ('presets = [p for p in probe["available"] if p != default]',
+           'presets = [p for p in probe["available"] if p != default][:1]')]
+
+
+def bounded_dry_run(c, dev_bin):
+    text = ANALYSIS.read_text(encoding="utf-8")
+    for old, new in BOUNDS:
+        c.expect(text.count(old) == 1, f"bounded dry run: the planted analysis has the line to bound: {old}")
+        text = text.replace(old, new)
+    files = {"scripts/experiments/e65/analysis.py": text}
+    for b in ("main-01", "main-02"):
+        files[f"{SIDECARS}/{b}.targets.json"] = None
+        files[f"tests/fixtures/r6/main/songs/{b}.mgl"] = None
+    with EP.EntryRoot("E65", files) as p:
+        r, res = p.run(dev_bin=dev_bin)
+        c.expect(res is not None and res.get("outcome") == "support",
+                 f"bounded dry run: support (0 silent fallbacks): {res and res.get('outcome')} {res and res.get('reason')} "
+                 f"{r.stdout[-400:]} {r.stderr[-400:]}")
+        pp = p.out / "per-preset.json"
+        per = json.loads(pp.read_text(encoding="utf-8")) if pp.is_file() else {}
+        rows = per.get("presets", [])
+        c.expect(len(rows) == 2 and rows[0].get("default") and all(t.get("observed") == 2 for t in rows),
+                 f"bounded dry run: two presets x two briefs observed: {rows}")
+        c.expect(res is not None and res.get("primary", {}).get("estimate") == 0 and res["primary"].get("n_cells") == 2,
+                 "bounded dry run: 0 silent fallbacks over the 2 non-default cells")
+        calls = [x["args"][:2] for x in p.attempts() if x.get("kind") == "call"]
+        c.expect(calls.count(["song", "create"]) == 5 and calls.count(["adherence", "--plan"]) == 5,
+                 f"bounded dry run: probe + 4 realisations, each scored with adherence: {calls}")
+
+
 def main(argv=None) -> int:
     a = EP.args(argv)
     c = EP.Checks("r6_e65")
@@ -135,8 +170,8 @@ def main(argv=None) -> int:
     c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(n for n in names if n)}")
 
-    if a.dev_bin and has_song_create(a.dev_bin):  # the full 24 x 24 dry run is the run of record's job, not a test's
-        print("note: this build has studio song create; the planted-root dry run is left to the MG-696 follow-up check")
+    if a.dev_bin and has_song_create(a.dev_bin):
+        bounded_dry_run(c, a.dev_bin)
         return c.done()
     with EP.EntryRoot("E65") as p:  # the registered entry on this build (dry run, never of record)
         r, res = p.run(dev_bin=a.dev_bin)
