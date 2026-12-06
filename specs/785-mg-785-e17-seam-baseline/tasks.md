@@ -42,7 +42,7 @@
 ## Phase 7: Polish
 
 - [X] T014 [P] Add the E17 row to scripts/experiments/README.md
-- [ ] T015 Run `research.r6_e17` and `^(governance|docs)\.` on the slot build; record the result in this file
+- [X] T015 Run `research.r6_e17` and `^(governance|docs)\.` on the slot build; record the result in this file (done: research.r6_e17 passed (48 checks, simulated CLI only, no product binary run) and ^(governance|docs). green on the slot build after the governance fixes (347409276, c9f949b1f, 7f0829cee, 579115e11); full Release ctest 1637/1637 at 579115e11, .autonomy/evidence/MG-785/slot8-full-suite.txt)
 - [ ] T016 Run of record, only after MG-769, MG-890 and MG-891 pass (OPEN until then; stays unticked so `mg_ledger set pass` refuses MG-785 before that): `run_experiment.py E17` on the frozen build (MG-769 evidence freeze), with MG-890 `sep/1` and the MG-891 studio route; re-check `studio_route` on it; record the result
 
 ## Dependencies
