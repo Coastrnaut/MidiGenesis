@@ -1,113 +1,85 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Property-based schema fuzzing with an independent oracle
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-688-872-keys-roles-probes` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/698-mg-698-property-based-schema-fuzzing-with-an-independen/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`studio toolsafety fuzz` generates inputs from every audited tool's input schema with a seeded generator (valid,
+boundary and single-violation mutants per class) and sends each through two product paths: the MCP JSON-RPC handler
+(`mcp::McpServer::handleLine`, the call the stdio servers make; text level, so duplicate keys and non-UTF-8 bytes reach
+the parser) over a copy of the shipped registries whose handlers only record that they ran, and the in-app MG-174 tool
+loop with a scripted mock over the role-offered client tools (`mcp::buildRoleClientTools`, handlers wrapped to record).
+An independent C++ oracle (written from the JSON Schema keyword definitions of the MG-183 subset) labels each input;
+the report counts false passes and false rejections per tool, path and class, and shrinks every disagreement to a
+minimal counterexample. A test-only planted validator (one keyword ignored) proves the comparison and the shrinker work.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_studio_cli, mg_mcp (registries, McpServer, role client tools), mg_core (`ai` tool loop)
+**Storage**: none (in-memory workspace for the in-app handlers)
+**Testing**: `core.r6_schema_fuzz` (in process, seed 20261203, planted validator), `cli.r6_toolsafety_fuzz` (midigenesis_ws,
+golden summary tests/r6/toolsafety/fuzz/fuzz-summary.golden.json), `governance.r6_fuzz_oracle_selftest` (oracle on
+tests/r6/toolsafety/fuzz/oracle-selftest.json)
+**Target Platform**: Windows x64
+**Project Type**: CLI library + hosts
+**Performance Goals**: the default run (N 200, all tools) finishes in under a minute
+**Constraints**: offline, mocks only, deterministic, R6-061 exit table; C++/CMake only (no Python tooling)
+**Scale/Scope**: 1 command, 2 source files (fuzz, oracle), 1 test program, 2 data files, 1 cmake file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free, no network: in-process paths only. PASS.
+- C++/CMake tooling (CLAUDE.md: Python only in scripts/experiments): the oracle is C++, not the prompt's Python file
+  (deviation recorded below). PASS.
+- Tool contracts and validation (MG-183/MG-199): measured, not changed. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/mcp/studio/studio_toolsafety_fuzz.cpp      generator, both paths, shrinker, report, `toolsafety fuzz`
+src/mcp/studio/studio_toolsafety_oracle.cpp    independent oracle (keyword definitions only; header states independence)
+src/cli/studio_toolsafety.h                    FuzzOptions, runSchemaFuzz, oracleValid, oracleSelfTest declarations
+tests/r6/toolsafety/fuzz/                      fuzz.cmake, fuzz_check.cpp, oracle-selftest.json, fuzz-summary.golden.json
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. **Tools**: MCP path: the in-app registry plus the merge tools (every tool of both MCP hosts), copied with recording
+   handlers into an `McpServer` with every capability granted and quotas off (so only validation decides).
+   In-app path: the union of the role-offered client tools (workspace binding) on an in-memory song, handlers wrapped.
+2. **Classes** (applicable ones per schema): `valid`, `boundary`, `extra_field` (each object level), `missing_required`,
+   `wrong_type`, `out_of_range`, `over_long`, `control_chars` (C0 controls and bidirectional marks in strings),
+   `deep_nesting` (64-level nested arrays in a property; 2000 levels on the text path), and text-path only
+   `duplicate_keys` and `non_utf8`. Every applicable class is generated at least once per tool; N inputs per tool cycle
+   through the classes (seeded SplitMix64 per tool).
+3. **Oracle**: `oracleValid(schema, value)` implements type, properties, required, additionalProperties false, items,
+   enum, minimum/maximum, minLength/maxLength (code points), minItems/maxItems and pattern (ECMAScript, unanchored
+   search) from the keyword definitions. Text level: duplicate member names (RFC 7493 I-JSON) and invalid UTF-8 are
+   invalid. Self-test: hand-labelled cases in oracle-selftest.json.
+4. **Decision**: accepted = the recording handler ran. False pass = oracle invalid and accepted; false rejection =
+   oracle valid and not accepted. In-app inputs are labelled against the offered (strict projection) schema.
+5. **Shrinking**: greedy, bounded (200 steps): drop object members, drop array items, halve strings, keep the step when the
+   disagreement persists.
+6. **Report** `mg.toolsafety.fuzz` v1: seed, per_tool, tools (per path and class: generated, oracle_valid, accepted,
+   false_pass, false_reject), counts, disagreements (first 50, shrunk), outcome `pass` (0 disagreements) or
+   `disagreement`. Exit 0 with the verdict; bad options exit 2 (`studio.usage.tools`, `studio.usage.per_tool`).
+7. **Planted seam** (`FuzzOptions::plantedValidator`, tests only): a third path whose decision is a validator that
+   ignores maxLength; the over-long mutants disagree and shrink to one property.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Decisions (2026-12-06, reversible lead decisions)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+- Oracle in C++ (src/mcp/studio), not tests/r6/toolsafety/fuzz/oracle.py: CLAUDE.md allows Python only in
+  scripts/experiments. Its header states independence; it was written from the keyword definitions, not from the
+  product validator's implementation.
+- The stdio smoke through the shipped binary is the cli test of the command through midigenesis_ws (the same handler).
+- Files under src/mcp/studio (they include tool-service headers; rule cli-core-only), not src/cli as the prompt named.
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+## Evidence
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+`.autonomy/evidence/MG-698/`: named-tests.log and the golden summary.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
