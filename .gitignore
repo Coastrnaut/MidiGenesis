@@ -98,3 +98,5 @@ openalex_key
 
 # Shared sccache compiler cache for local Ninja builds (cmake/msvc_env.cmake sets SCCACHE_DIR here)
 .sccache/
+# MG-750 fix-it goldens are compared byte for byte; *.out above would hide them
+!tests/r6/mgl/fixits/golden/*.out

@@ -2014,6 +2014,12 @@
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
+      "path": "tests/r6/critique/matcher/validation-report.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
+    },
+    {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
       "class": "input",
       "count": 1,
@@ -2036,12 +2042,6 @@
       "class": "input",
       "count": 1,
       "why": "MG-765 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
-    },
-    {
-      "path": "tests/r6/critique/matcher/validation-report.json",
-      "class": "input",
-      "count": 1,
-      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
     },
     {
       "path": "tests/r6/critique/stored/manifest.json",
