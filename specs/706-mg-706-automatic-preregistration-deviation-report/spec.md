@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-706 (R6-126) Automatic preregistration-deviation report. Compare each frozen entry with what the run did, from the run manifest, attempts.jsonl, the runner's log of statistics calls and result.json: planned vs achieved n per arm; arms declared vs run; primary and secondary metrics declared vs computed; analysis functions declared vs called; exclusions outside the declared rules; stopping rule; seeds; CLI invocations that bypassed the runner's logged wrapper; analysis scripts committed after the first attempt (git log read-only); promised effect sizes or intervals missing; unit of analysis vs interval unit; set vs effective parameter values. Each finding is classed none / minor / major and written to the entry's deviations.md (generated section, hand notes kept) plus a round summary; the internal nature of the registry is stated. Acceptance: each of ten planted classes modelled on the Round 5 review (D1 comparison not run, D2 truncated diagnostics, D3 promised interval missing, D4 clustered unit with case-level interval, D5 fault-class construct shift, D6 harness committed after the run, D7 unlogged analysis run, D8 impossible predicted direction, D9 set value differs from effective value, D10 internal-only registration) is reported with the right class; a clean synthetic run reports none; ctest -R \"^(governance\.r6_deviation_report|governance\.r6_deviation_planted)\" passes."
 
+## Clarifications
+
+### Session 2026-12-05
+
+Autonomous run: Q1-Q4 are the R6-126 prompt answers; Q5 is the recommended reversible default, recorded as a lead decision.
+
+- Q: D5 and D8 are semantic; how are they automated? → A: The entry declares its fault classes (each with a predicate over a generated case's fields) and its predicted directions and invariances as fields of the declaration file; the report flags a class whose generated cases fail its declared predicate (D5) and a predicted direction on a metric whose declared invariance makes it impossible (D8).
+- Q: Who writes the deviations.md prose? → A: The tool writes the generated section; an agent may add explanations outside it, never delete generated findings (regeneration restores them).
+- Q: Does a major deviation fail the experiment? → A: No: it is reported with the result; the experiment still completes with its outcome and exit code, and the evidence bridge shows the deviation beside the number.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; it reads files and, read-only, the git commit time of the analysis folder.
+- Q: What exit code do the regenerate and summary commands give when findings exist? → A: 0 (a report, not a gate); 2 for a usage error and 3 when a run folder cannot be read, as the runner's exit codes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every run carries a generated deviation section (Priority: P1)
@@ -89,6 +101,7 @@ The lead produces one round summary over a set of run folders. It shows, per ent
 - **FR-009**: The statistics package MUST log the outermost call of each analysis method it offers (method id) so that the runner can append one attempt line per call. Descriptive helpers are not logged.
 - **FR-010**: The report MUST be deterministic and offline. It reads files and, read-only, the commit time of the analysis folder. It makes no network connection, no provider call and no studio call.
 - **FR-011**: The declaration file (`scripts/experiments/eNN/declared.json`) MUST be optional and committed with the analysis. Its fields are arms with planned n, unit, metrics with promised intervals, primary and secondary metrics, exclusion rules, seeds, stopping maximum, fault classes with predicates, predictions, invariances, parameters and registration. A field that is not declared is not checked and is listed as `not declared`.
+- **FR-012**: The regenerate and summary commands MUST exit 0 whatever the findings, 2 on a usage error and 3 when a run folder cannot be read (Clarifications Q5).
 
 ### Key Entities
 
