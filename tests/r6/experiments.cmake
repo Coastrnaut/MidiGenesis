@@ -115,6 +115,18 @@ foreach(_mg_r6x IN ITEMS render deterministic all_outcomes)
                          PASS_REGULAR_EXPRESSION "r6_tables_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
 
+# MG-823 (R6-243): evidence.py reproduce (build check against the evidence-build record, run-all with reuse off, the
+# claim table and Results v2 tables re-rendered in a shadow root, exact/volatile/timing comparison) on a planted
+# pipeline root (E81, E82) with the slot binaries as the planted evidence build; offline, never of record.
+# Tests: governance.r6_reproduce_rebuilds, governance.r6_reproduce_planted_difference,
+# governance.r6_reproduce_timing_tolerated, governance.r6_reproduce_wrong_build.
+foreach(_mg_r6x IN ITEMS rebuilds planted_difference timing_tolerated wrong_build)
+    add_test(NAME governance.r6_reproduce_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/reproduce/test_reproduce.py" ${_mg_r6x} ${_mg_r6x_bins})
+    set_tests_properties(governance.r6_reproduce_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_reproduce_${_mg_r6x}: OK" TIMEOUT 900)
+endforeach()
+
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
 # the real E11 entry on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e11 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e11/test_e11.py"
