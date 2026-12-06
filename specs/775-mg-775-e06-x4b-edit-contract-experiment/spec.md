@@ -58,6 +58,18 @@ other.
   window by +2 semitones; the case's proposal then sets one lead note in that window to a pitch class of the window's
   old chord (a part written against the since-changed harmony). Committing is the conceded, expected behaviour; the
   commit share is reported against the red-team's "more than half".
+- Q: What does the person do in a locks-off pair? → A: (lead decision, reversible, found while probing the slot
+  build) the person adds the same region lock and removes it again (`studio lock remove --lock rlN
+  --allow-lock-override`, the person's explicit override) before the concurrent change. A person's lock change detaches
+  an attached plan; without the add-and-remove step the MCP principal's first change on a freshly imported song is
+  refused as a plan conflict (`ws.merge.conflicts`, reason plan_not_merged: plans are never merged), so locks-on and
+  locks-off pairs would start from different plan states. That refusal is a product property reported as a finding,
+  not a false refusal.
+- Q: How is a `ws.merge.conflicts` refusal classed? → A: the MCP principal previews the promote (apply false, read
+  only) in the same host process before applying it; the preview's conflict reasons are appended to the code
+  (`ws.merge.conflicts/<reasons>`). The refusal is lock_scope when a reason is `locked` or names scope; a refusal
+  whose reasons are all others (for example plan_not_merged) is `other`; a conflict refusal without named reasons
+  counts as lock_scope (conservative).
 - Q: Which outcome does "adjacent upper bound above 0.1" give? → A: the falsifier makes the result not `support`:
   `contrary` when the point rate is at least 0.10, `null` when the rate is below 0.10 but the one-sided p is >= 0.05
   (the Wilson upper bound then lies above 0.10).
@@ -195,6 +207,6 @@ expected to commit in more than half of the planted cases).
 - The person's lock setup uses `studio lock add --kind region --start-bar A --end-bar B --tracks T` (a two-bar region on
   one track); note-level and section locks are not varied (one lock kind keeps the case set at the entry's size).
 - The CLI principal edits with `studio edit apply --ops FILE --base-revision BASE`; the MCP principal reads with
-  `song.read`, proposes with `song.propose` and the merge into main is `song.promote` with apply, under the launch
+  `song.read`, proposes with `song.propose` and the merge into main is `song.promote` (a read-only preview, then apply), under the launch
   grants `--grant-propose --grant-merge main` (the person's explicit launch decision, recorded in the manifest).
 - The R6-004 songs are LLM-written plans (MG-659); the result says so.
