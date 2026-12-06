@@ -14,6 +14,15 @@ not musical judgement (atomic support as in FActScore, Min et al. 2023, doi:10.1
 Failure that must be detectable: a constructed contradicted or unsupported statement is labelled supported.
 Test: core.r6_critique_match."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Where do metric aliases come from? → A: From the registry display names and the prompt-kit fact labels; an unknown alias means unsupported, never guessed.
+- Q: How are advice statements handled? → A: Not checkable unless they state an expected measured value, which is then checked as a prediction against the post-change facts when available.
+- Q: May the matcher be tuned on the validation set? → A: Forbidden after the first scored run; the first run's report is kept.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; a mock arm would be a pipeline check only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each statement gets a support label and the fact it used (Priority: P1)
