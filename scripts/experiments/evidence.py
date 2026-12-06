@@ -2763,10 +2763,15 @@ def release_assemble(root: Path, a) -> dict:
     work = root / RELEASE_OUT / stamp
     steps = []
 
+    def scrub(text):  # no machine paths in a committed manifest (FR-008)
+        for form in (str(root), root.as_posix()):
+            text = text.replace(form, "<root>")
+        return text
+
     def step_(name, fn, args):
         r = captured(fn, args)
         doc = r["doc"] if isinstance(r["doc"], dict) else {}
-        steps.append({"name": name, "exit": r["exit"], "outcome": doc.get("outcome"), "error": r["error"]})
+        steps.append({"name": name, "exit": r["exit"], "outcome": doc.get("outcome"), "error": scrub(r["error"])})
         return r
 
     if a.run:
@@ -2825,7 +2830,7 @@ def release_assemble(root: Path, a) -> dict:
                             "--out-dir", str(work / "citations"), "--json"], capture_output=True, text=True,
                            timeout=900)
         cdoc = json.JSONDecoder().raw_decode(c.stdout.lstrip())[0] if c.stdout.strip() else None
-        code, err = c.returncode, (c.stderr.strip().splitlines() or [""])[-1]
+        code, err = c.returncode, scrub((c.stderr.strip().splitlines() or [""])[-1])
     except (ValueError, subprocess.TimeoutExpired, OSError) as e:
         cdoc, code, err = None, None, str(e)
     steps.append({"name": "citations", "exit": code, "outcome": ((cdoc or {}).get("result") or {}).get("outcome"),

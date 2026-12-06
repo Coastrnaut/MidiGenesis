@@ -223,6 +223,13 @@ def case_reuse(p, ck):
         ck.expect(rows["E81"]["result"] == "reused", f"SC-003 binary sha256 alone never forces a re-run: {rows['E81']}")
         ck.expect(rows["E82"]["result"] == "re-run" and field in rows["E82"]["reason"],
                   f"US3/AC2 {field} differs -> re-run naming it: {rows['E82']}")
+        ck.expect(m["of_record"] is True, "FR-011 an assembly on the recorded evidence build is of record")
+        ran = Path(m["run"]["folder"]) if not m["run"]["folder"].startswith("<") else None
+        ck.expect(ran is not None and all((p.root / RESULTS / "E-82" / f).read_bytes() ==
+                                          (p.root / ran / "E-82" / f).read_bytes() for f in ("result.json", "manifest.json")),
+                  "D1 the re-run result of record replaces the committed one before the claims")
+        ck.expect(str(p.root) not in json.dumps(m) and p.root.as_posix() not in json.dumps(m),
+                  "FR-008 no machine path in the manifest")
     (res / "E-82" / "manifest.json").write_bytes(saved)
     edit_json(res / "E-81" / "manifest.json", lambda d: d.update(evidence_source_commit="3" * 40,
                                                                  binary_sha256_informational="f" * 64))
