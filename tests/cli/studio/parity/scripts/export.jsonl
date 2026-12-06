@@ -1,2 +1,2 @@
 {"command":"snapshot"}
-{"command":"export","params":{"format":"package","out":"pkg"}}
+{"command":"export","params":{"format":"package","out":"pkg","originality_screen":true}}

@@ -161,6 +161,7 @@ R cmdArm(Invocation& inv) {
     }
     if (inv.params["genre_hint"].isString()) q.genreHint = str(inv, "genre_hint");
     q.budget = static_cast<int>(budget.value());
+    q.keyReport = inv.params["key_report"].isBool() && inv.params["key_report"].asBool();  // MG-889, opt-in
     auto r = labcmd::runArm(q);
     if (!r) return mapError(r.error());
     Json j = r.value().result;
@@ -413,12 +414,13 @@ void addLabCommand(Registry& r) {
                 "\"tempo_hint\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 16, \"description\": \"BPM\"}, "
                 "\"genre_hint\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 64}, \"budget\": " + wholeSchema("A1/A3 refinement proposals, 1..10000 (default 24)") +
                 ", \"out\": " + file("SMF output file (.mid)") + ", \"overwrite\": {\"type\": \"boolean\"}, "
+                "\"key_report\": {\"type\": \"boolean\", \"description\": \"add key_report: declared and stored key, notes-only estimate, pitch-class histogram (MG-889)\"}, "
                 "\"replay\": " + file("recorded MG-286 comparative report (JSON); a missing file reports not_available") +
                 ", \"prompts\": " + file("prompt set of the report (midigenesis.prompts JSON)"),
                 "[]",
                 R"js({"type": "object", "properties": {"arm": {"type": "string"}, "constraint_set": {"type": "object"}, "defaulted": {"type": "array", "items": {"type": "string"}},
                     "midi_sha256": {"type": "string"}, "manifest": {"type": "object"}, "outcome": {"type": "string", "enum": ["match", "drift", "not_available"]},
-                    "cells": {"type": "array", "items": {"type": "object"}}, "counts": {"type": "object"}}})js",
+                    "cells": {"type": "array", "items": {"type": "object"}}, "counts": {"type": "object"}, "key_report": {"type": "object"}}})js",
                 {"match", "drift", "not_available"}, "read",
                 {{{"studio", "lab", "arm", "--arm", "A0", "--prompt", "A calm piano piece in D minor at 80 bpm", "--seed", "7", "--json"}, 0,
                   "the A0 arm: constraint set, MIDI sha256 and manifest"},

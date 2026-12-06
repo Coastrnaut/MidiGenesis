@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 133 | none 92, planned 17, studio 24 |
+| ia | 133 | none 93, planned 15, studio 25 |
 | legacy | 52 | legacy 27, planned 13, studio 12 |
 | mcp | 80 | mcp 64, planned 6, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
@@ -35,7 +35,7 @@ None.
 | action:actionConnectAi | action | Connect AI | planned | R6-063 |
 | action:actionExportArchive | action | Export portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionExportAssistant | action | Guided export | planned | R6-069 |
-| action:actionExportBundle | action | Export bundle | planned | R6-069 |
+| action:actionExportBundle | action | Export bundle | studio | export |
 | action:actionExportProductionMidi | action | Export production MIDI | planned | R6-069 |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -113,7 +113,7 @@ None.
 | dialog:QFileDialog:Export portable archive | dialog | Export portable archive (file) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QFileDialog:Export preview as MIDI | dialog | Export preview as MIDI | planned | R6-069 |
 | dialog:QFileDialog:Export production MIDI into | dialog | Export production MIDI into | planned | R6-069 |
-| dialog:QFileDialog:Export production bundle into | dialog | Export production bundle into | planned | R6-069 |
+| dialog:QFileDialog:Export production bundle into | dialog | Export production bundle into | studio | export |
 | dialog:QFileDialog:Export song | dialog | Export song | planned | R6-069 |
 | dialog:QFileDialog:FluidSynth library | dialog | FluidSynth library | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:QFileDialog:Folder for the new song | dialog | Folder for the new song | none | studio commands open a song with --project DIR or --input FILE |
@@ -154,7 +154,7 @@ None.
 | dialog:RegisterPlannerDialog | dialog | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
 | dialog:SettingsWindow | dialog | Settings window | none | studio setting; headless commands take their options per call |
 | dialog:StorageDialog | dialog | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| dialog:TakeReviewDialog | dialog | Take review | studio | proposals show |
+| dialog:TakeReviewDialog | dialog | Take review | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:TranscriptControlsDialog | dialog | Transcripts | none | transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in |
 
 ## Legacy commands
