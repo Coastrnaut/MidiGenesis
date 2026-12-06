@@ -81,7 +81,9 @@ This keeps the Python in the existing files (CLAUDE.md: as few files as reasonab
 | X6 | seeds_differ | minor | declared.seeds vs manifest.seeds |
 
 A check whose declared field is absent is listed under "not declared" in the section. D6 without history is listed as
-"not checked". Predicates: `{"field", "op", "value"}` with op in `== != < <= > >= in`.
+"not checked". Predicates: `{"field", "op", "value"}` with op in `== != < <= > >= in`. A missing field, an unknown op or a type error
+makes the case fail (D5), as does a case whose class is not declared. D6 compares the `git log -1 --format=%cI` time of
+`scripts/experiments/eNN` with `manifest.started_utc`, both converted to UTC.
 
 ### Generated section
 
@@ -114,6 +116,9 @@ the outermost call only, so nested calls are not logged. Results are unchanged, 
   lines are present; a declared.json planting D1 yields D1 while the outcome stays; regeneration keeps the hand notes
   and restores a deleted finding; markers are appended to an earlier file; the summary table and statement; exit
   codes 0/2/3; and no network module is imported.
+- Evidence: `test_deviation.py planted --evidence FILE` writes `deviation-selftest.json` (per fixture: expected class,
+  found classes, pass). The implement step runs it with `.autonomy/evidence/MG-706/deviation-selftest.json`. The
+  ctest registration does not pass `--evidence`, so ctest writes nothing outside the build tree.
 
 ## Project Structure
 
