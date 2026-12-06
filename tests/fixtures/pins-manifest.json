@@ -3183,6 +3183,18 @@
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
     },
     {
+      "path": "tests/r6/paper/drift/fixtures/tables/results-summary.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-824 synthetic drift-check fixture fragment rendered by the MG-821 renderer from tests/r6/paper/tables/fixtures/scenario.json: the marker's sha256 is the fragment content hash, part of the input the drift check compares against, not an output pin"
+    },
+    {
+      "path": "tests/r6/paper/drift/fixtures/tables/topic.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-824 synthetic drift-check fixture fragment rendered by the MG-821 renderer from tests/r6/paper/tables/fixtures/scenario.json: the marker's sha256 is the fragment content hash, part of the input the drift check compares against, not an output pin"
+    },
+    {
       "path": "tests/r6/paper/lineage/fixtures/run/E-81/attempts.jsonl",
       "class": "input",
       "count": 1,
@@ -3227,6 +3239,16 @@
         "what": "lineage records written twice from the bundled synthetic run folder are byte-identical and equal the golden; every chain is complete"
       },
       "why": "MG-796: PROV-JSON lineage records of the synthetic table list; re-recorded with the test's --write-golden in a commit that states the reason (record layout or fixture change)"
+    },
+    {
+      "path": "tests/r6/paper/tables/golden/results-summary.md",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_tables_render",
+        "what": "renders the planted scenario and requires the results-summary fragment to equal the golden byte for byte, every cell re-derived independently and the marker sha256 recomputed from the content"
+      },
+      "why": "MG-821 Results v2 tables: the planted results-summary fragment; its marker carries the content sha256; regenerated only from a reviewed render"
     },
     {
       "path": "tests/r6/pipeline/bundle/golden-manifest.json",
