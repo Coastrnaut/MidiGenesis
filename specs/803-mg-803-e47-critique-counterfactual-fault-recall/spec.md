@@ -13,6 +13,23 @@ C04-R3. Pre-build under CLAUDE.md schedule rule 1: the only open predecessor tha
 Question (E47): does the independent critic mention a planted musical fault at its location and stop mentioning it
 after the fix?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-163 Spec Kit prompt (Q1-Q4); nothing asked.
+
+- Q: Is there an LLM critic arm? -> A: Mock only for pass; a live (paid or local) LLM critic arm needs a new owner cap
+  and is named only as an optional extension, never part of pass (FR-008).
+- Q: Which threshold is primary? -> A: The shipped default 0.15 is primary; 0.10 and 0.25 are ablations (FR-002,
+  FR-004).
+- Q: Where is the fault-to-metric map frozen? -> A: Frozen in tests/r6/e47/ with the entry and never edited after data
+  are seen: tests/r6/e47/frozen-mapping.json pins the MG-748 mapping file by path and sha256, and the analysis stops
+  as not_estimable when the product's mapping hash differs (FR-009; lead decision: one mapping file, pinned twice).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; E47 uses no recorded LLM data (stored critiques have no counterfactual pair); the mock arm is a
+  pipeline check (SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Song-level fault recall against a random locator (Priority: P1)
@@ -106,6 +123,11 @@ under docs/lab/engineering/rounds/round6/results/E-47/. This task stays open in 
   1-2, refuse network and process modules in the analysis, and dry-run the real entry with the slot binaries on a
   two-song subset when `midigenesis_ws` is present (never of record), printing `skip: ...` otherwise.
 - **FR-007**: The run-of-record task stays open with a divergence note: pass needs the frozen-build run after MG-769.
+- **FR-008**: Arms are the critic at 0.10, 0.15 and 0.25, the guard-fact detector, the diagnosis tool and the mock
+  commentary; there is no recorded-response arm and no live LLM arm in the run (an LLM critic arm is an optional
+  extension outside pass that needs a new owner cap).
+- **FR-009**: tests/r6/e47/frozen-mapping.json pins the fault-to-metric mapping (path and sha256); the analysis compares
+  it with the `mapping_sha256` the product reports and returns not_estimable on a difference, never editing either.
 
 ### Key Entities
 
@@ -125,7 +147,8 @@ under docs/lab/engineering/rounds/round6/results/E-47/. This task stays open in 
 ## Assumptions
 
 - The frozen fault-to-metric mapping is the MG-748 mapping (tests/r6/critique/counterfactual/mapping.json, sha256
-  fa00a4e3...a247), which the product refuses to run with when changed; E47 records its sha256 in the result.
+  fa00a4e3...a247), which the product refuses to run with when changed; tests/r6/e47/frozen-mapping.json pins it for
+  E47 and the result records its sha256.
 - The entry's studio step `studio lab plant` (R6-011) is reached through the counterfactual command, which plants the
   six R6-161 fault classes itself; the analysis does not call `lab plant` separately.
 - The registered methods (wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, wilson_ci,
