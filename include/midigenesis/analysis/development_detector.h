@@ -30,6 +30,15 @@ struct DevelopmentOptions {
     int stretchTickTolerance = 2;          // augmented/diminished: integer rounding tolerance per onset and end (ticks)
 };
 
+// A candidate reading that overlapped a stronger occurrence and lost the overlap resolution (FR-005); kept so that a
+// weaker but real development (e.g. a fragment next to a longer chance match) is still reported.
+struct DevelopmentAlternative {
+    std::string type;
+    Tick startTick = 0, endTick = 0;
+    int semitones = 0;
+    int matchedNotes = 0;
+};
+
 struct DevelopmentOccurrence {
     std::string type;  // one of developmentTypes()
     bool source = false;
@@ -43,6 +52,7 @@ struct DevelopmentOccurrence {
     int addedNotes = 0;    // varied
     int keptNotes = 0;     // fragmented
     int motifOffset = 0;   // fragmented: index of the first kept motif note
+    std::vector<DevelopmentAlternative> alternatives;  // losing overlapping candidates, by start then type order
 };
 
 struct DevelopmentReport {

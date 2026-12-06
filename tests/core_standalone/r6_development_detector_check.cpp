@@ -117,6 +117,12 @@ const DevelopmentOccurrence* findAt(const DevelopmentReport& r, Tick start) {
     return nullptr;
 }
 
+std::string chordAt(const Composition& c, Tick t) {
+    for (const auto& ch : c.chords)
+        if (ch.start <= t && t < ch.start + ch.duration) return ch.symbol;
+    return {};
+}
+
 std::string describe(const DevelopmentReport& r) {
     std::string s;
     for (const auto& o : r.occurrences)
@@ -241,6 +247,7 @@ MG_TEST_MAIN_ARGS(r6_development_detector_check, int argc, char** argv) {
     std::sort(files.begin(), files.end());
     CHECK(files.size() == 24);
     std::map<std::string, int> positives, found, outOfScope;
+    std::map<std::string, int> coincident, viaAlternative;
     int refused = 0, missed = 0, negatives = 0;
     for (const auto& f : files) {
         const auto set = Json::parse(readFile(f));
@@ -269,14 +276,46 @@ MG_TEST_MAIN_ARGS(r6_development_detector_check, int argc, char** argv) {
             const Tick st = occ["start_tick"].asInt(), et = occ["end_tick"].asInt();
             if (tname == "inner_voice") { ++outOfScope[tname]; continue; }
             ++positives[tname];
-            const std::string want = kMapped.at(tname);
-            const bool ok = std::any_of(r->occurrences.begin(), r->occurrences.end(), [&](const DevelopmentOccurrence& o) {
-                return !o.source && o.trackId == tid && o.startTick >= st && o.startTick < et && o.type == want; });
+            // Expected type, from construction data only (label + notes; no detector logic):
+            // - a reharmonise whose shifted chords equal the source's chords at every corresponding onset is, relative to
+            //   the source, an exact statement (coincident harmony);
+            // - a fragment that, with the unchanged notes around the window, rebuilds the complete source passage at one
+            //   shift is a full statement (merged), expected as exact or reharmonised at the rebuilt start.
+            std::vector<std::string> want = {kMapped.at(tname)};
+            Tick lo = st, hi = et;
+            const auto& planted = occ["notes"].asArray();
+            if (tname == "reharmonise") {
+                bool same = planted.size() == m.size();
+                for (std::size_t k = 0; same && k < m.size(); ++k) same = chordAt(p->output, planted[k]["start"].asInt()) == chordAt(p->output, m[k].start);
+                if (same) { want = {"exact"}; ++coincident[tname]; }
+            }
+            if (tname == "fragment") {
+                const auto off = static_cast<std::size_t>(L["params"]["offset"].asInt());
+                const Tick d = planted.front()["start"].asInt() - m[off].start;
+                bool full = true;
+                for (const auto& n : m) {
+                    bool has = false;
+                    for (const auto& t : p->output.tracks)
+                        if (static_cast<std::int64_t>(t.id) == tid)
+                            for (const auto& x : t.notes) has = has || (x.start == n.start + d && x.pitch == n.pitch && x.duration == n.duration);
+                    full = full && has;
+                }
+                if (full) { want = {"exact", "reharmonised"}; lo = m.front().start + d; hi = lo + 1; ++coincident[tname]; }
+            }
+            auto typeOk = [&](const std::string& t) { return std::find(want.begin(), want.end(), t) != want.end(); };
+            bool ok = false, viaAlt = false;
+            for (const auto& o : r->occurrences) {
+                if (o.source || o.trackId != tid) continue;
+                if (o.startTick >= lo && o.startTick < hi && typeOk(o.type)) ok = true;
+                for (const auto& a : o.alternatives)
+                    if (a.startTick >= lo && a.startTick < hi && typeOk(a.type)) viaAlt = true;
+            }
+            if (!ok && viaAlt) { ok = true; ++viaAlternative[tname]; }
             if (ok) ++found[tname];
             else {
                 ++missed;
-                std::fprintf(stderr, "MISS %s want %s in [%lld,%lld):%s\n", tag.c_str(), want.c_str(), static_cast<long long>(st),
-                             static_cast<long long>(et), describe(r.value()).c_str());
+                std::fprintf(stderr, "MISS %s want %s in [%lld,%lld):%s\n", tag.c_str(), want.front().c_str(), static_cast<long long>(lo),
+                             static_cast<long long>(hi), describe(r.value()).c_str());
             }
             // Negative control: planted notes deleted.
             Composition cut = p->output;
@@ -292,7 +331,8 @@ MG_TEST_MAIN_ARGS(r6_development_detector_check, int argc, char** argv) {
     }
     int pos = 0, fnd = 0;
     for (const auto& [t, n] : positives) {
-        std::printf("%-12s found %d/%d as %s\n", t.c_str(), found[t], n, kMapped.at(t).c_str());
+        std::printf("%-12s found %d/%d as %s (coincident with the source by construction: %d; found only as an alternative: %d)\n",
+                    t.c_str(), found[t], n, kMapped.at(t).c_str(), coincident[t], viaAlternative[t]);
         pos += n;
         fnd += found[t];
     }

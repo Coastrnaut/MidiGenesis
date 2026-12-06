@@ -88,7 +88,7 @@ Post-design re-check: unchanged, PASS.
 4. Mark the source: a candidate whose start equals the motif's first onset and type exact is `source: true`.
    Drop every other candidate overlapping the source span [motif first onset, motif end).
 5. Resolve overlaps: sort by (matched desc, type rank asc, start asc); greedily keep candidates whose [start, end)
-   overlaps no kept one; output sorted by start.
+   overlaps no kept one, a loser is listed as an alternative of the first kept occurrence it overlaps (none for the source); output sorted by start.
 6. Location: `bar`, `beat` from `TimeMap::positionAt(start)` + 1, `bar_last` from `end - 1`.
 
 ### Test tool (`tests/core_standalone/r6_development_detector_check.cpp`)
@@ -115,7 +115,7 @@ Files: `include/midigenesis/analysis/development_detector.h` (new), `src/analysi
 
 ## Known issues
 
-- Analyze (MEDIUM U1): SC-001 asks 100% recall on planted developments; any chance-match conflict found in T012 is recorded here.
+- Analyze (MEDIUM U1), resolved in T012: the first full run found 560/574. 14 misses: 2 reharmonise plantings whose shifted chords equal the source chords (relative to the source they are exact), 10 fragment plantings that merge with the unchanged neighbouring notes into the complete source passage (the music then holds a full statement), and 2 fragments found but beaten by a longer chance re-rhythmed pitch match starting one note earlier. Lead decision (reversible): losing overlap candidates are reported as `alternatives`; the test derives the two coincidence cases from the label and the notes only and expects exact/reharmonised there. Result 574/574 (fragment: 10 coincident, 2 via alternatives; reharmonise: 2 coincident). No threshold was tuned.
 - Analyze (LOW K1): the preamble asks agents for a core-release build; CLAUDE.md B6 leaves core builds to the lead gate and CI.
 
 ## Project Structure

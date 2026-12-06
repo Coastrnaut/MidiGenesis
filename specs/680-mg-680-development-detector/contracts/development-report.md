@@ -25,6 +25,7 @@ Occurrence:
 | `ratio` | string | augmented/diminished only: stretch as a reduced fraction (`"2/1"`) |
 | `added_notes` | int | varied only |
 | `kept_notes`, `motif_offset` | int | fragmented only: run length and index of its first motif note |
+| `alternatives` | array | candidates that overlapped this occurrence and lost the resolution: `type`, `start_tick`, `end_tick`, `semitones`, `matched_notes` (ordered by start, then type order); empty for most occurrences |
 
 Errors: `development.bad_motif` (motif under 3 or over 64 notes), `development.no_top_voice` (no pitched track).
 
