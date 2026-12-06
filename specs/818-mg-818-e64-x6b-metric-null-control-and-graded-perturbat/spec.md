@@ -123,7 +123,9 @@ change are reported; metrics that move without being expected are named.
 - **FR-005**: Perturbations: note displacement (a share of pitched notes moved by one or two semitones), transposition of
   one voice (the highest pitched track) by a growing interval, rhythmic jitter (every onset shifted by a bounded random
   amount, duration kept); three strengths each; strengths, seeds (20261203 family) and the expected metrics per kind are
-  frozen in the analysis before the run and written to perturbations.json.
+  frozen in the analysis before the run and written to perturbations.json. Before a song's perturbation cells, the
+  unperturbed SMF re-written by the experiment's writer (writer identity) is scored; if any metric moves against the
+  studio's SMF, that song's perturbation cells are not observed (`writer_moved`).
 - **FR-006**: Secondaries (descriptive): per kind and expected metric the share of songs with a monotone response
   (|change| non-decreasing over the three strengths and non-zero at the top strength), the Spearman rank correlation
   between strength and |change| over all songs, and the named unexpected movers per kind.
@@ -133,6 +135,8 @@ change are reported; metrics that move without being expected are named.
 - **FR-008**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; each is counted
   and listed; no exclusion based on a metric value.
 - **FR-009**: No provider, no network, 0 USD; the holdout is never read.
+- **FR-010**: Every song the experiment writes or exports (round trips, writer identity, perturbed songs) is kept as
+  an importable file in the runner's songs folder with a sha256 index; only paths and hashes are committed.
 
 ### Key Entities
 
