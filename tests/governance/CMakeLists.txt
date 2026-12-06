@@ -86,6 +86,11 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_paraphrase_targets PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "paraphrase targets: OK" TIMEOUT 300)
     add_test(NAME governance.r6_paraphrase_typology COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" paraphrase check-typology --self-test)
     set_tests_properties(governance.r6_paraphrase_typology PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "paraphrase typology: OK" TIMEOUT 300)
+    # MG-716 (R6-142): brief-perturbation robustness harness, comparison self-test (no binary): a planted parser defect
+    # (template syn_tempo_words's tempo form ignored) must be reported as tempo flips on exactly the affected paraphrases,
+    # a control run reports none, a broken comparator and an unlabelled mock row are caught.
+    add_test(NAME governance.r6_brief_robustness_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" robustness self-test)
+    set_tests_properties(governance.r6_brief_robustness_selftest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "brief robustness self-test: OK" TIMEOUT 300)
     # MG-728 (R6-178): clean-room Python reference of the nine theory rules and the key procedure, written only from the
     # frozen theory-definitions.md: hand-worked examples (selftest), the 415 development passages (dev) and the frozen
     # sha256 list in contracts/theory-reference-protocol.md with the clean-room scan (frozen). All three only read files.
