@@ -115,13 +115,13 @@ The person's keys live only in Windows secure credential storage, one entry per 
 - **FR-010**: The rollover decision logic MUST be pure and live in the Qt-free core (no network, no Windows calls); the credential storage stays in the existing secure credential layer.
 - **FR-011**: The key-ring ledger MUST survive restarts: spent, reserved, caps, active key, exhausted marks and the rollover log are written atomically and a damaged file is refused, never reset.
 - **FR-012**: Key labels and amounts MUST be the only key identifiers shown or logged; every failure, notice and log text MUST pass the existing redaction, and the ledger, the journal, the workspace and the portable archive MUST NOT contain key material.
-- **FR-013**: Removing a key MUST delete its credential and keep its spend history in the ledger.
+- **FR-013**: Removing a key MUST delete its credential and keep its spend history in the ledger; removing the active key makes the next usable key active with an announced `key_removed` record (a person action, not an automatic rollover).
 
 ### Key Entities
 
 - **Key ring entry**: label, cap (micro-USD), spent (micro-USD), reserved (micro-USD), exhausted mark, removed mark, order position. No key text.
 - **Key-ring ledger**: entries, active label, combined cap, rollover log; durable, outside the workspace and the portable archive.
-- **Rollover record**: UTC time, from label, to label (empty when paid work stopped), reason (`key_cap_reached`, `credit_exhausted`, `all_keys_exhausted`, `combined_cap`), spent per key.
+- **Rollover record**: UTC time, from label, to label (empty when paid work stopped), reason (automatic: `key_cap_reached`, `credit_exhausted`; stops: `all_keys_exhausted`, `combined_cap`; person action: `key_removed`), spent per key.
 - **Rollover notice**: the person-facing text of a rollover record.
 
 ## Success Criteria *(mandatory)*
