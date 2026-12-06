@@ -26,6 +26,18 @@ docs/lab/engineering/rounds/round6/results/E-57/result.md remain the only open t
 another slot; this feature uses only the Wilson interval already on main. It reuses the MG-811 sidecar helpers
 (`brief_targets`, `key_met`) in the R6-220 loader module.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answered by the feature agent as reversible lead decisions (autonomous run; recommended option taken each time).
+
+- Q: Which attributes make up a plan's matched and deranged "share" in the shuffled-brief control? → A: The tempo, metre and key that the target prompt states (hint or text); share = met / stated for that prompt, so a matched and a deranged share may have different denominators.
+- Q: What denominator do the primary rates and the discordant counts b and c use? → A: The 30 prompts at seed 2026 (ITT); a prompt whose LLM cell is missing or not accepted counts as not satisfied; per protocol uses the prompts with an accepted plan.
+- Q: Which seeds does the random valid-plan baseline use? → A: 2026 and 7 (the seeds of the Claude cells), 30 kept plans each; each plan is realised with that seed.
+- Q: Does P-hint always receive the genre hint, or only when it names a preset? → A: Always (`--genre-hint`); the product decides whether the hint names a preset, as X8's proxy did, and the result records the preset it used.
+- Q: How is the X8 statement "P-hint has the same key outcomes as P-text" turned into a decisive check on the evidence build? → A: As equality of the parsed key (`constraint_set.key`) of P-text and P-hint on every prompt and seed they run; realised-key differences between the two are reported, never decisive (their realisations differ in tempo and preset).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Realised-key satisfaction, LLM plan vs P-hint (Priority: P1)
