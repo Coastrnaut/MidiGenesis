@@ -1,113 +1,68 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Unique workspace event ids for repeated runs with a pinned seed and clock
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-740-886-replay-cli-fixes` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: specs/883-mg-883-unique-workspace-event-ids-for-repeated-runs/spec.md; scope and acceptance from the MG-883
+entry of docs/lab/engineering/autocreator.md (amendment followups1206).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The studio host seeds one identifier generator from `--seed` (random bits) and `--clock` (timestamp bits), so a second
+pinned write run on a project mints the first run's identifiers again and the store refuses it (`ws.store.constraint`,
+exit 3). Fix: on a persistent project with both values pinned, count the project's stored events created at the pinned
+clock (the pinned run ordinal) and, when it is not zero, derive the identifier stream's seed from the seed and the
+ordinal (a Qt-free core function). A first pinned run (ordinal 0) mints exactly what it minted before.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, MSVC, CMake presets.
+**Primary Dependencies**: mg_core workspace (ids, StoreReader::events), the studio host (src/cli/studio_core.cpp).
+**Storage**: the project's workspace store (read once before the service opens it).
+**Testing**: `core.ws_event_ids_per_run` (mg_core_tests program, Qt-free), `cli.r6_studio_pinned_rerun` and
+`cli.r6_song_create_resume_pinned` (`cmake -P` drivers on midigenesis_ws).
+**Target Platform**: Windows x64.
+**Project Type**: desktop application with CLI hosts.
+**Performance Goals**: one event scan per pinned project run (projects of thousands of events: well under 100 ms).
+**Constraints**: Qt-free core; existing goldens byte-identical; offline.
+**Scale/Scope**: two source files and one header in core, one call site in the studio host, three tests, docs note.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: the derivation (`pinnedRunSeed`) and the ordinal (`pinnedRunOrdinal`) live in mg_core. PASS
+- Determinism and provenance: identifiers depend only on seed, clock and stored state. PASS
+- Historical fixtures preserved: ordinal 0 keeps the old stream (FR-003). PASS
+- Offline default: no provider involvement. PASS
+- Test-first: the three tests are written before the change and fail on the current build (rerun exits 3). PASS
 
-[Gates determined based on constitution file]
+## Design
+
+1. `include/midigenesis/workspace/ids.h` / `src/workspace/ids.cpp`: `std::uint64_t pinnedRunSeed(std::uint64_t seed,
+   std::uint64_t ordinal)`: returns `seed` for ordinal 0, else a SplitMix64 finalizer of `seed ^ (ordinal *
+   0x9E3779B97F4A7C15)` (deterministic, different for every ordinal).
+2. `include/midigenesis/workspace/store.h` / `src/workspace/store.cpp`: `Result<std::uint64_t>
+   pinnedRunOrdinal(StoreReader& r, UtcTime clock)`: the number of stored events whose `createdAt.ms == clock.ms`.
+3. `src/cli/studio_core.cpp`: after `host.openProject` and before `WorkspaceService::open`, when `fixed` and `seed` are
+   set, read the ordinal from `access.store->read()` and reseed the shared id RNG with `pinnedRunSeed`. A read error is
+   reported as the command's error (no silent fallback).
+4. docs/cli/README.md: the `--clock`/`--seed` sentence gains the repeated-run rule and a change note (MG-883).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/workspace/ids.h, store.h
+src/workspace/ids.cpp, store.cpp
+src/cli/studio_core.cpp
+tests/core_standalone/ws_event_ids_per_run_check.cpp     # core.ws_event_ids_per_run
+tests/cli/studio/pinned/pinned_rerun.cmake               # cli.r6_studio_pinned_rerun
+tests/cli/studio/pinned/song_resume_pinned.cmake         # cli.r6_song_create_resume_pinned
+tests/CMakeLists.txt, tests/cli/CMakeLists.txt           # registration
+tests/r6/end_user_paths/honesty-reasons.json             # the two PASS_REGULAR_EXPRESSION cmake scripts
+docs/cli/README.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Tests
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+`ctest --preset windows-msvc-release -R "^(core\.ws_event_ids_per_run|cli\.r6_studio_pinned_rerun|cli\.r6_song_create_resume_pinned)$"`
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
