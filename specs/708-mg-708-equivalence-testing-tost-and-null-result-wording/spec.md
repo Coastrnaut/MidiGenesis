@@ -113,6 +113,11 @@ matters for new entries only, so P2.
 - Q: Where do the pieces live? → A: TOST in scripts/experiments/stats.py; the wording guard (pure text) in
   run_experiment.py, applied to the runner's own result.md and exposed as `evidence.py wording` over the committed
   results; the margin rule in freeze.py. No provider, network or spend (offline, 0 USD).
+- Q: In which unit is the margin? → A: The unit of the primary estimate (paired difference for location, risk
+  difference for proportions, correlation for correlations); the margin is symmetric (+/-m) and must be > 0.
+- Q: What text declares a margin at freeze? → A: The word `margin` followed (within 12 characters, e.g. `margin +/-`,
+  `margin of`) by a positive number in the entry's `Back to the paper if null` field; the first such number is the
+  margin.
 
 ## Requirements *(mandatory)*
 
@@ -132,7 +137,8 @@ matters for new entries only, so P2.
 - **FR-007**: `evidence.py wording [PATH ...]` MUST scan the given files (default: every committed result.md under the
   results folder) and exit 5 on any violation, 0 otherwise.
 - **FR-008**: Freezing a new contrast entry whose null branch is not `n/a` / `not applicable` and names no
-  `margin <number>` MUST be refused (exit 7).
+  `margin <number>` MUST be refused (exit 7); the margin is the first positive number within 12 characters after the word
+  `margin`, in the unit of the primary estimate.
 
 ### Key Entities
 
