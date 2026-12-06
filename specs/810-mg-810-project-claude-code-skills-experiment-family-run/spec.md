@@ -93,6 +93,8 @@ covered through the sha256 list in its skill's SKILL.md.
 - An entry named by two runbooks: the cover check fails naming both.
 - A runbook command with a placeholder (`<bin>`, `<session>`): placeholders are written in angle brackets and replaced
   with fixed sample values before parsing.
+- No built studio host: the studio-line part of the commands check and the header part of the lint print a skip line;
+  every other check runs.
 - MG-786's registry is a pre-build: the cover check reads whatever registry is on the branch at run time; a frozen-build
   run after MG-769 needs no change here (divergence note).
 - The skills never ask the agent to judge a result; they report hashes and outcomes as written.
@@ -109,11 +111,15 @@ covered through the sha256 list in its skill's SKILL.md.
 - **FR-003**: Each runbook MUST name its family's entries, the plan command, the expected exit codes and what to report;
   the family list is the set of runbook files, and the entries to cover are read from the registry at check time (no
   fixed range of entry ids).
-- **FR-004**: r6-run-experiment MUST state the operator guide's stop rules (stop on a non-zero exit, an outcome other
-  than the expected one, a refused or unverified transcript; never retry or resend) and report only recorded values.
-- **FR-005**: `governance.r6_operator_skills_commands` MUST check every command line in the skills against the wrapper
-  verb table and the live studio catalog (closed schema), and every entry id named against the registry and the frozen
-  entry list.
+- **FR-004**: r6-run-experiment MUST state the operator guide's stop rules (operator-contract.md section 7): stop and
+  report on an exit code outside the plan's expected set, an outcome `step_unexpected_exit`, `chain_broken` or
+  `replay_mismatch`, or any replay mismatch; never retry with changed arguments, never resend an uncertain request and
+  never switch to another provider; report only recorded values (hashes, outcomes, steps).
+- **FR-005**: `governance.r6_operator_skills_commands` MUST check every command line (each line of a fenced `sh`
+  block in a SKILL.md or runbook, with `<...>` placeholders replaced by fixed sample values) against the wrapper verb
+  table and the live studio catalog (closed schema), and every entry id named anywhere in the skills against the
+  registry and the frozen entry list. Without a built midigenesis_ws the studio lines are skipped with a printed
+  `skip: midigenesis_ws not built` line and the wrapper and entry checks still run.
 - **FR-006**: `governance.r6_operator_skills_cover` MUST check that every offline registry entry is covered by exactly
   one runbook.
 - **FR-007**: `governance.r6_operator_skills_lint` MUST check frontmatter, the families sha256 table and, with a built
@@ -138,8 +144,9 @@ covered through the sha256 list in its skill's SKILL.md.
 
 ## Assumptions
 
-- The R6-076 registry is `scripts/experiments/evidence_registry.json` (MG-786); its entries carry no family field, so the
-  families are defined by the runbooks (reversible lead decision).
+- The R6-076 registry is `scripts/experiments/evidence_registry.json` (MG-786); an offline entry is one whose `cost`
+  field is `offline`; its entries carry no family field, so the families are defined by the runbooks (reversible lead
+  decision).
 - `op.py` in the plan entry is the wrapper `python -I scripts/experiments/studio.py op` (owner rename 2026-12-05).
 - The cookbook moved to docs/lab/reference/cli/cookbook-experiments.md; runbooks link it for background only.
 - The evidence file `.autonomy/evidence/MG-810/operator-skills.txt` is written by the lead at gate time (agents never
