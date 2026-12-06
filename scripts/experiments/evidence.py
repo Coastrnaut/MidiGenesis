@@ -69,6 +69,14 @@ reproduce checks DIR against the evidence-build record (wrong_build, exit 5, bef
 entry with run-all --rerun-all, re-renders the claim table and the tables from the re-run results in a shadow root and
 compares every value with the committed one: exact (differs, exit 5, first difference named), volatile (ignored and
 counted) and timing (listed, never failing); reproduced exits 0. Contract: specs/823-*/contracts/reproduce-cli.md.
+
+  python -I scripts/experiments/evidence.py drift-check [--manuscript FILE] [--tables DIR]                 (MG-824)
+
+drift-check compares every marked table region and inline number of the manuscript (default
+docs/lab/paper/manuscript.md, read only) with the fragments rendered by `tables` (default evidence-release/tables/),
+after LF and trailing-space normalisation, and reports numerals typed by hand inside marked results sections plus the
+marker coverage. Outcome clean or drift (both exit 0); a missing manuscript, folder or fragment exits 3. Contract:
+specs/824-*/contracts/drift-cli.md.
 """
 import argparse
 import concurrent.futures
@@ -2299,6 +2307,124 @@ def reproduce_main(args) -> int:
         print(f"error: {f}", file=sys.stderr)
         return f.code
 
+# ---------------------------------------------------------------------------------------------------- drift-check (MG-824)
+DRIFT_SCHEMA = "midigenesis.r6.drift_check.v1"
+MANUSCRIPT = "docs/lab/paper/manuscript.md"
+DRIFT_OPEN = re.compile(r"^<!-- r6:table (\S+)(?: [^>]*)? -->$")
+DRIFT_NUM = re.compile(r"<!-- r6:num (E-\d\d/\w+) -->")
+DRIFT_TOKEN = re.compile(r"\[[^\]]*\]|<\s*\d+(?:\.\d+)?|-?\d+(?:\.\d+)?|[A-Za-z_]+|-")
+DRIFT_NUMERAL = re.compile(r"(?<![\w.\-])-?\d+(?:\.\d+)?")
+DRIFT_COMMENT = re.compile(r"<!--.*?-->")
+DRIFT_HEADING = re.compile(r"^#{1,6}\s")
+
+
+def drift_fragments(tables: Path):
+    """({table id: [LF lines]}, {E-NN/field: value}) from a folder rendered by `evidence.py tables`."""
+    frags, nums = {}, {}
+    for f in sorted(tables.glob("*.md")):
+        lines = [ln.rstrip() for ln in f.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")]
+        if f.name == "numbers.md":
+            for ln in lines:
+                m = re.match(r"^- (E-\d\d/\w+): <!-- r6:num \1 -->(.*)$", ln)
+                if m:
+                    nums[m.group(1)] = m.group(2)
+        else:
+            frags[f.stem] = lines[:-1] if lines and lines[-1] == "" else lines
+    return frags, nums
+
+
+def drift_numerals(text: str) -> int:
+    return len(DRIFT_NUMERAL.findall(text))
+
+
+def drift_check(text: str, frags: dict, nums: dict) -> dict:
+    """The drift report of one manuscript text against rendered fragments and inline numbers (nothing is written)."""
+    lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
+    items, marked, total, seen = [], 0, 0, False
+    n_tables = n_numbers = 0
+    in_results, i = False, 0
+    while i < len(lines):
+        ln, no = lines[i], i + 1
+        m = DRIFT_OPEN.match(ln)
+        if m:
+            seen, n_tables, tid = True, n_tables + 1, m.group(1)
+            if tid not in frags:
+                raise Fail(EXIT_IO, f"line {no}: table {tid} has no rendered fragment")
+            close = f"<!-- /r6:table {tid} -->"
+            end = next((j for j in range(i + 1, len(lines)) if lines[j] == close), None)
+            if end is None:
+                items.append({"kind": "unclosed", "line": no, "marker": tid, "manuscript": ln, "rendered": close})
+                end = len(lines) - 1
+            region, frag = lines[i:end + 1], frags[tid]
+            diff = next((k for k in range(max(len(region), len(frag)))
+                         if k >= len(region) or k >= len(frag) or region[k] != frag[k]), None)
+            if diff is not None and not (items and items[-1]["kind"] == "unclosed" and items[-1]["line"] == no):
+                items.append({"kind": "table", "line": no + min(diff, len(region) - 1), "marker": tid,
+                              "manuscript": region[diff] if diff < len(region) else None,
+                              "rendered": frag[diff] if diff < len(frag) else None})
+            if in_results:
+                n = sum(drift_numerals(DRIFT_COMMENT.sub(" ", r)) for r in region)
+                marked, total = marked + n, total + n
+            i = end + 1
+            continue
+        if ln == "<!-- r6:results-section -->":
+            seen, in_results, i = True, True, i + 1
+            continue
+        if ln == "<!-- /r6:results-section -->" or DRIFT_HEADING.match(ln):
+            seen = seen or not DRIFT_HEADING.match(ln)
+            in_results, i = False, i + 1
+            continue
+        rest, pos = [], 0
+        for nm in DRIFT_NUM.finditer(ln):
+            seen, n_numbers, nid = True, n_numbers + 1, nm.group(1)
+            if nid not in nums:
+                raise Fail(EXIT_IO, f"line {no}: number {nid} has no rendered value")
+            tm = DRIFT_TOKEN.match(ln, nm.end())
+            value = tm.group(0) if tm else ""
+            if value != nums[nid]:
+                items.append({"kind": "number", "line": no, "marker": nid, "manuscript": value, "rendered": nums[nid]})
+            if in_results:
+                n = drift_numerals(value)
+                marked, total = marked + n, total + n
+            rest.append(ln[pos:nm.start()])
+            pos = nm.end() + len(value)
+        rest.append(ln[pos:])
+        if in_results:
+            for um in DRIFT_NUMERAL.finditer(DRIFT_COMMENT.sub(" ", " ".join(rest))):
+                total += 1
+                items.append({"kind": "unmarked", "line": no, "marker": None, "manuscript": um.group(0), "rendered": None})
+        i += 1
+    cov = {"marked": marked, "total": total, "ratio": round(marked / total, 4) if total else 0}
+    return {"schema": DRIFT_SCHEMA, "outcome": "drift" if items else "clean", "items": items, "coverage": cov,
+            "regions": {"numbers": n_numbers, "tables": n_tables},
+            "warnings": [] if seen else ["no r6 marker in the manuscript"]}
+
+
+def drift_main(args) -> int:
+    """`evidence.py drift-check [--manuscript FILE] [--tables DIR]` (MG-824); reads only."""
+    ap = argparse.ArgumentParser(prog="evidence.py drift-check")
+    ap.add_argument("--manuscript")
+    ap.add_argument("--tables")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(__file__).resolve().parents[2]
+    ms = Path(a.manuscript).resolve() if a.manuscript else root / MANUSCRIPT
+    tables = Path(a.tables).resolve() if a.tables else root / EVIDENCE_RELEASE / "tables"
+    try:
+        if not ms.is_file():
+            raise Fail(EXIT_IO, f"manuscript {ms.name} missing")
+        if not tables.is_dir():
+            raise Fail(EXIT_IO, f"tables folder {tables.name} missing; run `evidence.py tables` first")
+        frags, nums = drift_fragments(tables)
+        print(dumps(drift_check(ms.read_bytes().decode("utf-8"), frags, nums)), end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 # ------------------------------------------------------------------------------------------------------ main
 # ---------------- MG-754 (R6-244): the evidence pack's generated studio CLI reference ----------------
 # `cli-reference write|check|deterministic --program <midigenesis_ws|none>`. The reference is rendered only from the
@@ -2512,6 +2638,8 @@ def main(argv=None) -> int:
         return tables_main(argv[1:])
     if argv and argv[0] == "reproduce":  # MG-823
         return reproduce_main(argv[1:])
+    if argv and argv[0] == "drift-check":  # MG-824
+        return drift_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck", "wording"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")

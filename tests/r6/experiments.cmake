@@ -127,6 +127,17 @@ foreach(_mg_r6x IN ITEMS rebuilds planted_difference timing_tolerated wrong_buil
                          PASS_REGULAR_EXPRESSION "r6_reproduce_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
 
+# MG-824 (R6-083): manuscript drift check (evidence.py drift-check) on fixture manuscripts built from a read-only copy
+# of docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the
+# planted case is the former E27 study (8 x 40 edits, 4 x 40 benign, report-golden.json); offline, never of record.
+# Tests: governance.r6_drift_clean, governance.r6_drift_planted, governance.r6_drift_unmarked.
+foreach(_mg_r6x IN ITEMS clean planted unmarked)
+    add_test(NAME governance.r6_drift_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/drift/test_drift.py" ${_mg_r6x})
+    set_tests_properties(governance.r6_drift_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_drift_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
 # the real E11 entry on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e11 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e11/test_e11.py"
