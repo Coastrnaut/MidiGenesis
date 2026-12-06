@@ -38,7 +38,7 @@ tracks (R30).
 | field | rule |
 |---|---|
 | `separation` | `"sep/1"` when the highest or the lowest voice is a line |
-| `composition_tracks` | [source track of highest voice, source track of lowest voice] (always with sep/1) |
+| `composition_tracks` | [source track of highest voice, source track of lowest voice] when the highest or lowest voice is a line; otherwise as MG-753 |
 
 `tracks` keeps MG-753's meaning: positions in the voice order used ([0, n - 1]), here the separated order.
 

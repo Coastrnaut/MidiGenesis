@@ -25,7 +25,8 @@ option. Qt-free, no I/O, deterministic.
 `voice_separation: "sep/1"`, `separated_tracks` (ascending source indexes), `voices` with line names,
 `polyphonic_tracks: []`, no `diagnostic_polyphonic` in `scope_flags`; scope `declared_voices` | `monophonic_tracks` |
 `diagnostic_unquantised` (guard precedence unchanged). Finding evidence: `separation: "sep/1"` when the highest or
-lowest voice is a line; `composition_tracks` [highest source, lowest source] on every finding.
+lowest voice is a line, together with `composition_tracks` [highest source, lowest source]; findings without a line keep
+MG-753 evidence byte for byte.
 
 ## Invariants (tests)
 

@@ -105,7 +105,9 @@ none chosen from any observed checker or seam output).
 
 - Q: What shape does `composition_tracks` have on a finding when `sep/1` ran? → A: The same shape MG-753 already uses
   with an undeclared order: [source track index of the highest voice, source track index of the lowest voice]. With
-  `sep/1` it is always present (declared or undeclared order); the line number is in the voice name (`<track>.<k>`).
+  `sep/1` it is present whenever the highest or lowest voice of the finding is a line (declared or undeclared order),
+  else exactly as in MG-753, so findings without a line stay byte-identical (FR-010); the line number is in the voice
+  name (`<track>.<k>`).
 - Q: What if MG-877 lands first with its own `sep/1` code for the voice-leading checkers? → A: MG-890 reuses that
   helper when its line assignment equals FR-003/FR-004 (checked by the hand-derived line-assignment fixtures of User
   Story 2; the version 2 fixture `pf.crossed_pop` already has monophonic voices, so it cannot check separation); if it
@@ -171,8 +173,8 @@ would be a new, unapproved measure.
 2. **Given** two notes of equal pitch struck together in one track, **When** it is separated, **Then** the first in
    the track's note list is the lower line number (R-890-1).
 3. **Given** a lowest track that is separated and whose lowest line rests at a span onset, **When** the cadence is
-   read, **Then** the bass is none at that onset (version 1 section 2), and the cadence follows the frozen section 11
-   table for a missing bass.
+   read, **Then** the bass is none at that onset (version 1 section 2), handled exactly as MG-753 handles a lowest
+   voice that rests at a span onset (bass none; no root position and no chord-tone penultimate bass).
 4. **Given** a track whose notes never overlap, **When** the checker runs with `sep/1`, **Then** the track is not
    separated and keeps its name and position.
 
@@ -259,9 +261,9 @@ record and still refuses it when the owner approval is removed.
 - **FR-007**: With `sep/1` a report MUST carry `voice_separation: "sep/1"` and `separated_tracks`; `polyphonic_tracks`
   MUST be empty and `diagnostic_polyphonic` MUST NOT be a scope flag; the scope is `declared_voices` or
   `monophonic_tracks` unless the quantisation guard sets `diagnostic_unquantised`.
-- **FR-008**: Every finding whose highest or lowest voice is a separated line MUST record `separation: "sep/1"` in its
-  evidence; with `sep/1` every finding records `composition_tracks` = [source track of the highest voice, source track
-  of the lowest voice].
+- **FR-008**: Every finding whose highest or lowest voice is a separated line MUST record `separation: "sep/1"` and
+  `composition_tracks` = [source track of the highest voice, source track of the lowest voice] in its evidence; a
+  finding without a line keeps MG-753's evidence exactly (byte-identical, FR-010).
 - **FR-021**: If the owner declines seam deviation 3, nothing of MG-890 is implemented; the lead records MG-890 blocked
   with the owner's words and E17 follows the 10-song fallback of the deviation log.
 - **FR-009**: The quantisation guard MUST read the input notes before separation; separation never changes

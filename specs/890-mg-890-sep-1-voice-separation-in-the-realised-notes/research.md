@@ -51,8 +51,8 @@ feature and sets its acceptance, not its parameters.
 ## R6. Scope and report fields
 
 - Decision: with sep/1, `polyphonic_tracks` empty, no `diagnostic_polyphonic` flag, `separated_tracks` lists split
-  tracks, `voice_separation: "sep/1"`; findings with a line as outer voice add `separation: "sep/1"`; with sep/1 every
-  finding has `composition_tracks` [highest source, lowest source]. Default: no new field (byte identity).
+  tracks, `voice_separation: "sep/1"`; findings with a line as outer voice add `separation: "sep/1"`; such
+  findings also add `composition_tracks` [highest source, lowest source]. Default: no new field (byte identity).
 - Rationale: V7 "Every finding on a separated line records separation: "sep/1""; MG-753 M10 lifts the polyphonic
   diagnostic once a declared, versioned separation step runs; MG-885 used the same additive, default-absent pattern.
 - Alternatives: a new scope value such as `separated_tracks` (would break the seam consumer rule, which recognises
