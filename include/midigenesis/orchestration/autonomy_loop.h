@@ -90,6 +90,11 @@ struct LocatedFault {
     std::string checkId, track;
     int fromBar = 1, toBar = 1;
     std::string target = "engine";
+    // MG-763: the taxonomy code and location of the fault (empty for locators without a taxonomy) and the number of
+    // faults located in the evaluation (0 when not counted); written to the locate step only when set.
+    std::string code;
+    Json where;
+    int located = 0;
     Json toJson() const;
 };
 
@@ -161,6 +166,12 @@ public:
     virtual ~FaultLocator() = default;
     virtual std::string name() const = 0;
     virtual std::optional<LocatedFault> locate(const LoopEvaluation& e) = 0;
+    // MG-763: the loop calls this with the current song and the run's criteria; the default ignores them.
+    virtual std::optional<LocatedFault> locateIn(const LoopEvaluation& e, const mgl::Project& project, const LoopCriteria* criteria) {
+        (void)project;
+        (void)criteria;
+        return locate(e);
+    }
 };
 class CandidateSelector {
 public:
@@ -215,7 +226,7 @@ struct LoopOptions {
     std::vector<std::string> excludedTracks;
     ai::ModelProvider* provider = nullptr;  // mock only (isMock()); no other provider is ever called
     bool providerRepairs = false;           // repairs are the provider's revised plans
-    FaultLocator* locator = nullptr;        // null: FirstFailedLocator
+    FaultLocator* locator = nullptr;        // null: TaxonomyLocator (MG-763; MG-758 used FirstFailedLocator)
     CandidateSelector* selector = nullptr;  // null: GreedySelector
     StopPolicy* stop = nullptr;             // null: FixedIterationsStop(maxIterations)
     // Tests only: may alter a repair candidate (and, with `iteration`, plant a pause) before its checks.
@@ -295,6 +306,10 @@ struct MockScript {
     std::optional<double> recurrenceCeiling;
     std::string expectOutcome;
     std::vector<std::string> expectSteps;
+    // MG-763 additions (optional): tracks the person excluded from repair, and stop rules for a RuleStopPolicy
+    // ({patience, margin, max_iterations, evaluation_budget}; null: the loop's default policy).
+    std::vector<std::string> excludedTracks;
+    Json stopRules;
     std::unique_ptr<ai::ScriptedModelProvider> provider() const;  // a fresh mock (label "mock")
     LoopOptions options(ai::ModelProvider* provider) const;
 };
