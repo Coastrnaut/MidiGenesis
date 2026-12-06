@@ -786,3 +786,39 @@ Ruling: **accepted with one fix**, which must land before merge.
   - The `--engine-mode` wiring goes to the realisation only, never to `analyzeSeamsBlock`.
   - Condition 4: the 24-song byte equality with `midigenesis analyze --all` in default mode.
   - Condition 5 (no peek) holds for this commit: it adds no boundary-mode run.
+
+## Seam deviation 3 entry checked (f52a6ab0e, slot-8 branch feat/mg-877-890-checkers-v2, 2026-12-06)
+
+Result: **pass on all four points**. Two items remain for the merge.
+
+1. **Chain and hash.** The entry's `old` is e4eceb15, the deviation 2 head. Its `new` is
+   d170f6b5a782211b29b4d28aceef00be2bce72e70f28773f223157a50490eea4, which equals the sha256 of `seam-metrics.md` at
+   f52a6ab0e. The contract edit only adds the `sep/1` wording (cadence row, theory paragraph, report field
+   `cadence_voice_separation`, scope sentence). The rules, values and other metrics are unchanged.
+2. **approved_by** starts with "owner" and quotes "Approve deviation 3" (2026-12-06T19:14Z). It cites the research
+   audit f78d630db and the 17:50Z cut-off. The entry was recorded at 19:21:05Z, within a day of the audit, so no rescan
+   is needed. A planted self-test refuses the entry without owner approval when checked against MG-760's start.
+3. **No MG-890 code before the entry.**
+   - The first MG-890 code commit, 8b6e62cc9 (19:26Z), follows the entry.
+   - Earlier commits on the branch are MG-877's. MG-877 added `sep/1` and `pre/1` helpers to the located checkers in
+     `src/theory/preprocess_v2.cpp` and `checkers_voice.cpp`, files outside the seam code map.
+   - MG-890 does not call those helpers. `sep1Lines` is its own code in `src/theory/checkers_harmony.cpp`, which is in
+     the code map.
+   - Research scanned the gap between the audit cut-off and the entry (17:50Z to 19:22Z): 13 transcripts, 712 shell
+     calls, no boundary-mode run, and no seam or cadence measure on the R6-004 songs.
+4. **V7 traceability.** V7 says: at each onset, the sounding notes are ranked by pitch, highest first, and rank k is
+   line k. `sep1Lines` assigns each note to the line given by its rank among the notes sounding at its own onset. Equal
+   pitches are ordered by note order, which the MG-877 spec fixes because V7 does not say. There are no numeric
+   parameters, so nothing could have been tuned.
+
+**For the merge:**
+- Deviation 3 carries no code map. It must get one with the post-implement hashes of the nine files before MG-890
+  merges, otherwise the guard compares the changed `checkers_harmony.*` against deviation 2's map.
+- Research reruns its census at merge, against the acceptance:
+  - the 14 polyphonic songs are in scope;
+  - the 10 monophonic songs keep every seam and cadence value byte for byte;
+  - the development fixtures are byte-identical;
+  - the census reports the new count of defined cadence boundaries for E17.
+- Side note for the E17 runner (slot-7): `realisationJson` states that the MGL compiler never humanises and applies
+  no groove. That supports reporting the note-identity check as holding by construction.
+- The same function defaults the seed to 1 when `--seed` is absent, so the runner must always pass `--seed`.
