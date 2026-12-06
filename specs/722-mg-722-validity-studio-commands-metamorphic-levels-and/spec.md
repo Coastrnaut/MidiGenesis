@@ -181,7 +181,9 @@ request envelopes; verdicts must never be confused with failures.
 
 ### Measurable Outcomes
 
-- **SC-001**: Each of the three subcommands gives byte-identical JSON on two runs with the same seed (3 of 3).
+- **SC-001**: Each of the three subcommands gives byte-identical JSON on two runs with the same seed (3 of 3); runs that
+  read a song also fix `--clock` (the envelope's revision id of the imported song is minted from the clock, as for
+  every studio command).
 - **SC-002**: The harness self-check exits 0 with outcome `violations` and writes 3 counterexample files whose names
   appear in the result.
 - **SC-003**: 100% of the listed usage errors exit 2, a missing input exits 3, an unparsable request exits 4 and a song
