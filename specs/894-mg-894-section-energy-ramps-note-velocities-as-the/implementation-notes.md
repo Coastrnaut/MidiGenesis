@@ -80,13 +80,14 @@ version 2, previous path, reason naming MG-894, the write command and the reader
 | tests/r6/mgl/versions/manifest.json | tests/r6/mgl/versions-v2/manifest.json (version, previous and reason fields; documents and grammar snapshots shared through `../versions/`) | `r6_mgl_versions record <dir>` | core.r6_mgl_version_corpus, core.r6_mgl_migration_registry |
 
 - Kept on version 1: mgl_grammar_diff (its default manifest path); the grammar revision records do not depend on the
-  compiler. No other reader of version 1 remains in tests, tools or scripts/experiments.
+  compiler. E43 (scripts/experiments/e43) also stays on version 1.
 - The version 2 files equal, byte for byte, the in-place regeneration made earlier on this branch (checked).
 - .gitattributes marks the version 2 JSON files `-text` like version 1.
 - Pin manifest entries for version 2 come from `cmake -DCLASS=pins -P cmake/goldens_update.cmake` (regenPins).
-- E43: the construct level set of version 1 keeps its freeze with no deviation entry. An E43 run on a build with
-  MG-894 (the frozen build after MG-769) reads version 2, which is a deviation from the E43 preregistration for
-  research to record (named in levels-v2.version.json `e43_reference`).
+- E43 (research ruling): E43 keeps version 1 (tests/r6/metamorphic/levels, frozen stratum M level-set hash
+  ae6a5591...) and reports stratum M as `not_estimable: level_set_mismatch` on builds with MG-894; it never reads
+  version 2. scripts/experiments/e43/analysis.py stays on the version 1 paths (named in levels-v2.version.json
+  `e43_reference`).
 
 ## Other effects found by the full suite
 
