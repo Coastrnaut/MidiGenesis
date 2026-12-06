@@ -30,7 +30,8 @@ paths); stats.py (`RandomStream` or `random.Random`, `quantile7`, `mean`, `wilso
 **Performance Goals**: registered run 70 prompts x 3 seeds x 2 calls = 420 studio calls plus 60 for the seed-2026
 check; the dry run is bounded to about 10 calls
 **Constraints**: no src/ change; offline; no process/socket module in the analysis; the real holdout never read before
-the verified unseal; sealed brief text never written to evidence; no helper name shadows a stats.py function
+the verified unseal; sealed brief text never written to the analysis' own evidence files (the runner's
+attempts.jsonl records call arguments, FR-008); no helper name shadows a stats.py function
 **Scale/Scope**: about 250 lines of analysis, 250 lines of test
 
 ## Constitution Check

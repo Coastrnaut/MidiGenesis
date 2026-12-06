@@ -150,8 +150,11 @@ intervals, the two held-out sources separately, the classified key and tempo mis
   set: source, seeds, per-seed verdicts, prompt value, deranged value, miss classes) and derangement.json (the committed
   derangement map); excluded units in attempts.jsonl through the runner.
 - **FR-008**: Exit codes follow the R6-061 table only; the verdict is in result.outcome. Offline only: zero provider
-  calls, zero outbound connections, 0 USD; no sealed brief text and no home-directory path in the evidence (sealed
-  briefs appear by file id only).
+  calls, zero outbound connections, 0 USD; no home-directory path in the evidence. The analysis' own files
+  (result.json, prompts.json, derangement.json) name sealed briefs by file id only, never by text; the runner's call
+  record attempts.jsonl holds each call's arguments, so it carries the brief text that P-text receives (`lab arm` takes
+  the prompt only as `--prompt TEXT`), which is the text committed under tests/fixtures/r6/holdout by the MG-776 unseal
+  before the run.
 
 ### Key Entities
 

@@ -21,7 +21,7 @@ evidence files, offline
 
 - [x] CHK006 Is the sealed-brief source gated on a `verified` holdout with zero studio calls otherwise? [Coverage, Spec §US1-4, §SC-002]
 - [x] CHK007 Is the holdout folder defined as a parameter with tests limited to synthetic stand-ins? [Clarity, Spec §Clarifications, §Divergence note]
-- [x] CHK008 Is the exclusion of sealed brief text from evidence stated? [Completeness, Spec §FR-008]
+- [x] CHK008 Is it stated which evidence files may carry sealed brief text (only the runner's call record, after the unseal) and which name briefs by id only? [Completeness, Spec §FR-008]
 - [x] CHK009 Is a hash mismatch defined as making the sealed source not estimable and never repaired? [Edge Case, Spec §Edge Cases]
 
 ## Outcome rules
@@ -43,4 +43,6 @@ evidence files, offline
 
 - Items evaluated by the feature agent on 2026-12-06 against spec.md, plan.md and contracts/e63-result.md. Fixed before
   ticking: CHK012 (Holm family members named in FR-006), CHK013 (refusal rule added to Edge Cases), CHK003 (derangement
-  fixing added as plan mismatch 6 with the held-out id order in FR-006).
+  fixing added as plan mismatch 6 with the held-out id order in FR-006). Re-evaluated during implement: CHK008
+  reworded after FR-008 was corrected (the runner records call arguments, so attempts.jsonl carries the brief text
+  P-text receives; the analysis' own files name briefs by id only).
