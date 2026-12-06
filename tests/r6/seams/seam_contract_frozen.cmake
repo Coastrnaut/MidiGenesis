@@ -405,10 +405,15 @@ selftest("NOT _w" "the real deviation 1 without owner approval passed against MG
 # entries (the passing real-record case above covers both), and removing only deviation 2's owner approval must fail
 # against MG-760's start (the M8 rule itself is unchanged).
 string(JSON _ndev ERROR_VARIABLE _e LENGTH "${_frozen_text}" deviations)
-selftest("NOT _ndev EQUAL 2" "the real freeze record does not hold exactly deviations 1 and 2 (${_ndev})")
+selftest("NOT _ndev EQUAL 3" "the real freeze record does not hold exactly deviations 1, 2 and 3 (${_ndev})")
 string(JSON _only2 ERROR_VARIABLE _e SET "${_frozen_text}" deviations 1 approved_by "\"lead, approval pending\"")
 hash_verdict(_w "${_sha}" "${_only2}" "2026-12-06T06:25:12Z" "${ROOT}")
 selftest("NOT _w" "the real deviation 2 without owner approval passed against MG-760's start")
+# MG-890 seam deviation 3 (owner approval 2026-12-06T19:14Z, "Approve deviation 3"): removing only deviation 3's owner
+# approval must fail against MG-760's start.
+string(JSON _only3 ERROR_VARIABLE _e SET "${_frozen_text}" deviations 2 approved_by "\"lead, approval pending\"")
+hash_verdict(_w "${_sha}" "${_only3}" "2026-12-06T06:25:12Z" "${ROOT}")
+selftest("NOT _w" "the real deviation 3 without owner approval passed against MG-760's start")
 # M7: engine start order and malformed times
 start_verdict(_w "MG-760" "2026-12-01T00:00:00+00:00" "2026-12-06T04:36:17Z")
 selftest("NOT _w" "an engine feature started before the freeze was accepted")

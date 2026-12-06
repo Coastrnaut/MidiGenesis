@@ -4,7 +4,10 @@
   "contract": "docs/lab/engineering/rounds/round6/contracts/seam-metrics.md",
   "sha256": "59752071b59c9e3506b074caa4eca0fd3d87565215b4899dfd2149a5cff90679",
   "recorded_utc": "2026-12-06T04:36:17Z",
-  "engine_features": ["MG-760", "MG-766"],
+  "engine_features": [
+    "MG-760",
+    "MG-766"
+  ],
   "deviations": [
     {
       "date": "2026-12-06",
@@ -47,6 +50,15 @@
         "include/midigenesis/analysis/key_estimate.h": "b433259779fbe1cf4d0ba1b893ce8e35d59c72c95d16d64441ef484998764365"
       },
       "fixture_reports_sha256": "70699894226af1ae874c16cd6833cfae3abced85ef228c87ae0b3a5b84213a5d"
+    },
+    {
+      "date": "2026-12-06",
+      "recorded_utc": "2026-12-06T19:21:05Z",
+      "reason": "MG-890: the MG-753 realised-notes cadence checker kept every song with an overlapping chord track in diagnostic_polyphonic (MG-753 FR-018 / M10, 'until MG-874 item 2 lands'); theory definitions version 2 V7 defines the sep/1 separation. The checker gains a voice-separation option (none by default and byte-identical; sep/1 splits each overlapping voice track into monophonic lines by pitch rank at each note's onset, RD-V2-6, R-890-1), and the seam metrics select sep/1 and record it as cadence_voice_separation. Cadence rules stay theory v1. Parameters fixed from the V7 text and the R6-004 plans only (research condition 1). Research no-peek audit passed on research/paper f78d630db (docs/lab/eng-support/redteam-verification.md, 'Seam deviation 3 (MG-890) no-peek audit'), cut-off about 2026-12-06T17:50Z; recorded within one day of the cut-off, so no rescan (MG-890 FR-015).",
+      "old": "e4eceb151c429282057c0383a53d8635f60749a3a90ed7b81d7baa2f256e6333",
+      "new": "d170f6b5a782211b29b4d28aceef00be2bce72e70f28773f223157a50490eea4",
+      "e17_reference": "docs/lab/paper/v2/deviation-log.md (E17 row of 2026-12-06 'polyphonic scope': sep/1 returns the 14 songs to scope; research's deviation 3 note)",
+      "approved_by": "owner, 2026-12-06T19:14Z, direct message to the lead: 'Approve deviation 3'; research no-peek audit research/paper f78d630db, cut-off about 2026-12-06T17:50Z"
     }
   ]
 }
