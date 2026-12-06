@@ -209,6 +209,28 @@ endif()
 # MG-693 (R6-181) operator guide command check (`cmake -P`, no Python, no built binary).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/guide/operator_guide.cmake")
 
+# MG-729 (R6-182) operator wrapper checks (`cmake -P`, planted cases): the verb and template tables of
+# scripts/experiments/studio.py against op-cli.md, catalog validation before any process starts, the one exit table.
+# cli.r6_operator_wrapper_smoke is registered in tests/cli/CMakeLists.txt.
+set(_mg729 "${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/wrapper")
+add_test(NAME governance.r6_operator_wrapper_table
+         COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${_mg729}/wrapper_table.cmake")
+set_tests_properties(governance.r6_operator_wrapper_table PROPERTIES LABELS governance TIMEOUT 60
+    PASS_REGULAR_EXPRESSION "r6_operator_wrapper_table: OK")
+if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
+    add_test(NAME governance.r6_operator_exit_codes
+             COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                     -P "${_mg729}/exit_codes.cmake")
+    add_test(NAME governance.r6_operator_wrapper_schema
+             COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DBIN=$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_operator_wrapper_schema" -P "${_mg729}/wrapper_schema.cmake")
+    set_tests_properties(governance.r6_operator_exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_exit_codes: OK")
+    set_tests_properties(governance.r6_operator_wrapper_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_schema: OK")
+    set_tests_properties(governance.r6_operator_exit_codes governance.r6_operator_wrapper_schema PROPERTIES
+        LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
 if(Python3_FOUND)
@@ -286,6 +308,13 @@ add_test(NAME governance.r6_gate_redact_home
                  -P "${CMAKE_CURRENT_LIST_DIR}/r6/gate_workflow/redact_home_test.cmake")
 set_tests_properties(governance.r6_gate_redact_home PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_gate_redact_home: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# Owner throughput rule 3: known-flaky.txt in the run folder after a test step (chore 2026-12-05: it was never written
+# because _gate_do_step tested its macro parameter as a variable name).
+add_test(NAME governance.r6_gate_known_flaky
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_known_flaky"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/known_flaky_test.cmake")
+set_tests_properties(governance.r6_gate_known_flaky PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "r6_gate_known_flaky: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # MG-842 (R6-266): warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
 # The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
 set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")

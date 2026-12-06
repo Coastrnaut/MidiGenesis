@@ -259,6 +259,9 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     # MG-512: suites that start the studio window and drive its single transport run serially.
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
+    # test_studio failed under parallel load and passed on the rerun (chore 2026-12-05): serial already, so an explicit
+    # wider bound for its window starts under machine-wide load (other slots and gates).
+    set_tests_properties(test_studio PROPERTIES TIMEOUT 900)
 
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
 
