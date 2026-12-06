@@ -99,7 +99,10 @@ seeded span is the use site in a track; relocating it would change which stateme
 
 ## Known issues
 
-- None yet.
+- Analyze 2026-12-06 (preamble S6): 1 HIGH fixed (FR-008 asked every code of the six stages to be located while Edge
+  Cases exempt `mgl.motif.too_deep`; FR-008 now names the exception). MEDIUM: warnings are relocated by the same central
+  step and are outside the targets; the locator test still compares warning rows with the baseline so none regresses.
+  LOW: T005 lists pointer groups by reference to the plan's Design instead of one task per statement.
 
 ## Complexity Tracking
 
