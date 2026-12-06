@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Recurrence ceilings and guards on campaigns
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: group branch `feat/mg-669-originality-screen` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One Qt-free campaign guard in mg_core evolution: exact recurrence of the melody line (4-note windows, exact pitch,
+duration and onset gap) against an optional plan ceiling (`theme.recurrenceCeiling` on the campaign or job), plus the
+hard song-scope bands of the MG-622 melody guards. The plain campaign (MG-129) and the staged campaign (MG-282) wrap
+their score function with it, so a flagged candidate scores below every valid one and is never selected; every flagged
+evaluation is recorded. A job's best result is checked again explicitly: a plain job fails, a staged job ends
+`guard_rejected`. The legacy CLI gains `--guard on|off` (default on); `off` is stored in the campaign configuration.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), CMake presets. **Primary Dependencies**: mg_core analysis (melodyNotes,
+computeMetrics), evolution (evolve, critiqueGuidedSearch, melody_guards). **Storage**: campaign JSON files (config,
+result.json, checkpoint). **Testing**: CTest `core.r6_recurrence_ceiling`, `core.r6_campaign_guards` (mg_core_tests
+standalone programs), `cli.r6_campaign_guard_flag` (cmake -P driver around `midigenesis campaign`).
+**Target Platform**: Windows x64. **Project Type**: library + CLI.
+**Performance Goals**: the guard reuses the metrics the score already computes; the extra cost per candidate is one
+pass over the melody line (O(n log n)). **Constraints**: deterministic, offline, mg_core Qt-free, existing campaign
+configuration hashes unchanged when the new fields are absent.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|---|---|
+| I Native toolchain | MSVC + CMake; sources globbed per module. PASS |
+| II Offline / Qt-free core | evolution code only; no network; no Qt include. PASS |
+| III Transactional, locks | campaigns write their own output dirs only; no workspace mutation. PASS |
+| V Test-first | three named tests written before the implementation (tasks). PASS |
+| VI Honest claims | guard bands are heuristic; JSON says guard version and that the score is not a quality judgement. PASS |
+| VII Determinism | flagged list in evaluation order; evolve evaluates sequentially. PASS |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/evolution/campaign_guards.h   new: exact recurrence, ceiling, verdict, CampaignGuard recorder
+src/evolution/campaign_guards.cpp                 new
+include/midigenesis/evolution/campaign.h          CampaignConfig.guard, recurrenceCeiling; CampaignJob.recurrenceCeiling; JobResult.guard/flagged
+src/evolution/campaign.cpp                        parse/print theme+guard (only when set), wrapped score, guard block, job failure
+include/midigenesis/evolution/staged_campaign.h   same fields on StagedCampaignConfig/StagedJob
+src/evolution/staged_campaign.cpp                 evolve/refine wrapped score, guard records, finalize check -> guard_rejected
+src/evolution/melody_guards.cpp                   unchanged (its song-scope bands are reused through checkSongGuards)
+src/cli/main.cpp                                  --guard on|off on `campaign`
+tests/r6_campaign_guards.cmake                    core.r6_recurrence_ceiling, core.r6_campaign_guards
+tests/core_standalone/r6_recurrence_ceiling_check.cpp, r6_campaign_guards_check.cpp
+tests/cli/r6_campaign_guard_flag.cmake + fixtures/r6_campaign_guard.json   cli.r6_campaign_guard_flag
+docs/cli/README.md, docs/lab/reference/guides/campaigns.md, tests/scripts/cli_option_check.py (option list if needed)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Traceability
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+| Spec item | Test / check |
+|---|---|
+| FR-001, FR-002, edge (unknown, bad ceiling) | core.r6_recurrence_ceiling |
+| FR-003, FR-005, FR-006, US1 AC1-5, SC-001 | core.r6_campaign_guards (plain + staged, ceiling between observed values; all-flagged job fails) |
+| FR-004, US2 AC1, SC-003 | core.r6_campaign_guards (guard off) + cli.r6_campaign_guard_flag |
+| FR-007, US2 AC2-4, SC-002 | cli.r6_campaign_guard_flag |
+| FR-008 | core.r6_recurrence_ceiling (config hash unchanged without new fields; round trip with them) |
+| FR-009 | Qt-free link (governance.qt_free_core); existing unit.campaign / staged tests (resume equality) |
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Assumptions
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+- A1 The campaign configuration is the plan (see spec Assumptions); `theme` holds the ceiling. Reversible.
+- A2 Flagged candidates get score -1 inside the search (composite scores are 0..1), which is a rejection, not a repair:
+  the candidate's music is unchanged and it is recorded. Reversible.
+- A3 Guard objectives of MG-622 are not added to campaign scores (spec Assumptions).
+- A4 Staged campaign guard state lives only in the JSON config (no staged CLI exists).
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- None at plan time.
