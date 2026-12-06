@@ -158,6 +158,8 @@ def scored_result(ctx):
     split_dir.mkdir(parents=True, exist_ok=True)
     rows = {c: {r: [] for r in RULES} for c in ("product", "reference", "permissive", "strict")}
     pairs = {r: {} for r in RULES}  # rule -> passage -> [(product, reference)]
+    agree = {r: [0, 0] for r in RULES}  # rule -> [candidates where product, reference and detector agree, candidates]
+    subtypes = {}  # cad.type subtype -> [(flagged keys, labelled keys, hard negative)]
     found, coverage, taken = [], [], {}
     for name in sorted(n for n in files if n.endswith(".label.json")):
         lab = json.loads(files[name])
@@ -209,6 +211,12 @@ def scored_result(ctx):
             rows["permissive"][r].append((cands, exp, neg))
             rows["strict"][r].append((set(), exp, neg))
             pairs[r][pid] = [(k in p, k in q) for k in cands]
+            agree[r][0] += sum(1 for k in cands if (k in p) == (k in q) == (k in d))
+            agree[r][1] += len(cands)
+            if r == "cad.type":
+                for sub in {k[1] for k in exp | p}:
+                    subtypes.setdefault(sub, []).append(({k for k in p if k[1] == sub}, {k for k in exp if k[1] == sub},
+                                                         neg))
             found += disagreements(pid, r, cands, p, q, d)
     per_rule, controls_inside = {}, []
     for r in RULES:
@@ -255,7 +263,10 @@ def scored_result(ctx):
                                                     encoding="utf-8")
     secondary = {"reference": {r: tally(rows["reference"][r]) for r in RULES}, "kappa": kap,
                  "disagreements": counts, "f1": {r: per_rule[r]["product"]["f1"] for r in RULES},
-                 "hard_negative_false_alarms": {r: per_rule[r]["product"]["hard_negative_false_alarms"] for r in RULES}}
+                 "hard_negative_false_alarms": {r: per_rule[r]["product"]["hard_negative_false_alarms"] for r in RULES},
+                 "cadence_subtypes": {s: tally(v) for s, v in sorted(subtypes.items(), key=str)},
+                 "three_way_agreement": {r: {"agree": a, "candidates": n, "share": a / n if n else None}
+                                         for r, (a, n) in agree.items()}}
     unscored = [r for r in RULES if per_rule[r]["verdict"] == "unscored"]
     failing = [r for r in RULES if per_rule[r]["verdict"] == "fails"]
     open_ = [r for r in RULES if per_rule[r]["verdict"] == "undetermined"]

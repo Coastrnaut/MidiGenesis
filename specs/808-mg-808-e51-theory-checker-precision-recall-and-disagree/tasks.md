@@ -31,5 +31,5 @@ T001-T002 -> T003-T005 -> T006-T007 -> T008 -> T009. T010 waits on MG-769, MG-72
 
 ## Phase 5: Convergence
 
-- [ ] T011 Report cad.type precision and recall per subtype (secondary `cadence_subtypes`) in scripts/experiments/e51/analysis.py per FR-002 (partial)
-- [ ] T012 Report per-rule three-way agreement (candidates where product, reference and detector agree, over all candidates) in scripts/experiments/e51/analysis.py per FR-004 (partial)
+- [X] T011 Report cad.type precision and recall per subtype (secondary `cadence_subtypes`) in scripts/experiments/e51/analysis.py per FR-002 (partial)
+- [X] T012 Report per-rule three-way agreement (candidates where product, reference and detector agree, over all candidates) in scripts/experiments/e51/analysis.py per FR-004 (partial)

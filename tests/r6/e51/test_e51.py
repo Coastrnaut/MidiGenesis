@@ -102,6 +102,11 @@ def main(argv=None) -> int:
     c.expect(cad and all(x[x.index("--rules") + 1] == "cad.type" for x in cad) and
              not any("cad.type" in x[x.index("--rules") + 1] for x in sim.calls if "--notes" in x),
              "cad.type from the MGL file (--input), voice rules from --notes")
+    sec = res["secondary"]
+    c.expect({"HC", "PAC"} <= set(sec["cadence_subtypes"]) and sec["cadence_subtypes"]["HC"]["recall"] == 1,
+             f"cad.type per subtype: {sorted(sec['cadence_subtypes'])}")
+    c.expect(all(v["agree"] == v["candidates"] > 0 for v in sec["three_way_agreement"].values()),
+             "three-way agreement per rule: all agree on a perfect product")
     c.expect(res["primary"].get("mde", "").startswith("not_applicable") and "p_raw" not in res["primary"],
              "check: no test, no p")
 
