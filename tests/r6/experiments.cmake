@@ -21,3 +21,12 @@ foreach(_mg_r6x IN ITEMS unsealed after_freeze)
     set_tests_properties(governance.r6_holdout_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_holdout_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-778 (R6-046): E13 telemetry and stored-attempt mining (scripts/experiments/e13/analysis.py) on planted roots
+# holding the real E13 entry and a synthetic recorded corpus; dry runs with the slot binaries, never of record.
+foreach(_mg_r6x IN ITEMS e13 e13_loader_parity)
+    add_test(NAME research.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/test_${_mg_r6x}.py" ${_mg_r6x_bins})
+    set_tests_properties(research.r6_${_mg_r6x} PROPERTIES LABELS research
+                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
