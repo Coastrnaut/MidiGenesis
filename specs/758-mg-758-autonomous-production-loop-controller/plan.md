@@ -117,6 +117,15 @@ Contract: [contracts/autonomy-loop.md](contracts/autonomy-loop.md). Data model: 
 8. End (step `stop`, reason = outcome). The run never calls promote; the main head token before/after is part of the
    record.
 
+## Traceability
+
+| Acceptance item | Test | Evidence |
+|---|---|---|
+| Frozen-song loop runs, located repair, outcomes satisfied / plan_faults_only / max_iterations, refused preconditions, same-seed identity | `core.r6_auto_loop` | ctest log; `.autonomy/evidence/MG-758/auto-loop-transcripts.jsonl` |
+| Main head unchanged, writes only on the draft, no promotion | `core.r6_auto_loop_draft_only` | ctest log |
+| Breaking repair refused by the re-check and logged, regressing repair not selected, recurrence guard | `core.r6_auto_loop_recheck` | ctest log |
+| Five scripts end in their documented outcome and step sequence, admission refusal, same-seed identity of every script | `core.r6_auto_loop_mock_scripts` | ctest log; transcripts jsonl |
+
 ## Assumptions
 
 - Relation to critique_iteration (MG-219): reuse its round record idea and rollback (a refused or unselected candidate
