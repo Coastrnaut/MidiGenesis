@@ -54,7 +54,7 @@ Copied unchanged from the entry:
   0); a failed diversity non-inferiority check against C is a trade-off (secondary), not the falsifier.
 - **Stopping rule**: Fixed n; no interim looks. **Exclusions**: only pre-declared technical failures (crash with a
   recorded exit code, timeout), counted and listed in attempts.jsonl.
-- **Seeds and pinning**: 20261203 family from the runner; R6-230 evidence build; R6-004 fixture manifest hash.
+- **Seeds and pinning**: 20261203 family from the runner (listed in the manifest); R6-230 evidence build (source commit, preset, compiler and flags, engine version); R6-004 fixture manifest hash; entry hash checked by the R6-002 runner.
 
 ## Design
 
