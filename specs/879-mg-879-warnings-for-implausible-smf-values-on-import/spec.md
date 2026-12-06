@@ -19,8 +19,9 @@ and a song of 139,811 bars that MGL and render later refuse with unrelated error
   every surface after its prefix: `<code> at track <N> tick <T>: value <V>; <message>` (`at end tick <T>` for
   `import.too_long`, which has no track); `midigenesis validate` prints it after `warning `, `midigenesis_ws import` and
   the studio command family after `warning: `; `--json` outputs carry the same string in `warnings`.
-- Q: How is the song length measured for `import.too_long`? → A: In bars of the imported song: the bar that contains the
-  last event tick, counted from 1 with the imported meters; more than 1024 bars warns once.
+- Q: How is the song length measured for `import.too_long`? → A: In bars of the imported song: the number of bars from the
+  start to the last event tick with the imported meters (a last tick exactly on a bar line ends the bar before it, so a
+  file of exactly 1024 bars whose End Of Track sits on the next bar line counts 1024); more than 1024 warns once.
 - Q: Do the existing aggregated import warning lines (`<code> xN`) change? → A: No; the four new codes are listed one per
   value instead of being aggregated, every other code keeps its `xN` line (FR-005).
 

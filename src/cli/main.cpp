@@ -258,7 +258,10 @@ int cmdValidate(const Args& a) {
     midi::ImportReport rep;
     auto comp = midi::smfToComposition(smf.value(), rep);
     if (!comp) return fail(4, comp.error().message);
-    for (const auto& w : rep.warnings) std::cout << "warning [" << w.code << "] " << w.message << "\n";
+    for (const auto& w : rep.warnings) {
+        if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
+        else std::cout << "warning [" << w.code << "] " << w.message << "\n";
+    }
     auto diags = validateComposition(comp.value());
     std::cout << formatDiagnostics(diags) << "tracks=" << comp.value().tracks.size() << " ppq=" << comp.value().timeMap.ppq() << "\n";
     return hasErrors(diags) ? 5 : 0;

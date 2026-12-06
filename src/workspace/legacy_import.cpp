@@ -172,7 +172,10 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             if (rep.danglingNoteOns > 0)
                 r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
             std::map<std::string, int> codes;
-            for (const auto& w : rep.warnings) ++codes[w.code];
+            for (const auto& w : rep.warnings)
+                if (!midi::isPlausibilityWarning(w.code)) ++codes[w.code];
+            for (const auto& w : rep.warnings)  // MG-879: one line per implausible value, with its location
+                if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));
             for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
             return finish(std::move(r), std::move(score).take(), path);
         }

@@ -70,6 +70,19 @@ and controller lanes: [production MIDI export](../lab/reference/production/midi-
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
 
+### Implausible MIDI values
+
+Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws import`, studio commands with a MIDI
+`--input`) keeps the song as it is read and names every implausible value in one warning line,
+`<code> at track <N> tick <T>: value <V>; <what was done>` (`at end tick <T>` for the song length) (MG-879):
+
+| Code | Plausible range |
+|---|---|
+| `import.tempo_out_of_range` | 10 to 1000 BPM (6,000,000 to 60,000 microseconds per quarter); the tempo is kept |
+| `import.meter_zero_numerator` | numerator 1 or more; 0 is imported as 1 |
+| `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
+| `import.too_long` | at most 1024 bars (the MGL section limit) |
+
 ## Adherence
 
 ```text

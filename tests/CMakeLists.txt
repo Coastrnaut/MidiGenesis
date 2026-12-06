@@ -85,6 +85,12 @@ target_link_libraries(ws_event_ids_per_run_check PRIVATE mg_core)
 mg_apply_flags(ws_event_ids_per_run_check)
 add_test(NAME core.ws_event_ids_per_run COMMAND mg_core_tests ws_event_ids_per_run_check)
 set_tests_properties(core.ws_event_ids_per_run PROPERTIES PASS_REGULAR_EXPRESSION "ws_event_ids_per_run_check: OK" TIMEOUT 300)
+# MG-879 (RP-178 F3-09): named warnings for implausible SMF values on import (limits, planted files, repository MIDI).
+mg_test_program(mg_core_tests r6_smf_plausibility_check core_standalone/r6_smf_plausibility_check.cpp)
+target_link_libraries(r6_smf_plausibility_check PRIVATE mg_core)
+mg_apply_flags(r6_smf_plausibility_check)
+add_test(NAME core.r6_smf_plausibility COMMAND mg_core_tests r6_smf_plausibility_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_smf_plausibility PROPERTIES PASS_REGULAR_EXPRESSION "r6_smf_plausibility_check: OK" TIMEOUT 600)
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
