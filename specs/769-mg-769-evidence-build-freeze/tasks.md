@@ -10,8 +10,8 @@ the gate; add a build input (src/, include/, cmake/, CMakeLists.txt outside test
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the slot branch at Step 0 in one commit (this is not the freeze commit when the freeze preconditions do not yet hold; the freeze commit is the main commit merged in T015)
-- [ ] T002 Create docs/lab/engineering/rounds/round6/evidence-build-preconditions.json (schema `midigenesis.r6.evidence_build_preconditions.v1`, `source` "amendment 2026-12-06 Part A", `ids` MG-890 sep/1 voice separation in the realised-notes cadence checker, MG-891 studio analyze/snapshot --engine-mode with a seams block, MG-894 MG-653 ENERGY velocity-ramp fix, MG-895 studio composite equal to the legacy MG-086 composite)
+- [X] T001 Merge main into the slot branch at Step 0 in one commit (this is not the freeze commit when the freeze preconditions do not yet hold; the freeze commit is the main commit merged in T015)
+- [X] T002 Create docs/lab/engineering/rounds/round6/evidence-build-preconditions.json (schema `midigenesis.r6.evidence_build_preconditions.v1`, `source` "amendment 2026-12-06 Part A", `ids` MG-890 sep/1 voice separation in the realised-notes cadence checker, MG-891 studio analyze/snapshot --engine-mode with a seams block, MG-894 MG-653 ENERGY velocity-ramp fix, MG-895 studio composite equal to the legacy MG-086 composite)
 
 ## Phase 2: Foundational
 

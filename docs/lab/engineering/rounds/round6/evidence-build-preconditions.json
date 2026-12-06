@@ -1,0 +1,24 @@
+{
+  "feature": "MG-769",
+  "ids": [
+    {
+      "id": "MG-890",
+      "why": "sep/1 voice separation in the realised-notes cadence checker (the CADENCE seam the evidence binaries report)"
+    },
+    {
+      "id": "MG-891",
+      "why": "studio analyze and studio snapshot take --engine-mode and print a structured seams block"
+    },
+    {
+      "id": "MG-894",
+      "why": "fix of the MG-653 Section ENERGY velocity-ramp defect (ENERGY had no effect through studio export)"
+    },
+    {
+      "id": "MG-895",
+      "why": "the studio composite equals the legacy MG-086 composite"
+    }
+  ],
+  "note": "Later freeze preconditions besides the ledger predecessors of MG-769 (the ledger validator cannot list later ids as predecessors). Read at the freeze commit by `evidence.py build-freeze` and by governance.r6_evidence_build_after_products. Ids may be added before the freeze, never removed without a deviation note.",
+  "schema": "midigenesis.r6.evidence_build_preconditions.v1",
+  "source": "amendment 2026-12-06 Part A"
+}
