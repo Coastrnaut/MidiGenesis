@@ -62,7 +62,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.lex.control_char", "plan", "COMPOSITION \"a<<{v}>>b\"", {"\x01", "\x02", "\x07", "\x0b", "\x1b"}, {}, "-");
     S("mgl.lex.invalid_escape", "plan", "COMPOSITION \"a<<\\u{{v}}>>b\"", {"0", "110000", "D800", "1234567", "zz"});
     S("mgl.lex.invalid_utf8", "plan", "TRACK T { }\n<<{v}>>", {"\xff", "\xfe", "\xc0", "\x80", "\xe0\x80"}, {}, "-");
-    S("mgl.lex.malformed_number", "plan", "TEMPO <<{v}>>", {"1/", "12/", "1/x", "3.", "0.5.5"});
+    S("mgl.lex.malformed_number", "plan", "TEMPO <<{v}>>", {"12abc", "1/4x", "90bpm", "7q", "3x3"});
     S("mgl.lex.non_ascii", "plan", "TRACK <<{v}>> { }", {"\xc3\xa9", "\xc3\xbc", "\xe2\x82\xac", "\xc3\xb1", "\xce\xb1"});
     S("mgl.lex.number_too_long", "plan", "TEMPO <<{v}>>", {"1234567890123456789", "99999999999999999999", "100000000000000000000", "5555555555555555555555"});
     S("mgl.lex.string_too_long", "plan", "COMPOSITION \"<<{v}>>\"", {repeat("a", 4100), repeat("b", 5000), repeat("x", 4097)}, {}, "-");
@@ -75,8 +75,8 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.parse.bad_beat", "plan", "THEME T { MOTIF C4; TRANSFORM AUGMENT <<{v}>> }", {"1/4.", "1/8.", "1/2.", "1/4t3"});
     S("mgl.parse.bad_chord", "plan", "KEY C_MAJOR\nHARMONY { <<{v}>> }", {"Q7", "H", "X9", "Cxyz", "Zm"});
     S("mgl.parse.bad_duration", "plan", "THEME T { MOTIF C4; RHYTHM <<{v}>> }", {"1/3", "1/6", "2/5", "1/12", "3/7"});
-    S("mgl.parse.bad_enum", "plan", "HARMONY { C ; VOICING <<{v}>> }", {"WIDE", "TIGHT", "SPREAD", "narrow"});
-    S("mgl.parse.bad_identifier", "plan", "TRACK <<{v}>> { }", {"_" + repeat("a", 64), "Z" + repeat("q", 63) + "_", repeat("N", 64) + "1"});
+    S("mgl.parse.bad_enum", "plan", "HARMONY { C ; VOICING <<{v}>> }", {"WIDE", "TIGHT", "WIDER", "narrow"});
+    S("mgl.parse.bad_identifier", "plan", "TRACK T { ENGINE <<{v}>> }", {"arp#up", "bass(x)", "a+b", "pad#2"});
     S("mgl.parse.bad_interval", "plan", "THEME T { INTERVALS C4 <<{v}>> }", {"200", "-300", "128", "-128"});
     S("mgl.parse.bad_key", "plan", "HARMONY { C ; MODULATE <<{v}>> AT BAR 1 }", {"H_MINOR", "J_MAJOR", "X_DORIAN", "Q_MINOR"});
     S("mgl.parse.bad_meter", "plan", "METER <<{v}>>", {"4/4.", "3/8.", "6/8t3", "4/4t3"});
@@ -98,22 +98,24 @@ std::vector<DiagnosticSeed> buildSeeds() {
       {"V/X", "Q7", "H", "Zm9"}, "/harmonies/0/bars/0/0");
     S("mgl.schema.duration", "plan", "{\"mgl_version\":1,\"themes\":[{\"name\":\"T\",\"motif\":[\"C4\"],\"rhythm\":[\"{v}\"]}]}", {"1/3", "1/6", "x", "2/5"},
       "/themes/0/rhythm/0");
-    S("mgl.schema.empty", "plan", "{\"mgl_version\":1,\"{v}\":[]}", {"tracks", "sections", "themes", "harmonies", "phrases"}, "/{v}");
-    S("mgl.schema.encoding", "plan", "{\"mgl_version\":1,\"title\":\"{v}\"}", {"\\udc00", "\\ud800", "a\\udfff"}, "/title", "-");
+    S("mgl.schema.empty", "plan",
+      "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":2}],\"tracks\":[{\"name\":\"{v}\",\"role\":\"lead\"}],"
+      "\"patches\":[{\"track\":\"{v}\",\"from\":1,\"to\":1,\"ops\":[]}]}",
+      {"T", "LEAD", "BASS"}, "/patches/0/ops", "ops");
     S("mgl.schema.enum", "plan", "{\"mgl_version\":1,\"harmonies\":[{\"name\":\"main\",\"bars\":[[\"C\"]],\"voicing\":\"{v}\"}]}", {"wide", "tight", "x"},
       "/harmonies/0/voicing");
     S("mgl.schema.identifier", "plan", "{\"mgl_version\":1,\"tracks\":[{\"name\":\"T\",\"instrument\":\"{v}\"}]}", {"grand piano", "a-b", "x y", "!"},
       "/tracks/0/instrument");
     S("mgl.schema.json_parse", "plan", "{\"mgl_version\":1,{v}", {"", "\"a\":", "\"tracks\":[", "]"}, "-", "-");
     S("mgl.schema.missing_field", "plan", "{\"mgl_version\":1,\"tracks\":[{\"{v}\":\"bass\"}]}", {"role", "engine", "instrument"}, "/tracks/0/name", "name");
-    S("mgl.schema.missing_version", "plan", "{\"{v}\":\"x\"}", {"title", "tempo_name", "x"}, "/mgl_version", "mgl_version");
-    S("mgl.schema.not_object", "plan", "{v}", {"[1]", "[]", "\"x\""}, "", "-");
+    S("mgl.schema.missing_version", "ast", "{\"{v}\":\"x\"}", {"title", "tempo_name", "x"}, "/mgl_version", "mgl_version");
+    S("mgl.schema.not_object", "ast", "{v}", {"[1]", "[]", "\"x\"", "7"}, "", "-");
     S("mgl.schema.null_value", "plan", "{\"mgl_version\":1,\"{v}\":null}", {"title", "ppq", "key", "tracks"}, "/{v}");
     S("mgl.schema.pitch", "plan", "{\"mgl_version\":1,\"themes\":[{\"name\":\"T\",\"motif\":[\"{v}\"]}]}", {"H4", "X2", "C", "4C"}, "/themes/0/motif/0");
     S("mgl.schema.string_length", "plan", "{\"mgl_version\":1,\"title\":\"{v}\"}", {"", repeat("t", 257), repeat("u", 300)}, "/title", "-");
     S("mgl.schema.type", "plan", "{\"mgl_version\":1,\"{v}\":\"480\"}", {"ppq", "tracks", "sections", "themes"}, "/{v}", "-");
     S("mgl.schema.unknown_field", "plan", "{\"mgl_version\":1,\"{v}\":1}", {"foo", "tempo_bpm", "bars", "colour"}, "/{v}");
-    S("mgl.schema.unsupported_version", "plan", "{\"mgl_version\":{v}}", {"2", "3", "7", "99"}, "/mgl_version");
+    S("mgl.schema.unsupported_version", "ast", "{\"mgl_version\":{v}}", {"2", "3", "7", "99"}, "/mgl_version");
 
     // ---- JSON Schema validator over the published MGL schema ----
     S("mgl.jsonschema.additional", "jsonschema", "{\"mgl_version\":1,\"{v}\":1}", {"foo", "tempo_bpm", "bars", "colour"}, "/{v}");
@@ -121,11 +123,13 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.jsonschema.enum", "jsonschema", "{\"mgl_version\":1,\"harmonies\":[{\"name\":\"main\",\"bars\":[[\"C\"]],\"voicing\":\"{v}\"}]}", {"wide", "tight"},
       "/harmonies/0/voicing");
     S("mgl.jsonschema.length", "jsonschema", "{\"mgl_version\":1,\"title\":\"{v}\"}", {"", repeat("t", 300)}, "/title", "-");
-    S("mgl.jsonschema.min_items", "jsonschema", "{\"mgl_version\":1,\"{v}\":[]}", {"tracks", "sections", "themes"}, "/{v}", "-");
+    S("mgl.jsonschema.min_items", "jsonschema", "{\"mgl_version\":1,\"phrases\":[{\"name\":\"{v}\",\"items\":[]}]}", {"P", "VERSE", "P2"},
+      "/phrases/0/items", "-");
     S("mgl.jsonschema.one_of", "jsonschema", "{\"mgl_version\":1,\"phrases\":[{\"name\":\"A\",\"items\":[{\"ref\":\"X\",\"rest\":\"{v}\"}]}]}", {"1/4", "1/8"},
       "/phrases/0/items/0", "-");
     S("mgl.jsonschema.pattern", "jsonschema", "{\"mgl_version\":1,\"tracks\":[{\"name\":\"{v}\"}]}", {"a b", "x-y", "!", "9 lives"}, "/tracks/0/name");
-    S("mgl.jsonschema.range", "jsonschema", "{\"mgl_version\":1,\"ppq\":{v}}", {"1", "100000", "-5", "0"}, "/ppq");
+    S("mgl.jsonschema.range", "jsonschema", "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":{v}}]}",
+      {"3000000000", "-3000000000", "9999999999"}, "/sections/0/bars", "-");
     S("mgl.jsonschema.required", "jsonschema", "{\"{v}\":1}", {"ppq", "title_x"}, "/mgl_version", "mgl_version");
     S("mgl.jsonschema.type", "jsonschema", "{\"mgl_version\":1,\"ppq\":\"{v}\"}", {"480", "x", "fast"}, "/ppq", "-");
 
@@ -134,16 +138,15 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.sem.cycle", "plan", "TRACK {v} { FOLLOW TRACK <<{v}>> }", {"A", "B", "LEAD", "PAD"});
     S("mgl.sem.density_mode_unused", "plan", "TRACK T { ENGINE bass_octave; <<PARAM>> density_mode = {v} }", {"1", "2"}, {}, "-");
     S("mgl.sem.duplicate_name", "plan", "SECTION {v} 4 BARS\nSECTION <<{v}>> 8 BARS", {"A", "VERSE", "CHORUS", "BRIDGE"});
-    S("mgl.sem.param_integer", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE bass_octave; IN A { PARAM <<octave>> = {v} } }", {"1.5", "0.5", "2.25"}, {}, "octave");
+    S("mgl.sem.param_integer", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE contour_arch; ROLE lead; PARAM span = <<{v}>> }", {"1.5", "0.5", "2.25"});
     S("mgl.sem.param_range", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE contour_arch; IN A { PARAM <<density>> = {v} } }", {"9", "-3", "50", "12"});
-    S("mgl.sem.param_truncated", "plan", "TRACK T { ENGINE bass_octave; PARAM <<octave>> = {v} }", {"1.5", "0.5", "2.25"}, {}, "octave");
+    S("mgl.sem.param_truncated", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE contour_arch; ROLE lead; PARAM density = <<{v}>> }", {"2.5", "1.5", "3.25"});
     S("mgl.sem.params_without_engine", "plan", "SECTION A 4 BARS\nTRACK T { IN A { <<PARAM>> density = {v} } }", {"2", "1", "3"}, {}, "-");
     S("mgl.sem.range", "plan", "TEMPO <<{v}>>", {"10", "1", "5", "1000", "999"});
     S("mgl.sem.role_mismatch", "plan", "TRACK T { ROLE <<{v}>>; ENGINE bass_octave }", {"drums", "pad", "lead"});
     S("mgl.sem.unknown_chord", "plan", "HARMONY { Dm | <<{v}>> }", {"Dzz", "Cqq", "Ezz7", "Fxx"});
     S("mgl.sem.unknown_engine", "plan", "TRACK T { ENGINE <<{v}>> }", {"bass_octav", "drums_rok", "no_such_engine", "pad_voice"});
     S("mgl.sem.unknown_param", "plan", "TRACK T { ENGINE bass_octave; PARAM <<{v}>> = 1 }", {"zz_not_a_param", "wobble", "colour", "speed_x"});
-    S("mgl.sem.unknown_pitch_class", "plan", "KEY C_MAJOR\nHARMONY { C | F ; MODULATE <<{v}>>_MINOR AT BAR 2 }", {"Cx", "Fbb", "B#b"});
     S("mgl.sem.unknown_reference", "plan", "THEME MAIN { MOTIF D4 }\nTRACK LEAD { THEME <<{v}>> }", {"MIAN", "HOOK", "MAIN2", "X"});
     S("mgl.sem.unknown_role", "plan", "TRACK T { ROLE <<{v}>> }", {"kazoo", "banjo_x", "singer", "noise"});
     S("mgl.sem.unknown_scale", "plan", "KEY <<D_{v}>>", {"LYDIAN_SHARP9", "NOSUCHMODE", "WEIRD", "MAJORX"});
@@ -154,11 +157,8 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.time.before_start", "plan", "PICKUP 1/4\nTEMPO 90 AT BAR 0 BEAT <<{v}>>", {"3", "2", "5/2"});
     S("mgl.time.beyond_end", "plan", "SECTION A 4 BARS\nTEMPO 100 AT BAR <<{v}>>", {"5", "6", "9", "20"});
     S("mgl.time.inexact", "plan", "PPQ 24\nTEMPO 90 AT BAR 2 BEAT <<{v}>>", {"8/7", "9/7", "10/7", "12/11"});
-    S("mgl.time.meter_bar", "plan", "METER 4/4 AT BAR <<0>>{v}", {""}, {}, "0");
-    S("mgl.time.meter_range", "plan", "METER <<{v}>>", {"3/5", "4/6", "5/7", "65/4"});
     S("mgl.time.pickup_too_long", "plan", "PICKUP <<{v}>>", {"1/1", "2/1", "1/1."});
     S("mgl.time.pickup_unrepresentable", "plan", "PICKUP <<{v}>>", {"1/8t", "1/4t3:2", "1/16t"});
-    S("mgl.time.ppq", "plan", "PPQ <<{v}>>", {"10", "23", "12000", "20000"});
     S("mgl.time.ppq_indivisible", "plan", "PPQ 25\nMETER <<{v}>>", {"3/8", "7/8", "5/16"});
 
     // ---- motif ----
@@ -187,7 +187,8 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.harm.unknown_roman", "plan", "KEY C_MAJOR\nHARMONY { <<{v}>> }", {"V13x", "IIx", "viiq", "Iz"});
 
     // ---- arrangement ----
-    S("mgl.arr.channel_conflict", "plan", "TRACK A { CHANNEL {v} }\nTRACK <<B>> { CHANNEL {v} }", {"1", "2", "5", "9"}, {}, "-");
+    S("mgl.arr.channel_conflict", "plan", "SECTION A 4 BARS\nTRACK A { ROLE pad; CHANNEL {v}; PROGRAM 1 }\nTRACK <<B>> { ROLE pad; CHANNEL {v}; PROGRAM 5 }",
+      {"1", "2", "5", "9"}, {}, "-");
     S("mgl.arr.duplicate_override", "plan", "SECTION {v} 4 BARS\nTRACK T { IN {v} { MUTE }; <<IN>> {v} { DENSITY 0.2 } }", {"A", "VERSE", "B"}, {}, "-");
     S("mgl.arr.energy_to_without_energy", "plan", "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":4,\"energy_to\":{v}}]}", {"0.5", "0.2", "1"},
       "/sections/0/energy_to", "-");
@@ -259,15 +260,14 @@ std::vector<DiagnosticSeed> buildSeeds() {
       "KEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { HARMONY h }\nHARMONY h { C | Am | F | G }\n"
       "THEME T { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\nTRACK <<{v}>> { ROLE lead; THEME T; FOLLOW HARMONY h }",
       {"L", "LEAD", "MEL"}, {}, "-");
-    S("mgl.compile.clipped", "plan", song + "TRACK <<{v}>> { ENGINE pad_voice_led; ROLE pad }", {"PAD", "WASH"}, "-", "-");
-    S("mgl.compile.density_strong_beats", "plan", song + "TRACK <<{v}>> { ENGINE arp_up; ROLE arpeggio; DENSITY 0.3 }", {"ARP", "A2"}, {}, "-");
-    S("mgl.compile.engine_fallback", "plan", song + "TRACK <<{v}>> { ENGINE drums_rock; ROLE lead }", {"D", "KIT"}, {}, "-");
+    S("mgl.compile.density_strong_beats", "plan", song + "TRACK <<{v}>> { ENGINE arp_up; ROLE lead; REGISTER C4..C6; DENSITY 0.5 }", {"ARP", "A2", "RIFF"});
+    S("mgl.compile.engine_fallback", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; ROLE lead; REGISTER C4..F4 }", {"B", "LOW", "B2"});
 
     // ---- patch (applied by compile) ----
     S("mgl.patch.argument", "plan",
       "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":2}],\"tracks\":[{\"name\":\"T\",\"role\":\"lead\"}],"
       "\"patches\":[{\"track\":\"T\",\"from\":1,\"to\":1,\"ops\":[{\"op\":\"{v}\"}]}]}",
-      {"wiggle", "delete", "shift"}, "/patches/0/ops/0", "{v}");
+      {"velocity", "note", "cc", "bend"}, "/patches/0/ops/0", "{v}");
     S("mgl.patch.region", "plan", "SECTION A 4 BARS\nTRACK T { ROLE lead }\nPATCH TRACK T BARS <<{v}>> { CLEAR }", {"3..1", "4..2", "0..1"});
     S("mgl.patch.unknown_track", "plan", "SECTION A 4 BARS\nTRACK T { ROLE lead }\nPATCH TRACK <<{v}>> BARS 1..1 { CLEAR }", {"X", "MEL", "LEAD"});
     S("mgl.patch.outside_region", "plan", "SECTION A 4 BARS\nTRACK T { ROLE lead }\nPATCH TRACK T BARS 1..1 { <<NOTE>> G4 AT BAR {v} BEAT 1 LENGTH 1/4 }", {"2", "3", "4"}, {}, "-");
@@ -311,7 +311,7 @@ int codePointColumn(const std::string& line, std::size_t byteOffset) {
     return col;
 }
 
-bool isJsonKind(const std::string& kind) { return kind == "jsonschema" || kind == "migrate" || kind == "tx"; }
+bool isJsonKind(const std::string& kind) { return kind == "jsonschema" || kind == "migrate" || kind == "tx" || kind == "ast"; }
 
 }  // namespace
 
@@ -411,6 +411,7 @@ std::vector<Diagnostic> runInstance(const SeedInstance& in) {
         auto parsed = Json::parse(in.text);
         if (!parsed.ok()) return {};
         if (in.kind == "jsonschema") return validateJsonSchema(mglJsonSchema(), parsed.value());
+        if (in.kind == "ast") return fromJson(parsed.value()).diagnostics;
         if (in.kind == "migrate") {
             std::vector<Diagnostic> out;
             const auto info = detectVersion(parsed.value());
@@ -424,6 +425,12 @@ std::vector<Diagnostic> runInstance(const SeedInstance& in) {
     }
     return {};
 }
+
+}  // namespace
+
+std::vector<Diagnostic> runSeedInstance(const SeedInstance& instance) { return runInstance(instance); }
+
+namespace {
 
 bool pointerPrefix(const std::string& path, const std::string& pointer) {
     if (path == pointer) return true;

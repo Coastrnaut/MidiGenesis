@@ -3,7 +3,7 @@
 // unregistered code is observed; two runs give the same table; the committed table equals the generated one. Negatives
 // (small in-memory seed sets): a seed with no span is reported malformed and its Q2 is not scored; a seed whose code is
 // never produced is reported unreached.
-//   mg_core_tests r6_mgl_diag_quality ROOT [--write]
+//   mg_core_tests r6_mgl_diag_quality ROOT [--write | --probe CODE]
 // mg_core only (Qt-free), offline; writes only with --write.
 #include "mg_test_main.h"
 
@@ -37,6 +37,20 @@ MG_TEST_MAIN_ARGS(r6_mgl_diag_quality, int argc, char** argv) {
     }
     const fs::path root = argv[1];
     const bool write = argc > 2 && std::strcmp(argv[2], "--write") == 0;
+    if (argc > 3 && std::strcmp(argv[2], "--probe") == 0) {  // print what the first variants of one seeded code produce
+        for (const auto& seed : diagnosticSeeds()) {
+            if (seed.code != argv[3]) continue;
+            for (int v = 0; v < 3; ++v) {
+                const SeedInstance in = seedInstance(seed, v);
+                std::printf("--- %s #%d kind %s span %d:%d-%d pointer '%s'\n%s\n", seed.code.c_str(), v, in.kind.c_str(), in.line,
+                            in.colFrom, in.colTo, in.pointer.c_str(), in.text.c_str());
+                for (const auto& d : runSeedInstance(in))
+                    std::printf("  %s @%d:%d path '%s': %s | hint: %s\n", d.code.c_str(), d.location.line, d.location.column,
+                                d.path.c_str(), d.message.c_str(), d.hint.c_str());
+            }
+        }
+        return 0;
+    }
     int failures = 0;
     auto fail = [&](const std::string& s) {
         ++failures;

@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/mgl/diagnostic.h"
 
 namespace mg::mgl {
 
@@ -37,7 +38,7 @@ struct DiagnosticCodeInfo {
 struct DiagnosticSeed {
     std::string code;
     std::string kind;
-    // Text template. "{v}" is replaced by the variant value; "[[" and "]]" mark the offending span (removed before the
+    // Text template. "{v}" is replaced by the variant value; "<<" and ">>" mark the offending span (removed before the
     // run). For JSON kinds the span markers are not used; `pointer` names the offending JSON pointer ({v} allowed).
     std::string templ;
     std::vector<std::string> values;  // at least one; variant i uses values[i % n]
@@ -72,6 +73,8 @@ struct SeedInstance {
     std::string offending;                 // "" = Q3 not scored
 };
 SeedInstance seedInstance(const DiagnosticSeed& seed, int variant);
+// Runs one instance through the pipeline of its kind and returns every diagnostic produced (census and --probe).
+std::vector<Diagnostic> runSeedInstance(const SeedInstance& instance);
 
 // The registry as JSON (codes sorted; each with stage, severity, hint, rule, template and the first seed variant as
 // example, or the unreachable note). registryJsonText() = dump(2) + "\n".
