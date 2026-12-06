@@ -19,6 +19,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/evolution/critic_guided.h"
+#include "midigenesis/orchestration/critique_check_guard.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
@@ -94,6 +95,10 @@ struct CriticReport {
     Provenance provenance;
     bool truncated = false;
     std::string error;  // orch.critic.bad_options | orch.critic.empty_score
+    // MG-747: accepted commentary checked against the critique's facts (marked, never removed; state empty without
+    // commentary), and each accepted diff change's expected claims. Serialised only when present.
+    CommentaryCheck commentaryCheck;
+    std::vector<CritiqueCheck> diffCheck;
 };
 
 CriticReport critique(const CriticInput& input, const CriticOptions& options = {}, const RoleContext& ctx = {});

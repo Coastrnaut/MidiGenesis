@@ -271,8 +271,40 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_studio_lab_plant_detect_rank.cmake")
     set_tests_properties(cli.r6_studio_lab_commands PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_commands: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-889: lab arm --key-report (P001 seed 2026, A0-A2; declared key, notes-only estimate, histogram).
+    add_test(NAME cli.r6_lab_arm_key_report
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_lab_arm_key_report"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_lab_arm_key_report.cmake")
+    set_tests_properties(cli.r6_lab_arm_key_report PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_lab_arm_key_report: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     set_tests_properties(cli.r6_studio_lab_plant_detect_rank PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_plant_detect_rank: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-747 (R6-159): `studio critique check` through midigenesis_ws (cmake -P, offline): outcomes, golden, JSON input,
+# song mode, error exits, byte identity and one `studio run --script` line.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_critique_check
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_critique_check"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/r6_critique_check.cmake")
+    set_tests_properties(cli.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-748 (R6-161): `studio critique counterfactual` (cmake -P, offline): scored and incomplete outcomes, frozen
+    # mapping hash, byte-identical stdout, usage exits 2, changed mapping exit 5, missing mapping file exit 3.
+    add_test(NAME cli.r6_critique_counterfactual
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_critique_counterfactual"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/counterfactual/r6_critique_counterfactual.cmake")
+    set_tests_properties(cli.r6_critique_counterfactual PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_counterfactual: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-749 (R6-162): `studio critique consistency` (cmake -P, offline): measured outcome, byte-identical `result`, usage exits 2.
+    add_test(NAME cli.r6_critique_consistency
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_critique_consistency"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/consistency/r6_critique_consistency.cmake")
+    set_tests_properties(cli.r6_critique_consistency PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_consistency: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-756 (R6-014): the six seam metric ids in `midigenesis analyze --all` (with the per-boundary `seams` object) and in
 # `studio analyze seeds`; no new command (cmake -P, offline).
@@ -355,6 +387,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze.cmake")
     set_tests_properties(cli.r6_studio_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-893: `studio export --format package --originality-screen` (the studio window's bundle options) through
+# midigenesis_studio_core on a fixture song; usage error for other formats; dry run writes nothing.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_studio_export_originality
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_export_originality"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/r6_studio_export_originality.cmake")
+    set_tests_properties(cli.r6_studio_export_originality PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_export_originality: OK"
+        TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
 # MG-759 (R6-100): `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
@@ -630,6 +673,14 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     set_tests_properties(cli.r6_studio_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
 endif()
+
+# MG-747 (R6-159) mcp.r6_critique_check: the read-only MCP tool evaluate.critique_support through the real McpServer
+# equals the core guard on the tests/r6/critique/check fixtures; absent from every role tool set. Qt-free (mg_mcp, mg_core).
+mg_test_program(mg_core_tests r6_critique_check_mcp_check r6/critique/check/critique_check_mcp_check.cpp)
+target_link_libraries(r6_critique_check_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(r6_critique_check_mcp_check)
+add_test(NAME mcp.r6_critique_check COMMAND mg_core_tests r6_critique_check_mcp_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(mcp.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_check_mcp_check: OK" TIMEOUT 300)
 
 # MG-670 (R6-009) mcp.r6_plan_replay: Qt-free check (mg_mcp, mg_core) of the read-only MCP tool plan.replay against the
 # core replay for the R6-004 songs, with compareTracks and buildMatch units; runs in every preset including core-only.

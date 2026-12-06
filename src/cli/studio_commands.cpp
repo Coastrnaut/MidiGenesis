@@ -213,6 +213,9 @@ void addBuiltinCommands(Registry& r) {
     addRoleCommands(r);  // MG-688
     addProposalCommands(r);  // MG-688
     addCritiqueCommands(r);  // MG-731
+    addCritiqueCheckCommand(r);  // MG-747
+    addCritiqueCounterfactualCommand(r);  // MG-748
+    addCritiqueConsistencyCommand(r);  // MG-749
     addAdherenceCommand(r);  // MG-668
     addToolSafetyCommands(r);  // MG-692
     addAlbumExportCommands(r);  // MG-691

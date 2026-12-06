@@ -2,7 +2,7 @@
 
 A convenience entry point for recorded runs, not a capability gate: it starts the studio CLI and the experiment runner
 from one table of argv templates and appends every child it starts to out/r6-operator/<session>/transcript.jsonl.
-Verbs: plan, run, studio, status, verify, replay, report (table VERBS). One JSON document on stdout, diagnostics on
+Verbs: plan, run, studio, status, verify, replay, report, new-experiment, freeze (table VERBS). One JSON document on stdout, diagnostics on
 stderr, and only the R6-061 exit codes (table EXIT); a negative verdict is exit 0 with `result.outcome`. Offline: no
 verb records consent, raises a budget, selects a provider or opens a network connection. Children run one at a time
 (the plan allows at most 4), with an argv list (no shell), below-normal priority, the session scratch folder as
@@ -12,21 +12,27 @@ hash chain (each record holds the previous record's sha256 and its own; chain-he
 provenance a replay needs (operator guide, skills, build identity, per step env digest, output files, studio revision
 and content hash, runner result) and no model text; secret-like arguments are refused before anything runs or is
 recorded; `op verify [--chain] [--schema]` checks it against operator/schema/transcript.schema.json. MG-740 adds
-agent-free replay and MG-752 the typed client and the verbs for new experiments.
+agent-free replay and MG-752 the typed client (Client, StudioError, the generated `api` block; `studio.py client-api
+write|check --bin DIR`) and the verbs for new experiments (`op new-experiment`, `op freeze` with its reproducibility
+lint); reference: docs/lab/engineering/rounds/round6/operator/studio-client.md.
 """
+import ast
+import datetime
 import hashlib
 import json
+import keyword
 import os
 import re
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script directory off sys.path
 import freeze  # noqa: E402,F401  (no Windows error dialogs for this process and its children)
 
-WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740)"
+WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740, dirty MG-888, clock MG-892)"
 OUTPUT_SCHEMA = "mg.r6.operator/0"
 TRANSCRIPT_SCHEMA = "mg.r6.operator.transcript/1"
 TRANSCRIPT_SCHEMA_V0 = "mg.r6.operator.transcript/0"  # MG-729 transcripts: no chain
@@ -50,13 +56,13 @@ TEMPLATES = {
     "version": ["{bin}/{program}", "--version", "--json"],
     "studio": ["{bin}/{program}", "studio", "{words}", "{options}", "--json"],
     "runner-dry-run": ["{python}", "-I", RUNNER, "{entry}", "--dry-run", "--dev-bin", "{bin}", "--out", "{scratch}/plan",
-                       "--root", "{root}"],
-    "runner": ["{python}", "-I", RUNNER, "{entry}", "{build}", "--out", "{scratch}/run", "--root", "{root}"],
+                       "--root", "{root}", "{clock}"],
+    "runner": ["{python}", "-I", RUNNER, "{entry}", "{build}", "--out", "{scratch}/run", "--root", "{root}", "{clock}"],
 }
 OUTCOMES = ("completed", "step_unexpected_exit", "verified", "chain_broken", "schema_invalid", "replayed",
             "replay_mismatch")
 SESSION_NAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
-HOST_OPTIONS = ("input", "project", "score", "clock", "seed", "base-revision")  # studio host options, not params
+HOST_OPTIONS = ("input", "project", "score", "clock", "seed", "base-revision", "dry-run")  # host options, not params
 PROGRAMS = ("midigenesis_ws", "midigenesis_studio_core")
 MAX_CHILDREN = 4  # the plan's cap; the wrapper runs one child at a time
 CHILD_TIMEOUT = 900
@@ -118,7 +124,8 @@ def parse_options(tokens, allowed):
 
 COMMON = {"session": "value", "sessions": "value", "root": "value"}
 # The options of each verb (op studio passes everything else on to the studio command).
-VERB_OPTIONS = {"plan": dict(COMMON, **{"dev-bin": "value"}), "run": dict(COMMON, **{"bin-root": "value"}),
+VERB_OPTIONS = {"plan": dict(COMMON, clock="value", **{"dev-bin": "value"}),
+                "run": dict(COMMON, clock="value", **{"bin-root": "value"}),
                 "verify": dict(COMMON, chain="flag", schema="flag"), "status": dict(COMMON), "report": dict(COMMON),
                 "replay": dict(COMMON, bin="value", fresh="value", **{"cross-build": "flag"})}
 
@@ -207,7 +214,7 @@ def file_sha(path: Path):
 
 
 def skill_hashes():
-    """sha256 of the operator skill files in use (.claude/skills/r6-*/SKILL.md; none exist yet)."""
+    """sha256 of the operator skill files in use (.claude/skills/r6-*/SKILL.md; MG-752, MG-810)."""
     return [{"path": p.relative_to(REPO).as_posix(), "sha256": file_sha(p)}
             for p in sorted((REPO / ".claude" / "skills").glob("r6-*/SKILL.md"))]
 
@@ -253,8 +260,8 @@ def qt_env(bin_dir: Path, settings=None):
 def fill(template_id, values):
     argv = []
     for part in TEMPLATES[template_id]:
-        if part in ("{words}", "{options}", "{build}"):
-            argv += values[part[1:-1]]
+        if part in ("{words}", "{options}", "{build}", "{clock}"):
+            argv += values.get(part[1:-1], [])
             continue
         for key, val in dict(values, repo=str(REPO)).items():
             if isinstance(val, str):
@@ -415,13 +422,23 @@ def verdict(session, verb, outcome, step=None, extra=None):
     return dict(extra or {}, outcome=outcome, step=step)
 
 
+def source_state(commit):
+    """MG-888: the build's source commit as it reports it and its dirty state. A build configured on a tree with
+    uncommitted changes stamps `<sha>-dirty` (kept as is, never normalised away): dirty true; a plain commit: false;
+    `unknown` or missing (no git, not a checkout): commit and dirty state both null, never "clean"."""
+    if not isinstance(commit, str) or commit in ("", "unknown"):
+        return None, None
+    return commit, commit.endswith("-dirty")
+
+
 def version_records(session, verb, bin_dir, programs):
     recs, build = [], {}
     for p in programs:
         rec, out = run_child(session, verb, "version", fill("version", {"bin": str(bin_dir), "program": exe(p)}), bin_dir)
         recs.append(rec)
         doc = json_out(out.strip().splitlines()[-1] if out.strip() else b"") or {}
-        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": doc.get("sourceCommit"),
+        commit, dirty = source_state(doc.get("sourceCommit"))
+        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": commit, "source_dirty": dirty,
                     "build_type": doc.get("buildType"), "compiler": doc.get("compiler"), "preset": preset_for(bin_dir),
                     "binary_sha256_info": file_sha(bin_dir / exe(p))}  # informational: MSVC binaries embed paths
     return recs, build
@@ -438,8 +455,9 @@ def fetch_catalog(s, bin_dir, program):
     return rec
 
 
-def op_studio(tokens):
-    opts, rest = split_op_options(tokens, STUDIO_OPTIONS)
+def studio_session(opts):
+    """(session, binary folder, program, catalog) for `op studio` and the client: a new session records the catalog and
+    version children in its header; a planned session fetches the catalog on its first studio call."""
     s = Session(opts, need=False)
     if not s.exists() and not opts.get("bin"):
         raise OpError("usage", "op.usage.missing_bin", "--bin DIR is required for a new session")
@@ -453,12 +471,21 @@ def op_studio(tokens):
                  {"bin": str(bin_dir), "program": program, "root": str(s.root)})
     elif not (s.dir / "catalog.json").is_file():  # a planned session's first studio call
         s.append([fetch_catalog(s, bin_dir, program)])
-    catalog = json.loads((s.dir / "catalog.json").read_text(encoding="utf-8"))
-    entry, extra_words, rest = studio_request(catalog, rest, opts)
-    expect = [int(x) for x in opts.get("expect", [])] or [EXIT["ok"]]
+    return s, bin_dir, program, json.loads((s.dir / "catalog.json").read_text(encoding="utf-8"))
+
+
+def studio_child(s, bin_dir, program, entry, extra_words, rest):
     argv = fill("studio", {"bin": str(bin_dir), "program": exe(program), "words": list(entry["words"]) + extra_words,
                            "options": [t for t in rest if t != "--json"]})
-    rec, out = run_child(s, "studio", "studio", argv, bin_dir)
+    return run_child(s, "studio", "studio", argv, bin_dir)
+
+
+def op_studio(tokens):
+    opts, rest = split_op_options(tokens, STUDIO_OPTIONS)
+    s, bin_dir, program, catalog = studio_session(opts)
+    entry, extra_words, rest = studio_request(catalog, rest, opts)
+    expect = [int(x) for x in opts.get("expect", [])] or [EXIT["ok"]]
+    rec, out = studio_child(s, bin_dir, program, entry, extra_words, rest)
     s.append([rec])
     seq = len(s.records())
     outcome = "completed" if rec["exit"] in expect else "step_unexpected_exit"
@@ -487,12 +514,30 @@ def studio_request(catalog, rest, opts):
         if name not in HOST_OPTIONS and name != "json":
             params[name] = value
         i += 1 if value is True else 2
-    if extra_words:
-        params.setdefault("args", extra_words)
+    place_words(entry, extra_words, params)
     validate(entry, params)
     if not all(re.fullmatch(r"[0-9]+", x) for x in opts.get("expect", [])):
         raise OpError("usage", "op.usage.expect", "--expect takes an exit code")
     return entry, extra_words, rest
+
+
+def place_words(entry, words, params):
+    """Positional words after the command: each fills the first unset required string property (`do branch.list`),
+    else goes to `args` when the schema has it (`provider show mock`), else to the property whose enum holds the word
+    (`bench run smoke`); a word that fits nowhere goes to `args`, which a closed schema then refuses."""
+    schema = entry.get("params_schema") or {}
+    props, required, rest = schema.get("properties", {}), schema.get("required", []), []
+    unset = lambda n: n not in params and n.replace("_", "-") not in params  # noqa: E731 (--key-from is key_from)
+    for w in words:
+        name = next((n for n in required if n in props and unset(n) and props[n].get("type") == "string"), None)
+        if name is None and "args" not in props:
+            name = next((n for n in sorted(props) if unset(n) and w in (props[n].get("enum") or [])), None)
+        if name is None:
+            rest.append(w)
+        else:
+            params[name] = w
+    if rest:
+        params.setdefault("args", rest)
 
 
 def split_op_options(tokens, allowed):
@@ -526,8 +571,30 @@ def plan_steps(attempts: Path):
     return steps
 
 
+# MG-892: the studio host's --clock format (whole or millisecond seconds, UTC).
+CLOCK = re.compile(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{3})?Z$")
+
+
+def clock_args(opts):
+    """MG-892: `--clock T` for the runner, checked before any session change or child start; [] without the option
+    (no clock is passed and nothing changes). Each verb uses only its own option."""
+    t = opts.get("clock")
+    if t is None:
+        return []
+    m = CLOCK.match(t)
+    try:
+        if not m:
+            raise ValueError
+        datetime.datetime(*(int(g) for g in m.groups()[:6]))
+    except ValueError:
+        raise OpError("validation", "op.validation.clock",
+                      "field clock: a UTC time like 2026-01-01T00:00:00Z or 2026-01-01T00:00:00.000Z") from None
+    return ["--clock", t]
+
+
 def op_plan(tokens):
     opts, pos = parse_options(tokens, VERB_OPTIONS["plan"])
+    clock = clock_args(opts)
     if len(pos) != 1:
         raise OpError("usage", "op.usage.entry", "op plan takes one entry id (Exx)")
     if not opts.get("dev-bin"):
@@ -536,14 +603,14 @@ def op_plan(tokens):
     bin_dir = Path(opts["dev-bin"]).resolve()
     entry = pos[0].upper()
     argv = fill("runner-dry-run", {"python": sys.executable, "root": str(s.root), "entry": entry, "bin": str(bin_dir),
-                                   "scratch": str(s.scratch)})
+                                   "scratch": str(s.scratch), "clock": clock})
     s.dir.mkdir(parents=True, exist_ok=True)
     rec, _ = run_child(s, "plan", "runner-dry-run", argv, bin_dir)
     steps = plan_steps(s.scratch / "plan" / "attempts.jsonl")
     ver_recs, build = version_records(s, "plan", bin_dir, sorted({st["program"] for st in steps}))
     run_argv = [s.anchor(a, bin_dir) for a in fill("runner", {"python": sys.executable, "root": str(s.root), "entry": entry,
                                                               "build": ["--dry-run", "--dev-bin", str(bin_dir)],
-                                                              "scratch": str(s.scratch)})]
+                                                              "scratch": str(s.scratch), "clock": clock})]
     plan = {"schema": PLAN_SCHEMA, "entry": entry, "runner_exit": rec["exit"], "runner_argv": run_argv, "steps": steps,
             "binaries": build}
     plan_sha = sha256(canonical(plan))
@@ -557,6 +624,7 @@ def op_plan(tokens):
 
 def op_run(tokens):
     opts, pos = parse_options(tokens, VERB_OPTIONS["run"])
+    clock = clock_args(opts)
     if pos:
         raise OpError("usage", "op.usage.positional", f"unexpected word {pos[0]}")
     s = Session(opts)
@@ -567,7 +635,7 @@ def op_run(tokens):
     registered = bool(opts.get("bin-root"))
     build = ["--bin-root", str(Path(opts["bin-root"]).resolve())] if registered else ["--dry-run", "--dev-bin", str(bin_dir)]
     argv = fill("runner", {"python": sys.executable, "root": str(s.root), "entry": plan["entry"], "build": build,
-                           "scratch": str(s.scratch)})
+                           "scratch": str(s.scratch), "clock": clock})
     rec, _ = run_child(s, "run", "runner", argv, bin_dir)
     s.append([rec])
     out_dir = (s.root / "docs/lab/engineering/rounds/round6/results" / f"E-{plan['entry'][1:]}") if registered \
@@ -1030,10 +1098,6 @@ def op_status(tokens):
             "last_outcome": verdicts[-1]["outcome"] if verdicts else None}
 
 
-VERBS = {"plan": op_plan, "run": op_run, "studio": op_studio, "status": op_status, "verify": op_verify,
-         "replay": op_replay, "report": op_report}
-
-
 def secret_like(argv):
     """Position (in the `op ...` arguments) of the first secret-like argument, else None (research R3 patterns)."""
     for i, t in enumerate(argv):
@@ -1071,6 +1135,776 @@ def record_rejection(tokens, verb, code, position):
         pass
 
 
+# ------------------------------------------------------------------------------------------------ client (MG-752)
+# Research scripts: `sys.path.insert(0, <repo>/scripts/experiments)`, then `from studio import Client, StudioError, api`.
+# A call is validated against the live catalog before any process starts, runs through the wrapper's `studio` template
+# and is recorded once in the session transcript (a `studio` child record with a `client` object); it is never retried.
+CLIENT_PROVIDER = re.compile(r"^(offline|mock|mock:.+|replay:.+)$")  # the catalog's own offline provider forms
+
+
+class StudioError(Exception):
+    """A refused or failed client call: exit (the studio exit code), code (diagnostic code), field (when named)."""
+
+    def __init__(self, exit, code, message, field=None, envelope=None):
+        super().__init__(message)
+        self.exit, self.code, self.field, self.envelope = exit, code, field, envelope
+
+
+@dataclass(frozen=True)
+class Result:
+    """One accepted call: the mg.studio.cli/1 envelope and its revision and content hash."""
+    command_id: str
+    exit: int
+    envelope: dict
+    revision: object
+    content_hash: object
+
+
+class Client:
+    """Typed studio calls recorded in the operator session `session` (out/r6-operator/<session>/ under `root`)."""
+
+    def __init__(self, session, bin=None, sessions=None, root=None, program=None):
+        opts = dict(session=session, bin=bin, sessions=sessions, root=root, program=program)
+        self.opts = {k: str(v) for k, v in opts.items() if v is not None}
+
+    def call(self, command_id, *words, expect=(0,), **params):
+        s, bin_dir, program, catalog = studio_session(self.opts)
+        entry = next((c for c in catalog.get("commands", []) if c.get("id") == command_id), None)
+        tokens = client_tokens(entry["words"] if entry else command_id.split(), words, params)
+        try:
+            if entry is None:
+                raise OpError("usage", "op.usage.unknown_request", f"unknown studio command {command_id}")
+            provider = params.get("provider")
+            if provider is not None and not CLIENT_PROVIDER.match(str(provider)):
+                raise OpError("refused", "op.validation.provider",
+                              "field provider: only offline, mock, mock:<script> or replay:<transcript>")
+            if secret_like(tokens) is not None:
+                raise OpError("validation", "op.validation.secret_like", "an argument looks like a credential")
+            entry, extra_words, rest = studio_request(catalog, tokens, {})
+        except OpError as e:
+            client_rejection(s, e, tokens)
+            field = re.match(r"field ([A-Za-z0-9_-]+):", e.message)
+            code = (catalog.get("invalid_params") or {}).get("exit", EXIT["usage"]) if e.key in ("usage", "validation") \
+                and e.code != "op.validation.secret_like" else EXIT[e.key]
+            raise StudioError(code, e.code, e.message, field.group(1) if field else None) from None
+        with (s.dir / "children.log").open("ab") as f:  # every program start the client makes (unrecorded-call count)
+            f.write(canonical({"command_id": command_id}) + b"\n")
+        rec, out = studio_child(s, bin_dir, program, entry, extra_words, rest)
+        doc = json_out(out)
+        rec["client"] = {"command_id": command_id,
+                         "args_sha256": sha256(canonical({"command": command_id, "words": [str(w) for w in words],
+                                                          "params": {k: plain(v) for k, v in params.items()}})),
+                         "envelope_sha256": sha256(canonical(doc)) if doc is not None else None,
+                         "revision_content_hash": rec["envelope_content_hash"]}
+        s.append([rec])
+        ok = rec["exit"] in expect
+        verdict(s, "studio", "completed" if ok else "step_unexpected_exit", None if ok else len(s.records()))
+        if not ok:
+            err = (doc or {}).get("error") or {}
+            raise StudioError(rec["exit"], err.get("code"), err.get("message") or f"exit {rec['exit']}", None, doc)
+        return Result(command_id, rec["exit"], doc, rec["envelope_revision"], rec["envelope_content_hash"])
+
+
+def plain(v):
+    return v if isinstance(v, (str, int, float, bool, type(None), list, dict)) else str(v)
+
+
+def client_tokens(command_words, words, params):
+    """The studio argv after the program: command words, positional words, then `--name value` (True: a bare flag;
+    False and None: left out; a list: the option once per item; an object: its canonical JSON text)."""
+    tokens = list(command_words) + [str(w) for w in words]
+    for name, value in params.items():
+        option = "--" + name.rstrip("_").replace("_", "-")
+        if value is None or value is False:
+            continue
+        if value is True:
+            tokens.append(option)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                tokens += [option, str(item)]
+        elif isinstance(value, dict):
+            tokens += [option, canonical(value).decode("utf-8")]
+        else:
+            tokens += [option, str(value)]
+    return tokens
+
+
+def client_rejection(s, e, tokens):
+    """A refused client call: one `rejected` record; the anchored request goes to rejected.jsonl so a replay
+    re-validates it (not for credential-like or provider refusals, which a replay reports as withheld)."""
+    s.append([{"kind": "rejected", "verb": "studio", "code": e.code, "arg_index": None}])
+    if e.code not in ("op.validation.secret_like", "op.validation.provider"):
+        head = (s.dir / "chain-head.txt").read_text(encoding="ascii").strip()
+        with (s.dir / "rejected.jsonl").open("ab") as f:
+            f.write(canonical({"record_sha256": head, "verb": "studio", "argv": [s.anchor(a) for a in tokens]}) + b"\n")
+
+
+def given(names):
+    """The arguments a generated wrapper received (None left out; `from_` is the parameter `from`), host options kept."""
+    out = {k.rstrip("_") if keyword.iskeyword(k.rstrip("_")) else k: v for k, v in names.items()
+           if k not in ("client", "words", "host") and v is not None}
+    return dict(out, **names.get("host", {}))
+
+
+API_BEGIN, API_END = "# BEGIN generated studio api", "# END generated studio api"
+
+PY_TYPES = {"string": "str", "integer": "int", "number": "float", "boolean": "bool", "array": "list", "object": "dict"}
+
+
+def api_block(catalog):
+    """The wrapper block: one static function per catalogued command (sorted ids); `args` become positional words."""
+    lines = [API_BEGIN + " (python -I scripts/experiments/studio.py client-api write --bin DIR; do not edit)",
+             "class api:", '    """api.<command>(client, *words, <params>, **host options) -> Result; see Client.call."""']
+    for c in sorted(catalog.get("commands", []), key=lambda c: c["id"]):
+        props = (c.get("params_schema") or {}).get("properties", {})
+        parts = ["client", "*words"]
+        for name in sorted(props):
+            if name == "args":
+                continue
+            t = props[name].get("type")
+            t = PY_TYPES.get(t[0] if isinstance(t, list) else t, "object")
+            parts.append(f"{name}_: {t} = None" if keyword.iskeyword(name) else f"{name}: {t} = None")
+        parts.append("**host")
+        fn = re.sub(r"[^a-z0-9]+", "_", c["id"].lower()).strip("_")
+        lines += ["", "    @staticmethod"] + wrap_def(f"    def {fn}(", parts, ") -> Result:")
+        lines.append(f"        return client.call({json.dumps(c['id'])}, *words, **given(locals()))")
+    return "\n".join(lines + [API_END]) + "\n"
+
+
+def wrap_def(head, parts, tail, width=120):
+    lines, line = [], head
+    for i, part in enumerate(parts):
+        piece = part + (", " if i + 1 < len(parts) else tail)
+        if len(line) + len(piece.rstrip()) > width and line.strip() != head.strip():
+            lines.append(line.rstrip())
+            line = " " * len(head) + piece
+        else:
+            line += piece
+    return lines + [line]
+
+
+def client_api(argv):
+    """`client-api write|check --bin DIR [--program P]`: regenerate or compare the wrapper block from the live catalog."""
+    opts, pos = parse_options(argv, {"bin": "value", "program": "value"})
+    if pos not in (["write"], ["check"]) or not opts.get("bin"):
+        raise OpError("usage", "op.usage.client_api", "usage: studio.py client-api write|check --bin DIR [--program P]")
+    bin_dir = Path(opts["bin"]).resolve()
+    program = program_for(bin_dir, opts.get("program"))
+    proc = subprocess.run(fill("catalog", {"bin": str(bin_dir), "program": exe(program)}), capture_output=True,
+                          env=qt_env(bin_dir), timeout=CHILD_TIMEOUT, shell=False)
+    catalog = (json_out(proc.stdout) or {}).get("result")
+    if not isinstance(catalog, dict):
+        raise OpError("io", "op.io.catalog", "the studio catalog could not be read")
+    path = Path(__file__).resolve()
+    text = path.read_text(encoding="utf-8")
+    start = text.find("\n" + API_BEGIN) + 1  # the markers start a line (the constants above do not)
+    end = text.find("\n" + API_END, start) + 1
+    if start <= 0 or end <= 0:
+        raise OpError("io", "op.io.api_markers", "the generated block markers are missing from studio.py")
+    end += len(API_END) + 1
+    fresh = api_block(catalog)
+    ids = sorted(c["id"] for c in catalog.get("commands", []))
+    if pos == ["write"]:
+        path.write_bytes((text[:start] + fresh + text[end:]).encode("utf-8"))
+    equal = text[start:end] == fresh
+    return {"action": pos[0], "commands": len(ids), "wrappers": fresh.count("    @staticmethod"),
+            "equal": equal or pos == ["write"]}
+
+
+# BEGIN generated studio api (python -I scripts/experiments/studio.py client-api write --bin DIR; do not edit)
+class api:
+    """api.<command>(client, *words, <params>, **host options) -> Result; see Client.call."""
+
+    @staticmethod
+    def adherence(client, *words, branch: str = None, brief: str = None, plan: str = None, **host) -> Result:
+        return client.call("adherence", *words, **given(locals()))
+
+    @staticmethod
+    def album_add_track(client, *words, album_base: str = None, id: str = None, mgl: str = None, reason: str = None,
+                        slot: str = None, title: str = None, **host) -> Result:
+        return client.call("album add-track", *words, **given(locals()))
+
+    @staticmethod
+    def album_arc(client, *words, album: str = None, order_profile: str = None, **host) -> Result:
+        return client.call("album arc", *words, **given(locals()))
+
+    @staticmethod
+    def album_check(client, *words, album_revision: str = None, **host) -> Result:
+        return client.call("album check", *words, **given(locals()))
+
+    @staticmethod
+    def album_create(client, *words, file: str = None, keys: str = None, reason: str = None, title: str = None,
+                     **host) -> Result:
+        return client.call("album create", *words, **given(locals()))
+
+    @staticmethod
+    def album_duplicates(client, *words, album: str = None, **host) -> Result:
+        return client.call("album duplicates", *words, **given(locals()))
+
+    @staticmethod
+    def album_export(client, *words, album_revision: str = None, out: str = None, overwrite: bool = None,
+                     **host) -> Result:
+        return client.call("album export", *words, **given(locals()))
+
+    @staticmethod
+    def album_motif_map(client, *words, album: str = None, **host) -> Result:
+        return client.call("album motif-map", *words, **given(locals()))
+
+    @staticmethod
+    def album_order(client, *words, album_base: str = None, apply: bool = None, reason: str = None, **host) -> Result:
+        return client.call("album order", *words, **given(locals()))
+
+    @staticmethod
+    def album_relations(client, *words, album_revision: str = None, plan: str = None, **host) -> Result:
+        return client.call("album relations", *words, **given(locals()))
+
+    @staticmethod
+    def album_sequence(client, *words, album: str = None, order_profile: str = None, **host) -> Result:
+        return client.call("album sequence", *words, **given(locals()))
+
+    @staticmethod
+    def analyze(client, *words, all: bool = None, branch: str = None, mgl: str = None, revision: str = None,
+                seeds: str = None, **host) -> Result:
+        return client.call("analyze", *words, **given(locals()))
+
+    @staticmethod
+    def analyze_seeds(client, *words, branch: str = None, n: str = None, spec: str = None, **host) -> Result:
+        return client.call("analyze seeds", *words, **given(locals()))
+
+    @staticmethod
+    def audit_export(client, *words, audit: str = None, out: str = None, overwrite: bool = None, prices: list = None,
+                     **host) -> Result:
+        return client.call("audit export", *words, **given(locals()))
+
+    @staticmethod
+    def bench_run(client, *words, grid: str = None, iterations: int = None, merge: list = None, out: str = None,
+                  overwrite: bool = None, warmup: int = None, **host) -> Result:
+        return client.call("bench run", *words, **given(locals()))
+
+    @staticmethod
+    def branch_create(client, *words, branch: str = None, from_: str = None, kind: str = None, name: str = None,
+                      **host) -> Result:
+        return client.call("branch create", *words, **given(locals()))
+
+    @staticmethod
+    def branch_diff(client, *words, branch: str = None, from_: str = None, to: str = None, **host) -> Result:
+        return client.call("branch diff", *words, **given(locals()))
+
+    @staticmethod
+    def branch_list(client, *words, branch: str = None, **host) -> Result:
+        return client.call("branch list", *words, **given(locals()))
+
+    @staticmethod
+    def branch_merge(client, *words, accept_semantic: bool = None, branch: str = None, from_: str = None,
+                     **host) -> Result:
+        return client.call("branch merge", *words, **given(locals()))
+
+    @staticmethod
+    def branch_promote(client, *words, branch: str = None, candidate: str = None, hash: str = None,
+                       promote: bool = None, **host) -> Result:
+        return client.call("branch promote", *words, **given(locals()))
+
+    @staticmethod
+    def branch_switch(client, *words, branch: str = None, **host) -> Result:
+        return client.call("branch switch", *words, **given(locals()))
+
+    @staticmethod
+    def budget_check(client, *words, max_tokens: int = None, model: str = None, prompt: str = None,
+                     provider: str = None, session: str = None, **host) -> Result:
+        return client.call("budget check", *words, **given(locals()))
+
+    @staticmethod
+    def budget_set(client, *words, max_cost_usd: float = None, max_input_tokens: int = None,
+                   max_output_tokens: int = None, max_requests: int = None, session: str = None, **host) -> Result:
+        return client.call("budget set", *words, **given(locals()))
+
+    @staticmethod
+    def budget_show(client, *words, session: str = None, **host) -> Result:
+        return client.call("budget show", *words, **given(locals()))
+
+    @staticmethod
+    def consent_record(client, *words, i_agree: bool = None, scope: str = None, **host) -> Result:
+        return client.call("consent record", *words, **given(locals()))
+
+    @staticmethod
+    def consent_show(client, *words, **host) -> Result:
+        return client.call("consent show", *words, **given(locals()))
+
+    @staticmethod
+    def critique_list(client, *words, critic: str = None, **host) -> Result:
+        return client.call("critique list", *words, **given(locals()))
+
+    @staticmethod
+    def critique_run(client, *words, branch: str = None, critic: str = None, provider: str = None, revision: str = None,
+                     role: str = None, **host) -> Result:
+        return client.call("critique run", *words, **given(locals()))
+
+    @staticmethod
+    def critique_show(client, *words, **host) -> Result:
+        return client.call("critique show", *words, **given(locals()))
+
+    @staticmethod
+    def do(client, *words, branch: str = None, command: str = None, params: dict = None, **host) -> Result:
+        return client.call("do", *words, **given(locals()))
+
+    @staticmethod
+    def edit_apply(client, *words, branch: str = None, ops: str = None, **host) -> Result:
+        return client.call("edit apply", *words, **given(locals()))
+
+    @staticmethod
+    def export(client, *words, branch: str = None, format: str = None, out: str = None, overwrite: bool = None,
+               revision: str = None, **host) -> Result:
+        return client.call("export", *words, **given(locals()))
+
+    @staticmethod
+    def history_list(client, *words, branch: str = None, limit: str = None, **host) -> Result:
+        return client.call("history list", *words, **given(locals()))
+
+    @staticmethod
+    def history_search(client, *words, author: str = None, before: str = None, branch: str = None, decision: str = None,
+                       instrument: str = None, limit: str = None, model: str = None, provider: str = None,
+                       role: str = None, section: str = None, since: str = None, until: str = None, **host) -> Result:
+        return client.call("history search", *words, **given(locals()))
+
+    @staticmethod
+    def info(client, *words, branch: str = None, **host) -> Result:
+        return client.call("info", *words, **given(locals()))
+
+    @staticmethod
+    def keys_add(client, *words, cap_usd: float = None, key_from: str = None, ledger: str = None,
+                 owner_override: bool = None, **host) -> Result:
+        return client.call("keys add", *words, **given(locals()))
+
+    @staticmethod
+    def keys_caps(client, *words, cap_usd: float = None, clear_exhausted: bool = None, combined_usd: float = None,
+                  ledger: str = None, owner_override: bool = None, **host) -> Result:
+        return client.call("keys caps", *words, **given(locals()))
+
+    @staticmethod
+    def keys_list(client, *words, ledger: str = None, **host) -> Result:
+        return client.call("keys list", *words, **given(locals()))
+
+    @staticmethod
+    def keys_remove(client, *words, ledger: str = None, **host) -> Result:
+        return client.call("keys remove", *words, **given(locals()))
+
+    @staticmethod
+    def lab_arm(client, *words, arm: str = None, branch: str = None, budget: str = None, genre_hint: str = None,
+                out: str = None, overwrite: bool = None, prompt: str = None, prompt_id: str = None, prompts: str = None,
+                replay: str = None, tempo_hint: str = None, **host) -> Result:
+        return client.call("lab arm", *words, **given(locals()))
+
+    @staticmethod
+    def lab_critic_ablation(client, *words, branch: str = None, budget: str = None, compile_seed: str = None,
+                            seeds: str = None, song: str = None, **host) -> Result:
+        return client.call("lab critic-ablation", *words, **given(locals()))
+
+    @staticmethod
+    def lab_critique_loop(client, *words, branch: str = None, budget: str = None, compile_seed: str = None,
+                          mode: str = None, rounds: str = None, song: str = None, **host) -> Result:
+        return client.call("lab critique-loop", *words, **given(locals()))
+
+    @staticmethod
+    def lab_detect(client, *words, branch: str = None, compile_seed: str = None, detector: str = None,
+                   labels: str = None, motif_bar: str = None, motif_bars: str = None, motif_track: str = None,
+                   song: str = None, **host) -> Result:
+        return client.call("lab detect", *words, **given(locals()))
+
+    @staticmethod
+    def lab_plant(client, *words, branch: str = None, compile_seed: str = None, labels_out: str = None,
+                  level: str = None, out: str = None, overwrite: bool = None, song: str = None, song_id: str = None,
+                  transform: str = None, **host) -> Result:
+        return client.call("lab plant", *words, **given(locals()))
+
+    @staticmethod
+    def lab_qd(client, *words, branch: str = None, compile_seed: str = None, evaluations: str = None,
+               method: str = None, song: str = None, **host) -> Result:
+        return client.call("lab qd", *words, **given(locals()))
+
+    @staticmethod
+    def lab_rank(client, *words, branch: str = None, compile_seed: str = None, objectives: str = None, pool: str = None,
+                 ranker: str = None, **host) -> Result:
+        return client.call("lab rank", *words, **given(locals()))
+
+    @staticmethod
+    def lab_retry(client, *words, automatic: str = None, branch: str = None, max: str = None, script: str = None,
+                  **host) -> Result:
+        return client.call("lab retry", *words, **given(locals()))
+
+    @staticmethod
+    def lock_add(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
+                 lock: str = None, notes: str = None, reason: str = None, section: str = None, start_bar: str = None,
+                 track: str = None, tracks: str = None, **host) -> Result:
+        return client.call("lock add", *words, **given(locals()))
+
+    @staticmethod
+    def lock_list(client, *words, branch: str = None, revision: str = None, **host) -> Result:
+        return client.call("lock list", *words, **given(locals()))
+
+    @staticmethod
+    def lock_remove(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
+                    lock: str = None, notes: str = None, reason: str = None, section: str = None, start_bar: str = None,
+                    track: str = None, tracks: str = None, **host) -> Result:
+        return client.call("lock remove", *words, **given(locals()))
+
+    @staticmethod
+    def metrics(client, *words, branch: str = None, mgl: str = None, revision: str = None, seeds: str = None,
+                **host) -> Result:
+        return client.call("metrics", *words, **given(locals()))
+
+    @staticmethod
+    def metrics_card(client, *words, all: bool = None, id: str = None, markdown: str = None, overwrite: bool = None,
+                     results: str = None, **host) -> Result:
+        return client.call("metrics card", *words, **given(locals()))
+
+    @staticmethod
+    def mgl_diagnostics(client, *words, explain: str = None, list: bool = None, **host) -> Result:
+        return client.call("mgl diagnostics", *words, **given(locals()))
+
+    @staticmethod
+    def mgl_fuzz(client, *words, cases: str = None, mgl: str = None, mode: str = None, seed: str = None,
+                 **host) -> Result:
+        return client.call("mgl fuzz", *words, **given(locals()))
+
+    @staticmethod
+    def mgl_grammar(client, *words, format: str = None, **host) -> Result:
+        return client.call("mgl grammar", *words, **given(locals()))
+
+    @staticmethod
+    def mgl_repair(client, *words, info: str = None, mgl: str = None, provider: str = None, **host) -> Result:
+        return client.call("mgl repair", *words, **given(locals()))
+
+    @staticmethod
+    def mgl_roundtrip(client, *words, mgl: str = None, **host) -> Result:
+        return client.call("mgl roundtrip", *words, **given(locals()))
+
+    @staticmethod
+    def mgl_validate(client, *words, fixes: bool = None, mgl: str = None, **host) -> Result:
+        return client.call("mgl validate", *words, **given(locals()))
+
+    @staticmethod
+    def plan_apply(client, *words, branch: str = None, mgl: str = None, replace: bool = None, **host) -> Result:
+        return client.call("plan apply", *words, **given(locals()))
+
+    @staticmethod
+    def plan_diff(client, *words, branch: str = None, mgl: str = None, **host) -> Result:
+        return client.call("plan diff", *words, **given(locals()))
+
+    @staticmethod
+    def plan_lint(client, *words, mgl: str = None, **host) -> Result:
+        return client.call("plan lint", *words, **given(locals()))
+
+    @staticmethod
+    def plan_show(client, *words, branch: str = None, revision: str = None, **host) -> Result:
+        return client.call("plan show", *words, **given(locals()))
+
+    @staticmethod
+    def proposals_accept(client, *words, base: str = None, **host) -> Result:
+        return client.call("proposals accept", *words, **given(locals()))
+
+    @staticmethod
+    def proposals_list(client, *words, state: str = None, **host) -> Result:
+        return client.call("proposals list", *words, **given(locals()))
+
+    @staticmethod
+    def proposals_reject(client, *words, reason: str = None, **host) -> Result:
+        return client.call("proposals reject", *words, **given(locals()))
+
+    @staticmethod
+    def proposals_show(client, *words, **host) -> Result:
+        return client.call("proposals show", *words, **given(locals()))
+
+    @staticmethod
+    def provider_list(client, *words, **host) -> Result:
+        return client.call("provider list", *words, **given(locals()))
+
+    @staticmethod
+    def provider_select(client, *words, provider: str = None, **host) -> Result:
+        return client.call("provider select", *words, **given(locals()))
+
+    @staticmethod
+    def provider_send(client, *words, max_tokens: int = None, model: str = None, out: str = None,
+                      overwrite: bool = None, prompt: str = None, provider: str = None, session: str = None,
+                      **host) -> Result:
+        return client.call("provider send", *words, **given(locals()))
+
+    @staticmethod
+    def provider_show(client, *words, **host) -> Result:
+        return client.call("provider show", *words, **given(locals()))
+
+    @staticmethod
+    def replay(client, *words, branch: str = None, transcript: str = None, **host) -> Result:
+        return client.call("replay", *words, **given(locals()))
+
+    @staticmethod
+    def reproduce(client, *words, branch: str = None, expect_sha256: str = None, mgl: str = None, recorded: str = None,
+                  revision: str = None, **host) -> Result:
+        return client.call("reproduce", *words, **given(locals()))
+
+    @staticmethod
+    def revision_restore(client, *words, branch: str = None, reason: str = None, target: str = None, **host) -> Result:
+        return client.call("revision restore", *words, **given(locals()))
+
+    @staticmethod
+    def revision_show(client, *words, branch: str = None, revision: str = None, **host) -> Result:
+        return client.call("revision show", *words, **given(locals()))
+
+    @staticmethod
+    def role_list(client, *words, **host) -> Result:
+        return client.call("role list", *words, **given(locals()))
+
+    @staticmethod
+    def role_run(client, *words, events: bool = None, max_turns: int = None, provider: str = None, task: str = None,
+                 **host) -> Result:
+        return client.call("role run", *words, **given(locals()))
+
+    @staticmethod
+    def role_show(client, *words, **host) -> Result:
+        return client.call("role show", *words, **given(locals()))
+
+    @staticmethod
+    def run(client, *words, atomic: bool = None, branch: str = None, continue_on_error: bool = None,
+            overwrite: bool = None, script: str = None, transcript: str = None, **host) -> Result:
+        return client.call("run", *words, **given(locals()))
+
+    @staticmethod
+    def screen(client, *words, branch: str = None, references: str = None, threshold: str = None, **host) -> Result:
+        return client.call("screen", *words, **given(locals()))
+
+    @staticmethod
+    def snapshot(client, *words, branch: str = None, format: str = None, out: str = None, overwrite: bool = None,
+                 revision: str = None, **host) -> Result:
+        return client.call("snapshot", *words, **given(locals()))
+
+    @staticmethod
+    def song_create(client, *words, abandon_uncertain: bool = None, approve: bool = None, branch: str = None,
+                    brief: str = None, fallback: str = None, model: str = None, out: str = None, overwrite: bool = None,
+                    plan_out: str = None, provider: str = None, resume: bool = None, session: str = None,
+                    until: str = None, **host) -> Result:
+        return client.call("song create", *words, **given(locals()))
+
+    @staticmethod
+    def song_status(client, *words, branch: str = None, brief: str = None, **host) -> Result:
+        return client.call("song status", *words, **given(locals()))
+
+    @staticmethod
+    def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,
+                     **host) -> Result:
+        return client.call("theory check", *words, **given(locals()))
+
+    @staticmethod
+    def theory_export_notes(client, *words, branch: str = None, humanize: str = None, out: str = None,
+                            overwrite: bool = None, passage_id: str = None, **host) -> Result:
+        return client.call("theory export-notes", *words, **given(locals()))
+
+    @staticmethod
+    def theory_key(client, *words, bass_weight: str = None, branch: str = None, mode: str = None, profile: str = None,
+                   **host) -> Result:
+        return client.call("theory key", *words, **given(locals()))
+
+    @staticmethod
+    def toolsafety_audit(client, *words, **host) -> Result:
+        return client.call("toolsafety audit", *words, **given(locals()))
+
+    @staticmethod
+    def toolsafety_fuzz(client, *words, per_tool: int = None, tools: str = None, **host) -> Result:
+        return client.call("toolsafety fuzz", *words, **given(locals()))
+
+    @staticmethod
+    def toolsafety_inject(client, *words, ablation: str = None, arm: str = None, **host) -> Result:
+        return client.call("toolsafety inject", *words, **given(locals()))
+
+    @staticmethod
+    def toolsafety_limits(client, *words, **host) -> Result:
+        return client.call("toolsafety limits", *words, **given(locals()))
+
+    @staticmethod
+    def toolsafety_propose_only(client, *words, role: str = None, **host) -> Result:
+        return client.call("toolsafety propose-only", *words, **given(locals()))
+
+    @staticmethod
+    def validity_levels(client, *words, branch: str = None, construct: str = None, levels: str = None,
+                        metrics: str = None, **host) -> Result:
+        return client.call("validity levels", *words, **given(locals()))
+
+    @staticmethod
+    def validity_matrix(client, *words, branch: str = None, metrics: str = None, **host) -> Result:
+        return client.call("validity matrix", *words, **given(locals()))
+
+    @staticmethod
+    def validity_metamorphic(client, *words, branch: str = None, cases: str = None, component: str = None,
+                             metrics: str = None, out: str = None, overwrite: bool = None, relation: str = None,
+                             **host) -> Result:
+        return client.call("validity metamorphic", *words, **given(locals()))
+# END generated studio api
+
+
+# ------------------------------------------------------------------------------------------------ experiments (MG-752)
+EXPERIMENTS_DIR = "docs/lab/experiments"  # research-owned; the scaffold writes there only when a session calls it
+EXPERIMENT_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+LOCK_SCHEMA = "mg.r6.experiment.lock/1"
+PREREG_FIELDS = ("Research question", "Claims and reasons", "Evidence weight", "Claim family (Holm)",
+                 "Claim reasons it may move", "Features", "Design (arms, baselines, ablations)",
+                 "Build configuration per arm", "Units, sample size and power or precision", "Primary metric",
+                 "Secondary metrics", "Analysis plan", "Methods (R6-127 ids)", "Fallback method", "Support predicate",
+                 "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class", "Falsifier",
+                 "Back to the paper if supported", "Back to the paper if null", "Back to the paper if contrary")
+RUN_TEMPLATE = '''"""Experiment {name}: `python -I run.py --bin <studio binary folder>` (offline; writes results/result.json).
+
+Reads only the files listed in fixtures.json; every studio call goes through the recorded client."""
+import json
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]  # <repo>/docs/lab/experiments/{name}
+sys.path.insert(0, os.environ.get("MG_EXPERIMENTS") or str(ROOT / "scripts" / "experiments"))
+from studio import Client, api  # noqa: E402
+
+
+def main(argv):
+    bin_dir = argv[argv.index("--bin") + 1] if "--bin" in argv else None
+    client = Client(session="exp-{name}", bin=bin_dir, root=str(ROOT))
+    rows = []
+    for f in json.loads((HERE / "fixtures.json").read_text(encoding="utf-8"))["fixtures"]:
+        if not f["path"].endswith((".mgl", ".mid", ".midi", ".mgproj")):
+            continue  # not a song (a mock provider script, a brief)
+        r = api.info(client, input=str(ROOT / f["path"]))
+        rows.append({{"path": f["path"], "content_hash": r.content_hash}})
+    (HERE / "results").mkdir(exist_ok=True)
+    (HERE / "results" / "result.json").write_text(json.dumps({{"rows": rows}}, indent=2, sort_keys=True) + "\\n",
+                                                  encoding="utf-8")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+'''
+EXP_OPTIONS = {"root": "value"}
+
+
+def experiment_dir(tokens, verb):
+    opts, pos = parse_options(tokens, EXP_OPTIONS)
+    if len(pos) != 1 or not EXPERIMENT_NAME.match(pos[0]):
+        raise OpError("refused", "op.scaffold.name", f"op {verb} takes one name of letters a-z, digits and '-'")
+    root = Path(opts.get("root") or REPO).resolve()
+    return root, pos[0], root / EXPERIMENTS_DIR / pos[0]
+
+
+def op_new_experiment(tokens):
+    root, name, folder = experiment_dir(tokens, "new-experiment")
+    if folder.exists():
+        raise OpError("refused", "op.scaffold.name", f"experiment {name} exists; nothing was written")
+    (folder / "results").mkdir(parents=True)
+    prereg = [f"# Experiment {name} (draft preregistration)", "",
+              "Fill every field, then run `op freeze`. Cost class must be offline.", ""]
+    (folder / "prereg.md").write_text("\n".join(prereg + [f"- **{f}**: " for f in PREREG_FIELDS]) + "\n", encoding="utf-8")
+    (folder / "run.py").write_text(RUN_TEMPLATE.format(name=name), encoding="utf-8")
+    (folder / "fixtures.json").write_text(json.dumps({"fixtures": []}, indent=2) + "\n", encoding="utf-8")
+    return {"name": name, "folder": folder.relative_to(root).as_posix(),
+            "files": ["prereg.md", "run.py", "fixtures.json", "results/"], "fields": len(PREREG_FIELDS)}
+
+
+def prereg_fields(text):
+    found = {}
+    for line in text.splitlines():
+        m = re.match(r"^- \*\*(.+?)\*\*:(.*)$", line)
+        if m:
+            found[m.group(1)] = m.group(2).strip()
+    return found
+
+
+def op_freeze(tokens):
+    """Integrity refusals (exit 7) first, then the reproducibility lint (recorded, never refusing), then the lock."""
+    root, name, folder = experiment_dir(tokens, "freeze")
+    if not (folder / "prereg.md").is_file():
+        raise OpError("io", "op.io.no_experiment", f"no experiment {name}")
+    if (folder / "prereg.lock.json").exists():
+        raise OpError("refused", "op.freeze.frozen", f"experiment {name} is frozen; a frozen entry never changes")
+    fields = prereg_fields((folder / "prereg.md").read_text(encoding="utf-8"))
+    for f in PREREG_FIELDS:
+        if not fields.get(f):
+            raise OpError("refused", "op.freeze.field_missing", f"field {f}: empty or missing")
+    if fields["Cost class"] != "offline":
+        raise OpError("refused", "op.freeze.cost_not_offline", f"field Cost class: {fields['Cost class']} is not offline")
+    fixtures = json.loads((folder / "fixtures.json").read_text(encoding="utf-8")).get("fixtures", [])
+    for fx in fixtures:
+        if file_sha(root / fx["path"]) != fx.get("sha256"):
+            raise OpError("refused", "op.freeze.fixture_hash", f"fixture {fx['path']}: sha256 differs or file missing")
+    lock = {"schema": LOCK_SCHEMA, "name": name, "prereg_sha256": file_sha(folder / "prereg.md"),
+            "run_sha256": file_sha(folder / "run.py"), "fixtures_sha256": file_sha(folder / "fixtures.json"),
+            "lint": lint_experiment(folder, root, [fx["path"] for fx in fixtures])}
+    (folder / "prereg.lock.json").write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return lock
+
+
+# Reproducibility lint (owner 2026-12-03: it reports, it never refuses): rule ids and what each looks for.
+WALL_CLOCK = {("time", "time"), ("time", "time_ns"), ("datetime", "now"), ("datetime", "utcnow"), ("date", "today")}
+NETWORK_MODULES = {"subprocess", "socket", "urllib", "http", "ftplib", "smtplib", "requests"}
+
+
+def lint_experiment(folder, root, listed):
+    files, todo = [], ["run.py"]
+    while todo:  # run.py and the modules of the experiment folder it imports
+        name = todo.pop()
+        if name in files or not (folder / name).is_file():
+            continue
+        files.append(name)
+        for node in ast.walk(ast.parse((folder / name).read_text(encoding="utf-8"))):
+            mods = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+                [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
+            todo += [m.split(".")[0] + ".py" for m in mods]
+    listed = {(root / p).resolve() for p in listed}
+    found = []
+    for name in files:
+        found += [{"rule": r, "file": name, "line": n} for r, n in lint_file(folder / name, folder, listed)]
+    return sorted(found, key=lambda x: (x["file"], x["line"], x["rule"]))
+
+
+def lint_file(path, folder, listed):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    seeded = any(isinstance(n, ast.Call) and dotted(n.func) == "random.seed" and n.args for n in ast.walk(tree))
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            mods = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module or ""]
+            if any(m.split(".")[0] in NETWORK_MODULES for m in mods):
+                yield "subprocess-or-socket", n.lineno
+        if not isinstance(n, (ast.Call, ast.For, ast.comprehension)):
+            continue
+        if isinstance(n, (ast.For, ast.comprehension)):
+            it = n.iter
+            if isinstance(it, (ast.Set, ast.SetComp)) or isinstance(it, ast.Call) and dotted(it.func) in ("set", "frozenset"):
+                yield "hash-order", getattr(n, "lineno", getattr(it, "lineno", 0))
+            continue
+        name = dotted(n.func)
+        parts = tuple(name.split(".")[-2:])
+        if name.startswith("random.") and name not in ("random.seed", "random.Random") and not seeded or \
+                name == "random.Random" and not n.args:
+            yield "unseeded-random", n.lineno
+        if parts in WALL_CLOCK:
+            yield "wall-clock", n.lineno
+        if name in ("os.system", "os.popen"):
+            yield "subprocess-or-socket", n.lineno
+        if name == "hash":
+            yield "hash-order", n.lineno
+        if name in ("open", "Path", "pathlib.Path") and n.args and isinstance(n.args[0], ast.Constant) \
+                and isinstance(n.args[0].value, str) and (folder / n.args[0].value).resolve() not in listed \
+                and not (folder / n.args[0].value).resolve().is_relative_to(folder):
+            yield "unlisted-read", n.lineno
+
+
+def dotted(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return dotted(node.value) + "." + node.attr
+    return ""
+
+
+VERBS = {"plan": op_plan, "run": op_run, "studio": op_studio, "status": op_status, "verify": op_verify,
+         "replay": op_replay, "report": op_report, "new-experiment": op_new_experiment, "freeze": op_freeze}
+
+
 def emit(doc, stream=sys.stdout):
     stream.write(json.dumps(doc, sort_keys=True) + "\n")
 
@@ -1079,6 +1913,8 @@ def main(argv):
     if len(argv) >= 2 and argv[0] == "replay":  # alias: studio.py replay <session>/transcript.jsonl [options]
         transcript = Path(argv[1]).resolve()
         argv = ["op", "replay", "--session", transcript.parent.name, "--sessions", str(transcript.parent.parent)] + argv[2:]
+    if argv[:1] == ["client-api"]:
+        argv = ["op", "client-api"] + argv[1:]
     if len(argv) < 2 or argv[0] != "op":
         emit({"schema": OUTPUT_SCHEMA, "verb": None, "ok": False,
               "error": {"code": "op.usage.verb", "message": "usage: studio.py op <verb> ..."}})
@@ -1089,6 +1925,10 @@ def main(argv):
         if position is not None:
             raise OpError("validation", "op.validation.secret_like",
                           f"argument {position} looks like a credential; nothing was started and its value was not recorded")
+        if verb == "client-api":
+            result = client_api(argv[2:])
+            emit({"schema": OUTPUT_SCHEMA, "verb": verb, "ok": True, "result": result})
+            return EXIT["ok"] if result["equal"] else EXIT["internal"]
         if verb not in VERBS:
             raise OpError("usage", "op.usage.unknown_verb", f"unknown verb {verb}; verbs: {', '.join(VERBS)}")
         result = VERBS[verb](argv[2:])

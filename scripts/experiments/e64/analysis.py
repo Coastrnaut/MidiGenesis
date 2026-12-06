@@ -4,19 +4,24 @@ run_experiment.py.
 A check on a frozen set: the 24 R6-004 main songs, every registered metric from `studio analyze --all` (R6-069, the
 R6-005 registry report). Null control per song: the project round trip (`studio export --format mgproj`, re-imported by
 `analyze`) must equal the song, and the SMF round trip (export as SMF, re-import and export again) must equal the first
-SMF. The first crossing from plan text to SMF drops the chord map and section plan, which SMF cannot carry: it is
-described as format loss, never counted. Primary: distinct metrics that move under the null control on any song
-(invariant 0). Perturbations: three kinds x three strengths written as SMF from the first SMF's notes (smf.write);
+SMF. Format loss (research ruling 2026-12-06, docs/lab/paper/v2/deviation-log.md, frozen before any arm runs): a
+metric counts as format loss only on the one crossing from plan text to SMF, and only when its value becomes unknown
+there or its R6-006 card (`studio metrics card --all`) names the chord map or the section plan as an input; the card
+list is written to perturbations.json before any arm runs and every format-loss metric is named with its count. Any
+other move on that crossing is a violation, and so is any move in the SMF-to-SMF or the project round trip. Primary:
+distinct metrics with a violation on any song (invariant 0). Perturbations: three kinds x three strengths written as SMF from the first SMF's notes (smf.write);
 a writer identity (the notes re-written unchanged) must move no metric first. Secondaries, descriptive: per kind and
 expected metric the share of songs with a monotone response and Spearman(strength level, |change|); unexpected movers.
 Counts, proportions and Spearman values only: no test, no interval, no p.
 
-Outcome (spec FR-007): contrary on any metric that moves under the null control (named, invalid until fixed);
+Outcome (spec FR-007): contrary on any null-control violation (metric named, invalid until fixed);
 otherwise not_estimable when a cell is not observed (coverage table); support otherwise. E64 has no null rule.
 """
 import json
+import hashlib
 import math
 import random
+import re
 
 import smf
 import stats
@@ -25,6 +30,9 @@ SONGS = [f"main-{n:02d}" for n in range(1, 25)]
 SEED = 20261203
 SONG_DIR = "tests/fixtures/r6/main/songs"
 DRUM_CHANNEL = 9
+# The card text that names the chord map or the section plan as an input (definition formula, scope, unknown_when).
+CARD_INPUT = re.compile(r"chord[ -]map|chord span|chord event|chord sounding|chords? start|last chord|\bsections?\b|"
+                        r"section ENERGY|planned energy", re.I)
 # Frozen before the run (E64: "the metrics expected to move listed per perturbation before the run").
 KINDS = {
     "displace": {"strengths": [0.05, 0.15, 0.30],
@@ -46,6 +54,21 @@ KINDS = {
 def discover(catalog):
     ids = {c.get("id") for c in (catalog or {}).get("result", {}).get("commands", [])}
     return {"analyze", "export"} <= ids
+
+
+def card_inputs(ctx):
+    """{metric: the card fields that name the chord map or section plan} from `studio metrics card --all`, or None."""
+    code, env = ctx.studio("release", "midigenesis_ws", ["metrics", "card", "--all"])
+    cards = (((env or {}).get("result") or {}).get("cards")) if code == 0 else None
+    if not isinstance(cards, list):
+        return None
+    named = {}
+    for c in cards:
+        d = c.get("definition") or {}
+        hits = [k for k in ("formula", "scope", "unknown_when") if CARD_INPUT.search(str(d.get(k, "")))]
+        if hits and c.get("id"):
+            named[c["id"]] = hits
+    return dict(sorted(named.items()))
 
 
 def studio(ctx, unit, args):
@@ -126,7 +149,7 @@ def change(a, b, metric):
     return abs(y - x) if isinstance(x, (int, float)) and isinstance(y, (int, float)) else None
 
 
-def song_cells(ctx, number, song_id):
+def song_cells(ctx, number, song_id, named):
     """Null cell and nine perturbation cells of one song."""
     src = ctx.root / SONG_DIR / f"{song_id}.mgl"
     work = ctx.out_dir / "songs-e64" / song_id
@@ -142,8 +165,10 @@ def song_cells(ctx, number, song_id):
     if v2 is None:
         null["status"] = st_v2
         return cells + [{"song": song_id, "arm": f"{k}-{s}", "status": "not_reached"} for k in KINDS for s in (1, 2, 3)]
-    null.update(moved_project=moved(base, vp), moved_smf=moved(v1, v2),
-                format_loss=[k for k in moved(base, v1) if v1.get(k) is None])
+    crossing = moved(base, v1)
+    loss = [k for k in crossing if v1.get(k) is None or k in named]
+    null.update(moved_project=moved(base, vp), moved_smf=moved(v1, v2), format_loss=loss,
+                moved_crossing=[k for k in crossing if k not in loss])
     song = smf.read(m1.read_bytes())
     ident = work / "writer-identity.mid"
     ident.write_bytes(smf.write(rebuild(song, smf.notes(song))))
@@ -205,34 +230,53 @@ def analyze(ctx):
         ctx.check("analyze_export", "missing", "no studio analyze or export in this build (R6-069)")
         return {"outcome": "not_estimable", "reason": "no `studio analyze` or `studio export` (R6-069) in this build",
                 "coverage": [{"song": s, "arm": a, "status": "no_command"} for s, a in plan]}
+    named = card_inputs(ctx)
+    rule = {"text": "format loss only on the plan-text -> SMF crossing: the value becomes unknown there, or the R6-006 "
+                    "card names the chord map or the section plan as an input; any other move on that crossing, and "
+                    "any move in the SMF -> SMF or the project round trip, is a violation (research ruling 2026-12-06)",
+            "card_input_pattern": CARD_INPUT.pattern, "card_fields": ["formula", "scope", "unknown_when"],
+            "card_inputs": named,
+            "card_inputs_status": "listed" if named is not None else "no `studio metrics card --all`: unknown only"}
+    frozen = {"seed_base": SEED, "rng": "random.Random(seed_base + song number) per cell", "kinds": KINDS,
+              "format_loss_rule": rule}
+    text = json.dumps(frozen, indent=1, sort_keys=True)
+    (ctx.out_dir / "perturbations.json").write_text(text, encoding="utf-8")  # before any arm runs
+    rule = dict(rule, perturbations_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest())
     cells = []
     for number, song_id in enumerate(SONGS, 1):
-        cells += song_cells(ctx, number, song_id)
+        cells += song_cells(ctx, number, song_id, named or {})
     nulls = [c for c in cells if c["arm"] == "null" and c["status"] == "observed"]
-    movers = {}
+    movers, where = {}, {}
     for c in nulls:
-        for m in c["moved_project"] + c["moved_smf"]:
-            movers.setdefault(m, []).append(c["song"])
+        for crossing, ms in (("project", c["moved_project"]), ("smf_to_smf", c["moved_smf"]),
+                             ("plan_to_smf", c["moved_crossing"])):
+            for m in ms:
+                if c["song"] not in movers.setdefault(m, []):
+                    movers[m].append(c["song"])
+                where.setdefault(m, set()).add(crossing)
     loss = {}
     for c in nulls:
         for m in c["format_loss"]:
             loss[m] = loss.get(m, 0) + 1
     rows, unexpected = graded(cells)
-    record = {"seed_base": SEED, "rng": "random.Random(seed_base + song number) per cell", "kinds": KINDS,
+    record = {"perturbations_sha256": rule["perturbations_sha256"],
               "cells": [{k: c[k] for k in c if k != "change"} for c in cells]}
-    (ctx.out_dir / "perturbations.json").write_text(json.dumps(record, indent=1, sort_keys=True), encoding="utf-8")
+    (ctx.out_dir / "cells.json").write_text(json.dumps(record, indent=1, sort_keys=True), encoding="utf-8")
     coverage = [{"song": c["song"], "arm": c["arm"], "status": c["status"]} for c in cells]
     secondary = {"graded": rows, "unexpected": unexpected, "format_loss": dict(sorted(loss.items())),
+                 "format_loss_rule": rule,
                  "writer_moved": sorted({c["song"] for c in nulls if c.get("writer_moved")}),
                  "notes": "Spearman between strength level (1, 2, 3) and |change| over songs x levels; monotone = "
                           "|change| non-decreasing over the levels and above 0 at level 3 (descriptions, no test)"}
-    primary = {"metric": "registry metrics that move under the null control on any song",
-               "estimate": len(movers), "moved_metrics": [{"metric": m, "songs": s} for m, s in sorted(movers.items())],
+    primary = {"metric": "registry metrics with a null-control violation on any song (a move in the project or SMF -> "
+                         "SMF round trip, or a move on the plan -> SMF crossing that is not format loss)",
+               "estimate": len(movers),
+               "moved_metrics": [{"metric": m, "songs": s, "crossings": sorted(where[m])} for m, s in sorted(movers.items())],
                "invalid_until_fixed": sorted(movers), "n_songs": len(nulls),
                "mde": "not_applicable: check on a frozen set (no interval, no p)"}
     res = {"primary": primary, "secondary": secondary, "coverage": coverage}
     if movers:
-        return dict(res, outcome="contrary", reason=f"{len(movers)} metric(s) move under the null control: " +
+        return dict(res, outcome="contrary", reason=f"{len(movers)} metric(s) violate the null control: " +
                     ", ".join(sorted(movers)))
     unobserved = [c for c in coverage if c["status"] != "observed"]
     if unobserved:

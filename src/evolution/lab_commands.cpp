@@ -2,6 +2,7 @@
 #include "midigenesis/evolution/lab_commands.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -13,6 +14,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/development_detector.h"
+#include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/motif_search.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/transform_suite.h"
@@ -144,6 +146,39 @@ Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t see
     return gen::composeSong(r);
 }
 
+namespace {
+// MG-889: the declared key of the constraint set next to the realised song's stored key, the MG-736 notes-only estimate
+// (the module and mode `studio adherence` uses for KeyEvidence::NotesOnly, default profile and input) and the
+// duration-weighted pitch-class histogram of the pitched tracks, so a mode miss can be traced to the notes or to the
+// estimator. Agreement is against the estimate's canonical key; null when either key is missing or undefined.
+Json keyReportJson(const ai::ConstraintSet& cs, const Composition& c) {
+    Json r = Json::object();
+    r["declared"] = cs.key ? Json(ai::describeKey(*cs.key)) : Json();
+    r["stored"] = c.keyDeclared ? Json(ai::describeKey(c.key)) : Json();
+    analysis::KeyOptions o;
+    o.mode = analysis::KeyMode::NotesOnly;
+    const auto est = analysis::estimateKeyWith(c, o);  // default options are valid, so this never refuses
+    r["notes_only"] = est ? analysis::toJson(est.value()) : Json();
+    std::array<double, 12> pc{};
+    double total = 0.0;
+    for (const auto& t : c.tracks) {
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
+        for (const auto& n : t.notes) {
+            const double d = static_cast<double>(n.duration);
+            pc[static_cast<std::size_t>(((n.pitch % 12) + 12) % 12)] += d;
+            total += d;
+        }
+    }
+    Json h = Json::array();
+    for (double v : pc) h.push(total > 0.0 ? std::round(v / total * 1e6) / 1e6 : 0.0);
+    r["pc_histogram"] = h;
+    const bool have = cs.key && est && est.value().defined && est.value().key;
+    r["mode_agrees"] = have ? Json(cs.key->scale == est.value().key->scale) : Json();
+    r["tonic_agrees"] = have ? Json(cs.key->tonic == est.value().key->tonic) : Json();
+    return r;
+}
+}  // namespace
+
 Result<ArmOutput> runArm(const ArmRequest& q) {
     using R = Result<ArmOutput>;
     const auto& names = armNames();
@@ -187,6 +222,7 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     j["bars"] = comp.value().totalBars();
     j["tracks"] = static_cast<std::uint64_t>(comp.value().tracks.size());
     j["notes"] = noteCount(comp.value());
+    if (q.keyReport) j["key_report"] = keyReportJson(cs, comp.value());
     Json m = Json::object();
     m["arm"] = q.arm;
     m["prompt"] = q.prompt;

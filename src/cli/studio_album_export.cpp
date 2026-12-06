@@ -153,6 +153,10 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::string format = str(inv.params, "format");
     if (std::find(exportFormats().begin(), exportFormats().end(), format) == exportFormats().end())
         return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive or package");
+    // MG-893: the studio window's bundle option (BundleOptions.originalityScreen); it only means something for the bundle.
+    const bool originalityScreen = inv.params["originality_screen"].isBool() && inv.params["originality_screen"].asBool();
+    if (originalityScreen && format != "package")
+        return Result<Json>::fail("studio.usage.originality_screen", "--originality-screen is valid only with --format package");
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
@@ -190,9 +194,12 @@ Result<Json> cmdExport(Invocation& inv) {
         if (inv.dryRun) {
             files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
         } else {
-            // The studio's production bundle with its default options (MainWindow::exportBundleTo). A workspace revision
-            // stores no compose request, so none is recorded (research R2).
-            auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, exporter::BundleOptions{});
+            // The studio's production bundle (MainWindow::exportBundleTo). A workspace revision stores no compose request, so
+            // none is recorded (MG-732 research R2). --originality-screen sets the window's screen option (MG-893; no
+            // reference sources: outcome not_screened, as in the window).
+            exporter::BundleOptions opt;
+            opt.originalityScreen = originalityScreen;
+            auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
@@ -695,7 +702,8 @@ CatalogInfo exportCatalog() {
         @ADDR@,
         "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package"], "description": "what to export"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
-        "overwrite": {"type": "boolean", "description": "replace existing outputs"}}})js",
+        "overwrite": {"type": "boolean", "description": "replace existing outputs"},
+        "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"}}})js",
                              {{"@ADDR@", kAddressProps}})
                             .c_str());
     c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],
@@ -713,7 +721,9 @@ CatalogInfo exportCatalog() {
                   {{"studio", "export", "--project", "{project}", "--format", "archive", "--out", "{outdir}", "--json"}, 0,
                    "the portable archive of the song workspace (transcripts excluded) plus its manifest"},
                   {{"studio", "export", "--input", "{song}", "--format", "wav", "--out", "{outdir}", "--json"}, 2,
-                   "an unknown format is refused before anything runs"}};
+                   "an unknown format is refused before anything runs"},
+                  {{"studio", "export", "--input", "{song}", "--format", "mid", "--originality-screen", "--out", "{outdir}", "--json"}, 2,
+                   "--originality-screen is for the package bundle only (studio.usage.originality_screen)"}};
     return c;
 }
 

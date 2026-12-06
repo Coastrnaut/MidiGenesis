@@ -1,0 +1,6 @@
+"""Planted hazard (MG-752 lint rule wall-clock): the result records the time of the run."""
+import json
+import time
+from pathlib import Path
+
+(Path(__file__).parent / "results" / "result.json").write_text(json.dumps({"at": time.time()}))

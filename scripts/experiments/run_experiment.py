@@ -19,6 +19,8 @@ declaration file scripts/experiments/eNN/declared.json compared with what the ru
 major); it never changes the outcome or the exit code. `run_experiment.py deviations <run_dir> [--write]` regenerates
 it (text outside the markers is kept) and `run_experiment.py deviation-summary <run_dir>... [--out FILE]` writes the
 round summary.
+`run_experiment.py --entry docs/lab/experiments/<name>/prereg.md [--bin DIR]` (MG-752) runs a research experiment
+frozen by `studio.py op freeze` after checking its lock (freeze_mismatch, fixture_mismatch, exit 7).
 Contract: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md.
 """
 import argparse
@@ -1311,9 +1313,55 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+ENTRY_RUN_SCHEMA = "mg.r6.experiment.run/1"
+LOCKED = (("prereg_sha256", "prereg.md"), ("run_sha256", "run.py"), ("fixtures_sha256", "fixtures.json"))
+
+
+def entry_main(argv) -> int:
+    """MG-752: `--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR]` runs a frozen research
+    experiment: the three sha256 in prereg.lock.json (written by `studio.py op freeze`) must still match, as an E-NN
+    entry hash must (refusal freeze_mismatch, exit 7, nothing run); then `python -I run.py [--bin DIR]` runs once in
+    the experiment folder and results/run.json records the lock, the exit and the outcome."""
+    ap = argparse.ArgumentParser(prog="run_experiment.py --entry")
+    for opt in ("--entry", "--bin", "--root"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    prereg = (root / a.entry).resolve()
+    folder = prereg.parent
+    if prereg.name != "prereg.md" or folder.parent != (root / "docs/lab/experiments").resolve() or not prereg.is_file():
+        print("error: --entry names docs/lab/experiments/<name>/prereg.md", file=sys.stderr)
+        return EXIT_USAGE
+    lock = read_json(folder / "prereg.lock.json")
+    if not isinstance(lock, dict):
+        print(f"error: not_frozen: {folder.name} has no prereg.lock.json (run studio.py op freeze first)", file=sys.stderr)
+        return EXIT_REFUSED
+    changed = [name for key, name in LOCKED if not (folder / name).is_file() or sha256_path(folder / name) != lock.get(key)]
+    if changed:
+        print(f"error: freeze_mismatch: {', '.join(changed)} changed after freeze; a frozen entry never changes",
+              file=sys.stderr)
+        return EXIT_REFUSED
+    for fx in (read_json(folder / "fixtures.json") or {}).get("fixtures", []):
+        if not (root / fx["path"]).is_file() or sha256_path(root / fx["path"]) != fx.get("sha256"):
+            print(f"error: fixture_mismatch: {fx['path']} differs from its frozen sha256", file=sys.stderr)
+            return EXIT_REFUSED
+    cmd = [sys.executable, "-I", str(folder / "run.py")] + (["--bin", str(Path(a.bin).resolve())] if a.bin else [])
+    proc = subprocess.run(cmd, cwd=str(folder), timeout=3600)
+    (folder / "results").mkdir(exist_ok=True)
+    write_json(folder / "results" / "run.json", {"schema": ENTRY_RUN_SCHEMA, "name": folder.name, "lock": lock,
+                                                 "exit": proc.returncode,
+                                                 "outcome": "completed" if proc.returncode == 0 else "failed"})
+    return EXIT_OK if proc.returncode == 0 else EXIT_VALIDATION
+
+
 def main(argv) -> int:
     if argv and argv[0] in ("deviations", "deviation-summary"):
         return deviation_main(argv[0], argv[1:])
+    if "--entry" in argv:
+        return entry_main(argv)
     ap = argparse.ArgumentParser(prog="run_experiment.py")
     ap.add_argument("entry")
     for opt in ("--bin-root", "--dev-bin", "--dry-run", "--mock", "--use-fallback", "--seeds", "--out",

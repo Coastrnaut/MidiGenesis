@@ -383,6 +383,39 @@
         }
       ]
     },
+    "critique check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_check.cpp",
+          "calls": [
+            "orch::checkCritique("
+          ]
+        }
+      ]
+    },
+    "critique counterfactual": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_counterfactual.cpp",
+          "calls": [
+            "orch::runCounterfactual("
+          ]
+        }
+      ]
+    },
+    "critique consistency": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_consistency.cpp",
+          "calls": [
+            "orch::compareScores("
+          ]
+        }
+      ]
+    },
     "critique list": {
       "kind": "cli_only",
       "cli": [
@@ -472,12 +505,14 @@
       ]
     },
     "export": {
-      "kind": "divergent",
+      "kind": "seam",
+      "seam": "exporter::exportBundle with the studio window's BundleOptions (originalityScreen, no reference sources; src/export/package.cpp)",
       "cli": [
         {
           "file": "src/cli/studio_album_export.cpp",
           "calls": [
-            "exporter::exportBundle("
+            "exporter::exportBundle(",
+            "opt.originalityScreen = originalityScreen"
           ]
         }
       ],
@@ -485,11 +520,12 @@
         {
           "file": "src/gui/mainwindow.cpp",
           "calls": [
-            "exporter::exportBundle("
+            "exporter::exportBundle(",
+            "opt.originalityScreen = true"
           ]
         }
       ],
-      "reason": "both call exporter::exportBundle, but the studio window sets BundleOptions.originalityScreen (originality_screen.json, listed in manifest.json) and records its compose request, while `studio export --format package` uses the default options; cli.r6_parity_golden probes it: every other bundle file is byte-equal"
+      "golden": true
     },
     "analyze": {
       "kind": "cli_only",
@@ -1267,7 +1303,8 @@
           ]
         }
       ],
-      "reason": "both stage through ws::stagePromotion, but the CLI commits the whole candidate (commitPromotion) and records a studio.proposal event, while the candidate panel accepts a selection (acceptPartial)"
+      "reason": "both stage through ws::stagePromotion, but the CLI commits the whole candidate (commitPromotion) and records a studio.proposal event, while the candidate panel accepts a selection (acceptPartial)",
+      "audit_reason": "the audit counts the user task (accept a candidate headless); the code differs: the panel accepts a selection, the CLI commits the whole candidate"
     },
     "action:actionCommandPalette": {
       "kind": "exempt",
@@ -1285,7 +1322,8 @@
           ]
         }
       ],
-      "reason": "the offline Compose wizard generates directly (composeAsync); the CLI song create plans then compiles the plan"
+      "reason": "the offline Compose wizard generates directly (composeAsync); the CLI song create plans then compiles the plan",
+      "audit_reason": "the audit counts the user task (make a new song headless); the offline wizard generates directly while song create plans then compiles"
     },
     "action:actionComposeWithAi": {
       "kind": "divergent",
@@ -1299,7 +1337,8 @@
           ]
         }
       ],
-      "reason": "the plan stage is shared (composer::saveForDispatch, SongSessionPlanner begin/planOffline/adoptAndStart) but the generate step differs: the CLI compiles the plan with ws::compilePlan, the GUI AI flow runs the roles through ComposerSessionService::startFromPlanText"
+      "reason": "the plan stage is shared (composer::saveForDispatch, SongSessionPlanner begin/planOffline/adoptAndStart) but the generate step differs: the CLI compiles the plan with ws::compilePlan, the GUI AI flow runs the roles through ComposerSessionService::startFromPlanText",
+      "audit_reason": "the audit counts the user task (make a new song with AI headless); the generate step differs (roles through the session service vs ws::compilePlan)"
     },
     "action:actionConnectAi": {
       "kind": "divergent",
@@ -1332,18 +1371,8 @@
       "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
     },
     "action:actionExportBundle": {
-      "kind": "divergent",
-      "command": "export",
-      "gui": [
-        {
-          "file": "src/gui/mainwindow.cpp",
-          "calls": [
-            "exporter::exportBundle(",
-            "opt.originalityScreen = true"
-          ]
-        }
-      ],
-      "reason": "both call exporter::exportBundle, but the studio window sets BundleOptions.originalityScreen (originality_screen.json, listed in manifest.json) and records its compose request, while `studio export --format package` uses the default options; cli.r6_parity_golden probes it: every other bundle file is byte-equal"
+      "kind": "seam",
+      "command": "export"
     },
     "action:actionExportProductionMidi": {
       "kind": "divergent",
@@ -1413,7 +1442,8 @@
           ]
         }
       ],
-      "reason": "the GUI's Make variations and Regenerate selection are local, deterministic and provider-free (exporter::makeVariation, edit::regenerateRegion); the CLI role run is a provider tool loop staging proposals"
+      "reason": "the GUI's Make variations and Regenerate selection are local, deterministic and provider-free (exporter::makeVariation, edit::regenerateRegion); the CLI role run is a provider tool loop staging proposals",
+      "audit_reason": "the audit counts the user task (new material for the song headless); the GUI variation is local and provider-free, role run is a provider tool loop staging proposals"
     },
     "action:actionMergeFromBranch": {
       "kind": "seam",
@@ -1498,7 +1528,8 @@
           ]
         }
       ],
-      "reason": "GUI redo steps the document bridge (DocumentBridge::redo); the CLI restores a named version through ws::restoreVersion"
+      "reason": "GUI redo steps the document bridge (DocumentBridge::redo); the CLI restores a named version through ws::restoreVersion",
+      "audit_reason": "the audit counts the user task (go back to a version headless); GUI redo steps the document bridge, revision restore restores a named version"
     },
     "action:actionReducedMotion": {
       "kind": "exempt",
@@ -1515,7 +1546,8 @@
           ]
         }
       ],
-      "reason": "the GUI's Make variations and Regenerate selection are local, deterministic and provider-free (exporter::makeVariation, edit::regenerateRegion); the CLI role run is a provider tool loop staging proposals"
+      "reason": "the GUI's Make variations and Regenerate selection are local, deterministic and provider-free (exporter::makeVariation, edit::regenerateRegion); the CLI role run is a provider tool loop staging proposals",
+      "audit_reason": "the audit counts the user task (rewrite part of the song headless); the GUI regenerates a region locally, role run is a provider tool loop staging proposals"
     },
     "action:actionRegisterPlanner": {
       "kind": "exempt",
@@ -1616,7 +1648,8 @@
           ]
         }
       ],
-      "reason": "GUI undo steps the document bridge (DocumentBridge::undo); the CLI restores a named version through ws::restoreVersion"
+      "reason": "GUI undo steps the document bridge (DocumentBridge::undo); the CLI restores a named version through ws::restoreVersion",
+      "audit_reason": "the audit counts the user task (go back to a version headless); GUI undo steps the document bridge, revision restore restores a named version"
     },
     "dialog:CommandPalette": {
       "kind": "exempt",
@@ -1634,7 +1667,8 @@
           ]
         }
       ],
-      "reason": "the offline Compose wizard generates directly (composeAsync); the CLI song create plans then compiles the plan"
+      "reason": "the offline Compose wizard generates directly (composeAsync); the CLI song create plans then compiles the plan",
+      "audit_reason": "the audit counts the user task (make a new song headless); the offline wizard generates directly while song create plans then compiles"
     },
     "dialog:ConsentDialog": {
       "kind": "divergent",
@@ -1781,18 +1815,8 @@
       "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format"
     },
     "dialog:QFileDialog:Export production bundle into": {
-      "kind": "divergent",
-      "command": "export",
-      "gui": [
-        {
-          "file": "src/gui/mainwindow.cpp",
-          "calls": [
-            "exporter::exportBundle(",
-            "opt.originalityScreen = true"
-          ]
-        }
-      ],
-      "reason": "both call exporter::exportBundle, but the studio window sets BundleOptions.originalityScreen (originality_screen.json, listed in manifest.json) and records its compose request, while `studio export --format package` uses the default options; cli.r6_parity_golden probes it: every other bundle file is byte-equal"
+      "kind": "seam",
+      "command": "export"
     },
     "dialog:QFileDialog:Export song": {
       "kind": "exempt",
@@ -1935,7 +1959,8 @@
           ]
         }
       ],
-      "reason": "the CLI records a studio.proposal.rejected event; the candidate panel records an orchestration candidate rejection; the two records differ"
+      "reason": "the CLI records a studio.proposal.rejected event; the candidate panel records an orchestration candidate rejection; the two records differ",
+      "audit_reason": "the audit counts the user task (reject a candidate headless); the CLI and the candidate panel record different rejection events"
     },
     "dialog:QMessageBox:Replace the brief?": {
       "kind": "exempt",
@@ -1985,7 +2010,8 @@
           ]
         }
       ],
-      "reason": "the quick start wizard only stores new-song drafts; it shares no entry point with song create"
+      "reason": "the quick start wizard only stores new-song drafts; it shares no entry point with song create",
+      "audit_reason": "the audit counts the user task (start a new song headless); the wizard only stores new-song drafts and shares no entry point with song create"
     },
     "dialog:RegisterPlannerDialog": {
       "kind": "exempt",
