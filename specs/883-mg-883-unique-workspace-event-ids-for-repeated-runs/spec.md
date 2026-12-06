@@ -102,6 +102,8 @@ same project.
   carry them; content hashes, scores and plans are identical.
 - **FR-006**: `studio song create --resume` with a pinned seed and clock MUST succeed after an interrupted run and end
   with the same draft content hash as a straight pinned run.
+- **FR-008**: When the project's stored events cannot be read to compute the pinned run ordinal, the run MUST fail
+  with the store's error code before anything is written (no silent fallback to the unsalted stream).
 - **FR-007**: The change is documented in docs/cli/README.md (determinism of `--seed`/`--clock` on a project) with a
   change note.
 
@@ -126,5 +128,6 @@ same project.
 - "Event ids" in the MG-883 entry means every identifier minted in the run (event, revision, branch, session and
   others share one generator); all of them must be unique, so all of them may differ in a repeated run.
 - Every committed write appends at least one event stamped with the run's clock, so the pinned run ordinal grows with
-  each pinned write at that clock. A run at another clock mints identifiers with another timestamp and cannot collide.
+  each pinned write at that clock; `cli.r6_studio_pinned_rerun` (branch create, song create) and
+  `cli.r6_song_create_resume_pinned` (a stopped flow resumed) check this assumption for the commands they run. A run at another clock mints identifiers with another timestamp and cannot collide.
 - Offline only; no provider is contacted. Product change in the Qt-free core (derivation) and the studio host (use).
