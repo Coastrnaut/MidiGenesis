@@ -63,7 +63,7 @@ string(JSON _m0 ERROR_VARIABLE _e GET "${ws1}" result matches 0 source)
 string(JSON _m1 ERROR_VARIABLE _e GET "${ws1}" result matches 1 source)
 string(JSON _o0 ERROR_VARIABLE _e GET "${ws1}" result matches 0 overlap)
 string(JSON _o1 ERROR_VARIABLE _e GET "${ws1}" result matches 1 overlap)
-if(NOT _nm EQUAL 2 OR NOT _m0 STREQUAL "self" OR NOT _m1 STREQUAL "transposed" OR NOT _o0 MATCHES "^1(\.0)?$" OR NOT _o1 MATCHES "^1(\.0)?$")
+if(NOT _nm EQUAL 2 OR NOT _m0 STREQUAL "self" OR NOT _m1 STREQUAL "transposed" OR NOT _o0 MATCHES "^1([.]0)?$" OR NOT _o1 MATCHES "^1([.]0)?$")
     fail("matches: ${_nm} [${_m0} ${_o0}] [${_m1} ${_o1}]")
 endif()
 # Real input hashes, then the golden with placeholders.
