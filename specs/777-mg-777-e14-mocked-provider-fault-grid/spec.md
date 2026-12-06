@@ -29,6 +29,14 @@ so the claim rests on a complete grid rather than on examples.
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Are real providers called in any cell? → A: No; the grid is mock only (the mock provider with a one-fault schedule per cell).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline check.
+- Q: What counts as a silent switch and as an automatic resend? → A: A silent switch is any observation whose provider label is not `mock`; an automatic resend is an uncertain-delivery cell with more than one provider call.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every fault and policy ends in its documented state (Priority: P1)
@@ -84,6 +92,8 @@ feature's contract.
 - **FR-006**: Only pre-declared technical failures are excluded; each exclusion is counted and listed.
 - **FR-007**: Mocks never count as real models: every observation is labelled mock; no figure is reported as a model
   result.
+- **FR-008**: A silent switch MUST be counted for every observation whose provider label is not `mock`; an automatic
+  resend MUST be counted for every uncertain-delivery cell with more than one provider call.
 
 ### Key Entities
 
