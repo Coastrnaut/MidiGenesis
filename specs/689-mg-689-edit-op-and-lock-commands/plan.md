@@ -136,3 +136,8 @@ docs/lab/reference/cli/command-catalog.md         # regenerated
 - A bar region lock uses the MG-443 Range scope (bars, optional tracks, reason); the other kinds are the score's own
   lock flags.
 - `--base-revision` is the family's flag (the plan text's `--base <revision>`).
+
+## Known issues
+
+- LOW (analyze C1): FR-012 (offline, privacy) has no dedicated test; the handlers call no provider and print only file names, ids and hashes.
+- Fixed in analyze (MEDIUM U1): T001 now names the MG_R6_SONGS_DIR define the cli test needs for the R6-004 song.

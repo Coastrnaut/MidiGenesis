@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the three named tests: `core.r6_studio_edit_ops` and `core.r6_studio_locks` in tests/core/CMakeLists.txt (one program `r6_studio_edit_check` in mg_core_tests, modes `ops` and `locks`, links mg_studio_cli and mg_core, PASS_REGULAR_EXPRESSION `r6_studio_edit_check: OK`, TIMEOUT 300; the program also reads docs/cli/schema/edit-ops.schema.json) and `cli.r6_studio_edit` in tests/cli/CMakeLists.txt (Qt test `r6_studio_edit` in mg_qt_tests, MG_WS_EXE define, RUN_SERIAL, TIMEOUT 600, offscreen, transcript env `MG_R6_STUDIO_EDIT_TRANSCRIPT`); re-run `cmake --preset windows-msvc-ninja`
+- [ ] T001 Register the three named tests: `core.r6_studio_edit_ops` and `core.r6_studio_locks` in tests/core/CMakeLists.txt (one program `r6_studio_edit_check` in mg_core_tests, modes `ops` and `locks`, links mg_studio_cli and mg_core, PASS_REGULAR_EXPRESSION `r6_studio_edit_check: OK`, TIMEOUT 300; the program also reads docs/cli/schema/edit-ops.schema.json) and `cli.r6_studio_edit` in tests/cli/CMakeLists.txt (Qt test `r6_studio_edit` in mg_qt_tests, MG_WS_EXE and MG_R6_SONGS_DIR defines, RUN_SERIAL, TIMEOUT 600, offscreen, transcript env `MG_R6_STUDIO_EDIT_TRANSCRIPT`); re-run `cmake --preset windows-msvc-ninja`
 
 ## Phase 2: Foundational
 
