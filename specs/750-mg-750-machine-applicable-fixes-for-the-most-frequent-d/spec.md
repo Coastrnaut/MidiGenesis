@@ -10,6 +10,16 @@
 
 **Ledger scope**: as above. Acceptance: for each of the 12+ codes, at least 95% of seeded instances receive a fix and applying it removes the diagnostic without introducing a new error; existing diagnostic text and codes are unchanged (golden test); the JSON output adds fields only; `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_fixits|core\.r6_mgl_fixits_no_new_errors|cli\.r6_mgl_validate_fix_json)"` passes. Predecessors MG-735, MG-727, MG-739, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What closeness rule decides whether a nearest-name fix is offered? → A: Case-insensitive Damerau-Levenshtein distance at most max(1, floor(length / 3)), never more than 3; ties broken by sorted candidate order (FR-007).
+- Q: What are text edit offsets measured in? → A: UTF-8 byte offsets into the exact input text (BOM included), half-open [start, end) (FR-001).
+- Q: How many fixes does one diagnostic offer? → A: At most one (the best candidate); the field stays an array for later fixers (FR-001).
+- Q: What is the seeded set per code? → A: At least 20 plans per covered code: the MG-735 registry example plus generated variants at fixed seeds, stored as a committed fixture (FR-004).
+- Q: Which studio output is "the studio validation output"? → A: The diagnostics of the studio plan commands (`studio plan show` / `studio plan lint` checks, sources `parse` and `validation`) (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused plan comes back with a fix the author can apply (Priority: P1)
@@ -73,13 +83,13 @@ An agent reads the diagnostics from `midigenesis mgl validate --json`, from the 
 
 ### Functional Requirements
 
-- **FR-001**: A diagnostic MAY carry zero or more fixes; a fix is a one-line rationale and one or more edits; an edit is either a byte span `[start, end)` of the source text with a replacement string, or a JSON pointer with a replacement value.
+- **FR-001**: A diagnostic MAY carry zero or more fixes (this feature offers at most one per diagnostic); a fix is a one-line rationale and one or more edits; an edit is either a half-open UTF-8 byte span `[start, end)` of the exact input text (BOM included) with a replacement string, or a JSON pointer with a replacement value.
 - **FR-002**: Fixes are offered only; no validation path changes the document or applies a fix by itself.
 - **FR-003**: Fixes MUST be implemented for at least 12 codes, chosen first from the codes of the MG-739 taxonomy that a mechanical edit can fix, then from the codes the spec examples name (undeclared references, duplicate names, unclosed blocks, value ranges, MIDI channels); the chosen list and its ranking are recorded in the contract.
-- **FR-004**: For each covered code at least 95% of seeded instances receive a fix; applying an offered fix removes that diagnostic and introduces no new error code.
+- **FR-004**: Each covered code has at least 20 seeded plans (registry example plus generated variants at fixed seeds, a committed fixture); for each covered code at least 95% of seeded instances receive a fix; applying an offered fix removes that diagnostic and introduces no new error code.
 - **FR-005**: Existing diagnostic codes, messages, hints, locations and their order are unchanged; JSON outputs only add the `fixes` field, and only when a diagnostic has at least one fix.
-- **FR-006**: `midigenesis mgl validate --json`, MCP `mgl_validate` and the studio plan check serialise fixes through one shared core function, so the three outputs are byte-identical for the fix field.
-- **FR-007**: Fixes are deterministic: the same document gives the same fixes byte for byte; nearest-name ties break by sorted candidate order; a candidate must be within a stated edit distance or no fix is offered.
+- **FR-006**: `midigenesis mgl validate --json`, MCP `mgl_validate` and the studio plan commands (`studio plan show|lint` diagnostics, sources parse and validation) serialise fixes through one shared core function, so the three outputs are byte-identical for the fix field.
+- **FR-007**: Fixes are deterministic: the same document gives the same fixes byte for byte; nearest-name ties break by sorted candidate order; a candidate must be within case-insensitive Damerau-Levenshtein distance max(1, floor(length / 3)) (at most 3) or no fix is offered.
 - **FR-008**: A shared apply function applies a fix to a text document; it refuses overlapping or out-of-range edits and leaves the document unchanged.
 - **FR-009**: Offline only, zero outbound connections, 0 USD; the fixer stays in the Qt-free core.
 
