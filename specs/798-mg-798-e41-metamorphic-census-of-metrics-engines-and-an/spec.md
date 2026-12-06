@@ -51,8 +51,9 @@ checks the counts, the listed counterexamples and the outcome.
    named with the counterexample's seed and size and the outcome is `contrary`.
 3. **Given** a canary run that reports no violation, **When** the analysis runs, **Then** the outcome is
    `not_estimable` (the harness cannot detect violations; the run is void).
-4. **Given** a census the product reports as `incomplete`, **When** the analysis runs, **Then** the outcome is
-   `not_estimable` (never a pass).
+4. **Given** a census in which the product skipped metrics (its `skipped` list is not empty), **When** the analysis
+   runs, **Then** the outcome is `not_estimable` (never a pass). Unchecked pairs alone, which make the product label a
+   census `incomplete`, are listed and do not void the census.
 
 ---
 
@@ -100,7 +101,7 @@ pairs.json, counterexamples/). This task stays open here.
 - **FR-004**: Outcome: `support` (check passes) when no declared metric pair and no component verdict has a violation
   and the canary is flagged; `contrary` when any has a violation (each named with relation, seed, counterexample size
   and counterexample file; fixes are separate bugs, never re-run into this entry); `not_estimable` with a reason when the command is missing, a call is excluded, the product
-  reports `incomplete`, or the canary is not flagged. The primary's mde is `not_applicable` (check: counts, no
+  skipped a metric (non-empty `skipped` list), or the canary is not flagged. The primary's mde is `not_applicable` (check: counts, no
   interval, no p).
 - **FR-005**: Secondaries: per relation and per metric family (the id prefix) the pair counts by state (held,
   violated, unchecked, not checkable); inapplicable case counts by reason; shrunk counterexample sizes (notes after

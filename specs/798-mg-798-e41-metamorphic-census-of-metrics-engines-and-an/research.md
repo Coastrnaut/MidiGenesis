@@ -13,4 +13,6 @@ Measured on the slot build 2026-12-06 (`midigenesis_ws studio validity metamorph
   Rationale: MG-715 suites are C++ test programs (no studio command); CTest checks the recorded tables equal the
   computed ones. Measured: engines 584 rows (547 holds, 30 not_declared, 7 fails), analyzers 10 holds, export 4 holds.
   The 7 recorded engine fails make the current outcome contrary; that is the honest reading of the entry.
-- Decision: product `outcome: incomplete` (time budget) maps to not_estimable.
+- Decision: only a non-empty `skipped` list voids the census. Rationale: the product labels a census `incomplete`
+  whenever any pair is unchecked (measured: 81 unchecked pairs at 100 cases), which is a reported count, not a
+  missing part of the census.
