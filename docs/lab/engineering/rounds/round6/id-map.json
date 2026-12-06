@@ -29,6 +29,26 @@
       "last": "MG-870",
       "count": 1,
       "research": "none"
+    },
+    {
+      "name": "followups1205",
+      "date": "2026-12-05",
+      "provenance": "lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
+      "first": "MG-871",
+      "last": "MG-876",
+      "count": 6,
+      "research": "none",
+      "predecessor_edits": [
+        {
+          "id": "MG-753",
+          "drop": [
+            "MG-742"
+          ],
+          "add": [
+            "MG-725"
+          ]
+        }
+      ]
     }
   ],
   "features": [
