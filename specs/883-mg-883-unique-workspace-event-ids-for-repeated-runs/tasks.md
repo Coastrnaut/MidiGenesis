@@ -16,7 +16,7 @@
 
 ## Phase 3: User Story 1 - Repeat a pinned command (P1)
 
-- [X] T005 [US1] Write tests/cli/studio/pinned/pinned_rerun.cmake (cli.r6_studio_pinned_rerun): two fresh imports of one song; on project A branch create b1 then b2 and song create twice, all pinned, all exit 0, no `ws.store.constraint`; on project B the same first commands give stdout byte-identical to A's first runs; the second song create on A differs from the first only in identifier-carrying fields (the content hash equal); prints `cli.r6_studio_pinned_rerun: OK`; register in tests/cli/CMakeLists.txt, add to tests/r6/end_user_paths/honesty-reasons.json
+- [X] T005 [US1] Write tests/cli/studio/pinned/pinned_rerun.cmake (cli.r6_studio_pinned_rerun): two fresh imports of one song; on project A branch create b1 then b2 and song create with two briefs (the same brief twice is studio.song.exists by design), all pinned, all exit 0, no `ws.store.constraint`; on project B the same first commands give stdout byte-identical to A's first runs; on copy C (one earlier pinned write) the first brief's song create differs from A's only in identifier-carrying fields (content hashes equal); prints `cli.r6_studio_pinned_rerun: OK`; register in tests/cli/CMakeLists.txt, add to tests/r6/end_user_paths/honesty-reasons.json
 - [X] T006 [US1] In src/cli/studio_core.cpp, after `host.openProject` and before `WorkspaceService::open`, when `--clock` and `--seed` are given read `pinnedRunOrdinal` from `access.store->read()` and reseed the id RNG with `pinnedRunSeed`; a read error fails the command with the store's code (FR-008)
 
 ## Phase 4: User Story 2 - Resume pinned (P1)

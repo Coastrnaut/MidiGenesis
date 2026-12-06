@@ -40,13 +40,14 @@ same project.
 
 **Acceptance Scenarios**:
 
-1. **Given** a project and a pinned seed and clock, **When** the same write command (branch create with two names,
-   song create) runs twice on it, **Then** both runs exit 0 and no `ws.store.constraint` is reported.
+1. **Given** a project and a pinned seed and clock, **When** pinned write commands run one after another on it (branch
+   create with two names, song create with two briefs), **Then** every run exits 0 and no `ws.store.constraint` is
+   reported.
 2. **Given** two fresh copies of the same project and the same inputs, **When** the same pinned command runs once on
    each, **Then** both outputs are byte-identical, workspace identifiers included.
-3. **Given** a project, **When** a pinned command runs a second time, **Then** its output differs from the first run's
-   only in minted workspace identifiers (and values that contain them); content hashes and the musical result are
-   identical.
+3. **Given** two copies of a project with a different number of earlier pinned writes at the pinned clock, **When**
+   the same pinned song create runs on each, **Then** the outputs differ only in minted workspace identifiers (and
+   values that contain them); content hashes and the musical result are identical.
 
 ---
 
@@ -85,6 +86,8 @@ same project.
 - An in-memory song (`--input FILE`) is unchanged: there is no earlier state to collide with.
 - A read-only command (info, analyze) mints nothing persistent and is unaffected.
 - A dry run reads the project but writes nothing; its identifiers follow the same rule.
+- The same brief twice on one project is refused by design (`studio.song.exists`, exit 7; MG-696 says to add
+  `--resume`); that refusal is not a collision and is unchanged.
 
 ## Requirements *(mandatory)*
 
@@ -116,7 +119,7 @@ same project.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 `ws.store.constraint` failures across 2 repeated pinned runs of branch create and of song create on
+- **SC-001**: 0 `ws.store.constraint` failures across 2 pinned branch creates and 2 pinned song creates (two briefs) on
   one project, and across a pinned `--until plan` then `--resume --until generate` flow.
 - **SC-002**: 100% byte identity between two fresh projects given the same pinned inputs.
 - **SC-003**: 0 changed bytes in existing studio goldens.
