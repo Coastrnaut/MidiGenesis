@@ -90,7 +90,8 @@ a changed declaration changes the hash and makes the committed document stale.
 
 ### Functional Requirements
 
-- **FR-001**: Every registered metric MUST have exactly one declaration for every declared relation: the eight
+- **FR-001**: Every registered metric MUST have exactly one declaration for every declared relation (the data may be
+  written compactly, one line per metric, but expands to exactly one declaration per pair): the eight
   relation variants of the MG-707 catalogue (transpose, tempo_scale, time_shift:bars, time_shift:ticks, track_reorder,
   channel_remap, enharmonic_respell, section_reorder) plus `velocity_scale` (the MG-287 velocity perturbation).
 - **FR-002**: Each declaration MUST carry a kind (`invariant`, `equivariant`, `known-change`, `undeclared`), a map for
@@ -103,10 +104,12 @@ a changed declaration changes the hash and makes the committed document stale.
   with MG-287's tolerances, and cite MG-287 in the reason.
 - **FR-006**: The declarations MUST live in the one per-metric card record of the registry (MG-646), keyed by the same
   id; no second metadata table. The one card command `studio metrics card` (MG-730) shows them; this feature adds no
-  command of its own.
+  command, exit code or diagnostic code of its own (validation
+  messages are library strings read by the named test).
 - **FR-007**: The table MUST have one sha256 over a canonical text form; the committed table document MUST show the hash,
   every row and counts per kind and relation, and the named test MUST fail when the document is stale.
-- **FR-008**: The feature MUST stay offline (zero outbound connections, 0 USD) and in the Qt-free core.
+- **FR-008**: The feature MUST stay offline (zero outbound connections, 0 USD) and in the Qt-free core; the generated
+  document and the evidence hold no credentials, user paths or private data (repository-relative paths only).
 
 ### Key Entities
 

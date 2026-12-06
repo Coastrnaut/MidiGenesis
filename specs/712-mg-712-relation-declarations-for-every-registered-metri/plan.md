@@ -121,6 +121,9 @@ cells (`kind[ map]`), then the reason dictionary. Regenerate: `mg_core_tests r6_
 4. every card's `relations` equals the rows of its id.
 5. committed document equals `metricRelationsMarkdown()` (CRLF tolerant); hash changes when one reason changes.
 
+Evidence: `.autonomy/evidence/MG-712/` holds the count-check and named-test logs (command, exit code, log sha256,
+revision); repository-relative paths only.
+
 ## Project Structure
 
 ```text
