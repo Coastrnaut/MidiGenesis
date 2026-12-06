@@ -28,6 +28,16 @@
       "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
     },
     {
+      "glob": "tests/r6/metamorphic/levels-v2/*.json",
+      "class": "determinism",
+      "why": "MG-894: version 2 of the MG-717 construct level set (manifest.json) with its own freeze (frozen.json); version 1 kept in levels/; checked by core.r6_construct_levels and governance.r6_construct_levels_frozen"
+    },
+    {
+      "glob": "tests/r6/metamorphic/levels-v2.version.json",
+      "class": "determinism",
+      "why": "MG-894: version record of the version 2 construct level set (names the version 1 and version 2 manifest sha256)"
+    },
+    {
       "glob": "tests/fixtures/regression/library_v*.txt",
       "class": "determinism",
       "why": "MG-288 musical regression library: SMF export bytes and metric values per version; a change is a new library_v(N+1).txt with a reason (paper determinism pin)"
@@ -287,6 +297,11 @@
       "why": "MG-727: MGL version corpus (file SHA-256 of each frozen document, same-build MIDI SHA-256 of its recorded outcome, frozen grammar copy SHA-256); changed only by `r6_mgl_versions record` with a reason per docs/mgl/grammar/versioning.md (update procedure); an accepted document turning refused is a break, never re-recorded"
     },
     {
+      "glob": "tests/r6/mgl/versions-v2/manifest.json",
+      "class": "determinism",
+      "why": "MG-894: version 2 of the MG-727 MGL version corpus outcomes (documents and grammar copies shared with version 1 through ../versions/), written with r6_mgl_versions record; record tests/r6/mgl/versions-v2.version.json"
+    },
+    {
       "glob": "tests/ledger_cpp/expected/*/*.txt",
       "class": "behaviour",
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)",
@@ -354,6 +369,11 @@
       "why": "MG-681 (R6-036): seeded-fault answer key (input and output composition sha256 per fault) and manifest (key, README, canonical and SMF sha256 per fault song) checked byte for byte by governance.r6_fault_set_manifest; a change bumps kFaultSuiteVersion and regenerates the set"
     },
     {
+      "glob": "tests/r6/faults-v2/*.json",
+      "class": "determinism",
+      "why": "MG-894: version 2 of the MG-681 seeded-fault answer key and manifest (version 1 kept in tests/r6/faults/), written with r6_fault_set_check --write and checked byte for byte by governance.r6_fault_set_manifest; record tests/r6/faults-v2.version.json"
+    },
+    {
       "glob": "tests/r6/critique/validation_set/*.json",
       "class": "determinism",
       "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
@@ -372,6 +392,11 @@
       "glob": "tests/r6/transforms/labels/main-*.json",
       "class": "determinism",
       "why": "MG-675 (R6-018): golden planted-transform set (input and output composition sha256 per planting) checked byte for byte by core.r6_transform_suite; a change bumps kTransformSuiteVersion and regenerates the set"
+    },
+    {
+      "glob": "tests/r6/transforms/labels-v2/main-*.json",
+      "class": "determinism",
+      "why": "MG-894: version 2 of the MG-675 golden planted-transform set (version 1 kept in labels/), written with r6_transform_suite_check --write on the MG-894 build and checked byte for byte by core.r6_transform_suite; record tests/r6/transforms/labels-v2.version.json"
     },
     {
       "glob": "tests/r6/gate_workflow/fixtures/run-gates-ps1-gate-manifest.json",
