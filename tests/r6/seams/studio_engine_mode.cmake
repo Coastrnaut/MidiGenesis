@@ -5,7 +5,7 @@
 #  US2-1 no option and --engine-mode default give the same snapshot file as `midigenesis mgl compile` (default);
 #  US2-2 boundary-aware snapshot --out equals `midigenesis mgl compile --engine-mode boundary-aware` (same seed) and
 #        differs from default; `realisation` names the mode, the seed, humanize off and groove 0;
-#  US2-3 an unknown mode exits 2 (studio.usage.engine_mode, naming both values) on both commands;
+#  US2-3 an unknown or repeated mode exits 2 (studio.usage.engine_mode, naming both values) on both commands;
 #  US2-4 a .mid input with --engine-mode, --humanize or --groove exits 2 with that option's code;
 #  FR-009 --humanize on and --groove 1 exit 2 (studio.usage.humanize, studio.usage.groove);
 #  analyze --all with the mode: realisation names it; the analysed notes (seams.scored_notes.notes_sha256) equal the
@@ -128,12 +128,14 @@ refused(studio.usage.humanize analyze --all --input "${WORK}/ref_default.mid" --
 refused(studio.usage.groove snapshot --input "${WORK}/ref_default.mid" --groove 0 --out "${WORK}/bad2.mid")
 refused(studio.usage.humanize analyze --all --input "${_plan}" --humanize on)
 refused(studio.usage.groove snapshot --input "${_plan}" --groove 1 --out "${WORK}/bad3.mid")
+refused(studio.usage.engine_mode snapshot --input "${_plan}" --engine-mode default --engine-mode boundary-aware --out "${WORK}/bad4.mid")
+refused(studio.usage.humanize analyze --all --input "${_plan}" --humanize off --humanize off)
 ws(_rc _t snapshot --input "${_plan}" --engine-mode loud --out "${WORK}/bad.mid")
 get(_msg "${_t}" error message)
 if(NOT _msg MATCHES "default\\|boundary-aware")
     fail("the unknown-mode message does not list default|boundary-aware: ${_msg}")
 endif()
-foreach(_f bad bad2 bad3)
+foreach(_f bad bad2 bad3 bad4)
     if(EXISTS "${WORK}/${_f}.mid")
         fail("a refused call wrote ${_f}.mid")
     endif()

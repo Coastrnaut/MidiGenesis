@@ -326,6 +326,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
 struct Parsed {
     std::vector<std::string> words;
     std::map<std::string, std::string> opts;
+    std::set<std::string> repeated;  // MG-891: options given more than once (the last value is kept in opts)
     std::optional<Error> error;
     bool has(const std::string& k) const { return opts.count(k) > 0; }
     std::string get(const std::string& k) const {
@@ -340,6 +341,7 @@ Parsed parse(const std::vector<std::string>& args) {
         const std::string& s = args[i];
         if (s.size() > 2 && s.rfind("--", 0) == 0) {
             const std::string k = s.substr(2);
+            if (p.opts.count(k)) p.repeated.insert(k);
             if (kFlags.count(k)) {
                 p.opts[k] = "true";
             } else if (i + 1 < args.size()) {
@@ -657,6 +659,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         const bool realises = row->name == "analyze" || row->name == "snapshot";
         gen::EngineMode engineMode = gen::EngineMode::Default;
         if (realises) {
+            for (const auto& [opt, code] : {std::pair<const char*, const char*>{"engine-mode", "studio.usage.engine_mode"},
+                                            {"humanize", "studio.usage.humanize"}, {"groove", "studio.usage.groove"}})
+                if (p.repeated.count(opt)) return fail(code, std::string("--") + opt + " was given more than once");
             if (p.has("engine-mode")) {
                 auto m = gen::engineModeFromName(p.get("engine-mode"));
                 if (!m) return fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
