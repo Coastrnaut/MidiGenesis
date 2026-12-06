@@ -1,113 +1,121 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Originality screen as a product command
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-669-originality-screen` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/669-mg-669-originality-screen-as-a-product-command/spec.md`
+(MG-669, R6-008; prompts docs/lab/round6/prompts.md#r6-008).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One screen report, built once in mg_core over the existing `screenOriginality` (src/analysis/analysis.cpp, unchanged:
+this feature is its product caller, claims-code item 8, RP-168), served by three thin routes: the studio command
+`studio screen` (both studio hosts, `mg.studio.cli/1`), the new read-only MCP tool `score.screen`, and the GUI bundle
+export (`originality_screen.json`, opt-in bundle option set by the GUI only). The report names the detector
+(`near_literal_ngram`, version `mg-085/1`, n = 6), the threshold (default 0.35, status `uncalibrated` until E04; a
+caller value has status `caller_set`), every compared source with its label and declared provenance (stored, not
+discarded: the engine's corpus keeps only fingerprints, so the new builder keeps a parallel source table), every match
+and a fixed statement that it is a near-literal screen, not a judgement of overlap risk or merit.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, /W4 /WX), CMake presets; test drivers in C++ and `cmake -P` (no Python).
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis, workspace legacy import, export); mg_studio_cli and mg_mcp link
+mg_core; the GUI change is one bundle option in the existing export call.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none for CLI/MCP (read-only); the GUI export writes one more JSON file into the bundle it already writes.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_screen` (mg_core_tests program, Qt-free), `mcp.r6_screen` (mg_core_tests program linking
+mg_mcp, Qt-free), `cli.r6_studio_screen` (`cmake -P` driving `midigenesis_ws`, `midigenesis_studio_core` and the
+legacy `midigenesis`, golden report).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 native. **Project Type**: library + CLI + MCP tool.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Performance Goals**: a screen of a 40-bar song against 3 sources well under 5 s (linear n-gram sets).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic (byte-identical JSON), read-only, no paths in output (file name and sha256
+only), no new exit codes, overlap rounded to 6 decimals.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: at most 64 sources; manifest at most 1 MiB; labels at most 128 bytes; MCP reference melodies at most
+10000 notes each.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | MSVC + CMake presets; Release build in slot, gate builds the rest. PASS |
+| II Offline, deterministic core | No provider, no network; new mg_core code is Qt-free and deterministic. PASS |
+| III Modular engines, safe integrations | Wraps the existing screen; MCP tool read-only with a closed schema. PASS |
+| IV Verified MIDI correctness | Songs read through the existing legacy readers; no writer change. PASS |
+| V Test-first, evidence | Three named tests before the code; evidence under `.autonomy/evidence/MG-669/`. PASS |
+| VI Honest quality claims | Fixed statement: near-literal screen, not overlap risk or merit; threshold `uncalibrated`. PASS |
+| VII Provenance, privacy, MIT | Provenance labels kept verbatim; unapproved provenance refused; fixtures written for this feature; no paths. PASS |
 
-[Gates determined based on constitution file]
+Re-check after design: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/669-mg-669-originality-screen-as-a-product-command/
+  spec.md plan.md research.md data-model.md quickstart.md tasks.md
+  contracts/screen.md
+  checklists/requirements.md checklists/build.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+### Source Code
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/originality_screen.h   new: ScreenSource, screen report builder, constants
+src/analysis/originality_screen.cpp                 new: builder over screenOriginality (analysis.cpp unchanged)
+src/CMakeLists.txt                                  add the new mg_core source and the studio source
+src/cli/studio_screen.cpp                           new: `studio screen` handler + catalog record
+src/cli/studio_core.h / studio_core.cpp / studio_commands.cpp   register; pass --references/--threshold
+src/mcp/inspection_tools.cpp                        new tool score.screen
+include/midigenesis/export/package.h, src/export/package.cpp   opt-in BundleOptions::originalityScreen
+src/gui/mainwindow.cpp                              GUI export sets the option (one line)
+tests/r6_screen.cmake, tests/core_standalone/r6_screen_check.cpp, tests/core_standalone/r6_mcp_screen_check.cpp
+tests/cli/studio/screen/r6_studio_screen.cmake, tests/cli/CMakeLists.txt, tests/fixtures/r6_screen/*
+docs/mcp/tool-catalog.md, tests/fixtures/mcp/interop/tools.catalog.txt, tool-count docs/tests the build names
+docs/lab/reference/cli/command-catalog.md (regenerated if the catalog test requires it)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: same layering as MG-668 (core builder, thin studio and MCP wrappers).
+
+## Design
+
+- Core: `originalityScreenJson(candidate, sources, threshold, thresholdStatus)` builds a `ReferenceCorpus` from each
+  source's lines (`corpus.add` with the declared provenance, so the shipped approval rule refuses anything but
+  `original` or `approved:<note>`), keyed by an internal index; calls `screenOriginality`; maps every match back to
+  {source label, provenance, reference line}. `screenLinesOf(Composition)` gives the top line (highest pitch per onset)
+  of every pitched track, the same reduction the screen applies to the candidate. Empty sources: outcome
+  `not_screened`.
+- CLI: `studio screen (--score|--input|--project) --references FILE.json [--threshold X]`. Manifest
+  `midigenesis.screen_references/1` {schema, sources:[{label, provenance, file}]}; files resolve relative to the
+  manifest's folder; MGL files are realised with seed 1. Errors: `studio.usage.references` (2, missing),
+  `studio.usage.threshold` (2), `studio.io.references` / `studio.io.reference` (3), `studio.parse.references` (4),
+  `studio.validation.source` (5, label or provenance). Verdict `hit` | `clear` in `result.outcome`.
+- MCP: `score.screen` = target schema + `references` (1..64 of {label, provenance, notes[{pitch,start,duration}]}) +
+  optional `threshold` (0..1]; output {revision, screen}. Read-only; tool count +1.
+- GUI export: `BundleOptions::originalityScreen` (default false; GUI sets true) writes `originality_screen.json` with
+  no sources (`not_screened`) until a reference picker exists.
+
+## Assumptions
+
+- A1 Detector version label `mg-085/1` names the shipped MG-085 fingerprint (n = 6, intervals clamped to +/-12,
+  duration-ratio classes); any change to that fingerprint must bump it.
+- A2 The CLI takes several sources through one manifest because studio options are single-valued (reversible).
+- A3 The GUI export runs the screen with no sources (reported `not_screened`); a GUI reference picker is a later item
+  (reversible lead decision).
+- A4 MCP references are inline notes, since MCP tools never take file paths.
+- A5 `score.screen` lives with the read-only inspection tools; it is not added to any role subset (the role subsets'
+  20-tool limit is untouched).
+
+## Known issues
+
+- None at plan time.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
