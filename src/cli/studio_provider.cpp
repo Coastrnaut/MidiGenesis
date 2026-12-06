@@ -1,0 +1,811 @@
+// Provider, consent and budget commands (MG-685, R6-063); see studio_provider.h and docs/cli/provider-state.md.
+// Qt-free and network-free: the only providers are the in-process mock (fault-injection decorator over the scripted
+// mock) and replay of a session audit. Consent rows live in the song workspace (per-project preference rows, scope
+// studio.consent); budgets in the workspace provider budget ledger (MG-485). Exit codes from the one R6-061 table.
+#include "studio_provider.h"
+
+#include <filesystem>
+#include <optional>
+#include <set>
+#include <vector>
+#include <string_view>
+
+#include "studio_audit_file.h"
+
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/fault_injection_provider.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/utc_time.h"
+
+namespace mg::studio {
+
+namespace {
+
+constexpr std::size_t kMaxProviderFileBytes = 64u * 1024u * 1024u;
+constexpr const char* kSystemText =
+    "MidiGenesis studio CLI request. Answer with one JSON object.";  // fixed: part of the replay request hash
+
+using R = Result<Json>;
+
+R failJ(const std::string& code, const std::string& message) { return R::fail(code, message); }
+
+bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
+
+std::string argWord(const Json& params, std::size_t i) {
+    const Json& a = params["args"];
+    if (!a.isArray() || a.size() <= i || !a.asArray()[i].isString()) return {};
+    return a.asArray()[i].asString();
+}
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+// ---------------- provider classes ----------------
+struct ClassInfo {
+    const char* cls;
+    bool available;
+    bool isDefault;
+    bool isMock;
+    bool remote;
+    bool free;  // 0 USD
+    const char* consentScope;  // nullptr: none
+    const char* select;
+    std::vector<const char*> rules;
+};
+
+const std::vector<ClassInfo>& classes() {
+    static const std::vector<ClassInfo> c = {
+        {"offline", true, true, false, false, true, nullptr, "(no --provider) or --provider offline",
+         {"the default: no provider is built or contacted", "needs no consent and no budget"}},
+        {"mock", true, false, true, false, true, "mock", "--provider mock:<mock script file>",
+         {"in-process scripted mock with an optional fault schedule (mg.mock_script v1)", "labelled mock: is_mock true, live false, 0 USD",
+          "needs consent for scope mock and an open budget session", "at most one call per command; a failure exits 10, never retried"}},
+        {"replay", true, false, true, false, true, "replay", "--provider replay:<session audit file>",
+         {"serves the answers of a recorded session audit with transcript", "labelled replay: is_mock true, live false, 0 USD",
+          "a request that differs from the recorded one exits 10 (studio.provider.replay_diverged)",
+          "needs consent for scope replay and an open budget session"}},
+        {"local", false, false, false, false, false, "local", "not available in the studio CLI",
+         {"exits 7 with studio.provider.unavailable_in_cli; the studio library has no network code"}},
+        {"cloud", false, false, false, true, false, "cloud", "not available in the studio CLI",
+         {"exits 7 with studio.provider.unavailable_in_cli; the studio library has no network code"}},
+    };
+    return c;
+}
+
+Json classJson(const ClassInfo& c) {
+    Json j = Json::object();
+    j["class"] = c.cls;
+    j["available"] = c.available;
+    j["default"] = c.isDefault;
+    j["is_mock"] = c.isMock;
+    j["live"] = false;
+    j["remote"] = c.remote;
+    j["cost_usd"] = c.free ? Json(0) : Json();
+    j["consent_scope"] = c.consentScope ? Json(c.consentScope) : Json();
+    j["select"] = c.select;
+    return j;
+}
+
+Result<std::string> readProviderFile(const std::string& path) {
+    auto t = readText(path, kMaxProviderFileBytes + 1);
+    if (!t.ok()) return Result<std::string>::fail("studio.io.provider_file", "cannot read the provider file: " + t.error().message);
+    if (t->size() > kMaxProviderFileBytes) return Result<std::string>::fail("studio.io.provider_file", "the provider file is larger than 64 MiB");
+    return t;
+}
+
+Result<ResolvedProvider> resolveMock(const std::string& path) {
+    using RP = Result<ResolvedProvider>;
+    auto text = readProviderFile(path);
+    if (!text.ok()) return text.error();
+    auto parseFail = [](const std::string& m) { return RP::fail("studio.parse.provider_file", "mock script: " + m); };
+    auto j = Json::parse(text.value());
+    if (!j.ok()) return parseFail("not valid JSON");
+    const Json& d = j.value();
+    if (!d.isObject() || d["format"].asString() != kMockScriptFormat || !d["version"].isInt() || d["version"].asInt() != 1)
+        return parseFail(std::string("expected {\"format\":\"") + kMockScriptFormat + "\",\"version\":1,\"replies\":{...},\"faults\"?:{...}}");
+    static const std::set<std::string> keys = {"format", "version", "name", "replies", "faults"};
+    for (const auto& [k, v] : d.asObject())
+        if (!keys.count(k)) return parseFail("unknown key '" + k + "'");
+    std::string name = "mock-script";
+    if (d.contains("name")) {
+        if (!d["name"].isString() || d["name"].asString().empty() || d["name"].asString().size() > 64)
+            return parseFail("name must be a string of 1 to 64 characters");
+        name = d["name"].asString();
+    }
+    auto replies = ai::authoredRepliesFromJson(d["replies"]);
+    if (!replies.ok()) return parseFail(replies.error().message);
+    if (replies->empty()) return parseFail("at least one authored reply is needed");
+    ai::FaultSchedule schedule;
+    schedule.id = "none";
+    if (d.contains("faults")) {
+        auto s = ai::faultScheduleFromJson(d["faults"]);
+        if (!s.ok()) return parseFail(s.error().message);
+        schedule = std::move(s).take();
+    }
+    ai::ProviderCapabilities caps;
+    caps.kind = ai::ProviderKind::Mock;
+    caps.systemPrompt = true;
+    caps.maxOutputTokens = kMaxMaxTokens;
+    ResolvedProvider r;
+    r.providerClass = "mock";
+    r.name = name;
+    r.fileSha256 = sha256Hex(text.value());
+    r.callsAvailable = static_cast<int>(replies->size());
+    auto inner = std::make_unique<ai::ScriptedModelProvider>(name, caps, std::move(replies).take());
+    r.provider = std::make_unique<ai::FaultInjectionProvider>(std::move(inner), std::move(schedule));
+    return r;
+}
+
+Result<ResolvedProvider> resolveReplay(const std::string& path) {
+    auto text = readProviderFile(path);
+    if (!text.ok()) return text.error();
+    auto audit = readAuditFile(path);
+    if (!audit.ok()) return audit.error();
+    ResolvedProvider r;
+    r.providerClass = "replay";
+    r.replay = true;
+    r.fileSha256 = sha256Hex(text.value());
+    r.callsAvailable = static_cast<int>(audit->records.size());
+    r.provider = std::make_unique<ai::ReplayProvider>(std::move(audit).take());
+    r.name = r.provider->name();
+    return r;
+}
+
+// ---------------- consent ----------------
+Result<std::optional<Json>> consentRecord(Invocation& inv, const std::string& scope) {
+    using RC = Result<std::optional<Json>>;
+    auto v = inv.service.viewPreference(kConsentPreferenceScope, scope);
+    if (!v.ok()) return RC(v.error());
+    if (!v.value()) return std::optional<Json>{};
+    auto j = Json::parse(*v.value());
+    // A damaged row is not consent (fail closed).
+    if (!j.ok() || j.value()["format"].asString() != kConsentFormat || j.value()["flag"].asString() != "--i-agree") return std::optional<Json>{};
+    return std::optional<Json>(j.value());
+}
+
+// ---------------- budget ----------------
+std::string sessionOf(const Json& params) {
+    const Json& s = params["session"];
+    return s.isString() && !s.asString().empty() ? s.asString() : std::string(kDefaultBudgetSession);
+}
+
+ws::ProviderBudgetLedger ledgerFor(Invocation& inv) {
+    ws::ProviderBudgetLedger::Clock clock;
+    if (inv.now) clock = inv.now;
+    return inv.ids ? ws::ProviderBudgetLedger(inv.service.store(), *inv.ids, clock) : ws::ProviderBudgetLedger(inv.service.store());
+}
+
+ws::ReservationRequest reservationFor(const ai::StructuredRequest& req, const std::string& session, const std::string& cls) {
+    ws::ReservationRequest r;
+    r.sessionLabel = session;
+    r.role = "studio";
+    r.providerProfile = "cli-" + cls;
+    r.model = req.model.substr(0, 128);
+    r.inputTokens = ai::estimateInputTokensUpperBound(req);
+    r.outputTokens = req.maxTokens;
+    r.costMicros = 0;  // mock and replay: 0 USD
+    return r;
+}
+
+struct Admission {
+    std::string outcome;  // admitted | refused | no_session
+    std::string dimension;
+    std::string message;
+};
+
+// The ledger's admission rule computed without reserving (budget check, dry runs).
+Result<Admission> admission(ws::ProviderBudgetLedger& ledger, const ws::ReservationRequest& r) {
+    using RA = Result<Admission>;
+    auto b = ledger.sessionBudget(r.sessionLabel);
+    if (!b.ok()) return RA(b.error());
+    if (!b.value()) return Admission{"no_session", "", "no budget session '" + r.sessionLabel + "'; open one with studio budget set"};
+    auto u = ledger.usage(r.sessionLabel);
+    if (!u.ok()) return RA(u.error());
+    const auto& l = b.value()->limits;
+    const auto& used = u.value();
+    auto over = [&](const char* dim, std::int64_t usedV, std::int64_t add, std::int64_t lim) -> std::optional<Admission> {
+        if (lim > 0 && usedV + add > lim)
+            return Admission{"refused", dim,
+                             std::string("budget session '") + r.sessionLabel + "' " + dim + ": used " + std::to_string(usedV) + " + " +
+                                 std::to_string(add) + " would exceed the limit " + std::to_string(lim)};
+        return std::nullopt;
+    };
+    if (auto a = over("requests", used.requests, 1, l.maxRequests)) return *a;
+    if (auto a = over("input_tokens", used.inputTokens, r.inputTokens, l.maxInputTokens)) return *a;
+    if (auto a = over("output_tokens", used.outputTokens, r.outputTokens, l.maxOutputTokens)) return *a;
+    if (auto a = over("cost", used.knownCostMicros, r.costMicros.value_or(0), l.maxCostMicros)) return *a;
+    return Admission{"admitted", "", ""};
+}
+
+double usd(std::int64_t micros) { return static_cast<double>(micros) / 1e6; }
+
+Json limitsJson(const ws::BudgetLimitValues& l) {
+    Json j = Json::object();
+    j["max_requests"] = Json(l.maxRequests);
+    j["max_input_tokens"] = Json(l.maxInputTokens);
+    j["max_output_tokens"] = Json(l.maxOutputTokens);
+    j["max_cost_usd"] = Json(usd(l.maxCostMicros));
+    return j;
+}
+
+// ---------------- failure classification ----------------
+std::string providerErrorCode(const ai::StructuredResponse& r) {
+    if (r.failure.code == "mock.uncertain_delivery") return "studio.provider.uncertain_delivery";
+    if (startsWith(r.failure.code, "replay.")) return "studio.provider.replay_" + r.failure.code.substr(7);
+    return "studio.provider." + ai::failureKindName(r.failure.kind);
+}
+
+bool isJsonObjectText(const std::string& text) {
+    auto j = Json::parse(text);
+    return j.ok() && j.value().isObject();
+}
+
+Json baseManifest(const ResolvedProvider& p, const std::string& session, const std::string& requestHash) {
+    Json m = Json::object();
+    m["format"] = kProviderRunFormat;
+    m["version"] = 1;
+    m["provider_class"] = p.providerClass;
+    m["provider"] = p.name;
+    m["is_mock"] = p.provider ? p.provider->isMock() : false;
+    m["live"] = false;
+    m["cost_usd"] = 0;
+    m["file_sha256"] = p.fileSha256.empty() ? Json() : Json(p.fileSha256);
+    m["consent_scope"] = p.provider ? Json(p.providerClass) : Json();
+    m["budget_session"] = p.provider ? Json(session) : Json();
+    m["attempt"] = Json();
+    m["delivery"] = "not_sent";
+    m["provider_calls"] = 0;
+    m["resent"] = false;
+    m["switched"] = false;
+    m["fallback"] = false;
+    m["request_hash"] = requestHash;
+    m["response_hash"] = Json();
+    m["redaction_altered"] = p.redactionAltered();
+    m["outcome"] = "offline";
+    m["error_code"] = Json();
+    m["exit"] = 0;
+    return m;
+}
+
+void markError(Json& m, const char* outcome, const std::string& code) {
+    m["outcome"] = outcome;
+    m["error_code"] = code;
+    m["exit"] = exitCodeFor(code);
+}
+
+}  // namespace
+
+bool ResolvedProvider::redactionAltered() const {
+    if (!replay || !provider) return false;
+    const auto* rp = dynamic_cast<const ai::ReplayProvider*>(provider.get());
+    return rp && rp->redactionAltered();
+}
+
+ai::StructuredRequest providerRequest(const std::string& prompt, const std::string& model, int maxTokens) {
+    ai::StructuredRequest r;
+    r.model = model;
+    r.system = kSystemText;
+    r.maxTokens = maxTokens;
+    ai::ChatTurn t;
+    t.role = "user";
+    t.text = prompt;
+    r.turns.push_back(std::move(t));
+    return r;
+}
+
+Result<ResolvedProvider> resolveProvider(const std::string& spec) {
+    using RP = Result<ResolvedProvider>;
+    if (spec.empty() || spec == "offline") return ResolvedProvider{};
+    for (const char* c : {"claude", "cloud", "local"})
+        if (spec == c || startsWith(spec, std::string(c) + ":"))
+            return RP::fail("studio.provider.unavailable_in_cli",
+                            "the '" + std::string(c) + "' provider is not available in the studio CLI (no network code); nothing was contacted");
+    if (startsWith(spec, "mock:") && spec.size() > 5) return resolveMock(spec.substr(5));
+    if (startsWith(spec, "replay:") && spec.size() > 7) return resolveReplay(spec.substr(7));
+    return RP::fail("studio.usage.provider", "--provider must be offline, mock:<mock script file> or replay:<session audit file>");
+}
+
+Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
+                                        Json* manifestOnError) {
+    using RD = Result<DispatchResult>;
+    DispatchResult out;
+    Json& m = out.manifest;
+    m = baseManifest(p, session, ai::requestHash(req));
+    auto fail = [&](const char* outcome, const std::string& code, const std::string& message) {
+        markError(m, outcome, code);
+        if (manifestOnError) *manifestOnError = m;
+        return RD::fail(code, message);
+    };
+    if (!p.provider) {  // offline: nothing is built, contacted, consented or reserved
+        m["outcome"] = "offline";
+        return out;
+    }
+    // 1. consent for the class scope
+    auto consent = consentRecord(inv, p.providerClass);
+    if (!consent.ok()) return fail("consent_required", consent.error().code, consent.error().message);
+    if (!consent.value())
+        return fail("consent_required", "studio.consent.required",
+                    "no consent is recorded for scope '" + p.providerClass + "'; record it with: studio consent record --scope " + p.providerClass +
+                        " --i-agree. Nothing was sent or reserved");
+    // 2. budget admission
+    auto ledger = ledgerFor(inv);
+    const auto reservation = reservationFor(req, session, p.providerClass);
+    auto adm = admission(ledger, reservation);
+    if (!adm.ok()) return fail("budget_refused", adm.error().code, adm.error().message);
+    if (adm->outcome == "no_session") return fail("budget_refused", "studio.budget.no_session", adm->message + ". Nothing was sent");
+    if (adm->outcome == "refused") return fail("budget_refused", "studio.budget.exhausted", adm->message + "; nothing was sent");
+    if (inv.dryRun) {
+        m["outcome"] = "would_send";
+        return out;
+    }
+    auto reserved = ledger.reserve(reservation);
+    if (!reserved.ok()) {
+        const auto& code = reserved.error().code;
+        if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown")
+            return fail("budget_refused", "studio.budget.exhausted", reserved.error().message + "; nothing was sent");
+        if (code == "ws.budget.no_session") return fail("budget_refused", "studio.budget.no_session", reserved.error().message + "; nothing was sent");
+        return fail("budget_refused", code, reserved.error().message + "; nothing was sent");
+    }
+    const ws::ProviderAttemptId attemptId = reserved->id;
+    Json attempt = Json::object();
+    attempt["id"] = attemptId.str();
+    attempt["state"] = "reserved";
+    m["attempt"] = attempt;
+    if (auto d = ledger.markDispatched(attemptId); !d.ok()) {
+        ws::Settlement s;
+        s.outcome = ws::SettleOutcome::FailedUnsent;
+        (void)ledger.settle(attemptId, s);
+        m["attempt"]["state"] = "failed_unsent";
+        return fail("budget_refused", d.error().code, d.error().message + "; nothing was sent");
+    }
+    // 3. exactly one call: never retried, resent or sent to another provider
+    const ai::StructuredResponse r = p.provider->send(req);
+    m["provider_calls"] = 1;
+    const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
+    const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";
+    m["delivery"] = r.ok ? "delivered" : uncertain ? "uncertain" : replayRefused ? "not_sent" : "failed";
+    if (r.ok) m["response_hash"] = ai::responseHash(r);
+    m["redaction_altered"] = p.redactionAltered();
+    ws::Settlement s;
+    if (r.ok) {
+        s.outcome = ws::SettleOutcome::Completed;
+        s.usageKnown = r.usage.reported;
+        if (s.usageKnown) {
+            s.inputTokens = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
+            s.outputTokens = r.usage.outputTokens;
+            s.costMicros = 0;
+        }
+    } else {
+        s.outcome = replayRefused ? ws::SettleOutcome::FailedUnsent : ws::SettleOutcome::FailedSent;
+        s.failureCode = r.failure.code.substr(0, 64);
+    }
+    auto settled = ledger.settle(attemptId, s);
+    m["attempt"]["state"] = settled.ok() ? std::string(ws::attemptStateName(settled->state)) : std::string("dispatched");
+    if (!settled.ok()) inv.warnings.push_back("the budget attempt could not be settled (" + settled.error().code + "); it stays charged at its reservation");
+    const std::string terminal = "attempt " + m["attempt"]["state"].asString() + ", delivery " + m["delivery"].asString() +
+                                 ", 1 provider call; no other provider was tried and nothing was resent";
+    if (!r.ok) {
+        const std::string code = providerErrorCode(r);
+        return fail("provider_failure", code, "provider failure " + ai::describeFailure(r.failure) + "; " + terminal);
+    }
+    if (!isJsonObjectText(r.text))
+        return fail("provider_failure", "studio.provider.malformed_reply", "the reply is not a JSON object and was not used; " + terminal);
+    m["outcome"] = "sent";
+    out.reply = r.text;
+    return out;
+}
+
+namespace {
+
+// ---------------- handlers ----------------
+R cmdProviderList(Invocation&) {
+    Json arr = Json::array();
+    for (const auto& c : classes()) arr.push(classJson(c));
+    Json j = Json::object();
+    j["providers"] = arr;
+    j["default"] = "offline";
+    return j;
+}
+
+R cmdProviderShow(Invocation& inv) {
+    const std::string cls = argWord(inv.params, 0);
+    for (const auto& c : classes()) {
+        if (cls != c.cls) continue;
+        Json j = classJson(c);
+        Json rules = Json::array();
+        for (const char* r : c.rules) rules.push(r);
+        j["rules"] = rules;
+        return j;
+    }
+    return failJ("studio.usage.provider_class", "unknown provider class '" + cls + "'; use offline, mock, replay, local or cloud");
+}
+
+R cmdProviderSelect(Invocation& inv) {
+    auto p = resolveProvider(inv.params["provider"].asString());
+    if (!p.ok()) return R(p.error());
+    Json j = Json::object();
+    j["outcome"] = "selected";
+    j["stored"] = false;
+    j["provider_class"] = p->providerClass;
+    j["provider"] = p->name;
+    j["is_mock"] = p->provider ? p->provider->isMock() : false;
+    j["live"] = false;
+    j["cost_usd"] = 0;
+    j["file_sha256"] = p->fileSha256.empty() ? Json() : Json(p->fileSha256);
+    j["calls_available"] = p->callsAvailable;
+    if (p->provider) {
+        j["consent_scope"] = p->providerClass;
+        auto c = consentRecord(inv, p->providerClass);
+        if (!c.ok()) return R(c.error());
+        j["consent_recorded"] = c.value().has_value();
+    } else {
+        j["consent_scope"] = Json();
+        j["consent_recorded"] = Json();
+    }
+    return j;
+}
+
+R cmdProviderSend(Invocation& inv) {
+    const std::string session = sessionOf(inv.params);
+    const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kDefaultRequestModel);
+    const int maxTokens = inv.params["max_tokens"].isInt() ? static_cast<int>(inv.params["max_tokens"].asInt()) : kDefaultMaxTokens;
+    const Json& out = inv.params["out"];
+    // An existing manifest file is refused before anything else happens.
+    if (out.isString() && !inv.params["overwrite"].asBool()) {
+        std::error_code ec;
+        if (std::filesystem::exists(pathFromUtf8(out.asString()), ec))
+            return failJ("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it. Nothing was sent");
+    }
+    auto p = resolveProvider(inv.params["provider"].asString());
+    if (!p.ok()) return R(p.error());
+    const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
+    Json manifestOnError;
+    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError);
+    auto writeManifest = [&](const Json& m) -> Result<Json> {
+        if (!out.isString()) return Json();
+        return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json");
+    };
+    if (!d.ok()) {
+        if (auto w = writeManifest(manifestOnError); !w.ok())
+            inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        return R(d.error());
+    }
+    Json j = d->manifest;
+    j["sent"] = j["outcome"].asString() == "sent";
+    if (j["sent"].asBool()) j["reply"] = d->reply;
+    auto w = writeManifest(d->manifest);
+    if (!w.ok()) return w;
+    if (out.isString()) j["output"] = w.value();
+    return j;
+}
+
+R cmdConsentShow(Invocation& inv) {
+    Json arr = Json::array();
+    for (const char* scope : {"mock", "replay"}) {
+        auto c = consentRecord(inv, scope);
+        if (!c.ok()) return R(c.error());
+        Json e = Json::object();
+        e["scope"] = scope;
+        e["recorded"] = c.value().has_value();
+        e["flag"] = c.value() ? Json((*c.value())["flag"].asString()) : Json();
+        e["actor"] = c.value() ? Json((*c.value())["actor"].asString()) : Json();
+        e["recorded_at"] = c.value() ? Json((*c.value())["recorded_at"].asString()) : Json();
+        arr.push(e);
+    }
+    Json j = Json::object();
+    j["consents"] = arr;
+    return j;
+}
+
+R cmdConsentRecord(Invocation& inv) {
+    const std::string scope = inv.params["scope"].asString();
+    if (scope == "local" || scope == "cloud" || scope == "claude")
+        return failJ("studio.provider.unavailable_in_cli", "consent for '" + scope + "' cannot be recorded: that provider is not available in the studio CLI");
+    if (scope != "mock" && scope != "replay") return failJ("studio.usage.scope", "--scope must be mock or replay");
+    // The schema already requires i_agree = true; this guard keeps the rule if the schema is ever relaxed.
+    if (!inv.params["i_agree"].isBool() || !inv.params["i_agree"].asBool())
+        return failJ("studio.usage.params", "consent is recorded only with --i-agree; nothing was recorded");
+    Json rec = Json::object();
+    rec["format"] = kConsentFormat;
+    rec["version"] = 1;
+    rec["scope"] = scope;
+    rec["flag"] = "--i-agree";
+    rec["actor"] = "cli";
+    rec["recorded_at"] = ws::formatUtc(inv.now ? inv.now() : ws::utcNow());
+    if (!inv.dryRun) {
+        if (auto s = inv.service.setViewPreference(kConsentPreferenceScope, scope, rec.dump()); !s.ok()) return R(s.error());
+    }
+    Json j = Json::object();
+    j["outcome"] = "recorded";
+    j["scope"] = scope;
+    j["flag"] = "--i-agree";
+    j["actor"] = "cli";
+    j["recorded_at"] = rec["recorded_at"];
+    return j;
+}
+
+R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& b) {
+    auto u = ledger.usage(b.sessionLabel);
+    if (!u.ok()) return R(u.error());
+    auto atts = ledger.attempts(b.sessionLabel);
+    if (!atts.ok()) return R(atts.error());
+    Json j = Json::object();
+    j["label"] = b.sessionLabel;
+    j["limits"] = limitsJson(b.limits);
+    Json usage = Json::object();
+    usage["requests"] = Json(u->requests);
+    usage["input_tokens"] = Json(u->inputTokens);
+    usage["output_tokens"] = Json(u->outputTokens);
+    usage["known_cost_usd"] = Json(usd(u->knownCostMicros));
+    usage["unknown_cost_attempts"] = u->unknownCostAttempts;
+    j["usage"] = usage;
+    Json states = Json::object();
+    for (const auto& a : atts.value()) {
+        const std::string n(ws::attemptStateName(a.state));
+        states[n] = Json(states[n].asInt() + 1);
+    }
+    j["attempts"] = states;
+    j["open_attempts"] = u->openAttempts;
+    return j;
+}
+
+R cmdBudgetShow(Invocation& inv) {
+    auto ledger = ledgerFor(inv);
+    Json arr = Json::array();
+    if (inv.params["session"].isString()) {
+        auto b = ledger.sessionBudget(inv.params["session"].asString());
+        if (!b.ok()) return R(b.error());
+        if (!b.value()) return failJ("studio.budget.no_session", "no budget session '" + inv.params["session"].asString() + "'");
+        auto s = sessionJson(ledger, *b.value());
+        if (!s.ok()) return s;
+        arr.push(s.value());
+    } else {
+        // Copy the rows and release the read transaction first: sessionJson
+        // reads usage and attempts through the ledger, which opens its own.
+        std::vector<ws::ProviderBudgetRecord> budgets;
+        {
+            auto rd = inv.service.store().read();
+            if (!rd.ok()) return R(rd.error());
+            auto all = rd.value()->sessionBudgets();
+            if (!all.ok()) return R(all.error());
+            budgets = all.value();
+        }
+        for (const auto& b : budgets) {
+            auto s = sessionJson(ledger, b);
+            if (!s.ok()) return s;
+            arr.push(s.value());
+        }
+    }
+    Json j = Json::object();
+    j["sessions"] = arr;
+    return j;
+}
+
+R cmdBudgetCheck(Invocation& inv) {
+    const std::string session = sessionOf(inv.params);
+    std::string cls = "mock";
+    if (inv.params["provider"].isString()) {
+        auto p = resolveProvider(inv.params["provider"].asString());
+        if (!p.ok()) return R(p.error());
+        cls = p->providerClass;
+    }
+    const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kDefaultRequestModel);
+    const int maxTokens = inv.params["max_tokens"].isInt() ? static_cast<int>(inv.params["max_tokens"].asInt()) : kDefaultMaxTokens;
+    const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
+    const auto reservation = reservationFor(req, session, cls);
+    auto ledger = ledgerFor(inv);
+    auto a = admission(ledger, reservation);
+    if (!a.ok()) return R(a.error());
+    Json j = Json::object();
+    j["outcome"] = a->outcome;
+    j["session"] = session;
+    Json res = Json::object();
+    res["input_tokens"] = Json(reservation.inputTokens);
+    res["output_tokens"] = Json(reservation.outputTokens);
+    res["cost_usd"] = 0;
+    j["reservation"] = res;
+    j["dimension"] = a->dimension.empty() ? Json() : Json(a->dimension);
+    return j;
+}
+
+R cmdBudgetSet(Invocation& inv) {
+    const std::string session = inv.params["session"].asString();
+    ws::BudgetLimitValues l;
+    l.maxRequests = inv.params["max_requests"].asInt(0);
+    l.maxInputTokens = inv.params["max_input_tokens"].asInt(0);
+    l.maxOutputTokens = inv.params["max_output_tokens"].asInt(0);
+    const double cost = inv.params["max_cost_usd"].asDouble(0);
+    if (cost < 0 || cost > 1e6) return failJ("studio.usage.limits", "--max-cost-usd must be between 0 and 1000000");
+    l.maxCostMicros = static_cast<std::int64_t>(cost * 1e6 + 0.5);
+    auto ledger = ledgerFor(inv);
+    auto existing = ledger.sessionBudget(session);
+    if (!existing.ok()) return R(existing.error());
+    if (existing.value())
+        return failJ("ws.service.exists", "budget session '" + session + "' already exists and keeps its limits; use another --session label");
+    if (!inv.dryRun) {
+        auto opened = ledger.openSession(session, l);
+        if (!opened.ok()) {
+            if (opened.error().code == "ws.budget.limits" || opened.error().code == "ws.budget.label")
+                return failJ("studio.usage.limits", opened.error().message);
+            return R(opened.error());
+        }
+    }
+    Json j = Json::object();
+    j["outcome"] = "opened";
+    j["session"] = session;
+    j["limits"] = limitsJson(l);
+    return j;
+}
+
+// ---------------- catalog records ----------------
+const char* kManifestProps = R"("format": {"type": "string"}, "version": {"type": "integer"},
+    "provider_class": {"type": "string", "enum": ["offline", "mock", "replay"]}, "provider": {"type": "string"},
+    "is_mock": {"type": "boolean"}, "live": {"type": "boolean", "enum": [false]}, "cost_usd": {"type": "number"},
+    "provider_calls": {"type": "integer", "minimum": 0, "maximum": 1}, "resent": {"type": "boolean", "enum": [false]},
+    "switched": {"type": "boolean", "enum": [false]}, "fallback": {"type": "boolean", "enum": [false]},
+    "delivery": {"type": "string", "enum": ["delivered", "failed", "uncertain", "not_sent"]},
+    "outcome": {"type": "string", "enum": ["sent", "offline", "would_send"]}, "request_hash": {"type": "string"},
+    "redaction_altered": {"type": "boolean"}, "sent": {"type": "boolean"}, "reply": {"type": "string"},
+    "exit": {"type": "integer"})";
+
+CatalogInfo info(const char* params, const std::string& output, const char* side, std::vector<CatalogExample> examples,
+                 std::vector<std::string> outcomes = {}) {
+    CatalogInfo c;
+    c.params = schemaOf(params);
+    c.output = schemaOf(output.c_str());
+    c.sideEffect = side;
+    c.baseRevision = "none";
+    c.examples = std::move(examples);
+    c.outcomes = std::move(outcomes);
+    return c;
+}
+
+const char* kClassItem = R"({"type": "object", "required": ["class", "available", "default", "is_mock", "live", "remote", "select"],
+    "properties": {"class": {"type": "string"}, "available": {"type": "boolean"}, "default": {"type": "boolean"},
+    "is_mock": {"type": "boolean"}, "live": {"type": "boolean"}, "remote": {"type": "boolean"}, "select": {"type": "string"}}})";
+
+CommandRow row(std::string name, std::string summary, bool writes, bool persistent, std::vector<int> codes, Handler h, CatalogInfo c,
+               bool songOptional = false) {
+    CommandRow r;
+    r.name = std::move(name);
+    r.summary = std::move(summary);
+    if (writes) r.writes = [](const Json&) { return true; };
+    r.needsPersistentStore = persistent;
+    r.exitCodes = std::move(codes);
+    r.handler = std::move(h);
+    r.catalog = std::move(c);
+    r.songOptional = songOptional;
+    return r;
+}
+
+}  // namespace
+
+void addProviderCommands(Registry& r) {
+    const std::vector<int> readCodes = {0, 1, 2, 3, 4, 5, 7};
+    r.add(row("provider list", "provider classes: offline (default), mock and replay (in-process); local and cloud are not available in the CLI",
+              false, false, readCodes, cmdProviderList,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
+                   std::string(R"({"type": "object", "required": ["providers", "default"], "properties": {"default": {"type": "string"},
+                       "providers": {"type": "array", "items": )") + kClassItem + "}}}",
+                   "read", {{{"studio", "provider", "list", "--json"}, 0, "list the provider classes and their labels"}}),
+              true));
+    r.add(row("provider show", "one provider class with its labels, consent scope and rules (studio provider show <class>)", false, false,
+              readCodes, cmdProviderShow,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["args"], "properties": {
+                       "args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 16},
+                                "description": "the provider class: offline, mock, replay, local or cloud"}}})",
+                   R"({"type": "object", "required": ["class", "available", "is_mock", "live", "rules"], "properties": {
+                       "class": {"type": "string"}, "available": {"type": "boolean"}, "is_mock": {"type": "boolean"},
+                       "live": {"type": "boolean"}, "rules": {"type": "array", "items": {"type": "string"}}}})",
+                   "read",
+                   {{{"studio", "provider", "show", "mock", "--json"}, 0, "describe the mock provider class"},
+                    {{"studio", "provider", "show", "nosuch", "--json"}, 2, "an unknown class is refused with studio.usage.provider_class"}}),
+              true));
+    r.add(row("provider select", "check and describe a --provider selection (offline, mock:<script>, replay:<audit>); never stored", false, false,
+              readCodes, cmdProviderSelect,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["provider"], "properties": {
+                       "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline, mock:<mock script file> or replay:<session audit file>"}}})",
+                   R"({"type": "object", "required": ["outcome", "stored", "provider_class", "provider", "is_mock", "live", "cost_usd", "calls_available"],
+                       "properties": {"outcome": {"type": "string", "enum": ["selected"]}, "stored": {"type": "boolean", "enum": [false]},
+                       "provider_class": {"type": "string", "enum": ["offline", "mock", "replay"]}, "provider": {"type": "string"},
+                       "is_mock": {"type": "boolean"}, "live": {"type": "boolean", "enum": [false]}, "cost_usd": {"type": "number"},
+                       "calls_available": {"type": "integer", "minimum": 0}}})",
+                   "read",
+                   {{{"studio", "provider", "select", "--provider", "offline", "--input", "{song}", "--json"}, 0, "the offline default"},
+                    {{"studio", "provider", "select", "--provider", "mock:{outdir}/missing.mock.json", "--input", "{song}", "--json"}, 3,
+                     "a mock script that does not exist is refused with studio.io.provider_file"},
+                    {{"studio", "provider", "select", "--provider", "local:qwen", "--input", "{song}", "--json"}, 7,
+                     "local and cloud providers are refused with studio.provider.unavailable_in_cli"}},
+                   {"selected"})));
+    {
+        CatalogInfo c = info(R"({"type": "object", "additionalProperties": false, "required": ["prompt"], "properties": {
+                       "prompt": {"type": "string", "minLength": 1, "maxLength": 16384, "description": "the user turn of the request"},
+                       "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline (default), mock:<mock script file> or replay:<session audit file>"},
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
+                       "model": {"type": "string", "minLength": 1, "maxLength": 128, "description": "model label of the request, default studio-cli"},
+                       "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096, "description": "maximum output tokens, default 256"},
+                       "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "run manifest file outside the project"},
+                       "overwrite": {"type": "boolean", "description": "replace an existing manifest file"}}})",
+                             std::string(R"({"type": "object", "required": ["format", "version", "provider_class", "provider", "is_mock", "live",
+                                 "cost_usd", "provider_calls", "resent", "switched", "fallback", "delivery", "outcome", "sent", "request_hash"],
+                                 "properties": {)") + kManifestProps + "}}",
+                             "provider",
+                             {{{"studio", "provider", "send", "--project", "{project}", "--prompt", "hello", "--json"}, 0,
+                               "offline default: nothing is contacted, outcome offline"},
+                              {{"studio", "provider", "send", "--project", "{project}", "--prompt", "hello", "--provider", "local:qwen", "--json"}, 7,
+                               "a local or cloud provider is refused with studio.provider.unavailable_in_cli"}},
+                             {"sent", "offline", "would_send"});
+        c.needsConsent = true;
+        c.needsBudget = true;
+        CommandRow send = row("provider send",
+                              "send one request through the consent gate and a budget reservation to the selected provider (at most one call; "
+                              "--out FILE writes the run manifest)",
+                              false, true, {0, 1, 2, 3, 4, 5, 7, 8, 9, 10}, cmdProviderSend, std::move(c));
+        send.writes = [](const Json& p) { return p["provider"].isString() && p["provider"].asString() != "offline"; };
+        r.add(std::move(send));
+    }
+    r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay", false, false, readCodes, cmdConsentShow,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
+                   R"({"type": "object", "required": ["consents"], "properties": {"consents": {"type": "array", "items": {"type": "object",
+                       "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"}}}}}})",
+                   "read", {{{"studio", "consent", "show", "--input", "{song}", "--json"}, 0, "list the consent records (none in a new song)"}})));
+    r.add(row("consent record", "record consent for one provider scope; only with --i-agree (non-interactive, stored in the song)", true, true,
+              readCodes, cmdConsentRecord,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["scope", "i_agree"], "properties": {
+                       "scope": {"type": "string", "minLength": 1, "maxLength": 16, "description": "mock or replay"},
+                       "i_agree": {"type": "boolean", "enum": [true], "description": "--i-agree: the explicit agreement; without it nothing is recorded"}}})",
+                   R"({"type": "object", "required": ["outcome", "scope", "flag", "actor", "recorded_at"], "properties": {
+                       "outcome": {"type": "string", "enum": ["recorded"]}, "scope": {"type": "string"}, "flag": {"type": "string"},
+                       "actor": {"type": "string"}, "recorded_at": {"type": "string"}}})",
+                   "write",
+                   {{{"studio", "consent", "record", "--project", "{project}", "--scope", "mock", "--i-agree", "--json"}, 0,
+                     "record consent for the mock provider"},
+                    {{"studio", "consent", "record", "--project", "{project}", "--scope", "mock", "--json"}, 2,
+                     "without --i-agree nothing is recorded (studio.usage.params)"}},
+                   {"recorded"})));
+    r.add(row("budget show", "budget sessions of the song with limits, usage and attempts by state", false, false, {0, 1, 2, 3, 4, 5, 7, 9},
+              cmdBudgetShow,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "one budget session label"}}})",
+                   R"({"type": "object", "required": ["sessions"], "properties": {"sessions": {"type": "array", "items": {"type": "object",
+                       "required": ["label", "limits", "usage", "attempts", "open_attempts"], "properties": {"label": {"type": "string"},
+                       "limits": {"type": "object"}, "usage": {"type": "object"}, "attempts": {"type": "object"},
+                       "open_attempts": {"type": "integer", "minimum": 0}}}}}})",
+                   "read", {{{"studio", "budget", "show", "--input", "{song}", "--json"}, 0, "list the budget sessions (none in a new song)"}})));
+    r.add(row("budget check", "would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing)", false, false,
+              readCodes, cmdBudgetCheck,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["prompt"], "properties": {
+                       "prompt": {"type": "string", "minLength": 1, "maxLength": 16384, "description": "the user turn of the request"},
+                       "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "mock:<file> or replay:<file>; default mock"},
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
+                       "model": {"type": "string", "minLength": 1, "maxLength": 128},
+                       "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096}}})",
+                   R"({"type": "object", "required": ["outcome", "session", "reservation"], "properties": {
+                       "outcome": {"type": "string", "enum": ["admitted", "refused", "no_session"]}, "session": {"type": "string"},
+                       "reservation": {"type": "object"}}})",
+                   "read",
+                   {{{"studio", "budget", "check", "--input", "{song}", "--prompt", "hello", "--json"}, 0,
+                     "a song without a budget session reports no_session"}},
+                   {"admitted", "refused", "no_session"})));
+    r.add(row("budget set", "open a named budget session with explicit limits (0 = unlimited); an existing session keeps its limits", true, true,
+              readCodes, cmdBudgetSet,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label"},
+                       "max_requests": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+                       "max_input_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000},
+                       "max_output_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000},
+                       "max_cost_usd": {"type": "number", "minimum": 0, "maximum": 1000000}}})",
+                   R"({"type": "object", "required": ["outcome", "session", "limits"], "properties": {
+                       "outcome": {"type": "string", "enum": ["opened"]}, "session": {"type": "string"}, "limits": {"type": "object"}}})",
+                   "write",
+                   {{{"studio", "budget", "set", "--project", "{project}", "--session", "studio", "--max-requests", "10", "--json"}, 0,
+                     "open the default budget session with at most 10 requests"}},
+                   {"opened"})));
+}
+
+}  // namespace mg::studio

@@ -203,7 +203,9 @@ void addBuiltinCommands(Registry& r) {
                       doCatalog()));
     addAnalyzeSeedsCommand(r);  // MG-667
     addAuditCommands(r);
+    addProviderCommands(r);  // MG-685
     addAdherenceCommand(r);  // MG-668
+    addToolSafetyCommands(r);  // MG-692
     addBenchCommand(r);  // MG-719
     addMetricCardCommand(r);  // MG-730
     addScreenCommand(r);  // MG-669

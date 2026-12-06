@@ -5,6 +5,7 @@
 // output. Qt-free, offline: no provider, no network.
 #include <string>
 
+#include "studio_audit_file.h"
 #include "studio_core.h"
 
 #include "midigenesis/ai/audit.h"
@@ -12,8 +13,7 @@
 
 namespace mg::studio {
 
-namespace {
-
+// Shared with `provider ... replay:<audit>` (MG-685); declared in studio_audit_file.h.
 constexpr std::size_t kMaxAuditFileBytes = 64u * 1024u * 1024u;  // same bound as the studio's audit store
 
 Result<ai::SessionAudit> readAuditFile(const std::string& path) {
@@ -41,6 +41,8 @@ Result<ai::SessionAudit> readAuditFile(const std::string& path) {
     if (!a.ok()) return R::fail("studio.parse.audit", a.error().message);
     return a;
 }
+
+namespace {
 
 Result<ai::PriceTable> readPrices(const Json& p) {
     using R = Result<ai::PriceTable>;
