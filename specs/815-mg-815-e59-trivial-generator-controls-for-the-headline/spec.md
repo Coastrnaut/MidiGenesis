@@ -41,6 +41,23 @@ path so that metrics that read declared structure cannot separate by representat
   before the run.
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader) labelled with model and date.
+- Q: Where does the composite come from when the studio analysis of a build reports none? → A: (lead decision,
+  reversible; recommended, conservative) the primary is `not_estimable` with that reason; the analysis never computes
+  its own composite and never calls a program outside the studio CLI. The composite is read from the studio analysis
+  result (`result.composite.score`, or a report metric with id `composite`) when the build reports one.
+- Q: Which direction does each metric claim? → A: from the R6-006 cards: metrics of kind `conformance` or `guard`
+  claim "higher is better" (their cards name what a higher value means and that low values warn); `descriptor`
+  metrics claim no direction and are reported two-sided (AUC of songs over controls and its distance from 0.5),
+  descriptively. The composite claims higher.
+- Q: Which headline metrics when the entry lists none? → A: an optional list provided by research beside the analysis
+  (`headline.py`, `HEADLINE = [...]`); without it, every metric with a claimed direction, recorded as a deviation.
+- Q: What exactly do the trivial generators write? → A: one-track SMF, 480 ticks per quarter, the reference song's first
+  tempo and metre and its length in quarter notes (rounded up to a whole bar), C major, velocity 80 unless random;
+  chord: one diatonic triad (degree chosen by the seed) struck every beat; arpeggio: a diatonic triad arpeggio in
+  eighths looping over a four-chord diatonic cycle chosen by the seed; random: one note per eighth, pitch uniform in
+  36..96, length uniform 1..4 eighths, velocity uniform 40..110 (the core's RandomStream, seeded per item).
+- Q: When is the outcome `contrary`? → A: when for some generator the composite AUC's 95% interval lies wholly below
+  0.5 (a trivial generator outranks the real songs); this takes precedence over `null`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,13 +126,13 @@ rank a trivial generator above the reference median.
   and a 95% interval; the primary raw p is the largest of the three (intersection-union); one raw p only.
 - **FR-005**: Outcome: `support` when the primary raw p < 0.05 and every generator's AUC > 0.75 (the support
   predicate is judged on the Holm-adjusted p in R6-090; the runner records the raw p); `contrary` when some
-  generator's composite AUC interval lies wholly below 0.5; `null` otherwise; `not_estimable` with reason and
+  generator's composite AUC 95% interval lies wholly below 0.5 (precedence over `null`); `null` otherwise; `not_estimable` with reason and
   coverage when the composite or a primary cell is not observed.
 - **FR-006**: Secondaries: per-metric AUC per generator per reference set with intervals (percentile bootstrap within
   set for songs, prompt-cluster bootstrap for recorded plans), a raw p with an id for each headline metric; metrics
   ranking a generator above the reference median (named); registry-wide share of separating metrics (descriptive).
-- **FR-007**: Metric directions come from the R6-006 metric cards; a metric without a claimed direction is reported
-  two-sided and descriptively.
+- **FR-007**: Metric directions come from the R6-006 metric cards: `conformance` and `guard` metrics claim higher;
+  `descriptor` metrics claim none and are reported two-sided and descriptively (no p).
 - **FR-008**: The control SMF files and their sha256 values are written before any scoring; the per-metric table is
   written as per-metric.json beside the result.
 - **FR-009**: No provider, no network, 0 USD; recorded plans only through the R6-220 loader with every plan file
