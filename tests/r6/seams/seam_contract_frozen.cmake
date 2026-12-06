@@ -52,7 +52,7 @@ set(_cli_allow
     "src/cli/main.cpp|seam_metrics\\.h|1|analyze --all prints the seam report (FR-007)"
     "src/cli/main.cpp|seamReport|2|analyze --all prints the seam report (FR-007)"
     "src/cli/studio_theory.cpp|checkers_harmony\\.h|1|studio theory check runs the cadence checker (MG-757, analysis only)"
-    "src/cli/studio_theory.cpp|checkCadences|1|studio theory check runs the cadence checker (MG-757, analysis only)")
+    "src/cli/studio_theory.cpp|checkCadences|2|studio theory check runs the cadence checker and export-notes reads the chord-map phrase ends (MG-757, analysis only)")
 # Engine and compiler sources allowed to match an engine pattern (path|pattern|count|reason).
 set(_engine_allow
     "src/mgl/harmony.cpp|classifyCadence|1|MGL lint mgl.harm.cadence_mismatch compares a declared CADENCE goal with the declared romans (theory.h classifier on chord names, not the MG-753 realised-notes checker), it changes no note")
