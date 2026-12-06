@@ -79,7 +79,8 @@ parts.
   funnel (intention to treat).
 - A crash or timeout of a realisation is a pre-declared technical failure: excluded, counted and listed; the census is
   then incomplete and the outcome is `not_estimable`.
-- A metric that is null for some seed of a plan is left out of that plan's variance row and counted.
+- A metric that is null for some seed of a plan leaves that plan out of that metric's variance split; the split states
+  the number of plans it used.
 
 ## Requirements *(mandatory)*
 
@@ -92,7 +93,8 @@ parts.
   Claude and local cells are never pooled or contrasted; every row carries its `recorded <model> <date>` label.
 - **FR-003**: Part 1: realise each accepted plan with its cell seed (`studio snapshot --input PLAN --seed S --out
   F.mid`) and compare the SMF sha256 with the recorded midi_sha256. A mismatch's causes are every listed cause that
-  applies: (a) the plan text has a CADENCE statement; (b) the plan text has an ENERGY or DENSITY statement; (c) and (d)
+  applies: (a) the plan text has the word CADENCE; (b) the plan text has the word ENERGY or DENSITY (a word is an
+  upper-case keyword token counted outside double-quoted string literals); (c) and (d)
   cannot be tested through the studio CLI and the loader on this build (no version-1 re-encoder; no recorded engine
   version in the loader's records) and are reported `not_estimable`; a mismatch with no applicable cause is
   unexplained.
@@ -100,7 +102,7 @@ parts.
   cause; every drift row lists plan, label, cause(s), both hashes and the first differing event where a recorded SMF is
   available (otherwise `not_estimable: hash only`).
 - **FR-005**: Part 2: construct use per arm: for each keyword of the grammar export (docs/mgl/grammar/mgl-1.grammar.json
-  `keywords`), the number of accepted plans whose text uses it as a word, over the arm's plans; keywords no plan uses
+  `keywords`), the number of accepted plans whose text uses it as a word (same word rule as FR-003), over the arm's plans; keywords no plan uses
   are listed.
 - **FR-006**: Part 3: repair funnel per arm from the cells: cells, requests (sum), repair turns (sum and per cell),
   final status counts, accepted plans.
@@ -108,10 +110,12 @@ parts.
   metric of `studio metrics --mgl PLAN --seeds S` (the R6-005 report) and the adherence pass share of `studio adherence
   --plan PLAN --score SMF` (R6-007: passed fields over fields with a verdict). Per provider and metric: total variance
   of plan-seed values split into between-prompt, within-prompt between-plan residual and within-plan seed shares
-  (point values, population variances).
+  (point values, population variances): seed share = mean within-plan variance (weighted by values) / total; prompt
+  share = variance of the prompt means (weighted by values) / total; residual share = 1 - seed - prompt share.
 - **FR-008**: Outcome: `not_estimable` when the recorded sources are absent or an accepted plan's realisation is not
   observed; `contrary` when unexplained mismatches > 0 (named by plan); `support` otherwise. `null` is not used
-  (census). Failed cells are never excluded (intention to treat); only sha256-mismatched plan files are, each listed.
+  (census). `not_run` (wrong build, entry hash mismatch) is a blocker, never a result. `contrary` is the entry's "Back
+  to the paper if contrary" disposition (the falsifier itself is not applicable to a re-analysis). Failed cells are never excluded (intention to treat); only sha256-mismatched plan files are, each listed.
 - **FR-009**: Evidence: result.md, drift-causes.json, constructs.json, funnel.json and variance.json under
   docs/lab/engineering/rounds/round6/results/E-58/.
 - **FR-010**: Exit codes follow the R6-061 table only; the verdict is in result.outcome. Offline only: no provider, no
@@ -140,4 +144,6 @@ parts.
   mismatches); unexplained therefore means "none of (a), (b)" and is reported with that limitation.
 - The loader records only the recorded MIDI hash, not the file, so the first differing event is `not_estimable` unless
   a recorded SMF becomes readable through the loader.
+- The entry cites the loader at scripts/r6/corpus/loader.py; the R6-220 loader now lives at scripts/experiments/corpus.py
+  (folder renamed 2026-12-05); same loader, reported as a method note.
 - No product change: mg_core stays Qt-free.
