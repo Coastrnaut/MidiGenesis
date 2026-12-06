@@ -86,10 +86,12 @@ each corruption.
 - **FR-005**: A verifier MUST rebuild the expected fault song from the original song and the entry's edit and report
   every disagreement with the actual fault song, and MUST check the class relation (FR-006).
 - **FR-006**: Class relations: `wrong_chord_tone` moves chord tones of the sounding chord to non-chord tones by one
-  semitone; `register_collision` moves a non-bass pitched track's notes by whole octaves into the bass track's range in
-  the window; `broken_section_count` shortens one section by one bar and removes the notes that start in that bar;
-  `tempo_drift` replaces the tempo over one section by a steady drift and restores it after; `recurrence_over_ceiling`
-  copies one bar of the melody exactly over the following bars, and the key records the exact recurrence (MG-671
+  semitone; `register_collision` moves a non-bass pitched track's notes in a 2-bar window down by whole octaves (at
+  least one) to at or below the highest bass note sounding in that window; `broken_section_count` shortens one section
+  of at least 2 bars by one bar and removes the notes that start in that bar (nothing shifted);
+  `tempo_drift` replaces the tempo over one section of at least 2 bars by a steady 12 % drift (one tempo per bar) and
+  restores the input tempo at the section end; `recurrence_over_ceiling`
+  copies one bar (at least 4 onsets) of the top voice exactly over the following 3 bars, and the key records the exact recurrence (MG-671
   measure) before and after with the ceiling set to the before value (after > ceiling).
 - **FR-007**: tests/r6/faults/manifest.json MUST list the sha256 of answer-key.json and README.md and, per fault song,
   the canonical song hash and the sha256 of its Standard MIDI File bytes; the check recomputes them all.
