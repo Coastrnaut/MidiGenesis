@@ -142,6 +142,23 @@ the frozen primary stays the reported result. The section also adds `sign_test` 
 `permutation_test` (sign-flip of the mean) and the Pratt zero method of `wilcoxon_signed_rank`. Test:
 `governance.r6_multiverse` (planted tables in `tests/r6/stats/multiverse_reference.json`).
 
+## Method validation (MG-721)
+
+An entry's `methods` and `fallback` may name only the 20 ids of `stats.VALIDATED_METHODS`, each bound to one package
+function. `python -I scripts/experiments/stats.py validate` checks every id against its reference file
+`tests/r6/stats/reference/<id>.json` (published worked examples, cited per case, or values from the separate
+enumeration script `tests/r6/stats/stats_reference.py`, which imports nothing from this folder; tolerance 1e-6 for
+closed forms, 0.01 for resampled values, judged against the exact resampling distribution) and writes
+`validated_methods.json` (generated, never edited). `validate --simulate` re-runs the cluster-bootstrap coverage
+simulation (proportion and paired shift, 8/12/16/24 clusters of 10, ICC 0.1 and 0.3, 1,000 replications x 999
+resamples, seed 20261203, 4 workers) into `tests/r6/stats/cluster_bootstrap_coverage.json`; the smallest cluster count
+whose cells (and every larger count's) reach coverage 0.93 becomes `min_clusters`. The runner refuses an unvalidated id
+before the analysis and, after it, any cluster bootstrap over fewer than `min_clusters` clusters
+(`method_not_validated: cluster_bootstrap_ci below <k> clusters`). New methods: `binomial_exact`, `fisher_exact`,
+`rule_of_three`, `cohen_kappa`, `cluster_mean_t` (t on cluster means, for few clusters). Tests:
+`governance.r6_stats_reference_values`, `governance.r6_stats_cluster_bootstrap_sim`,
+`governance.r6_runner_refuses_unvalidated_method`.
+
 ## Construct validity (MG-718)
 
 The construct-validity section of `stats.py` adds only what the package lacked: `auc_mann_whitney` (ties one half) and

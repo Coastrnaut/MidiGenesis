@@ -209,6 +209,8 @@
         "test_stats_parity.py",
         "test_theory_reference.py",
         "test_tost.py",
+        "test_unvalidated_method.py",
+        "test_validation.py",
         "test_workspace_envelope.py",
         "test_workspace_fault_oracle.py",
         "test_workspace_schema.py",

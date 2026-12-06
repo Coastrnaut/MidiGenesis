@@ -1047,11 +1047,31 @@ class Run:
             return
         self.fail("method_gate", f"not validated: {', '.join(refused)}", "method_not_validated", ", ".join(refused))
 
+    def check_cluster_counts(self):
+        """MG-721: after the analysis of a confirmatory entry, every two-stage cluster bootstrap it computed must have
+        at least the validated number of clusters (validated_methods.json, from the coverage simulation)."""
+        counts = list(getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []))
+        if self.method_gate != "checked" or not counts:
+            return None
+        row = ((read_json(self.root / VALIDATED_METHODS) or {}).get("methods") or {}).get("cluster_bootstrap_ci") or {}
+        k = row.get("min_clusters") if row.get("status") == "validated" else None
+        if k is None:
+            reason = "method_not_validated: cluster_bootstrap_ci"
+        elif min(counts) < k:
+            reason = f"method_not_validated: cluster_bootstrap_ci below {k} clusters"
+        else:
+            self.passed("cluster_count", f"{len(counts)} cluster bootstrap(s), smallest {min(counts)} >= {k}")
+            return None
+        self.step("cluster_count", "fail", f"cluster counts {sorted(set(counts))}, validated minimum {k}")
+        self.deviations.append(f"result withheld: {reason} (the analysis drew {min(counts)} clusters)")
+        return reason
+
     def analyze(self):
         spec = importlib.util.spec_from_file_location(f"r6_analysis_e{self.entry.number}", self.analysis)
         mod = importlib.util.module_from_spec(spec)
         sys.path.insert(0, str(self.analysis.parent))  # an analysis may import modules beside it
         getattr(sys.modules.get("stats"), "CALLS", []).clear()
+        getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []).clear()  # MG-721 cluster-count gate
         try:
             spec.loader.exec_module(mod)
             # method notes an analysis declares (DEVIATIONS) are written to deviations.md before it runs
@@ -1165,6 +1185,9 @@ class Run:
             self.deviations.append("analysis raised " + type(ex).__name__ + ": " +
                                    traceback.format_exception_only(type(ex), ex)[-1].strip())
             return self.finish({"outcome": "not_run", "reason": f"analysis_error: {type(ex).__name__}"}, EXIT_REFUSED)
+        refused = self.check_cluster_counts()
+        if refused:
+            return self.finish({"outcome": "not_run", "reason": refused}, EXIT_REFUSED)
         problems = validate(res, self.entry, freeze.read_registry(self.root))
         if problems:
             for p in problems:
