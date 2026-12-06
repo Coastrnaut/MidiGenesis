@@ -10,6 +10,14 @@
 (inventory.md; moves no claim reason). Spec Kit prompts: docs/lab/round6/prompts.md#r6-008. Predecessors MG-644
 (R6-001) and MG-662 (R6-061, studio CLI conventions).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Which threshold does the screen use? → A: Keep 0.35 as `uncalibrated` until experiment E04 reports; the report says so (FR-002: `threshold.status` is `uncalibrated` and `threshold.note` names E04). A `--threshold` value given by the caller is reported with status `caller_set`.
+- Q: What wording does the report use? → A: Fixed text: near-literal screen; not a judgement of overlap risk or merit (FR-007; the exact statement is in the plan contract and checked by the goldens).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Screen a song against declared reference sources from the studio CLI (Priority: P1)
@@ -41,7 +49,7 @@ golden report.
 3. **Given** a reference with no melodic line in common with the song, **When** the screen runs, **Then**
    `result.outcome` is `clear`, `max_overlap` is below the threshold, and the source label and provenance are still
    reported.
-4. **Given** `--threshold 0.9`, **When** the screen runs, **Then** the reported threshold value is 0.9 and the verdict
+4. **Given** `--threshold 0.9`, **When** the screen runs, **Then** the reported threshold value is 0.9 with status `caller_set` and the verdict
    uses it.
 5. **Given** two runs on the same inputs (and one run through the Qt-free studio host), **When** the results are
    compared, **Then** they are byte-identical, and no output contains a directory path.
@@ -117,7 +125,7 @@ use the CLI.
   the song given by `--score`, `--input` or `--project` against the sources listed in `--references`, with an
   optional `--threshold` (default 0.35). There is no `midigenesis` alias.
 - **FR-002**: Every report MUST contain the schema id, `kind: near_literal_screen`, the detector name and version, the
-  n-gram length, the threshold value and status (`uncalibrated` until experiment E04 reports), the threshold rule,
+  n-gram length, the threshold value and status (`uncalibrated` for the default 0.35 until experiment E04 reports, `caller_set` when `--threshold` or the MCP `threshold` is given), the threshold rule,
   the transposition rule, the fixed statement and the engine's disclaimer.
 - **FR-003**: Every compared source MUST be reported with its label and its declared provenance exactly as given, and
   for each of its screened lines the track name, note count and n-gram count. Labels and provenance are stored in the
