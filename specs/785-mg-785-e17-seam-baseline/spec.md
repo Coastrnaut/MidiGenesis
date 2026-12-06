@@ -78,8 +78,8 @@ The analysis applies every pre-run ruling in code so the result cannot be graded
    analysis runs, **Then** the song is listed and its density step is labelled by_construction (MG-766 attribution
    rule); the contrast is reported as the effect of the R6-200 melody engine.
 4. **Given** the polyphonic census (realised cadence scope per song), **When** the voice-separation step `sep/1` is not
-   reported by the build (MG-890), **Then** the analysis does not grade a pooled primary: it returns `not_run`-style
-   refusal `not_estimable` with reason `sep1_missing` and reports the monophonic and polyphonic strata separately as
+   reported by the build (MG-890), **Then** the analysis does not grade a pooled primary: it returns `not_estimable` with
+   reason `sep1_missing` and reports the monophonic and polyphonic strata separately as
    labelled diagnostics; the n = 10 fallback is never chosen by the analysis itself (PM and research decide).
 5. **Given** the related-by-construction pairs main-02/main-03 and main-13/main-15, **When** the result is written,
    **Then** the primary is reported without them as a sensitivity row beside the registered primary over all 24 songs
@@ -156,7 +156,7 @@ is restricted to entry, fixture and refusal checks.
   above current) with raw p, HL shift and percentile bootstrap CI; Holm is never applied by the runner (R6-090).
 - **FR-005**: The analysis MUST report per song and arm the undefined share and reasons, the paired HL shift of the
   undefined share with its bootstrap CI, the defined-only secondary, and the worst/best-case bounds; it MUST apply the
-  definability rule of FR/US2-1 to the outcome.
+  definability rule of User Story 2, scenario 1, to the outcome.
 - **FR-006**: The analysis MUST report the primary also without the related-by-construction pairs (sensitivity row).
 - **FR-007**: Secondaries MUST follow M6 (pitch jump raw semitones, density step signed and absolute, harmonic
   continuity; two-sided exact Wilcoxon; Holm within the entry; no claim) plus TOST non-inferiority (margin 0.05) for
