@@ -46,7 +46,7 @@ other.
   an accepted change (the lost-change census).
 - Q: Which error codes count as "refused by the lock or scope check"? → A: (lead decision, reversible) the frozen set
   ws.service.locked, ws.service.lock_override_required, ws.service.out_of_scope, ws.service.scope, ws.merge.locked,
-  ws.merge.conflicts, ws.merge.out_of_scope and ws.merge.scope (the lock and scope family of src/workspace); the MCP
+  ws.merge.conflicts (reason rule below), ws.merge.out_of_scope and ws.merge.scope (the lock and scope family of src/workspace); the MCP
   code is the text before the first colon of the tool's error text. ws.service.stale is the stale class; every other
   code is `other` and named.
 - Q: What does "semantic merge check on (R6-030)" mean on these paths? → A: the MCP principal's merge is
