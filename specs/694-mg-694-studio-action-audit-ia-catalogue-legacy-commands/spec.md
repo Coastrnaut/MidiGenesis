@@ -159,4 +159,6 @@ make a result depend on a legacy path.
 - The IA catalogue counts in the plan (69 actions, 62 dialogs) were written before the catalogue grew; the audit reads
   the counts from the file (70 and 63 today).
 - Legacy commands stay available; listing one as `legacy only` does not remove it.
+- Predecessor: R6-062 (MG-684, passed): the studio command catalog in machine-readable form (`studio --help --json`)
+  is an input; the experiment entries are the frozen `docs/lab/round6/experiments-r6.md` (42 entries).
 - Out of scope: adding studio commands (each has its own feature), editing the frozen entries.
