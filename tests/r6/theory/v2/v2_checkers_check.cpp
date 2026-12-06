@@ -293,7 +293,7 @@ void microCases() {
         p.voices[0].notes = {{0, 480, 72}, {520, 440, 74}};
         p.voices[1].notes = {{0, 480, 60}, {520, 440, 62}};
         rep = run(p, v2(CheckInput::Performed, "pre/1"), "pre1 diag");
-        EXPECT(count(rep, "vl.parallel_octaves_unisons") == 0 && rep.diagnostics.size() == 1 && rep.offGrid.size() == 2,
+        EXPECT(count(rep, "vl.parallel_octaves_unisons") == 0 && rep.diagnostics.size() == 1 && rep.offGrid.size() == 4,  // 0 (bridged end 520) and 520, per voice
                "pre/1: a finding at a note still off the grid is a diagnostic");
     }
     // Cadence entry point: refusal and pre/1 record.
