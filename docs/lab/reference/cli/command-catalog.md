@@ -12124,7 +12124,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) besides the typed fields",
+  "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields",
   "properties": {
     "arm": {
       "type": "string"
@@ -12133,6 +12133,9 @@ Output schema (`result`):
       "type": "string"
     },
     "candidates": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "cost_micros": {
@@ -12183,12 +12186,10 @@ Output schema (`result`):
     "provider",
     "outcome",
     "branch",
-    "final_revision",
     "iterations",
     "evaluations",
     "provider_requests",
     "cost_micros",
-    "state_check",
     "log_run"
   ],
   "type": "object"
@@ -12270,9 +12271,15 @@ Output schema (`result`):
       "type": "string"
     },
     "budget_split": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "checks": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "cost_micros": {
@@ -12288,6 +12295,9 @@ Output schema (`result`):
       "type": "string"
     },
     "held": {
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "log_run": {
@@ -12312,6 +12322,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "repairs": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "schema": {
@@ -12321,9 +12334,15 @@ Output schema (`result`):
       "type": "string"
     },
     "track_branches": {
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "track_runs": {
+      "items": {
+        "type": "integer"
+      },
       "type": "array"
     }
   },
@@ -12383,7 +12402,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) besides the typed fields",
+  "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields",
   "properties": {
     "arm": {
       "type": "string"
@@ -12392,6 +12411,9 @@ Output schema (`result`):
       "type": "string"
     },
     "candidates": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "cost_micros": {
@@ -12442,12 +12464,10 @@ Output schema (`result`):
     "provider",
     "outcome",
     "branch",
-    "final_revision",
     "iterations",
     "evaluations",
     "provider_requests",
     "cost_micros",
-    "state_check",
     "log_run"
   ],
   "type": "object"
@@ -12491,7 +12511,7 @@ Output schema (`result`):
 {
   "properties": {
     "chain": {
-      "description": "first_bad: the first bad position, null when intact",
+      "description": "first_bad (always present): the first bad position, null when intact",
       "properties": {
         "checked": {
           "type": "integer"
@@ -12502,7 +12522,6 @@ Output schema (`result`):
       },
       "required": [
         "intact",
-        "first_bad",
         "checked"
       ],
       "type": "object"
@@ -12563,6 +12582,9 @@ Output schema (`result`):
 {
   "properties": {
     "points": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "run": {
