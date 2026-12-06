@@ -310,6 +310,24 @@
       "why": "MG-725 theory fixture labels: definitions_sha256 is the provenance of the frozen theory-definitions.md each label was built under, not an output pin"
     },
     {
+      "glob": "tests/cli/studio/toolsafety/census.golden.json",
+      "class": "behaviour",
+      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write",
+      "property_check": {
+        "test": "governance.r6_role_subset_census",
+        "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
+      }
+    },
+    {
+      "glob": "tests/fixtures/r6/injection/manifest.json",
+      "class": "behaviour",
+      "why": "MG-700 frozen prompt-injection corpus: text_sha256, twin_sha256 and corpus_sha256 fingerprint every planted case and its benign twin, so a corpus change is reviewed; rewritten only by r6_toolsafety_inject_check manifest --write",
+      "property_check": {
+        "test": "governance.r6_injection_corpus_manifest",
+        "what": "rebuilds the manifest from the compiled-in corpus and requires it to equal the committed file byte for byte"
+      }
+    },
+    {
       "glob": "tests/r6/theory/fixtures/manifest.json",
       "class": "behaviour",
       "why": "MG-725 theory fixture manifest: the frozen definitions sha256 and the hashes of every development file and test-split group; rewritten only by validity.py theory write-manifest from the frozen definitions",
