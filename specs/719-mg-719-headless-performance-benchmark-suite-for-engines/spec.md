@@ -10,6 +10,16 @@
 
 **Ledger scope**: Ship `midigenesis_ws studio bench run` (studio envelope, JSON out, R6-061 exit-code table: a completed benchmark exits 0 with `result.outcome` ok | stage_failed and the failed stage named; bad input exits 2 or 5): times each registered engine, MGL compile, analyze-all (every registered metric), the independent critic, SMF and MusicXML export and the offline full-song pipeline (brief, offline plan, compose, analyze, export) on deterministic synthetic songs over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16}; per cell 2 warm-up and 10 measured iterations in each of 3 process invocations; reports median, p95, bootstrap CI of the median, note count, peak working set and host metadata without personal paths; no load figure, never refuses on load. Acceptance: `ctest --preset windows-msvc-release -R "^(cli\.r6_bench_smoke|governance\.r6_bench_report_schema)"` passes. Predecessors MG-644, MG-659, MG-667, MG-662, MG-651, MG-652 (all pass).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: How many invocations and iterations, and are they configurable? → A: 3 process invocations x 10 measured iterations after 2 warm-ups by default; warm-ups and iterations are params and are recorded in the report (FR-002, FR-006).
+- Q: How is peak memory measured? → A: The process's peak working set through the Windows process API, read in the command handler only (FR-004, FR-009).
+- Q: Are GUI or piano-roll timings in scope? → A: No; headless stages only (GUI timings belong to the studio's own performance work).
+- Q: Where are timings taken? → A: A monotonic (steady) clock in the command around core calls; the core is not instrumented (FR-009).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Benchmark the stages from the shipped CLI (Priority: P1)
