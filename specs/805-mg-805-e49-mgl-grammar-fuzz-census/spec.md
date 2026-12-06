@@ -128,7 +128,8 @@ its manifest under docs/lab/engineering/rounds/round6/results/E-49/ with counter
   finding (distinct case per call), as a count and proportion; with zero failures the rule-of-three upper bound 3 / n
   is stated as a bound for the declared generators, not an interval. No p-value (weight check).
 - **FR-005**: Outcome: `support` when crashes, timeouts, rejected grammar sentences and non-idempotent formats are all
-  zero over a complete census; `contrary` when any is non-zero (findings listed by arm, seed, stage, case index and
+  zero over a complete census and no unbounded diagnostic occurred (the entry's falsifier names unbounded diagnostics
+  beside the predicate's four counts); `contrary` when any is non-zero (findings listed by arm, seed, stage, case index and
   kind, written to counterexamples.json); `not_estimable` with a reason when a command is missing or any call was
   excluded (incomplete). `null` is not used for a census (the entry's null branch is the support case with its bound).
 - **FR-006**: Secondaries: per arm cases, valid and invalid split, coverage, findings by kind and stage, distinct

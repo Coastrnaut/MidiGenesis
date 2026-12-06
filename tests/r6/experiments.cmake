@@ -155,3 +155,10 @@ set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e51 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e51/test_e51.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600)
+
+# MG-805 (R6-174): E49 MGL grammar-fuzz census (scripts/experiments/e49/analysis.py) on a simulated studio CLI (planted
+# findings per class, short replies, excluded calls, failed round-trip properties) and a dry run of the real E49 entry
+# bounded to 40 cases per arm and two seed songs with the slot binaries. Offline only, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e49 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e49/test_e49.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e49 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e49: OK" TIMEOUT 600)
