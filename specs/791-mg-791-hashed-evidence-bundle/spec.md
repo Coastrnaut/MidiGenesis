@@ -156,7 +156,9 @@ listed volatile key names, ISO timestamps and absolute paths, and checks the env
   `bundle_mismatch` naming each mismatching, missing or unlisted file and each mismatching root.
 - **FR-007**: No volatile key name (contracts/bundle.md), ISO 8601 timestamp or absolute path MAY appear in the
   content part.
-- **FR-008**: Exit codes MUST be the R6-061 classes only: 0 (verdict in `outcome`), 2 usage, 3 io, 5 validation.
+- **FR-008**: Exit codes MUST be the R6-061 classes only: 0 (verdict in `outcome`: `bundled` for `bundle`, `verified` or
+  `bundle_mismatch` for `verify`), 2 usage, 3 io (run folder missing, not a folder or empty; bundle missing or not a
+  zip), 5 validation (no valid `bundle-manifest.json`).
 - **FR-009**: The bundle and its manifest MUST be written atomically (temporary file, flush, rename) and MUST hold no
   credential and no prompt or reply text beyond what the run folder holds; bundling is offline, 0 USD, and changes no
   run-folder file.
