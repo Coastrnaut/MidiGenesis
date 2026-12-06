@@ -31,7 +31,7 @@ detected and its accepted revisions lost.
 ## Phase 5: Polish
 
 - [X] T008 Bounded real run on the slot's binaries (6 histories after 3 calibration histories; never of record) and the runner dry run of the real entry expecting `not_run: method_not_validated` while scripts/experiments/validated_methods.json is absent, in tests/r6/e08/test_e08.py
-- [ ] T009 Build and run `ctest --preset agent-ninja-release -R "^(research\.r6_e08)$"` plus the runner tests and governance checks through the build token
+- [X] T009 Build and run `ctest --preset agent-ninja-release -R "^(research\.r6_e08)$"` plus the runner tests and governance checks through the build token
 - [ ] T010 Run of record (OPEN until MG-769 and MG-721): `python -I scripts/experiments/run_experiment.py E08` on the R6-230 evidence build -> docs/lab/engineering/rounds/round6/results/E-08/
 
 ## Dependencies
