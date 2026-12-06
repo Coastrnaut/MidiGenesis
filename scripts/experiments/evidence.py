@@ -88,6 +88,14 @@ and writes release-manifest.json and README.md into evidence-release/ (outcome a
 run_failed; of_record only on the evidence build). release check gives verified or the named defects (incomplete,
 hash_mismatch, selfcheck_failed, claim_status_mismatch, holm_mismatch, reproduce_differs); drift, citations and claim
 statuses are findings. Contract: specs/826-*/contracts/release-cli.md.
+
+  python -I scripts/experiments/evidence.py validity write|check|test --studio EXE                          (MG-807)
+  python -I scripts/experiments/evidence.py validity summary-check
+
+validity write folds the E41, E43 and E44 results, read through the results registry, into card-results files under
+results/validity/ (with index.json), re-renders metric-cards/ with the shipped card renderer and writes
+validity-summary.md. check walks the citation chain (broken) and compares a fresh rendering with the pages (stale);
+summary-check compares the summary's counts with metric-cards/index.md. Contract: specs/807-*/contracts/.
 """
 import argparse
 import concurrent.futures
@@ -97,6 +105,7 @@ import decimal
 import hashlib
 import io
 import json
+import math
 import os
 import platform
 import re
@@ -2961,6 +2970,477 @@ def release_main(args) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------------------------------ validity (MG-807)
+# `validity write|check|summary-check|test`: E41, E43 and E44 results, read only through the results registry (the R6-058
+# bridge), folded into card-results files, the metric cards re-rendered by the shipped renderer
+# (`midigenesis_ws studio metrics card --all`) and the validity summary written. Contract:
+# specs/807-*/contracts/validity-command.md.
+VALIDITY_SCHEMA = "mg.r6.validity/1"
+VALIDITY_INDEX_SCHEMA = "mg.r6.validity_index/1"
+CARD_RESULTS_SCHEMA = "midigenesis.r6.metric_card_results.v1"
+VALIDITY_DIR = RESULTS + "/validity"
+METRIC_CARDS = "docs/lab/engineering/rounds/round6/metric-cards"
+VALIDITY_SUMMARY = "docs/lab/engineering/rounds/round6/validity-summary.md"
+VALIDITY_SOURCES = {"E41": "pairs.json", "E43": "metrics.json", "E44": "matrix.json"}
+SUPPORT_RANK = {"not_supported": 0, "undetermined": 1, "supported": 2}  # worst case first (E43 metric in two constructs)
+
+
+def card_render(root: Path, studio: Path, files=(), markdown=None) -> dict:
+    """One call of the shipped renderer; its `result` ({count, cards[, pages]}). Refusal -> exit 5 naming it."""
+    cmd = [str(studio), "studio", "metrics", "card", "--all"]
+    if files:
+        cmd += ["--results", ",".join(files)]
+    if markdown:
+        cmd += ["--markdown", markdown, "--overwrite"]
+    try:
+        r = subprocess.run(cmd + ["--json"], cwd=str(root), capture_output=True, text=True, timeout=600,
+                           env=dict(os.environ, QT_QPA_PLATFORM="offscreen"))
+        doc = json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        raise Fail(EXIT_IO, f"card renderer {Path(studio).name} failed: {e}")
+    if not doc.get("ok"):
+        raise Fail(EXIT_VALIDATION, f"card renderer refused: {(doc.get('error') or {}).get('message')}")
+    return doc["result"]
+
+
+def support(verdict, estimate=None, interval=None) -> dict:
+    out = {"verdict": verdict}
+    if isinstance(estimate, (int, float)) and not isinstance(estimate, bool) and math.isfinite(estimate):
+        out["estimate"] = estimate
+    if (isinstance(interval, list) and len(interval) == 2 and all(isinstance(x, (int, float)) and math.isfinite(x)
+                                                                    for x in interval) and interval[0] <= interval[1]):
+        out["interval"] = list(interval)
+    return out
+
+
+def fold_e41(res, side):
+    """pairs.json: held -> holds, violated -> fails; every other state stays untested (FR-003, Research R3)."""
+    rows = {}
+    for p in side or []:
+        word = {"held": "holds", "violated": "fails"}.get(p.get("state"))
+        if word:
+            rows.setdefault(p["metric"], {"metric": p["metric"], "relations": {}})["relations"][p["relation"]] = word
+    return rows
+
+
+def fold_e43(res, side):
+    """metrics.json stratum H, control rows dropped: monotonicity from the row verdict (holds -> supported, fails ->
+    not_supported, else undetermined; median song rho with its interval), known groups from the AUC interval (lower bound
+    above 0.5 -> supported, upper bound at or below 0.5 -> not_supported, else undetermined); a metric of two constructs
+    takes its worst row. A not_estimable result, or one without metric rows, marks every mapped metric undetermined
+    (FR-006, never supported)."""
+    rows = {}
+    if res.get("outcome") == "not_estimable" or not side:
+        cmap = (res.get("secondary") or {}).get("construct_map") or {}
+        metrics = sorted({m for ms in cmap.values() for m, _ in ms} |
+                         {r["metric"] for r in side or [] if not r.get("control")})
+        return {m: {"metric": m, "known_groups": support("undetermined"), "monotonicity": support("undetermined")}
+                for m in metrics}
+    for r in side:
+        if r.get("stratum") != "H" or r.get("control"):
+            continue
+        mono = support({"holds": "supported", "fails": "not_supported"}.get(r.get("verdict"), "undetermined"),
+                       r.get("median_song_rho"), r.get("median_interval"))
+        auc = r.get("auc") or {}
+        iv = auc.get("interval") or [None, None]
+        kv = ("supported" if isinstance(iv[0], (int, float)) and iv[0] > 0.5 else
+              "not_supported" if isinstance(iv[1], (int, float)) and iv[1] <= 0.5 else "undetermined")
+        kg = support(kv, auc.get("estimate"), iv)
+        old = rows.get(r["metric"])
+        if old:
+            for k, v in (("known_groups", kg), ("monotonicity", mono)):
+                if SUPPORT_RANK[v["verdict"]] < SUPPORT_RANK[old[k]["verdict"]]:
+                    old[k] = v
+        else:
+            rows[r["metric"]] = {"metric": r["metric"], "known_groups": kg, "monotonicity": mono}
+    return rows
+
+
+def fold_e44(res, side):
+    """matrix.json (the primary block, no control column): cluster label = the cluster's alphabetically first metric;
+    a metric in no multi-metric cluster gets cluster `none` and no partners."""
+    if not side:
+        return {}
+    names = side["metrics"]
+    rho = [[float("nan") if v is None else v for v in row] for row in side["rho"]]
+    ix = {m: i for i, m in enumerate(names)}
+    rows = {}
+    for c in stats.clusters_at(names, rho):
+        for m in c:
+            partners = [{"metric": o, "rho": round(rho[ix[m]][ix[o]], 6)} for o in c
+                        if o != m and math.isfinite(rho[ix[m]][ix[o]])] if len(c) > 1 else []
+            rows[m] = {"metric": m, "redundancy": {"cluster": c[0] if len(c) > 1 else "none", "partners": partners}}
+    return rows
+
+
+FOLDERS = {"E41": fold_e41, "E43": fold_e43, "E44": fold_e44}
+
+
+def validity_fold(root: Path, studio: Path) -> dict:
+    """Write results/validity/ (card-results files and index.json), the cards and the summary; the JSON summary."""
+    reg = results_build(root)
+    rows = {r["id"]: r for r in reg["entries"]}
+    frozen, _ = freeze.load(root)
+    known = {c["id"] for c in card_render(root, studio)["cards"]}
+    out = root / VALIDITY_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("E-*.json"):
+        old.unlink()
+    index = {"schema": VALIDITY_INDEX_SCHEMA, "files": [], "refused": [], "not_run": [], "entries": []}
+    for eid, side_name in VALIDITY_SOURCES.items():
+        e, row = frozen.get(eid), rows.get(eid) or {}
+        folder = root / RESULTS / f"E-{e.number}" if e else None
+        res = read_json(folder / "result.json") if folder else None
+        if e is not None and res is None:
+            index["not_run"].append(eid)
+            index["entries"].append({"entry": eid, "state": "not run"})
+            continue
+        why = "not in the experiments file" if e is None else None
+        res = res or {}
+        disk = sha256_file(folder / "result.json") if folder else None
+        problems = [p for p in reg["problems"] if p.startswith(f"{eid}:") or (e and p.startswith(f"E-{e.number}:"))]
+        if why is None and problems:
+            why = "results registry: " + "; ".join(problems)
+        elif why is None and row.get("result_sha256") != disk:
+            why = f"result.json sha256 {disk} differs from the registry's {row.get('result_sha256')}"
+        side_path = folder / side_name if folder else None
+        side = read_json(side_path) if why is None and side_path.is_file() else None
+        folded = FOLDERS[eid](res, side) if why is None else {}
+        unknown = sorted({m for r in folded.values() for m in [r["metric"]] +
+                          [p["metric"] for p in (r.get("redundancy") or {}).get("partners", [])]} - known)
+        if why is None and unknown:
+            why = f"metric not in the metric registry: {', '.join(unknown)}"
+        if why is not None:
+            index["refused"].append({"entry": eid, "reason": why})
+            index["entries"].append({"entry": eid, "state": "refused", "outcome": res.get("outcome"), "reason": why})
+            continue
+        doc = {"schema": CARD_RESULTS_SCHEMA, "entry": f"E-{e.number}", "entry_hash": e.sha256,
+               "metrics": [folded[m] for m in sorted(folded)]}
+        rel = f"{VALIDITY_DIR}/E-{e.number}.json"
+        data = (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        atomic_write(root / rel, data)
+        index["files"].append({"file": rel, "sha256": sha256(data), "entry": eid,
+                               "source_result": f"{RESULTS}/E-{e.number}/result.json", "source_result_sha256": disk,
+                               "source_side": f"{RESULTS}/E-{e.number}/{side_name}" if side is not None else None,
+                               "source_side_sha256": sha256_file(side_path) if side is not None else None})
+        prim = res.get("primary") or {}
+        index["entries"].append({"entry": eid, "state": "folded", "outcome": res.get("outcome"), "file": rel,
+                                 "reason": res.get("reason"), "metrics": len(folded),
+                                 "effective_number": {k: prim.get(k) for k in ("estimate", "interval")}
+                                 if eid == "E44" else None})
+    files = [f["file"] for f in index["files"]]
+    atomic_write(out / "index.json", (json.dumps(index, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    (root / METRIC_CARDS).mkdir(parents=True, exist_ok=True)
+    cards = card_render(root, studio, files, METRIC_CARDS)["cards"]
+    atomic_write(root / VALIDITY_SUMMARY, validity_summary_md(cards, index).encode("utf-8"))
+    return {"schema": VALIDITY_SCHEMA, "outcome": "complete", "folded": [f["entry"] for f in index["files"]],
+            "refused": index["refused"], "not_run": index["not_run"], "counts": card_counts(cards)}
+
+
+def card_counts(cards) -> dict:
+    """failing (relation fails, known groups / monotonicity not_supported), redundant (a cluster other than none),
+    undetermined, untested (every untested field)."""
+    n = {"failing": 0, "redundant": 0, "undetermined": 0, "untested": 0}
+    for c in cards:
+        r = c["results"]
+        for v in [x["verdict"] for x in r["relations"].values()] + [r["known_groups"]["verdict"],
+                                                                      r["monotonicity"]["verdict"]]:
+            n["failing"] += v in ("fails", "not_supported")
+            n["undetermined"] += v == "undetermined"
+            n["untested"] += v == "untested"
+        red = r["redundancy"]
+        n["untested"] += red["verdict"] == "untested"
+        n["redundant"] += red["verdict"] != "untested" and red.get("cluster") != "none"
+    return n
+
+
+def counts_line(n) -> str:
+    return (f"Counts: failing {n['failing']}, redundant {n['redundant']}, undetermined {n['undetermined']}, "
+            f"untested {n['untested']}.")
+
+
+def validity_summary_md(cards, index) -> str:
+    src = {f["file"]: f for f in index["files"]}
+
+    def cite(v):
+        f = (v.get("citation") or {}).get("file")
+        return f"`{f}` | `{src[f]['source_result'] if f in src else '-'}`"
+
+    lines = ["# Round 6 validity summary", "",
+             "Written by `python -I scripts/experiments/evidence.py validity write` (MG-807) from the E41, E43 and E44 "
+             "results read through the results registry; the metric cards in metric-cards/ are rendered from the same "
+             "card-results files. Do not edit. Null, contrary and not-estimable results are listed like supporting ones; "
+             "metric values are diagnostic, not quality.", "", counts_line(card_counts(cards)), "",
+             "## Entries", "", "| entry | state | outcome | card-results file | reason |", "|---|---|---|---|---|"]
+    for e in index["entries"]:
+        lines.append(f"| {e['entry']} | {e['state']} | {e.get('outcome') or '-'} | "
+                     f"{('`' + e['file'] + '`') if e.get('file') else '-'} | {_cell(e.get('reason') or '-')} |")
+    fail, und, red = [], [], {}
+    for c in cards:
+        r = c["results"]
+        fields = [(f"relation {k}", v) for k, v in sorted(r["relations"].items())] + \
+                 [("known groups", r["known_groups"]), ("monotonicity", r["monotonicity"])]
+        for name, v in fields:
+            extra = "".join(f", {k} {_cell(v[k])}" for k in ("estimate", "interval") if k in v)
+            if v["verdict"] in ("fails", "not_supported"):
+                fail.append(f"| `{c['id']}` | {name} | {v['verdict']}{extra} | {cite(v)} |")
+            elif v["verdict"] == "undetermined":
+                und.append(f"| `{c['id']}` | {name} | undetermined{extra} | {cite(v)} |")
+        if r["redundancy"]["verdict"] != "untested" and r["redundancy"].get("cluster") != "none":
+            red.setdefault(r["redundancy"]["cluster"], []).append((c["id"], r["redundancy"]))
+    head = ["| metric | field | verdict | card-results file | source result |", "|---|---|---|---|---|"]
+    lines += ["", "## Failing relations and unsupported validity results", ""] + head + (fail or ["| - | - | - | - | - |"])
+    lines += ["", "## Undetermined results", ""] + head + (und or ["| - | - | - | - | - |"])
+    lines += ["", "## Redundancy clusters", "", "| cluster | metrics | card-results file | source result |",
+              "|---|---|---|---|"]
+    for k in sorted(red):
+        lines.append(f"| `{k}` | {', '.join('`' + m + '`' for m, _ in red[k])} | {cite(red[k][0][1])} |")
+    if not red:
+        lines.append("| - | - | - | - |")
+    unt = {"relations": 0, "known groups": 0, "monotonicity": 0, "redundancy": 0}
+    for c in cards:
+        r = c["results"]
+        unt["relations"] += sum(v["verdict"] == "untested" for v in r["relations"].values())
+        unt["known groups"] += r["known_groups"]["verdict"] == "untested"
+        unt["monotonicity"] += r["monotonicity"]["verdict"] == "untested"
+        unt["redundancy"] += r["redundancy"]["verdict"] == "untested"
+    lines += ["", "## Untested fields", "", "| field | untested |", "|---|---|"] + \
+        [f"| {k} | {v} |" for k, v in unt.items()]
+    e44 = next((e for e in index["entries"] if e["entry"] == "E44"), {})
+    p = e44.get("effective_number") or {}
+    lines += ["", "## Effective number of metrics (E44)", ""]
+    if e44.get("state") == "folded" and p.get("estimate") is not None:
+        lines.append(f"Participation ratio {_cell(p['estimate'])}, interval {_cell(p.get('interval'))} "
+                     f"({e44.get('outcome')}; `{RESULTS}/E-44/result.json`).")
+    else:
+        lines.append(f"not run ({e44.get('state', 'not run')}{'; ' + e44['outcome'] if e44.get('outcome') else ''}).")
+    return "\n".join(lines) + "\n"
+
+
+def index_counts(text: str) -> dict:
+    """The four counts re-derived from the committed metric-cards/index.md table."""
+    n = {"failing": 0, "redundant": 0, "undetermined": 0, "untested": 0}
+    for ln in text.replace("\r\n", "\n").split("\n"):
+        cells = [c.strip() for c in ln.strip().strip("|").split(" | ")]
+        if not ln.startswith("| [`") or len(cells) != 7:
+            continue
+        _h, f, u = (int(x) for x in cells[3].split(" / "))
+        kg, mono, red = cells[4], cells[5], cells[6]
+        n["failing"] += f + (kg == "not_supported") + (mono == "not_supported")
+        n["undetermined"] += (kg == "undetermined") + (mono == "undetermined")
+        n["untested"] += u + (kg == "untested") + (mono == "untested") + (red == "untested")
+        n["redundant"] += red.startswith("cluster ") and red != "cluster none"
+    return n
+
+
+def validity_summary_check(root: Path) -> dict:
+    idx, summ = root / METRIC_CARDS / "index.md", root / VALIDITY_SUMMARY
+    if not idx.is_file() or not summ.is_file():
+        raise Fail(EXIT_IO, f"{METRIC_CARDS}/index.md or {VALIDITY_SUMMARY} missing")
+    n = index_counts(idx.read_text(encoding="utf-8"))
+    ok = counts_line(n) in summ.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    return {"schema": VALIDITY_SCHEMA, "outcome": "ok" if ok else "stale", "counts": n,
+            "findings": [] if ok else [f"{VALIDITY_SUMMARY} does not state `{counts_line(n)}`"]}
+
+
+def validity_check(root: Path, studio: Path) -> dict:
+    """The citation chain link by link, then a fresh rendering compared byte for byte with the committed pages."""
+    broken, stale = [], []
+    index = read_json(root / VALIDITY_DIR / "index.json")
+    if not isinstance(index, dict) or index.get("schema") != VALIDITY_INDEX_SCHEMA:
+        raise Fail(EXIT_IO, f"{VALIDITY_DIR}/index.json missing or not {VALIDITY_INDEX_SCHEMA}")
+    reg = {r["id"]: r for r in results_build(root)["entries"]}
+    files = {}
+    for f in index.get("files", []):
+        got = sha256_file(root / f["file"])
+        if got != f["sha256"]:
+            broken.append(f"{f['entry']}: {f['file']} sha256 {got} differs from the index's {f['sha256']}")
+        src = sha256_file(root / f["source_result"])
+        if src != f["source_result_sha256"]:
+            broken.append(f"{f['entry']}: {f['source_result']} sha256 {src} differs from the folded "
+                          f"{f['source_result_sha256']}")
+        elif reg.get(f["entry"], {}).get("result_sha256") != f["source_result_sha256"]:
+            broken.append(f"{f['entry']}: the registry's result_sha256 {reg.get(f['entry'], {}).get('result_sha256')} "
+                          f"differs from the folded {f['source_result_sha256']}")
+        if f.get("source_side") and sha256_file(root / f["source_side"]) != f.get("source_side_sha256"):
+            broken.append(f"{f['entry']}: {f['source_side']} changed since the fold")
+        files[f["file"]] = f["sha256"]
+    tmp = root / "out" / f"validity-check-{os.getpid()}"
+    tmp.mkdir(parents=True, exist_ok=True)
+    try:
+        cards = card_render(root, studio, list(files), tmp.relative_to(root).as_posix())["cards"]
+        for c in cards:
+            r = c["results"]
+            for name, v in [(f"relations/{k}", x) for k, x in r["relations"].items()] + \
+                    [("known_groups", r["known_groups"]), ("monotonicity", r["monotonicity"]),
+                     ("redundancy", r["redundancy"])]:
+                cit = v.get("citation") or {}
+                if v["verdict"] != "untested" and files.get(cit.get("file")) != cit.get("sha256"):
+                    broken.append(f"{c['id']}/{name}: cites {cit.get('file')} outside the fold index")
+        for p in sorted(tmp.glob("*.md")):
+            mine = root / METRIC_CARDS / p.name
+            if not mine.is_file() or mine.read_bytes().replace(b"\r\n", b"\n") != p.read_bytes().replace(b"\r\n", b"\n"):
+                stale.append(f"{METRIC_CARDS}/{p.name} differs from its regeneration")
+        extra = {p.name for p in (root / METRIC_CARDS).glob("*.md")} - {p.name for p in tmp.glob("*.md")}
+        stale += [f"{METRIC_CARDS}/{n} is not a rendered page" for n in sorted(extra)]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    summ = validity_summary_check(root)
+    stale += summ["findings"]
+    return {"schema": VALIDITY_SCHEMA, "outcome": "broken" if broken else "stale" if stale else "ok",
+            "broken": broken, "stale": stale, "counts": summ["counts"]}
+
+
+def validity_plant(root: Path, eid: str, outcome: str, side, primary=None, reason=None, secondary=None):
+    """A planted result folder recorded through the results registry (self-test only)."""
+    e = freeze.load(root)[0][eid]
+    d = root / RESULTS / f"E-{e.number}"
+    d.mkdir(parents=True, exist_ok=True)
+    res = {"entry": eid, "entry_sha256": e.sha256, "weight": e.weight, "family": e.family, "outcome": outcome,
+           "primary": primary or {}, "reason": reason, "secondary": secondary or {}}
+    (d / "result.json").write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (d / "manifest.json").write_text(json.dumps({"entry": eid, "outcome": outcome}) + "\n", encoding="utf-8")
+    for old in d.glob("*s.json"):
+        if old.name in VALIDITY_SOURCES.values():
+            old.unlink()
+    if side is not None:
+        (d / VALIDITY_SOURCES[eid]).write_text(json.dumps(side, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def validity_self_test(studio: Path) -> list:
+    """US1-US3 and the four planted breaks of SC-004 on a temporary root; the failure list (empty = pass)."""
+    fails = []
+
+    def expect(ok, what):
+        if not ok:
+            fails.append(what)
+
+    repo = Path(__file__).resolve().parents[2]
+    with tempfile.TemporaryDirectory(prefix="mg807-") as td:
+        root = Path(td) / "root"
+        (root / freeze.EXPERIMENTS).parent.mkdir(parents=True)
+        shutil.copyfile(repo / freeze.EXPERIMENTS, root / freeze.EXPERIMENTS)
+        shutil.copytree(repo / METRIC_CARDS, root / METRIC_CARDS)
+        paper = root / "docs/lab/paper/manuscript.md"
+        paper.parent.mkdir(parents=True)
+        paper.write_text("planted\n", encoding="utf-8")
+        ids = [c["id"] for c in card_render(root, studio)["cards"]]
+        a, b, c3, d4, e5 = ids[:5]
+        doc = validity_fold(root, studio)
+        expect(doc["not_run"] == ["E41", "E43", "E44"] and doc["counts"]["failing"] == 0,
+               f"no-result state: {doc['not_run']} {doc['counts']}")
+        expect("not run" in (root / VALIDITY_SUMMARY).read_text(encoding="utf-8"), "E44 not run in the summary")
+        validity_plant(root, "E41", "contrary", [
+            {"metric": a, "relation": "transpose", "state": "held"},
+            {"metric": a, "relation": "tempo_scale", "state": "violated"},
+            {"metric": b, "relation": "transpose", "state": "unchecked"},
+            {"metric": b, "relation": "track_reorder", "state": "outside"}], reason="planted contrary")
+        validity_plant(root, "E43", "not_estimable", None, reason="planted: holdout not verified",
+                       secondary={"construct_map": {"planted": [[c3, 1]]}})
+        validity_plant(root, "E44", "support", {"metrics": [a, d4, e5], "n": 24,
+                                                "rho": [[1, 0.95, 0.1], [0.95, 1, 0.2], [0.1, 0.2, 1]]},
+                       primary={"estimate": 2.4, "interval": [2.1, 2.7]})
+        doc = validity_fold(root, studio)
+        expect(doc["folded"] == ["E41", "E43", "E44"], f"folded {doc}")
+        chk = validity_check(root, studio)
+        expect(chk["outcome"] == "ok", f"US1/AC1 every cited field chains to the registry: {chk}")
+        files = [f["file"] for f in read_json(root / VALIDITY_DIR / "index.json")["files"]]
+        cards = {x["id"]: x["results"] for x in card_render(root, studio, files)["cards"]}
+        expect(cards[a]["relations"]["transpose"]["verdict"] == "holds" and
+               cards[a]["relations"]["tempo_scale"]["verdict"] == "fails" and
+               cards[b]["relations"]["transpose"]["verdict"] == "untested", "FR-003 E41 mapping")
+        expect(cards[c3]["known_groups"]["verdict"] == "undetermined" and
+               cards[c3]["monotonicity"]["verdict"] == "undetermined" and cards[c3]["monotonicity"].get("citation"),
+               f"US3/AC1 not_estimable E43 -> undetermined with citation: {cards[c3]}")
+        expect(cards[a]["redundancy"].get("cluster") == min(a, d4) and cards[e5]["redundancy"].get("cluster") == "none",
+               f"FR-003 E44 clusters: {cards[a]['redundancy']} {cards[e5]['redundancy']}")
+        summ = (root / VALIDITY_SUMMARY).read_text(encoding="utf-8")
+        expect("| E41 | folded | contrary |" in summ, "US2/AC2 a contrary result listed like a passing one")
+        expect("Participation ratio 2.4, interval [2.1, 2.7]" in summ and "E-44/result.json" in summ,
+               "US2/AC3 effective number with interval and file")
+        expect(f"`{c3}` | known groups | undetermined" in summ, "US3 undetermined listed in the summary")
+        sc = validity_summary_check(root)
+        expect(sc["outcome"] == "ok" and sc["counts"] == doc["counts"] and sc["counts"]["failing"] == 1 and
+               sc["counts"]["redundant"] == 2 and sc["counts"]["undetermined"] == 2,
+               f"SC-003 summary counts equal card counts: {sc} {doc['counts']}")
+        res41 = root / RESULTS / "E-41" / "result.json"
+        saved = res41.read_bytes()
+        res41.write_bytes(saved.replace(b"planted contrary", b"edited by hand"))
+        chk = validity_check(root, studio)
+        expect(chk["outcome"] == "broken" and any("E41" in x and "result.json" in x and "differs" in x
+                                                  for x in chk["broken"]),
+               f"US1/AC3 an edited result breaks the chain naming entry, file and hashes: {chk['broken']}")
+        res41.write_bytes(saved)
+        page = root / METRIC_CARDS / f"{a}.md"
+        kept = page.read_bytes()
+        page.write_bytes(kept.replace(b"| holds |", b"| fails |", 1))
+        chk = validity_check(root, studio)
+        expect(chk["outcome"] == "stale" and any(f"{a}.md" in x for x in chk["stale"]),
+               f"US1/AC4 a hand-edited card differs from its regeneration: {chk['stale']}")
+        page.write_bytes(kept)
+        summ_p = root / VALIDITY_SUMMARY
+        sk = summ_p.read_bytes()
+        summ_p.write_bytes(sk.replace(b"Counts: failing 1,", b"Counts: failing 0,"))
+        expect(validity_summary_check(root)["outcome"] == "stale", "SC-004 a stale summary is reported")
+        summ_p.write_bytes(sk)
+        validity_plant(root, "E41", "support", [{"metric": "no.such_metric", "relation": "transpose", "state": "held"}])
+        doc = validity_fold(root, studio)
+        expect(any(r["entry"] == "E41" and "no.such_metric" in r["reason"] for r in doc["refused"]),
+               f"SC-004 an unregistered metric refuses the file naming it: {doc['refused']}")
+        files = [f["file"] for f in read_json(root / VALIDITY_DIR / "index.json")["files"]]
+        cards = {x["id"]: x["results"] for x in card_render(root, studio, files)["cards"]}
+        expect(cards[a]["relations"]["transpose"]["verdict"] == "untested", "US1/AC2 a refused entry leaves untested")
+        expect(validity_check(root, studio)["outcome"] == "ok", "the refused state still chains")
+        expect(paper.read_text(encoding="utf-8") == "planted\n", "FR-008 docs/lab/paper/ unchanged")
+    return fails
+
+
+def validity_main(args) -> int:
+    """`evidence.py validity write|check|summary-check|test [--studio EXE] [--root DIR]` (MG-807)."""
+    ap = argparse.ArgumentParser(prog="evidence.py validity")
+    ap.add_argument("action", choices=("write", "check", "summary-check", "test"))
+    ap.add_argument("--studio")
+    ap.add_argument("--root")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    try:
+        if a.action != "summary-check" and not a.studio:
+            raise Fail(EXIT_USAGE, f"validity {a.action} needs --studio <midigenesis_ws>")
+        studio = Path(a.studio).resolve() if a.studio else None
+        if studio is not None and not studio.is_file():
+            raise Fail(EXIT_IO, f"studio program {studio.name} missing")
+        if a.action == "write":
+            print(dumps(validity_fold(root, studio)), end="")
+        elif a.action == "check":
+            doc = validity_check(root, studio)
+            print(dumps(doc), end="")
+            if doc["outcome"] == "ok":
+                print("r6_validity_cards_cite_results: OK")
+        elif a.action == "summary-check":
+            doc = validity_summary_check(root)
+            print(dumps(doc), end="")
+            n = doc["counts"]
+            if doc["outcome"] == "ok":
+                print(f"r6_validity_summary: OK (failing {n['failing']}, redundant {n['redundant']}, undetermined "
+                      f"{n['undetermined']}, untested {n['untested']})")
+        else:
+            fails = validity_self_test(studio)
+            for f in fails:
+                print(f"FAIL {f}")
+            doc = validity_check(root, studio)  # the committed state chains and is current too
+            for x in doc["broken"] + doc["stale"]:
+                print(f"FAIL committed: {x}")
+            print("r6_validity_cards_cite_results: OK" if not fails and doc["outcome"] == "ok" else
+                  f"r6_validity_cards_cite_results: FAILED ({len(fails)} self-test, committed {doc['outcome']})")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "results":  # MG-679
@@ -2979,6 +3459,8 @@ def main(argv=None) -> int:
         return reproduce_main(argv[1:])
     if argv and argv[0] == "drift-check":  # MG-824
         return drift_main(argv[1:])
+    if argv and argv[0] == "validity":  # MG-807
+        return validity_main(argv[1:])
     if argv and argv[0] == "release":  # MG-826
         return release_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
