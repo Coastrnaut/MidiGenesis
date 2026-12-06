@@ -15,6 +15,16 @@ result file and its entry hash; a card never states a quality reading; card JSON
 Failure that must be detectable: a card claims a verdict without a cited result, or a registered metric has no card.
 Named tests: core.r6_metric_cards, cli.r6_metric_cards_results."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is this a duplicate of R6-006 (the metric registry)? → A: No: R6-006 is the registry; this adds definition fields, result fields and citations to the existing card of every registered metric.
+- Q: Does this feature add a GUI? → A: None; the cards are CLI JSON and Markdown pages (the existing tooltip text is unchanged).
+- Q: Is there a second card command? → A: No: R6-199 (MG-730) owns `studio metrics card`; this extends it with `--results <file>` (repeatable) and `--markdown <folder>` (with `--overwrite`).
+- Q: Which output formats? → A: JSON (source of truth) plus generated Markdown, one file per metric and an index.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One complete card per metric (Priority: P1)
@@ -93,7 +103,7 @@ docs/lab/engineering/rounds/round6/metric-cards/.
 
 ### Functional Requirements
 
-- **FR-001**: Every registered metric has exactly one card, available through `studio metrics card <id>|--all`; there
+- **FR-001**: Every registered metric has exactly one card, available through `studio metrics card <id>|--all [--results <file>]...`; there
   is no second card command and the MCP catalog and tooltip keep showing the same card text.
 - **FR-002**: A card holds the definition fields (formula, unit, scope, direction, unknown conditions, source), the
   validity record (construct, evidence status, reference, known failure modes, "diagnostic, not quality"), the relation
