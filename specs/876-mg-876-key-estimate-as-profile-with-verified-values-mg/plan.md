@@ -19,6 +19,10 @@ refused everywhere with `key.unknown_option` (MG-736 behaviour, unchanged, alrea
 doi, page, table number, the 24 values and the checker's name in `tests/r6/theory/key/as-profile-verification.json`;
 set S1260 `verification_level` to "full text"; then run tasks and implement from this plan unchanged.
 
+**Deferred past Round 6** (owner decision via the PM, 2026-12-06: "Defer past Round 6"; amendment followups1206b):
+the ledger record stays blocked with that reason, E52 runs without the `as` arm, and `as` stays refused with
+`key.unknown_option`. The "To unblock" steps above stay valid for a later round.
+
 ## Summary
 
 Add `profile: as` to the single key-estimate module (`src/analysis/key_estimate.cpp`, MG-736): the verified AS 2013

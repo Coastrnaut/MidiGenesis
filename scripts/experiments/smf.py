@@ -1,11 +1,12 @@
-"""A small Standard MIDI File reader for the experiment analyses (E01, E07, E58); standard library only.
+"""A small Standard MIDI File reader (and writer) for the experiment analyses (E01, E07, E58, E64); standard library only.
 
 read(data) -> {"format", "ppq", "tracks": [{"name", "events": [(tick, kind, values...)]}]} with absolute ticks.
 Event kinds: ("on", ch, pitch, vel), ("off", ch, pitch), ("tempo", usec), ("metre", num, den), ("meta", type, bytes hex),
 ("ctl", status, data hex). A note-on with velocity 0 is an "off".
 notes(song) -> sorted (track, onset, pitch, duration, velocity, channel); tempo_map / metre_map -> sorted lists.
 first_difference(a, b) -> None or {track, track_name, event_index, tick, a, b} (bytes read with read()).
-write(song) -> bytes: the inverse of read() (events in list order, ticks absolute; used by E02 RT-C17-1).
+write(song) -> bytes: the inverse of read() (events in list order, ticks absolute, must not decrease; an "off" is
+written as 0x80 velocity 0; end of track added). read(write(read(x))) == read(x). Used by E02 RT-C17-1 and E64.
 """
 
 

@@ -1,0 +1,981 @@
+{
+  "batch": "MG-866-seal",
+  "mg": "MG-866",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted problem lines (holdout-sealed: FAIL:/SELF-TEST FAIL lines; fixture-manifest: error:/self-test FAIL lines); planted trees materialised from the Python self-tests under build/parity; every holdout-sealed run passes an explicit planted or absent --holdout-root (the real holdout is never read); full lines in build/parity/seal-parity.md",
+  "checks": [
+    {
+      "check": "holdout-sealed",
+      "tests": [
+        "governance.r6_holdout_sealed"
+      ],
+      "replaces": [
+        "tests/r6/holdout_sealed/check_holdout_sealed.py",
+        "tests/r6/holdout_sealed/repo_files.py",
+        "tests/r6/holdout_sealed/seal_holdout.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "valid synthetic set",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "changed file line",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a7354c7bf5eda36d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a7354c7bf5eda36d"
+          }
+        },
+        {
+          "case": "missing line",
+          "old": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "bd2d87f31449e75e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "bd2d87f31449e75e"
+          }
+        },
+        {
+          "case": "extra line (73)",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "5338d82d576cc377"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "5338d82d576cc377"
+          }
+        },
+        {
+          "case": "unsorted paths",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "ec398846453fa6cd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "ec398846453fa6cd"
+          }
+        },
+        {
+          "case": "duplicate path",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "2236acb648ceb915"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "2236acb648ceb915"
+          }
+        },
+        {
+          "case": "duplicate hash",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "bcc1a3507ea52aa4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "bcc1a3507ea52aa4"
+          }
+        },
+        {
+          "case": "wrong set hash",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "e413aafef8f8b789"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "e413aafef8f8b789"
+          }
+        },
+        {
+          "case": "backslash path",
+          "old": {
+            "exit": 1,
+            "defects": 7,
+            "defects_digest": "706edeacd0908b4a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 7,
+            "defects_digest": "706edeacd0908b4a"
+          }
+        },
+        {
+          "case": "uppercase hex",
+          "old": {
+            "exit": 1,
+            "defects": 6,
+            "defects_digest": "c04a646fa8f99352"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 6,
+            "defects_digest": "c04a646fa8f99352"
+          }
+        },
+        {
+          "case": "extra blank line",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "26a9baab1d1be75a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "26a9baab1d1be75a"
+          }
+        },
+        {
+          "case": "missing hash file",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5983d4a182d542c7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5983d4a182d542c7"
+          }
+        },
+        {
+          "case": "holdout file mismatch",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "2d84f03db706ba51"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "2d84f03db706ba51"
+          }
+        },
+        {
+          "case": "schema without a required target",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fb7713dc619f134b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fb7713dc619f134b"
+          }
+        },
+        {
+          "case": "target without stated_in_text",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "36f63aa91867b482"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "36f63aa91867b482"
+          }
+        },
+        {
+          "case": "schema invalid JSON",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "957f509a2fcbc40b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "957f509a2fcbc40b"
+          }
+        },
+        {
+          "case": "renamed holdout copy committed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6f3eaf371d8ab775"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6f3eaf371d8ab775"
+          }
+        },
+        {
+          "case": "CRLF holdout copy committed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c80add42854abed5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c80add42854abed5"
+          }
+        },
+        {
+          "case": "file under holdout dir",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "84ba144f92b07059"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "84ba144f92b07059"
+          }
+        },
+        {
+          "case": "unsealed set accepted",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "unsealed set with an unlisted file",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "242ef4452cddbd75"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "242ef4452cddbd75"
+          }
+        },
+        {
+          "case": "listed files without the unseal record",
+          "old": {
+            "exit": 1,
+            "defects": 144,
+            "defects_digest": "4946779e22c6e553"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 144,
+            "defects_digest": "4946779e22c6e553"
+          }
+        },
+        {
+          "case": "instrument read scripts/experiments/run_experiment.py",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a0db9be85f3f6478"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a0db9be85f3f6478"
+          }
+        },
+        {
+          "case": "instrument read scripts/r6/run_experiment.py",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ab1f1570192154ac"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ab1f1570192154ac"
+          }
+        },
+        {
+          "case": "instrument read src/analysis/x.cpp",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a5d25f711a38e15d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a5d25f711a38e15d"
+          }
+        },
+        {
+          "case": "instrument read src/evolution/y.cpp",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d8d18f06f8746446"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d8d18f06f8746446"
+          }
+        },
+        {
+          "case": "instrument read tests/fixtures/r6/briefs/a.json",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "de808191de712555"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "de808191de712555"
+          }
+        },
+        {
+          "case": "instrument read docs/lab/round6/experiments-r6.md",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "029d2673bba193fe"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "029d2673bba193fe"
+          }
+        },
+        {
+          "case": "instrument read src/core/theory.cpp",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "21b39a374b5668d3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "21b39a374b5668d3"
+          }
+        },
+        {
+          "case": "instrument read src/ai/adherence.cpp",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7876f5c33f814e24"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7876f5c33f814e24"
+          }
+        },
+        {
+          "case": "instrument read src/generators/metrics.h",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dc9d595e60a109b6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "dc9d595e60a109b6"
+          }
+        },
+        {
+          "case": "record without model_id",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b6c138b32ad04776"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b6c138b32ad04776"
+          }
+        },
+        {
+          "case": "record without date",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "77b5bcdbcc0e24b3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "77b5bcdbcc0e24b3"
+          }
+        },
+        {
+          "case": "record without files_read",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e795cc542e6ae8d6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e795cc542e6ae8d6"
+          }
+        },
+        {
+          "case": "record set hash differs",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f28cc3143a5418b9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f28cc3143a5418b9"
+          }
+        },
+        {
+          "case": "record missing",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ac0417e71685041d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ac0417e71685041d"
+          }
+        },
+        {
+          "case": "record without git_blob_ids",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "235bd288a1fd7269"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "235bd288a1fd7269"
+          }
+        },
+        {
+          "case": "record blob ids differ from the files",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4378ed364db9e763"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4378ed364db9e763"
+          }
+        },
+        {
+          "case": "git: clean index",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "git: staged holdout copy",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7631b5be911249c9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7631b5be911249c9"
+          }
+        },
+        {
+          "case": "git: untracked holdout copy",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "be58ca536be745e7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "be58ca536be745e7"
+          }
+        },
+        {
+          "case": "batch 5",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d3edc9f465a7a606"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d3edc9f465a7a606"
+          }
+        },
+        {
+          "case": "seal: valid synthetic holdout (stdout equal: True, hash file equal: True)",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "seal: a song missing (stdout equal: True, hash file equal: True)",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "525f86e255d761f4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "525f86e255d761f4"
+          }
+        },
+        {
+          "case": "seal: invalid sidecar (stdout equal: True, hash file equal: True)",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c5746e98e1a14b00"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c5746e98e1a14b00"
+          }
+        }
+      ]
+    },
+    {
+      "check": "fixture-manifest",
+      "tests": [
+        "governance.r6_fixture_manifest"
+      ],
+      "replaces": [
+        "tests/r6/fixture_manifest/check_fixture_manifest.py",
+        "tests/r6/fixture_manifest/draw_targets.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "clean copy",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "changed byte",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5e128a79484ae1e1"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5e128a79484ae1e1"
+          }
+        },
+        {
+          "case": "unlisted file",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cce6b321079eef9d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cce6b321079eef9d"
+          }
+        },
+        {
+          "case": "missing file",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7408c29a5b0ac19e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7408c29a5b0ac19e"
+          }
+        },
+        {
+          "case": "wrong set hash",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d9fe22a4ab7fe9ac"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d9fe22a4ab7fe9ac"
+          }
+        },
+        {
+          "case": "missing authorship",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "0ee359f495322acd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "0ee359f495322acd"
+          }
+        },
+        {
+          "case": "invalid sidecar",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "088b7352556e6183"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "088b7352556e6183"
+          }
+        },
+        {
+          "case": "bars not summing",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f33790959416e8dd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f33790959416e8dd"
+          }
+        },
+        {
+          "case": "stated tempo missing",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7bb3aa03940f60cb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7bb3aa03940f60cb"
+          }
+        },
+        {
+          "case": "unstated length present",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "52e18c3651266a09"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "52e18c3651266a09"
+          }
+        },
+        {
+          "case": "redraw mismatch",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "be9ad588928397e2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "be9ad588928397e2"
+          }
+        },
+        {
+          "case": "shared sentence",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7632d01f4280c9ab"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7632d01f4280c9ab"
+          }
+        },
+        {
+          "case": "level count",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a4f32549c6686e65"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a4f32549c6686e65"
+          }
+        },
+        {
+          "case": "imitation text",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b34d4de3f0548d80"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b34d4de3f0548d80"
+          }
+        },
+        {
+          "case": "song provenance",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "54722f9197426e9e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "54722f9197426e9e"
+          }
+        },
+        {
+          "case": "song tempo",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4c7684d9a3c60f7c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4c7684d9a3c60f7c"
+          }
+        },
+        {
+          "case": "song sections",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1458bd4e3a3f5872"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1458bd4e3a3f5872"
+          }
+        },
+        {
+          "case": "seed rule",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "067a2d3fb5f7cd82"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "067a2d3fb5f7cd82"
+          }
+        },
+        {
+          "case": "CR byte",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1d01696e45d6bb00"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1d01696e45d6bb00"
+          }
+        },
+        {
+          "case": "stale seal reference",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "4ad486a752514ac3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "4ad486a752514ac3"
+          }
+        },
+        {
+          "case": "holdout leak",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "87c21e2fc6d56af7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "87c21e2fc6d56af7"
+          }
+        },
+        {
+          "case": "extra holdout path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "82ff82092359b318"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "82ff82092359b318"
+          }
+        },
+        {
+          "case": "run without deviation",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "16b18d98624f53f3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "16b18d98624f53f3"
+          }
+        },
+        {
+          "case": "unsealed listed path",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "unsealed unlisted path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "925e010b8d740bbb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "925e010b8d740bbb"
+          }
+        },
+        {
+          "case": "run with deviation entry",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        }
+      ]
+    }
+  ]
+}
