@@ -3105,7 +3105,12 @@ def validity_fold(root: Path, studio: Path) -> dict:
             why = f"result.json sha256 {disk} differs from the registry's {row.get('result_sha256')}"
         side_path = folder / side_name if folder else None
         side = read_json(side_path) if why is None and side_path.is_file() else None
-        folded = FOLDERS[eid](res, side) if why is None else {}
+        folded = {}
+        if why is None:
+            try:
+                folded = FOLDERS[eid](res, side)
+            except (KeyError, TypeError, ValueError, AttributeError, IndexError) as ex:
+                why = f"{side_name} malformed ({type(ex).__name__}: {ex})"
         unknown = sorted({m for r in folded.values() for m in [r["metric"]] +
                           [p["metric"] for p in (r.get("redundancy") or {}).get("partners", [])]} - known)
         if why is None and unknown:
@@ -3384,6 +3389,18 @@ def validity_self_test(studio: Path) -> list:
         summ_p.write_bytes(sk.replace(b"Counts: failing 1,", b"Counts: failing 0,"))
         expect(validity_summary_check(root)["outcome"] == "stale", "SC-004 a stale summary is reported")
         summ_p.write_bytes(sk)
+        validity_plant(root, "E41", "null", [{"metric": a, "relation": "transpose", "state": "held"}], reason="planted null")
+        validity_fold(root, studio)
+        expect("| E41 | folded | null |" in (root / VALIDITY_SUMMARY).read_text(encoding="utf-8"),
+               "US3 a null E41 result listed in the Entries table like a supporting one")
+        validity_plant(root, "E44", "support", {"metrics": [a, d4], "rho": "not a matrix"},
+                       primary={"estimate": 2.4, "interval": [2.1, 2.7]})
+        doc = validity_fold(root, studio)
+        expect(any(r["entry"] == "E44" and "matrix.json malformed" in r["reason"] for r in doc["refused"]),
+               f"FR-001 a malformed side file refuses the entry naming the file: {doc['refused']}")
+        validity_plant(root, "E44", "support", {"metrics": [a, d4, e5], "n": 24,
+                                                "rho": [[1, 0.95, 0.1], [0.95, 1, 0.2], [0.1, 0.2, 1]]},
+                       primary={"estimate": 2.4, "interval": [2.1, 2.7]})
         validity_plant(root, "E41", "support", [{"metric": "no.such_metric", "relation": "transpose", "state": "held"}])
         doc = validity_fold(root, studio)
         expect(any(r["entry"] == "E41" and "no.such_metric" in r["reason"] for r in doc["refused"]),
