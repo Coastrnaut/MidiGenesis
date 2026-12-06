@@ -46,7 +46,7 @@ placeholder that is empty without the option.
    Templates rows show `[--clock T]`; the smoke test's change note stays true (it runs without the option).
 5. `tests/r6/operator/wrapper/wrapper_clock.cmake`: plant the runner root twice; session `clk` in two session folders,
    `op plan E93 --clock T` and `op run --clock T` in each; compare plan.json, scratch/plan and scratch/run files and
-   transcript.jsonl byte for byte; read result.json `started_utc`/`ended_utc` == T in both runner folders; `op replay`
+   transcript.jsonl byte for byte; read manifest.json `started_utc`/`ended_utc` == T in both runner folders; `op replay`
    gives `replayed`; invalid clocks: `op plan ... --clock 2026-13-01T00:00:00Z` exits 5 `op.validation.clock`, no
    session folder; `op run --clock yesterday` on a planned session exits 5 and the transcript is unchanged.
    Registered as governance.r6_operator_clock next to the MG-729 checks in tests/governance/CMakeLists.txt.

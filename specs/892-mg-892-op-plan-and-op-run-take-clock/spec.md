@@ -104,7 +104,7 @@ wall-clock mismatch on replay), `governance.r6_operator_wrapper_table`, `governa
 
 - **Plan draft** (plan.json): entry, runner exit, planned runner argv, steps, binaries; with `--clock` the planned
   runner argv carries the clock.
-- **Runner records**: result.json (`started_utc`, `ended_utc`) and deviations.md in the session scratch.
+- **Runner records**: manifest.json (`started_utc`, `ended_utc`) and deviations.md in the session scratch.
 - **Session transcript**: child records hash the runner's output files, so pinned runner files give identical records.
 
 ## Success Criteria *(mandatory)*

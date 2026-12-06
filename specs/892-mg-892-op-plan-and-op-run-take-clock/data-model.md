@@ -4,4 +4,4 @@
   `op plan` and `op run`; never inherited between verbs.
 - **plan.json `runner_argv`**: unchanged without the option; with it, contains `--clock T` after the build arguments.
 - **runner child record argv**: contains `--clock T` when given (a clock is not secret-like).
-- **runner result.json**: `started_utc`, `ended_utc` equal T when pinned.
+- **runner manifest.json**: `started_utc`, `ended_utc` equal T when pinned.

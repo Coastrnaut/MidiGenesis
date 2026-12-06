@@ -12,13 +12,17 @@ foreach(v PYTHON REPO BIN WORK)
 endforeach()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
-set(root "${WORK}/root")
 set(T 2026-01-01T00:00:00Z)
-execute_process(COMMAND "${PYTHON}" -I "${REPO}/tests/r6/runner/plant.py" --write-root "${root}"
-                RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err)
-if(NOT code EQUAL 0)
-    message(FATAL_ERROR "r6_operator_clock: planting the runner root failed: ${out}${err}")
-endif()
+# One planted root per session (a, b) and one for the replay (x): the runner keeps every song folder and never
+# overwrites one, so two runs pinned to the same clock in one root get distinct folders (<utc>, <utc>-2, ...).
+foreach(side a b x)
+    execute_process(COMMAND "${PYTHON}" -I "${REPO}/tests/r6/runner/plant.py" --write-root "${WORK}/root-${side}"
+                    RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT code EQUAL 0)
+        message(FATAL_ERROR "r6_operator_clock: planting the runner root ${side} failed: ${out}${err}")
+    endif()
+endforeach()
+set(root "${WORK}/root-a")
 
 # mg_clk_error(<prefix> <code> <label>): the refusal names op.validation.clock and field clock.
 function(mg_clk_error prefix want label)
@@ -32,7 +36,7 @@ endfunction()
 
 # 1. Two pinned sessions (same name, two session folders).
 foreach(side a b)
-    set(S --session clk --sessions "${WORK}/sessions-${side}" --root "${root}")
+    set(S --session clk --sessions "${WORK}/sessions-${side}" --root "${WORK}/root-${side}")
     mg_op(p_${side} plan E93 ${S} --dev-bin "${BIN}" --clock ${T})
     mg_op_expect(p_${side} 0 completed "op plan E93 --clock (${side})")
     mg_op(r_${side} run ${S} --clock ${T})
@@ -62,13 +66,14 @@ foreach(f IN LISTS files_a)
     endif()
 endforeach()
 
-# 2. The runner's wall-clock fields equal the pinned clock; the plan's runner argv carries it.
+# 2. The runner's wall-clock fields (manifest.json started_utc/ended_utc) equal the pinned clock; the plan's runner
+# argv carries it.
 foreach(dir plan run)
-    file(READ "${A}/scratch/${dir}/result.json" res)
+    file(READ "${A}/scratch/${dir}/manifest.json" res)
     foreach(field started_utc ended_utc)
         string(JSON v ERROR_VARIABLE jerr GET "${res}" ${field})
         if(NOT v STREQUAL T)
-            mg_op_fail("scratch/${dir}/result.json ${field} '${v}', expected ${T}")
+            mg_op_fail("scratch/${dir}/manifest.json ${field} '${v}', expected ${T}")
         endif()
     endforeach()
 endforeach()
@@ -78,7 +83,7 @@ if(NOT plan MATCHES "\"--clock\",\"${T}\"")
 endif()
 
 # 3. An agent-free replay of a pinned session matches.
-mg_op(x replay --session clk --sessions "${WORK}/sessions-a" --root "${root}" --fresh "${WORK}/fresh-a")
+mg_op(x replay --session clk --sessions "${WORK}/sessions-a" --root "${WORK}/root-x" --fresh "${WORK}/fresh-a")
 mg_op_expect(x 0 replayed "op replay of a pinned session")
 
 # 4. Refusals before anything runs.
@@ -92,13 +97,21 @@ endif()
 mg_op(i2 plan E93 ${S} --dev-bin "${BIN}" --clock "2026-01-01 00:00:00")
 mg_op_expect(i2 5 - "op plan with a malformed clock")
 mg_clk_error(i2 op.validation.clock "op plan with a malformed clock")
-file(SHA256 "${A}/transcript.jsonl" before)
+# The wrapper logs a refusal of an existing session as a `rejected` record (MG-737); no child record is appended.
+file(STRINGS "${A}/transcript.jsonl" before_lines)
 mg_op(i3 run --session clk --sessions "${WORK}/sessions-a" --root "${root}" --clock yesterday)
 mg_op_expect(i3 5 - "op run with an invalid clock")
 mg_clk_error(i3 op.validation.clock "op run with an invalid clock")
-file(SHA256 "${A}/transcript.jsonl" after)
-if(NOT before STREQUAL after)
-    mg_op_fail("a refused op run changed the transcript")
+file(STRINGS "${A}/transcript.jsonl" after_lines)
+list(LENGTH before_lines nb)
+list(LENGTH after_lines na)
+math(EXPR nadd "${na} - ${nb}")
+set(last "")
+if(na GREATER 0)
+    list(GET after_lines -1 last)
+endif()
+if(NOT nadd EQUAL 1 OR NOT last MATCHES "\"kind\":\"rejected\"" OR NOT last MATCHES "op\\.validation\\.clock")
+    mg_op_fail("a refused op run appended ${nadd} record(s), expected one rejected op.validation.clock record and no child record")
 endif()
 mg_op(i4 run --session clk --sessions "${WORK}/sessions-a" --root "${root}" --clock)
 mg_op_expect(i4 2 - "op run --clock without a value")
