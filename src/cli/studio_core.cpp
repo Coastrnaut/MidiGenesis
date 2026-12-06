@@ -493,6 +493,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
+            for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
+                if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"references", "threshold"})  // MG-669: screen

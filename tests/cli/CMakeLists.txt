@@ -349,6 +349,16 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_studio_metric_card PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_metric_card: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-733 (R6-147): `studio metrics card --results/--markdown` through the real midigenesis_ws from the repository root
+# (cited result fields, refusals, byte-identical runs, Markdown pages; cmake -P, offline).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_metric_cards_results
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_metric_cards_results"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metric_card/r6_metric_cards_results.cmake")
+    set_tests_properties(cli.r6_metric_cards_results PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_cards_results: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-722 (R6-139): `studio validity metamorphic|levels|matrix` through the real midigenesis_ws (cmake -P, offline); each
 # test writes its transcript to <work>/transcript.log.
 if(TARGET midigenesis_ws)

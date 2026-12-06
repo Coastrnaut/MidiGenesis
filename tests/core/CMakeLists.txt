@@ -717,6 +717,14 @@ target_link_libraries(r6_metric_relation_declarations_check PRIVATE mg_core)
 mg_apply_flags(r6_metric_relation_declarations_check)
 add_test(NAME core.r6_metric_relation_declarations COMMAND mg_core_tests r6_metric_relation_declarations_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_metric_relation_declarations PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_relation_declarations_check: OK")
+# MG-733 (R6-147): Qt-free metric documentation cards (one complete card per registered metric, untested without a cited
+# result, no quality reading, byte-identical renderings, result-file citations and refusals, committed pages under
+# docs/lab/engineering/rounds/round6/metric-cards/ current).
+mg_test_program(mg_core_tests r6_metric_cards_check r6/metric_cards/metric_cards_check.cpp)
+target_link_libraries(r6_metric_cards_check PRIVATE mg_core)
+mg_apply_flags(r6_metric_cards_check)
+add_test(NAME core.r6_metric_cards COMMAND mg_core_tests r6_metric_cards_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_metric_cards PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_cards_check: OK")
 # MG-711 (R6-137): Qt-free property-based harness (seeded generator with size control, relation runner judged against
 # the MG-712 declarations, greedy shrinker to a replayable MGL/SMF/JSON counterexample; committed planted-bug sample).
 mg_test_program(mg_core_tests r6_property_harness_check r6/metamorphic/harness/harness_check.cpp)

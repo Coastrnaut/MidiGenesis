@@ -74,8 +74,8 @@ docs/lab/engineering/rounds/round6/metric-cards/ # index.md + <id>.md per metric
 - A5: The quality-reading scan looks for `better`, `worse`, `good`, `bad`, `quality score`, `higher quality`,
   `lower quality` (whole words, any case) after removing the negations `not a quality score` and `not quality`
   (the registry's own wording "a descriptor, not a quality score").
-- A6: Estimates and intervals are printed with the JSON number formatting of the core `Json` writer, and in Markdown
-  with 6 significant digits; output has no time stamp.
+- A6: Estimates and intervals are printed with the JSON number formatting of the core `Json` writer (shortest
+  round-trip) in both JSON and Markdown; output has no time stamp.
 - A7: The card `--all` order is registry order; the index lists metrics in registry order.
 
 ## Known issues

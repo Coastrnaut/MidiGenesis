@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Planted result files in tests/r6/metric_cards/results/ (cited.json, second.json, no_entry_hash.json, bad_verdict.json, unknown_metric.json, repeated_metric.json, second_source.json, bad_interval.json, untested_verdict.json, bad_partner.json, not_json.json) per contracts/metric-cards.md ("entry_hash 64 lowercase hex, required"); pins classes for the new files
+- [ ] T001 Planted result files in tests/r6/metric_cards/results/ (cited.json, second.json, no_entry_hash.json, bad_verdict.json, unknown_metric.json, second_source.json, not_json.json; the repeated-metric, interval, `untested`-in-file and partner refusals are planted inline in core.r6_metric_cards) per contracts/metric-cards.md ("entry_hash 64 lowercase hex, required"); pins classes for the new files
 
 ## Phase 2: Foundational
 

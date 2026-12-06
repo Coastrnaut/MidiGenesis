@@ -1,0 +1,48 @@
+# Metric card: `expressive.accent_consistency`
+
+Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <folder>` from the metric registry and the cited result files. Interpretation: diagnostic, not quality (the value describes the music, it does not rate it). A result reads `untested` until a cited result file supports it.
+
+## Definition
+
+| field | value |
+|---|---|
+| family | expressive |
+| kind | descriptor |
+| formula | positions (numerator, denominator, sixteenth slot) on the MG-263 grid (declared swing); notes of all tracks (duration > 0) at positions with >= 2 notes; raw = 1 - SS_within(velocity by position) / SS_total |
+| units | share of velocity variance |
+| scope | song (all tracks) |
+| direction | accent patterns repeat more consistently at the same bar positions (whatever the meter) |
+| unknown when | no position with 2 or more notes; unknown with constant velocity (no dynamics recorded) |
+| source | Friberg et al. 2006 S026, Todd 1992 S027 (MG-268); original implementation |
+
+## Validity record
+
+| field | value |
+|---|---|
+| construct | estimates: accent patterns repeat more consistently at the same bar positions (whatever the meter) |
+| evidence status | unchecked |
+| reference | no validity check recorded; registry source: Friberg et al. 2006 S026, Todd 1992 S027 (MG-268); original implementation |
+| known failure modes | none recorded (no validity check) |
+| interpretation | diagnostic, not quality |
+
+## Relations (declared before testing; verdict from a cited result)
+
+| relation | declared | map | tolerance | reason | verdict | citation |
+|---|---|---|---|---|---|---|
+| transpose | invariant | - | 1e-09 | reads no pitch of a pitched note (timing, velocity, counts, sections, or drum pitches on channel 10, which transposition leaves unchanged) | untested | - |
+| tempo_scale | invariant | - | 1e-09 | reads ticks, pitches, velocities and the meter map only; tempo_scale changes only the tempo map | untested | - |
+| time_shift:bars | invariant | - | 1e-09 | reads positions relative to the bar, sections or onset sets; a whole-bar shift moves every event, chord, section, key and meter change together | untested | - |
+| time_shift:ticks | undeclared | - | 0.0 | doubt: reads positions on the beat or sixteenth grid; a sub-beat shift moves notes on and off the grid | untested | - |
+| track_reorder | invariant | - | 1e-09 | pools tracks or pairs them symmetrically; the track order does not enter the formula | untested | - |
+| channel_remap | invariant | - | 1e-09 | reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it | untested | - |
+| enharmonic_respell | invariant | - | 1e-09 | enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case) | untested | - |
+| section_reorder | invariant | - | 1e-09 | pools per-note positions relative to the bar; sections move by whole bars, so the multiset of positions is unchanged (engine-free songs, one meter) | untested | - |
+| velocity_scale | invariant | - | 0.02 | a correlation or variance share is scale-free; integer rounding and clamping of the scaled velocities perturb it slightly (tolerance 0.02) | untested | - |
+
+## Results
+
+| field | result | citation |
+|---|---|---|
+| known-groups sensitivity | untested | - |
+| monotonicity | untested | - |
+| redundancy | untested | - |
