@@ -231,8 +231,7 @@ int cmdValidate(const Args& a) {
         Json out = Json::object();
         out["ok"] = Json(check.ok());
         out["diagnostics"] = diagnosticsJson(check.diagnostics);
-        std::cout << out.dump(2) << "
-";
+        std::cout << out.dump(2) << "\n";
         if (!check.document) {
             CliExit e = mgl::cliExitCode(check.diagnostics);
             return code(e == CliExit::Ok ? CliExit::Parse : e);
