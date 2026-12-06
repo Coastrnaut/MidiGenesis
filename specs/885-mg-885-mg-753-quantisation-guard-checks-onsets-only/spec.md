@@ -32,6 +32,18 @@ ran; the seam metrics select the version 2 guard (seam deviation 2, owner-approv
 - The checker's code is in the frozen seam code map (MG-756 deviation 1). Any change to it needs a seam deviation entry.
   The owner approved this change as seam deviation 2 on 2026-12-06 ("approve both deviations").
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: each question resolved with the recommended default (reversible lead decisions).
+
+- Q: What value does a report carry to say which guard ran? → A: `quantisation_guard: "v2_onset_pre1"` in version 2 reports; version 1 reports carry no field (absence means the MG-753 version 1 guard), so version 1 bytes do not move.
+- Q: Does the version 2 guard apply to the chord-map report as well as the realised report of the same run? → A: Yes; both reports of one checker run use the selected guard and both record it.
+- Q: Does the seam report schema change? → A: No; `mg.seam_report/2` gains the additive field `cadence_quantisation_guard` (value `v2_onset_pre1`), and `cadence_theory` stays "v1".
+- Q: Does `studio theory check` or any other CLI get a guard option? → A: No; out of scope. CLI and MG-757 exports keep the version 1 default; only the seam metrics select version 2.
+- Q: Is the snap window inclusive? → A: Yes; an onset exactly PPQ/16 ticks from a grid point is on the grid ("within PPQ/16 ticks").
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Articulated songs stay in cadence scope (Priority: P1)
@@ -143,11 +155,13 @@ owner approval is removed.
   snapped tick (nearest grid point, PPQ/4 first on a tie) or "no snap" when the onset is farther than PPQ/16 from every
   grid point, so MG-877's version 2 checkers reuse it.
 - **FR-005**: Reports produced with the version 1 guard MUST be byte-identical to the reports before this change (no new
-  field); reports produced with the version 2 guard MUST record the guard rule that ran (`quantisation_guard`).
+  field); reports produced with the version 2 guard (realised and chord-map) MUST record the guard rule that ran as
+  `quantisation_guard: "v2_onset_pre1"`.
 - **FR-006**: Scope flags and scope precedence MUST otherwise stay as in MG-753 (only which notes count as off-grid
   changes).
 - **FR-007**: The seam metrics MUST run the cadence checker with the version 2 guard and MUST record the guard rule in
-  each seam report; the seam contract MUST describe this.
+  each seam report as `cadence_quantisation_guard: "v2_onset_pre1"` (schema stays `mg.seam_report/2`, `cadence_theory`
+  stays "v1"); the seam contract MUST describe this. No CLI gains a guard option.
 - **FR-008**: The freeze record MUST gain seam deviation 2: date, recorded_utc (UTC), reason (MG-885, red team B2),
   old = deviation 1's `new` (0b3d19f9...), new = the amended contract's sha256, the full code map of the measure with the
   new hashes, the new `fixture_reports_sha256`, an `e17_reference` to an existing file under docs/lab/ and `approved_by`
