@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Key-estimate `as` profile with verified values
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-745-876-theory-followons` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+## Blocker (feature stops here)
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+The 24 profile values of Albrecht and Shanahan 2013 (Music Perception 31(1), doi:10.1525/mp.2013.31.1.59; source
+register S1260) could not be read from the primary source on 2026-12-06:
+
+- the DOI resolves to the publisher's page, which refuses an automated fetch (HTTP 403);
+- the scholarly index lists the article as closed access with no open full-text location;
+- no institutional copy is available to this offline agent, and spending or credentials are out of scope.
+
+Secondary copies (later papers, code libraries, web pages, memory) never count (spec Clarifications Q1). So, per the
+spec (Clarifications Q2) and the lead brief, MG-876 stops at plan: no tasks, no code, no fixture values. `as` stays
+refused everywhere with `key.unknown_option` (MG-736 behaviour, unchanged, already covered by `core.r6_key_modes`).
+
+**To unblock** (owner or a person with access): read the article's major and minor profile table and record source,
+doi, page, table number, the 24 values and the checker's name in `tests/r6/theory/key/as-profile-verification.json`;
+set S1260 `verification_level` to "full text"; then run tasks and implement from this plan unchanged.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `profile: as` to the single key-estimate module (`src/analysis/key_estimate.cpp`, MG-736): the verified AS 2013
+major and minor vectors, Euclidean matching on sum-normalised vectors (variant 1 of MG-736 spec "Deferred to MG-876"),
+the whole-passage caveat in the result metadata, and the verification fixture checked by a new test.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets). **Primary Dependencies**: mg_core analysis only; no Qt, no network.
+**Storage**: none; the verification fixture is a committed JSON file. **Testing**: `core.r6_key_as_profile_verified`
+(new), `core.r6_key_modes`, `core.r6_key_shipped_equivalence`, `core.r6_key_notes_only_ignores_chords` (unchanged).
+**Target Platform**: Windows x64. **Constraints**: Pearson modes byte-identical; offline. **Scale**: 24 values.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchain | C++/CMake only | pass |
+| II Offline deterministic core | pure table + distance in mg_core | pass |
+| VI Honest quality | values only from the primary source; refused until verified | pass |
+| VII Provenance | S1260 in the register; nothing copied into the repo before verification | pass |
 
-[Gates determined based on constitution file]
+## Design (for the unblocked run)
 
-## Project Structure
+- `KeyOptions.profile` accepts `as` only when the compiled table carries `kAsProfileVerified = true` (set in the same
+  commit as the fixture); otherwise `key.unknown_option` (today's message).
+- Matching: `as` -> Euclidean distance between the sum-normalised input vector and each sum-normalised rotated profile;
+  the smallest distance wins; ties follow the D7 rule; `kk`/`temperley` stay Pearson.
+- Metadata: `match: "euclidean"`, `caveat: "whole-passage procedure with the AS 2013 profile and Euclidean matching;
+  not the AS 2013 first/last-eight-measures model"`.
+- Fixture `tests/r6/theory/key/as-profile-verification.json` {source, doi, page, table, major[12], minor[12], checker,
+  date}; the test compares it with the module table and checks the 12a, 12b and 12d distances (re-derived if the
+  verified values differ from variant 1).
+- Studio `theory key --profile as` (MG-757) refuses `as` with the module's error until then.
 
-### Documentation (this feature)
+## Files (unblocked run)
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+| File | Change |
+|---|---|
+| src/analysis/key_estimate.cpp, include/midigenesis/analysis/key_estimate.h | `as` table, Euclidean match, metadata |
+| tests/r6/theory/key/as-profile-verification.json, tests/r6/theory/key/as_profile_check.cpp | fixture, test |
+| docs/lab/engineering/research/register/sources/S1260.json | verification level after reading |
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Done in this step
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- S1260 registered (bibliographic record, pending verification) with feature map MG-876; inventory row in
+  docs/lab/engineering/rounds/round3/research/research-review.md.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Blocked: see "Blocker". No product change in this branch for MG-876.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.

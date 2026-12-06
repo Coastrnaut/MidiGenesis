@@ -1,0 +1,25 @@
+{
+  "id": "S1260",
+  "category": "theory",
+  "title": "Pitch Distributions in Melodies and Harmonies of Major and Minor Keys (key-finding profiles)",
+  "authors": "Joshua Albrecht; Daniel Shanahan",
+  "year": "2013",
+  "venue": "Music Perception 31(1)",
+  "doi": "10.1525/mp.2013.31.1.59",
+  "url": "https://doi.org/10.1525/mp.2013.31.1.59",
+  "access_date": "2026-12-06",
+  "verification_level": "bibliographic record",
+  "verified_via": "MG-876 plan step 2026-12-06: the DOI resolves to a closed-access publisher page (HTTP 403 to an automated fetch) and the scholarly index lists no open full text, so the profile table was not read; bibliographic record only",
+  "locator": "profile table (major and minor key profiles); not read, pending verification",
+  "claim": "Key profiles derived from a corpus of the first and last eight measures of pieces, matched by Euclidean distance; values not recorded here because the table was not read.",
+  "method": "Corpus-derived pitch-class distributions; Euclidean matching (per MG-736 red-team findings 1 and 5).",
+  "limitations": "Not verified: the profile values must be checked verbatim against the article's table before any use; the model reads the first and last eight measures, not whole passages.",
+  "provenance_license": "Cited only; no values or text copied.",
+  "design_hypothesis": "A third profile with Euclidean matching gives key experiments a profile-sensitivity check beside Krumhansl-Kessler and Temperley.",
+  "alternatives": "Krumhansl-Kessler 1982 and Temperley 1999 profiles (shipped in MG-736).",
+  "test": "core.r6_key_as_profile_verified (planned, blocked until the table is read); core.r6_key_modes keeps `as` refused (key.unknown_option)",
+  "decision": "MG-876 blocked at plan: `as` stays refused until a person or agent reads the article's table and records the 24 values in the verification fixture.",
+  "informs": [
+    "MG-876"
+  ]
+}
