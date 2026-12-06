@@ -62,3 +62,8 @@ MVP is US1 (reference values); then the simulation runs in the background while 
 - T016: 22 governance tests (r6_stats_*, r6_runner_*, r6_deviation_*, r6_construct_*, r6_mtmm_*, r6_multiplicity_*,
   r6_multiverse, r6_power) pass through the build token; r6_stats_effects first failed because the extended call-log
   wrapper hid signatures (fixed with `__wrapped__`).
+
+## Phase 7: Convergence
+
+- [ ] T017 Record every two-stage cluster resample in `stats.CLUSTER_BOOTSTRAPS` from `_boot_values` (clusters given), not only from `cluster_bootstrap_ci`, so a cluster bootstrap inside another method (hodges_lehmann, rank_biserial_row, spearman_row, kendall_row with clusters) is gated, in scripts/experiments/stats.py; add a planted check to tests/r6/runner/test_unvalidated_method.py per FR-012 (partial)
+- [ ] T018 Write the reference and simulation evidence as `stats-validation.json` and `cluster-bootstrap-coverage.json` in tests/governance/CMakeLists.txt per FR-015 (partial)
