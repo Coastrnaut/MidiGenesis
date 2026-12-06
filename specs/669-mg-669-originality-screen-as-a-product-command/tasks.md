@@ -32,10 +32,10 @@
 
 ## Phase 6: Polish
 
-- [ ] T013 Test-count check: `ctest -N -R "^(core\.r6_screen|cli\.r6_studio_screen|mcp\.r6_screen)"` lists 3
-- [ ] T014 Run the named tests on agent-ninja-release; then merge main and run the full Release ctest (`--timeout 900`)
-- [ ] T015 Write evidence under .autonomy/evidence/MG-669/ (command, exit code, log sha256, revision)
-- [ ] T016 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final report
+- [X] T013 Test-count check: `ctest -N -R "^(core\.r6_screen|cli\.r6_studio_screen|mcp\.r6_screen)"` lists 3
+- [X] T014 Run the named tests on agent-ninja-release; then merge main and run the full Release ctest (`--timeout 900`)
+- [X] T015 Write evidence under .autonomy/evidence/MG-669/ (command, exit code, log sha256, revision)
+- [X] T016 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final report
 
 ## Dependencies
 
