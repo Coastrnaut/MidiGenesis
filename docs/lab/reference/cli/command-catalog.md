@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 6
+Catalog version: mg.studio.catalog/1 minor 16
 
-Commands: 6. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 16. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -903,6 +903,1168 @@ Output schema (`result`):
     "chord_fit",
     "inputs",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch list
+
+every branch with id, name, kind, head, archived flag and head sequence
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch list --input {song} --json` -> exit 0: list the branches of the song
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branches": {
+      "items": {
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "forkedFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "head": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "head_sequence": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "head",
+          "archived"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "branches"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch create
+
+new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch create --name idea --input {song} --json` -> exit 0: create the draft branch idea from main (in memory with --input)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "description": "default draft",
+      "enum": [
+        "draft",
+        "alternative"
+      ],
+      "type": "string"
+    },
+    "name": {
+      "description": "new branch name, unique ignoring ASCII case",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "archived": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "forkedFrom": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "head": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "head_sequence": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "head",
+    "archived"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch switch
+
+verify --branch and report its head, undo state and pending work (switching writes nothing)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch switch --branch main --input {song} --json` -> exit 0: check the main branch before working on it
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "branch"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "object"
+    },
+    "head": {
+      "required": [
+        "revision",
+        "sequence",
+        "content_hash"
+      ],
+      "type": "object"
+    },
+    "pending": {
+      "required": [
+        "sessions",
+        "tasks",
+        "proposals",
+        "checkpoint",
+        "draft_keys"
+      ],
+      "type": "object"
+    },
+    "undo": {
+      "required": [
+        "can_undo",
+        "can_redo",
+        "undo_depth",
+        "redo_depth"
+      ],
+      "type": "object"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "branch",
+    "head",
+    "undo",
+    "pending",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch diff
+
+compare two versions (--from REF [--to REF], default the head of --branch) by stable identity
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch diff --from main --to main --input {song} --json` -> exit 0: identical versions give an empty diff
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "to": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "from"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts": {
+      "type": "object"
+    },
+    "empty": {
+      "type": "boolean"
+    },
+    "from": {
+      "type": "string"
+    },
+    "from_hash": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "to": {
+      "type": "string"
+    },
+    "to_hash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "from",
+    "to",
+    "from_hash",
+    "to_hash",
+    "empty",
+    "counts",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch merge
+
+merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch merge --branch main --from main --input {song} --dry-run --json` -> exit 7: a source already contained in the target is refused with ws.merge.nothing
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "from"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "ancestor_revision": {
+      "type": "string"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "candidate": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "conflicts": {
+      "items": {
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "identity",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "incoming_revision": {
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "merge",
+        "promote"
+      ],
+      "type": "string"
+    },
+    "renumbered": {
+      "items": {
+        "properties": {
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "result": {
+      "properties": {
+        "envelope_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "score_hash": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "token",
+        "sequence",
+        "envelope_hash",
+        "score_hash"
+      ],
+      "type": "object"
+    },
+    "taken": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "target": {
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "branch_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "branch",
+        "branch_id",
+        "revision",
+        "token"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "operation",
+    "applied",
+    "target",
+    "incoming_revision",
+    "ancestor_revision",
+    "taken",
+    "conflicts",
+    "renumbered"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch promote
+
+promote an assistant candidate into --branch NAME; the person names it with --promote (needs --candidate, --hash, --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch promote --branch main --candidate main --hash none --input {song} --json` -> exit 2: without --promote nothing is promoted (studio.usage.promote)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "candidate": {
+      "description": "candidate revision id, or the branch whose head it is",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "hash": {
+      "description": "the candidate content hash the person reviewed",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "promote": {
+      "description": "the explicit promotion flag (--promote)",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "candidate",
+    "hash"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "ancestor_revision": {
+      "type": "string"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "candidate": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "conflicts": {
+      "items": {
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "identity",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "incoming_revision": {
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "merge",
+        "promote"
+      ],
+      "type": "string"
+    },
+    "renumbered": {
+      "items": {
+        "properties": {
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "result": {
+      "properties": {
+        "envelope_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "score_hash": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "token",
+        "sequence",
+        "envelope_hash",
+        "score_hash"
+      ],
+      "type": "object"
+    },
+    "taken": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "target": {
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "branch_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "branch",
+        "branch_id",
+        "revision",
+        "token"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "operation",
+    "applied",
+    "target",
+    "incoming_revision",
+    "ancestor_revision",
+    "taken",
+    "conflicts",
+    "renumbered"
+  ],
+  "type": "object"
+}
+```
+
+## studio revision restore
+
+append one version to --branch whose content equals --target REF (history is never rewritten)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio revision restore --target main --input {song} --json` -> exit 7: restoring the head itself is refused with ws.restore.nothing
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "description": "label stored with the version",
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "target"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "restored_from": {
+      "required": [
+        "revision",
+        "content_hash"
+      ],
+      "type": "object"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "branch",
+    "revision",
+    "sequence",
+    "token",
+    "content_hash",
+    "score_hash",
+    "restored_from",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio revision show
+
+facts of one version (--revision ID, default the head of --branch): hashes, operation, author, parents
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio revision show --input {song} --json` -> exit 0: facts of the head of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "author": {
+      "type": "string"
+    },
+    "author_type": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "branch_name": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "integer"
+    },
+    "operation": {
+      "type": "string"
+    },
+    "parents": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provider": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "restore_target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revision": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    },
+    "tracks": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "revision",
+    "sequence",
+    "token",
+    "branch",
+    "content_hash",
+    "score_hash",
+    "operation",
+    "author",
+    "author_type",
+    "parents",
+    "restore_target",
+    "created_at"
+  ],
+  "type": "object"
+}
+```
+
+## studio history list
+
+versions of --branch newest first along first parents (--limit 1..1000, default 50)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio history list --input {song} --json` -> exit 0: the versions of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "limit": {
+      "description": "1..1000, default 50",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "revisions": {
+      "items": {
+        "required": [
+          "id",
+          "sequence",
+          "token",
+          "branch",
+          "author"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "branch",
+    "revisions"
+  ],
+  "type": "object"
+}
+```
+
+## studio history search
+
+search every version by author kind, role, provider, model, time, instrument, section, decision or branch (newest first, paged)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio history search --author user --input {song} --json` -> exit 0: versions made by the person
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "author": {
+      "enum": [
+        "user",
+        "agent",
+        "system"
+      ],
+      "type": "string"
+    },
+    "before": {
+      "description": "cursor: versions with a smaller sequence",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "branch": {
+      "description": "only versions recorded on this branch",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "approve",
+        "reject",
+        "revise",
+        "promote",
+        "restore",
+        "merge",
+        "lock",
+        "detach_plan"
+      ],
+      "type": "string"
+    },
+    "instrument": {
+      "description": "trk:<id>, program:<0..127> or a track name",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "limit": {
+      "description": "1..1000, default 200",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "model": {
+      "description": "model label",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "provider profile",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "role": {
+      "description": "assistant role",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "section": {
+      "description": "bar:<n> or a section label",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "since": {
+      "description": "UTC time, inclusive",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "until": {
+      "description": "UTC time, inclusive",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "entries": {
+      "items": {
+        "required": [
+          "sequence",
+          "revision",
+          "branch",
+          "author_type",
+          "operation"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "examined": {
+      "type": "integer"
+    },
+    "next": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "entries",
+    "next",
+    "examined"
   ],
   "type": "object"
 }
