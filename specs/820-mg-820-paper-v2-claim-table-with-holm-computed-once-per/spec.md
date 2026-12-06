@@ -51,6 +51,14 @@ doi:10.1198/106186007X178663: a reproducible compendium derives every reported n
   Census, check, by_construction and reanalysis entries, contrast entries without a family, and shipped build features
   never change a status.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Why once? → A: Recomputing a family as entries finish could flip an outcome already recorded; adjusting once over the final primaries keeps every recorded raw result fixed.
+- Q: Unrun members? → A: Named in the family table and the claim table and counted with p = 1, so m is the preregistered member count and a missing member can never make the adjustment milder.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Holm once per family (Priority: P1)
