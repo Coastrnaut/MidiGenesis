@@ -19,8 +19,8 @@ python -I scripts/experiments/studio.py op <verb> --session NAME [--sessions DIR
 
 | Verb | Arguments | What it does | Exit codes |
 |---|---|---|---|
-| `plan` | `<entry> --dev-bin DIR` | Creates the session, runs the runner's dry run for the entry, writes plan.json and prints the plan: per step the argv, `expected_exit` (the exit the dry run observed), program and configuration, plus the version source commit of each binary. The header records `plan_sha256`, the sha256 of the printed plan (canonical JSON). A failing dry run gives outcome `step_unexpected_exit` with step `runner`. | 0; 2 no entry or no `--dev-bin`; 7 the session exists (a plan is fixed once written) |
-| `run` | `[--bin-root DIR]` | Runs the runner once for the planned entry: registered with `--bin-root`, else the planned dry run. Checks every studio call the runner made against the plan's expected exits. Outcome `completed`, or `step_unexpected_exit` naming the step (`runner` or the call's step index). Never retries. | 0; 3 no session; 7 no plan |
+| `plan` | `<entry> --dev-bin DIR [--clock T]` | Creates the session, runs the runner's dry run for the entry, writes plan.json and prints the plan: per step the argv, `expected_exit` (the exit the dry run observed), program and configuration, plus the version source commit of each binary. The header records `plan_sha256`, the sha256 of the printed plan (canonical JSON). A failing dry run gives outcome `step_unexpected_exit` with step `runner`. MG-892: `--clock T` (a UTC time `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.mmmZ`, the studio host's format) is passed to the runner's dry run, so its wall-clock fields (result.json `started_utc`/`ended_utc`, deviations.md) equal T, and the plan's `runner_argv` carries it; it is checked before the session is created. | 0; 2 no entry or no `--dev-bin`; 5 invalid `--clock` (`op.validation.clock`, `field clock`); 7 the session exists (a plan is fixed once written) |
+| `run` | `[--bin-root DIR] [--clock T]` | Runs the runner once for the planned entry: registered with `--bin-root`, else the planned dry run. Checks every studio call the runner made against the plan's expected exits. Outcome `completed`, or `step_unexpected_exit` naming the step (`runner` or the call's step index). Never retries. MG-892: `--clock T` (same format) is passed to the runner, so its wall-clock fields equal T; `run` uses only its own `--clock`, never the plan's (without it nothing is passed, as before). It is checked before any child starts. | 0; 3 no session; 5 invalid `--clock` (`op.validation.clock`, `field clock`); 7 no plan |
 | `studio` | `<words> [--<param> value]... [--input\|--project\|--score FILE] [--clock T] [--seed N] [--bin DIR] [--program NAME] [--expect CODE]...` | Checks the words and parameters against the session's catalog, then runs one studio command. The first call of a new session needs `--bin` and fetches the catalog (template `catalog`) and the build identity (template `version`); the binary is `midigenesis_ws` when present, else `midigenesis_studio_core`. Outcome `completed` when the exit is in `--expect` (default 0), else `step_unexpected_exit` with the record's sequence number. | 0; 2 unknown command or option; 3 no binary; 5 invalid parameter, `field <name>` named |
 | `status` | | Session name, entry, record and child counts, whether a plan exists, the last outcome. | 0; 3 no session |
 | `verify` | `[--chain] [--schema]` | Version 1 (MG-737): checks every record's sequence number, canonical form, own `sha256`, `prev_sha256` link and schema (operator/schema/transcript.schema.json), then the head in chain-head.txt. Outcome `verified` (`records`, `head`), `chain_broken` with the first failing record and an `op.chain.*` reason, or `schema_invalid` with the record, an `op.schema.*` reason and the field. A version 0 (MG-729) transcript gets the structure check without flags and `chain_broken` `op.chain.unchained` at record 1 with `--chain` or `--schema`. | 0; 3 no session |
@@ -41,8 +41,8 @@ a 900 s bound, and a failed child is never retried or resent.
 | `catalog` | `{bin}/<program> studio --help --json` |
 | `version` | `{bin}/<program> --version --json` |
 | `studio` | `{bin}/<program> studio <words> <options> --json` |
-| `runner-dry-run` | `{python} -I {repo}/scripts/experiments/run_experiment.py <entry> --dry-run --dev-bin {bin} --out {scratch}/plan --root {root}` |
-| `runner` | `{python} -I {repo}/scripts/experiments/run_experiment.py <entry> (--bin-root DIR \| --dry-run --dev-bin {bin}) --out {scratch}/run --root {root}` |
+| `runner-dry-run` | `{python} -I {repo}/scripts/experiments/run_experiment.py <entry> --dry-run --dev-bin {bin} --out {scratch}/plan --root {root} [--clock T]` |
+| `runner` | `{python} -I {repo}/scripts/experiments/run_experiment.py <entry> (--bin-root DIR \| --dry-run --dev-bin {bin}) --out {scratch}/run --root {root} [--clock T]` |
 
 Recorded argv keep the anchors `{scratch}`, `{bin}`, `{sessions}`, `{root}`, `{repo}`, `{home}` (checked in that
 order; `{home}` catches any other path under the user's home folder) and `{python}` in place of the local folders, so
@@ -95,7 +95,7 @@ One table (`EXIT` in studio.py), the R6-061 codes with the same keys as the stud
 | 1 | internal | a bug in the wrapper |
 | 2 | usage | unknown verb, option, command words or entry argument; missing `--session`, `--bin` or `--dev-bin` |
 | 3 | io | unknown session, missing binary, unreadable catalog |
-| 5 | validation | a parameter fails the catalog schema (`field <name>`), an invalid session name, a secret-like argument (`op.validation.secret_like`) |
+| 5 | validation | a parameter fails the catalog schema (`field <name>`), an invalid session name, a secret-like argument (`op.validation.secret_like`), an invalid `--clock` on `plan` or `run` (`op.validation.clock`, MG-892) |
 | 7 | refused | `plan` on an existing session, `run` without a plan, `replay` on an unverified chain, on another build without `--cross-build` or into a non-empty `--fresh` folder |
 
 ## Outcomes
