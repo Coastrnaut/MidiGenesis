@@ -10,7 +10,7 @@
 ## Phase 2: User Story 1 - parameter adherence decided (P1)
 
 - [ ] T003 [US1] Write research.r6_e03 test-first in tests/r6/e03/test_e03.py: grid sizes (5 x 24 x 11 x 3 and 3 x 3 x 24 x 3), plan edits per contract, measures on synthetic MIDI; a simulated studio CLI with planted responses (all monotone -> support; one parameter flat -> null naming it, MDE stated; one parameter reversed -> contrary; a dead zone -> not support and listed; no export / crash / refused cell -> not_estimable with coverage and the exclusion listed; fallback active -> sign test p); result keys pass the runner's validity check (one primary p_raw, secondary p with ids, no adjusted value); no process/socket import; and a bounded dry run of the real E03 entry (2 songs, 1 seed) on a planted root with the slot's binaries; register in tests/r6/experiments.cmake (LABELS research, PASS_REGULAR_EXPRESSION "r6_e03: OK", TIMEOUT 300)
-- [ ] T004 [US1] Implement scripts/experiments/e03/analysis.py: discover `export`, plan edits, realisation per cell with exclusions, measures (smf.py), per-song rho, Wilcoxon (or sign test under the fallback) of rho - 0.9, intersection-union p, estimate/interval/MDE, outcome rules, per-song.json, coverage
+- [ ] T004 [US1] Implement scripts/experiments/e03/analysis.py: discover `export`, plan edits, realisation per cell with exclusions, measures (smf.py), per-song rho, Wilcoxon (or sign test under the fallback) of rho - 0.9, intersection-union p, estimate/interval/MDE, outcome rules, per-song.json, coverage; reads only tests/fixtures/r6/main (never out/r6-holdout, FR-009)
 
 ## Phase 3: User Story 2 - secondaries (P2)
 
