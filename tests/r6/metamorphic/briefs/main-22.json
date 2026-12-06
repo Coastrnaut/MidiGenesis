@@ -1,6 +1,6 @@
 {
  "brief_id": "main-22",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "A small chamber piece for strings and piano in Bb major, 4/4, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character.",
  "paraphrases": [
   {
@@ -52,7 +52,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -111,7 +111,7 @@
      "id": "syn_tempo_unit"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -225,11 +225,11 @@
      "id": "syn_lex_calm"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -339,11 +339,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -469,7 +469,7 @@
      "id": "syn_metre"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -524,7 +524,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {

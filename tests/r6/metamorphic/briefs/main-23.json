@@ -1,6 +1,6 @@
 {
  "brief_id": "main-23",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "Write a chamber minuet-like movement in B-flat major, 3/4, 103 BPM, lasting 28 bars. Graceful phrases, a cello-like bass, a piano accompaniment, and a lead voice with ornament-free, clean contours.",
  "paraphrases": [
   {
@@ -52,7 +52,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
@@ -115,11 +115,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     }
    ],
@@ -229,7 +229,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     }
    ],
@@ -284,11 +284,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     },
     {
@@ -347,7 +347,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -406,7 +406,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -414,7 +414,7 @@
      "id": "syn_tempo_words"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -473,7 +473,7 @@
      "id": "syn_tempo_words"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     },
     {
@@ -532,7 +532,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -595,11 +595,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {

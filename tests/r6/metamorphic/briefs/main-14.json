@@ -1,6 +1,6 @@
 {
  "brief_id": "main-14",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "An ambient cue for a night scene, 65 BPM, in C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed.",
  "paraphrases": [
   {
@@ -52,7 +52,7 @@
      "id": "syn_key_spelling"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     }
    ],
@@ -205,11 +205,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -260,15 +260,15 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     }
    ],
@@ -484,7 +484,7 @@
      "id": "syn_tempo_unit"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     }
    ],
@@ -539,7 +539,7 @@
      "id": "syn_tempo_unit"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
