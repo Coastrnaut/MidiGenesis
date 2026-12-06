@@ -149,61 +149,61 @@ MG_TEST_MAIN_ARGS(r6_development_detector_check, int argc, char** argv) {
         {  // 1 exact
             auto r = run(song(shifted(motif(), kAt, 0)));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "exact" && o->bar == 5 && o->beat == 1 && o->semitones == 0 && o->matchedNotes == 4, describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "exact" && o->bar == 5 && o->beat == 1 && o->semitones == 0 && o->matchedNotes == 4, describe(r.value()));
             CHECK(r->occurrences.front().source && r->occurrences.front().startTick == 0 && r->occurrences.front().type == "exact");
         }
         {  // 2 transposed
             auto r = run(song(shifted(motif(), kAt, 5)));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "transposed" && o->semitones == 5, describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "transposed" && o->semitones == 5, describe(r.value()));
         }
         {  // 3 re_rhythmed: same pitches, IOIs 480, 480, 240, last 480 (not a constant stretch)
             auto r = run(song({mk(kAt, 480, 72), mk(kAt + 480, 480, 76), mk(kAt + 960, 240, 79), mk(kAt + 1200, 480, 77)}));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "re_rhythmed" && o->bar == 5, describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "re_rhythmed" && o->bar == 5, describe(r.value()));
         }
         {  // 4 augmented x2
             std::vector<Note> a;
             for (const auto& n : motif()) a.push_back(mk(kAt + 2 * n.start, 2 * n.duration, n.pitch));
             auto r = run(song(a));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "augmented" && o->ratio == "2/1", describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "augmented" && o->ratio == "2/1", describe(r.value()));
         }
         {  // 4b diminished x1/2
             std::vector<Note> a;
             for (const auto& n : motif()) a.push_back(mk(kAt + n.start / 2, n.duration / 2, n.pitch));
             auto r = run(song(a));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "diminished" && o->ratio == "1/2", describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "diminished" && o->ratio == "1/2", describe(r.value()));
         }
         {  // 5 varied: grace notes (+2 semitones, 120 ticks) before motif notes 1 and 4
             auto r = run(song({mk(kAt, 120, 74), mk(kAt + 120, 360, 72), mk(kAt + 480, 240, 76), mk(kAt + 720, 240, 79),
                                mk(kAt + 960, 120, 79), mk(kAt + 1080, 360, 77)}));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "varied" && o->addedNotes == 2 && o->matchedNotes == 4, describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "varied" && o->addedNotes == 2 && o->matchedNotes == 4, describe(r.value()));
         }
         {  // 6 fragmented: motif notes 2..3 only
             auto r = run(song({mk(kAt, 240, 76), mk(kAt + 240, 240, 79)}));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "fragmented" && o->keptNotes == 2 && o->motifOffset == 1, describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "fragmented" && o->keptNotes == 2 && o->motifOffset == 1, describe(r.value()));
         }
         {  // 7 reharmonised: same notes, Am under bars 5-6
             auto r = run(song(shifted(motif(), kAt, 0), "Am"));
             CHECK(r.ok());
-            const auto* o = findAt(*r, kAt);
-            CHECK_MSG(o && o->type == "reharmonised", describe(*r));
+            const auto* o = findAt(r.value(), kAt);
+            CHECK_MSG(o && o->type == "reharmonised", describe(r.value()));
         }
         {  // 8 absent: only the source
             auto r = run(song({}));
             CHECK(r.ok());
-            CHECK_MSG(r->occurrences.size() == 1 && r->occurrences[0].source, describe(*r));
+            CHECK_MSG(r->occurrences.size() == 1 && r->occurrences[0].source, describe(r.value()));
             CHECK(r->track == "LEAD");
         }
         {  // 9 refusals
@@ -226,10 +226,10 @@ MG_TEST_MAIN_ARGS(r6_development_detector_check, int argc, char** argv) {
         }
         {  // report JSON
             auto r = run(song(shifted(motif(), kAt, 5)));
-            const Json j = developmentReportJson(*r);
+            const Json j = developmentReportJson(r.value());
             CHECK(j["schema"].asString() == kDevelopmentReportSchema);
             CHECK(j["occurrences"].asArray().size() == r->occurrences.size());
-            CHECK(developmentReportJson(*run(song(shifted(motif(), kAt, 5)))).dump() == j.dump());
+            CHECK(developmentReportJson(run(song(shifted(motif(), kAt, 5))).value()).dump() == j.dump());
         }
         std::printf("US1: 10 hand-built scenarios OK\n");
     }
@@ -263,7 +263,7 @@ MG_TEST_MAIN_ARGS(r6_development_detector_check, int argc, char** argv) {
                 m.push_back(mk(n["start"].asInt(), n["duration"].asInt(), static_cast<int>(n["pitch"].asInt())));
             auto r = detectDevelopments(p->output, m);
             CHECK_MSG(r.ok(), tag);
-            CHECK_MSG(developmentReportJson(*r).dump() == developmentReportJson(*detectDevelopments(p->output, m)).dump(), tag);
+            CHECK_MSG(developmentReportJson(r.value()).dump() == developmentReportJson(detectDevelopments(p->output, m).value()).dump(), tag);
             const Json& occ = L["occurrences"].asArray().at(0);
             const std::int64_t tid = occ["track_id"].asInt();
             const Tick st = occ["start_tick"].asInt(), et = occ["end_tick"].asInt();
@@ -276,7 +276,7 @@ MG_TEST_MAIN_ARGS(r6_development_detector_check, int argc, char** argv) {
             else {
                 ++missed;
                 std::fprintf(stderr, "MISS %s want %s in [%lld,%lld):%s\n", tag.c_str(), want.c_str(), static_cast<long long>(st),
-                             static_cast<long long>(et), describe(*r).c_str());
+                             static_cast<long long>(et), describe(r.value()).c_str());
             }
             // Negative control: planted notes deleted.
             Composition cut = p->output;
