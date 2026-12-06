@@ -12,6 +12,20 @@ D major although the constraint set says D minor in every arm (a realisation mis
 Possible causes: (a) refinement changes the mode; (b) the notes-only estimator confuses parallel major and minor.
 Dependencies MG-720, MG-736, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which hints does the P001 test pass to the arms? → A: The tuning prompt's own hints (genre `ambient`, tempo 66,
+  docs/lab/engineering/protocol/prompts/tuning.json) with prompt id P001, as the MG-286 cells and E57 run them
+  (autonomous default: the run the finding came from).
+- Q: Does `mode_agrees` compare the declared key with the stored key or with the estimate? → A: With the notes-only
+  estimate (the evidence adherence scores); the stored key is reported beside it so a stored-key change is visible
+  too. Tonic agreement is reported separately as `tonic_agrees` (same null rule).
+- Q: Where is the trace recorded and how is the follow-up named? → A: In the feature folder (trace.md) with the three
+  reports' numbers; the follow-up is a proposed id for the lead's next amendment window, named in trace.md and in the
+  agent's report (this feature never allocates ids).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the declared and the realised key of an arm (Priority: P1)
@@ -70,8 +84,8 @@ estimator that misreads the notes.
 - **FR-002**: With the option, the result MUST carry `key_report` with: `declared` (the constraint set's key as the
   arm JSON states it, or null), `stored` (the realised song's key signature, or null), `notes_only` (the MG-736 key
   module's canonical result for the realised song in notes-only mode, default profile and input), `pc_histogram` (12
-  duration-weighted shares of the pitched notes, C to B, rounded to 6 decimals) and `mode_agrees` (true, false, or null
-  when either key is missing: whether the declared and the estimated mode agree).
+  duration-weighted shares of the pitched notes, C to B, rounded to 6 decimals) `mode_agrees` and `tonic_agrees` (true, false, or
+  null when either key is missing: whether the declared and the estimated mode, and tonic, agree).
 - **FR-003**: The report MUST be deterministic: byte-identical for the same arm, prompt, hints, seed and budget.
 - **FR-004**: Without the option the arm's JSON and SMF bytes MUST be unchanged.
 - **FR-005**: The command catalog MUST declare the option (type boolean) and the `key_report` output member.
