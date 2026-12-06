@@ -150,7 +150,8 @@ void validate(const Value& v, const Value& schema, const string& at = "$") {
         expect(in, at + ": not in enum");
     }
     if (v.isObj()) {
-        for (const auto& k : schema.get("required", Value::array()).items()) expect(v.contains(k.str()), at + ": missing " + k.str());
+        const Value required = schema.get("required", Value::array());
+        for (const auto& k : required.items()) expect(v.contains(k.str()), at + ": missing " + k.str());
         const Value props = schema.get("properties", Value::object());
         for (std::size_t i = 0; i < v.keys().size(); ++i) {
             const string& k = v.keys()[i];
@@ -232,8 +233,10 @@ void modeCore(const Args& a, const Value& schema, Runner& r) {
     // the branch does not exist after the dry run; the real run creates it with the same exit code
     res = r.run({a.ws, "studio", "do", "branch.list", "--project", proj, "--json"});
     bool noTry = res.code == 0;
-    if (noTry)
-        for (const auto& b : envelope(res.out, schema)["result"]["branches"].items()) noTry = noTry && !py::eq(b["name"], Value::string("try"));
+    if (noTry) {
+        const Value listed = envelope(res.out, schema);  // a named value: the loop must not range over a temporary
+        for (const auto& b : listed["result"]["branches"].items()) noTry = noTry && !py::eq(b["name"], Value::string("try"));
+    }
     expect(noTry, "dry run persisted a branch");
     res = r.run({a.ws, "studio", "do", "branch.create", "--project", proj, "--params", params, "--json"});
     expect(res.code == 0, "real run exit " + std::to_string(res.code) + ": " + bytesRepr(res.err));
@@ -242,7 +245,8 @@ void modeCore(const Args& a, const Value& schema, Runner& r) {
            "real run result");
     res = r.run({a.ws, "studio", "do", "branch.list", "--project", proj, "--json"});
     bool hasTry = false;
-    for (const auto& b : envelope(res.out, schema)["result"]["branches"].items()) hasTry = hasTry || py::eq(b["name"], Value::string("try"));
+    const Value listedAfter = envelope(res.out, schema);
+    for (const auto& b : listedAfter["result"]["branches"].items()) hasTry = hasTry || py::eq(b["name"], Value::string("try"));
     expect(hasTry, "real run did not create the branch");
     // dry run of the same (now duplicate) command gives the real run's refusal code
     const auto dryDup = r.run({a.ws, "studio", "do", "branch.create", "--project", proj, "--params", params, "--dry-run", "--json"});

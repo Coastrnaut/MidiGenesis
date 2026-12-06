@@ -16,8 +16,9 @@
 //      is compared with line endings normalised to LF, because a Windows checkout may convert them);
 //   5. scan the regenerated files as in step 2.
 // mg_repo_check starts no process: the regenerations run through the job driver of batch R6-277
-// (tests/repo_check/drivers/r6-277-jobs.cmake); the Qt bin folder reaches the process journey through the CTest
-// ENVIRONMENT (PATH), as --qt-bin did for the former script's child. Offline: labelled scripted mock providers only.
+// (tests/repo_check/drivers/r6-277-jobs.cmake); the Qt bin folder reaches the process journey through the PATH
+// prepend of its CTest registration (--qt-bin is accepted for the same command line). Offline: labelled scripted mock
+// providers only.
 #include <algorithm>
 #include <iostream>
 #include <map>

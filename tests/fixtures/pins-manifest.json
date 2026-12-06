@@ -2420,12 +2420,6 @@
       "why": "MG-841: byte copy of a recorded run-gates.ps1 gate manifest (MG-663); its log hashes are provenance, only its key order is compared (input)"
     },
     {
-      "path": "tests/r6/hardening/check_journey_record_hygiene.py",
-      "class": "input",
-      "count": 1,
-      "why": "MG-658: sha256 value inside a synthetic clean journey record used as hygiene-check input (a hash observation is allowed), not an output pin"
-    },
-    {
       "path": "tests/r6/metamorphic/briefs/main-01.json",
       "class": "determinism",
       "count": 1,
