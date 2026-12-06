@@ -258,6 +258,12 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
 | studio.replay.start | 7 |
+| studio.host.no_key_store | 7 |
+| studio.keys.combined_cap_fixed | 7 |
+| studio.keys.key_on_command_line | 2 |
+| studio.role.provider_required | 7 |
+| studio.role.tool_refused | 7 |
+| studio.proposals.not_staged | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |

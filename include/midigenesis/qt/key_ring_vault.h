@@ -1,0 +1,40 @@
+#pragma once
+// MG-871: the secret half of the multi-key Claude key ring. One Windows generic credential per key label under
+// kKeyRingCredentialPrefix (the MG-169 secure credential store, never the workspace, settings, logs or the ledger).
+// The Qt-free policy (mg::ai::KeyRingSession) reaches it through mg::ai::KeyVault. Tests pass an isolated prefix
+// ("MidiGenesis/test/<uuid>/ring/") and fake keys only.
+#include <QString>
+#include <memory>
+#include <optional>
+
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/credentials.h"
+
+namespace mg::qt {
+
+inline constexpr const char* kKeyRingCredentialPrefix = "MidiGenesis/claude-api-key/ring/";
+
+class CredentialKeyVault : public mg::ai::KeyVault {
+public:
+    explicit CredentialKeyVault(std::shared_ptr<CredentialStore> store, QString prefix = QString::fromLatin1(kKeyRingCredentialPrefix));
+    // Validates the label (keyring.bad_label) and the key shape (cred.* codes) first; messages never hold key text.
+    mg::Status put(const std::string& label, const std::string& secret) override;
+    mg::Result<bool> remove(const std::string& label) override;
+    bool has(const std::string& label) const override;
+    // The stored key of a label (validated shape) or nothing. Registered as a session secret for redaction.
+    std::optional<QString> read(const std::string& label) const;
+    QString targetFor(const std::string& label) const { return prefix_ + QString::fromStdString(label); }
+
+private:
+    std::shared_ptr<CredentialStore> store_;
+    QString prefix_;
+};
+
+// Credential source for the Claude adapter under a key ring: reads the session's active label on every send.
+CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault> vault, std::shared_ptr<mg::ai::KeyRingSession> session);
+
+// <AppLocalData>/keyring-ledger.json: outside every workspace and portable archive.
+QString defaultKeyRingLedgerPath();
+
+}  // namespace mg::qt

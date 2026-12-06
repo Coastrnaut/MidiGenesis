@@ -1,0 +1,164 @@
+// MG-872 gui.r6_keys_panel: the keys panel offscreen over a scratch ledger with a scripted MG-871 rollover, a fake
+// in-memory vault and a fake clipboard (the person's clipboard and credentials are never touched). Checks rows,
+// amounts, the active key marked by text, the rollover log, keyboard shortcuts and accessible names of every action,
+// and that adding from the clipboard never shows the clipboard text.
+//   test_r6_keys_panel <scratch dir>
+#include "mg_test_main.h"
+
+#include <QAbstractButton>
+#include <QApplication>
+#include <QDir>
+#include <QLabel>
+#include <QDoubleSpinBox>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QTableWidget>
+#include <QtTest>
+
+#include <filesystem>
+#include <map>
+#include <memory>
+
+#include "keys_panel.h"
+#include "midigenesis/ai/key_ring.h"
+
+namespace ai = mg::ai;
+
+namespace {
+QString g_dir;
+
+class FakeVault : public ai::KeyVault {
+public:
+    mg::Status put(const std::string& label, const std::string& secret) override {
+        auto v = ai::validateKeySecret(secret);
+        if (!v.ok()) return v.error();
+        keys[label] = v.value();
+        return mg::okStatus();
+    }
+    mg::Result<bool> remove(const std::string& label) override { return keys.erase(label) > 0; }
+    bool has(const std::string& label) const override { return keys.count(label) > 0; }
+    std::map<std::string, std::string> keys;
+};
+
+int rowOf(QTableWidget* t, const QString& label) {
+    for (int r = 0; r < t->rowCount(); ++r)
+        if (t->item(r, 0)->text() == label) return r;
+    return -1;
+}
+
+QString allText(QWidget* root) {
+    QString s;
+    for (auto* w : root->findChildren<QWidget*>()) {
+        if (auto* l = qobject_cast<QLabel*>(w)) s += l->text() + "\n";
+        if (auto* e = qobject_cast<QLineEdit*>(w)) s += e->text() + "\n";
+        if (auto* lw = qobject_cast<QListWidget*>(w))
+            for (int i = 0; i < lw->count(); ++i) s += lw->item(i)->text() + "\n";
+        if (auto* t = qobject_cast<QTableWidget*>(w))
+            for (int r = 0; r < t->rowCount(); ++r)
+                for (int c = 0; c < t->columnCount(); ++c)
+                    if (t->item(r, c)) s += t->item(r, c)->text() + "\n";
+    }
+    return s;
+}
+}  // namespace
+
+class TestKeysPanel : public QObject {
+    Q_OBJECT
+private slots:
+    void rolloverAmountsAndKeyboard();
+};
+
+void TestKeysPanel::rolloverAmountsAndKeyboard() {
+    std::error_code ec;
+    std::filesystem::remove_all(g_dir.toStdString(), ec);
+    std::filesystem::create_directories(g_dir.toStdString(), ec);
+    const std::string ledger = (g_dir + "/keyring-ledger.json").toStdString();
+    auto vault = std::make_shared<FakeVault>();
+    QVERIFY(vault->put("k1", "sk-ant-FAKE-panel-0000000000000001").ok());
+    QVERIFY(vault->put("k2", "sk-ant-FAKE-panel-0000000000000002").ok());
+    {
+        ai::KeyRingLedger l;
+        QVERIFY(ai::addKey(l, "k1", 2'000).ok());
+        QVERIFY(ai::addKey(l, "k2").ok());
+        ai::KeyRingSession s(l, [&](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(ledger, x); }, {}, {},
+                             [] { return std::string("2026-12-06T10:00:00.000Z"); });
+        s.setCredentialCheck([&](const std::string& lb) { return vault->has(lb); });
+        auto p = s.preflight(1'500);
+        QVERIFY(p.ok());
+        QVERIFY(s.settle("k1", 1'500, 1'500, false, false).ok());
+        QVERIFY(s.preflight(1'500).ok());  // k1 cannot cover it: rollover k1 -> k2 (key_cap_reached)
+        QCOMPARE(s.activeLabel(), std::string("k2"));
+    }
+    QString clip = "sk-ant-FAKE-clipboard-secret-0123456789";
+    mg::gui::KeysPanel panel(vault, QString::fromStdString(ledger), [&] { return clip; });
+    panel.resize(700, 500);
+    panel.show();
+
+    auto* t = panel.table();
+    QCOMPARE(t->rowCount(), 2);
+    const int r1 = rowOf(t, "k1"), r2 = rowOf(t, "k2");
+    QVERIFY(r1 >= 0 && r2 >= 0);
+    QCOMPARE(t->item(r2, 1)->text(), QString("active"));
+    QVERIFY(t->item(r1, 1)->text().isEmpty());
+    QCOMPARE(t->item(r1, 2)->text(), QString("0.001500 USD"));
+    QCOMPARE(t->item(r1, 4)->text(), QString("0.002000 USD"));
+    QCOMPARE(t->item(r2, 4)->text(), QString("200.000000 USD"));
+    QVERIFY(t->item(r2, 0)->data(Qt::AccessibleTextRole).toString().contains("active"));
+    QVERIFY(panel.findChild<QLabel*>("keysCombined")->text().contains("491.711733 USD"));
+    QCOMPARE(panel.rolloverLog()->count(), 1);
+    QVERIFY(panel.rolloverLog()->item(0)->text().contains("k1") && panel.rolloverLog()->item(0)->text().contains("k2"));
+    QVERIFY(panel.rolloverLog()->item(0)->text().contains("2026-12-06T10:00:00.000Z"));
+
+    // Every action: a shortcut and an accessible name.
+    const std::map<QString, QKeySequence> shortcuts{{"keysRefresh", QKeySequence(Qt::Key_F5)},
+                                                    {"keysAdd", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V)},
+                                                    {"keysRemove", QKeySequence(Qt::Key_Delete)},
+                                                    {"keysSetCap", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C)}};
+    for (const auto& [name, seq] : shortcuts) {
+        auto* b = panel.findChild<QPushButton*>(name);
+        QVERIFY2(b, qPrintable(name));
+        QCOMPARE(b->shortcut(), seq);
+        QVERIFY(!b->accessibleName().isEmpty());
+    }
+    for (auto* w : panel.findChildren<QWidget*>())
+        if (w->focusPolicy() != Qt::NoFocus && !w->objectName().isEmpty() && w->objectName().startsWith("keys"))
+            QVERIFY2(!w->accessibleName().isEmpty(), qPrintable(w->objectName()));
+
+    // Add from the clipboard (keyboard path): the clipboard text is stored, never shown.
+    panel.findChild<QLineEdit*>("keysLabel")->setText("k3");
+    panel.findChild<QDoubleSpinBox*>("keysCap")->setValue(25.0);
+    panel.activateWindow();
+    panel.findChild<QPushButton*>("keysAdd")->animateClick();
+    QTRY_VERIFY(vault->has("k3"));
+    QCOMPARE(QString::fromStdString(vault->keys["k3"]), clip);
+    QVERIFY(!allText(&panel).contains("clipboard-secret"));
+    QVERIFY(!panel.statusText().contains("sk-ant"));
+    QCOMPARE(t->item(rowOf(t, "k3"), 4)->text(), QString("25.000000 USD"));
+
+    // Set cap on the selected key, then remove it.
+    t->selectRow(rowOf(t, "k3"));
+    panel.findChild<QDoubleSpinBox*>("keysCap")->setValue(10.0);
+    panel.setCapSelected();
+    QCOMPARE(t->item(rowOf(t, "k3"), 4)->text(), QString("10.000000 USD"));
+    t->selectRow(rowOf(t, "k3"));
+    panel.removeSelected();
+    QVERIFY(!vault->has("k3"));
+    QVERIFY(t->item(rowOf(t, "k3"), 5)->text().contains("removed"));
+
+    // A malformed clipboard is refused without echoing it.
+    clip = "not a key";
+    panel.findChild<QLineEdit*>("keysLabel")->setText("k4");
+    panel.addFromClipboard();
+    QVERIFY(!vault->has("k4"));
+    QVERIFY(!panel.statusText().contains("not a key"));
+}
+
+MG_TEST_MAIN_ARGS(test_r6_keys_panel, int argc, char** argv) {
+    QApplication app(argc, argv);
+    g_dir = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QDir::tempPath() + "/mg872-panel";
+    TestKeysPanel t;
+    char* qargv[] = {argv[0]};
+    return QTest::qExec(&t, 1, qargv);
+}
+#include "test_keys_panel.moc"

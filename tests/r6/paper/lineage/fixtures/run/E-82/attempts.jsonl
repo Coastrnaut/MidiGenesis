@@ -1,0 +1,3 @@
+{"detail": "ee79dae46b199aa8dad658fa575ad977ef0236f4ca8e2f5bf6e8ec474c13fdf8", "kind": "check", "seq": 1, "status": "pass", "step": "entry_hash"}
+{"args": ["info", "--input", "song.json", "--clock", "2026-01-01T00:00:00Z"], "config": "release", "exit": 0, "kind": "call", "ok": true, "program": "midigenesis_studio_core", "seq": 2}
+{"args": ["--version", "--json"], "config": "release", "exit": 0, "kind": "call", "ok": true, "program": "midigenesis", "seq": 3}

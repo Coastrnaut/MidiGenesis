@@ -1,0 +1,48 @@
+# Metric card: `form.repeated_block_coverage`
+
+Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <folder>` from the metric registry and the cited result files. Interpretation: diagnostic, not quality (the value describes the music, it does not rate it). A result reads `untested` until a cited result file supports it.
+
+## Definition
+
+| field | value |
+|---|---|
+| family | form |
+| kind | descriptor |
+| formula | bars 0..B-1, B = min(256, bar of the last pitched onset + 1); material M_b = set of (floor((start - bar start) / (ppq / 4) + 0.5), pitch - lowest pitch starting in bar b) over pitched notes (not drums/percussion, duration > 0) starting in bar b; S(i, j) = \|M_i and M_j\| / \|M_i or M_j\| (Jaccard), 0 when either is empty; E = non-empty bars; for every lag k >= 1, maximal runs of S(i + r, i + k + r) = 1 for r = 0..R-1; a run with min(R, k) >= 2 is a repeated block covering bars i..i+R-1 and i+k..i+k+R-1; raw = covered bars of E / \|E\| |
+| units | share of bars |
+| scope | song (bars) |
+| direction | more of the piece lies inside repeated multi-bar blocks (transpositions included) |
+| unknown when | fewer than two non-empty bars |
+| source | Herremans and Chew 2019 S011, Caplin 1998 S017, Foote 2000 S028, Muller 2021 S029 (MG-266); original symbolic adaptation |
+
+## Validity record
+
+| field | value |
+|---|---|
+| construct | estimates: more of the piece lies inside repeated multi-bar blocks (transpositions included) |
+| evidence status | unchecked |
+| reference | no validity check recorded; registry source: Herremans and Chew 2019 S011, Caplin 1998 S017, Foote 2000 S028, Muller 2021 S029 (MG-266); original symbolic adaptation |
+| known failure modes | none recorded (no validity check) |
+| interpretation | diagnostic, not quality |
+
+## Relations (declared before testing; verdict from a cited result)
+
+| relation | declared | map | tolerance | reason | verdict | citation |
+|---|---|---|---|---|---|---|
+| transpose | invariant | - | 1e-09 | reads only differences between pitches (intervals, spans, distinct-pitch counts); transposition adds k to every pitched note | untested | - |
+| tempo_scale | invariant | - | 1e-09 | reads ticks, pitches, velocities and the meter map only; tempo_scale changes only the tempo map | untested | - |
+| time_shift:bars | undeclared | - | 0.0 | doubt: the bar matrix covers bars 0..last pitched onset bar; added or removed empty leading bars enter it as empty material | untested | - |
+| time_shift:ticks | undeclared | - | 0.0 | doubt: groups notes by bar; a sub-beat shift moves notes near a bar line into the neighbouring bar | untested | - |
+| track_reorder | invariant | - | 1e-09 | pools tracks or pairs them symmetrically; the track order does not enter the formula | untested | - |
+| channel_remap | invariant | - | 1e-09 | reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it | untested | - |
+| enharmonic_respell | invariant | - | 1e-09 | enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case) | untested | - |
+| section_reorder | undeclared | - | 0.0 | doubt: bar self-similarity and section boundaries are recomputed on the reordered bars | untested | - |
+| velocity_scale | invariant | - | 1e-09 | reads no note velocity; MG-287's velocity scaling x0.82 changes nothing the formula reads | untested | - |
+
+## Results
+
+| field | result | citation |
+|---|---|---|
+| known-groups sensitivity | untested | - |
+| monotonicity | untested | - |
+| redundancy | untested | - |

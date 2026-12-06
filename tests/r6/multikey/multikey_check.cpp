@@ -1,0 +1,420 @@
+// MG-871: Qt-free checks of the multi-key Claude key ring and the announced key rollover. In-process provider doubles
+// only (no network, 0 USD); labels only (no key text exists in this program).
+//   r6_multikey_check rollover  <scratch dir>   core.r6_multikey_rollover
+//   r6_multikey_check caps      <scratch dir>   core.r6_multikey_caps
+//   r6_multikey_check no_resend <scratch dir>   core.r6_multikey_no_resend
+// Prints "r6_multikey_check: OK <mode>" on success.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/key_rollover_journal.h"
+#include "midigenesis/workspace/store.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace fs = std::filesystem;
+namespace ai = mg::ai;
+namespace ws = mg::ws;
+using mg::Json;
+
+namespace {
+
+constexpr const char* kModel = "claude-test";
+
+// Output price 1 USD per million tokens, input free: the worst case of a request in micro-USD equals its max_tokens.
+ai::PriceTable prices() {
+    ai::PriceTable t;
+    ai::ModelPrice p;
+    p.model = kModel;
+    p.inputPerMTok = 0.0;
+    p.outputPerMTok = 1.0;
+    (void)t.set(p);
+    return t;
+}
+
+ai::StructuredRequest request(int maxTokens) {
+    ai::StructuredRequest r;
+    r.model = kModel;
+    r.system = "s";
+    r.turns.push_back(ai::ChatTurn{"user", "hello", {}, {}});
+    r.maxTokens = maxTokens;
+    return r;
+}
+
+ai::StructuredResponse okReply(std::int64_t outTokens) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = "{}";
+    r.stopReason = ai::StopReason::EndTurn;
+    r.usage.outputTokens = outTokens;
+    r.usage.reported = true;
+    return r;
+}
+
+ai::StructuredResponse failReply(ai::FailureKind k, int http = 0) {
+    ai::StructuredResponse r;
+    r.failure = ai::makeFailure(k, "test." + ai::failureKindName(k), "planted " + ai::failureKindName(k), http);
+    return r;
+}
+
+// Scripted double: returns the scripted replies in order, counts every call, records the active label at each call.
+class Double : public ai::ModelProvider {
+public:
+    Double(ai::KeyRingSession& s, std::vector<ai::StructuredResponse> script) : s_(s), script_(std::move(script)) {}
+    std::string name() const override { return "claude"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::offlineCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        labels.push_back(s_.activeLabel());
+        auto r = script_.at(std::min<std::size_t>(calls, script_.size() - 1));
+        ++calls;
+        return r;
+    }
+    std::size_t calls = 0;
+    std::vector<std::string> labels;
+
+private:
+    ai::KeyRingSession& s_;
+    std::vector<ai::StructuredResponse> script_;
+};
+
+struct Rig {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    std::string ledgerPath;
+    std::vector<ai::KeyRingNotice> notices;
+    std::set<std::string> missing;  // labels whose credential is absent
+    std::unique_ptr<ai::KeyRingSession> session;
+    bool failPersist = false;
+
+    Rig(const fs::path& dir, const std::string& name, ai::KeyRingLedger l) {
+        ledgerPath = mg::pathToUtf8(dir / (name + ".json"));
+        std::error_code ec;
+        fs::remove(dir / (name + ".json"), ec);
+        int clock = 0;
+        session = std::make_unique<ai::KeyRingSession>(
+            std::move(l),
+            [this](const ai::KeyRingLedger& x) -> mg::Status {
+                if (failPersist) return mg::Status::fail("keyring.ledger_write", "planted write failure");
+                return ai::saveKeyRingLedger(ledgerPath, x);
+            },
+            [this](const ai::RolloverRecord& r) { return ws::appendKeyRolloverEvent(store, ids, r, ws::UtcTime{1'800'000'000'000}); },
+            [this](const ai::KeyRingNotice& n) { notices.push_back(n); },
+            [clock]() mutable { return "2026-12-06T00:00:0" + std::to_string((clock++) % 10) + ".000Z"; });
+        session->setCredentialCheck([this](const std::string& label) { return !missing.count(label); });
+    }
+    std::size_t journalCount() {
+        auto e = ws::keyRolloverEvents(store);
+        return e.ok() ? e.value().size() : 999;
+    }
+    std::size_t ledgerRecords() {
+        auto l = ai::loadKeyRingLedger(ledgerPath);
+        return l.ok() ? l.value().rollovers.size() : 999;
+    }
+};
+
+ai::KeyRingLedger ring(std::initializer_list<std::pair<const char*, std::int64_t>> spent) {
+    ai::KeyRingLedger l;
+    for (const auto& [label, s] : spent) {
+        (void)ai::addKey(l, label);
+        l.find(label)->spentMicros = s;
+    }
+    return l;
+}
+
+std::size_t countKind(const std::vector<ai::KeyRingNotice>& n, const std::string& kind) {
+    std::size_t c = 0;
+    for (const auto& x : n) c += x.kind == kind;
+    return c;
+}
+
+// ---------------- core.r6_multikey_rollover ----------------
+int rollover(const fs::path& dir) {
+    // 1. Own cap: k1 has 0.01 USD left, the request's worst case is 0.05 USD -> rolls to k2 before sending.
+    {
+        Rig rig(dir, "cap", ring({{"k1", 199'990'000}, {"k2", 0}}));
+        Double d(*rig.session, {okReply(1000)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(50'000));
+        CHECK(r.ok);
+        CHECK(d.calls == 1);
+        CHECK(d.labels.at(0) == "k2");
+        CHECK(rig.session->activeLabel() == "k2");
+        CHECK(countKind(rig.notices, "rollover") == 1);
+        CHECK(rig.ledgerRecords() == 1);
+        CHECK(rig.journalCount() == 1);
+        auto l = ai::loadKeyRingLedger(rig.ledgerPath).value();
+        const auto& rec = l.rollovers.at(0);
+        CHECK(rec.from == "k1" && rec.to == "k2" && rec.reason == ai::RolloverReason::KeyCapReached);
+        CHECK(rec.spentMicros.at("k1") == 199'990'000 && rec.spentMicros.count("k2") == 1);
+        CHECK(!rec.at.empty());
+        CHECK(l.find("k2")->spentMicros == 1000);  // the reported cost, not the worst case
+        CHECK(l.find("k2")->reservedMicros == 0);
+        // The journal event carries the same record.
+        auto ev = ws::keyRolloverEvents(rig.store).value();
+        auto pj = Json::parse(ev.at(0).payload).value();
+        CHECK(pj["from"].asString() == "k1" && pj["to"].asString() == "k2" && pj["reason"].asString() == "key_cap_reached");
+        CHECK(pj["spent_micros"]["k1"].asInt() == 199'990'000);
+        CHECK(rig.notices.at(0).text.find("k1") != std::string::npos && rig.notices.at(0).text.find("k2") != std::string::npos);
+    }
+    // 2. Credit-exhausted refusal: not resent, k1 exhausted, active k2, one notice, one ledger and one journal entry.
+    {
+        Rig rig(dir, "credit", ring({{"k1", 0}, {"k2", 0}}));
+        Double d(*rig.session, {failReply(ai::FailureKind::SpendLimit, 402), okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(1000));
+        CHECK(!r.ok);
+        CHECK(r.failure.kind == ai::FailureKind::SpendLimit);
+        CHECK(d.calls == 1);
+        CHECK(rig.session->activeLabel() == "k2");
+        auto l = rig.session->snapshot();
+        CHECK(l.find("k1")->exhausted);
+        CHECK(l.find("k1")->spentMicros == 0 && l.find("k1")->reservedMicros == 0);  // refused, not billed
+        CHECK(countKind(rig.notices, "rollover") == 1);
+        CHECK(rig.notices.back().text.find("not resent") != std::string::npos);
+        CHECK(rig.ledgerRecords() == 1);
+        CHECK(rig.journalCount() == 1);
+        CHECK(rig.session->snapshot().rollovers.at(0).reason == ai::RolloverReason::CreditExhausted);
+        // The next request the person starts goes to k2.
+        CHECK(p.send(request(1000)).ok);
+        CHECK(d.calls == 2 && d.labels.at(1) == "k2");
+    }
+    // 3./4. Rate limit, overload, timeout, network, server error: no rollover, no record.
+    for (auto k : {ai::FailureKind::RateLimited, ai::FailureKind::Overloaded, ai::FailureKind::Timeout, ai::FailureKind::Network,
+                   ai::FailureKind::ServerError}) {
+        Rig rig(dir, "norollover", ring({{"k1", 0}, {"k2", 0}}));
+        Double d(*rig.session, {failReply(k, k == ai::FailureKind::RateLimited ? 429 : 0)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(1000));
+        CHECK(!r.ok && r.failure.kind == k);
+        CHECK(d.calls == 1);
+        CHECK(rig.session->activeLabel() == "k1");
+        CHECK(rig.notices.empty());
+        CHECK(rig.session->snapshot().rollovers.empty());
+        CHECK(rig.journalCount() == 0);
+        CHECK(!rig.session->snapshot().find("k1")->exhausted);
+    }
+    // Edge: the next key's credential is missing -> skipped with a notice; k3 is used.
+    {
+        Rig rig(dir, "missing", ring({{"k1", 199'999'000}, {"k2", 0}, {"k3", 0}}));
+        rig.missing.insert("k2");
+        Double d(*rig.session, {okReply(5)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(p.send(request(5000)).ok);
+        CHECK(d.labels.at(0) == "k3");
+        CHECK(countKind(rig.notices, "skipped_missing_credential") == 1);
+        CHECK(rig.journalCount() == 1);
+    }
+    // Decision function is pure: the same inputs give the same decision; non-trigger failures have no trigger.
+    {
+        auto l = ring({{"a", 0}, {"b", 0}});
+        auto has = [](const std::string&) { return true; };
+        auto d1 = ai::decideRollover(l, ai::RolloverTrigger::Preflight, 10, has);
+        CHECK(d1.action == ai::RolloverDecision::Action::Stay);
+        auto d2 = ai::decideRollover(l, ai::RolloverTrigger::CreditExhausted, 10, has);
+        CHECK(d2.action == ai::RolloverDecision::Action::Rollover && d2.to == "b" && d2.reason == ai::RolloverReason::CreditExhausted);
+    }
+    std::printf("r6_multikey_check: OK rollover\n");
+    return 0;
+}
+
+// ---------------- core.r6_multikey_caps ----------------
+int caps(const fs::path& dir) {
+    ai::KeyRingLedger l;
+    CHECK(ai::addKey(l, "k1").ok());
+    CHECK(l.find("k1")->capMicros == 200'000'000);
+    CHECK(l.active == "k1");
+    CHECK(ai::addKey(l, "k2", 200'000'001).error().code == "keyring.cap_above_default");
+    CHECK(ai::addKey(l, "k2", 250'000'000, true).ok());  // owner flag
+    CHECK(ai::addKey(l, "k3", 0).error().code == "keyring.cap_invalid");
+    CHECK(ai::addKey(l, "k3", -5).error().code == "keyring.cap_invalid");
+    CHECK(ai::addKey(l, "k1").error().code == "keyring.duplicate_label");
+    CHECK(ai::addKey(l, "sk-ant-api03-abcdef").error().code == "keyring.bad_label");
+    CHECK(ai::addKey(l, "").error().code == "keyring.bad_label");
+    CHECK(ai::addKey(l, "has space").error().code == "keyring.bad_label");
+    CHECK(ai::addKey(l, std::string(33, 'a')).error().code == "keyring.bad_label");
+    CHECK(ai::addKey(l, "k3").ok() && ai::addKey(l, "k4").ok() && ai::addKey(l, "k5").ok());
+    CHECK(ai::addKey(l, "k6").error().code == "keyring.too_many_keys");
+    CHECK(ai::setCap(l, "k3", 300'000'000).error().code == "keyring.cap_above_default");
+    CHECK(ai::setCap(l, "k3", 50'000'000).ok());
+    CHECK(ai::setCap(l, "nope", 1).error().code == "keyring.unknown_label");
+    l.find("k3")->spentMicros = 40'000'000;
+    CHECK(ai::setCap(l, "k3", 30'000'000).error().code == "keyring.cap_below_spent");
+    CHECK(l.combinedCapMicros == 491'711'733);
+
+    // Combined cap: 491.70 USD spent, worst case 0.05 USD -> refused before sending with an offline notice.
+    {
+        Rig rig(dir, "combined", ring({{"a", 199'000'000}, {"b", 199'000'000}, {"c", 93'700'000}}));
+        Double d(*rig.session, {okReply(1)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(50'000));
+        CHECK(!r.ok && r.failure.kind == ai::FailureKind::SpendLimit && r.failure.code == "keyring.combined_cap");
+        CHECK(d.calls == 0);
+        CHECK(countKind(rig.notices, "stop") == 1);
+        CHECK(rig.notices.back().text.find("offline") != std::string::npos);
+        CHECK(rig.session->snapshot().combinedSpentMicros() + rig.session->snapshot().combinedReservedMicros() <= 491'711'733);
+        CHECK(rig.ledgerRecords() == 1 && rig.journalCount() == 1);
+        // A second refused request announces again but adds no record.
+        CHECK(!p.send(request(50'000)).ok);
+        CHECK(countKind(rig.notices, "stop") == 2);
+        CHECK(rig.ledgerRecords() == 1 && rig.journalCount() == 1);
+        CHECK(d.calls == 0);
+    }
+    // All keys at their own cap -> all_keys_exhausted, nothing sent, no other provider.
+    {
+        Rig rig(dir, "allcap", ring({{"a", 200'000'000}, {"b", 199'999'999}}));
+        Double d(*rig.session, {okReply(1)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(10));
+        CHECK(!r.ok && r.failure.code == "keyring.all_keys_exhausted" && r.failure.kind == ai::FailureKind::SpendLimit);
+        CHECK(d.calls == 0);
+        CHECK(rig.session->activeLabel().empty());
+        CHECK(countKind(rig.notices, "stop") == 1);
+    }
+    // Spend persists across a restart; a damaged file is refused, never reset.
+    {
+        Rig rig(dir, "persist", ring({{"a", 0}, {"b", 0}}));
+        Double d(*rig.session, {okReply(700), failReply(ai::FailureKind::SpendLimit, 402), okReply(300)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(p.send(request(1000)).ok);
+        CHECK(!p.send(request(1000)).ok);
+        CHECK(p.send(request(1000)).ok);
+        auto before = rig.session->snapshot();
+        auto loaded = ai::loadKeyRingLedger(rig.ledgerPath);
+        CHECK(loaded.ok());
+        CHECK(ai::ledgerToJson(loaded.value()).dump() == ai::ledgerToJson(before).dump());
+        CHECK(loaded.value().find("a")->spentMicros == 700 && loaded.value().find("b")->spentMicros == 300);
+        CHECK(loaded.value().find("a")->exhausted && loaded.value().active == "b");
+        {
+            std::ofstream o(mg::pathFromUtf8(rig.ledgerPath), std::ios::binary | std::ios::trunc);
+            o << "{\"format\":\"mg.keyring_ledger/1\",\"keys\":[{\"label\":\"a\"}]";
+        }
+        CHECK(ai::loadKeyRingLedger(rig.ledgerPath).error().code == "keyring.ledger_corrupt");
+        Json j = ai::ledgerToJson(before);
+        j["unexpected"] = Json(1);
+        CHECK(ai::ledgerFromJson(j).error().code == "keyring.ledger_corrupt");
+        Json neg = ai::ledgerToJson(before);
+        neg["keys"].mutArray().at(0)["spent_micros"] = Json(-1);
+        CHECK(ai::ledgerFromJson(neg).error().code == "keyring.ledger_corrupt");
+        CHECK(ai::loadKeyRingLedger(mg::pathToUtf8(dir / "absent-ledger.json")).value().keys.empty());
+    }
+    // Removed keys keep their spend in the combined total; removing the active key rolls to the next one, announced.
+    {
+        class FakeVault : public ai::KeyVault {
+        public:
+            std::set<std::string> labels{"a", "b"};
+            mg::Status put(const std::string& l, const std::string&) override { labels.insert(l); return mg::okStatus(); }
+            mg::Result<bool> remove(const std::string& l) override { return labels.erase(l) > 0; }
+            bool has(const std::string& l) const override { return labels.count(l) > 0; }
+        } vault;
+        Rig rig(dir, "remove", ring({{"a", 5'000'000}, {"b", 1'000'000}}));
+        CHECK(rig.session->removeKey("a", vault).ok());
+        CHECK(!vault.has("a"));
+        auto l2 = rig.session->snapshot();
+        CHECK(l2.find("a")->removed && l2.find("a")->spentMicros == 5'000'000);
+        CHECK(l2.active == "b");
+        CHECK(l2.combinedSpentMicros() == 6'000'000);
+        CHECK(l2.rollovers.back().reason == ai::RolloverReason::KeyRemoved);
+        CHECK(countKind(rig.notices, "key_removed") == 1);
+        CHECK(rig.journalCount() == 1);
+        CHECK(rig.session->add("a").error().code == "keyring.duplicate_label");
+        CHECK(rig.session->removeKey("zz", vault).error().code == "keyring.unknown_label");
+    }
+    // A ledger write failure pauses paid work: nothing is sent.
+    {
+        Rig rig(dir, "writefail", ring({{"a", 0}}));
+        rig.failPersist = true;
+        Double d(*rig.session, {okReply(1)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(10));
+        CHECK(!r.ok && r.failure.code == "keyring.ledger_write" && r.failure.kind == ai::FailureKind::SpendLimit);
+        CHECK(d.calls == 0);
+    }
+    // Unknown worst case (no price for the model) -> refused, nothing sent.
+    {
+        Rig rig(dir, "unpriced", ring({{"a", 0}}));
+        Double d(*rig.session, {okReply(1)});
+        ai::KeyRolloverProvider p(d, *rig.session, ai::PriceTable{});
+        auto r = p.send(request(10));
+        CHECK(!r.ok && r.failure.code == "keyring.unreservable");
+        CHECK(d.calls == 0);
+    }
+    // Overrun: a reported cost above the reservation is charged in full.
+    {
+        Rig rig(dir, "overrun", ring({{"a", 0}}));
+        Double d(*rig.session, {okReply(5000)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(p.send(request(1000)).ok);
+        CHECK(rig.session->snapshot().find("a")->spentMicros == 5000);
+    }
+    std::printf("r6_multikey_check: OK caps\n");
+    return 0;
+}
+
+// ---------------- core.r6_multikey_no_resend ----------------
+int noResend(const fs::path& dir) {
+    // Delivered without an answer: one call, uncertain, worst case stays reserved, no rollover.
+    for (auto k : {ai::FailureKind::Timeout, ai::FailureKind::Network, ai::FailureKind::Cancelled, ai::FailureKind::ServerError,
+                   ai::FailureKind::MalformedResponse}) {
+        Rig rig(dir, "uncertain", ring({{"a", 0}, {"b", 0}}));
+        Double d(*rig.session, {failReply(k)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(2000));
+        CHECK(!r.ok && r.failure.kind == k);
+        CHECK(d.calls == 1);
+        auto l = rig.session->snapshot();
+        CHECK(l.find("a")->reservedMicros >= 2000);
+        CHECK(l.active == "a" && l.rollovers.empty());
+        CHECK(ai::keyRingFailureUncertain(k));
+    }
+    // Uncertain, then a credit refusal (rollover), then a new request: calls == requests started.
+    {
+        Rig rig(dir, "sequence", ring({{"a", 0}, {"b", 0}}));
+        Double d(*rig.session, {failReply(ai::FailureKind::Timeout), failReply(ai::FailureKind::SpendLimit, 402), okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        int started = 0;
+        (void)p.send(request(1000)); ++started;
+        (void)p.send(request(1000)); ++started;
+        CHECK(rig.session->activeLabel() == "b");
+        CHECK(d.calls == static_cast<std::size_t>(started));
+        CHECK(p.send(request(1000)).ok); ++started;
+        CHECK(d.calls == static_cast<std::size_t>(started));
+        CHECK(d.labels == (std::vector<std::string>{"a", "a", "b"}));
+        // The uncertain worst case is still held on a.
+        CHECK(rig.session->snapshot().find("a")->reservedMicros >= 1000);
+    }
+    CHECK(!ai::keyRingFailureUncertain(ai::FailureKind::RateLimited));
+    CHECK(ai::keyRingFailureUnbilled(ai::FailureKind::RateLimited));
+    CHECK(!ai::keyRingFailureUnbilled(ai::FailureKind::Refusal));
+    std::printf("r6_multikey_check: OK no_resend\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
+    if (argc < 3) {
+        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend <scratch dir>\n");
+        return 2;
+    }
+    const std::string mode = argv[1];
+    const fs::path dir = mg::pathFromUtf8(argv[2]);
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    if (mode == "rollover") return rollover(dir);
+    if (mode == "caps") return caps(dir);
+    if (mode == "no_resend") return noResend(dir);
+    std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
+    return 2;
+}

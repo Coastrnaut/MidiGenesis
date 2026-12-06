@@ -1,0 +1,3 @@
+{"schema": "midigenesis.r6.metric_card_results.v1", "entry": "E41", "entry_hash": "4f1c2a9e0b7d3c6a5e8f1b2d4c6a8e0f2b4d6c8a0e2f4b6d8c0a2e4f6b8d0c2a",
+ "metrics": [{"metric": "harmony.scale_alignment", "relations": {"transpose": "holds", "tempo_scale": "fails"},
+              "known_groups": {"verdict": "supported", "estimate": 0.81, "interval": [0.7, 0.9]}}]}

@@ -1,0 +1,2 @@
+{"schema": "midigenesis.r6.metric_card_results.v1", "entry": "E41", "entry_hash": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+ "metrics": [{"metric": "harmony.scale_alignment", "relations": {"transpose": "fails"}}]}

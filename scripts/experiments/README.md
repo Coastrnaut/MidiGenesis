@@ -6,7 +6,7 @@ Python; repository tooling is C++). Standard library only; run every script with
 | File | What it does |
 |---|---|
 | `run_experiment.py` | Runs one frozen experiment entry: `python -I scripts/experiments/run_experiment.py Exx [--dry-run] [--bin-root DIR]`. An entry's analysis lives in `eNN/analysis.py` beside it. |
-| `evidence.py` | The unattended evidence pipeline (MG-786): `check` (the registry `evidence_registry.json` against the entry list), `registry --write`, `run-all [--dry-run] [--only Exx] [--rerun-all] [--jobs N] (--dev-bin DIR \| --bin-root DIR)`: every registered entry in dependency order through `run_experiment.py`, committed results reused on an exact reuse-key match. Tests: `governance.r6_pipeline_(plan\|order\|not_run\|reuse)`. Each run journals its stages (`journal.jsonl`) and `run-all --resume RUN-DIR` continues a stopped run from the last verified stage (MG-789, `governance.r6_journal_(atomic\|resume\|torn_record\|kill_points)`); `selfcheck RUN-DIR [--phase pre\|post\|all]` checks entry and fixture hashes, the build's `--version --json` fields, zero outbound connections, complete results and declared outputs, and run-all runs it before and after the entries (MG-790, `governance.r6_selfcheck_(preflight\|postflight\|planted)`); `bundle RUN-DIR` writes a deterministic `bundle.zip` whose content root ignores times, hosts and paths, `verify BUNDLE.zip` rechecks every hash (MG-791, `governance.r6_bundle_(canonical\|verify\|volatile_split)`). `wording [RESULT.md ...]` scans result.md files for null-result wording violations (MG-708, `governance.r6_null_wording`). |
+| `evidence.py` | The unattended evidence pipeline (MG-786): `check` (the registry `evidence_registry.json` against the entry list), `registry --write`, `run-all [--dry-run] [--only Exx] [--rerun-all] [--jobs N] (--dev-bin DIR \| --bin-root DIR)`: every registered entry in dependency order through `run_experiment.py`, committed results reused on an exact reuse-key match. Tests: `governance.r6_pipeline_(plan\|order\|not_run\|reuse)`. Each run journals its stages (`journal.jsonl`) and `run-all --resume RUN-DIR` continues a stopped run from the last verified stage (MG-789, `governance.r6_journal_(atomic\|resume\|torn_record\|kill_points)`); `selfcheck RUN-DIR [--phase pre\|post\|all]` checks entry and fixture hashes, the build's `--version --json` fields, zero outbound connections, complete results and declared outputs, and run-all runs it before and after the entries (MG-790, `governance.r6_selfcheck_(preflight\|postflight\|planted)`); `bundle RUN-DIR` writes a deterministic `bundle.zip` whose content root ignores times, hosts and paths, `verify BUNDLE.zip` rechecks every hash (MG-791, `governance.r6_bundle_(canonical\|verify\|volatile_split)`); `cleanroom --reference BUNDLE (--candidate BUNDLE \| --commit SHA [--dev-bin DIR])` compares the content part of two bundles byte for byte (first differing offset per file; environment fields listed apart), and with `--commit` first rebuilds and reruns that commit in a fresh detached worktree under out/cleanroom/ that it removes afterwards (MG-795, `governance.r6_cleanroom_(compare\|planted_diff)`); `lineage write BUNDLE --tables LIST`, `lineage query ID` and `lineage check BUNDLE` write, print and verify one W3C PROV-JSON record per rendered table and inline number (table, render, result files, run, entry, fixture set, executables, seeds, command lines; every hash checked against the bundle) (MG-796, `governance.r6_lineage_(chain\|check\|prov_schema)`); `claims holm` and `claims table` adjust each claim family once with Holm over its preregistered members (unrun ones count with p = 1 and are named) and write the Paper v2 claim table (before status, targeting entries and after status by the frozen claim-table rules, round-level count against six) (MG-820, `governance.r6_(family_holm_once\|claim_table_rules\|claim_table_no_instrument_backing\|claim_table_weights)`). `wording [RESULT.md ...]` scans result.md files for null-result wording violations (MG-708, `governance.r6_null_wording`). |
 | `freeze.py` | Reads the entries of docs/lab/round6/experiments-r6.md and keeps `frozen.json` (add-only): `--check`, `--write`; `--write` refuses a new underpowered entry (MG-705) and a new entry with a bad claim family, and regenerates the multiplicity registry `multiplicity_registry.json` (MG-709, see below). |
 | `stats.py` | Statistics with the same results as `include/midigenesis/analysis/paired_stats.h`, plus power and MDE (`stats.py E-NN`). |
 | `corpus.py` | The single reader of recorded LLM data (`corpus_sources.json`) and the source census; keeps the frozen prompt attribute sidecars `prompt_attributes.json` and `holdout_attributes.json`. `holdout unseal --from DIR` / `holdout verify` (MG-776): unseal the sealed R6-245 holdout into `tests/fixtures/r6/holdout/` only after the evidence build is recorded, and verify it (R6-061 exit codes). Tests: `governance.r6_holdout_(unsealed\|after_freeze)`. |
@@ -122,3 +122,37 @@ design effect 1 + (m - 1) ICC (ICC 0.3 by default) and the Gelman-Carlin design 
 type M). Every figure calls the package's own tests. `freeze.py --write` refuses a new entry with power below 0.8 unless
 it is labelled `precision-only` with a target half-width. `governance.r6_stats_power` checks the values against
 `tests/r6/stats/power_reference.json`, written by the separate script `tests/r6/stats/power_reference.py`.
+
+## Multiverse and specification curve (MG-714)
+
+`python -I scripts/experiments/stats.py multiverse <results_dir> --declaration FILE [--out SUBDIR]` shows how much a
+frozen primary depends on analysis choices. The declaration (`mg.multiverse.declaration/1`) names the raw table in the
+results folder with its sha256 (copied from the run's manifest) and the dimensions, each with its options and one
+preregistered option: `aggregation` (seed_mean, seed_median), `zeros` (drop, pratt), `exclusions` (as_registered,
+failures_as_failures), `unknown` (exclude, pessimistic, incomparable), `test` (wilcoxon, sign, permutation), `interval`
+(percentile, bca) and `reference` (the keys of the raw rows' values). The raw table (`mg.multiverse.raw/1`) holds one
+row per unit and seed: status `ok` or `technical_failure` and the signed paired difference per reference (null =
+unknown). Every specification of the full factorial (above 512, a stratified sample of 512 seeded with
+random.Random(20261203), the preregistered one kept) re-analyses only the stored rows; nothing calls the studio CLI.
+The curve `multiverse-<primary>.json` (source of truth) and its drawing `.svg` go into the results folder only. The
+summary gives the share agreeing in sign with the frozen estimate (read from `result.json`, never written), the share
+with raw p < 0.05, the median effect and range, the dimension that moves the effect most and the label (`robust` at a
+share of at least 0.9, `fragile` below 0.5, else `mixed`). No joint test: it is a descriptive sensitivity analysis and
+the frozen primary stays the reported result. The section also adds `sign_test` (exact, zeros dropped or split evenly),
+`permutation_test` (sign-flip of the mean) and the Pratt zero method of `wilcoxon_signed_rank`. Test:
+`governance.r6_multiverse` (planted tables in `tests/r6/stats/multiverse_reference.json`).
+
+## Construct validity (MG-718)
+
+The construct-validity section of `stats.py` adds only what the package lacked: `auc_mann_whitney` (ties one half) and
+`cliffs_delta` (2 AUC - 1), `known_groups` (both with song-cluster bootstrap intervals through `cluster_bootstrap_ci`),
+`monotonicity` (Spearman rho across planted levels with a song-cluster interval, isotonic violations for the declared
+direction, dead zones), `correlation_matrix` (Spearman of song-level values, pairwise deletion with counts; a metric
+unknown on more than 20% of songs, or constant, is excluded and listed; `pearson_r` only as a secondary),
+`jacobi_eigenvalues`, `average_linkage` and `clusters_at` (distance 1 - |rho|, cut at |rho| >= 0.8), `effective_number`
+(participation ratio primary, Kaiser count, cluster count) and `effective_number_ci` (songs resampled), `song_means`
+(seed and engine-family means per song), `mtmm` (convergent, heterotrait-monomethod and heterotrait-heteromethod means,
+Campbell-Fiske criteria 1-4), and the readers `levels_rows` and `matrix_table` for `studio validity levels|matrix
+--json`. Tests: `governance.r6_construct_stats`, `governance.r6_mtmm_stats` (hand-computed values in
+`tests/r6/metamorphic/stats/expected.json`; both also check that no package function is defined twice under
+scripts/experiments/).
