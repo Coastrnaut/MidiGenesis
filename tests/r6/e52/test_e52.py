@@ -150,6 +150,40 @@ def main(argv=None) -> int:
              f"US1-2 low accuracy is contrary and named: {res['outcome']} {res.get('reason')}")
     res, sim, _ = run(commands=False)  # US1-3
     c.expect(res["outcome"] == "not_estimable" and len(sim.calls) == 1, "US1-3 missing theory key -> not_estimable")
+    # FR-002 (T011): the test split is checked against the frozen group hashes. A bounded plan (the first two key
+    # items) on a planted root: matching hashes pass, one changed group hash gives not_estimable / fixture_mismatch.
+    V, plan = mod.validity, mod.validity.plan_split
+    items = [(i, x) for i, x in enumerate(plan("test")) if x[0] == "key"][:2]
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        files, groups = {}, {}
+        for index, (kind, params) in items:
+            out, group = V.make_item("test", index, kind, params, V.definitions_sha())
+            files.update(out)
+            groups.setdefault(group, []).extend(sorted(out))
+        man = {"test": {"groups": {g: {"sha256": V.set_hash({p: V.sha256(files[p]) for p in ps})}
+                                   for g, ps in groups.items()}}}
+        (root / V.FIXTURES).mkdir(parents=True)
+        mpath = root / V.FIXTURES / "manifest.json"
+        mpath.write_text(json.dumps(man), encoding="utf-8")
+        ctx = type("Ctx", (), {"root": root})()
+        split0 = mod.SPLIT
+        try:
+            mod.SPLIT = "test"
+            by_index = dict(items)  # keep each item at its real index (make_item seeds from it); others are skipped
+            V.plan_split = lambda split: [by_index.get(i, ("other", None)) for i in range(max(by_index) + 1)]
+            _, bad = mod.materialise(ctx)
+            c.expect(bad == [], f"FR-002 matching frozen hashes: no mismatch: {bad}")
+            g = sorted(groups)[0]
+            man["test"]["groups"][g]["sha256"] = "0" * 64
+            mpath.write_text(json.dumps(man), encoding="utf-8")
+            sim = Sim(root)
+            sim.root = root
+            res = mod.scored_result(sim)
+            c.expect(res["outcome"] == "not_estimable" and res["coverage"] == [{"unit": g, "status": "fixture_mismatch"}],
+                     f"FR-002 a changed group hash -> not_estimable, fixture_mismatch: {res.get('coverage')}")
+        finally:
+            mod.SPLIT, V.plan_split = split0, plan
 
     k = mod.kappa([("a", "a"), ("a", "b"), ("b", "b"), ("b", "b")])
     c.expect(abs(k - 0.5) < 1e-12, f"kappa on a hand-computed 2x2 table (0.5): {k}")
