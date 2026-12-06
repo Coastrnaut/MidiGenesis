@@ -1,0 +1,9 @@
+{
+  "schema": "mg.album/1",
+  "title": "No Motifs",
+  "concept": "MG-703 CLI fixture: a bible without motifs.",
+  "bible": {"motifs": [], "harmonic_signature": "", "palette": [], "tempo_band": {"min": 60, "max": 180}, "keys": ["C major"]},
+  "arc_template": "classic-v1",
+  "margin": 0.05,
+  "tracks": []
+}

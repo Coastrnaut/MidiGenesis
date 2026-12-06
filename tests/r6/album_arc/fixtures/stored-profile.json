@@ -1,0 +1,70 @@
+{
+  "schema": "mg.album/1",
+  "title": "Stored Profile",
+  "concept": "MG-702 arc fixture: planned energies only, no song versions.",
+  "bible": {
+    "motifs": [],
+    "harmonic_signature": "",
+    "palette": [],
+    "tempo_band": {
+      "min": 80,
+      "max": 140
+    },
+    "keys": [
+      "C major"
+    ]
+  },
+  "arc_template": "classic-v1",
+  "margin": 0.05,
+  "tracks": [
+    {
+      "id": "t1",
+      "title": "Track 1",
+      "key": "C major",
+      "tempo": 100,
+      "energy": 0.1,
+      "slot": "unassigned"
+    },
+    {
+      "id": "t2",
+      "title": "Track 2",
+      "key": "C major",
+      "tempo": 100,
+      "energy": 0.2,
+      "slot": "unassigned"
+    },
+    {
+      "id": "t3",
+      "title": "Track 3",
+      "key": "C major",
+      "tempo": 100,
+      "energy": 0.3,
+      "slot": "unassigned"
+    },
+    {
+      "id": "t4",
+      "title": "Track 4",
+      "key": "C major",
+      "tempo": 100,
+      "energy": 0.4,
+      "slot": "unassigned"
+    },
+    {
+      "id": "t5",
+      "title": "Track 5",
+      "key": "C major",
+      "tempo": 100,
+      "energy": 0.5,
+      "slot": "unassigned"
+    },
+    {
+      "id": "t6",
+      "title": "Track 6",
+      "key": "C major",
+      "tempo": 100,
+      "energy": 0.6,
+      "slot": "unassigned"
+    }
+  ],
+  "order_profile": "arch-v1"
+}
