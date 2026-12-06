@@ -177,6 +177,7 @@
         "test_holdout_unsealed.py",
         "test_method_gate.py",
         "test_multiplicity.py",
+        "test_multiverse.py",
         "test_null_report.py",
         "test_null_wording.py",
         "test_pipeline_not_run.py",

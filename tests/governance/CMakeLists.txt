@@ -160,6 +160,11 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_null_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_null_wording.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/wording-selftest.json")
     set_tests_properties(governance.r6_null_wording PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_null_wording: OK" TIMEOUT 600)
+    # MG-714 (R6-125): multiverse and specification-curve engine (stats.py multiverse) on the planted tables of
+    # tests/r6/stats/multiverse_reference.json: robust, fragile, mixed labels, no write outside the results folder.
+    add_test(NAME governance.r6_multiverse COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_multiverse.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-714/multiverse-selftest.json")
+    set_tests_properties(governance.r6_multiverse PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_multiverse: OK" TIMEOUT 600)
     # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
     # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run serially.
     foreach(_mg_r6_mp IN ITEMS registry:registry unregistered_refused:unregistered claim_families:claim_families)

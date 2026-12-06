@@ -108,9 +108,14 @@ def median(v):
     return quantile7(v, 0.5)
 
 
-def _signed_ranks(diffs):
-    """Mid-ranks of the non-zero finite differences (doubled, so they stay integers) and the rank sums."""
+def _signed_ranks(diffs, zero_method="wilcox"):
+    """Mid-ranks of the non-zero finite differences (doubled, so they stay integers) and the rank sums. With
+    zero_method "pratt" (Pratt 1959) the zeros are ranked with the rest and their ranks then dropped."""
+    if zero_method not in ("wilcox", "pratt"):
+        raise ValueError(f"zero_method {zero_method!r}")
     finite = [d for d in diffs if isinstance(d, (int, float)) and math.isfinite(d)]
+    if zero_method == "pratt":
+        return _pratt_ranks([float(d) for d in finite])
     non_zero = [float(d) for d in finite if d != 0]
     n = len(non_zero)
     order = sorted(range(n), key=lambda i: abs(non_zero[i]))  # stable, as std::stable_sort
@@ -137,11 +142,33 @@ def _signed_ranks(diffs):
             "zeros": len(finite) - n, "tie_correction": tie_corr, "ties": ties}
 
 
-def wilcoxon_signed_rank(diffs):
-    """Wilcoxon signed-rank test on paired differences: zeros dropped, mid-ranks for ties, exact null distribution
-    up to EXACT_LIMIT non-zero pairs, tie- and continuity-corrected normal approximation above.
-    p_greater tests that the differences tend to be positive."""
-    r = _signed_ranks(diffs)
+def _pratt_ranks(finite):
+    """Pratt (1959): mid-ranks of |d| over every difference, zeros included; the zeros' ranks are then dropped."""
+    n_all = len(finite)
+    order = sorted(range(n_all), key=lambda i: abs(finite[i]))
+    full = [0] * n_all
+    i = 0
+    while i < n_all:
+        j = i
+        while j + 1 < n_all and abs(finite[order[j + 1]]) == abs(finite[order[i]]):
+            j += 1
+        for k in range(i, j + 1):
+            full[order[k]] = (i + 1) + (j + 1)
+        i = j + 1
+    doubled = [full[k] for k in range(n_all) if finite[k] != 0]
+    signs = [finite[k] > 0 for k in range(n_all) if finite[k] != 0]
+    w_plus = sum(d for d, pos in zip(doubled, signs) if pos) / 2.0
+    w_minus = sum(d for d, pos in zip(doubled, signs) if not pos) / 2.0
+    ties = len(set(doubled)) < len(doubled)
+    return {"doubled": doubled, "w_plus": w_plus, "w_minus": w_minus, "pairs": n_all,
+            "zeros": n_all - len(doubled), "tie_correction": None, "ties": ties, "pratt": True}
+
+
+def wilcoxon_signed_rank(diffs, zero_method="wilcox"):
+    """Wilcoxon signed-rank test on paired differences: zeros dropped (zero_method "pratt": ranked, then dropped),
+    mid-ranks for ties, exact null distribution up to EXACT_LIMIT non-zero pairs, tie- and continuity-corrected normal
+    approximation above. p_greater tests that the differences tend to be positive."""
+    r = _signed_ranks(diffs, zero_method)
     n = len(r["doubled"])
     out = {"pairs": r["pairs"], "zeros": r["zeros"], "n": n, "w_plus": r["w_plus"], "w_minus": r["w_minus"],
            "p_two_sided": 1.0, "p_greater": 1.0, "p_less": 1.0, "exact": True, "ties": r["ties"],
@@ -174,6 +201,9 @@ def wilcoxon_signed_rank(diffs):
     nn = float(n)
     mu = nn * (nn + 1) / 4.0
     var = nn * (nn + 1) * (2 * nn + 1) / 24.0 - r["tie_correction"] / 48.0
+    if r.get("pratt"):  # ranks need not be 1..n: moments of the signed sum of the given ranks
+        mu = sum(r["doubled"]) / 4.0
+        var = sum(d * d for d in r["doubled"]) / 16.0
     dev = r["w_plus"] - mu
     cc = 0.5 if dev > 0 else (-0.5 if dev < 0 else 0.0)
     sd = math.sqrt(var) if var > 0 else None
@@ -1066,7 +1096,11 @@ def main(argv=None):
     import argparse
     import json
     from pathlib import Path
-    ap = argparse.ArgumentParser(prog="stats.py", description="Power and MDE of a Round 6 experiment entry")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["multiverse"]:
+        return multiverse_main(argv[1:])  # MG-714
+    ap = argparse.ArgumentParser(prog="stats.py", description="Power and MDE of a Round 6 experiment entry "
+                                 "(`stats.py multiverse ...`: specification curve, MG-714)")
     ap.add_argument("entry")
     ap.add_argument("--root")
     ap.add_argument("--json", action="store_true")
@@ -1098,6 +1132,397 @@ def main(argv=None):
     return 0
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Sign test, sign-flip permutation test and the multiverse / specification curve (MG-714, R6-125; Steegen et al. 2016,
+# doi:10.1177/1745691616658637; Simonsohn, Simmons and Nelson 2020, doi:10.1038/s41562-020-0912-z). The curve is a
+# descriptive sensitivity analysis: no joint test, no p-value for the multiverse, and the frozen primary stays the
+# reported result (it is read, never written). Random draws use random.Random(seed), passed explicitly.
+# ---------------------------------------------------------------------------------------------------------------------
+MULTIVERSE_SEED = 20261203
+MULTIVERSE_LIMIT = 512
+MULTIVERSE_RESAMPLES = 1999
+PERMUTATION_EXACT_MAX = 16      # exact enumeration up to 2^16 sign arrangements
+PERMUTATION_FLIPS = 9999
+# Allowed dimensions and options; the first option is the one an undeclared dimension takes. `reference` takes the
+# keys of the raw rows' values.
+MULTIVERSE_DIMENSIONS = {
+    "aggregation": ("seed_mean", "seed_median"),
+    "zeros": ("drop", "pratt"),
+    "exclusions": ("as_registered", "failures_as_failures"),
+    "unknown": ("exclude", "pessimistic", "incomparable"),
+    "test": ("wilcoxon", "sign", "permutation"),
+    "interval": ("percentile", "bca"),
+}
+MULTIVERSE_NOTE = ("descriptive sensitivity analysis; no joint test and no multiverse p-value; the frozen primary stays "
+                   "the reported result")
+
+
+def sign_test(diffs, zero_method="drop"):
+    """Exact two-sided sign test (binomial, p = 1/2). zero_method "pratt" keeps the zeros in n and splits them evenly
+    between the signs, an odd one to the smaller side (conservative)."""
+    d = _finite(diffs)
+    pos, neg = sum(1 for x in d if x > 0), sum(1 for x in d if x < 0)
+    zeros = len(d) - pos - neg
+    if zero_method == "pratt":
+        pos, neg = pos + zeros // 2, neg + zeros // 2
+        if zeros % 2:
+            if pos < neg:
+                pos += 1
+            else:
+                neg += 1
+    elif zero_method != "drop":
+        raise ValueError(f"zero_method {zero_method!r}")
+    n = pos + neg
+    out = {"n": n, "positive": pos, "negative": neg, "zeros": zeros, "p_two_sided": 1.0, "p_greater": 1.0,
+           "p_less": 1.0}
+    if n:
+        le, ge = _binom_cdf(pos, n, 0.5), 1.0 - _binom_cdf(pos - 1, n, 0.5)
+        out.update(p_two_sided=min(1.0, 2.0 * min(le, ge)), p_greater=min(1.0, ge), p_less=min(1.0, le))
+    return out
+
+
+def permutation_test(diffs, seed=MULTIVERSE_SEED, flips=PERMUTATION_FLIPS, rng=None):
+    """Sign-flip permutation test of the mean of paired differences: exact over every sign arrangement of the
+    non-zero differences up to 2^PERMUTATION_EXACT_MAX, otherwise `flips` seeded random arrangements
+    (p = (1 + hits) / (flips + 1)). Two-sided: |mean| at least the observed one."""
+    d = _finite(diffs)
+    out = {"n": len(d), "mean": mean(d) if d else NAN, "p_two_sided": 1.0, "exact": True}
+    nz = [abs(x) for x in d if x != 0]
+    if not nz:
+        return out
+    target, tol = abs(sum(d)), 1e-9 * (1.0 + sum(nz))
+    if len(nz) <= PERMUTATION_EXACT_MAX:
+        hits, total = 0, 1 << len(nz)
+        for mask in range(total):
+            s = sum(-x if (mask >> i) & 1 else x for i, x in enumerate(nz))
+            hits += abs(s) >= target - tol
+        out["p_two_sided"] = hits / total
+        return out
+    rng = rng if rng is not None else random.Random(seed)
+    hits = sum(abs(sum(x if rng.random() < 0.5 else -x for x in nz)) >= target - tol for _ in range(flips))
+    out.update(p_two_sided=(1 + hits) / (flips + 1), exact=False, flips=flips, seed=seed)
+    return out
+
+
+def _sign(x):
+    return (x > 0) - (x < 0)
+
+
+def _clean(v):
+    """JSON-safe number: nan and infinities become None."""
+    return None if v is None or (isinstance(v, float) and not math.isfinite(v)) else v
+
+
+def multiverse_dimensions(decl, rows):
+    """{name: (options, preregistered)} for every dimension, declared or default, in a fixed order (declared first)."""
+    refs = sorted({k for r in rows if isinstance(r.get("values"), dict) for k in r["values"]})
+    dims = {}
+    for d in decl.get("dimensions", []):
+        dims[d["name"]] = (list(d["options"]), d["preregistered"])
+    for name, options in MULTIVERSE_DIMENSIONS.items():
+        dims.setdefault(name, ([options[0]], options[0]))
+    if "reference" not in dims and len(refs) == 1:
+        dims["reference"] = ([refs[0]], refs[0])
+    return dims
+
+
+def validate_multiverse(decl, rows):
+    """Problems of a declaration and its raw rows (empty means valid)."""
+    out = []
+    if not isinstance(decl, dict) or decl.get("schema") != "mg.multiverse.declaration/1":
+        return ["declaration schema is not mg.multiverse.declaration/1"]
+    for key in ("entry", "primary"):
+        if not isinstance(decl.get(key), str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", decl.get(key) or ""):
+            out.append(f"declaration {key} missing or not a plain name")
+    if not isinstance(rows, list) or not rows:
+        return out + ["raw table has no rows"]
+    refs = set()
+    for i, r in enumerate(rows):
+        if r.get("status") not in ("ok", "technical_failure"):
+            out.append(f"raw row {i}: status {r.get('status')!r} is not ok or technical_failure")
+        vals = r.get("values")
+        if not isinstance(vals, dict) or "unit" not in r:
+            out.append(f"raw row {i}: unit or values missing")
+            continue
+        for k, v in vals.items():
+            refs.add(k)
+            if v is not None and not (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)):
+                out.append(f"raw row {i}: value {k} is neither a number nor null")
+    seen = set()
+    for d in decl.get("dimensions") or []:
+        name = d.get("name") if isinstance(d, dict) else None
+        allowed = sorted(refs) if name == "reference" else MULTIVERSE_DIMENSIONS.get(name)
+        if allowed is None:
+            out.append(f"unknown dimension {name!r}")
+            continue
+        if name in seen:
+            out.append(f"dimension {name} declared twice")
+        seen.add(name)
+        opts = d.get("options")
+        if not isinstance(opts, list) or not opts or len(set(opts)) != len(opts):
+            out.append(f"dimension {name}: options missing or repeated")
+            continue
+        for o in opts:
+            if o not in allowed:
+                out.append(f"dimension {name}: unknown option {o!r}")
+        if d.get("preregistered") not in opts:
+            out.append(f"dimension {name}: the preregistered option must be exactly one of its options")
+    if "reference" not in seen and len(refs) != 1:
+        out.append("several references in the raw table: declare a reference dimension")
+    for key in ("failure_value", "frozen_estimate"):
+        if key in decl and not (isinstance(decl[key], (int, float)) and math.isfinite(decl[key])):
+            out.append(f"{key} is not a finite number")
+    if "resamples" in decl and not (isinstance(decl["resamples"], int) and decl["resamples"] >= 1):
+        out.append("resamples is not a positive integer")
+    return out
+
+
+def enumerate_specifications(dims):
+    """Full factorial in declaration order: list of {dimension: option}."""
+    import itertools
+    names = list(dims)
+    return [dict(zip(names, combo)) for combo in itertools.product(*(dims[n][0] for n in names))]
+
+
+def sample_specifications(specs, dims, limit=MULTIVERSE_LIMIT, seed=MULTIVERSE_SEED):
+    """At most `limit` specifications. Above it, a stratified sample: strata are the options of the dimension with the
+    most options (first declared on ties), `limit` shared as evenly as possible (remainder to the first strata), each
+    stratum sampled without replacement with one random.Random(seed); the preregistered specification is always kept
+    (it replaces the last sampled member of its stratum). Enumeration order is kept."""
+    if len(specs) <= limit:
+        return list(specs), False
+    prereg = {n: dims[n][1] for n in dims}
+    stratum_dim = max(dims, key=lambda n: (len(dims[n][0]), -list(dims).index(n)))
+    options = dims[stratum_dim][0]
+    base, rem = divmod(limit, len(options))
+    rng, chosen = random.Random(seed), []
+    for k, opt in enumerate(options):
+        members = [i for i, s in enumerate(specs) if s[stratum_dim] == opt]
+        take = rng.sample(members, min(len(members), base + (1 if k < rem else 0)))
+        pre = [i for i in members if specs[i] == prereg]
+        if pre and pre[0] not in take:
+            take[-1] = pre[0]
+        chosen += take
+    return [specs[i] for i in sorted(chosen)], True
+
+
+def failure_value(decl, rows, reference):
+    """The declared failure value, else the smallest observed value of the reference (most unfavourable)."""
+    if "failure_value" in decl:
+        return float(decl["failure_value"])
+    seen = [r["values"].get(reference) for r in rows if r.get("status") == "ok"]
+    seen = [float(v) for v in seen if v is not None]
+    return min(seen) if seen else 0.0
+
+
+def analyse_specification(rows, options, decl, resamples=MULTIVERSE_RESAMPLES):
+    """Re-run the analysis of one specification over the stored raw rows: reference, technical failures, unknown
+    values, seed aggregation per unit, zeros, test and interval (plan A1-A3). Returns the specification row."""
+    ref = options["reference"]
+    fail = failure_value(decl, rows, ref)
+    per_unit = {}
+    for r in rows:
+        if r["status"] == "technical_failure":
+            if options["exclusions"] == "as_registered":
+                continue
+            v = fail
+        else:
+            v = r["values"].get(ref)
+            if v is None:
+                if options["unknown"] == "exclude":
+                    continue
+                v = fail if options["unknown"] == "pessimistic" else 0.0
+        per_unit.setdefault(str(r["unit"]), []).append(float(v))
+    agg = mean if options["aggregation"] == "seed_mean" else median
+    vals = [agg(per_unit[u]) for u in sorted(per_unit)]
+    if options["zeros"] == "drop":
+        vals = [v for v in vals if v != 0.0]
+    row = {"options": dict(options), "n_units": len(vals)}
+    if not vals:
+        row.update(effect=None, estimate=None, interval=[None, None], p_raw=None, significant=False,
+                   reason="no usable unit")
+        return row
+    test = options["test"]
+    if test == "wilcoxon":
+        p = wilcoxon_signed_rank(vals, "pratt" if options["zeros"] == "pratt" else "wilcox")["p_two_sided"]
+        stat, effect = _walsh_median, "hodges_lehmann_shift"
+    elif test == "sign":
+        p = sign_test(vals, options["zeros"])["p_two_sided"]
+        stat, effect = median, "median_difference"
+    else:
+        p = permutation_test(vals, seed=MULTIVERSE_SEED)["p_two_sided"]
+        stat, effect = mean, "mean_difference"
+    if options["interval"] == "percentile":
+        iv = percentile_bootstrap_ci(vals, stat, resamples, BOOTSTRAP_SEED, effect=effect)
+    else:
+        iv = bca_ci(vals, stat, resamples, BOOTSTRAP_SEED, effect=effect)
+    row.update(effect=effect, estimate=_clean(stat(vals)), interval=[_clean(x) for x in iv["interval"]],
+               p_raw=_clean(p), significant=bool(p < 0.05))
+    return row
+
+
+def robustness_label(same_sign_share):
+    return "robust" if same_sign_share >= 0.9 else ("fragile" if same_sign_share < 0.5 else "mixed")
+
+
+def specification_curve(decl, rows, frozen_estimate, frozen_source="declaration"):
+    """The specification curve (mg.multiverse.curve/1) of one primary: every (or the sampled) specification and the
+    summary shares, the most influential dimension and the robustness label against the frozen estimate."""
+    import hashlib
+    import json
+    dims = multiverse_dimensions(decl, rows)
+    full = enumerate_specifications(dims)
+    specs, sampled = sample_specifications(full, dims)
+    prereg = {n: dims[n][1] for n in dims}
+    resamples = decl.get("resamples", MULTIVERSE_RESAMPLES)
+    want = _sign(frozen_estimate)
+    out_specs = []
+    for k, opts in enumerate(specs, 1):
+        row = analyse_specification(rows, opts, decl, resamples)
+        row["agrees"] = row["estimate"] is not None and _sign(row["estimate"]) == want
+        row = dict({"id": f"S{k:03d}", "preregistered": opts == prereg}, **row)
+        out_specs.append(row)
+    n = len(out_specs)
+    effects = [s["estimate"] for s in out_specs if s["estimate"] is not None]
+    same = sum(s["agrees"] for s in out_specs) / n
+    moves, best = {}, None
+    for name in dims:
+        if len(dims[name][0]) < 2:
+            continue
+        meds = [median([s["estimate"] for s in out_specs if s["options"][name] == o and s["estimate"] is not None])
+                for o in dims[name][0]]
+        meds = [m for m in meds if not math.isnan(m)]
+        moves[name] = (max(meds) - min(meds)) if len(meds) > 1 else 0.0
+        if best is None or moves[name] > moves[best]:
+            best = name
+    canon = json.dumps(decl, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {
+        "schema": "mg.multiverse.curve/1", "entry": decl["entry"], "primary": decl["primary"],
+        "frozen_estimate": frozen_estimate, "frozen_source": frozen_source,
+        "declaration_sha256": hashlib.sha256(canon).hexdigest(), "raw_sha256": decl.get("raw_sha256"),
+        "dimensions": [{"name": k, "options": v[0], "preregistered": v[1]} for k, v in dims.items()],
+        "n_full": len(full), "sampled": sampled, "seed": MULTIVERSE_SEED, "resamples": resamples,
+        "specifications": out_specs,
+        "summary": {"n": n, "same_sign_share": same,
+                    "significant_share": sum(s["significant"] for s in out_specs) / n,
+                    "not_estimable": sum(s["estimate"] is None for s in out_specs),
+                    "median_effect": _clean(median(effects)) if effects else None,
+                    "effect_range": [min(effects), max(effects)] if effects else [None, None],
+                    "effect_range_by_dimension": moves, "most_influential_dimension": best,
+                    "label": robustness_label(same)},
+        "note": MULTIVERSE_NOTE,
+    }
+
+
+def curve_svg(curve):
+    """The specification curve drawn as SVG text (no plotting library): specifications sorted by effect, intervals as
+    lines, the preregistered specification filled, a zero line. Byte-stable (fixed 2-decimal coordinates)."""
+    from html import escape  # (xml.sax.saxutils would import urllib.request and ssl)
+    rows = sorted((s for s in curve["specifications"] if s["estimate"] is not None),
+                  key=lambda s: (s["estimate"], s["id"]))
+    w, h, left, top, bottom = 720.0, 360.0, 60.0, 40.0, 320.0
+    ys = [0.0] + [s["estimate"] for s in rows] + [v for s in rows for v in s["interval"] if v is not None]
+    lo, hi = min(ys), max(ys)
+    if hi == lo:
+        lo, hi = lo - 1.0, hi + 1.0
+
+    def y(v):
+        return bottom - (v - lo) / (hi - lo) * (bottom - top)
+    step = (w - left - 20.0) / max(1, len(rows))
+    s = curve["summary"]
+    title = (f"{curve['entry']} {curve['primary']}: {s['label']}, same sign {s['same_sign_share']:.3f}, "
+             f"significant {s['significant_share']:.3f}, n = {s['n']}")
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.0f} {h:.0f}">',
+             f'<title>{escape(title)}</title>',
+             f'<text x="{left:.2f}" y="20.00" font-family="sans-serif" font-size="12">{escape(title)}</text>',
+             f'<line x1="{left:.2f}" y1="{y(0.0):.2f}" x2="{w - 20:.2f}" y2="{y(0.0):.2f}" stroke="#888" '
+             'stroke-dasharray="4 3"/>',
+             f'<text x="4.00" y="{y(hi) + 4:.2f}" font-family="sans-serif" font-size="10">{hi:.3g}</text>',
+             f'<text x="4.00" y="{y(lo) + 4:.2f}" font-family="sans-serif" font-size="10">{lo:.3g}</text>']
+    for k, r in enumerate(rows):
+        x = left + step * (k + 0.5)
+        a, b = r["interval"]
+        if a is not None and b is not None:
+            parts.append(f'<line x1="{x:.2f}" y1="{y(a):.2f}" x2="{x:.2f}" y2="{y(b):.2f}" stroke="#9ab"/>')
+        fill = "#c33" if r["preregistered"] else ("#246" if r["significant"] else "#fff")
+        parts.append(f'<circle cx="{x:.2f}" cy="{y(r["estimate"]):.2f}" r="3.00" fill="{fill}" stroke="#246">'
+                     f'<title>{escape(r["id"])}{" (preregistered)" if r["preregistered"] else ""}</title></circle>')
+    parts.append(f'<text x="{left:.2f}" y="{h - 12:.2f}" font-family="sans-serif" font-size="10">'
+                 f'{escape(MULTIVERSE_NOTE)}</text>')
+    return "\n".join(parts + ["</svg>"]) + "\n"
+
+
+def multiverse_main(argv):
+    """python -I scripts/experiments/stats.py multiverse <results_dir> --declaration FILE [--out SUBDIR] [--json].
+    Writes multiverse-<primary>.json and .svg inside the results folder only; exit 2 on any refusal, nothing written."""
+    import argparse
+    import hashlib
+    import json
+    from pathlib import Path
+    ap = argparse.ArgumentParser(prog="stats.py multiverse", description="Specification curve of a frozen primary")
+    ap.add_argument("results_dir")
+    ap.add_argument("--declaration", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+
+    def refuse(why):
+        print(f"error: {why}", file=sys.stderr)
+        return 2
+    results = Path(a.results_dir).resolve()
+    if not results.is_dir():
+        return refuse(f"results folder {a.results_dir} does not exist")
+    out = (results / a.out).resolve() if a.out else results
+    if out != results and results not in out.parents:
+        return refuse("the output must be inside the entry's results folder")
+    try:
+        decl = json.loads(Path(a.declaration).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return refuse(f"declaration unreadable: {e}")
+    if not isinstance(decl, dict) or not isinstance(decl.get("raw"), str):
+        return refuse("declaration names no raw table")
+    raw_path = (results / decl["raw"]).resolve()
+    if results not in raw_path.parents or not raw_path.is_file():
+        return refuse(f"raw table {decl['raw']} missing from the results folder")
+    raw_bytes = raw_path.read_bytes()
+    if hashlib.sha256(raw_bytes).hexdigest() != decl.get("raw_sha256"):
+        return refuse("raw table sha256 differs from the declaration (copied from the run's manifest)")
+    try:
+        raw = json.loads(raw_bytes.decode("utf-8"))
+    except ValueError as e:
+        return refuse(f"raw table is not JSON: {e}")
+    if not isinstance(raw, dict) or raw.get("schema") != "mg.multiverse.raw/1":
+        return refuse("raw table schema is not mg.multiverse.raw/1")
+    rows = raw.get("rows")
+    problems = validate_multiverse(decl, rows)
+    if problems:
+        return refuse("; ".join(problems))
+    frozen, source = decl.get("frozen_estimate"), "declaration"
+    result_path = results / "result.json"
+    if result_path.is_file():
+        try:
+            stored = (json.loads(result_path.read_text(encoding="utf-8")).get("primary") or {}).get("estimate")
+        except (OSError, ValueError, AttributeError):
+            stored = None
+        if not (isinstance(stored, (int, float)) and math.isfinite(stored)):
+            return refuse("result.json holds no numeric primary.estimate")
+        if frozen is not None and frozen != stored:
+            return refuse("frozen_estimate in the declaration differs from result.json")
+        frozen, source = stored, "result.json"
+    if frozen is None:
+        return refuse("no frozen estimate: no result.json and no frozen_estimate in the declaration")
+    curve = specification_curve(decl, rows, frozen, source)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = f"multiverse-{decl['primary']}"
+    text = json.dumps(curve, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    (out / f"{stem}.json").write_bytes(text.encode("utf-8"))
+    (out / f"{stem}.svg").write_bytes(curve_svg(curve).encode("utf-8"))
+    s = curve["summary"]
+    print(text if a.json else f"{decl['entry']} {decl['primary']}: {s['label']} (same sign {s['same_sign_share']:.3f}, "
+          f"significant {s['significant_share']:.3f}, {s['n']} specifications{', sampled' if curve['sampled'] else ''})")
+    return 0
+
+
 # ---------------------------------------------------------------------------------------------------------- call log
 # MG-706: the runner copies CALLS into attempts.jsonl (`stats` lines) so the deviation report can compare the methods
 # an analysis called with the entry's methods and fallback. Only the outermost call of a logged method is recorded
@@ -1108,7 +1533,8 @@ CALLS = []
 LOGGED_METHODS = {"wilson": "wilson_ci", "mcnemar_exact": "exact_mcnemar",
                   "wilcoxon_signed_rank": "wilcoxon_signed_rank_exact", "bootstrap_ci": "percentile_bootstrap_ci",
                   "bootstrap_rank_biserial": "percentile_bootstrap_ci", "spearman": "spearman",
-                  "spearman_bootstrap_ci": "percentile_bootstrap_ci", "kendall_tau_b": "kendall_tau_b", "holm": "holm"}
+                  "spearman_bootstrap_ci": "percentile_bootstrap_ci", "kendall_tau_b": "kendall_tau_b", "holm": "holm",
+                  "sign_test": "sign_test", "permutation_test": "permutation_test"}
 _depth = [0]
 
 
