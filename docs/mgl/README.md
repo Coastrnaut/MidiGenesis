@@ -62,9 +62,29 @@ is in the [CLI reference](../cli/README.md).
 More detail on section overrides, engine parameters, section tension and cadences:
 [full MGL reference](../lab/reference/mgl/README.md).
 
+## Grammar bundle
+
+[grammar/](grammar/mgl-1.ebnf) holds the machine-readable grammar bundle: the grammar as EBNF and JSON, its schema and
+the diagnostic registry ([diagnostics.json](grammar/diagnostics.json), every code with stage, severity, message
+template, hint and an example). Agents and experiment scripts reach the same bundle through the studio CLI, with JSON
+in and out and the usual studio exit codes:
+
+```
+midigenesis_ws studio mgl grammar --format ebnf|json --json      # byte-identical to the committed files
+midigenesis_ws studio mgl diagnostics --list --json               # every registered code
+midigenesis_ws studio mgl diagnostics --explain CODE --json       # one code's entry, and whether a fix is offered
+midigenesis_ws studio mgl fuzz --mode grammar|uniform|bytes ...   # grammar campaign or the byte fuzzer
+midigenesis_ws studio mgl roundtrip --mgl FILE --json             # the five round-trip properties
+midigenesis_ws studio mgl validate --mgl FILE [--fixes] --json    # diagnostics, with machine-applicable fixes
+midigenesis_ws studio mgl repair --provider mock --info code|locator|hint|fix --mgl FILE --json
+```
+
+`mgl repair` runs one offline repair turn on the mock provider only; any other provider is refused. The MCP server
+offers the read-only tool `mgl.grammar` (clients see `mgl_grammar`): the grammar JSON, or the registry entry of one code.
+
 ## Where MGL is used
 
 - The studio's MGL editor edits, validates and previews plans.
-- The MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers` and `mgl.compile_candidate` and
+- The MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers`, `mgl.grammar` and `mgl.compile_candidate` and
   the transactional edit tools ([API and MCP setup](../mcp/README.md)).
 - Model providers receive [model-reference.md](../lab/reference/mgl/model-reference.md) as the language description.

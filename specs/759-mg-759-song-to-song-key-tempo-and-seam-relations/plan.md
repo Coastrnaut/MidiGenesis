@@ -61,7 +61,7 @@ src/composer/autonomous_album_plan.cpp
 src/composer/album.cpp                            # optional `relations` field in the album JSON (validated)
 src/cli/studio_album_relations.cpp                # studio album relations
 src/cli/studio_sources.cmake                      # add the new handler
-src/analysis/metric_registry (R6-006 entries)     # album seam metric ids recorded `unchecked`
+src/analysis/album_relations.cpp (album-scope R6-006 cards) # album seam metric ids recorded `unchecked`
 tests/r6/autonomy/album_relations/                # relations_check.cpp, seams_check.cpp, cli_relations.cmake, albums/
 ```
 
@@ -99,7 +99,12 @@ lives), the command beside the other album commands.
    default plan (`plan_source`: file|album|default). Invalid plan: validation exit class (5) naming the diagnostic.
    Catalog, audit and count markers regenerated.
 7. **Registry** (R6-006): ids `album_seam.<six seam ids>`, `album_seam.key_distance_fifths`,
-   `album_seam.key_profile_distance`, `album_seam.tempo_ratio` recorded as `unchecked` diagnostics.
+   `album_seam.key_profile_distance`, `album_seam.tempo_ratio` recorded as `unchecked` diagnostics with R6-006 cards
+   (family `album_seam`) in an album-scope list (`albumSeamMetricSpecs`) beside the per-song `metricRegistry()`; they
+   are not added to the per-song registry because they measure a pair of songs, and adding them would move the
+   per-song registry counts and goldens. Reversible lead decision (implement, 2026-12-06).
+8. **Keys**: the notes-only key of each song is `estimateKeyWith(song, KeyMode::NotesOnly)` (the D7 estimator), not the
+   legacy `estimateKey`; reversible lead decision (implement, 2026-12-06).
 
 ## Fixtures and seeds (fixed before implementation)
 
@@ -126,4 +131,5 @@ lives), the command beside the other album commands.
 
 ## Known issues
 
-- None yet.
+- The relation plan is stored inside the album JSON, so the existing 12 KiB `kMaxAlbumBytes` cap applies; an over-cap album is refused by `validateAlbum` as before (analyze U1).
+- The 16-track < 2 s performance goal is a non-gating target, not a test (analyze C1).

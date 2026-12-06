@@ -1,0 +1,33 @@
+{
+  "errors": 0,
+  "findings": [],
+  "ok": true,
+  "rulesRun": [
+    "lint.names.duplicate",
+    "lint.channels.budget",
+    "lint.range.role_gate",
+    "lint.register.engine_minimum",
+    "lint.register.missing",
+    "lint.theme.bar_sum",
+    "lint.theme.barline_crossing",
+    "lint.band.sustained_overlap",
+    "lint.theme.loop_length",
+    "lint.theme.section_length",
+    "lint.theme.strong_beat_chord",
+    "lint.directive.no_effect"
+  ],
+  "rulesSkipped": [],
+  "validation": [
+    {
+      "code": "mgl.arr.instrument_role",
+      "column": 1,
+      "hint": "the plan still compiles; pick an instrument for this role for idiomatic results",
+      "line": 3,
+      "message": "instrument 'electric_bass' is a bass instrument but the track role is lead",
+      "path": "/tracks/0/instrument",
+      "severity": "warning"
+    }
+  ],
+  "validationOk": true,
+  "warnings": 0
+}

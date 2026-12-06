@@ -91,7 +91,7 @@ A person or agent runs `midigenesis_ws studio album relations --json` and gets t
 - **FR-005**: Song-to-song seam metrics MUST compare the last 4 bars of song i with the first 4 bars of song i+1 using the frozen section-seam definitions, plus key distance (circle-of-fifths steps and a key-profile distance) and tempo ratio; the 4-bar window is frozen before E31.
 - **FR-006**: An invalid plan MUST be refused with a named album diagnostic; nothing is checked.
 - **FR-007**: `midigenesis_ws studio album relations --json [--plan FILE]` reports the relations and seams, verdict in `outcome`, using the existing studio exit classes (no new exit code).
-- **FR-008**: All album seam metrics are recorded as `unchecked` diagnostics in the metric registry (R6-006).
+- **FR-008**: All album seam metrics are recorded as `unchecked` diagnostics with R6-006 metric cards, in an album-scope registry beside the per-song metric registry (album seams describe a pair of songs, not one song, so the per-song registry counts and goldens stay unchanged; reversible decision, plan §Design 7).
 - **FR-009**: Output is deterministic (byte-identical for the same album and plan).
 - **FR-010**: Offline only, zero outbound connections, 0 USD; the analysis stays in the Qt-free core.
 

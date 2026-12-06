@@ -1,0 +1,7 @@
+{
+  "schema": "mg.album.relations/1",
+  "pairs": [
+    {"key": "dominant", "tempo": {"relation": "band", "min": 0.85, "max": 1.0}},
+    {"key": "dominant"}
+  ]
+}

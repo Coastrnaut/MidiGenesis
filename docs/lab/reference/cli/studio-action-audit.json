@@ -50,11 +50,11 @@
     },
     {
       "command": "mgl fuzz",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E49",
       "program": "studio",
       "span": "studio mgl fuzz --mode bytes",
-      "value": "R6-174"
+      "value": "mgl fuzz"
     },
     {
       "command": "mgl",
@@ -66,19 +66,19 @@
     },
     {
       "command": "mgl repair",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E50",
       "program": "studio",
       "span": "midigenesis_ws studio mgl repair|validate",
-      "value": "R6-175"
+      "value": "mgl repair"
     },
     {
       "command": "mgl validate",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E50",
       "program": "studio",
       "span": "midigenesis_ws studio mgl repair|validate",
-      "value": "R6-175"
+      "value": "mgl validate"
     },
     {
       "command": "theory check",
@@ -1865,6 +1865,12 @@
     },
     {
       "coverage": "studio",
+      "matched": "mgl.grammar",
+      "tool": "mgl.grammar",
+      "value": "mgl grammar"
+    },
+    {
+      "coverage": "studio",
       "matched": "mgl.lint",
       "tool": "mgl.lint",
       "value": "plan lint"
@@ -2000,8 +2006,8 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 4,
-        "studio": 14
+        "planned": 1,
+        "studio": 17
       },
       "ia": {
         "none": 92,
@@ -2016,13 +2022,13 @@
       "mcp": {
         "mcp": 63,
         "planned": 6,
-        "studio": 9
+        "studio": 10
       }
     },
     "experiments": 18,
     "ia": 133,
     "legacy": 52,
-    "mcp": 78,
+    "mcp": 79,
     "unmapped": 0,
     "violations": 0
   }

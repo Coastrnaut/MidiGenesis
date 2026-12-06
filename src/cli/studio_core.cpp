@@ -299,7 +299,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
                                       "atomic", "continue-on-error",  // MG-697: studio run
-                                      "approve", "resume", "abandon-uncertain"};  // MG-696: song create
+                                      "approve", "resume", "abandon-uncertain",  // MG-696: song create
+                                      "list", "fixes"};  // MG-751: mgl diagnostics --list, mgl validate --fixes
 
 struct Parsed {
     std::vector<std::string> words;
@@ -606,6 +607,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("resume")) params["resume"] = true;
             if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
+            for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info
+                if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"list", "fixes"})
+                if (p.has(k)) params[k] = true;
             addProviderOptions(p.opts, params);  // MG-685
             addKeyOptions(p.opts, params);       // MG-872
             for (const char* k : {"task", "base", "state"})  // MG-688: role run, proposals
