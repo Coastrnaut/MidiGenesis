@@ -78,10 +78,10 @@ table shape and byte identity.
    <ids> --seed 7`, **When** it runs, **Then** `result.pieces` holds one row per construct and level (0 to 5) with the
    planted label, the piece's sha256 and one value per requested metric (null when the metric is unknown for that
    piece), `result.song` holds the same values per construct as one list per metric in level order, and
-   `result.outcome` is `pass` when every planted label is confirmed on its piece.
+   `result.outcome` is `pass` when every planted label is consistent with its piece.
 2. **Given** a construct that cannot be planted on the song at some level, **Then** that row is marked `inapplicable`
-   with the planting library's reason and the outcome is `incomplete`; when a planted label disagrees with the
-   quantity counted on the output, the row is marked and the outcome is `violations`.
+   with reason `no_eligible_units` and the outcome is `incomplete`; when a planted label is not consistent with its
+   piece, the row is marked and the outcome is `violations`.
 3. **Given** `studio validity matrix --metrics <ids>`, **Then** `result.columns` lists the metric ids, `result.pieces`
    holds the song head as one row of values in column order and `result.song` the per-song row.
 
@@ -145,7 +145,10 @@ request envelopes; verdicts must never be confused with failures.
   file names in its row (`counterexample_files`).
 - **FR-006**: `validity levels` MUST plant each requested construct (default all R6-145 constructs) at each requested
   level (default 0..5) on the song head with the given seed through the R6-145 planting library, check each label
-  against the planted output, and emit `pieces` (one row per construct and level: construct, level, status, label,
+  for consistency with its piece (the label's output sha256 equals the piece's sha256, level 0 leaves the song
+  unchanged, and the planted count follows the library's level rule: round half up of level x eligible / 5, motif
+  recurrence min(level, eligible); the direct recount of planted units stays MG-717's test), mark a level with no
+  eligible unit `inapplicable` (reason `no_eligible_units`), and emit `pieces` (one row per construct and level: construct, level, status, label,
   piece sha256, values in column order) and `song` (per construct, per metric, the values in level order).
 - **FR-007**: `validity matrix` MUST emit `columns` (the requested metric ids in registry order), `pieces` (the song
   head: piece name, sha256, values in column order, null for unknown) and `song` (the per-song values: the mean over the

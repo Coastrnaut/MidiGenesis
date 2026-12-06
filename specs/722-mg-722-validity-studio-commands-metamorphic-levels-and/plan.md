@@ -1,113 +1,90 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Validity studio commands: metamorphic, levels and matrix
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-708-722-stats-validity` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/722-mg-722-validity-studio-commands-metamorphic-levels-and/spec.md` (MG-722, R6-139)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One new studio handler file `src/cli/studio_validity.cpp` (collected by the studio_*.cpp rule of
+src/cli/studio_sources.cmake) registers three rows, `validity metamorphic`, `validity levels`, `validity matrix`,
+through `addValidityCommands(Registry&)` called from `addBuiltinCommands`. `metamorphic` loops the requested metrics and
+relations over `pbt::registryMetric` + `pbt::runProperty` (MG-711) and writes counterexamples through
+`pbt::counterexampleFiles` and `Invocation::writeOutput`; `--component canary` uses a new core function
+`pbt::canaryMetric()` (the R6-137 planted bug, moved beside the harness so the CLI never links test code). `levels`
+calls `plantConstruct` (MG-717) per construct and level and computes `computeAllMetrics` on each piece; `matrix`
+computes `computeAllMetrics` on the head. The run manifest comes from `mg::thisBuild()` and `metricRelationsSha256()`.
+New options (`--metrics`, `--relation`, `--component`, `--cases`, `--construct`, `--levels`) are copied into params by
+`studio_core.cpp`'s word-form parser; everything else (envelope, exit table, request form, output-file rules) is
+MG-662/MG-684 unchanged. Three cmake -P tests drive `midigenesis_ws`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC), CMake; cmake -P scripts for the CLI tests
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (analysis: metamorphic_harness.h, metric_registry.h, transform_suite.h;
+core/build_provenance.h), mg_studio_cli (studio_core.h registry, envelope, writeOutput)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none; optional counterexample files under `--out DIR`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `cli.r6_validity_metamorphic`, `cli.r6_validity_outcomes`, `cli.r6_validity_batch` (tests/cli/CMakeLists.txt,
+scripts under tests/cli/studio/validity/); `governance.*` catalog/audit checks after regeneration
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (midigenesis_ws and midigenesis_studio_core hosts)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI command family in the existing studio library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the tests' runs (two metrics x one relation x 20 cases; canary 200 cases; levels of one
+construct; matrix of a fixture song) each under 30 s Release
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline; deterministic bytes; no clock, path or machine data in the result; mg_core stays Qt-free;
+`if constexpr` for constant conditions
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 110 registered metrics x 9 relations for E41 (`--metrics all`, the runner's own case count)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | How |
+|-----------|--------|-----|
+| I Native Windows toolchain | PASS | C++/CMake only; tests are cmake -P |
+| II Offline deterministic core | PASS | seeded harness; canary metric in mg_core has no Qt, no I/O |
+| III Modular engines | PASS | one command table; harness, relations and planting reused, nothing re-implemented |
+| IV Verified MIDI correctness | PASS | counterexample SMF from the existing writer |
+| V Test-first | PASS | the three CLI tests are written before the handler |
+| VI Honest quality | PASS | incomplete vs pass distinguished; known-change/undeclared reported not checkable, never passed |
+| VII Provenance/privacy | PASS | manifest names the build; no paths or times; preset left null with its source named |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
+
+## Design
+
+- `include/midigenesis/analysis/metamorphic_harness.h` + `src/analysis/metamorphic_harness.cpp`: add
+  `MetricUnderTest canaryMetric()` (id `canary.mean_pitch`, invariant under transpose, tolerance 1e-9, reason "harness
+  self-check: reads absolute pitch, so transposition must break it"). Tests keep their own copy (MG-711 untouched).
+- `src/cli/studio_validity.cpp`: list parsing (comma split, trim, dedupe, `all`), validation to `studio.usage.metric`,
+  `studio.usage.relation`, `studio.usage.component`, `studio.usage.construct`, `studio.usage.level`,
+  `studio.usage.cases` (all `studio.usage.*` -> exit 2 by the existing prefix rule); ordering by registry / key /
+  construct order; outcome rules of the spec; manifest builder.
+- `studio_commands.cpp` + `studio_core.h`: declare and call `addValidityCommands`.
+- `studio_core.cpp`: copy `metrics`, `relation`, `component`, `cases`, `construct`, `levels` options into params
+  (strings; `cases` parsed by the handler so `--cases x` is a usage error, not a schema error with a different code).
+- Catalog: params schema (closed object), output schema, outcomes `pass|violations|incomplete` (matrix:
+  `pass|incomplete`), side effect `read`, examples with exit codes 0 and 2; `songOptional` for metamorphic.
+- Regenerate: docs/lab/reference/cli/command-catalog.md, the studio action audit (coverage-map.json rows for the three
+  commands), count markers.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/analysis/metamorphic_harness.h   (+ canaryMetric)
+src/analysis/metamorphic_harness.cpp                 (+ canaryMetric)
+src/cli/studio_validity.cpp                          (new)
+src/cli/studio_commands.cpp, studio_core.h, studio_core.cpp
+tests/cli/studio/validity/r6_validity_{metamorphic,outcomes,batch}.cmake   (new)
+tests/cli/CMakeLists.txt
+tests/cli/studio/audit/coverage-map.json
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
