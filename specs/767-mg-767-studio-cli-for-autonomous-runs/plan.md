@@ -51,13 +51,13 @@ or records PASS. Post-design: PASS.
 ```text
 src/cli/studio_auto.cpp                     (new: group auto, six handlers, arms)
 src/cli/studio_sources.cmake                (add the file)
-src/cli/studio_core.cpp                     (error-code rows: orch.auto.provider_refused 7, orch.auto.budget_cap 9, orch.auto.run_unknown 5, orch.auto.internal)
+src/cli/studio_core.cpp                     (error-code rows: orch.auto.provider_refused 7, orch.auto.budget_cap 9, orch.auto.run_unknown 5, orch.auto.limit 7, orch.auto.loop/log/session codes)
 docs/lab/engineering/rounds/round6/contracts/auto-cli.md (deliverable contract)
 docs/cli/README.md                          (new error codes)
 docs/lab/reference/cli/command-catalog.md   (regenerated)
 tests/cli/studio/audit/...                  (action audit regenerated)
 tests/r6/autonomy/cli/auto_cli.cmake        (cli.r6_auto_run, _exit_codes, _batch, _no_promote)
-tests/r6/autonomy/cli/batch-10.json         (studio run --script input)
+tests/r6/autonomy/cli/batch-10.jsonl        (studio run --script input, JSON lines)
 tests/r6/autonomy/cli/dependency_direction_check.cpp (governance.r6_auto_dependency_direction)
 tests/r6/end_user_paths/honesty-reasons.json (entry if a new pass-pattern program is added)
 ```

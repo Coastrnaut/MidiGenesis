@@ -866,6 +866,9 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         inv.clock = options.clock;
         inv.inputPath = options.inputPath;
         inv.registry = &registry;
+        inv.store = options.store;  // MG-767
+        inv.ids = options.ids;
+        inv.now = options.now;
         if (request.contains("base_revision")) inv.baseRevision = request["base_revision"].asString();
         const std::string branch = inv.branch();
         if (inv.baseRevision) {

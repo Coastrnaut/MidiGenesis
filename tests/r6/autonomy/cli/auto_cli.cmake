@@ -5,7 +5,8 @@
 #                  then --continue-run refused (exit 7 orch.auto.limit); unknown run exit 5.
 #  MODE exit_codes one case per error code of the contract table.
 #  MODE batch      tests/r6/autonomy/cli/batch-10.jsonl (10 auto run requests) through `studio run --script` twice on
-#                  fresh copies: byte-identical result lines; the whole batch under `mg_repo_check offline-probe watch`.
+#                  fresh copies: every line exit 0 and the same result sha256 per line in both transcripts; the whole
+#                  batch under `mg_repo_check offline-probe watch`.
 #  MODE no_promote every command and flag combination of the contract; main unchanged, no promote record.
 # Inputs: -DMODE= -DWS= -DCORE= -DRC_EXE= (mg_repo_check, batch only) -DFIXTURES= (tests/fixtures) -DHERE=
 #         (tests/r6/autonomy/cli) -DROOT= -DWORK=
@@ -219,13 +220,15 @@ if(MODE STREQUAL "batch")
         set(_res "")
         set(_ok 0)
         foreach(_l IN LISTS _lines)
-            string(JSON _r ERROR_VARIABLE _e GET "${_l}" response result)
-            if(NOT _e)
-                string(JSON _arm ERROR_VARIABLE _e2 GET "${_r}" arm)
-                if(NOT _e2)
+            string(JSON _kind ERROR_VARIABLE _e GET "${_l}" kind)
+            if(_kind STREQUAL "line")
+                string(JSON _cmd GET "${_l}" command)
+                string(JSON _x GET "${_l}" exit)
+                string(JSON _h GET "${_l}" result_sha256)
+                if(_cmd STREQUAL "auto run" AND _x EQUAL 0)
                     math(EXPR _ok "${_ok} + 1")
-                    string(APPEND _res "${_r}\n")
                 endif()
+                string(APPEND _res "${_cmd} ${_x} ${_h}\n")
             endif()
         endforeach()
         if(NOT _ok EQUAL 10)

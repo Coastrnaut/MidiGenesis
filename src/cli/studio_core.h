@@ -244,6 +244,11 @@ struct RequestOptions {
     std::optional<std::string> clock;
     std::string inputPath;
     const Registry* registry = nullptr;
+    // MG-767: the running host's store, ids and clock, so script lines of store-backed commands (studio auto) see the
+    // same project as `studio <command>`; trailing, so existing initialisers stay valid.
+    ws::WorkspaceStore* store = nullptr;
+    ws::IdGenerator* ids = nullptr;
+    std::function<ws::UtcTime()> now;
 };
 struct Executed {
     Json envelope;

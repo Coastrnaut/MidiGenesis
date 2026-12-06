@@ -35,7 +35,7 @@
 **Independent test**: `ctest --preset windows-msvc-release -R "^(cli\.r6_auto_exit_codes|cli\.r6_auto_batch|cli\.r6_auto_no_promote|governance\.r6_auto_dependency_direction)$"`
 
 - [ ] T011 [P] [US3] Write MODE exit_codes in auto_cli.cmake: one case per error code and outcome of the contract (provider claude exit 7; cost 1 exit 9; malformed budget exit 4; unknown arm exit 2; plan and mock both exit 2; unknown run exit 5; core host exit 7); compare with the contract table
-- [ ] T012 [P] [US3] Write MODE batch with tests/r6/autonomy/cli/batch-10.json (10 `auto run` requests for `studio run --script`), run twice on fresh copies, compare output bytes; run under `mg_repo_check offline-probe` and require 0 outbound connections
+- [ ] T012 [P] [US3] Write MODE batch with tests/r6/autonomy/cli/batch-10.jsonl (10 `auto run` requests for `studio run --script`), run twice on fresh copies, compare output bytes; run under `mg_repo_check offline-probe` and require 0 outbound connections
 - [ ] T013 [P] [US3] Write MODE no_promote: every command and flag combination of the contract on the scripted workspace; main head unchanged, no promote record
 - [ ] T014 [P] [US3] Write tests/r6/autonomy/cli/dependency_direction_check.cpp: scan every file under the mg_core module folders for includes of src/cli or studio headers; 0 hits; a planted include in a temp copy is detected
 - [ ] T015 [US3] Make outputs deterministic (session clock and ids from the seed; no wall-clock text) in src/cli/studio_auto.cpp
@@ -44,7 +44,7 @@
 
 - [ ] T016 Write docs/lab/engineering/rounds/round6/contracts/auto-cli.md and add the new error codes to docs/cli/README.md
 - [ ] T017 Regenerate the command catalog (`mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write`) and the action audit (tests/cli/studio/audit/studio_action_audit.cmake -DMODE=write)
-- [ ] T018 Pins-manifest class for batch-10.json (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`); run SC-006 line and record in plan.md Known issues
+- [ ] T018 Pins-manifest class for batch-10.jsonl (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`); run SC-006 line and record in plan.md Known issues
 
 ## Dependencies
 

@@ -5,6 +5,7 @@
 // Usage: r6_auto_dependency_direction_check ROOT WORK MODULE...
 #include "mg_test_main.h"
 
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -13,6 +14,14 @@
 #include <vector>
 
 namespace fs = std::filesystem;
+
+#define CHECK(x)                                                                    \
+    do {                                                                            \
+        if (!(x)) {                                                                 \
+            std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); \
+            return 1;                                                               \
+        }                                                                           \
+    } while (0)
 
 namespace {
 
