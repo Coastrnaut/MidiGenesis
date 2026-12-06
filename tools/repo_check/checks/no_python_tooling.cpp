@@ -84,6 +84,7 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/experiments/"},
             {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/experiments/"},
             {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/experiments/"},
+            {"tests/r6/stats/", Kind::Permanent, "", "tests of the power calculator in scripts/experiments/stats.py (MG-705)"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
             {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},
@@ -318,6 +319,7 @@ void selfTest(Cases& c, const Context&) {
                                 {"tests/r6/runner/x.py", ""},
                                 {"tests/r6/corpus/x.py", ""},
                                 {"tests/r6/paper/x/y.py", ""},
+                                {"tests/r6/stats/x.py", ""},
                                 {".autonomy/evidence/MG-1/x.py", ""},
                                 {"specs/rp-001-x/contracts/y.py", ""},
                                 {"tests/r6/hardening/x.py", ""},
@@ -326,7 +328,7 @@ void selfTest(Cases& c, const Context&) {
                                 {"tools/x/a.pyc", ""},
                                 {"tests/x/notes.md", "python x.py\n"}});
         c.expect("allowed-places-pass", o.exit == kExitOk &&
-                                            o.contains("no python tooling: OK (13 files, 10 allowed, 3 pending)"),
+                                            o.contains("no python tooling: OK (14 files, 11 allowed, 3 pending)"),
                  "permanent places pass; temporary entries pass as pending; .pyc and .md are ignored");
         c.expect("allowed-line", o.contains("ALLOWED docs/lab/ (1 files): research and experiments"), "ALLOWED line with reason");
         c.expect("pending-866", o.contains("PENDING MG-866 tests/r6/hardening/ (1 files)"), "PENDING MG-866 line");

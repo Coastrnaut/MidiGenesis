@@ -104,6 +104,8 @@ tests/r6/stats/power_reference.py   (new; reference generator)
 tests/r6/stats/power_reference.json (new; generated)
 tests/r6/stats/test_power.py        (new)
 tests/governance/CMakeLists.txt     (registration)
+tests/r6/runner/test_raw_p_only.py  (freeze.py power-gate exception)
+tools/repo_check/checks/no_python_tooling.cpp (allowed place)
 ```
 
 ## Assumptions
@@ -111,6 +113,13 @@ tests/governance/CMakeLists.txt     (registration)
 - Who calls size_entry? The feature agent of each experiment, before freeze. Writing the MDE and type S/M into each
   result.json is the runner owner's wiring (functions provided here); the runner's result shape and its tests are not
   changed by this feature (reversible lead decision).
+
+- freeze.py imports the package for the power gate: governance.r6_runner_raw_p_only (MG-666) forbade any stats
+  import in freeze.py; its check is narrowed so freeze.py may use only `stats.size_entry` and `stats.freeze_problem`
+  and still never Holm (run_experiment.py keeps the full ban). Reversible lead decision.
+- tests/r6/stats/ is added as a permanent allowed place to mg_repo_check no-python-tooling
+  (tools/repo_check/checks/no_python_tooling.cpp, with its selftest case), like tests/r6/runner/.
+- The freeze gate sizes without the n/MDE searches (power at n only), so planted runner roots stay fast.
 
 ## Complexity Tracking
 
