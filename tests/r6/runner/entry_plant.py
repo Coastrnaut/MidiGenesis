@@ -16,7 +16,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 RUNNER = REPO / "scripts" / "experiments" / "run_experiment.py"
 EXPERIMENTS = "docs/lab/round6/experiments-r6.md"
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))

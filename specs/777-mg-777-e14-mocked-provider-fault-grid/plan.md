@@ -77,7 +77,7 @@ in attempts.jsonl.
 
 ## Files
 
-scripts/experiments/e14/analysis.py, tests/r6/e14/test_e14.py (uses tests/r6/entry_plant.py),
+scripts/experiments/e14/analysis.py, tests/r6/e14/test_e14.py (uses tests/r6/runner/entry_plant.py),
 tests/r6/experiments.cmake, scripts/experiments/README.md (row).
 
 ## Known issues

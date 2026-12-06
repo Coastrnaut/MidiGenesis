@@ -81,7 +81,7 @@ and timeout only, counted and listed in attempts.jsonl. Polling can miss connect
 ## Files
 
 scripts/experiments/run_experiment.py (poller, `poll=True`), scripts/experiments/e15/analysis.py,
-tests/r6/e15/test_e15.py (uses tests/r6/entry_plant.py), tests/r6/experiments.cmake, scripts/experiments/README.md.
+tests/r6/e15/test_e15.py (uses tests/r6/runner/entry_plant.py), tests/r6/experiments.cmake, scripts/experiments/README.md.
 
 ## Known issues
 
