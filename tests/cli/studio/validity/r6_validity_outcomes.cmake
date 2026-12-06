@@ -46,7 +46,7 @@ if(_dry)
 endif()
 
 # ---- levels ----
-set(_largs validity levels --input "${SONG}" --construct repetition --metrics melody.stepwise_ratio,harmony.scale_alignment --seed 7 --json)
+set(_largs validity levels --input "${SONG}" --construct repetition --metrics melody.stepwise_ratio,harmony.scale_alignment --seed 7 --clock 2026-01-01T00:00:00Z --json)
 run_ws(_l1 _rc ${_largs})
 run_ws(_l2 _rc2 ${_largs})
 if(NOT _rc EQUAL 0 OR NOT _rc2 EQUAL 0 OR NOT _l1 STREQUAL _l2)
@@ -75,8 +75,8 @@ if(NOT _nvn EQUAL 2)
 endif()
 
 # ---- matrix ----
-run_ws(_x1 _rc validity matrix --input "${SONG}" --json)
-run_ws(_x2 _rc2 validity matrix --input "${SONG}" --json)
+run_ws(_x1 _rc validity matrix --input "${SONG}" --seed 7 --clock 2026-01-01T00:00:00Z --json)
+run_ws(_x2 _rc2 validity matrix --input "${SONG}" --seed 7 --clock 2026-01-01T00:00:00Z --json)
 if(NOT _rc EQUAL 0 OR NOT _x1 STREQUAL _x2)
     fail("matrix: exit ${_rc} or JSON differs between two runs")
 endif()
