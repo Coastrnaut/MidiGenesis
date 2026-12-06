@@ -11,6 +11,7 @@
 
 #include "midigenesis/analysis/album_motif_map.h"
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/album_store.h"
