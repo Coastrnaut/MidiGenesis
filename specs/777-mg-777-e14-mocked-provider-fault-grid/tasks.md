@@ -38,3 +38,8 @@ Parallel: T004 with T005.
 ## Implementation strategy
 
 MVP is US1 on planted observations and the dry run; T009 is the run of record.
+
+## Phase 4: Convergence
+
+- [ ] T010 Report RT-C12-2 when observable: read a `form_check` value (passed true/false) from the envelope of normally ended cells and give the failing share with the >10% verdict in scripts/experiments/e14/analysis.py; test it in tests/r6/e14/test_e14.py per FR-004 (partial)
+- [ ] T011 Align data-model.md's Result keys with the written ones (`n_cells` instead of `cells`, secondary `label`) per plan: data model (partial)
