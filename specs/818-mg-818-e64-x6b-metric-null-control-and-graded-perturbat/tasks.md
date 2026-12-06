@@ -4,8 +4,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Freeze check: E64 entry sha256 `a357893f…e926` in scripts/experiments/frozen.json; registry entry (feature MG-818, runner E64, outputs results/E-64/) already in scripts/experiments/evidence_registry.json
-- [ ] T002 Allow the test folder: permanent entry `tests/r6/e64/` ("tests of the E64 analysis in scripts/experiments/") in tools/repo_check/checks/no_python_tooling.cpp; `test_e64.py` in the python-checks list of tests/r6/end_user_paths/honesty-reasons.json
+- [X] T001 Freeze check: E64 entry sha256 `a357893f…e926` in scripts/experiments/frozen.json; registry entry (feature MG-818, runner E64, outputs results/E-64/) already in scripts/experiments/evidence_registry.json
+- [X] T002 Allow the test folder: permanent entry `tests/r6/e64/` ("tests of the E64 analysis in scripts/experiments/") in tools/repo_check/checks/no_python_tooling.cpp; `test_e64.py` in the python-checks list of tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 2: Foundational
 
