@@ -1,113 +1,96 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Multi-key UI and CLI: key list, caps and rollover log
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-688-872-keys-roles-probes` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/872-mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Four studio commands (`keys list`, `keys add`, `keys remove`, `keys caps`) in a new Qt-free handler file
+`src/cli/studio_keys.cpp` over the MG-871 key ring, reached through a new optional host port (`Host::keyRing`) that
+`midigenesis_ws` fills with the Windows credential vault and `midigenesis_studio_core` leaves empty
+(`studio.host.no_key_store`, exit 7). The list view is one Qt-free function in the core (`ai::keyRingView`) shared by the
+CLI and a new Qt Widgets `KeysPanel` (src/gui/keys_panel.*) opened from the Provider studio.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, Qt 6 Widgets (panel and host only)
+**Primary Dependencies**: MG-871 `mg::ai` key ring, `mg::qt::CredentialKeyVault`, studio command core (MG-662/684)
+**Storage**: key-ring ledger file (`--ledger FILE`, default `defaultKeyRingLedgerPath()`), Windows Credential Manager
+**Testing**: `cli.r6_studio_keys` and `cli.r6_studio_keys_redaction` (C++ driver over `midigenesis_ws`, scratch credential
+prefix through `MIDIGENESIS_KEYRING_TEST_PREFIX`, scratch ledger), `gui.r6_keys_panel` (QtTest, offscreen)
+**Target Platform**: Windows x64
+**Constraints**: no key text in argv, stdout, stderr, JSON, logs or files; Qt-free command library; R6-061 exit codes only
+**Scale/Scope**: 4 commands, 1 panel
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core and command library: the handlers include no Qt; the vault and clipboard come through the host port. PASS.
+- Offline: no provider call anywhere in this feature. PASS.
+- Privacy: keys from stdin or clipboard only; a `--key` option is refused before parsing finishes; outputs labels and
+  amounts only; planted-key scan. PASS.
+- Accessibility (gui set): keyboard path and accessible names for every panel control; active key marked by text. PASS.
+- Test-first: the three named tests precede the code. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/key_ring.h, src/ai/key_ring.cpp   # + keyRingView(ledger, has) -> Json (shared view)
+src/cli/studio_core.h, src/cli/studio_core.cpp            # Host::keyRing port, Invocation::host/in, keys options, --key refusal, exit codes
+src/cli/studio_keys.cpp                                    # keys list|add|remove|caps (catalog records)
+src/cli/studio_commands.cpp                                # addKeysCommands(r)
+src/cli_ws/studio_host.cpp                                 # fills Host::keyRing (vault, default ledger, clipboard, test prefix)
+src/gui/keys_panel.h, src/gui/keys_panel.cpp               # KeysPanel widget
+src/gui/provider_studio.cpp                                # "Claude keys..." button opening the panel
+tests/cli/studio/keys/keys.cmake, keys_cli_check.cpp       # cli.r6_studio_keys, cli.r6_studio_keys_redaction
+tests/gui/test_r6_keys_panel.cpp                           # gui.r6_keys_panel (registered by name)
+docs/lab/reference/cli/command-catalog.md, studio-action-audit.*, coverage-map.json  # regenerated / entries
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. **Host port** (`studio_core.h`): `struct KeyRingAccess { std::shared_ptr<ai::KeyVault> vault; std::string
+   defaultLedger; std::function<Result<std::string>()> readClipboard; }` and `std::function<Result<KeyRingAccess>()>
+   keyRing` in `Host`. `Invocation` gains `const Host* host` and `std::istream* in`.
+2. **Options**: `--key-from`, `--cap-usd`, `--ledger`, `--combined-usd` (values), `--owner-override`,
+   `--clear-exhausted` (flags). `--key` anywhere → `studio.keys.key_on_command_line` (exit 2) before the request is
+   built; the message never repeats the value.
+3. **Commands** (all `songOptional`, sideEffect `read` for list and `write` for the rest, needsConsent false):
+   - `keys list` → `keyRingView` + `ledger` path hash-free: result `{keys[], active, combined_cap_usd,
+     combined_spent_usd, combined_reserved_usd, combined_remaining_usd, rollovers[]}`; amounts are JSON numbers in USD
+     with six decimals.
+   - `keys add <label> --key-from stdin|clipboard [--cap-usd N] [--owner-override]`: ledger add on a copy first (all
+     ring rules), then `vault.put`, then persist; persist failure → `vault.remove` (rollback), exit 3.
+   - `keys remove <label>` → `KeyRingSession::removeKey`.
+   - `keys caps <label> --cap-usd N [--owner-override] [--clear-exhausted]`; `--combined-usd` → exit 7
+     `studio.keys.combined_cap_fixed`.
+4. **Exit mapping** (exitCodeFor, studioErrorCodes): `keyring.bad_label`, `keyring.cap_invalid`, `cred.*` → 5;
+   `keyring.cap_above_default`, `keyring.too_many_keys`, `keyring.duplicate_label`, `keyring.unknown_label`,
+   `keyring.cap_below_spent`, `studio.keys.combined_cap_fixed`, `studio.host.no_key_store` → 7;
+   `keyring.ledger_corrupt` → 4; `keyring.ledger_read`, `keyring.ledger_write`, `studio.io.key_input` → 3;
+   `studio.keys.key_on_command_line`, `studio.usage.key_from` → 2.
+5. **midigenesis_ws host**: vault = `CredentialKeyVault(WindowsCredentialStore, prefix)`, prefix =
+   `MIDIGENESIS_KEYRING_TEST_PREFIX` only when it starts with `MidiGenesis/test/` and ends with `/`, else the production
+   ring prefix; clipboard via the Win32 clipboard (CF_UNICODETEXT, no window), wiped after use.
+6. **Panel**: `KeysPanel(std::shared_ptr<ai::KeyVault>, QString ledgerPath, std::function<QString()> clipboard)`;
+   table (Label, Active, Spent, Remaining, Cap, State), combined label, rollover log list, label field, cap spin box,
+   buttons Refresh (F5), Add from clipboard (Ctrl+Shift+V), Remove (Delete), Set cap (Ctrl+Shift+C), each with
+   accessible names; status line shows results by label only.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Evidence
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+`.autonomy/evidence/MG-872/`: `named-tests.log` (command, exit code, log sha256, revision) and the
+`cli.r6_studio_keys` transcript (labels and amounts only).
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+## Assumptions
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+- The rollover log is part of `keys list` (no separate `keys log` verb).
+- Amount display uses USD with six decimals; JSON numbers are doubles rounded to the micro.
+- The panel opens from the Provider studio dock ("Claude keys..."), not as a new main-window dock.
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
+## Known issues
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- GUI and CLI writing the same ledger at the same moment: the later write wins (single-user desktop; MG-871 note).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
