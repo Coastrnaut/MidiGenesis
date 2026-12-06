@@ -8,7 +8,7 @@ Prerequisites: a warm slot with MG-728 reported done and main merged; configure 
 2. Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_key_modes|core\.r6_key_shipped_equivalence|core\.r6_key_notes_only_ignores_chords)"`
    prints `Total Tests: 3`.
 3. Run them: `R6RX='^^(core\.r6_key_modes^|core\.r6_key_shipped_equivalence^|core\.r6_key_notes_only_ignores_chords)' cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R %R6RX% -j 8 & call exit %^errorlevel%'`.
-   Expected: each prints `<program>: OK` with counts (equivalence: 806 compositions x 2 modes bit-identical).
+   Expected: each prints `<program>: OK` with counts (equivalence: 806 compositions x 2 modes, legacy fields bit-identical).
 4. Full Release suite green; `core.metric_baseline`, regression pins and `governance.qt_free_core` unchanged and passing.
 5. Gate (lead) builds and tests the core-release preset.
 
