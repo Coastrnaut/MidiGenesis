@@ -36,18 +36,18 @@ that implementation lands. Existing suites stay green: `cli.r6_ws_promote_merge`
 **Goal**: `studio revision restore|show`; restore appends one version equal to the target, never rewrites.
 **Independent test**: restored version equals the studio restore path's; earlier versions intact.
 
-- [ ] T012 [P] [US2] core test cases: restore v1 on v1..v3 -> one new restore version with v1's content hash, equal to `ws::restoreVersion` on a copy, history keeps v1..v3 with unchanged hashes; equal content -> 7 `ws.restore.nothing`; stale base -> 7; unknown target -> 2 `ws.restore.unknown`; `revision show` fields and unknown id -> 2, in tests/cli/studio/branch/studio_branch_core_check.cpp
+- [ ] T012 [P] [US2] core test cases: restore v1 on v1..v3 -> one new restore version with v1's content hash, equal to `ws::restoreVersion` on a copy, history keeps v1..v3 with unchanged hashes; equal content -> 7 `ws.restore.nothing`; stale base -> 7; unknown target -> 2 `ws.restore.unknown`; `revision show` fields and unknown id -> 2; restore with `--dry-run` -> 0 and heads unchanged (FR-010), in tests/cli/studio/branch/studio_branch_core_check.cpp
 - [ ] T013 [P] [US2] cli test case: persistent restore through the studio family vs studio path on copies, earlier versions intact, in tests/cli/studio/branch/test_r6_studio_branch.cpp
 - [ ] T014 [US2] Implement `revision restore` (DocumentBridge of `--branch`, `ws::restoreVersion`, reason default "restore <target>") and `revision show` (snapshotAt + revisionMetadata) with catalog records in src/cli/studio_branch.cpp
 
 ## Phase 5: User Story 3 - List, create, switch, diff (P2)
 
-- [ ] T015 [P] [US3] core test cases: create draft `idea` from main (head equals main head, other heads unchanged), duplicate name -> 2 `ws.service.name`, list fields, switch reports head/undo/pending and writes nothing, unknown -> 2 `ws.switch.unknown`, archived -> 7, diff counts equal `ws::diffVersions`, identical content empty, in tests/cli/studio/branch/studio_branch_core_check.cpp
+- [ ] T015 [P] [US3] core test cases: create draft `idea` from main (head equals main head, other heads unchanged), duplicate name -> 2 `ws.service.name`, list fields, switch reports head/undo/pending and writes nothing, unknown -> 2 `ws.switch.unknown`, archived -> 7, diff counts equal `ws::diffVersions`, identical content empty; create with `--dry-run` -> 0 and no branch added (FR-010); list, switch, diff and show leave heads, sequence and event count unchanged (FR-008), in tests/cli/studio/branch/studio_branch_core_check.cpp
 - [ ] T016 [US3] Implement `branch list|create|switch|diff` with catalog records in src/cli/studio_branch.cpp
 
 ## Phase 6: User Story 4 - History list and search (P2)
 
-- [ ] T017 [P] [US4] core test cases: history list newest first with limit; search `--author agent` lists exactly the assistant versions; invalid filter -> 2, in tests/cli/studio/branch/studio_branch_core_check.cpp
+- [ ] T017 [P] [US4] core test cases: history list newest first with limit; search `--author agent` lists exactly the assistant versions; `--limit 1` returns `next` and `--before <next>` continues; history commands leave heads and event count unchanged (FR-008); invalid filter -> 2, in tests/cli/studio/branch/studio_branch_core_check.cpp
 - [ ] T018 [US4] Implement `history list|search` with catalog records in src/cli/studio_branch.cpp
 
 ## Phase 7: Polish & cross-cutting

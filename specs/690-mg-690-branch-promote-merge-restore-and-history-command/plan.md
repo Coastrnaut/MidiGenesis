@@ -149,7 +149,7 @@ folder; copied with command, exit code, log sha256 and revision), the named-test
 
 ## Known issues
 
-- None at plan time.
+- Analyze round 1 LOW: FR-012 (offline) has no dedicated test; no network or provider code is touched by this feature.
 
 ## Project Structure
 
