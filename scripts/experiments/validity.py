@@ -2899,6 +2899,11 @@ def crit_capture(bin_dir):
         metrics = json.loads(r.stdout)["result"]["report"]["metrics"]
         sections = crit_sections(num)
         names = {s["name"] for s in sections}
+        contrast = next((m.get("explanation", "") for m in metrics if m["id"] == "song.section_contrast"), "")
+        measured = re.search(r"(\d+) bars measured", contrast)
+        if not measured or int(measured.group(1)) != sections[-1]["end_bar"]:  # the song realises its plan bar for bar
+            raise SystemExit("critique capture: %s measures %s bars, its plan has %d" % (
+                rel, measured.group(1) if measured else "no", sections[-1]["end_bar"]))
         facts = []
         for m in metrics:
             v = m.get("value")

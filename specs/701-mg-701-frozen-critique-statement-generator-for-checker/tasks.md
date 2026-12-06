@@ -51,4 +51,4 @@ MVP = US1 with the manifest of US2 (the set must be frozen to be usable); US3 ad
 
 ## Phase 7: Convergence
 
-- [ ] T017 Cross-check the "N bars measured" of song.section_contrast against the plan length of each song in crit_capture (scripts/experiments/validity.py) and refuse the capture on a mismatch per plan: Assumptions (partial)
+- [X] T017 Cross-check the "N bars measured" of song.section_contrast against the plan length of each song in crit_capture (scripts/experiments/validity.py) and refuse the capture on a mismatch per plan: Assumptions (partial)
