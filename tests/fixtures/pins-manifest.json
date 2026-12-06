@@ -2025,6 +2025,30 @@
       "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
     },
     {
+      "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-702 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-746 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_motif/r6_album_motif_map.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-703 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_sequence/r6_album_sequence.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-765 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,
@@ -3056,12 +3080,6 @@
       "path": "tests/r6/mgl/roundtrip/counterexamples/planted-dropped-register.json",
       "class": "input",
       "count": 1,
-      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
-    },
-    {
-      "path": "tests/r6/mgl/roundtrip/counterexamples/recorded-product.json",
-      "class": "input",
-      "count": 21,
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     },
     {

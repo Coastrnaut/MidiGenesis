@@ -716,3 +716,50 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis)
     set_tests_properties(cli.r6_journeys PROPERTIES PASS_REGULAR_EXPRESSION "r6_journeys: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-702 (R6-057): `studio album arc` on fixture albums with known best and worst orders (score, percentile, orders
+# compared, golden result.arc, byte-identical reruns, no profile chosen, refusals); midigenesis_ws only (album commands
+# need a persistent project), so the test is not registered in the Qt-free core build.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_studio_album_arc
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/album_arc"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album_arc"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/r6_studio_album_arc.cmake")
+    set_tests_properties(cli.r6_studio_album_arc PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_album_arc: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-703 (R6-099): `studio album motif-map` (mapped with coverage, band and verdict; occurrences with place; no_motifs;
+# refusals; byte-identical rerun); midigenesis_ws only.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_album_motif_map
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_motif_map"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/r6_album_motif_map.cmake")
+    set_tests_properties(cli.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_motif_map: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-746 (R6-102): `studio album duplicates` (flagged copy pair, clear with masked motif uses, too_few_songs, refusals,
+# byte-identical rerun, source check of the guard files); midigenesis_ws only.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_album_duplicates
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates"
+                "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_duplicates"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake")
+    set_tests_properties(cli.r6_album_duplicates PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_duplicates: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-765 (R6-101): `studio album sequence` (stored relation plan, profile, nothing_to_order, refusals, album unchanged,
+# byte-identical rerun); midigenesis_ws only.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_album_sequence
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DPLANS=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations/albums"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_sequence"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_sequence/r6_album_sequence.cmake")
+    set_tests_properties(cli.r6_album_sequence PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_sequence: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

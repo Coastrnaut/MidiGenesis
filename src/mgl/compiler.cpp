@@ -137,14 +137,15 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const TrackStmt& t = doc.tracks[i];
         const std::string p = idx("tracks", i);
+        const SourceLocation at = tokenSpan(doc, p, t.loc);  // MG-881: a track-level note names the track (its name token)
         if (t.follow && !followsHarmony(t))  // MG-620: FOLLOW HARMONY on a theme track is realized
-            note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
-        if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", t.loc);
+            note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", at);
+        if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", at);
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {
             const auto& o = t.overrides[k];
             const std::string op = p + "/overrides/" + std::to_string(k);
             if (o.theme && o.engine)  // MG-617: same rule as a track THEME with an ENGINE
-                note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", t.loc);
+                note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", at);
         }
     }
     // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized; VOICING (and the cases where a
@@ -260,6 +261,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options);
 // MG-166: every compile result carries bounded, sanitized diagnostics.
 CompileResult compile(const Document& doc, const CompileOptions& options) {
     CompileResult r = compileImpl(doc, options);
+    locateAtTokens(doc, r.diagnostics);  // MG-881
     boundDiagnostics(r.diagnostics);
     return r;
 }

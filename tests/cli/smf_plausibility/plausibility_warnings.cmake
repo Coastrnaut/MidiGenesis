@@ -2,6 +2,7 @@
 # value, through `midigenesis validate`, `midigenesis_ws import` and `midigenesis_ws import --json`; a generated
 # plausible song gives none.
 #   cmake -DMG=<midigenesis> -DWS=<midigenesis_ws> -DREPO=<repo> -DWORK=<dir> -P plausibility_warnings.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(v MG WS REPO WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "plausibility_warnings: -D${v}=... is required")

@@ -475,6 +475,18 @@ add_test(NAME core.r6_album_relations COMMAND mg_core_tests album_relations_chec
 add_test(NAME core.r6_album_seams COMMAND mg_core_tests album_seams_check "${_albumrel_dir}/albums" "${MG_FIXTURE_DIR}/r6/main/songs" "${_albumrel_dir}/golden")
 set_tests_properties(core.r6_album_relations PROPERTIES PASS_REGULAR_EXPRESSION "album_relations_check: OK" TIMEOUT 300)
 set_tests_properties(core.r6_album_seams PROPERTIES PASS_REGULAR_EXPRESSION "album_seams_check: OK" TIMEOUT 300)
+# MG-765 (R6-101): album sequencing with relation objectives (constructed albums with known best orders, ties, profiles,
+# 8 tracks under 30 s) and the exact permutation baseline (720 orders for 6 frozen R6-004 songs, 100,000 seeded orders
+# for 9, identical on rerun). Every preset incl. core-only.
+foreach(_albumseq album_sequence_check album_sequence_null_check)
+  mg_test_program(mg_core_tests ${_albumseq} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_sequence/${_albumseq}.cpp")
+  target_link_libraries(${_albumseq} PRIVATE mg_core)
+  mg_apply_flags(${_albumseq})
+endforeach()
+add_test(NAME core.r6_album_sequence COMMAND mg_core_tests album_sequence_check)
+add_test(NAME core.r6_album_sequence_exact_null COMMAND mg_core_tests album_sequence_null_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_sequence PROPERTIES PASS_REGULAR_EXPRESSION "album_sequence_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_album_sequence_exact_null PROPERTIES PASS_REGULAR_EXPRESSION "album_sequence_null_check: OK" TIMEOUT 600)
 # MG-750 (R6-170): machine-applicable fixes for the most frequent MGL diagnostics (offered, never applied; seeded set
 # >= 95% offered per covered code; every offered fix applied alone removes its diagnostic with no new error code).
 foreach(_fixit fixits_check fixits_no_new_errors_check)
@@ -539,6 +551,13 @@ add_test(NAME governance.r6_mgl_diag_registry_fresh COMMAND mg_core_tests r6_mgl
 set_tests_properties(core.r6_mgl_diag_registry PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry: OK" TIMEOUT 300)
 set_tests_properties(core.r6_mgl_diag_quality PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_quality: OK" TIMEOUT 900)
 set_tests_properties(governance.r6_mgl_diag_registry_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry_fresh: OK" TIMEOUT 300)
+# MG-881: MGL diagnostics of the harmony, time, patch, arrangement, motif and semantic stages located at the offending token
+# (census targets, no regression against the pre-change baseline, JSON form unchanged).
+mg_test_program(mg_core_tests r6_mgl_diag_locators ${PROJECT_SOURCE_DIR}/tests/r6/mgl/diagnostics/locators_check.cpp)
+target_link_libraries(r6_mgl_diag_locators PRIVATE mg_core)
+mg_apply_flags(r6_mgl_diag_locators)
+add_test(NAME core.r6_mgl_diag_locators COMMAND mg_core_tests r6_mgl_diag_locators "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_mgl_diag_locators PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_locators: OK" TIMEOUT 900)
 # MG-734 (R6-168): MGL formatter idempotence and parse-format round-trip properties P1..P5 over the R6-004 songs, the
 # model examples and 5,000 MG-726 generated sentences; delta-debugging shrinker with a planted (test-only) formatter bug.
 foreach(_mg734 IN ITEMS properties shrink)
@@ -548,6 +567,13 @@ foreach(_mg734 IN ITEMS properties shrink)
     add_test(NAME core.r6_mgl_roundtrip_${_mg734} COMMAND mg_core_tests r6_mgl_roundtrip_${_mg734} "${PROJECT_SOURCE_DIR}")
     set_tests_properties(core.r6_mgl_roundtrip_${_mg734} PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_roundtrip_${_mg734}: OK" TIMEOUT 900)
 endforeach()
+# MG-880: a keyword used as a theme name (override and track THEME) formats, re-parses equal and formats again
+# byte-identically for every MGL keyword; identifier-only positions keep refusing keywords. Qt-free; every preset.
+mg_test_program(mg_core_tests r6_mgl_fmt_keyword_theme ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fmt_keyword_theme/fmt_keyword_theme_check.cpp)
+target_link_libraries(r6_mgl_fmt_keyword_theme PRIVATE mg_core)
+mg_apply_flags(r6_mgl_fmt_keyword_theme)
+add_test(NAME core.r6_mgl_fmt_keyword_theme COMMAND mg_core_tests r6_mgl_fmt_keyword_theme)
+set_tests_properties(core.r6_mgl_fmt_keyword_theme PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_fmt_keyword_theme: OK" TIMEOUT 120)
 # MG-682 (R6-037): located repair and resample revision arms at matched evaluation budget on scripted failed-constraint
 # cases (R6-004 songs and their brief sidecars), span-hash and MG-674 re-check refusals. Offline engines; every preset.
 mg_test_program(mg_core_tests r6_revision_arms_check ${PROJECT_SOURCE_DIR}/tests/r6/revision/revision_arms_check.cpp)
@@ -975,3 +1001,27 @@ target_link_libraries(r6_prose_tempo_units_check PRIVATE mg_core)
 mg_apply_flags(r6_prose_tempo_units_check)
 add_test(NAME core.r6_prose_tempo_units COMMAND mg_core_tests r6_prose_tempo_units_check)
 set_tests_properties(core.r6_prose_tempo_units PROPERTIES PASS_REGULAR_EXPRESSION "r6_prose_tempo_units_check: OK" TIMEOUT 300)
+# MG-703 (R6-099): album motif map with chance baseline (planted uses located by form, type, track, voice and bar;
+# unrelated songs within the Poisson-binomial chance band, planted songs above it; golden map). Frozen R6-004 songs;
+# every preset incl. core-only.
+foreach(_motifmap album_motif_map_check album_motif_chance_check)
+  mg_test_program(mg_core_tests ${_motifmap} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/${_motifmap}.cpp")
+  target_link_libraries(${_motifmap} PRIVATE mg_core)
+  mg_apply_flags(${_motifmap})
+endforeach()
+add_test(NAME core.r6_album_motif_map COMMAND mg_core_tests album_motif_map_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif")
+add_test(NAME core.r6_album_motif_chance COMMAND mg_core_tests album_motif_chance_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_map_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_album_motif_chance PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_chance_check: OK" TIMEOUT 600)
+# MG-746 (R6-102): album near-duplicate guard with intended-reuse exemption (planted transposed, re-rhythmed,
+# re-voiced and transplanted copies flagged on the right pair and span; unplanted frozen songs clear; declared bible
+# motif uses masked). Frozen R6-004 songs; every preset incl. core-only.
+foreach(_dupguard album_dup_guard_check album_dup_mask_check)
+  mg_test_program(mg_core_tests ${_dupguard} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/${_dupguard}.cpp")
+  target_link_libraries(${_dupguard} PRIVATE mg_core)
+  mg_apply_flags(${_dupguard})
+endforeach()
+add_test(NAME core.r6_album_dup_guard COMMAND mg_core_tests album_dup_guard_check "${MG_FIXTURE_DIR}")
+add_test(NAME core.r6_album_dup_mask COMMAND mg_core_tests album_dup_mask_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_dup_guard PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_guard_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_mask_check: OK" TIMEOUT 600)

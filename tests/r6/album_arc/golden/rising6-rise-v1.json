@@ -1,0 +1,21 @@
+{
+  "best_score" : 0,
+  "distribution" : 
+  {
+    "0" : 1,
+    "1" : 57,
+    "2" : 302,
+    "3" : 302,
+    "4" : 57,
+    "5" : 1
+  },
+  "method" : "exhaustive",
+  "observed_score" : 0,
+  "orders" : 720,
+  "percentile" : 99.930555555555557,
+  "profile" : "rise-v1",
+  "rule" : "number of steps whose energy falls by more than the margin",
+  "seed" : 20261203,
+  "statement" : "observed order of rise-v1 at percentile 99.93 of 720 exhaustive orders (lower score is better; a guard, not a quality judgement)",
+  "worst_score" : 5
+}

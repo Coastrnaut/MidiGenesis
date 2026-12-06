@@ -606,6 +606,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("approve")) params["approve"] = true;
             if (p.has("resume")) params["resume"] = true;
             if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
+            // MG-702/703/746/765: album analysis commands.
+            if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
+            if (p.has("album")) params["album"] = p.get("album");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info
                 if (p.has(k)) params[k] = p.get(k);

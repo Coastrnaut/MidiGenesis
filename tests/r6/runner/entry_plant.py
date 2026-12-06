@@ -42,7 +42,7 @@ def real_entry(eid: str):
 class EntryRoot:
     """A planted root with one real entry; `files` maps repository-relative paths to copy (or bytes to write)."""
 
-    def __init__(self, eid: str, files=None, analysis=True):
+    def __init__(self, eid: str, files=None, analysis=True, recorded=False):
         self.eid, self.nn = eid, eid[1:].zfill(2)
         self.tmp = Path(tempfile.mkdtemp(prefix=f"r6-{eid.lower()}-"))
         self.root = self.tmp / "root"
@@ -62,6 +62,12 @@ class EntryRoot:
                 self.write(rel, data.encode("utf-8") if isinstance(data, str) else data)
             else:
                 self.copy(rel)
+        if recorded:  # the entry's hash as the repository recorded it: freeze never re-judges a recorded entry (MG-809)
+            rec = json.loads((REPO / freeze.FROZEN).read_text(encoding="utf-8"))
+            self.write(freeze.FROZEN, json.dumps({"schema": rec["schema"], "runner_version": rec["runner_version"],
+                                                  "entries": {eid: rec["entries"][eid]},
+                                                  "claim_table_rules": {"path": freeze.RULES, "sha256": None}},
+                                                 indent=2, sort_keys=True).encode("utf-8"))
         code, msgs = freeze.write(self.root)
         if code != 0:
             raise RuntimeError(f"planted freeze failed: {msgs}")

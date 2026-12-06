@@ -415,12 +415,19 @@ foreach(_mg842_t cmake refusals)
                          FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 endforeach()
 
+# Empty default MSVC flags guard (lead chore 2026-12-06): agent_slot and gate configure steps refuse such a cache.
+add_test(NAME governance.msvc_flags_guard
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/msvc_flags_guard"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard_test.cmake")
+set_tests_properties(governance.msvc_flags_guard PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "msvc_flags_guard: OK [(]13 checks[)]"
+                     FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 # Machine-wide build token wrapper (owner approval C, 2026-12-05): exit codes pass through, try/wait/busy/release.
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]7 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]12 cases[)]")
 # MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
 # before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or
 # CLI generation source refers to the seam metrics, the cadence checker or the registry (cmake -P, planted self-tests).
@@ -446,3 +453,9 @@ add_test(NAME governance.r6_construct_levels_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/metamorphic/levels/frozen_check.cmake")
 set_tests_properties(governance.r6_construct_levels_frozen PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_construct_levels_frozen: OK [(]4 self-test cases[)]")
+# MG-702 (R6-057): the order-profile catalogue is frozen by its sha256 (deviation entries only), no registered album
+# experiment result (E31, E32) predates the freeze, and catalogue and program profiles agree (cmake -P, self-tests).
+add_test(NAME governance.r6_order_profiles_frozen
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/order_profiles_frozen.cmake")
+set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_order_profiles_frozen: OK [(]5 self-test cases[)]")
