@@ -249,14 +249,6 @@ _slot_git(_short -C "${_path}" rev-parse --short HEAD)
 _slot_say("agent_slot: slot-${SLOT} on branch ${BRANCH} from ${BASE} (${_short})")
 
 if(NOT _no_configure)
-    # A cache made with another toolset (before the v143 presets) would make the configure fail; drop it first.
-    include("${_path}/cmake/MidiGenesisToolsetCache.cmake" OPTIONAL RESULT_VARIABLE _ts_inc)
-    if(_ts_inc)
-        mg_prepare_toolset_cache(_ts_msg "${_path}" "${CONFIGURE_PRESET}")
-        if(_ts_msg)
-            _slot_say("agent_slot: ${_ts_msg}")
-        endif()
-    endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" --preset "${CONFIGURE_PRESET}" WORKING_DIRECTORY "${_path}"
                     RESULT_VARIABLE _rc OUTPUT_QUIET)
     if(NOT _rc EQUAL 0)
