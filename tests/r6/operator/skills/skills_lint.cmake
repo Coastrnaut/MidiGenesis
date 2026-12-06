@@ -4,6 +4,7 @@
 # also fixes the runbooks; with midigenesis_ws built, the header `skills` of a recorded `op studio info` session equal
 # the on-disk r6-*/SKILL.md sha256. Planted copies: a stale family hash and an extra frontmatter key are reported.
 # `cmake -P` with -DPYTHON -DREPO -DWORK [-DWS].
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/skills_common.cmake")
 set(tr "-")
 if(MG_SK_HAVE_WS)

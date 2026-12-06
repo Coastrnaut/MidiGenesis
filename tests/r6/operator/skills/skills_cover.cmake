@@ -2,6 +2,7 @@
 # (`cost` offline) is in exactly one `Entries:` line of .claude/skills/r6-run-experiment/families/*.md, and every
 # entry there is offline. Planted copies: an uncovered entry and a doubly covered entry are reported.
 # `cmake -P` with -DPYTHON -DREPO -DWORK [-DWS].
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/skills_common.cmake")
 mg_sk_clean(cover)
 set(fam "r6-run-experiment/families")

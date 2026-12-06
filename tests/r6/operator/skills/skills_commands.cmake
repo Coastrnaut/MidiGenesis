@@ -4,6 +4,7 @@
 # request checks; every entry id named there is in evidence_registry.json and frozen.json. Placeholders <bin>,
 # <session>, <entry>, <fresh>, <song>, <name> take sample values. Planted copies: an unknown verb, an unknown option
 # and an unregistered entry are reported. `cmake -P` with -DPYTHON -DREPO -DWORK [-DWS].
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/skills_common.cmake")
 set(cat "-")
 if(MG_SK_HAVE_WS)
