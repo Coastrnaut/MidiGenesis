@@ -136,15 +136,17 @@ land and be re-verified before the MG-769 freeze (steering Phase B: changed inpu
 
 ## PM disposition 2026-12-06
 
-Recorded on the lead's instruction after the PM reconciliation. Both leads and research agree; none of (a)-(g) is
-freeze-critical, and no id is created.
+Recorded on the lead's instruction after the PM reconciliation. Both leads and research agree on (a), (b) and (d)-(g):
+none of them is freeze-critical and no id is created for them. (c) was changed by the owner (below).
 
 - **(a)** DEFERRED to Round 7. E57 reports it as a realisation miss plus a limitation; fixing it on E57 material would
   tune to evaluation data.
 - **(b)** DEFERRED to Round 7; must NOT land before the freeze (it changes a registered instrument: key_estimate.cpp
   is in the seam map, and E52 and E57 read it). Reported as a limitation now.
-- **(c)** DEFERRED. E44 runs as specified with 120 realisations and reports preregistration mismatch 1; the 480
-  realisations are an owner option, deferred by default.
+- **(c)** FREEZE-CRITICAL by owner decision "Want 480" (2026-12-06, about 7:45 PM EST, said in the PM session and
+  relayed by the PM), replacing the earlier deferral. E44 runs at its registered 480 realisations (24 songs x 5 seeds
+  x 4 engine families); the engine-family factor is MG-897 (single-item amendment e44family1206), which lands before
+  the MG-769 freeze (MG-769's next_action names it).
 - **(d)** ADVISORY, chore track.
 - **(e)** DEFERRED to Round 7. E31's primary is reported not_estimable.
 - **(f)** ADVISORY for Round 6. E51 reports the two known development defects (MG-877 FR-018) as categorised
