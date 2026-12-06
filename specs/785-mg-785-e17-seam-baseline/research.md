@@ -50,7 +50,8 @@
 
 ## R7 Exploratory variant set
 
-- Decision: default folder `docs/lab/round6/e17-transition-variants/`, overridable by env `MG_E17_VARIANTS`; the set hash
-  is sha256 of the `manifest.sha256` bytes with CR removed (the folder's .gitattributes pins LF), compared with
-  aa7fac016fe0e09b1eac2cf5f9847139bfc8ceca3f81ba54dc7b604630db585c; each listed plan's sha256 must match its line.
-  Missing folder: `not_run`; mismatch: `refused` with the reason; the primary is unaffected.
+- Decision: folder `docs/lab/round6/e17-transition-variants/` under the run root (`VARIANT_DIR`; the test plants it in
+  its own root); the set hash is sha256 of the exact `manifest.sha256` bytes (the folder's .gitattributes marks it
+  `-text`, so the bytes are the same on every checkout), compared with
+  aa7fac016fe0e09b1eac2cf5f9847139bfc8ceca3f81ba54dc7b604630db585c; each listed plan's sha256 (exact bytes) must match
+  its line. Missing folder: `not_run`; mismatch: `refused` with the reason; the primary is unaffected.
