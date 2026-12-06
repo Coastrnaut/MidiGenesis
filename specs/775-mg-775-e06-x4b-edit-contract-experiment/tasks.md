@@ -37,3 +37,9 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011 (one analysis file; no parallel tasks). MVP: through T006.
+
+## Phase 7: Convergence
+
+- [ ] T012 Align plan.md (Summary and Design 4) with the implemented MCP sequence `song.read` -> `song.propose` -> one batch [`song.promote` apply false (preview, conflict reasons), `song.promote` apply true] per plan: MCP principal (partial)
+- [ ] T013 Align plan.md Design 2 with the locks-off procedure (the person adds the lock, then removes it with `studio lock remove --allow-lock-override`) per spec Clarifications (partial)
+- [ ] T014 Align contracts/e06-experiment.md attempt field `answer_sha256` (was `result_sha256`) per plan: Context.mcp (partial)
