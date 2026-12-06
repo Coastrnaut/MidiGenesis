@@ -13,6 +13,25 @@ studio MGL commands (MG-751) are merged into this branch. Question (E49): is the
 on inputs derived from its published grammar, do grammar-derived sentences parse, and do formatting and
 representation changes round-trip?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-174 Spec Kit prompt (Q1-Q4); nothing asked.
+
+- Q: How are product bugs found by the census handled? -> A: Reported as the result with their inputs (arm, mode,
+  seed, case index, stage, kind; the seed and index reproduce the case); fixes are separate bugs and never re-run into
+  this entry. The studio CLI campaign does not shrink, so findings are listed unshrunk and shrinking is
+  `not_estimable` (FR-006).
+- Q: Can the time budget change? -> A: No; it is frozen in the entry. A case over the budget is a `timeout` finding
+  (a failure in the primary), never an exclusion; only a whole call that crashes or times out is a technical
+  exclusion (Edge Cases).
+- Q: What are the baseline settings? -> A: MG-166 defaults through `studio mgl fuzz --mode bytes`, with the case count
+  matched to the grammar arm (20,000) (FR-002).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; E49 uses no recorded LLM data (the seed documents are committed MGL files); no mock provider
+  arm exists in this entry (SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Bounded-failure census over the three fuzz arms (Priority: P1)
