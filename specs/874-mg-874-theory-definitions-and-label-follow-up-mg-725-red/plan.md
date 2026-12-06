@@ -1,113 +1,116 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Theory definitions and label follow-up (version 2)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-736-874-theory-impl` (group) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/874-mg-874-theory-definitions-and-label-follow-up-mg-725-red/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A version 2 theory definitions file (a delta on the frozen version 1, with change log C1-C13) and a version 2
+fixture set (139 relabelled worked-example and hard-negative labels, the corrected `we-10c` notes and 18 new
+constructed passages, with a manifest), authored and checked by two new actions of the existing experiments fixture
+tool `scripts/experiments/validity.py` (which authored version 1), plus a Qt-free C++ load test. Version 1 files are
+never touched. No product checker changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.10+ standard library (experiments pipeline, `python -I`), C++20 (MSVC) for the load test.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `scripts/experiments/validity.py` helpers (`sha256`, `dumps`, `read_manifest`,
+`definitions_sha`); mg_core `theory::voicedPassageFromNotes` (MG-742) and `Json` for the load test.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: committed files under `docs/lab/engineering/rounds/round6/contracts/` and `tests/r6/theory/fixtures-v2/`.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `governance.r6_theory_definitions_v2` (`validity.py theory check-v2 --self-test`) and
+`core.r6_theory_fixtures_v2_load` (C++, mg_core_tests runner).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (Release preset; the core preset runs the core test at the gate).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: definitions document, fixture data and checks.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: check-v2 under 30 s; load test under 10 s.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: version 1 byte-identical; deterministic bytes (sorted JSON keys, LF); offline; no reads of the sealed
+test split or the holdout; independence rule B5 unaffected (no product checker code changes).
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 139 relabelled labels, 1 corrected notes file, 18 new passages (notes + label each).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchain | CMake/CTest registration; Python only in scripts/experiments (owner rule) | pass |
+| II Offline deterministic | standard library, fixed bytes, no network | pass |
+| III Modular | no engine or product change; load test uses the existing notes API | pass |
+| IV MIDI correctness | no MIDI writer change; version 2 ships notes files only (no new .mid) | pass |
+| V Test-first evidence | both tests written before the files exist and fail first; evidence under .autonomy/evidence/MG-874/ | pass |
+| VI Honest quality | labels by construction; rule text cites the red-team finding; implementation status stated as pending | pass |
+| VII Provenance, privacy | constructed passages, no copied music, no user paths | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all pass.
+
+## Design
+
+### Definitions version 2 (`theory-definitions-v2.md`)
+
+Header (version 2, base = version 1 path and sha256, status frozen at MG-874 pass, readers), change log table
+(id, source finding, section, fixtures, implementation status), then sections V1-V13, one per change C1-C13, each
+stating the rule text that replaces or adds to version 1 (spec FR-003-FR-015). Where version 2 is silent, version 1
+applies.
+
+### Fixture set version 2 (`tests/r6/theory/fixtures-v2/`)
+
+- `dev/<id>.label.json` for the 31 worked examples and 108 hard negatives: the version 1 label with schema
+  `mg.theory.fixture_label/2`, `definitions_version: 2`, `definitions_sha256` (and each finding's) = version 2 sha256,
+  `base_label_sha256` = sha256 of the version 1 label bytes, and the label content of FR-004/FR-006.
+- `dev/we-10c.notes.json`: version 1 notes with `bass_pc` corrected (FR-005); its label also points to it.
+- `dev/<new id>.notes.json` and `.label.json` for the 18 new passages of FR-006-FR-014.
+- `manifest.json` (schema `mg.theory.fixture_manifest/2`): `definitions` {v1 sha, v2 path and sha}, `base_manifest_sha256`,
+  `files` {relative path: sha256}, `set_sha256`, `counts`.
+
+### Authoring and checks
+
+- `validity.py theory write-v2`: builds every version 2 file in memory from version 1 (read only) and the new-passage
+  tables, writes them and the manifest.
+- `validity.py theory check-v2 [--self-test]`: version 1 definitions and manifest hashes unchanged; version 2 sha equals
+  the manifest; change log has C1-C13 with a section each; `no_upper_pair` named; regeneration equals the committed
+  files byte for byte and their manifest hashes; label invariants (SC-002); every change-log fixture present; the
+  MG-725 dispositions file has a row per deferred finding citing `theory-definitions-v2.md`. Self-test mutations:
+  one changed byte of version 2, a removed change-log entry, `no_upper_pair` removed, a label with a rule in both
+  lists. Prints `theory definitions v2: OK`.
+- `core.r6_theory_fixtures_v2_load`: every `*.notes.json` loads with `voicedPassageFromNotes`; every label parses with
+  schema 2 and the SC-002 invariants; file count equals the manifest count. Prints `r6_theory_fixtures_v2_load_check: OK`.
+
+### Files
+
+- New: docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md, tests/r6/theory/fixtures-v2/**,
+  tests/r6/theory/fixtures_v2_load_check.cpp.
+- Edited: scripts/experiments/validity.py (two actions, one section), tests/governance/CMakeLists.txt,
+  tests/core/CMakeLists.txt, docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md (rows).
+
+## Assumptions
+
+- A1 (reversible): version 2 is a delta document.
+- A2 (reversible): new passages are 2 bars, written as data tables in validity.py, labelled by construction; no
+  generator search and no detector run (the version 1 detector implements version 1 rules only).
+- A3: the product and reference checkers implement version 2 later under new ids (lead).
+
+## Known issues
+
+- (Plan time) The Albrecht-Shanahan example of finding 13 waits for MG-876 and is listed as deferred in C10.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/874-mg-874-theory-definitions-and-label-follow-up-mg-725-red/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md
+├── contracts/v2-fixture-tool.md
+├── checklists/
+└── tasks.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: data and documents beside version 1; tool actions in the existing fixture tool.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
