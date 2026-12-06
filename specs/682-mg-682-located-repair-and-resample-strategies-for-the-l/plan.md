@@ -1,113 +1,90 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Located repair and resample strategies for the loop
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-682-735-mgl-quality` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/682-mg-682-located-repair-and-resample-strategies-for-the-l/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two revision arms in the Qt-free orchestration module: `located_repair` (MGL transaction `regenerate_phrase` on the
+located track and bars with seed base + round) and `resample` (MGL compile of the whole plan with seed base + round).
+Each round is one evaluation; the arm records a per-round curve of the located constraint's distance, the MG-674 brief
+re-check and, for located repair, the hash of every note outside the span before and after. A comparison helper refuses
+records with different budgets or cases. Test `core.r6_revision_arms` runs both arms on scripted failed-constraint cases
+built from R6-004 songs and their brief sidecars.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: mgl (parseText, compile, Project, Transaction, applyTransaction, revisionOf,
+buildTimeline), orchestration (MG-674 recheckBriefConstraints), analysis (AdherenceTargets, adherenceTargetsFromText),
+core sha256Hex
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (records are returned as values and JSON)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_revision_arms` (mg_core_tests program `r6_revision_arms_check`, every preset)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + test
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the test (3 cases x 2 arms x 8 rounds, about 50 compiles) well under 300 s in Release
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline (0 USD), deterministic, single-threaded; no compiler, engine or transaction change
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2 arms, 3 constraint kinds, round limit 1..8
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I toolchain PASS; II offline deterministic core PASS; III engines untouched (arms call the existing compile and
+  transaction) PASS; IV MIDI correctness: the span hash covers every note field PASS; V test-first: the named test is
+  written first PASS; VI honest claims: refused rounds count as evaluations, unused rounds are reported PASS; VII
+  provenance: fixture songs only PASS. Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/revision_arms.h
+src/orchestration/revision_arms.cpp
+tests/r6/revision/revision_arms_check.cpp
+tests/core/CMakeLists.txt   (registers core.r6_revision_arms)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Contract: [contracts/revision-arms.md](contracts/revision-arms.md). Data model: [data-model.md](data-model.md).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+- `LocatedConstraint{track, fromBar, toBar, kind (max_pitch|min_pitch|note_count), bound, lo, hi}`; `distance(c, comp,
+  timeline)`: pitch kinds count notes of the track with onset in [barStart(from), barStart(to+1)) beyond the bound;
+  note_count = max(0, lo - n, n - hi).
+- `ArmOptions{rounds (1..8), seedBase (default 1000), stopOnSatisfied (false), brief (optional AdherenceTargets),
+  candidateHook (test only, may alter a candidate before the checks)}`; `validateArmOptions` refuses rounds outside 1..8.
+- `runArm(arm, caseId, plan, constraint, options)`: initial project = compile(plan, seed 1); round r (1..rounds) seed =
+  seedBase + r:
+  - located_repair: copy the best project, apply `Transaction{revisionOf, {regenerate_phrase track from..to seed}}`;
+    refusal -> round refused (`tx:<code>`); before the first round a dry run refuses the arm when the track does not play
+    in the bars or has no engine (record `refused`, 0 rounds).
+  - resample: compile(plan, seed); refusal -> round refused (`compile:<code>`).
+  - checks in order: span hash (located only: sha256 over every note of other tracks and of the track outside the span,
+    sorted, all fields; changed -> refused `span_leak`), brief re-check against the initial composition (refused ->
+    `recheck_broken`), distance. Accept when not refused and distance < best distance.
+  - stopOnSatisfied and distance 0 -> stop; `unusedRounds` = rounds - run.
+- `ArmRecord::json()` (schema `midigenesis.r6.revision_arm.v1`): arm, case, budget, rounds_run, evaluations,
+  unused_rounds, initial_distance, final_distance, satisfied, refused (arm-level reason), rounds[{index, seed,
+  distance, satisfied, accepted, refusal, recheck, hash_before, hash_after}], curve [best distance after each round].
+- `compareArms(a, b)`: error `revision.budget_mismatch` when budgets or evaluations differ, `revision.case_mismatch`
+  when cases differ; else a JSON pair of curves.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Assumptions
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+- Scripted cases: main-01 KEYS bars 9..16 max_pitch, main-02 and main-03 picked the same way in the test (first pitched
+  ENGINE track and its first section); the bound is the seed-1 extreme tightened by one semitone (max_pitch: max - 1),
+  so the seed-1 realisation always fails with a small distance; briefs are the R6-004 sidecars
+  `tests/fixtures/r6/main/sidecars/main-NN.targets.json`.
+- Seeds: initial realisation seed 1, round r seed base + r (default base 1000).
+- The re-check compares each candidate with the initial realisation (the brief fields the song satisfied at the start).
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+## Known issues
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- None yet.
