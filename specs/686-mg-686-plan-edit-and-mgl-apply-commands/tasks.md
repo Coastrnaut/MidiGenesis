@@ -22,7 +22,7 @@ Goal: `plan apply` commits the checked, compiled plan atomically. Independent te
 
 ## Phase 4: User Story 2 - Lint and diff (P2)
 
-- [ ] T007 [P] [US2] core tests: lint of a valid plan -> 0 with `errors: 0`; lint of the invalid plans -> 4/5 with located diagnostics, no song needed; diff -> 0, store unchanged, counts by track and section equal the dry-run apply with the same seed
+- [ ] T007 [P] [US2] core tests: lint of a valid plan -> 0 with `errors: 0`; lint of the invalid plans -> 4/5 with located diagnostics, no song needed; diff -> 0, store unchanged, counts by track and section equal the dry-run apply with the same seed; edge files: a plan over 1 MiB -> 2 `studio.usage.mgl`, a missing file -> 3 `studio.io.mgl`, the MGL JSON form of a valid plan lints like its text form
 - [ ] T008 [US2] Implement `plan lint` (song optional) and `plan diff` with catalog records in src/cli/studio_plan.cpp
 
 ## Phase 5: User Story 3 - Show (P3)

@@ -134,4 +134,4 @@ docs/lab/reference/cli/command-catalog.md          # regenerated
 
 ## Known issues
 
-- None yet.
+- LOW (analyze C2): FR-012 (offline, privacy) has no dedicated test; the handlers call no provider and print only file names and hashes.
