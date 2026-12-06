@@ -31,7 +31,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Bounded dry run of the real entry in tests/r6/e06/test_e06.py (planted root, 4 pairs: one per principal x adjacent/disjoint, slot binaries; never of record) and an E06 row in scripts/experiments/README.md
-- [ ] T010 Build and run `research.r6_e06` through the build token; full Release ctest after the final merge of main
+- [X] T010 Build and run `research.r6_e06` through the build token; full Release ctest after the final merge of main
 - [ ] T011 Run of record (open until MG-769): `python -I scripts/experiments/run_experiment.py E06 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree after merging main; result.md with outcome, estimate, Wilson interval, raw p and MDE under docs/lab/engineering/rounds/round6/results/E-06/
 
 ## Dependencies
