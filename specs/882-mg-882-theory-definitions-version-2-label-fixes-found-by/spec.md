@@ -11,6 +11,22 @@ the 21 version 2 label defects that the MG-875 reference checkers decided agains
 (`KNOWN_LABEL_DEFECTS[2]` of the reference test, adjudication rows B1 and B2 of
 docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md, MG-875 research R6).
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: answers are documented lead defaults (reversible).
+
+- Q: Does the V6 fix need a version 3 file, or can a version 2 amendment carry it? → A: A version 2 amendment file
+  (A1). No rule sentence changes; the amendment fixes which label the last V6 sentence describes. The version 2 file
+  and its sha256 stay frozen (FR-001, FR-002).
+- Q: Which evidence fields do the corrected label findings carry? → A: The construction style of the version 2
+  generator: crossing `persistence_ticks`; leading tone `leading_tone` and `resolution`; seventh `seventh` and
+  `resolution`; plus `key` for the tendency tones. Evidence is not part of the match key (TD 15) (FR-003).
+- Q: Does this feature wait for the research recheck before reporting? → A: No; the recheck request is recorded in
+  the amendment (status `research recheck pending`) and the tasks.md recheck task stays open; the lead forwards it to
+  research (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Version 2 crossing labels follow V6 (Priority: P1)
