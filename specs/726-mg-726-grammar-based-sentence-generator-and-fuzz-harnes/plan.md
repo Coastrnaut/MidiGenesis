@@ -85,7 +85,12 @@ Contract: [contracts/grammar-fuzz.md](contracts/grammar-fuzz.md). Data model: [d
 
 ## Known issues
 
-- None yet.
+- K1: agents build Release only and never the core preset (B6); the Qt-free rule is guarded by the configure-time mg_core
+  link check, `governance.qt_free_core` and the batch gate's core build.
+- K2 (analyze A1, reversible lead decision): the prompt names R6-004 songs as derivation templates; this feature uses the
+  published table's own contexts as templates (every production has one), which covers every production without an
+  external fixture. R6-004 songs can be added as extra contexts later without changing the report format.
+- K3 (analyze A2): the stability check compares line offsets, not columns (extra spaces move columns by design).
 
 ## Project Structure
 
