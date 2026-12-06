@@ -151,3 +151,23 @@ above 0.25 upheld) and the TENSION x ENERGY interaction coefficient from a 3x3 a
   frozen build (a difference there is a deviation), fixed in plan.md.
 - MG-653 (drum velocity parameter, energy dead zones) and MG-673 (TENSION realisation) are on main.
 - Statistics come from scripts/experiments/stats.py (MG-721).
+
+## Notes: ledger scope vs the E03 preregistration (docs/lab/round6/ is research-owned and was not edited)
+
+1. E03 "Holm within the entry" for the secondary permutation tests: the runner records raw p only (MG-709 refuses an
+   adjusted value in a result), so each secondary raw p carries an id and Holm runs once in R6-090.
+2. E03 "shuffled pairing of set and measured values (permutation null of rho = 0)": implemented as the validated
+   sign-flip `permutation_test` on the per-song rho (the shuffled-pairing null makes rho symmetric about 0).
+3. E03 does not say how a parameter is set or measured: the adapter of contracts/e03-analysis.md fixes it (plan edits;
+   probe tracks for swing in every song and for drum velocity in the 7 songs without a drum track).
+4. E03's support predicate names `holm_p` and an intersection-union p; the current MG-709 freeze lint would refuse that
+   wording for a new entry ("names 2 p-values"). E03 is a recorded entry and is never re-judged; the outcome is decided
+   on the raw entry p (runner rule) and Holm is applied in R6-090.
+5. The ledger acceptance asks for "the raw p of an inferential primary"; E03's primary is the intersection-union p (the
+   largest of five raw p values), recorded as `primary.p_raw`, the five components as secondaries with ids.
+6. Development observation (not of record, main Release build 2026-12-06): section ENERGY realised through `studio
+   export` leaves note velocities unchanged from 0.0 to 0.5 and changes the output only at 0.6, 0.7 and 0.9 on main-01
+   (byte-identical pairs, i.e. dead zones; mean velocity falls at 0.9); the bounded dry run gives energy rho -0.70
+   (main-01) and an undefined rho (main-10), so the dev dry run ends `contrary`. Density, swing, drum velocity and
+   TENSION give rho 1.0 on both songs. Unless the energy path changes before MG-769, the run of record is expected to
+   report energy as acting against its name or weakly controlled.
