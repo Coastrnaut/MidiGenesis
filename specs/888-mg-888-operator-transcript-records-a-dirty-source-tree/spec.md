@@ -11,6 +11,19 @@ commit as `<sha>-dirty` when it is configured on a tree with uncommitted changes
 then fail (the transcript tests on a dirty configure), so a dirty build cannot be told apart from a broken transcript.
 Dependencies MG-737, MG-729, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Should the dirty state be a separate field or only the `-dirty` suffix of the commit? → A: Both: the commit keeps
+  the suffix exactly as the build reports it, and a separate `source_dirty` field (true, false or null) states the
+  state explicitly (autonomous default: explicit and never lossy).
+- Q: Is `source_dirty` required by the transcript schema? → A: No, optional in the schema so transcripts recorded
+  before this feature still verify; the wrapper always writes it from now on (FR-001) and the new test checks it.
+- Q: How does a replay compare a dirty build? → A: Unchanged (MG-740): the full source commit value is compared, so a
+  clean and a dirty build of the same commit differ; `source_dirty` is not added to the compared build fields because
+  the suffix already carries the same information.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Record a session with a build configured on a dirty tree (Priority: P1)
