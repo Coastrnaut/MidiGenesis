@@ -19,7 +19,7 @@
 **Independent test**: `governance.r6_tables_render`
 
 - [ ] T005 [US1] Add `table_specs`, `table_rows`, `render_value`, `fragment`, `numbers_md` and `tables_main` plus the `tables` dispatch (exit 0/2/3/5 per contracts/tables-cli.md; nothing written on a non-zero exit; never under docs/lab/paper/) in scripts/experiments/evidence.py
-- [ ] T006 [US1] Render case: every number re-parses to `Decimal(repr(v)).quantize(places, ROUND_HALF_EVEN)` of its result value, adjusted p from family-table.json (`-` without family), planted docs/lab/paper/ unchanged, refusals (missing family table exit 3, unknown entry/field/schema exit 5, registry problem exit 5) in tests/r6/paper/tables/test_tables.py
+- [ ] T006 [US1] Render case: every number re-parses to `Decimal(repr(v)).quantize(places, ROUND_HALF_EVEN)` of its result value, adjusted p from family-table.json (`-` without family), planted docs/lab/paper/ unchanged, refusals (missing family table exit 3, unknown entry/field/schema exit 5, registry problem exit 5, nothing written on any refusal), numbers.md holds exactly the published fields of support/null/contrary entries sorted and once each, a title holding `|` stays one row, and evidence.py imports no network module, in tests/r6/paper/tables/test_tables.py
 
 ## Phase 4: User Story 2 - Determinism (P1)
 
@@ -31,7 +31,7 @@
 
 **Independent test**: `governance.r6_tables_all_outcomes`
 
-- [ ] T008 [US3] All-outcomes case: each registered entry has one results-summary row with the same columns, outcome word and reason (`not_run` without result), reanalysis label, intervals absent for census/check/by_construction; a planted missing row or changed number is detected by the re-parser; compare tests/r6/paper/tables/golden/results-summary.md
+- [ ] T008 [US3] All-outcomes case: each registered entry has one results-summary row with the same columns, outcome word and reason (`not_run` without result), reanalysis label, intervals absent for census/check/by_construction; a planted missing row or changed number is detected by the re-parser; a mock pipeline check result is never a row (FR-008); compare tests/r6/paper/tables/golden/results-summary.md
 - [ ] T009 [US3] Write the golden fragment tests/r6/paper/tables/golden/results-summary.md from a reviewed render of the scenario
 
 ## Phase 6: Polish
