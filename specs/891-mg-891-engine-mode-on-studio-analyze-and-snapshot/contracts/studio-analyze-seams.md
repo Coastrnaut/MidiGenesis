@@ -1,0 +1,22 @@
+# Contract: studio analyze --all seams block and --engine-mode
+
+## studio analyze
+- `studio analyze --all [address] [--seeds LIST] [--engine-mode default|boundary-aware] --json`
+- Output (`mg.studio.analyze/1`) gains an optional key `seams` (object, `mg.seam_report/2`). It is present if and only
+  if `--all` is given. Every other key is unchanged.
+- Equality: for a MIDI file F, `studio analyze --all --input F` `.seams` equals `midigenesis analyze F --all` `.seams`
+  after one shared serialisation.
+
+## studio snapshot
+- `studio snapshot --input PLAN.mgl --out FILE [--engine-mode default|boundary-aware]`: FILE is the realisation of
+  PLAN in that mode. In default mode the output is byte-identical to the output before this feature.
+
+## Errors
+- `--engine-mode` with a value other than `default|boundary-aware`: `studio.usage.engine_mode`, exit 2, message lists
+  `default|boundary-aware`.
+- `--engine-mode` with a non-MGL input: `studio.usage.engine_mode`, exit 2.
+
+## Seam guard
+- `_cli_allow` gains `src/cli/studio_analyze_seams.cpp|seam_metrics\.h|1|...` and
+  `src/cli/studio_analyze_seams.cpp|seamReport|2|...` (reason: MG-891, analysis only). No other CLI file gains a seam
+  pattern. A planted extra `seamReport` use in that file is refused (self-test).

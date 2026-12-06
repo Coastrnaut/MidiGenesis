@@ -1,113 +1,101 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `--engine-mode` on studio analyze and snapshot, and a seams block in studio analyze --all
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-775-891-exp-analyze-route` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/891-mg-891-engine-mode-on-studio-analyze-and-snapshot/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`studio analyze --all` gains a `seams` block: the legacy seam report (MG-756, `mg.seam_report/2`) of the analysed song,
+serialised as `midigenesis analyze --all` prints it. The block comes from one new analysis-only source,
+`src/cli/studio_analyze_seams.cpp`. It is the only studio source that names the seam report, and the seam guard lists
+it with exact counts (research conditions 1 and 3). `--engine-mode default|boundary-aware` on `studio analyze` and
+`studio snapshot` (.mgl inputs only) is passed to the realisation of the plan and nothing else (conditions 2 and 5).
+This is MG-760's contract. The option is wired after MG-760 reaches main (see the divergence note in the spec).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, CMake presets); CMake script tests (`cmake -P`)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (analysis seam report, MGL compiler), mg_studio_cli (studio command library), MG-760's
+`gen::EngineMode` contract (`engineModeFromName`, `kEngineModeValues`, `mgl::CompileOptions::engineMode`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (read-only analysis; snapshot `--out` writes the realised file as today)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest: `cli.r6_studio_analyze_seams_block` (cmake -P), `cli.r6_studio_analyze_engine_mode` (cmake -P,
+after MG-760), `governance.r6_seam_contract_frozen` (guard plus self-tests), `cli.r6_seam_metrics_in_analyze`
+(unchanged), the studio catalog/doc checks
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (MSVC), Qt-free studio core library
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI (studio command library plus legacy CLI)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the seams block adds one seam report per `analyze --all` call; the 24-song test stays within
+its 900 s timeout under the build token
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, 0 USD; the hash-frozen seam code (metric_seam.cpp, seam_metrics.h) is untouched; no seam
+pattern in snapshot, the export source, mgl_cli.cpp or any compile path; no boundary-aware run on the R6-004 songs,
+E17 variants or MG-760/766 output before MG-890 is recorded
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one new source (about 20 lines), small edits to studio analyze, studio core and snapshot, two allow
+entries and one self-test, two CTest scripts
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Gate | Status |
+|------|--------|
+| mg_core stays Qt-free | pass: the new source is in mg_studio_cli (Qt-free); no core change |
+| Offline default, no provider | pass: no network code |
+| Deterministic, preserved fixture hashes | pass: default mode output unchanged apart from the new block under `--all` |
+| No copied music, no artist imitation | pass: fixtures are the repo's own R6-004 MGL plans |
+| C++/CMake tooling, no new Python tooling | pass: tests are cmake -P scripts |
+| Held-out measures (R6 seam contract) | pass: one analysis-only source, exact counts, a planted extra use refused |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (all pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/891-mg-891-engine-mode-on-studio-analyze-and-snapshot/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/studio-analyze-seams.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/cli/studio_analyze_seams.cpp        # NEW: analysis-only; the seams block of a song (only studio seam user)
+src/cli/studio_album_export.cpp         # cmdAnalyze adds "seams" on --all; catalog output schema + params (engine-mode)
+src/cli/studio_core.cpp                 # .mgl realisation takes the engine mode (after MG-760)
+src/cli/studio_commands.cpp             # snapshot catalog: engine-mode param (after MG-760); no seam pattern
+tests/r6/seams/seam_contract_frozen.cmake   # two _cli_allow entries + planted extra-use self-test
+tests/r6/seams/studio_seams_block.cmake     # NEW: cli.r6_studio_analyze_seams_block
+tests/r6/seams/studio_engine_mode.cmake     # NEW (after MG-760): cli.r6_studio_analyze_engine_mode
+tests/cli/CMakeLists.txt                # registers the two tests
+tests/governance/CMakeLists.txt         # self-test count in the pass regex
+docs/ (generated studio catalog/reference) # regenerated if the catalog checks require it
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the studio source glob (`src/cli/studio_*.cpp`) picks up the new source without a CMake edit.
+The function is declared locally in the analyze source, so no new header is needed: the guard also scans
+`src/cli/*.h`.
+
+## Phases
+
+- **Phase A (now, independent of MG-760)**: the seams block, catalog schema, allow entries, self-test,
+  `cli.r6_studio_analyze_seams_block`. Then send research the branch and sha of the allow-list commit.
+- **Phase B (after MG-760 on main)**: `--engine-mode` parsing (analyze, snapshot), passed to the .mgl realisation
+  (`readLegacy` → MGL compile options, and the `--seeds` realisation); `cli.r6_studio_analyze_engine_mode` on planted
+  fixtures only.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Two allow entries instead of the one line in research condition 1: the guard counts each pattern per file, and the
+analysis source must both include the header and call the report (clarification 1; reversible, sent to research).
