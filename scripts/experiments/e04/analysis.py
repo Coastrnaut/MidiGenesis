@@ -83,7 +83,8 @@ def detect(ctx, unit, song_file, detector, labels):
     if r is None:
         return None
     matches, occ = r.get("matches") or [], (r.get("report") or {}).get("occurrences") or []
-    if len(matches) != len(occ) or any(m.get("bar") != o.get("bar") for m, o in zip(matches, occ)):
+    if len(matches) != len(occ) or any(m.get("bar") != o.get("bar") or bool(m.get("source")) != bool(o.get("source"))
+                                          for m, o in zip(matches, occ)):
         ctx.exclude(unit, "adapter: matches and report.occurrences do not pair")
         return None
     return [dict(o, score=m.get("score", 0.0)) for m, o in zip(matches, occ)]

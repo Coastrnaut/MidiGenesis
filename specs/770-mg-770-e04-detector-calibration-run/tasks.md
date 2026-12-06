@@ -40,4 +40,4 @@ Parallel: T003 and T004 touch different files; so do T005 and T006. MVP: US1.
 
 ## Phase 6: Convergence
 
-- [ ] T010 Pair `matches[i]` with `report.occurrences[i]` by bar and source flag in scripts/experiments/e04/analysis.py per plan: Design 3 (partial)
+- [X] T010 Pair `matches[i]` with `report.occurrences[i]` by bar and source flag in scripts/experiments/e04/analysis.py per plan: Design 3 (partial)
