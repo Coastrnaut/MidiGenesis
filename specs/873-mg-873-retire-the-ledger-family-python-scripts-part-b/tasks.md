@@ -45,8 +45,8 @@ Tests: the feature is about tests; fixture and parity tasks are part of each sto
 
 ## Phase 6: Polish
 
-- [ ] T020 Run the SC-004 test set, then the full Release suite without governance.r6_holdout_sealed (after the final git merge main)
-- [ ] T021 Report CLAUDE.md wording changes needed to the lead (CLAUDE.md is lead-owned)
+- [x] T020 Run the SC-004 test set, then the full Release suite without governance.r6_holdout_sealed (after the final git merge main)
+- [x] T021 Report CLAUDE.md wording changes needed to the lead (CLAUDE.md is lead-owned)
 
 ## Dependencies
 
