@@ -177,6 +177,7 @@
         "test_corpus_loader.py",
         "test_critique_stored_corpus.py",
         "test_deviation.py",
+        "test_e03.py",
         "test_e01.py",
         "test_e07.py",
         "test_e11.py",
