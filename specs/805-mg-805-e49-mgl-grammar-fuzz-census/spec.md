@@ -96,9 +96,11 @@ its manifest under docs/lab/engineering/rounds/round6/results/E-49/ with counter
 
 ### Edge Cases
 
-- `studio mgl fuzz` accepts at most 5000 cases per call: each 20,000-case arm runs as four calls with seeds 20261203,
-  20261204, 20261205, 20261206 (5000 cases each); the bytes arm spreads 20,000 cases over the seed documents
-  (cases split as evenly as possible, at most 5000 per call).
+- `studio mgl fuzz` accepts at most 5000 requested cases per call and a grammar or uniform call returns fewer cases
+  than requested (the campaign stops when coverage saturates; the reply's `cases` is the count run): each 20,000-case
+  arm runs as successive calls with seeds 20261203, 20261204, ... until the replies' `cases` add up to 20,000, at
+  most 2000 calls (an arm that does not reach its count is incomplete); the bytes arm spreads 20,000 cases over the
+  seed documents (one call per document at seed 20261203, at most 5000 cases each).
 - A fuzz call that crashes (exit 1, or a non-JSON reply) or times out is a technical exclusion, counted and listed in
   attempts.jsonl and coverage; a census with any excluded call is `not_estimable` (incomplete), never a pass.
 - A seed document that does not load in `studio mgl roundtrip` (exit 4) is listed as not loadable, not counted as a
