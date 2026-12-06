@@ -39,3 +39,7 @@ None worth splitting (one printer line, one test file).
 ## Implementation strategy
 
 MVP is US1; US2 follows in the same change because the suite flags stale entries.
+
+## Phase 6: Convergence
+
+- [ ] T008 Make the override ENGINE refusal probe in tests/r6/mgl/fmt_keyword_theme/fmt_keyword_theme_check.cpp fail when its JSON does not load (no silent skip) per FR-006 (partial)
