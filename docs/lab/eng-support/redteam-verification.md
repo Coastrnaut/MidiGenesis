@@ -118,3 +118,37 @@ beats changes no label except at exact coverage ties; it stays marked for the sa
 
 Result: MG-753 has 0 open blockers or majors; spec-level verification complete. Merge allowed from research's side;
 pass needs the T005a/T005b/T009 evidence at the merge commit (research rechecks B1 on the fixtures).
+
+## MG-742 (2026-12-05)
+
+Table: specs/742-mg-742-located-voice-leading-checkers/redteam-dispositions.md @ d22acea6 (feat/mg-742-voice-leading);
+spec 3efee748, plan/tasks/contract ce154df2, both ancestors of d22acea6. Spec phase: research verified spec and plan
+text; at merge the micro-cases (FR-017, T009), the consistency test (T016), `oracle-changes.md` and the SC-006 evidence
+with `oracle=ran` must exist. Rule applied: a fixed row with a deferred part counts as fixed only if the part kept in
+MG-742 closes the finding on its own.
+
+| finding | sev | engineering | research | commit checked | why |
+|---|---|---|---|---|---|
+| B1 | blocker | fixed (+label content to MG-874) | verified (spec) | 3efee748 | FR-015/SC-002: a worked example passes only when the vl.* findings multiset equals `expected` exactly (cites MG-728 shared rule @ 481d4333); a checker flagging we-3d now fails. The scoring closes the blocker without the label change; label content is a clean-up |
+| B2 | blocker | fixed | verified (spec) | 3efee748 | FR-014: every finding records `scope` sourced/convention/metric and `kind` verdict/observation; pop spacing, crossing and LT findings on any pair or voice are convention observations; metric findings scope metric; consumers drop or segregate (C2) |
+| M1 | major | fixed | verified (spec) | 3efee748 | FR-017 (a) role order by median pitch unless an explicit (subset) order; (b) roman from symbol root and pcs by a declared quality table, else unknown; (c) key per tick, `key_change`, `no_key` when the key is only the default |
+| M2 | major | fixed | verified (spec) | 3efee748 | FR-006/007: `metric.voice.*` ids, schema `mg.theory.metric_finding/1`, never vl.*, never mixed; the rate is "a descriptive share ..., not evidence of construct validity" |
+| M3 | major | fixed | verified (spec) | 3efee748 | SC-003: witness check on 100% of metric findings, one-tick shift detected, at least one finding per metric and one seventh-branch hit |
+| M4 | major | fixed (+ambiguity to MG-874) | verified (spec) | ce154df2 | plan P-RD1 records the literal §9 step 1 reading with its sentence; FR-017 micro-cases pin it; oracle disagreement on such cases triaged as reading-dependent. Recording the reading closes the finding; the text fix is MG-874's |
+| M5 | major | fixed | verified (spec) | 3efee748 | FR-017 lists every micro-case of the finding (closed window, bass at onset with V7 -> V4/3 merge, V|V|I merge, chord gap, E(i,j) runs, no bass exception, octave shift chorale and +12/+24, NA precedence, P-RD1); SC-002 requires 100% |
+| M6 | major | fixed | verified (spec) | 3efee748 | FR-016: rule-level `input_out_of_scope` (meter, ppq, off_grid on the 40-tick grid, short_gap < 120 ticks) for every vl.* rule but range, instead of findings |
+| M7 | major | fixed (+(b) to MG-728, test-split counting to MG-808) | verified (spec) | 3efee748 | FR-011 oracle-change log with deciding sentence, scan stated as a proxy; SC-005 dev agreement is "a development check, never an E51 result", `oracle=ran` required, skipped fails. The kept parts close the product side; (b) is reference-side and belongs to MG-728 (research checks it in MG-728's table); test-split counting is already fixed in the E51 pre-run note (research/paper 300ebfcb) |
+
+B5 disclosure (RD15 seen in a keyword search): no effect. RD15 states the not-applicable shape `{rule: reason}` with
+`no_upper_pair`, which MG-728's contract and the MG-725 labels (48 two-voice labels) state too; it is a format, not a
+reading of an ambiguous sentence, so no MG-742 decision is `rd-exposed` and E51 needs no split for MG-742. MG-742's
+own reading decision P-RD1 was not seen in any RD row.
+
+Result: MG-742 has 0 open blockers or majors; spec-level verification complete; merge allowed from research's side.
+
+E51 consumer ruling (asked by the PM): yes. FR-016 makes humanised or swung songs `input_out_of_scope` for every timing
+rule, and engine output is humanised and grooved by default, so E51's song disagreement set would be nearly empty. The
+MG-808 brief measures the song disagreement set on the unhumanised realisation (same plan and seed, humanize false,
+groove amount 0) with the E17 note-identity check, and reports `input_out_of_scope` counts by cause per song on both
+realisations (short_gap may still fire on unhumanised output if the engines leave articulation gaps under 120 ticks).
+E51's primary (precision and recall on the test split) is unaffected.
