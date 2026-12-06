@@ -99,7 +99,7 @@ MG_TEST_MAIN_ARGS(r6_multikey_redaction_check, int argc, char** argv) {
         // Workspace for the journal.
         auto song = ws::SqliteWorkspaceStore::open(mg::pathToUtf8(dir / "song" / "song.db"));
         CHECK(song.ok());
-        std::unique_ptr<ws::SqliteWorkspaceStore> sstore = song.take();
+        std::unique_ptr<ws::SqliteWorkspaceStore> sstore = std::move(song).take();
         CHECK(ws::WorkspaceService::create(*sstore, "Redaction song").ok());
 
         ai::KeyRingLedger l;

@@ -1,0 +1,19 @@
+command: ctest --preset agent-ninja-release -R multikey --timeout 900 --output-on-failure
+revision: 7ef0bbaaf3f8b8fc40c895b584ff12d4b6281943 (plus working-tree fix of multikey_redaction_check.cpp committed with this log)
+exit: 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc-ninja
+    Start  421: test_credentials_multikey
+    Start 1052: core.r6_multikey_rollover
+    Start 1053: core.r6_multikey_caps
+    Start 1054: core.r6_multikey_no_resend
+    Start 1055: governance.r6_multikey_redaction
+1/5 Test  #421: test_credentials_multikey ..........   Passed    1.19 sec
+2/5 Test #1054: core.r6_multikey_no_resend .........   Passed    0.05 sec
+3/5 Test #1053: core.r6_multikey_caps ..............   Passed    0.06 sec
+4/5 Test #1052: core.r6_multikey_rollover ..........   Passed    0.16 sec
+5/5 Test #1055: governance.r6_multikey_redaction ...   Passed    0.24 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   1.58 sec
+log sha256: 3652371db6e15854820b4b4e1901cb56a3ce2d7dd123527010c85a81884a0d6c
