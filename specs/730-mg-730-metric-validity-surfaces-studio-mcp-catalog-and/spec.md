@@ -85,6 +85,8 @@ the card text and moves keyboard focus to check the status line.
 - A card field with no content (e.g. no reference) is shown as the registry gives it; the text never omits the status.
 - Very long failure-mode text is not clipped in the CLI or MCP card (MCP limits apply to other fields only).
 - Metrics of the audio family appear like every other metric (the card is registry data, not computed).
+- GUI status line: a keyboard move onto a row shows that row's card text; a new Compare run puts the measurement summary
+  back; a filter change that refills the table leaves the status line unchanged until the next row move.
 
 ## Requirements *(mandatory)*
 
@@ -92,7 +94,8 @@ the card text and moves keyboard focus to check the status line.
 
 - **FR-001**: One card text per metric MUST be derived from the registry card only:
   `Validity: <status>. <interpretation>. Construct: <construct>. Evidence: <reference>. Known failure modes: <failure modes>.`
-  Every surface MUST show this exact text; there is no second copy of card data.
+  Fields are inserted verbatim (no trimming, no clipping; a field that ends in a period keeps it). Every surface MUST
+  show this exact text; there is no second copy of card data.
 - **FR-002**: The studio command `metrics card <id>|--all` (studio family mg.studio.cli/1, needs no song, read only) MUST
   print schema `midigenesis.r6.metric_card.v1` with id, family, kind, the card (construct, evidence_status, reference,
   known_failure_modes, interpretation, text) and the metric's relation declarations (MG-712); `--all` prints every

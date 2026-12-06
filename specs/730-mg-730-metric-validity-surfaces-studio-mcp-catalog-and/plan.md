@@ -107,6 +107,11 @@ only; no colour or icon.
   every row's tooltip first line and accessible description equal the card text; keyboard (Down arrow) moves the current
   cell and the status line shows the card text; unchecked metrics start with `Validity: unchecked.`.
 
+### Evidence
+
+Local (gitignored) under `.autonomy/evidence/MG-730/`: the ctest log of each named test, the `studio metrics card
+--all --json` output (`cards_all.json`, the golden-JSON evidence of the prompt) and the count check (`ctest -N`).
+
 ## Project Structure
 
 ```text
