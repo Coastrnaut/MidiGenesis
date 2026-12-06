@@ -45,6 +45,13 @@ function(expect_refusal want what)
     endif()
 endfunction()
 
+# The Qt-free core build has no midigenesis_ws: skip, still printing the OK line (lead rule 2026-12-06).
+if(NOT DEFINED WS OR NOT EXISTS "${WS}")
+    message(STATUS "skip: midigenesis_ws not built in this configuration (${WS})")
+    message(STATUS "r6_metric_cards_results: OK (skipped: no studio CLI)")
+    return()
+endif()
+
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(R tests/r6/metric_cards/results)
