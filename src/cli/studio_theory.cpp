@@ -320,8 +320,16 @@ CatalogInfo exportCatalog() {
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "also write the note list (canonical JSON, final LF) to this file"},
         "overwrite": {"type": "boolean", "description": "replace an existing --out file"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["notes"], "properties": {
-        "notes": {"type": "object", "required": ["schema", "passage_id", "ppq", "meter", "bars", "voices", "chords", "phrase_ends", "key", "not_carried"],
-            "description": "mg.theory.notes/1 plus not_carried (fields the song does not carry, left empty or null)"},
+        "notes": {"type": "object", "required": ["schema", "passage_id", "ppq", "meter", "bars", "voices", "chords", "phrase_ends", "not_carried"],
+            "description": "mg.theory.notes/1 plus not_carried (fields the song does not carry, left empty or null); key is {tonic_pc, mode} or null",
+            "properties": {
+            "schema": {"type": "string", "enum": ["mg.theory.notes/1"]}, "passage_id": {"type": "string"},
+            "ppq": {"type": "integer", "minimum": 1}, "meter": {"type": "array", "items": {"type": "integer"}},
+            "bars": {"type": "integer", "minimum": 0},
+            "voices": {"type": "array", "items": {"type": "object", "description": "name, rank, profile, range, notes [{tick, dur, pitch}]"}},
+            "chords": {"type": "array", "items": {"type": "object", "description": "tick, dur, roman, symbol, root_pc, pcs, bass_pc, seventh_pc"}},
+            "phrase_ends": {"type": "array", "items": {"type": "integer"}},
+            "not_carried": {"type": "array", "items": {"type": "string"}}}},
         "output": {"type": "object", "description": "with --out: {format, bytes, sha256, written}"}}})json");
     c.sideEffect = "read";
     c.baseRevision = "none";

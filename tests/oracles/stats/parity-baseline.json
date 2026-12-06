@@ -1,7 +1,7 @@
 {
- "_note": "MG-863 (R6-287) parity baseline of governance.r6_oracle_stats_parity: case counts recorded from the Python oracles on the same tree (parity.md), planted defects, and the reference text of the former math, Euclid and xoshiro oracles.",
+ "_note": "MG-863 (R6-287) parity baseline of governance.r6_oracle_stats_parity: case counts recorded from the Python oracles on the same tree (parity.md), planted defects, and the reference text of the former math, Euclid and xoshiro oracles. MG-756: calibration 333 -> 351 targets (the six seam metrics, three targets each; registry 118 -> 124).",
  "calibration": {
-  "count": 333,
+  "count": 351,
   "summary": "(^|\n)<n> targets, 0 mismatches",
   "plant": "common_practice/harmony.scale_alignment:q50:1e-6",
   "plant_line": "MISMATCH common_practice/harmony.scale_alignment q50 ",

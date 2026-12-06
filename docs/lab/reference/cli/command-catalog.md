@@ -6894,7 +6894,58 @@ Output schema (`result`):
 {
   "properties": {
     "notes": {
-      "description": "mg.theory.notes/1 plus not_carried (fields the song does not carry, left empty or null)",
+      "description": "mg.theory.notes/1 plus not_carried (fields the song does not carry, left empty or null); key is {tonic_pc, mode} or null",
+      "properties": {
+        "bars": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "chords": {
+          "items": {
+            "description": "tick, dur, roman, symbol, root_pc, pcs, bass_pc, seventh_pc",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "meter": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "not_carried": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "phrase_ends": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "ppq": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "schema": {
+          "enum": [
+            "mg.theory.notes/1"
+          ],
+          "type": "string"
+        },
+        "voices": {
+          "items": {
+            "description": "name, rank, profile, range, notes [{tick, dur, pitch}]",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
       "required": [
         "schema",
         "passage_id",
@@ -6904,7 +6955,6 @@ Output schema (`result`):
         "voices",
         "chords",
         "phrase_ends",
-        "key",
         "not_carried"
       ],
       "type": "object"
