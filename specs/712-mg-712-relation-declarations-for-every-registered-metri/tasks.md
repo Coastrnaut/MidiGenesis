@@ -30,7 +30,7 @@
 
 - [X] T010 Count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_metric_relation_declarations)"` reports Total Tests: 1
 - [X] T011 Run the named test in Release and write .autonomy/evidence/MG-712/ (command, exit code, log sha256, revision)
-- [ ] T012 Checklist count 0 (`grep -c "\- \[ \]" specs/712-*/checklists/*.md`) and the final report (core-release build/tests run by the lead's gate, B6)
+- [X] T012 Checklist count 0 (`grep -c "\- \[ \]" specs/712-*/checklists/*.md`) and the final report (core-release build/tests run by the lead's gate, B6)
 
 ## Dependencies
 
