@@ -10,6 +10,16 @@
 
 **Ledger scope**: End-to-end CLI and MCP journeys: brief to plan to song, adherence, screen, reproduce, export report, promote; offline. Acceptance: all journeys pass offline with zero outbound connections; `ctest --preset windows-msvc-release -R "^(cli\.r6_journeys)"` passes. Predecessors: MG-668 (adherence), MG-669 (screen), MG-654 (promote), MG-651 (stable goldens), MG-652 (process tooling).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is the GUI part of the scripted journeys? → A: No; the GUI is covered by the existing UX tests.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+- Q: Why does the promotion run on its own fresh workspace? → A: A promotion needs a draft proposed by an assistant (the offline compose), and main of the brief workspace already holds the applied plan, which the merge reports as a plan conflict; a second fresh workspace keeps both parts deterministic. Lead decision, reversible.
+- Q: How is "zero outbound connections" shown? → A: Through the product's own reports on fresh workspaces (no provider selected, provider calls 0 wherever reported); the machine-level socket canary is the E15 egress test (MG-779). Lead decision, reversible.
+- Q: How are the journeys written? → A: As one CMake script test (`cmake -P`), with the MCP requests sent to the stdio server as fixed request files, one server run per phase (later requests need ids from earlier answers). Owner C++/CMake-first rule; lead decision, reversible.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The command-line journey from brief to promoted song (Priority: P1)
