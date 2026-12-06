@@ -110,7 +110,7 @@ request envelopes; verdicts must never be confused with failures.
 
 ### Edge Cases
 
-- A metric of the audio family (it renders the whole piece) cannot run under the harness: its rows are listed under
+- A metric of the audio family (it renders the whole piece) cannot run under the harness: when requested by name, its rows are listed under
   `result.skipped` with reason `audio_family`, and the outcome is `incomplete` unless a violation was found.
 - A declaration of kind `known-change` or `undeclared` is not checkable: its row reports every case as not checkable
   and does not make the outcome incomplete (the declaration says no invariant is claimed).
@@ -120,6 +120,7 @@ request envelopes; verdicts must never be confused with failures.
 - `--out DIR` that does not exist: exit 3, nothing written; an existing counterexample file without `--overwrite`:
   exit 7 (the R6-061 refusal code for output files, unchanged); `--dry-run`: every check runs, nothing is written.
 - `levels` and `matrix` without a song: exit 2 (`studio.usage.song`); `metamorphic` needs no song.
+- An empty list (`--metrics ,`, `--relation ""`) or an id repeated only as blanks is a usage error (exit 2).
 - Huge requests: `--cases` is bounded to 1..10000; `--metrics all` runs every registered non-audio metric.
 
 ## Requirements *(mandatory)*
@@ -165,7 +166,8 @@ request envelopes; verdicts must never be confused with failures.
   to the word form; lists of metrics, relations, constructs and levels run as one batch in a fixed order (metric then
   relation; construct then level).
 - **FR-011**: The commands MUST stay offline: no provider, no network, no process launch; they read only the given song
-  and write only under `--out`.
+  and write only under `--out`. `cli.r6_validity_outcomes` checks that the handler source includes no network,
+  process or provider header and that the commands declare side effect `read` with no consent or budget need.
 
 ### Key Entities
 
@@ -183,6 +185,8 @@ request envelopes; verdicts must never be confused with failures.
 - **SC-003**: 100% of the listed usage errors exit 2, a missing input exits 3 and an unparsable input exits 4.
 - **SC-004**: The request-file form equals the word form byte for byte, and a 2 x 2 batch gives 4 rows in the declared
   order.
+- **SC-006**: Each named test writes its transcript (commands, exit codes, JSON) to
+  `<build>/tests/cli/r6_validity_<name>/transcript.log`, the evidence of SC-001..SC-004.
 - **SC-005**: `ctest -R "^(cli\.r6_validity_metamorphic|cli\.r6_validity_outcomes|cli\.r6_validity_batch)"` passes;
   the studio action audit reports 0 defects with the new rows.
 
