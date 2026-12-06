@@ -25,7 +25,7 @@
 **Independent test**: planted traces give the expected stop-rule rows, case table and guard report.
 
 - [ ] T007 [US2] Extend test_e29.py: a seam check id read by L appears in `objective_seam_ids` and not in the guard report (US2 AS1); identical L and R traces on a failed-constraint case are labelled `by_construction` and kept out of McNemar (AS2); the stop-rule table has every registered rule and the rerun census counts (AS3); a crashing call is excluded and listed (AS4)
-- [ ] T008 [US2] Implement in analysis.py: end-of-budget rates, evaluations to first full satisfaction, L-R/L-G/L-S contrasts with Holm within the entry, guards per arm with `objective_seam_ids`, fault counts per `fault.code`, plan-level by_construction check, stop-rule table on the 24-evaluation L traces with D minus fixed-8 non-inferiority and the 10% rerun census, the 48 failed-constraint cases (restored by evaluation 3; exact McNemar); write traces.jsonl, anytime-curves.json, stop-rules.json, repair-vs-resample.json
+- [ ] T008 [US2] Implement in analysis.py: end-of-budget rates, evaluations to first full satisfaction, L-R/L-G/L-S contrasts with Holm within the entry, guards per arm with `objective_seam_ids`, fault counts per `fault.code`, plan-level by_construction check, stop-rule table on the 24-evaluation L traces with D minus fixed-8 non-inferiority and the 10% rerun census, the 48 failed-constraint cases (restored by round 2 = evaluation 3, restoration share per round 1..4; exact McNemar; DEVIATIONS note: cases taken from the traces, not the R6-037 scripted set); write traces.jsonl, anytime-curves.json, stop-rules.json, repair-vs-resample.json
 
 ## Phase 5: User Story 3 - Recorded-plan stratum (P3)
 

@@ -131,12 +131,18 @@ tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e29/
   realisation are needed for the note-level share and only `single` runs write them to the decision log; the
   realisations, check and selection are the same (lead decision, reversible; deviation note in the analysis).
 - `auto log` is read besides `auto run` and `auto curve` (same R6-096 group; deviation note).
-- The stop-rule "iteration" is one evaluation record of the loop trace.
+- The stop-rule "iteration" is one evaluation record of the loop trace; a repair "round" r is evaluation r + 1.
+- Deviation (recorded in the analysis DEVIATIONS and deviations.md): the 48 failed-constraint cases come from the E29
+  traces (single realisations failing exactly one note-level check), not from the R6-037 scripted set, because
+  `studio auto run` takes no located constraint; the restoration share is reported per round 1..4.
 
 ## Known issues
 
 - The run of record needs the evidence build (MG-769) and runs about 24 x 5 x 17 `auto run` calls plus the inspection
   calls; it is started outside ctest.
+
+- Analyze 2026-12-06: 0 CRITICAL; HIGH F1 (failed-constraint case source) fixed as a recorded deviation; MEDIUM F2
+  (rounds 1..4) and LOW F3 (round = evaluation + 1) fixed in spec FR-007, plan and T008.
 
 ## Divergence note (pre-build)
 

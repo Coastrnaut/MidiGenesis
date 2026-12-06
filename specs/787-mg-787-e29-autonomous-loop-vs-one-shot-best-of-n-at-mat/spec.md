@@ -154,7 +154,9 @@ repair-vs-resample.json). This task stays open in this pre-build.
   those ids, so a seam id is never in both the objective set and the guard set.
 - **FR-007**: Failed-constraint secondary: the first 48 brief x seed cells (frozen order) whose single-pass
   realisation fails exactly one note-level check; located repair (L) vs resample (R) restoration without breaking
-  another check by round 2; cells with identical L and R traces are labelled `by_construction`.
+  another check by round 2 (round r = evaluation r + 1), with the restoration share per round 1..4 reported for
+  both; cells with identical L and R traces are labelled `by_construction`. Taking the cases from the E29 traces
+  instead of the R6-037 scripted case set is a recorded deviation (the studio CLI takes no located constraint).
 - **FR-008**: Stop-rule secondary: the registered rules applied to the 24-evaluation L traces, with a 10% rerun census
   (default rule active) that must reproduce the truncated traces.
 - **FR-009**: Outputs: result.json with outcome, primary and secondaries; anytime-curves.json, stop-rules.json and
