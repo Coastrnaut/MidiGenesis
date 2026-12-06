@@ -268,3 +268,9 @@ add_test(NAME governance.build_token
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]7 cases[)]")
+# MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
+# generator includes no metric or analysis header (cmake -P, with self-test cases).
+add_test(NAME governance.r6_construct_levels_frozen
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/metamorphic/levels/frozen_check.cmake")
+set_tests_properties(governance.r6_construct_levels_frozen PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "r6_construct_levels_frozen: OK [(]4 self-test cases[)]")

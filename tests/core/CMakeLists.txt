@@ -481,3 +481,16 @@ target_link_libraries(r6_property_planted_bug_check PRIVATE mg_core)
 mg_apply_flags(r6_property_planted_bug_check)
 add_test(NAME core.r6_property_planted_bug COMMAND mg_core_tests r6_property_planted_bug_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/harness/counterexamples")
 set_tests_properties(core.r6_property_planted_bug PROPERTIES PASS_REGULAR_EXPRESSION "r6_property_planted_bug_check: OK" TIMEOUT 600)
+# MG-717 (R6-145): graded construct planting classes of the one planting library (level set reproducible, level 0
+# byte-identical, regenerated manifest equals tests/r6/metamorphic/levels/manifest.json; labels equal an independent
+# recount; MG-287 degradation is the pitch_order level-5 preset).
+mg_test_program(mg_core_tests r6_construct_levels_check r6/metamorphic/levels/construct_levels_check.cpp)
+target_link_libraries(r6_construct_levels_check PRIVATE mg_core)
+mg_apply_flags(r6_construct_levels_check)
+add_test(NAME core.r6_construct_levels COMMAND mg_core_tests r6_construct_levels_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/levels")
+set_tests_properties(core.r6_construct_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_levels_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_construct_labels_check r6/metamorphic/levels/construct_labels_check.cpp)
+target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
+mg_apply_flags(r6_construct_labels_check)
+add_test(NAME core.r6_construct_levels_labels COMMAND mg_core_tests r6_construct_labels_check "${MG_FIXTURE_DIR}/r6/main/songs")
+set_tests_properties(core.r6_construct_levels_labels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_labels_check: OK" TIMEOUT 600)
