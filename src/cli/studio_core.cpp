@@ -527,6 +527,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
+            for (const char* k : {"metrics", "relation", "component", "cases", "construct", "levels"})  // MG-722: validity commands
+                if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands

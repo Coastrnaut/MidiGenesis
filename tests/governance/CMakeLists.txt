@@ -147,6 +147,31 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_power COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_power.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-705/power-selftest.json")
     set_tests_properties(governance.r6_stats_power PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_power: OK" TIMEOUT 900)
+    # MG-710 (R6-124): effect sizes with percentile, cluster and BCa (sensitivity only) intervals in scripts/experiments/stats.py
+    # against tests/r6/stats/effects_reference.json (published values) and hand computations.
+    add_test(NAME governance.r6_stats_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_effects.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-710/effects-selftest.json")
+    set_tests_properties(governance.r6_stats_effects PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_effects: OK" TIMEOUT 600)
+    # MG-708 (R6-122): equivalence tests (TOST) in scripts/experiments/stats.py and the result.md wording guard with
+    # the freeze-time margin rule (run_experiment.wording_problems, evidence.py wording, freeze.py margin).
+    add_test(NAME governance.r6_stats_tost COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_tost.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/tost-selftest.json")
+    set_tests_properties(governance.r6_stats_tost PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_tost: OK" TIMEOUT 600)
+    add_test(NAME governance.r6_null_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_null_wording.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/wording-selftest.json")
+    set_tests_properties(governance.r6_null_wording PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_null_wording: OK" TIMEOUT 600)
+    # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
+    # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run serially.
+    foreach(_mg_r6_mp IN ITEMS registry:registry unregistered_refused:unregistered claim_families:claim_families)
+        string(REPLACE ":" ";" _mg_r6_mp_pair "${_mg_r6_mp}")
+        list(GET _mg_r6_mp_pair 0 _mg_r6_mp_name)
+        list(GET _mg_r6_mp_pair 1 _mg_r6_mp_part)
+        add_test(NAME governance.r6_multiplicity_${_mg_r6_mp_name} COMMAND ${Python3_EXECUTABLE} -I
+                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_multiplicity.py" --part ${_mg_r6_mp_part}
+                 --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-709/multiplicity-selftest.json")
+        set_tests_properties(governance.r6_multiplicity_${_mg_r6_mp_name} PROPERTIES LABELS governance RUN_SERIAL ON
+                             PASS_REGULAR_EXPRESSION "r6_multiplicity_${_mg_r6_mp_name}: OK" TIMEOUT 600)
+    endforeach()
     # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
     # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).

@@ -502,29 +502,16 @@ def is_number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def all_keys(obj, prefix=""):
-    """(dotted path, key) of every key in a nested dict/list."""
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            yield prefix + str(k), k
-            yield from all_keys(v, prefix + str(k) + ".")
-    elif isinstance(obj, list):
-        for i, v in enumerate(obj):
-            yield from all_keys(v, f"{prefix}{i}.")
-
-
-def validate(res, entry) -> list:
-    """Problems of an analysis result (empty means valid). An adjusted (Holm) p in the primary block is refused."""
+def validate(res, entry, reg=None) -> list:
+    """Problems of an analysis result (empty means valid). An adjusted p anywhere, and a p-value without a key in the
+    multiplicity registry, are refused (MG-709; raw p only, adjustment runs once in R6-090)."""
     if not isinstance(res, dict):
         return ["result is not an object"]
     outcome = res.get("outcome")
     if outcome not in OUTCOMES:
         return [f"outcome {outcome!r} not in {', '.join(OUTCOMES)}"]
-    out = []
+    out = freeze.result_p_problems(res, entry, reg)
     primary = res.get("primary")
-    if isinstance(primary, dict):
-        out += [f"primary.{path}: adjusted p is not recorded by the runner (raw p only; Holm runs in R6-090)"
-                for path, k in all_keys(primary) if re.search(r"holm|adjust", str(k), re.I)]
     if outcome in ("not_estimable", "not_run"):
         if not isinstance(res.get("reason"), str) or not res["reason"].strip():
             out.append(f"{outcome} needs a reason")
@@ -551,6 +538,50 @@ def validate(res, entry) -> list:
 
 def fmt(x):
     return f"{x:.6g}" if isinstance(x, float) else str(x)
+
+
+# ------------------------------------------------------------------------------------------- wording guard (MG-708)
+OVERCLAIM = re.compile(r"\b(?:no effect(?! size)|no difference|did not change|same as)\b", re.I)
+SIGNIFICANT = re.compile(r"\b(?:non-?\s?)?significant(?:ly)?\b", re.I)
+CLAIM_REASON = re.compile(r"\bC\d\d-R\d+\b")
+NULL_OUTCOME = re.compile(r"^- Outcome: null\b", re.M)
+NUMERIC_MARGIN = re.compile(r"\bmargin\b[^0-9\n]{0,12}?\d", re.I)
+QUOTED = 'Back to the paper: "'  # the preregistered consequence, quoted from the frozen entry: exempt
+
+
+def wording_problems(text: str) -> list:
+    """Wording guard over one result.md: [{line, rule, text}]. `no effect`, `no difference`, `did not change` and
+    `same as` need `equivalent within` in the same paragraph; `significant` needs `adjusted p` and a claim-reason id
+    (Cxx-Rn) there; a null result names a numeric margin (or `margin: not declared`) and the MDE."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    out, para = [], []
+
+    def close():
+        body = "\n".join(t for _, t in para)
+        for no, t in para:
+            for m in OVERCLAIM.finditer(t):
+                if "equivalent within" not in body.lower():
+                    out.append({"line": no, "rule": "overclaim", "text": m.group(0)})
+            for m in SIGNIFICANT.finditer(t):
+                if not ("adjusted p" in body.lower() and CLAIM_REASON.search(body)):
+                    out.append({"line": no, "rule": "unadjusted_significant", "text": m.group(0)})
+        para.clear()
+
+    for no, t in enumerate(lines, 1):
+        if not t.strip():
+            close()
+        elif not t.startswith(QUOTED):
+            para.append((no, t))
+    close()
+    own = "\n".join(t for t in lines if not t.startswith(QUOTED))
+    m = NULL_OUTCOME.search(own)
+    if m:
+        at = own[:m.start()].count("\n") + 1
+        if not (NUMERIC_MARGIN.search(own) or "margin: not declared" in own.lower()):
+            out.append({"line": at, "rule": "null_without_margin", "text": "null result names no margin"})
+        if "MDE" not in own:
+            out.append({"line": at, "rule": "null_without_mde", "text": "null result names no MDE"})
+    return sorted(out, key=lambda v: v["line"])
 
 
 def render_md(result: dict) -> str:
@@ -591,6 +622,17 @@ def render_md(result: dict) -> str:
         lines += [f"- Outcome: {outcome} (support predicate evaluated on the raw p; Holm is applied once in R6-090)",
                   f"- Primary metric: {p.get('metric', '-')}", f"- Estimate: {fmt(p.get('estimate'))}",
                   f"- Interval: {interval}", f"- Raw p: {raw_p}", f"- MDE at the achieved n: {mde}"]
+        if iv or result.get("margin") is not None:  # MG-708: every contrast names its equivalence margin
+            margin = result.get("margin")
+            lines.append(f"- Equivalence margin: +/-{fmt(margin)}" if margin is not None
+                         else "- Equivalence margin: not declared (the result is never labelled equivalent)")
+        eq = result.get("equivalence")
+        if isinstance(eq, dict) and eq.get("outcome"):
+            iv90 = eq.get("interval90") or []
+            detail = f"90% interval [{fmt(iv90[0])}, {fmt(iv90[1])}]" if len(iv90) == 2 else "no 90% interval"
+            if eq.get("p_tost") is not None:
+                detail += f", TOST p {fmt(eq['p_tost'])}"
+            lines.append(f"- Equivalence: {eq['outcome']} ({detail}; {eq.get('method', '-')})")
         if result.get("paper_consequence"):
             lines += ["", f"Back to the paper: \"{result['paper_consequence']}\""]
     lines += ["", f"Exclusions: {result.get('exclusions', 0)} (attempts.jsonl). Deviations: deviations.md.", ""]
@@ -923,6 +965,10 @@ class Run:
                       "freeze_mismatch", f"{e.id} computed {e.sha256} registered {e.index_sha256} "
                                          f"frozen {self.frozen_entry}")
         self.passed("entry_hash", e.sha256)
+        problems = freeze.registry_problems(self.root)  # MG-709: the registry is frozen beside the entry hashes
+        if problems:
+            self.fail("multiplicity_registry", "; ".join(problems), "freeze_mismatch", "; ".join(problems))
+        self.passed("multiplicity_registry", freeze.read_frozen(self.root)["multiplicity_registry"]["sha256"])
 
     def check_analysis(self):
         if not self.analysis.is_file():
@@ -1064,11 +1110,14 @@ class Run:
         res = dict(res, schema="midigenesis.r6.result.v1", entry=e.id, entry_sha256=e.sha256, mode=self.mode,
                    of_record=self.registered, weight=e.weight, family=e.family, moves=e.moves,
                    support_rule=e.support_rule, exclusions=self.ctx.exclusions,
-                   paper_consequence=e.paper.get(paper_key) if paper_key else None)
+                   paper_consequence=e.paper.get(paper_key) if paper_key else None, margin=e.margin)
         if self.fallback_used:
             res["fallback_used"] = self.fallback_used
         write_json(out / "result.json", res)
-        (out / "result.md").write_bytes(render_md(res).encode("utf-8"))
+        md = render_md(res)
+        (out / "result.md").write_bytes(md.encode("utf-8"))
+        for v in wording_problems(md):  # MG-708: never silently
+            self.deviations.append(f"wording guard: result.md line {v['line']} {v['rule']} ({v['text']})")
         dev = [f"# Deviations {e.id}", ""] + ([f"- {d}" for d in self.deviations] or ["none"])
         if self.ctx.notes:
             dev += ["", "## Notes", ""] + [f"- {n}" for n in self.ctx.notes]
@@ -1116,7 +1165,7 @@ class Run:
             self.deviations.append("analysis raised " + type(ex).__name__ + ": " +
                                    traceback.format_exception_only(type(ex), ex)[-1].strip())
             return self.finish({"outcome": "not_run", "reason": f"analysis_error: {type(ex).__name__}"}, EXIT_REFUSED)
-        problems = validate(res, self.entry)
+        problems = validate(res, self.entry, freeze.read_registry(self.root))
         if problems:
             for p in problems:
                 print(f"error: invalid analysis result: {p}", file=sys.stderr)
