@@ -88,7 +88,7 @@ specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor/
 
 ```text
 src/cli/studio_album_export.cpp      # NEW: 8 handlers + catalog records + addAlbumExportCommands
-src/cli/studio_core.h                # + Host::storeOpener (trailing), addAlbumExportCommands declaration
+src/cli/studio_core.h                # + Host::storeOpener, Invocation::store/host (trailing), addAlbumExportCommands
 src/cli/studio_core.cpp              # one MG-691 option-forwarding block, flags all/apply, --mgl opens the song
 src/cli/studio_commands.cpp          # + addAlbumExportCommands(r)
 src/cli_ws/studio_host.cpp           # + h.storeOpener = ws::sqliteStoreOpener()
