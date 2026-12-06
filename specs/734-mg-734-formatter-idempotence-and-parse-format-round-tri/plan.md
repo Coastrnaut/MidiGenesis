@@ -83,6 +83,13 @@ Contract: [contracts/roundtrip-check.md](contracts/roundtrip-check.md). Data mod
 
 ## Known issues
 
+- Product finding (implement, 2026-12-06): 7 of the 5,000 generated sentences fail P1, P2 and P4 (21 recorded
+  counterexamples, each shrunk to one track with one IN-section override): the parser accepts a keyword (BEAT, BPM,
+  LENGTH) as an override theme name and the formatter refuses it with `mgl.fmt.unrepresentable`. Per the clarification
+  the fix is a separate scoped bug (suggested new MG id: make the formatter print, or the parser refuse, keyword theme
+  names in overrides); the failures are recorded in `tests/r6/mgl/roundtrip/counterexamples/recorded-product.json`
+  (`--write` regenerates; an entry that no longer fails is reported stale, so the fix must remove it).
+
 - /speckit-analyze (2026-12-05): 0 critical, 0 high; 3 low fixed in tasks.md (entity name PropertyCount as in
   data-model.md; counterexample JSON fallback text; counterexample sort order). Coverage: FR-001..FR-008 and SC-001..SC-004
   each map to at least one task (FR-001/2/3/4 T003-T004, FR-005 T007, FR-006 T005, FR-007 T006, FR-008 T010-T011).

@@ -51,14 +51,14 @@ When a property fails, the maintainer receives the smallest failing document the
 1. **Given** a planted formatter bug in a test build only (the formatter drops REGISTER on reformat), **When** the suite runs over the R6-004 songs, **Then** P1 or P2 fails on a song with a REGISTER item and the shrunk counterexample keeps exactly one track (with its REGISTER) and no other statement that is not needed for the failure.
 2. **Given** the shrunk counterexample, **When** the property is re-checked on it, **Then** it still fails, and removing any one more statement or item makes it pass (1-minimal).
 3. **Given** a failing case, **When** the counterexample is recorded, **Then** it carries the property id, the seed, the sha256 of the original input and the minimised text; the sample counterexample of the planted bug is committed under `tests/r6/mgl/roundtrip/counterexamples/`.
-4. **Given** no planted bug, **When** the suite runs, **Then** no counterexample is produced.
+4. **Given** no planted bug, **When** the suite runs over the R6-004 songs and the examples, **Then** no counterexample is produced; over the generated sentences every failure has a counterexample recorded in `tests/r6/mgl/roundtrip/counterexamples/recorded-product.json`, and a recorded entry that no longer fails is reported stale.
 
 ### Edge Cases
 
 - Comments: canonical text drops comments by contract; P1 to P4 compare after that documented normalisation (the input's comments are not expected to survive).
 - Documents whose compile is refused by the note limit are skipped for P3 and P5 with the reason, not failed.
 - A document with no track skips P5; P5 uses one deterministic `adjust_track` patch on the first track.
-- Product bugs found by the suite are recorded with counterexamples; product fixes are separate scoped changes (none expected; the planted bug lives in the test only).
+- Product bugs found by the suite are recorded with counterexamples in `tests/r6/mgl/roundtrip/counterexamples/recorded-product.json`; product fixes are separate scoped changes. First run (2026-12-06): 7 generated inputs fail P1, P2 and P4 because an IN-section override may name a theme with a keyword (BEAT, BPM, LENGTH): the parser accepts it and the formatter refuses it (`mgl.fmt.unrepresentable`).
 
 ## Requirements *(mandatory)*
 
@@ -82,7 +82,7 @@ When a property fails, the maintainer receives the smallest failing document the
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 property failures over the 24 songs, all examples and 5,000 generated sentences.
+- **SC-001**: 0 property failures over the 24 songs and all examples, and 0 failures without a recorded counterexample over the 5,000 generated sentences (recorded product failures are listed in `tests/r6/mgl/roundtrip/counterexamples/recorded-product.json`; stale entries fail the test).
 - **SC-002**: The planted bug is found and shrunk to a document with exactly one track.
 - **SC-003**: Shrunk counterexamples are 1-minimal (no single statement or item can be removed while the failure remains).
 - **SC-004**: Two runs with the same seed give identical reports.
