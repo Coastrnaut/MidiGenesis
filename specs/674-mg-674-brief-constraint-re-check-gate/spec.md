@@ -84,13 +84,13 @@ An experiment script sets the approval value for `tempo` (the API field `acceptP
 
 - **FR-001**: The re-check MUST measure the brief's stated fields tempo, metre, key, length and sections on the song before and after a revision with the MG-668 adherence instrument (the same field rules and tolerances as its score check: tempo within 0.5 BPM, metre exact, key from the notes only, length within one bar, sections count and bars per section equal).
 - **FR-002**: A field satisfied before and not after MUST make the gate refuse the revision with code `orch.recheck.broken`; the refusal MUST name every broken field.
-- **FR-003**: Fields unsatisfied before the revision MUST NOT cause a refusal; the result lists each field as `kept`, `broken`, `unsatisfied_before` or `not_stated`.
+- **FR-003**: Fields unsatisfied before the revision MUST NOT cause a refusal; the result lists each field as `kept` (satisfied before and after), `broken` (satisfied before, not after), `unsatisfied_before` (not satisfied before or after), `fixed` (not satisfied before, satisfied after) or `not_stated` (the brief does not state it).
 - **FR-004**: The critique iteration MUST, when given a brief, run the re-check on each round's candidate before accepting it and reject a round that breaks a satisfied field, recording the re-check per round in its result.
 - **FR-005**: A plan whose tempo or metre differs from the brief MUST be reported as a conflict (brief value, plan value, notice text); without approval the brief value MUST be kept.
-- **FR-006**: The approval MUST be an explicit list of field names (`acceptPlanValue`; values `tempo`, `meter`); an unknown name MUST be refused with `orch.llmplan.accept_field`.
+- **FR-006**: The approval MUST be an explicit list of field names (`acceptPlanValue`; values `tempo`, `meter`); an unknown name MUST be refused with `orch.llmplan.accept_field`. The approval name `meter` is the Round 5 conflict field name (c6c4fc05); the re-check names the same musical field `metre`, as the MG-668 instrument does.
 - **FR-007**: Each conflict MUST produce one decision {field, brief, plan, decision (`brief_kept` | `plan_accepted`), source (`default` | `accept_plan_value` | `invalid_plan_value`)}; the decisions MUST be recorded in the adoption record of the revision and be available as a JSON list for the run manifest.
 - **FR-008**: No step of the gate or the approval MAY wait for a person; the tests use the mock provider and a scripted approval value.
-- **FR-009**: The gate and the approval are part of the Qt-free core; offline; no provider contact in tests; records hold field names and values only (no prompt text, no credentials, no absolute paths).
+- **FR-009**: The gate and the approval are part of the Qt-free core; offline; no provider contact in tests; records hold field names and values only (no prompt text, no credentials, no absolute paths). The refusals are core error codes; no CLI command and no CLI exit code is added in this feature.
 
 ### Key Entities
 
