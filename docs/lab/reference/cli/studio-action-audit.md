@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 |---|---|---|
 | ia | 133 | none 83, planned 35, studio 15 |
 | legacy | 51 | legacy 27, planned 16, studio 8 |
-| mcp | 77 | mcp 62, planned 9, studio 6 |
+| mcp | 78 | mcp 63, planned 9, studio 6 |
 | experiments | 18 | planned 12, studio 6 |
 
 Violations: 0. Unmapped: 0.
@@ -287,6 +287,7 @@ None.
 | score.harmony | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.motifs | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.notes | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| score.screen | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.sections | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.summary | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | workspace.close_session | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
