@@ -12,6 +12,7 @@
 #include <mutex>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/qt/netpolicy.h"
 
 namespace mg::qt {
@@ -36,22 +37,35 @@ QString consentKey(const ConsentRequest& r);
 // Human-readable summary used by the consent dialog and logs (no secrets).
 QString describeConsentRequest(const ConsentRequest& r);
 
+// MG-896: a facade over the one per-user consent store shared with the studio CLI (midigenesis/workspace/consent_store.h).
+// Session grants stay in this object's memory; persistent grants live in the shared store (consent-store.json beside an
+// explicit settings file, else MIDIGENESIS_CONSENT_STORE or the per-user default). The legacy settings keys consent/...
+// of older builds are imported once on construction (an import marker keeps a revoked grant revoked) and are removed
+// on revoke. A damaged or busy store is not consent (fail closed).
 class ConsentStore {
 public:
     explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
     ConsentScope grantFor(const ConsentRequest& r) const;
-    void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: settings consent/...
+    void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
     void revoke(const ConsentRequest& r);                      // removes session and persistent grants, notifies listeners
     void revokeAll();
+    // The song grant (scope mock|replay) that the studio CLI recorded for this song: the same entry point the CLI reads.
+    bool songGrant(mg::ws::WorkspaceService& song, const QString& scope);
+    QString storePath() const;
+    // The last store error ("" when none): a failed persistent write leaves no grant.
+    QString lastError() const { return lastError_; }
     int addRevocationListener(std::function<void(const QString& key)> fn);
     void removeRevocationListener(int id);
 
 private:
     QString settingsFile_;
+    std::unique_ptr<mg::ws::ConsentStoreFile> shared_;
+    QString lastError_;
     std::map<QString, ConsentScope> session_;
     std::map<int, std::function<void(const QString&)>> listeners_;
     int nextListener_ = 1;
     void notify(const QString& key);
+    void importLegacy();
 };
 
 // The consent check to put into ClaudeConfig::consent / LlmEndpointConfig::consent: true only while a session or

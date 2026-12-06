@@ -1,7 +1,8 @@
 // Provider, consent and budget commands (MG-685, R6-063); see studio_provider.h and docs/cli/provider-state.md.
 // Qt-free and network-free: the only providers are the in-process mock (fault-injection decorator over the scripted
-// mock) and replay of a session audit. Consent rows live in the song workspace (per-project preference rows, scope
-// studio.consent); budgets in the workspace provider budget ledger (MG-485). Exit codes from the one R6-061 table.
+// mock) and replay of a session audit. Consent lives in the one per-user consent store shared with the studio window
+// (MG-896, midigenesis/workspace/consent_store.h: song grants bound to the song's project id and consent anchor);
+// budgets in the workspace provider budget ledger (MG-485). Exit codes from the one R6-061 table.
 #include "studio_provider.h"
 
 #include <filesystem>
@@ -17,6 +18,7 @@
 #include "midigenesis/ai/fault_injection_provider.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -158,15 +160,26 @@ Result<ResolvedProvider> resolveReplay(const std::string& path) {
 }
 
 // ---------------- consent ----------------
+// MG-896: the store error as a studio consent code (exit 8): ws.consent.store_damaged -> studio.consent.store_damaged.
+Error consentStoreError(const Error& e) {
+    if (e.code.rfind("ws.consent.", 0) == 0) return Error{"studio.consent." + e.code.substr(std::string_view("ws.consent.").size()), e.message};
+    return e;
+}
+
+// MG-896: the song grant from the one consent store (a version 1 row of an older build is imported once; not in a dry
+// run). A damaged or busy store is not consent (fail closed): the caller gets the error.
 Result<std::optional<Json>> consentRecord(Invocation& inv, const std::string& scope) {
     using RC = Result<std::optional<Json>>;
-    auto v = inv.service.viewPreference(kConsentPreferenceScope, scope);
-    if (!v.ok()) return RC(v.error());
-    if (!v.value()) return std::optional<Json>{};
-    auto j = Json::parse(*v.value());
-    // A damaged row is not consent (fail closed).
-    if (!j.ok() || j.value()["format"].asString() != kConsentFormat || j.value()["flag"].asString() != "--i-agree") return std::optional<Json>{};
-    return std::optional<Json>(j.value());
+    ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+    auto g = ws::findSongConsent(store, inv.service, scope, !inv.dryRun && !inv.service.readOnly(), inv.now ? inv.now() : ws::utcNow());
+    if (!g.ok()) return RC(consentStoreError(g.error()));
+    if (!g.value()) return std::optional<Json>{};
+    Json j = Json::object();
+    j["scope"] = scope;
+    j["flag"] = "--i-agree";
+    j["actor"] = g.value()->actor;
+    j["recorded_at"] = g.value()->recordedAt;
+    return std::optional<Json>(j);
 }
 
 // ---------------- budget ----------------
@@ -498,8 +511,22 @@ R cmdConsentShow(Invocation& inv) {
         e["recorded_at"] = c.value() ? Json((*c.value())["recorded_at"].asString()) : Json();
         arr.push(e);
     }
+    Json grants = Json::array();
+    ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+    auto pg = store.providerGrants();
+    if (!pg.ok()) return R(consentStoreError(pg.error()));
+    for (const auto& g : pg.value()) {
+        Json e = Json::object();
+        e["provider"] = g.provider;
+        e["destination"] = g.destination;
+        e["model"] = g.model;
+        e["actor"] = g.actor;
+        e["recorded_at"] = g.recordedAt;
+        grants.push(e);
+    }
     Json j = Json::object();
     j["consents"] = arr;
+    j["provider_grants"] = grants;
     return j;
 }
 
@@ -511,22 +538,17 @@ R cmdConsentRecord(Invocation& inv) {
     // The schema already requires i_agree = true; this guard keeps the rule if the schema is ever relaxed.
     if (!inv.params["i_agree"].isBool() || !inv.params["i_agree"].asBool())
         return failJ("studio.usage.params", "consent is recorded only with --i-agree; nothing was recorded");
-    Json rec = Json::object();
-    rec["format"] = kConsentFormat;
-    rec["version"] = 1;
-    rec["scope"] = scope;
-    rec["flag"] = "--i-agree";
-    rec["actor"] = "cli";
-    rec["recorded_at"] = ws::formatUtc(inv.now ? inv.now() : ws::utcNow());
-    if (!inv.dryRun) {
-        if (auto s = inv.service.setViewPreference(kConsentPreferenceScope, scope, rec.dump()); !s.ok()) return R(s.error());
+    const ws::UtcTime at = inv.now ? inv.now() : ws::utcNow();
+    if (!inv.dryRun) {  // MG-896: the one per-user consent store, bound to this song (project id and consent anchor)
+        ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+        if (auto s = ws::recordSongConsent(store, inv.service, scope, "cli", at); !s.ok()) return R(consentStoreError(s.error()));
     }
     Json j = Json::object();
     j["outcome"] = "recorded";
     j["scope"] = scope;
     j["flag"] = "--i-agree";
     j["actor"] = "cli";
-    j["recorded_at"] = rec["recorded_at"];
+    j["recorded_at"] = ws::formatUtc(at);
     return j;
 }
 
@@ -750,12 +772,15 @@ void addProviderCommands(Registry& r) {
         send.writes = [](const Json& p) { return p["provider"].isString() && p["provider"].asString() != "offline"; };
         r.add(std::move(send));
     }
-    r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay", false, false, readCodes, cmdConsentShow,
+    r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store", false, false, readCodes, cmdConsentShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
-                   R"({"type": "object", "required": ["consents"], "properties": {"consents": {"type": "array", "items": {"type": "object",
-                       "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"}}}}}})",
+                   R"({"type": "object", "required": ["consents", "provider_grants"], "properties": {"consents": {"type": "array", "items": {"type": "object",
+                       "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"}}}},
+                       "provider_grants": {"type": "array", "items": {"type": "object", "required": ["provider", "destination", "model", "actor", "recorded_at"],
+                       "properties": {"provider": {"type": "string"}, "destination": {"type": "string"}, "model": {"type": "string"},
+                       "actor": {"type": "string"}, "recorded_at": {"type": "string"}}}}}})",
                    "read", {{{"studio", "consent", "show", "--input", "{song}", "--json"}, 0, "list the consent records (none in a new song)"}})));
-    r.add(row("consent record", "record consent for one provider scope; only with --i-agree (non-interactive, stored in the song)", true, true,
+    r.add(row("consent record", "record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song)", true, true,
               readCodes, cmdConsentRecord,
               info(R"({"type": "object", "additionalProperties": false, "required": ["scope", "i_agree"], "properties": {
                        "scope": {"type": "string", "minLength": 1, "maxLength": 16, "description": "mock or replay"},
