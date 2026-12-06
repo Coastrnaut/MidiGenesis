@@ -100,8 +100,9 @@ A person or agent runs `midigenesis_ws studio album sequence --project P [--orde
 
 - Album tracks without a song version cannot be measured; they are excluded from the order and listed as
   `not_measured`.
-- A relation plan written for the album's current length positions; an album without a plan uses the all-`free`
-  default (measure only), so only the profile (if any) and seam measurements without bands act.
+- An album without a relation plan, or whose plan does not have one step per adjacent pair of measured tracks, uses
+  the all-`free` default (measure only; `plan_source: default` and the reason in the report): no relation or seam
+  objective acts, so only the profile (if any) orders the tracks and every other order ties.
 - A seam metric whose value is unknown (reason given by MG-759) contributes no violation and no seam distance.
 - Orders are permutations of the measured tracks; the current order is the album order restricted to them.
 
