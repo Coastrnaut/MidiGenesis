@@ -71,7 +71,7 @@ tests/r6/seams/seam_metrics_check.cpp           # 24 R6-004 songs in scope under
 tests/r6/seams/seam_contract_frozen.cmake       # deviation 2 self-tests
 tests/governance/CMakeLists.txt                 # pass expression 53 self-test cases
 docs/lab/engineering/rounds/round6/contracts/seam-metrics.md and seam-metrics.frozen.json
-specs/756-*/redteam-dispositions.md             # B2 fixed
+specs/885-*/mg756-b2-disposition.md            # B2 fixed (the MG-756 folder is gated; an MG-756 amendment needs a ledger note)
 ```
 
 **Structure Decision**: existing files only; no new source file (the snap helper lives with the checker that uses it).

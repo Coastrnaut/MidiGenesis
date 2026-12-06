@@ -1,6 +1,6 @@
-# MG-756 amendment 001: red-team finding B2 fixed by MG-885
+# MG-756 red-team finding B2: disposition after MG-885
 
-MG-756 is gated; its `redteam-dispositions.md` stays as gated. This amendment records the later disposition of B2
+MG-756 is gated; its `redteam-dispositions.md` stays as gated (governance.r6_spec_frozen_at_gate). This file records the later disposition of B2
 (binding consumer rule excludes all 24 songs because note ends are off the grid), which the gated file lists as
 "deferred: MG-885".
 

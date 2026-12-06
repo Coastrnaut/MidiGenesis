@@ -29,7 +29,7 @@
 
 ## Phase 5: Polish
 
-- [X] T013 Mark B2 fixed with the MG-885 commit in specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/redteam-dispositions.md
+- [X] T013 Mark B2 fixed with the MG-885 commit in specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/redteam-dispositions.md (moved 2026-12-06: the gated MG-756 folder is not edited; the B2 record is specs\885-mg-885-mg-753-quantisation-guard-checks-onsets-only/mg756-b2-disposition.md)
 - [X] T014 Run `ctest -R "^(core\.r6_theory_cadence_checker|core\.r6_theory_cadence_modes|core\.r6_theory_chord_labeller|core\.r6_seam_metrics|governance\.r6_seam_contract_frozen|cli\.r6_seam_metrics_in_analyze)$"` and the governance/docs suite
 
 ## Dependencies
