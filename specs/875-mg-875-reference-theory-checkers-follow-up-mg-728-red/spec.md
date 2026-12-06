@@ -202,7 +202,24 @@ set hash a317540b... as reference version 1 and the new set as reference version
 
 ### Session 2026-12-06
 
-(recorded by the feature agent; no question was put to a person)
+(recorded by the feature agent; no question was put to a person; each answer is a reversible lead decision)
+
+- Q: Which definitions version does `check` use when the caller names none? → A: version 1 (byte-identical to
+  reference version 1), because the MG-742 oracle test and E51's pre-registered v1 agreement call `check` without an
+  option; version 2 is `--definitions 2` (FR-002).
+- Q: When a version 2 label and the version 2 text disagree on a passage, which decides? → A: the definitions text;
+  the passage goes to `KNOWN_LABEL_DEFECTS` with the quoted sentence and a protocol adjudication row, and the defect
+  is handed to a definitions/fixtures follow-up (MG-874's successor id); the label files are never edited here
+  (FR-006).
+- Q: Do the version 1 known-fixture notes (we-10c, `hn.cadence_*`) disappear entirely? → A: no; they are removed from
+  the version 2 notes (MG-874 fixed them) and stay listed for the version 1 fixtures, marked "fixed in version 2",
+  because the frozen version 1 files still carry the defects and version 1 is still scored (FR-007).
+- Q: Do the MG-728 selftest cases that version 2 reverses (a leading tone begun before the dominant span and held, a
+  leading tone held across V -> V7) stay? → A: yes, under version 1; version 2 gets its own cases with the version 2
+  outcome (FR-008).
+- Q: Is pre/1 applied to every version 2 input? → A: no, only to input declared performed (`--performed`), because
+  V13 says "before the definitions apply to performed or humanised MIDI" and TD 2 keeps quantised input as the scope
+  (RD-V2-7).
 
 ## Assumptions
 
