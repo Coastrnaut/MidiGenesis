@@ -107,7 +107,8 @@ realisations.json, matrix.json). This task stays open here.
 - **FR-001**: The analysis MUST call the product only through `midigenesis_ws studio validity matrix` (runner
   `ctx.studio`, release configuration), after checking the catalog lists it: one call per song and run seed
   (`--input <song> --seed <seed> --json`) over the 24 R6-004 songs (tests/fixtures/r6/main/songs) and the five run
-  seeds 20261203..20261207: 120 untouched realisations (no planted levels).
+  seeds 20261203..20261207: 120 untouched realisations (no planted levels). Fixed corpus, no interim looks (the
+  entry's stopping rule).
 - **FR-002**: Primary: the participation ratio (sum of eigenvalues squared over the sum of squared eigenvalues) of the
   Spearman matrix over realisations, with pairwise deletion and the 20% unknown / constant exclusion of the toolkit,
   and its two-stage song-cluster percentile bootstrap 95% interval (songs with replacement, then realisations within
@@ -123,7 +124,8 @@ realisations.json, matrix.json). This task stays open here.
 - **FR-005**: Secondaries: the eigenvalue profile, the components reaching 80% and 90% of the eigenvalue sum, the Kaiser
   count, the clusters at |rho| >= 0.8 with membership, the redundancy partners per metric (other metrics with
   |rho| >= 0.8), and the cluster stability across seeds: per seed the matrix over that seed's 24 realisations, its
-  cluster count and its Rand index against the pooled clusters (cross-referenced to E09, never replacing it).
+  cluster count and its Rand index against the pooled clusters (the share of metric pairs that are together in both
+  clusterings or apart in both; cross-referenced to E09, never replacing it).
 - **FR-006**: Recorded-plan stratum: accepted (bindable) cells of the LLM arms through the R6-220 loader, each plan
   realised once at seed 20261203 through the same command; its own matrix, ratio, Kaiser count and clusters, never
   pooled; `not_estimable` with the missing sources listed when a corpus source is absent, which leaves the primary
