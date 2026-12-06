@@ -122,3 +122,37 @@ design effect 1 + (m - 1) ICC (ICC 0.3 by default) and the Gelman-Carlin design 
 type M). Every figure calls the package's own tests. `freeze.py --write` refuses a new entry with power below 0.8 unless
 it is labelled `precision-only` with a target half-width. `governance.r6_stats_power` checks the values against
 `tests/r6/stats/power_reference.json`, written by the separate script `tests/r6/stats/power_reference.py`.
+
+## Multiverse and specification curve (MG-714)
+
+`python -I scripts/experiments/stats.py multiverse <results_dir> --declaration FILE [--out SUBDIR]` shows how much a
+frozen primary depends on analysis choices. The declaration (`mg.multiverse.declaration/1`) names the raw table in the
+results folder with its sha256 (copied from the run's manifest) and the dimensions, each with its options and one
+preregistered option: `aggregation` (seed_mean, seed_median), `zeros` (drop, pratt), `exclusions` (as_registered,
+failures_as_failures), `unknown` (exclude, pessimistic, incomparable), `test` (wilcoxon, sign, permutation), `interval`
+(percentile, bca) and `reference` (the keys of the raw rows' values). The raw table (`mg.multiverse.raw/1`) holds one
+row per unit and seed: status `ok` or `technical_failure` and the signed paired difference per reference (null =
+unknown). Every specification of the full factorial (above 512, a stratified sample of 512 seeded with
+random.Random(20261203), the preregistered one kept) re-analyses only the stored rows; nothing calls the studio CLI.
+The curve `multiverse-<primary>.json` (source of truth) and its drawing `.svg` go into the results folder only. The
+summary gives the share agreeing in sign with the frozen estimate (read from `result.json`, never written), the share
+with raw p < 0.05, the median effect and range, the dimension that moves the effect most and the label (`robust` at a
+share of at least 0.9, `fragile` below 0.5, else `mixed`). No joint test: it is a descriptive sensitivity analysis and
+the frozen primary stays the reported result. The section also adds `sign_test` (exact, zeros dropped or split evenly),
+`permutation_test` (sign-flip of the mean) and the Pratt zero method of `wilcoxon_signed_rank`. Test:
+`governance.r6_multiverse` (planted tables in `tests/r6/stats/multiverse_reference.json`).
+
+## Construct validity (MG-718)
+
+The construct-validity section of `stats.py` adds only what the package lacked: `auc_mann_whitney` (ties one half) and
+`cliffs_delta` (2 AUC - 1), `known_groups` (both with song-cluster bootstrap intervals through `cluster_bootstrap_ci`),
+`monotonicity` (Spearman rho across planted levels with a song-cluster interval, isotonic violations for the declared
+direction, dead zones), `correlation_matrix` (Spearman of song-level values, pairwise deletion with counts; a metric
+unknown on more than 20% of songs, or constant, is excluded and listed; `pearson_r` only as a secondary),
+`jacobi_eigenvalues`, `average_linkage` and `clusters_at` (distance 1 - |rho|, cut at |rho| >= 0.8), `effective_number`
+(participation ratio primary, Kaiser count, cluster count) and `effective_number_ci` (songs resampled), `song_means`
+(seed and engine-family means per song), `mtmm` (convergent, heterotrait-monomethod and heterotrait-heteromethod means,
+Campbell-Fiske criteria 1-4), and the readers `levels_rows` and `matrix_table` for `studio validity levels|matrix
+--json`. Tests: `governance.r6_construct_stats`, `governance.r6_mtmm_stats` (hand-computed values in
+`tests/r6/metamorphic/stats/expected.json`; both also check that no package function is defined twice under
+scripts/experiments/).

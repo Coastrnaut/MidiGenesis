@@ -1,0 +1,626 @@
+{
+ "schema": "mg.r6.construct_stats.expected/1",
+ "note": "MG-718 (R6-146): small tables and their hand-computed values for governance.r6_construct_stats and governance.r6_mtmm_stats. Each value carries its derivation; none was produced by the toolkit. Closed forms are given as their parts so the test evaluates the same arithmetic.",
+ "known_groups": {
+  "groups": [
+   [
+    "A",
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   [
+    "B",
+    [
+     2
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  ],
+  "auc": 0.625,
+  "cliffs_delta": 0.25,
+  "n_songs": 2,
+  "n_units": 8,
+  "derivation": "high {3,4,5,2} x low {1,3,2,6} = 16 pairs: 3 wins 2 + tie 1 (2.5); 4 wins 3; 5 wins 3; 2 wins 1 + tie 1 (1.5); total 10, AUC 10/16, delta 2*0.625-1"
+ },
+ "known_groups_ties": {
+  "groups": [
+   [
+    "A",
+    [
+     1,
+     1
+    ],
+    [
+     1
+    ]
+   ]
+  ],
+  "auc": 0.5,
+  "cliffs_delta": 0.0,
+  "derivation": "every pair ties: 0.5 each"
+ },
+ "monotonicity": {
+  "rows": [
+   [
+    "s1",
+    0,
+    1
+   ],
+   [
+    "s1",
+    1,
+    2
+   ],
+   [
+    "s1",
+    2,
+    2
+   ],
+   [
+    "s1",
+    3,
+    4
+   ],
+   [
+    "s2",
+    0,
+    1
+   ],
+   [
+    "s2",
+    1,
+    3
+   ],
+   [
+    "s2",
+    2,
+    1
+   ],
+   [
+    "s2",
+    3,
+    5
+   ],
+   [
+    "s3",
+    0,
+    1
+   ],
+   [
+    "s3",
+    1,
+    1
+   ],
+   [
+    "s3",
+    2,
+    3
+   ],
+   [
+    "s3",
+    3,
+    3
+   ]
+  ],
+  "direction": 1,
+  "violations": 1,
+  "violation_pairs": [
+   [
+    "s2",
+    1,
+    2
+   ]
+  ],
+  "dead_zones": [
+   [
+    1,
+    2
+   ]
+  ],
+  "rho_parts": {
+   "numerator": 103.5,
+   "sx2": 135.0,
+   "sy2": 130.5
+  },
+  "derivation": "mid-ranks: level groups 2,5,8,11; values 1 (x5) rank 3, 2 (x2) 6.5, 3 (x3) 9, 4 11, 5 12; centred products sum 47.25+1.5-1.5+56.25 = 103.5; sum dx^2 = 135, sum dy^2 = 36.75+18.5+18.5+56.75 = 130.5; rho = 103.5/sqrt(135*130.5). Violation: s2 level 1 -> 2 falls (3 -> 1). Level means 1, 2, 2, 4: levels 1-2 a dead zone."
+ },
+ "monotonicity_constant": {
+  "rows": [
+   [
+    "s1",
+    0,
+    2
+   ],
+   [
+    "s1",
+    1,
+    2
+   ],
+   [
+    "s1",
+    2,
+    2
+   ],
+   [
+    "s2",
+    0,
+    2
+   ],
+   [
+    "s2",
+    1,
+    2
+   ],
+   [
+    "s2",
+    2,
+    2
+   ]
+  ],
+  "dead_zones": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    2
+   ]
+  ],
+  "violations": 0
+ },
+ "eigen": [
+  {
+   "matrix": [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "eigenvalues": [
+    3.0,
+    1.0
+   ],
+   "derivation": "2 +/- 1"
+  },
+  {
+   "matrix": [
+    [
+     4,
+     1,
+     0
+    ],
+    [
+     1,
+     3,
+     1
+    ],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   "eigenvalues_parts": "3+sqrt(3), 3, 3-sqrt(3)",
+   "derivation": "tridiagonal: (3-l)((4-l)(2-l)-2)=0 -> l=3 and l^2-6l+6=0"
+  },
+  {
+   "matrix": [
+    [
+     5,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     2
+    ]
+   ],
+   "eigenvalues": [
+    5.0,
+    3.0,
+    2.0,
+    1.0
+   ],
+   "derivation": "diagonal"
+  },
+  {
+   "matrix": [
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "eigenvalues": [
+    4.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "derivation": "rank one, trace 4"
+  }
+ ],
+ "identical": {
+  "k": 4,
+  "values": [
+   3,
+   1,
+   4,
+   1.5,
+   9,
+   2.6
+  ],
+  "participation_ratio": 1.0,
+  "kaiser": 1,
+  "clusters_08": 1,
+  "derivation": "rho = 1 everywhere: eigenvalues 4,0,0,0; (4)^2/16 = 1"
+ },
+ "independent": {
+  "songs": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5",
+   "s6",
+   "s7"
+  ],
+  "columns": {
+   "a": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "b": [
+    1,
+    4,
+    6,
+    7,
+    5,
+    3,
+    2
+   ],
+   "c": [
+    2,
+    7,
+    5,
+    3,
+    1,
+    6,
+    4
+   ]
+  },
+  "participation_ratio": 3.0,
+  "kaiser": 0,
+  "clusters_08": 3,
+  "derivation": "centred ranks pairwise orthogonal (dot 0): R = I, eigenvalues 1,1,1; 9/3 = 3; Kaiser counts eigenvalues above 1: none"
+ },
+ "linkage": {
+  "names": [
+   "a",
+   "b",
+   "c"
+  ],
+  "rho": [
+   [
+    1,
+    0.9,
+    0.3
+   ],
+   [
+    0.9,
+    1,
+    0.5
+   ],
+   [
+    0.3,
+    0.5,
+    1
+   ]
+  ],
+  "merges": [
+   [
+    [
+     "a"
+    ],
+    [
+     "b"
+    ],
+    0.1
+   ],
+   [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "c"
+    ],
+    0.6
+   ]
+  ],
+  "clusters_08": [
+   [
+    "a",
+    "b"
+   ],
+   [
+    "c"
+   ]
+  ],
+  "participation_ratio_parts": {
+   "trace": 3.0,
+   "frobenius2": 5.3
+  },
+  "kaiser": 1,
+  "derivation": "distances ab 0.1, ac 0.7, bc 0.5: merge a,b at 0.1; then mean(0.7, 0.5) = 0.6. Sum of squared eigenvalues = squared Frobenius norm 3 + 2(0.81+0.09+0.25) = 5.3, PR = 9/5.3. Characteristic polynomial l^3-3l^2+1.85l-0.12: negative at 1, positive at 0.5, negative at 0, positive at 0.1: two roots below 1, Kaiser 1."
+ },
+ "deletion": {
+  "table": {
+   "m1": {
+    "s1": 1,
+    "s2": 2,
+    "s3": 3,
+    "s4": 4,
+    "s5": 5
+   },
+   "m2": {
+    "s1": 2,
+    "s2": 1,
+    "s3": 4,
+    "s4": 3,
+    "s5": null
+   },
+   "m3": {
+    "s1": 1,
+    "s2": null,
+    "s3": null,
+    "s4": 2,
+    "s5": 3
+   },
+   "m4": {
+    "s1": 7,
+    "s2": 7,
+    "s3": 7,
+    "s4": 7,
+    "s5": 7
+   }
+  },
+  "metrics": [
+   "m1",
+   "m2"
+  ],
+  "n_m1_m2": 4,
+  "rho_m1_m2": 0.6,
+  "excluded": {
+   "m3": "unknown on more than 20% of songs",
+   "m4": "constant"
+  },
+  "derivation": "m2 unknown on 1 of 5 (20%, kept); m3 on 2 of 5 (40%, excluded); m4 constant. m1 vs m2 on s1..s4: ranks 1,2,3,4 vs 2,1,4,3: d^2 sum 4, rho = 1 - 6*4/(4*15) = 0.6"
+ },
+ "mtmm": {
+  "songs": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "columns": {
+   "A1": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "A2": [
+    1,
+    2,
+    3,
+    5,
+    4
+   ],
+   "B1": [
+    3,
+    5,
+    1,
+    2,
+    4
+   ],
+   "B2": [
+    3,
+    5,
+    2,
+    1,
+    4
+   ]
+  },
+  "traits": {
+   "A1": "A",
+   "A2": "A",
+   "B1": "B",
+   "B2": "B"
+  },
+  "methods": {
+   "A1": "m1",
+   "A2": "m2",
+   "B1": "m1",
+   "B2": "m2"
+  },
+  "convergent_mean": 0.9,
+  "htmm_mean": -0.3,
+  "hthm_mean": -0.25,
+  "criteria": {
+   "c1": [
+    2,
+    2
+   ],
+   "c2": [
+    4,
+    4
+   ],
+   "c3": [
+    4,
+    4
+   ]
+  },
+  "c4": "not_estimable",
+  "derivation": "no ties: rho = 1 - sum d^2/20. A1-A2 2 -> 0.9; B1-B2 2 -> 0.9; A1-B1 22 -> -0.1; A2-B2 30 -> -0.5 (monomethod, mean -0.3); A1-B2 24 -> -0.2; A2-B1 26 -> -0.3 (heteromethod, mean -0.25). Each convergent 0.9 beats its two heteromethod and two monomethod neighbours. Two traits: criterion 4 not estimable."
+ },
+ "song_means": {
+  "records": [
+   {
+    "song": "s1",
+    "metric": "m",
+    "value": 1
+   },
+   {
+    "song": "s1",
+    "metric": "m",
+    "value": 3
+   },
+   {
+    "song": "s2",
+    "metric": "m",
+    "value": null
+   }
+  ],
+  "expected": {
+   "m": {
+    "s1": 2.0,
+    "s2": null
+   }
+  }
+ },
+ "levels_doc": {
+  "doc": {
+   "schema": "midigenesis.r6.validity_levels.v1",
+   "song_id": "t1",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "song": {
+    "repetition": {
+     "m.a": [
+      0.1,
+      0.2,
+      null
+     ]
+    }
+   }
+  },
+  "rows": [
+   [
+    "t1",
+    0,
+    0.1
+   ],
+   [
+    "t1",
+    1,
+    0.2
+   ],
+   [
+    "t1",
+    2,
+    null
+   ]
+  ]
+ },
+ "matrix_docs": {
+  "docs": [
+   {
+    "schema": "midigenesis.r6.validity_matrix.v1",
+    "song_id": "t1",
+    "columns": [
+     "a",
+     "b"
+    ],
+    "song": {
+     "values": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "schema": "midigenesis.r6.validity_matrix.v1",
+    "song_id": "t1",
+    "columns": [
+     "a",
+     "b"
+    ],
+    "song": {
+     "values": [
+      3,
+      null
+     ]
+    }
+   }
+  ],
+  "table": {
+   "a": {
+    "t1": 2.0
+   },
+   "b": {
+    "t1": 2.0
+   }
+  }
+ }
+}
