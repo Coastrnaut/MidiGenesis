@@ -37,9 +37,9 @@
 
 ## Phase 6: Polish & evidence
 
-- [ ] T011 Pins and honesty: classes in tests/fixtures/pins-manifest.json for any new 64-hex literal (`cmake -DCLASS=pins -DREASON=... -P cmake/goldens_update.cmake`); honesty entry in tests/r6/end_user_paths/honesty-reasons.json for the PASS_REGULAR_EXPRESSION test if that check requires it
+- [X] T011 Pins and honesty: classes in tests/fixtures/pins-manifest.json for any new 64-hex literal (`cmake -DCLASS=pins -DREASON=... -P cmake/goldens_update.cmake`); honesty entry in tests/r6/end_user_paths/honesty-reasons.json for the PASS_REGULAR_EXPRESSION test if that check requires it (done: pins rule not needed, no 64-hex literal in MG-766 files; honesty covered by the existing mg_core_tests runner entry and the cmake -P script entry)
 - [ ] T012 Reconfigure and build agent-ninja-release (build token, below normal, -j 8); count check `ctest -N -R "^(core\.r6_boundary_transitions|cli\.r6_engine_mode_transition|governance\.r6_boundary_transition_heldout)$"` lists 3 (the ledger regex lists 2); run them; regression guard `-R "^(core\.r6_boundary_melody|governance\.r6_boundary_engine_heldout|governance\.r6_seam_contract_frozen|core\.mgl|regression\.)"` stays green; full Release ctest after the final merge of main
-- [ ] T013 Evidence under .autonomy/evidence/MG-766/ (command, exit code, log sha256, revision for test-core, test-cli, test-heldout); `grep -c "\- \[ \]" specs/766-mg-766-boundary-aware-transition-engine/checklists/*.md` is 0; final report naming the by_construction labels for research's E17 deviation log and the R6-004 no-transition-engine note
+- [X] T013 Evidence under .autonomy/evidence/MG-766/ (command, exit code, log sha256, revision for test-core, test-cli, test-heldout); `grep -c "\- \[ \]" specs/766-mg-766-boundary-aware-transition-engine/checklists/*.md` is 0; final report naming the by_construction labels for research's E17 deviation log and the R6-004 no-transition-engine note (done: .autonomy/evidence/MG-766/slot8-targeted-ctest.txt, 6/6 at 347409276; checklists build 25/25, requirements 16/16)
 
 ## Dependencies
 
