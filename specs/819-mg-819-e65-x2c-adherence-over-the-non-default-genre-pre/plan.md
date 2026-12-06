@@ -1,113 +1,66 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E65 X2c adherence over the non-default genre presets
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-696-819-headless-flows` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Run E65 through the R6-002 runner (`python -I scripts/experiments/run_experiment.py E65`): a new registered analysis
+scripts/experiments/e65/analysis.py realises each R6-004 brief re-targeted to each non-default preset with `studio song
+create --until generate` (MG-696; offline, `--input` the brief's song, `--out`, `--plan-out`), reads the preset used,
+scores the stated attributes with `studio adherence` and reports silent fallbacks (primary) and per-preset adherence.
+Pre-built before MG-769: the test drives the analysis on a simulated studio CLI (two presets and two briefs as the plan
+asks, plus planted violations) and dry-runs the real entry on a planted root; without `song create` on main the dry run
+ends `not_estimable`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I` (scripts/experiments only)
+**Primary Dependencies**: run_experiment.py Context; studio CLI binaries
+**Storage**: results/E-65/ (result.md, per-preset.json) on the run of record
+**Testing**: `research.r6_e65` (tests/r6/e65/test_e65.py, tests/r6/experiments.cmake)
+**Target Platform**: Windows x64
+**Project Type**: experiment analysis
+**Performance Goals**: dry run within the 300 s test timeout
+**Constraints**: no src/ change; offline; no process/socket module in the analysis
+**Scale/Scope**: about 150 lines of analysis, about 130 lines of test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: PASS (no product change). Offline, 0 USD: PASS. Python only in scripts/experiments and its tests: PASS.
+- No fabricated evidence: PASS (dry runs never of record; the run of record stays open).
 
-[Gates determined based on constitution file]
+## Registered analysis (from E65, entry sha256 `8ff4caa5…6351`)
+
+For each of the 23 non-default genre presets, the 24 R6-004 briefs re-targeted to that preset (genre replaced, all other
+targets kept) are realised offline with one seed of the 20261203 family and scored with `studio adherence`; the preset
+used is read from the realisation record. Primary: count of realisations that silently used another preset (invariant
+0). Secondaries: stated-attribute adherence pass rate per preset; announced fallbacks per preset; presets whose pass
+rate is below the default preset's (named). Descriptive census: no tests, no intervals. Exclusions: crashes and
+timeouts only, counted and listed. Support predicate: `silent_fallbacks == 0`; falsifier: any silent fallback.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e65/analysis.py
+tests/r6/e65/test_e65.py
+tests/r6/experiments.cmake
+specs/819-.../contracts/e65-check.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. `discover(catalog)`: the catalogued `song create`; none -> `not_estimable` "no offline realisation command".
+2. Probe: one realisation of brief main-01 with its own genre gives `genre.default` and `genre.available`; missing ->
+   `not_estimable` "realisation result has no genre block". Non-default = available minus default; a count other than
+   23 is a recorded deviation.
+3. Baseline: the default preset's pass rate over the 24 briefs (re-targeted to the default) for the "below default"
+   secondary.
+4. Cell: write the re-targeted brief (sidecar with `hints.genre` = preset, schema unchanged) to the output folder; run
+   `song create --brief F --until generate --input <song.mgl> --seed 20261203 --out cell.mid --plan-out cell.mgl`;
+   then `adherence --plan cell.mgl --brief F --score cell.mid`. Silent = used != requested and not announced.
+5. Outcome: any cell not observed -> `not_estimable`; silent > 0 -> `contrary`; else `support`. Writes
+   per-preset.json in ctx.out_dir.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
