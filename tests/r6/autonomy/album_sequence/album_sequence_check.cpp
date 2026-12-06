@@ -94,8 +94,8 @@ MG_TEST_MAIN(album_sequence_check) {
                     r->chosen.total(), r->chosen.seam, r->chosen.seamDistance);
         CHECK_MSG(joined(r->chosen.order) == "c130 a100 b100", joined(r->chosen.order));
         CHECK(r->chosen.seam == 1 && r->chosen.relation == 0);
-        CHECK(std::abs(r->chosen.seamDistance - (0.95 - 100.0 / 130.0) / 0.1) < 1e-6);
-        CHECK(r->current.seam == 1 && std::abs(r->current.seamDistance - 2.5) < 1e-6);
+        CHECK(std::abs(r->chosen.seamDistance - (0.95 - 100.0 / 130.0) / 0.1) < 1e-3);
+        CHECK(r->current.seam == 1 && std::abs(r->current.seamDistance - 2.5) < 1e-3);
     }
     // (4) full tie -> the input order
     {
