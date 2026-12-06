@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-730 (R6-199) Metric validity surfaces: studio, MCP catalog and GUI tooltip. Why: theme T2 (Research instruments in CLI and MCP); informs paper reasons C13-R1 (moves no claim reason). Who: the person using the MidiGenesis studio GUI. What must be true when done: the validity status is visible wherever a metric value is shown (C13-R1). Acceptance scenarios: every metric's card appears in the studio output, the MCP catalog and the tooltip with identical text; a metric marked `unchecked` shows `unchecked` everywhere. Failure that must be detectable: a surface shows a status that differs from the registry card, or omits it."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Does the GUI change beyond text? → A: Tooltip text only in the existing evaluation view (Compare metrics); keyboard focus shows the same text; no colour-only cue.
+- Q: Where does the command live? → A: A studio handler file collected by the studio_*.cpp glob; no CMake edit.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The card of a metric on the command line (Priority: P1)
@@ -92,9 +100,9 @@ the card text and moves keyboard focus to check the status line.
 - **FR-004**: Every metric row of `studio analyze seeds` MUST carry `evidence_status`.
 - **FR-005**: Every item of the MCP tool `metrics.catalog` MUST carry the required `card` object (same fields and
   text); the tool count is unchanged; the MCP goldens are regenerated for the changed tool definition.
-- **FR-006**: The Compare metrics view MUST put the card text in the metric cell's tooltip (first line) and accessible
+- **FR-006**: The Compare metrics view (the existing evaluation view; no new widget, text only) MUST put the card text in the metric cell's tooltip (first line) and accessible
   description, and show it in the status line when keyboard focus lands on a row; no colour-only cue.
-- **FR-007**: The command appears in the studio command catalog with its record (params, output schema, examples) and
+- **FR-007**: The command is a studio handler file picked up by the existing studio source glob (no build-file edit); it appears in the studio command catalog with its record (params, output schema, examples) and
   the generated catalog page is regenerated.
 - **FR-008**: Offline only, zero outbound connections, 0 USD; CLI and MCP surfaces stay Qt-free; the card text
   function lives in the Qt-free core.
