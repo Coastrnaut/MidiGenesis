@@ -75,9 +75,13 @@ CatalogInfo metricCardCatalog() {
             "evidence_status": {"type": "string", "enum": ["checked", "literature-only", "unchecked"]},
             "reference": {"type": "string"}, "known_failure_modes": {"type": "string"},
             "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]}, "text": {"type": "string"}}},
-        "relations": {"type": "array", "items": {"type": "object", "required": ["relation", "kind", "map", "tolerance", "reason"]}},
+        "relations": {"type": "array", "items": {"type": "object", "required": ["relation", "kind", "map", "tolerance", "reason"], "properties": {
+            "relation": {"type": "string"}, "kind": {"type": "string"}, "map": {"type": "string"}, "tolerance": {"type": "number"},
+            "reason": {"type": "string"}}}},
         "count": {"type": "integer", "minimum": 0},
-        "cards": {"type": "array", "items": {"type": "object", "required": ["schema", "id", "family", "kind", "card", "relations"]}}}})json");
+        "cards": {"type": "array", "items": {"type": "object", "required": ["schema", "id", "family", "kind", "card", "relations"], "properties": {
+            "schema": {"type": "string"}, "id": {"type": "string"}, "family": {"type": "string"}, "kind": {"type": "string"},
+            "card": {"type": "object"}, "relations": {"type": "array", "items": {"type": "object"}}}}}}})json");
     c.sideEffect = "read";  // registry data only; writes nothing
     c.baseRevision = "none";
     c.examples = {{{"studio", "metrics", "card", "harmony.scale_alignment", "--json"}, 0,

@@ -1012,6 +1012,29 @@ Output schema (`result`):
     },
     "cards": {
       "items": {
+        "properties": {
+          "card": {
+            "type": "object"
+          },
+          "family": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "relations": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
         "required": [
           "schema",
           "id",
@@ -1039,6 +1062,23 @@ Output schema (`result`):
     },
     "relations": {
       "items": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "number"
+          }
+        },
         "required": [
           "relation",
           "kind",
