@@ -127,7 +127,8 @@ above 0.25 upheld) and the TENSION x ENERGY interaction coefficient from a 3x3 a
 - **FR-006**: The pre-named fallback (sign test of rho above 0.9 per parameter, intersection-union) is used only when
   the runner activates it because a registered method is not validated.
 - **FR-007**: Only pre-declared technical failures are excluded; each is counted and listed.
-- **FR-008**: The per-song table (parameter, song, rho, dead zones) is written as per-song.json beside the result.
+- **FR-008**: The per-song table (parameter, song, rho, dead zones) is written as per-song.json beside the result;
+  on the run of record both live in docs/lab/engineering/rounds/round6/results/E-03/ (result.md, per-song.json).
 - **FR-009**: No provider, no network, 0 USD; the R6-004 holdout is never read.
 
 ### Key Entities
