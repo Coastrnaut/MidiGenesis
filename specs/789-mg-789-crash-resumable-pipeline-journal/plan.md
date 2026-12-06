@@ -41,8 +41,9 @@ uninterrupted one
 - Journal writer: append `json.dumps(record, sort_keys=True, separators=(",", ":"))` plus LF, flush, fsync; the
   checksum is sha256 of the same serialization without `checksum`.
 - Stage inputs hash: sha256 of the canonical JSON `{stage, registry_sha256, plan_sha256, upstream}` where `upstream` is
-  the list of every earlier stage's output hashes in order (the `plan` stage uses the registry, experiments and fixture
-  manifest hashes instead of plan_sha256).
+  the list of output hashes of the stages it reads, in order: the plan and the entry's dependencies for an entry stage,
+  every earlier stage for `summary` and `bundle` (the `plan` stage uses the registry, experiments and fixture manifest
+  hashes instead of plan_sha256). The prefix rule below still re-runs every later stage after the first re-run one.
 - Fresh run: for each stage, `start` record, run the stage, `done` record with outputs and status.
 - Resume: read and verify records; the reused prefix ends at the first stage without a verified `done` record, with a
   different inputs hash or with a mismatching output; a stage whose entry folder holds files not listed in its `done`

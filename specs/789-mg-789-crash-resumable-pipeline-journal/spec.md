@@ -41,8 +41,10 @@ was produced; write-ahead logging practice: a record is complete only when its c
   completion. A record holds its sequence number, event (`start` or `done`), stage, the sha256 of the stage's inputs,
   for `done` the sha256 of every output file (paths relative to the run folder) and the stage's status, and a checksum
   (sha256 of the record's canonical JSON without the checksum).
-- **Stage inputs hash**: sha256 over the stage name, the registry sha256, the plan sha256 and the outputs of every
-  earlier stage, so a change upstream changes every later stage's inputs.
+- **Stage inputs hash**: sha256 over the stage name, the registry sha256, the plan sha256 and the outputs of the stages
+  it reads: for an entry stage the plan and its dependencies' outputs, for `summary` and `bundle` every earlier stage.
+  Reuse stops at the first stage that cannot be reused and every later stage re-runs (stage order), so a change
+  upstream re-runs every later stage.
 - **Torn record**: a last journal line that has no line end, does not parse or whose checksum does not verify (the
   process stopped while writing it).
 - **Atomic write**: write to a temporary file in the same folder, flush, fsync, rename over the target.
@@ -123,7 +125,8 @@ and checks the target is either absent or the previous complete version, and tha
 ### Edge Cases
 
 - `--resume` with `--out`, `--dry-run` or `--rerun-all`: exit 2 (usage).
-- `--resume` on a folder without a journal or without plan.json: exit 3 (io).
+- `--resume` on a folder without a journal: exit 3 (io). A journal without plan.json (killed before the plan was
+  written; a fresh run creates the empty journal first) re-runs the plan stage.
 - A registry or experiment-list change since the killed run: the plan stage's inputs differ, so every stage re-runs.
 - An empty journal (killed before the first record): every stage runs.
 

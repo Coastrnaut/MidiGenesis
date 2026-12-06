@@ -8,7 +8,7 @@ python -I scripts/experiments/evidence.py run-all --resume <run-dir> (--bin-root
 |---|---|
 | 0 | done; the summary on stdout carries `outcome` (`complete`, `run_failed`, `entry_hash_mismatch`, `selfcheck_failed`, or `stale_journal` when a record before the last is damaged) |
 | 2 | usage: `--resume` with `--out`, `--dry-run` or `--rerun-all`; no binaries |
-| 3 | io: the folder, its journal.jsonl or its plan.json is missing |
+| 3 | io: the folder or its journal.jsonl is missing (a missing plan.json re-runs the plan stage) |
 | 5 | validation: malformed registry |
 
 Test-only (hidden): `--test-no-verify` (reuse completed stages without checking output hashes),

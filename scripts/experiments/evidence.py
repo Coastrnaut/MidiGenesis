@@ -746,8 +746,8 @@ def run_all(root: Path, reg: dict, a) -> dict:
     p = plan(root, reg, a.only, a.rerun_all)
     if a.resume:
         out = Path(a.resume).resolve()
-        if not (out / "plan.json").is_file():
-            raise Fail(EXIT_IO, f"{out.name} has no plan.json")
+        if not (out / "journal.jsonl").is_file():  # plan.json may be missing: the plan stage then re-runs
+            raise Fail(EXIT_IO, f"{out.name} has no journal.jsonl")
     else:
         head = (git(root, "rev-parse", "--short=10", "HEAD") or "nogit").strip()
         if a.out:
@@ -760,6 +760,7 @@ def run_all(root: Path, reg: dict, a) -> dict:
         if out.exists() and any(out.iterdir()):
             raise Fail(EXIT_IO, f"output folder {out.name} exists and is not empty")
         out.mkdir(parents=True, exist_ok=True)
+        (out / "journal.jsonl").touch()  # an empty journal: a run killed before its first record still resumes
     journal = Journal(out, bool(a.resume), not a.test_no_verify)
     if journal.stale:
         return {"schema": SUMMARY_SCHEMA, "run_id": out.name, "outcome": "stale_journal", "reason": journal.stale}
