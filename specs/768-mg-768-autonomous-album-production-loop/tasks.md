@@ -54,3 +54,8 @@ T006 and T008 (different test files) can be written together after T005; T010 an
 ## Implementation strategy
 
 MVP is US1 (album checks recorded); US2 adds the locality guarantee that the acceptance names; US3 makes it an E31/E32 command.
+
+## Phase 7: Convergence
+
+- [ ] T016 Add the album-level `budget_seconds` stop rule (session-clock seconds summed over the track loops, checked after `budget_requests`; a repair gets what is left of the album seconds) in src/composer/autonomous_album.cpp and a stop-rule case in tests/r6/autonomy/album/auto_album_loop_check.cpp per FR-005 (partial)
+- [ ] T017 Report relations, seams and duplicates as `not_applicable` in the album check report of an album with fewer than 2 tracks in src/composer/autonomous_album.cpp and assert it in the 1-track case of tests/r6/autonomy/album/auto_album_loop_check.cpp per spec Edge Cases and T006 (partial)
