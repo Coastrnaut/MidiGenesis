@@ -17,7 +17,8 @@
 //
 // Exit codes: 0 ok / valid, 1 violations or an internal error (nothing on stdout, reason on stderr), 2 usage error
 // (and the exit codes 2 of lint and extend). Environment: MG_LEDGER_PATH, MG_PLAN_PATH, MG_ID_MAP_PATH;
-// MG_LEDGER_NOW fixes the written time (tests only).
+// MG_LEDGER_NOW fixes the written time and MG_LEDGER_FROZEN_REV the commit lint's frozen-spec part reads instead of
+// HEAD (tests only).
 // Option parsing follows argparse for the documented spellings (`--opt VALUE`, `--opt=VALUE`, options between
 // positionals); argparse's prefix abbreviations are not reproduced (plan A3).
 #include "commands.h"
