@@ -153,7 +153,7 @@ std::vector<std::string> recount(const mg::Composition& in, const mg::Compositio
         if (c == "pitch_order") {
             int el = 0, pitchChanged = 0;
             for (const auto& t : in.tracks)
-                if (t.role != mg::TrackRole::Drums && t.channel != 9 && t.notes.size() >= 2) el += static_cast<int>(t.notes.size());
+                if (t.role != mg::TrackRole::Drums && t.role != mg::TrackRole::Percussion && t.channel != 9 && t.notes.size() >= 2) el += static_cast<int>(t.notes.size());
             std::map<int, std::multiset<int>> before, after;
             for (int id : units) {
                 const auto& x = a.at(static_cast<mg::StableId>(id));

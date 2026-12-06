@@ -191,8 +191,8 @@ Planting motifRecurrence(const Composition& in, Composition& out, const Construc
     return p;
 }
 
-// MG-287's degradation predicate: not a drums-role track, not channel 10, at least two notes.
-bool shuffleTrack(const Track& t) { return t.role != TrackRole::Drums && t.channel != kPercussionChannel && t.notes.size() >= 2; }
+// MG-287 degradation predicate (not a drums or percussion role, not channel 10, at least two notes).
+bool shuffleTrack(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != kPercussionChannel && t.notes.size() >= 2; }
 
 Planting pitchOrder(const Composition& in, Composition& out, const ConstructRequest& r) {
     Planting p;

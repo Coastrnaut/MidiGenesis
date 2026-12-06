@@ -39,4 +39,4 @@ Parallel: T003 and T006/T007 are different files and can be written together aft
 
 ## Phase 7: Convergence
 
-- [ ] T012 Exclude percussion-role tracks from pitch_order in src/analysis/transform_suite_constructs.cpp (degrade must stay unchanged on the calibration set and main songs) per Edge Cases "drum tracks never changed" (partial)
+- [X] T012 Exclude percussion-role tracks from pitch_order in src/analysis/transform_suite_constructs.cpp (degrade must stay unchanged on the calibration set and main songs) per Edge Cases "drum tracks never changed" (partial)
