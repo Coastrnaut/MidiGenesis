@@ -1,0 +1,64 @@
+{
+ "cases": [
+  {
+   "args": {
+    "k": 81,
+    "n": 263
+   },
+   "expect": {
+    "high": 0.3662095769828,
+    "low": 0.2552885198782743
+   },
+   "name": "k81_n263"
+  },
+  {
+   "args": {
+    "k": 15,
+    "n": 148
+   },
+   "expect": {
+    "high": 0.16048724172330803,
+    "low": 0.06238639953073628
+   },
+   "name": "k15_n148"
+  },
+  {
+   "args": {
+    "k": 0,
+    "n": 20
+   },
+   "expect": {
+    "high": 0.16112515805281938,
+    "low": 0.0
+   },
+   "name": "k0_n20"
+  },
+  {
+   "args": {
+    "k": 20,
+    "n": 20
+   },
+   "expect": {
+    "high": 1.0,
+    "low": 0.8388748419471803
+   },
+   "name": "k20_n20"
+  },
+  {
+   "args": {
+    "k": 40,
+    "n": 80
+   },
+   "expect": {
+    "high": 0.6070258491388029,
+    "low": 0.3929741508611971
+   },
+   "name": "k40_n80"
+  }
+ ],
+ "function": "wilson",
+ "id": "wilson_ci",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}

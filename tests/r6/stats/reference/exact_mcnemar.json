@@ -1,0 +1,93 @@
+{
+ "cases": [
+  {
+   "args": {
+    "b": 9,
+    "c": 2
+   },
+   "expect": {
+    "p": 0.0654296875
+   },
+   "name": "b9_c2_two_sided"
+  },
+  {
+   "args": {
+    "alternative": "greater",
+    "b": 9,
+    "c": 2
+   },
+   "expect": {
+    "p": 0.03271484375
+   },
+   "name": "b9_c2_greater"
+  },
+  {
+   "args": {
+    "b": 5,
+    "c": 5
+   },
+   "expect": {
+    "p": 1.0
+   },
+   "name": "b5_c5_two_sided"
+  },
+  {
+   "args": {
+    "alternative": "greater",
+    "b": 5,
+    "c": 5
+   },
+   "expect": {
+    "p": 0.623046875
+   },
+   "name": "b5_c5_greater"
+  },
+  {
+   "args": {
+    "b": 0,
+    "c": 7
+   },
+   "expect": {
+    "p": 0.015625
+   },
+   "name": "b0_c7_two_sided"
+  },
+  {
+   "args": {
+    "alternative": "greater",
+    "b": 0,
+    "c": 7
+   },
+   "expect": {
+    "p": 1.0
+   },
+   "name": "b0_c7_greater"
+  },
+  {
+   "args": {
+    "b": 12,
+    "c": 3
+   },
+   "expect": {
+    "p": 0.03515625
+   },
+   "name": "b12_c3_two_sided"
+  },
+  {
+   "args": {
+    "alternative": "greater",
+    "b": 12,
+    "c": 3
+   },
+   "expect": {
+    "p": 0.017578125
+   },
+   "name": "b12_c3_greater"
+  }
+ ],
+ "function": "mcnemar_exact",
+ "id": "exact_mcnemar",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}
