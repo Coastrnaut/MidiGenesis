@@ -11,5 +11,5 @@ then key order, LF; sha256 hex of that text is the table hash recorded in the ge
 Card JSON (as shown by `studio metrics card`, MG-730): `relations: [{relation, kind, map, tolerance, reason}]`.
 
 Validation messages (one per defect): `<id>/<relation>: unknown metric id`, `... unknown relation`, `... unknown kind
-<k>`, `... equivariant without map`, `... known-change without direction`, `... missing reason`, `... duplicate
+<k>`, `... equivariant without map`, `... known-change without direction`, `... missing reason`, `... negative tolerance`, `... duplicate
 declaration`, `<id>/<relation>: missing declaration`.
