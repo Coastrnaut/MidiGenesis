@@ -96,7 +96,11 @@ tests/fixtures/pins-manifest.json            (classes of the new files)
 
 ## Known issues
 
-None.
+- Analyze MEDIUM U1: the reference part re-runs the MG-705 power test (own timeout 900 s); measured during implement,
+  and if too slow the reference part records the power test's status from a faster check instead.
+- Analyze LOW F1: the refusal is written `not_run: method_not_validated: ...` (outcome plus reason) in the contract and
+  as the bare `reason` in US3; the same result.json.
+- Analyze LOW C1: T001 (README) maps to no FR (documentation).
 
 ## Complexity Tracking
 
