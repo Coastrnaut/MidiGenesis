@@ -11,7 +11,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | formula | per boundary B: abs(pitch of the first melody note in [B, end of the section after) - pitch of the last melody note in [start of the section before, B)); normalised min(1, raw / 12); boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md) |
 | units | semitones |
 | scope | song (section boundaries) |
-| direction | a larger melodic leap across the section boundary |
+| direction | a larger melodic leap across the section boundary (descriptor; no sourced target band) |
 | unknown when | no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary) |
 | source | boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores |
 
@@ -19,7 +19,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 
 | field | value |
 |---|---|
-| construct | estimates: a larger melodic leap across the section boundary |
+| construct | estimates: a larger melodic leap across the section boundary (descriptor; no sourced target band) |
 | evidence status | unchecked |
 | reference | no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores |
 | known failure modes | none recorded (no validity check) |

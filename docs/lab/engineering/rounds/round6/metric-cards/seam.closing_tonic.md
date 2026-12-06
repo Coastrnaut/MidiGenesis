@@ -11,7 +11,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | formula | per boundary B: 1 when the last melody note before B has the tonic pitch class of the notes_only key (MG-736), else 0; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md) |
 | units | share of boundaries |
 | scope | song (section boundaries) |
-| direction | more section ends close on the tonic |
+| direction | more section ends close on the tonic (by_construction for the MG-760 arm) |
 | unknown when | no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary) |
 | source | boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores |
 
@@ -19,7 +19,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 
 | field | value |
 |---|---|
-| construct | estimates: more section ends close on the tonic |
+| construct | estimates: more section ends close on the tonic (by_construction for the MG-760 arm) |
 | evidence status | unchecked |
 | reference | no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores |
 | known failure modes | none recorded (no validity check) |
