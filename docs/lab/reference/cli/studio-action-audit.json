@@ -1,0 +1,2029 @@
+{
+  "experiments": [
+    {
+      "command": "reproduce",
+      "coverage": "studio",
+      "entry": "E02",
+      "program": "studio",
+      "span": "studio reproduce",
+      "value": "reproduce"
+    },
+    {
+      "command": "adherence",
+      "coverage": "studio",
+      "entry": "E02",
+      "program": "studio",
+      "span": "studio adherence",
+      "value": "adherence"
+    },
+    {
+      "command": "analyze",
+      "coverage": "studio",
+      "entry": "E02",
+      "program": "studio",
+      "span": "studio analyze",
+      "value": "analyze"
+    },
+    {
+      "command": "reproduce",
+      "coverage": "studio",
+      "entry": "E07",
+      "program": "studio",
+      "span": "studio reproduce",
+      "value": "reproduce"
+    },
+    {
+      "command": "song create",
+      "coverage": "planned",
+      "entry": "E42",
+      "program": "studio",
+      "span": "studio song create --until plan",
+      "value": "R6-064"
+    },
+    {
+      "command": "bench run",
+      "coverage": "studio",
+      "entry": "E46",
+      "program": "studio",
+      "span": "studio bench run",
+      "value": "bench run"
+    },
+    {
+      "command": "mgl fuzz",
+      "coverage": "planned",
+      "entry": "E49",
+      "program": "studio",
+      "span": "studio mgl fuzz --mode bytes",
+      "value": "R6-174"
+    },
+    {
+      "command": "mgl",
+      "coverage": "planned",
+      "entry": "E49",
+      "program": "studio",
+      "span": "midigenesis_ws studio mgl",
+      "value": "R6-174"
+    },
+    {
+      "command": "mgl repair",
+      "coverage": "planned",
+      "entry": "E50",
+      "program": "studio",
+      "span": "midigenesis_ws studio mgl repair|validate",
+      "value": "R6-175"
+    },
+    {
+      "command": "mgl validate",
+      "coverage": "planned",
+      "entry": "E50",
+      "program": "studio",
+      "span": "midigenesis_ws studio mgl repair|validate",
+      "value": "R6-175"
+    },
+    {
+      "command": "theory check",
+      "coverage": "planned",
+      "entry": "E51",
+      "program": "studio",
+      "span": "midigenesis_ws studio theory check",
+      "value": "R6-218"
+    },
+    {
+      "command": "theory key",
+      "coverage": "planned",
+      "entry": "E52",
+      "program": "studio",
+      "span": "midigenesis_ws studio theory key",
+      "value": "R6-218"
+    },
+    {
+      "command": "analyze",
+      "coverage": "studio",
+      "entry": "E59",
+      "program": "studio",
+      "span": "studio analyze",
+      "value": "analyze"
+    },
+    {
+      "command": "do",
+      "coverage": "studio",
+      "entry": "E60",
+      "program": "studio",
+      "span": "studio do",
+      "value": "do"
+    },
+    {
+      "command": "lab arm",
+      "coverage": "planned",
+      "entry": "E63",
+      "program": "studio",
+      "span": "studio lab arm",
+      "value": "R6-011"
+    },
+    {
+      "command": "adherence",
+      "coverage": "studio",
+      "entry": "E63",
+      "program": "studio",
+      "span": "studio adherence",
+      "value": "adherence"
+    },
+    {
+      "command": "analyze",
+      "coverage": "studio",
+      "entry": "E64",
+      "program": "studio",
+      "span": "studio analyze",
+      "value": "analyze"
+    },
+    {
+      "command": "adherence",
+      "coverage": "studio",
+      "entry": "E65",
+      "program": "studio",
+      "span": "studio adherence",
+      "value": "adherence"
+    }
+  ],
+  "generated_by": "mg_repo_check studio-action-audit --write (MG-694); do not edit",
+  "ia": [
+    {
+      "coverage": "none",
+      "id": "action:actionAbout",
+      "kind": "action",
+      "name": "About",
+      "task": "help",
+      "value": "help or about content; the same text is in docs/"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionAnnouncePosition",
+      "kind": "action",
+      "name": "Announce position",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionBackupNamed",
+      "kind": "action",
+      "name": "Create named backup",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionBackupNow",
+      "kind": "action",
+      "name": "Back up now",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionBackupStatus",
+      "kind": "action",
+      "name": "Backup status",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionCandidateDecisions",
+      "kind": "action",
+      "name": "Candidate decisions",
+      "task": "review",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionCommandPalette",
+      "kind": "action",
+      "name": "Command palette",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionCompose",
+      "kind": "action",
+      "name": "Compose (all options)",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionComposeWithAi",
+      "kind": "action",
+      "name": "Compose with AI",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionConnectAi",
+      "kind": "action",
+      "name": "Connect AI",
+      "task": "ai_setup",
+      "value": "R6-063"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionExportArchive",
+      "kind": "action",
+      "name": "Export portable archive",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionExportAssistant",
+      "kind": "action",
+      "name": "Guided export",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionExportBundle",
+      "kind": "action",
+      "name": "Export bundle",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionExportProductionMidi",
+      "kind": "action",
+      "name": "Export production MIDI",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionExtensions",
+      "kind": "action",
+      "name": "Extensions",
+      "task": "settings",
+      "value": "extensions run inside the studio host only"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionFocusEditor",
+      "kind": "action",
+      "name": "Focus on editor",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionFoldBottom",
+      "kind": "action",
+      "name": "Fold bottom panels",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionFoldLeft",
+      "kind": "action",
+      "name": "Fold left panels",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionFoldRight",
+      "kind": "action",
+      "name": "Fold right panels",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionFollowPlayhead",
+      "kind": "action",
+      "name": "Follow playhead",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionGenerateExtension",
+      "kind": "action",
+      "name": "Generate with extension",
+      "task": "create",
+      "value": "extensions run inside the studio host only"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionGuidedTour",
+      "kind": "action",
+      "name": "Guided tour",
+      "task": "help",
+      "value": "help or about content; the same text is in docs/"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionImportArchive",
+      "kind": "action",
+      "name": "Import portable archive",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionKeyboardReference",
+      "kind": "action",
+      "name": "Keyboard reference",
+      "task": "help",
+      "value": "help or about content; the same text is in docs/"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionKeyboardShortcuts",
+      "kind": "action",
+      "name": "Keyboard shortcuts",
+      "task": "settings",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionMakeVariations",
+      "kind": "action",
+      "name": "Make variations",
+      "task": "review",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionMergeFromBranch",
+      "kind": "action",
+      "name": "Merge from branch",
+      "task": "review",
+      "value": "branch merge"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionMidiDevices",
+      "kind": "action",
+      "name": "MIDI devices",
+      "task": "settings",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionMidiPanic",
+      "kind": "action",
+      "name": "MIDI panic",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionNew",
+      "kind": "action",
+      "name": "New",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionNewSong",
+      "kind": "action",
+      "name": "New song wizard",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionNextBar",
+      "kind": "action",
+      "name": "Next bar",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionNextPanel",
+      "kind": "action",
+      "name": "Next panel",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionOpen",
+      "kind": "action",
+      "name": "Open",
+      "task": "song",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionOpenAnalysisWindow",
+      "kind": "action",
+      "name": "Analysis window",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionOpenEditorWindow",
+      "kind": "action",
+      "name": "Editor window",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionPlay",
+      "kind": "action",
+      "name": "Play/Pause",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionPlayExternal",
+      "kind": "action",
+      "name": "Play on external MIDI device",
+      "task": "settings",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionPreviousBar",
+      "kind": "action",
+      "name": "Previous bar",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionPreviousPanel",
+      "kind": "action",
+      "name": "Previous panel",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionPromoteCandidate",
+      "kind": "action",
+      "name": "Promote candidate",
+      "task": "review",
+      "value": "branch promote"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionQuit",
+      "kind": "action",
+      "name": "Quit",
+      "task": "song",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionRecord",
+      "kind": "action",
+      "name": "Record",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionRecordArm",
+      "kind": "action",
+      "name": "Record arm",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionRedo",
+      "kind": "action",
+      "name": "Redo",
+      "task": "edit",
+      "value": "revision restore"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionReducedMotion",
+      "kind": "action",
+      "name": "Reduce motion",
+      "task": "settings",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "planned",
+      "id": "action:actionRegenerate",
+      "kind": "action",
+      "name": "Regenerate selection",
+      "task": "edit",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionRegisterPlanner",
+      "kind": "action",
+      "name": "Register planner",
+      "task": "arrange",
+      "value": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionResetLayout",
+      "kind": "action",
+      "name": "Reset layout",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionRestoreBackup",
+      "kind": "action",
+      "name": "Restore backup as new workspace",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionRestoreVersion",
+      "kind": "action",
+      "name": "Restore version",
+      "task": "review",
+      "value": "revision restore"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionRetrySave",
+      "kind": "action",
+      "name": "Retry save",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionReturnToStart",
+      "kind": "action",
+      "name": "Return to start",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionSave",
+      "kind": "action",
+      "name": "Save",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionSaveLayout",
+      "kind": "action",
+      "name": "Save layout",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionSaveRecoveryCopy",
+      "kind": "action",
+      "name": "Save recovery copy",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionSearchHistory",
+      "kind": "action",
+      "name": "Search history",
+      "task": "review",
+      "value": "history search"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionSettings",
+      "kind": "action",
+      "name": "Settings",
+      "task": "settings",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionStartScreen",
+      "kind": "action",
+      "name": "Start screen",
+      "task": "create",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionStop",
+      "kind": "action",
+      "name": "Stop",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionStorageCleanup",
+      "kind": "action",
+      "name": "Storage and clean-up",
+      "task": "settings",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionSwitchBranch",
+      "kind": "action",
+      "name": "Switch branch",
+      "task": "review",
+      "value": "branch switch"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionThemeDark",
+      "kind": "action",
+      "name": "Dark theme",
+      "task": "settings",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionThemeHighContrast",
+      "kind": "action",
+      "name": "High contrast",
+      "task": "settings",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionThemeLight",
+      "kind": "action",
+      "name": "Light theme",
+      "task": "settings",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionThemeSystem",
+      "kind": "action",
+      "name": "Follow system theme",
+      "task": "settings",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionTranscriptControls",
+      "kind": "action",
+      "name": "Transcripts",
+      "task": "settings",
+      "value": "transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionTransportLoop",
+      "kind": "action",
+      "name": "Loop",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionTransportToStart",
+      "kind": "action",
+      "name": "Return to start (Studio 2.0 duplicate)",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionUndo",
+      "kind": "action",
+      "name": "Undo",
+      "task": "edit",
+      "value": "revision restore"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:CommandPalette",
+      "kind": "dialog",
+      "name": "Command palette",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:CompositionWizard",
+      "kind": "dialog",
+      "name": "New composition",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:ConsentDialog",
+      "kind": "dialog",
+      "name": "Consent",
+      "task": "ai_setup",
+      "value": "R6-063"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:ExportAssistantDialog",
+      "kind": "dialog",
+      "name": "Guided export",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:ExtensionsDialog",
+      "kind": "dialog",
+      "name": "Extensions",
+      "task": "settings",
+      "value": "extensions run inside the studio host only"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:GuidedTourDialog",
+      "kind": "dialog",
+      "name": "Guided tour",
+      "task": "help",
+      "value": "help or about content; the same text is in docs/"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:HistorySearchDialog",
+      "kind": "dialog",
+      "name": "Search history",
+      "task": "review",
+      "value": "history search"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:KeyboardReferenceDialog",
+      "kind": "dialog",
+      "name": "Keyboard reference",
+      "task": "help",
+      "value": "help or about content; the same text is in docs/"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:KeyboardShortcutsDialog",
+      "kind": "dialog",
+      "name": "Keyboard shortcuts",
+      "task": "settings",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:MergeDialog",
+      "kind": "dialog",
+      "name": "Merge from branch",
+      "task": "review",
+      "value": "branch merge"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:MidiDevicesDialog",
+      "kind": "dialog",
+      "name": "MIDI devices",
+      "task": "settings",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:PayloadInspectorDialog",
+      "kind": "dialog",
+      "name": "Payload inspector",
+      "task": "ai_setup",
+      "value": "R6-063"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:ProviderHandoffDialog",
+      "kind": "dialog",
+      "name": "Provider hand-off",
+      "task": "create",
+      "value": "R6-063"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Choose a backup folder",
+      "kind": "dialog",
+      "name": "Choose a backup folder",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Choose a portable archive",
+      "kind": "dialog",
+      "name": "Choose a portable archive",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Export evaluation",
+      "kind": "dialog",
+      "name": "Export evaluation",
+      "task": "review",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Export into",
+      "kind": "dialog",
+      "name": "Export into",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Export portable archive",
+      "kind": "dialog",
+      "name": "Export portable archive (file)",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Export preview as MIDI",
+      "kind": "dialog",
+      "name": "Export preview as MIDI",
+      "task": "create",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Export production MIDI into",
+      "kind": "dialog",
+      "name": "Export production MIDI into",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Export production bundle into",
+      "kind": "dialog",
+      "name": "Export production bundle into",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Export song",
+      "kind": "dialog",
+      "name": "Export song",
+      "task": "song",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:FluidSynth library",
+      "kind": "dialog",
+      "name": "FluidSynth library",
+      "task": "settings",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Folder for the new song",
+      "kind": "dialog",
+      "name": "Folder for the new song",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Folder for the recovery copy",
+      "kind": "dialog",
+      "name": "Folder for the recovery copy",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:Load key file",
+      "kind": "dialog",
+      "name": "Load key file",
+      "task": "ai_setup",
+      "value": "R6-063"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QFileDialog:New song workspace folder",
+      "kind": "dialog",
+      "name": "New song workspace folder",
+      "task": "song",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Open project",
+      "kind": "dialog",
+      "name": "Open project",
+      "task": "song",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Save alternative as new song",
+      "kind": "dialog",
+      "name": "Save alternative as new song",
+      "task": "arrange",
+      "value": "saves a copy as a new song folder; headless: export the version and import it into a new directory"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Save project",
+      "kind": "dialog",
+      "name": "Save project",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:SoundFont",
+      "kind": "dialog",
+      "name": "SoundFont",
+      "task": "settings",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QInputDialog:Generate with extension",
+      "kind": "dialog",
+      "name": "Generate with extension",
+      "task": "create",
+      "value": "extensions run inside the studio host only"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QInputDialog:Named backup",
+      "kind": "dialog",
+      "name": "Named backup",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QInputDialog:Promote candidate",
+      "kind": "dialog",
+      "name": "Promote candidate (choose)",
+      "task": "review",
+      "value": "branch promote"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QInputDialog:Restore version",
+      "kind": "dialog",
+      "name": "Restore version (choose)",
+      "task": "review",
+      "value": "revision restore"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QInputDialog:Switch branch",
+      "kind": "dialog",
+      "name": "Switch branch (choose)",
+      "task": "review",
+      "value": "branch switch"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox",
+      "kind": "dialog",
+      "name": "Confirmations (general)",
+      "task": "edit",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:About MidiGenesis",
+      "kind": "dialog",
+      "name": "About MidiGenesis",
+      "task": "help",
+      "value": "help or about content; the same text is in docs/"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Backup status",
+      "kind": "dialog",
+      "name": "Backup status (message)",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Cancel run",
+      "kind": "dialog",
+      "name": "Cancel run",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Consent needed",
+      "kind": "dialog",
+      "name": "Consent needed",
+      "task": "ai_setup",
+      "value": "R6-063"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Delete composition",
+      "kind": "dialog",
+      "name": "Delete composition",
+      "task": "song",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Delete this request?",
+      "kind": "dialog",
+      "name": "Delete this request?",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Delete transcripts",
+      "kind": "dialog",
+      "name": "Delete transcripts",
+      "task": "settings",
+      "value": "transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Export portable archive",
+      "kind": "dialog",
+      "name": "Export portable archive (result)",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Import portable archive",
+      "kind": "dialog",
+      "name": "Import portable archive (result)",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QMessageBox:Promote candidate",
+      "kind": "dialog",
+      "name": "Promote candidate (confirm)",
+      "task": "review",
+      "value": "branch promote"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QMessageBox:Promote draft",
+      "kind": "dialog",
+      "name": "Promote draft",
+      "task": "create",
+      "value": "branch promote"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Recover",
+      "kind": "dialog",
+      "name": "Recover",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Remove candidates",
+      "kind": "dialog",
+      "name": "Remove candidates",
+      "task": "settings",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Replace the brief?",
+      "kind": "dialog",
+      "name": "Replace the brief?",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Reset choices",
+      "kind": "dialog",
+      "name": "Reset choices",
+      "task": "review",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Restore backup",
+      "kind": "dialog",
+      "name": "Restore backup (result)",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QMessageBox:Restore version",
+      "kind": "dialog",
+      "name": "Restore version (confirm)",
+      "task": "review",
+      "value": "revision restore"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Send again",
+      "kind": "dialog",
+      "name": "Send again",
+      "task": "review",
+      "value": "R6-063"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QMessageBox:Start a new composer session",
+      "kind": "dialog",
+      "name": "Start a new composer session",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:Unsaved changes",
+      "kind": "dialog",
+      "name": "Unsaved changes",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:QuickStartWizard",
+      "kind": "dialog",
+      "name": "New song wizard",
+      "task": "create",
+      "value": "R6-064"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:RegisterPlannerDialog",
+      "kind": "dialog",
+      "name": "Register planner",
+      "task": "arrange",
+      "value": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:SettingsWindow",
+      "kind": "dialog",
+      "name": "Settings window",
+      "task": "settings",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:StorageDialog",
+      "kind": "dialog",
+      "name": "Storage and clean-up",
+      "task": "settings",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "planned",
+      "id": "dialog:TakeReviewDialog",
+      "kind": "dialog",
+      "name": "Take review",
+      "task": "edit",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:TranscriptControlsDialog",
+      "kind": "dialog",
+      "name": "Transcripts",
+      "task": "settings",
+      "value": "transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in"
+    }
+  ],
+  "legacy": [
+    {
+      "command": "adherence",
+      "coverage": "studio",
+      "program": "midigenesis",
+      "value": "adherence"
+    },
+    {
+      "command": "aliases",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "analyze",
+      "coverage": "planned",
+      "program": "midigenesis",
+      "value": "R6-069"
+    },
+    {
+      "command": "av",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "batch",
+      "coverage": "planned",
+      "program": "midigenesis",
+      "value": "R6-070"
+    },
+    {
+      "command": "campaign",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "catalog",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "export",
+      "coverage": "planned",
+      "program": "midigenesis",
+      "value": "R6-069"
+    },
+    {
+      "command": "generate",
+      "coverage": "planned",
+      "program": "midigenesis",
+      "value": "R6-064"
+    },
+    {
+      "command": "judge flip",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "listen package",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "listen rank",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "mgl compile",
+      "coverage": "studio",
+      "program": "midigenesis",
+      "value": "plan apply"
+    },
+    {
+      "command": "mgl decompile",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply"
+    },
+    {
+      "command": "mgl format",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply"
+    },
+    {
+      "command": "mgl inspect",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply"
+    },
+    {
+      "command": "mgl patch",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply"
+    },
+    {
+      "command": "mgl registers",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply"
+    },
+    {
+      "command": "mgl revision",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply"
+    },
+    {
+      "command": "mgl validate",
+      "coverage": "studio",
+      "program": "midigenesis",
+      "value": "plan lint"
+    },
+    {
+      "command": "midi-export",
+      "coverage": "planned",
+      "program": "midigenesis",
+      "value": "R6-069"
+    },
+    {
+      "command": "pipeline",
+      "coverage": "planned",
+      "program": "midigenesis",
+      "value": "R6-070"
+    },
+    {
+      "command": "presets",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "preview",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "render",
+      "coverage": "planned",
+      "program": "midigenesis",
+      "value": "R6-069"
+    },
+    {
+      "command": "reproduce",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "strategies",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "validate",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+    },
+    {
+      "command": "album add-track",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "album check",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "album export",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "album history",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "album metrics",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "album sequence",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "album set",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "album show",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "command",
+      "coverage": "studio",
+      "program": "midigenesis_ws",
+      "value": "do"
+    },
+    {
+      "command": "compose",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-064"
+    },
+    {
+      "command": "create",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "export",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
+      "command": "health",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "history",
+      "coverage": "studio",
+      "program": "midigenesis_ws",
+      "value": "history list"
+    },
+    {
+      "command": "import",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "info",
+      "coverage": "studio",
+      "program": "midigenesis_ws",
+      "value": "info"
+    },
+    {
+      "command": "library forget",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "library list",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "library opened",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "library rebuild",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "library resolve",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "merge",
+      "coverage": "studio",
+      "program": "midigenesis_ws",
+      "value": "branch merge"
+    },
+    {
+      "command": "promote",
+      "coverage": "studio",
+      "program": "midigenesis_ws",
+      "value": "branch promote"
+    },
+    {
+      "command": "validate",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    }
+  ],
+  "mcp": [
+    {
+      "coverage": "mcp",
+      "matched": "arrangement.*",
+      "tool": "arrangement.apply",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "arrangement.*",
+      "tool": "arrangement.density",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "arrangement.*",
+      "tool": "arrangement.orchestrate",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "arrangement.*",
+      "tool": "arrangement.roles",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "arrangement.*",
+      "tool": "arrangement.sections",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "arrangement.*",
+      "tool": "arrangement.templates",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "arrangement.*",
+      "tool": "arrangement.transition",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "planned",
+      "matched": "candidate.*",
+      "tool": "candidate.create",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "planned",
+      "matched": "candidate.*",
+      "tool": "candidate.discard",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "planned",
+      "matched": "candidate.*",
+      "tool": "candidate.list",
+      "value": "R6-065"
+    },
+    {
+      "coverage": "studio",
+      "matched": "edit.apply",
+      "tool": "edit.apply",
+      "value": "edit apply"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "edit.*",
+      "tool": "edit.compare",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "edit.*",
+      "tool": "edit.preview",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "edit.*",
+      "tool": "edit.undo",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "engines.search",
+      "tool": "engines.search",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "studio",
+      "matched": "evaluate.adherence",
+      "tool": "evaluate.adherence",
+      "value": "adherence"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evaluate.*",
+      "tool": "evaluate.compare",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evaluate.*",
+      "tool": "evaluate.diagnose",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evaluate.*",
+      "tool": "evaluate.gate",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "planned",
+      "matched": "evaluate.metrics",
+      "tool": "evaluate.metrics",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evaluate.*",
+      "tool": "evaluate.uncertainty",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evolve.*",
+      "tool": "evolve.mutate",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evolve.*",
+      "tool": "evolve.operators",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evolve.*",
+      "tool": "evolve.rank",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evolve.*",
+      "tool": "evolve.recombine",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evolve.*",
+      "tool": "evolve.refine",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evolve.*",
+      "tool": "evolve.refine_keep",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "evolve.*",
+      "tool": "evolve.search",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "planned",
+      "matched": "export.*",
+      "tool": "export.audio_preview",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "matched": "export.*",
+      "tool": "export.midi",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "matched": "export.*",
+      "tool": "export.musicxml",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.apply",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.arpeggio",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.bass",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.chords",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.describe",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.drums",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.melody",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "generator.*",
+      "tool": "generator.run",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "guide.read",
+      "tool": "guide.read",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "harmony.*",
+      "tool": "harmony.apply",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "harmony.*",
+      "tool": "harmony.cadence",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "harmony.*",
+      "tool": "harmony.modulation",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "harmony.*",
+      "tool": "harmony.progression",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "harmony.*",
+      "tool": "harmony.substitute",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "harmony.*",
+      "tool": "harmony.voicing",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "melody.*",
+      "tool": "melody.apply_motif",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "melody.*",
+      "tool": "melody.constrained",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "melody.*",
+      "tool": "melody.counterpoint",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "melody.*",
+      "tool": "melody.motif",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "melody.*",
+      "tool": "melody.phrase",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "melody.*",
+      "tool": "melody.vary",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "planned",
+      "matched": "metrics.*",
+      "tool": "metrics.catalog",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "matched": "metrics.*",
+      "tool": "metrics.styles",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "studio",
+      "matched": "mgl.compile_candidate",
+      "tool": "mgl.compile_candidate",
+      "value": "plan diff"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "mgl.format",
+      "tool": "mgl.format",
+      "value": "MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form"
+    },
+    {
+      "coverage": "studio",
+      "matched": "mgl.lint",
+      "tool": "mgl.lint",
+      "value": "plan lint"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "mgl.registers",
+      "tool": "mgl.registers",
+      "value": "MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form"
+    },
+    {
+      "coverage": "studio",
+      "matched": "mgl.validate",
+      "tool": "mgl.validate",
+      "value": "plan lint"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "permissions.status",
+      "tool": "permissions.status",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "studio",
+      "matched": "plan.replay",
+      "tool": "plan.replay",
+      "value": "reproduce"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "rhythm.*",
+      "tool": "rhythm.accent",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "rhythm.*",
+      "tool": "rhythm.apply",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "rhythm.*",
+      "tool": "rhythm.drums",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "rhythm.*",
+      "tool": "rhythm.fill",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "rhythm.*",
+      "tool": "rhythm.groove",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "rhythm.*",
+      "tool": "rhythm.polyrhythm",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
+      "tool": "score.harmony",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
+      "tool": "score.motifs",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
+      "tool": "score.notes",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
+      "tool": "score.screen",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
+      "tool": "score.sections",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
+      "tool": "score.summary",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
+      "tool": "workspace.close_session",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
+      "tool": "workspace.list_projects",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
+      "tool": "workspace.open_project",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
+      "tool": "workspace.open_session",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
+      "tool": "workspace.quota",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    }
+  ],
+  "schema": "mg.studio.action_audit/1",
+  "summary": {
+    "coverage": {
+      "experiments": {
+        "planned": 8,
+        "studio": 10
+      },
+      "ia": {
+        "none": 83,
+        "planned": 35,
+        "studio": 15
+      },
+      "legacy": {
+        "legacy": 27,
+        "planned": 17,
+        "studio": 8
+      },
+      "mcp": {
+        "mcp": 63,
+        "planned": 9,
+        "studio": 6
+      }
+    },
+    "experiments": 18,
+    "ia": 133,
+    "legacy": 52,
+    "mcp": 78,
+    "unmapped": 0,
+    "violations": 0
+  }
+}

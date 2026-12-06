@@ -1,23 +1,14 @@
-# Quickstart: your first song with AI
+# Quickstart: your first song
 
-MG-604 (rewrites the MG-573 quickstart). This guide follows the AI-first path: the studio offers to compose with an AI
-model first, and composing offline is always one choice away. Nothing connects to any provider until you choose AI and
-agree. The studio opens in Studio 2.0, the default layout since MG-406; the classic layout (`--shell=classic`) is not
-covered here.
-
-Every step names commands as they appear in the current studio. CTest `docs.round4_guide_mg604` (and
-`docs.round3_guide_mg573` for the same file) checks every menu name and key below against the studio's command map
-([keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md), itself compared with the live window by `test_keyboard_action_map`), every
-cited test against the registered tests, the order of the eleven steps, that no retired command is named, and every
-picture: only real captures of the studio are used, and a screen without a matching capture is marked as pending. The MG-609 capture tool
-exists, but its native capture run has not been made yet (it shows windows and waits for the owner).
+Part 1 follows the AI-first path in the studio: the studio offers to compose with an AI model first, and composing
+offline is always one choice away. Nothing connects to any provider until you choose AI and
+agree. Part 2 makes a song on the command line.
 
 Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt on `PATH`, see the
 [build guide](build.md)). Anytime: **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key,
 **Tools > Command palette...** (<kbd>Ctrl+K</kbd>) finds any command or panel by name, and **Help > Guided tour...**
 shows an optional seven-step tour of the same path (it only explains and changes nothing). Every panel starts with a
-help line saying what it is for; the [panel reference](../lab/engineering/rounds/round4/panel-reference.md) describes every panel and where
-it lives.
+help line saying what it is for.
 
 What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
 reaches your accepted music without your approval. Using Claude is billed to your own Anthropic key; a local model in
@@ -27,22 +18,18 @@ LM Studio runs on this computer.
 
 ### Step 1: Open the studio
 
-*Screenshot pending: the start screen has no native capture yet (the MG-609 capture run has not been made).*
+*Screenshot pending: the start screen has no capture yet.*
 
 With no song open, the studio starts on the start screen. It offers, in this order: **Compose with AI**
 (recommended, focused), **Compose offline**, your recent songs and **Start a short tour** (offered once). The
 connection state is written in words, for example "Not connected". <kbd>Enter</kbd> picks the focused choice and
 <kbd>Esc</kbd> closes the screen without choosing anything. **File > Start screen...** shows it again later.
 
-Tested by `test_start_screen`, `core.shell_start_screen` and `test_guided_tour`.
-
 ### Step 2: Choose Compose with AI
 
 Press **Compose with AI** on the start screen (or use **File > Compose with AI** at any time). If an AI model is
 already connected and you agreed earlier, the studio goes straight to the AI composer; otherwise it asks how to
 connect (step 3 and step 4). Nothing has been sent at this point.
-
-Tested by `test_start_screen`, `test_ai_connection_e2e` and `core.online_offer`.
 
 ### Step 3: Accept the connection
 
@@ -51,16 +38,14 @@ agree, nothing is sent and the studio says that it continues offline. Your answe
 never contacts a provider by itself when it reopens, and never switches from one remote provider to another on its
 own.
 
-Tested by `core.online_offer`, `release.offline_pre_acceptance` and `test_ai_connection_wiring`.
-
 ### Step 4: Connect Claude with your key, or use the local model
 
-*Screenshot pending: the Connect Claude dialog has no native capture yet (the MG-609 capture run has not been made).*
+*Screenshot pending: the Connect Claude dialog has no capture yet.*
 
 - **Claude**: paste your API key from the Claude Console into "Claude API key" and press **Connect**. The studio
   checks the key by listing the models (no generation, no cost), keeps it in Windows Credential Manager (never in the
-  song or a file), shows it masked afterwards and picks the newest Opus model (or the model you pinned in AI settings). A rejected key is not stored; the
-  dialog says so and you can paste it again. Use is billed to your key.
+  song or a file), shows it masked afterwards and picks the newest Opus model (or the model you pinned in AI
+  settings). A rejected key is not stored; the dialog says so and you can paste it again. Use is billed to your key.
 - **Local model**: if LM Studio is running on this computer with a model loaded, the studio finds it on the local
   loopback address only (it never scans the network) and offers it; the status says "Local model ready", "LM Studio
   running, no model loaded" or "LM Studio not found".
@@ -69,33 +54,25 @@ Tested by `core.online_offer`, `release.offline_pre_acceptance` and `test_ai_con
 section with the key, the local connection and the consent you gave. The connection state stays visible in the
 status bar.
 
-Tested by `test_connect_claude_dialog`, `core.claude_connect`, `test_local_detect`, `test_connection_status_indicator`
-and `test_settings_window`.
-
 ### Step 5: Write a brief
 
 ![AI composer, Brief tab](images/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png)
 
-*Actual native capture of the Brief tab from the MG-302 batch (2026-12-01, before Round 4; the panel now also shows
-its help line on top). A new capture waits for the MG-609 capture run.*
+*Native capture of the Brief tab (the panel now also shows its help line on top).*
 
 The AI composer opens on "Compose with AI steps" (step 1 of 5 there). Describe the song in the Brief tab in your own
 words: style, mood, length, key, instruments. The brief is saved in the song before anything is asked. Then choose
 **Ask AI for a plan**.
 
-Tested by `test_ai_song_flow` and `core.ai_song_flow`.
-
 ### Step 6: Review the plan
 
 ![AI composer, Plan card tab](images/native-20261201T215711Z/studio2-dock-dockComposer-tab-plan_card.png)
 
-*Actual native capture of the Plan card tab from the MG-302 batch (2026-12-01, before Round 4). A new capture waits for the MG-609 capture run.*
+*Native capture of the Plan card tab.*
 
 The model answers with a plan in MGL (sections, tracks, harmony). The studio checks it, stores it and only then shows
 it in the Plan card; an invalid plan is sent back once with the reasons, and a plan that is still invalid is refused
 with the reason. Read it in the Plan card and change it in the Plan editor if you like; nothing is generated yet.
-
-Tested by `test_plan_card_panel`, `test_plan_editor_panel` and `core.llm_song_plan`.
 
 ### Step 7: Generate the song
 
@@ -104,39 +81,28 @@ states ("N of M tasks finished"), never an invented percentage. The AI activity 
 the AI is doing now and what it cost. **Cancel step** stops a running step; an uncertain request is never resent
 automatically.
 
-**Musical tools (MG-611).** When the connected model supports tools (Claude, or an LM Studio model that reports tool
-use), each AI role works with its own small set of musical tools: it reads the part of the song it works on, drafts
-material with the tools of its job (melody, harmony, rhythm, arrangement and so on), runs the draft check (the same
-validation and lock check the studio applies; the role fixes every issue it reports) and then stages its change. The
-step says so before it starts, with the number of requests it may make: tools mean more requests, about twice the
-cost. Every tool change is only a proposal that waits for your approval in step 8, and locked tracks, chords and notes
-are refused. To switch tools off for one role, open **View > Roles > Role settings**, untick "Offer the role's curated
-musical tools (propose only)" and choose "Save for this song". In the older Composer session panel (the Create
-page, <kbd>Ctrl+1</kbd>, or the Panels tab, group "Create and AI composer"; see the
-[panel reference](../lab/engineering/rounds/round4/panel-reference.md#composer-session)) the "Let the AI use musical tools" box,
-ticked by default, switches them off for that session.
-Which tools each role gets is listed in [role tool sets](../lab/engineering/rounds/round4/role-toolsets.md).
-
-Tested by `test_ai_song_flow`, `test_ai_activity_view`, `core.ai_activity`, `test_composer_role_tools` and
-`core.role_tool_use`.
+When the connected model supports tools (Claude, or an LM Studio model that reports tool use), each AI role works
+with its own small set of musical tools: it reads its part of the song, drafts material, runs the same validation and
+lock check the studio applies, and then stages its change. The step says so before it starts, with the number of
+requests it may make: tools mean more requests, about twice the cost. Every tool change is only a proposal that waits
+for your approval in step 8. To switch tools off for one role, open **View > Roles > Role settings**, untick "Offer
+the role's curated musical tools (propose only)" and choose "Save for this song".
 
 ### Step 8: Approve the changes
 
 ![AI composer, Approvals tab](images/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png)
 
-*Actual native capture of the Approvals tab from the MG-302 batch (2026-12-01, before Round 4). A new capture waits for the MG-609 capture run.*
+*Native capture of the Approvals tab.*
 
 Every generated change arrives as a candidate. In the Approvals tab (or the Session tab of "Compose with AI steps")
 approve or reject each one. Approving applies exactly that change as one step that **Edit > Undo** (<kbd>Ctrl+Z</kbd>)
 takes back; rejecting changes nothing. Locked tracks, chords and notes are never changed.
 
-Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_flow`.
-
 ### Step 9: Edit notes and chords
 
-![Studio 2.0 Edit page with the layered piano roll (Simple level, dark theme)](images/native-20261201T215711Z/studio2-window-edit-simple-dark.png)
+![Edit page with the layered piano roll (Simple level, dark theme)](images/native-20261201T215711Z/studio2-window-edit-simple-dark.png)
 
-*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
+*Native capture (Remote Desktop session, 96 DPI); not retouched.*
 
 1. Switch with **View > Workspaces > Edit** (<kbd>Ctrl+2</kbd>). The piano roll shows the notes of every visible
    track; the active track is drawn in front and only its notes can be edited.
@@ -150,34 +116,27 @@ Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_f
 5. **Edit > Redo** (<kbd>Ctrl+Y</kbd>) brings back an undone step; listen with **Transport > Play/Pause**
    (<kbd>Space</kbd>).
 
-Tested by `test_layered_roll_create`, `test_layered_roll_move`, `test_context_ai_actions` and
-`core.contextual_actions`.
-
 ### Step 10: Review the song
 
-*Screenshot pending: the Round 4 review screens have no native capture yet (the MG-609 capture run has not been made).*
+*Screenshot pending: the review screens have no capture yet.*
 
 The Review page (the page tab Review, <kbd>Ctrl+4</kbd>; mirror: **View > Workspaces > Review**) gathers approvals,
 proposals, compare, alternatives, analysis, AI findings and history; <kbd>Ctrl+5</kbd> opens its History section
 (**View > Workspaces > Review > History**), which lists every version. **View > Compare candidates** opens its Compare
 section: the current song and a candidate side by side with A/B listening and metrics.
 
-Tested by `test_review_hub`, `test_compare_metrics_panel` and `test_timeline_compare_panel`.
-
 ### Step 11: Export MIDI files
 
 ![Guided export dialog](images/native-20261201T215711Z/studio2-dialog-ExportAssistantDialog.png)
 
-*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
+*Native capture (Remote Desktop session, 96 DPI); not retouched.*
 
 1. Save first with **File > Save** (<kbd>Ctrl+S</kbd>); in a song workspace every finished change is already a saved
    version.
 2. Choose **File > Guided export...**, tick what you want ("Full song MIDI", "One MIDI file per track", stem
    metadata, audio previews) and choose the folder and name. "Files to be written" lists every file first.
 3. Press **Export**. Existing files are only replaced when you tick "Replace files"; Cancel writes nothing, and the
-   song itself is never changed by an export.
-
-Tested by `test_export_assistant` and `core.export_assistant_standalone`.
+   song itself is never changed by an export. For a DAW-ready folder see [Export](professional.md#export).
 
 **Where your song is.** A song made from the "Create a song" page is a song folder, by default under
 `Documents\MidiGenesis\<title>` (you can choose another parent folder on that page). It saves every finished change as
@@ -193,11 +152,112 @@ fails (no key, key rejected, rate limit, no local model, consent declined, budge
 requesting panel name the cause and offer **Continue offline**; offline work starts only after that notice, never
 silently.
 
-Tested by `test_offline_fallback_panel`, `core.offline_fallback`, `test_start_screen` and `ux.studio2_first_song`.
+## Your first song on the command line
+
+`midigenesis` is the command-line tool (a Release build, see the [build guide](build.md)). In PowerShell, point a
+variable at it and call it with `&`, for example `$mg = ".\build\windows-msvc\Release\midigenesis.exe"` and then
+`& $mg generate ...` (`C:\MidiGenesis\bin\midigenesis.exe` when installed). In the sessions below, `...` stands for
+text that differs between runs or machines.
+
+```console mg-verify
+$ midigenesis --version
+midigenesis 0.1.0
+```
+
+### Generate
+
+```console mg-verify
+$ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
+wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
+```
+
+- `--preset` picks one of the <!--count:presets-->57 genre profiles (`midigenesis presets` lists them; see the
+  [engines guide](engines.md)).
+- `--key` takes `NOTE:scale`, for example `D:minor`, `F#:dorian` or `C` (major); `--form` overrides the preset form
+  with `label:bars,...`; `--title` sets the song title.
+- `--project` also writes a `.mgproj` project that stores the request, so the export below can be reproduced.
+- The same arguments and `--seed` always produce byte-identical MIDI.
+
+You can also start from a short text prompt. It is read offline by a rule-based planner; no model is contacted:
+
+```console mg-verify
+$ midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out prompt.mid
+prompt key: C major (stated "in C major")
+prompt tempo: 70 BPM (stated "70 bpm")
+prompt preset: ambient (matched "ambient")
+wrote prompt.mid bars=18 tracks=5 notes=145 seconds=61.7143 engine=algorithmic
+```
+
+### Validate, analyze, render
+
+```console mg-verify
+$ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
+wrote ref.mid ...
+$ midigenesis validate ref.mid
+...
+$ midigenesis analyze ref.mgproj
+"hardGatePassed": true,
+$ midigenesis render ref.mgproj --out ref.wav
+wrote ref.wav seconds=301 peak_dbfs=-2.2445 clipped=0 instruments=midigenesis-osc-v1
+```
+
+`validate` prints warnings and exits 5 only on errors. `analyze` prints JSON with the metrics, a composite score and
+the hard gate (with every reason when it fails); the metrics are explained estimates, not judgements of quality.
+`render` uses the built-in oscillator synth. To check a piece against a brief, see
+[adherence](../cli/README.md#adherence).
+
+### Export a production bundle and reproduce it
+
+```console mg-verify
+$ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
+wrote ref.mid ...
+$ midigenesis export ref.mgproj --dir . --name Composition_cli
+...
+bundle ...Composition_cli files=20
+$ midigenesis reproduce Composition_cli/generation_settings.json
+identical: identical canonical MIDI
+```
+
+The bundle holds the full song MIDI, one MIDI file per track, variations, `score.musicxml`, `preview.wav` (skip it
+with `--no-audio`), JSON reports and `manifest.json` with the SHA-256 of every file. `export_report.json` lists each
+detail a written file drops, changes or fixes, so no difference from the stored score is silent.
+
+### Batch and audiovisual package
+
+```console mg-verify
+$ midigenesis batch examples/electronic_set.json --dir batch
+bundle ...Trance full length files=19
+bundle ...Techno short files=17
+bundle ...Synthwave sketch files=18
+batch done=3 failed=0
+```
+
+See [examples/](../../examples/README.md) for the config format. `av` writes an audiovisual package with the visual
+feed for an external visualizer:
+
+```console mg-verify
+$ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out short.mid --project short.mgproj
+wrote short.mid bars=8 ...
+$ midigenesis av short.mgproj --dir av --name short
+av ...short feed_frames=... section_cues=2 beat_cues=... fps=30
+```
+
+### Strategies and presets
+
+```console mg-verify
+$ midigenesis catalog
+...
+292 strategies
+$ midigenesis presets
+...
+57 presets
+```
+
+Plans in MGL are covered in the [MGL reference](../mgl/README.md), and short pieces made this way are in
+[sample compositions](../samples/README.md). Every command is in the [command-line reference](../cli/README.md).
 
 ## Next steps
 
 - [AI composer guide](ai-composer.md): modes, roles and providers, consent, cost, what is saved and interrupted work.
-- [Making a full song and an album](song-and-album.md): the song stages, guards, budget, blind listening and the album.
 - [Professional guide](professional.md): the piano roll in depth, arrangement, versions, alternatives and shortcuts.
 - [Privacy and security guide](privacy-security.md) and [troubleshooting](troubleshooting.md).

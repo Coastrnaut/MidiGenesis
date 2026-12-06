@@ -4,7 +4,9 @@
   python -I scripts/experiments/freeze.py --write [--root DIR]
 
 frozen.json records the sha256 of every experiment entry and of the claim-table rules. --write adds new entries and
-records the rules hash once; it refuses (exit 7) to change a recorded value. The runner uses the same functions.
+records the rules hash once; it refuses (exit 7) to change a recorded value, and (MG-705) to add an entry whose
+frozen n gives power below 0.8 unless it is labelled precision-only with a target half-width. The runner uses the
+same functions.
 """
 import argparse
 import hashlib
@@ -13,6 +15,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script directory off sys.path
+import stats  # noqa: E402  (MG-705 power gate)
+
 RUNNER_VERSION = "r6-runner/1.0.0"  # part of the reuse key of every run manifest
 EXPERIMENTS = "docs/lab/round6/experiments-r6.md"
 FROZEN = "scripts/experiments/frozen.json"
@@ -20,6 +25,7 @@ RULES = "docs/lab/engineering/rounds/round6/claim-table-rules.md"
 SCHEMA = "midigenesis.r6.runner_frozen.v1"
 CONFIGURATIONS = ("release", "core-release", "fp-fast-probe")
 EXIT_OK, EXIT_USAGE, EXIT_REFUSED = 0, 2, 7
+UNITS_FIELD = "Units, sample size and power or precision"
 
 INDEX_ROW = re.compile(r"^\| \[(E\d+)\]\(#e\d+\) \|.*\| `([0-9a-f]{64})` \|\s*$", re.M)
 FIELD = re.compile(r"^- \*\*(.+?)\*\*: (.*)$")
@@ -134,6 +140,11 @@ def write(root: Path):
         if old is not None and old != e.sha256:
             return EXIT_REFUSED, [f"{eid}: frozen hash {old} would change to {e.sha256}; refused (add-only)"]
         if old is None:
+            # MG-705: a new entry whose frozen n gives power below 0.8 is refused unless labelled precision-only
+            # with a target half-width (recorded entries are never re-judged).
+            problem = stats.freeze_problem(stats.size_entry(e.fields.get(UNITS_FIELD, ""), searches=False))
+            if problem:
+                return EXIT_REFUSED, [f"{eid}: {problem}; not frozen"]
             frozen["entries"][eid] = e.sha256
             msgs.append(f"added {eid}")
     got = rules_sha256(root)

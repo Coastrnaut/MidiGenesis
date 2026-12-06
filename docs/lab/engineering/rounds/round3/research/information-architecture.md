@@ -11,7 +11,7 @@ evidence that the resulting layout is usable.
 | S382 Ableton Live 12 manual, Live Concepts | Two main views over the same tracks; switching changes display only; keyboard and selector switching | Workspaces are views over one song; Ctrl+1..5 | Separate documents per mode; modal mode switch that reloads | IA invariant: switching never changes music, locks, revision, selection or transport (later GUI tests) |
 | S383 Qt QMainWindow reference | Dock layout state keyed by unique object names and a version | Keep dock object names stable; layout per workspace/level with a version | Rename docks for new IA (breaks saved layouts) | Checker treats object names as identity: renames show as orphan + stale |
 
-## Current-state findings (from source at e637254)
+## Current-state findings (from source at de63700)
 
 - 235 named objects: 23 actions, 14 docks, 1 window, 196 controls, 1 dynamic family (`generatorParam_*`); plus 6
   unnamed dialogs (open, save, export folder, unsaved changes, recovery, about) and 7 menus.

@@ -1,6 +1,7 @@
 // MG-183 read-only MGL tools: mgl.validate (MG-831: the same validation as `midigenesis mgl validate`) and mgl.format (canonical text or JSON); MG-619 adds
 // mgl.lint (plan lint before compile, findings with fix hints); MG-638 adds mgl.registers (whole-mix register layout
-// proposal with measured collisions; propose only). They take
+// proposal with measured collisions; propose only); MG-670 adds plan.replay (re-realise a recorded plan with its seed and
+// hash the SMF per track). They take
 // MGL source text as an argument and never read or write files.
 #include <string>
 #include <vector>
@@ -12,6 +13,7 @@
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/register_plan.h"
+#include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/semantic.h"
 
 namespace mg::mcp {
@@ -219,6 +221,59 @@ ToolOutcome runFormat(const Json& args, ToolContext&) {
     return o;
 }
 
+// MG-670: plan.replay, the replay of `studio reproduce` over source text (contract
+// specs/670-mg-670-plan-replay-and-reproduce-for-mgl-songs/contracts/replay.md).
+Json replayInputSchema() {
+    return Json::parse(R"({"type":"object","additionalProperties":false,"required":["source"],"properties":{
+        "source":{"type":"string","minLength":1,"maxLength":262144,"description":"the recorded MGL plan as text or canonical JSON"},
+        "seed":{"type":"integer","minimum":0,"maximum":9007199254740991,"description":"the seed it was realised with, default 1"},
+        "expect_sha256":{"type":"string","minLength":64,"maxLength":64,"pattern":"^[0-9a-fA-F]{64}$","description":"the recorded SMF sha256"}}})").value();
+}
+
+Json replayOutputSchema() {
+    Json s = Json::parse(R"({"type":"object","additionalProperties":false,
+        "required":["ok","plan_sha256","seed","smf_sha256","tracks","outcome","diagnostics"],"properties":{
+        "ok":{"type":"boolean","description":"true when the plan compiled"},"plan_sha256":{"type":"string"},
+        "seed":{"type":"integer","minimum":0},"smf_sha256":{"type":"string","description":"empty when the plan did not compile"},
+        "tracks":{"type":"array","maxItems":1024,"items":{"type":"object","additionalProperties":false,
+            "required":["index","name","sha256","bytes"],"properties":{"index":{"type":"integer","minimum":0},"name":{"type":"string"},
+            "sha256":{"type":"string"},"bytes":{"type":"integer","minimum":0}}}},
+        "outcome":{"type":"string","enum":["reproduced","not_reproduced","not_compared"]}}})").value();
+    s["properties"]["diagnostics"] = Json::parse(kDiagnosticsSchema).value();
+    return s;
+}
+
+ToolOutcome runReplay(const Json& args, ToolContext&) {
+    const std::uint64_t seed = args.contains("seed") ? static_cast<std::uint64_t>(args["seed"].asInt()) : 1u;
+    const mgl::Replay r = mgl::replayPlan(args["source"].asString(), seed);
+    ToolOutcome o;
+    o.structured = Json::object();
+    o.structured["ok"] = Json(r.ok());
+    o.structured["plan_sha256"] = Json(r.planSha256);
+    o.structured["seed"] = Json(seed);
+    o.structured["smf_sha256"] = Json(r.smfSha256);
+    JsonArray tracks;
+    for (const auto& t : r.tracks) {
+        Json e = Json::object();
+        e["index"] = Json(static_cast<std::uint64_t>(t.index));
+        e["name"] = Json(t.name);
+        e["sha256"] = Json(t.sha256);
+        e["bytes"] = Json(static_cast<std::uint64_t>(t.bytes));
+        tracks.push_back(std::move(e));
+    }
+    o.structured["tracks"] = Json(std::move(tracks));
+    std::string outcome = "not_compared";
+    if (args.contains("expect_sha256")) {
+        std::string h = args["expect_sha256"].asString();
+        for (char& c : h)
+            if (c >= 'A' && c <= 'F') c = static_cast<char>(c - 'A' + 'a');
+        outcome = r.ok() && h == r.smfSha256 ? "reproduced" : "not_reproduced";
+    }
+    o.structured["outcome"] = Json(outcome);
+    o.structured["diagnostics"] = diagnosticsJson(r.diagnostics);
+    return o;
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -278,6 +333,20 @@ void registerMglTools(ToolRegistry& r) {
     f.sideEffect = SideEffect::ReadOnly;
     f.handler = runFormat;
     addBuiltin(r, std::move(f));
+
+    ToolSpec p;  // MG-670
+    p.name = "plan.replay";
+    p.title = "Replay a recorded MGL plan";
+    p.description = "Re-realises an MGL plan (text or JSON) with the seed it was recorded with, through the same compile and SMF "
+                    "export as `midigenesis mgl compile --out`, and returns the SMF sha256 and one sha256 per SMF track. With "
+                    "expect_sha256 the outcome is reproduced or not_reproduced, otherwise not_compared. Reads no files and changes "
+                    "nothing.";
+    p.inputSchema = replayInputSchema();
+    p.outputSchema = replayOutputSchema();
+    p.capabilities = {"mgl.read"};
+    p.sideEffect = SideEffect::ReadOnly;
+    p.handler = runReplay;
+    addBuiltin(r, std::move(p));
 }
 
 }  // namespace mg::mcp

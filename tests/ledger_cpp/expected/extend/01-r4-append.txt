@@ -1,0 +1,5 @@
+exit 0
+ledger changed: 117077 diff lines, sha256 88567e5e4a4680088940f7faecd7d11abac9f0abd8bb50dd78c556f9e202b811
+--- stdout
+extended round 4: 29 records appended (MG-582..MG-610); 581 prior records unchanged
+next: mg_ledger evidence; mg_ledger owner-review --write; mg_ledger validate

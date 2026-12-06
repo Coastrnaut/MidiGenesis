@@ -39,6 +39,6 @@ All four commands exited 0 on the reference host (0.1.0 Release).
 | `form` | preset form | `label:bars,...` |
 
 Batch reads only these fields. Tempo and key come from the preset. For other settings, use
-`midigenesis generate` (see the [tutorial](../docs/guides/tutorial.md)). If any item fails, the command
+`midigenesis generate` (see the [tutorial](../docs/guides/quickstart.md)). If any item fails, the command
 exits 6 and prints `batch done=N failed=M`. The same format is used by the CTest fixture
 [tests/fixtures/cli_batch.json](../tests/fixtures/cli_batch.json).

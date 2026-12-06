@@ -117,6 +117,71 @@ target_link_libraries(r6_audit_fields_check PRIVATE mg_core)
 mg_apply_flags(r6_audit_fields_check)
 add_test(NAME core.r6_audit_fields COMMAND mg_core_tests r6_audit_fields_check)
 set_tests_properties(core.r6_audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_fields_check: OK")
+# MG-725 (R6-176): Qt-free check core.r6_theory_fixtures_load: every committed development passage of the constructed
+# theory fixtures reads the same through the SMF reader, the MGL compiler and the JSON parser (tests/r6/theory/).
+mg_test_program(mg_core_tests r6_theory_fixtures_load_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/theory_fixtures_load_check.cpp)
+target_link_libraries(r6_theory_fixtures_load_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_fixtures_load_check)
+add_test(NAME core.r6_theory_fixtures_load COMMAND mg_core_tests r6_theory_fixtures_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev")
+set_tests_properties(core.r6_theory_fixtures_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_load_check: OK")
+# MG-874: Qt-free check core.r6_theory_fixtures_v2_load: every version 2 fixture (tests/r6/theory/fixtures-v2/) loads as
+# checker input and every version 2 label holds the label invariants of theory-definitions-v2.md V2.
+mg_test_program(mg_core_tests r6_theory_fixtures_v2_load_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures_v2_load_check.cpp)
+target_link_libraries(r6_theory_fixtures_v2_load_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_fixtures_v2_load_check)
+add_test(NAME core.r6_theory_fixtures_v2_load COMMAND mg_core_tests r6_theory_fixtures_v2_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures-v2")
+set_tests_properties(core.r6_theory_fixtures_v2_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_v2_load_check: OK")
+# MG-736 (R6-177): single key-estimate module. core.r6_key_shipped_equivalence: legacy fields bit-identical to the golden
+# record of the estimator before MG-736 (24 songs, 415 dev .mid, 360 dev .mgl, 7 baseline compositions x 2 modes).
+mg_test_program(mg_core_tests r6_key_shipped_equivalence_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_shipped_equivalence_check.cpp)
+target_link_libraries(r6_key_shipped_equivalence_check PRIVATE mg_core)
+mg_apply_flags(r6_key_shipped_equivalence_check)
+add_test(NAME core.r6_key_shipped_equivalence COMMAND mg_core_tests r6_key_shipped_equivalence_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_shipped_equivalence PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_shipped_equivalence_check: OK" TIMEOUT 300)
+# core.r6_key_notes_only_ignores_chords: notes_only results byte-identical across chord-map variants (shipped differs).
+mg_test_program(mg_core_tests r6_key_notes_only_ignores_chords_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_notes_only_ignores_chords_check.cpp)
+target_link_libraries(r6_key_notes_only_ignores_chords_check PRIVATE mg_core)
+mg_apply_flags(r6_key_notes_only_ignores_chords_check)
+add_test(NAME core.r6_key_notes_only_ignores_chords COMMAND mg_core_tests r6_key_notes_only_ignores_chords_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_notes_only_ignores_chords PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_notes_only_ignores_chords_check: OK" TIMEOUT 300)
+# core.r6_key_modes: profiles, worked examples 12a-12d, D7 key, options/refusals, undefined input, adherence guard, scan.
+mg_test_program(mg_core_tests r6_key_modes_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_modes_check.cpp)
+target_link_libraries(r6_key_modes_check PRIVATE mg_core)
+mg_apply_flags(r6_key_modes_check)
+add_test(NAME core.r6_key_modes COMMAND mg_core_tests r6_key_modes_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_modes PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_modes_check: OK" TIMEOUT 300)
+# MG-742 (R6-216): located voice-leading checkers. core.r6_theory_voice_consistency: the metric reading of the four voice.*
+# rate metrics equals each metric on the 24 R6-004 songs (counts, witnesses, coverage, baseline, perturbations).
+mg_test_program(mg_core_tests r6_theory_voice_consistency_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_consistency_check.cpp)
+target_link_libraries(r6_theory_voice_consistency_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_voice_consistency_check)
+add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
+set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
+# core.r6_theory_voice_checkers: definitions reading on the worked examples, the development-split rule and cadence
+# passages, micro-cases, song adapter, refusals and scope; the MG-728 reference `check` command is the black-box oracle
+# (required: without Python the test prints oracle=skipped and fails).
+find_package(Python3 3.10 COMPONENTS Interpreter)
+mg_test_program(mg_core_tests r6_theory_voice_checkers_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_checkers_check.cpp)
+target_link_libraries(r6_theory_voice_checkers_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_voice_checkers_check)
+set(_mg742_oracle_args)
+if(Python3_EXECUTABLE)
+    set(_mg742_oracle_args --python "${Python3_EXECUTABLE}" --reference "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py")
+endif()
+add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voice_checkers_check
+         "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_mg742_oracle_args})
+set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
+# MG-753 (R6-217): located cadence checker (realised_notes and chord_map modes) and the notes-to-chord labeller.
+foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord_labeller)
+    string(REPLACE "r6_theory_" "" _mg753_src "${_mg753}")
+    mg_test_program(mg_core_tests ${_mg753}_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/${_mg753_src}_check.cpp)
+    target_link_libraries(${_mg753}_check PRIVATE mg_core)
+    mg_apply_flags(${_mg753}_check)
+    add_test(NAME core.${_mg753} COMMAND mg_core_tests ${_mg753}_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev"
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence")
+    set_tests_properties(core.${_mg753} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg753}_check: OK" TIMEOUT 300)
+endforeach()
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
@@ -284,6 +349,122 @@ mg_apply_flags(r6_cadence_realised_check)
 add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
 set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")
 
+# MG-719 (R6-151): the published mg.bench.v1 report schema and the committed smoke report (schema plus the rules in
+# tests/r6/bench/bench_rules.h); doctored copies must fail. Deterministic, no timings measured.
+mg_test_program(mg_core_tests r6_bench_report_schema_check ${PROJECT_SOURCE_DIR}/tests/r6/bench/bench_report_schema_check.cpp)
+target_link_libraries(r6_bench_report_schema_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(r6_bench_report_schema_check)
+add_test(NAME governance.r6_bench_report_schema COMMAND mg_core_tests r6_bench_report_schema_check
+         ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+         ${PROJECT_SOURCE_DIR}/tests/r6/bench/smoke-report.json)
+set_tests_properties(governance.r6_bench_report_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_report_schema_check: OK" TIMEOUT 300)
+
+# MG-675 (R6-018): planted-transform suite: 7 transforms x 4 levels on the 24 frozen R6-004 songs with frozen seeds,
+# byte-identical reruns, labels that match the planted notes, the verifier, refusals, locks and the committed golden
+# planted set tests/r6/transforms/labels (Qt-free; every preset incl. core-only).
+mg_test_program(mg_core_tests r6_transform_suite_check core_standalone/r6_transform_suite_check.cpp)
+target_link_libraries(r6_transform_suite_check PRIVATE mg_core)
+mg_apply_flags(r6_transform_suite_check)
+add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_check "${MG_FIXTURE_DIR}"
+         "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
+# MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
+# compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
+# Standard MIDI File and runs the tampering cases (Qt-free; Release suite; governance.* is excluded from core presets).
+mg_test_program(mg_core_tests r6_fault_set_check core_standalone/r6_fault_set_check.cpp)
+target_link_libraries(r6_fault_set_check PRIVATE mg_core)
+mg_apply_flags(r6_fault_set_check)
+add_test(NAME governance.r6_fault_set_manifest COMMAND mg_core_tests r6_fault_set_check "${MG_FIXTURE_DIR}"
+         "${PROJECT_SOURCE_DIR}/tests/r6/faults")
+set_tests_properties(governance.r6_fault_set_manifest PROPERTIES PASS_REGULAR_EXPRESSION "r6_fault_set_check: OK")
+# MG-680 (R6-016): development detector: typed motif occurrences (exact, reharmonised, transposed, augmented, diminished,
+# varied, re_rhythmed, fragmented) on hand-built songs and every top-voice planting of the MG-675 golden planted set found
+# by type at its labelled place; negative control and determinism (Qt-free; every preset incl. core-only).
+mg_test_program(mg_core_tests r6_development_detector_check core_standalone/r6_development_detector_check.cpp)
+target_link_libraries(r6_development_detector_check PRIVATE mg_core)
+mg_apply_flags(r6_development_detector_check)
+add_test(NAME core.r6_development_detector COMMAND mg_core_tests r6_development_detector_check "${MG_FIXTURE_DIR}"
+         "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+set_tests_properties(core.r6_development_detector PROPERTIES PASS_REGULAR_EXPRESSION "r6_development_detector_check: OK")
+# MG-687 (R6-019): Qt-free all-voices motif search (hand-built inner and bass voices, every inner_voice planting of the
+# MG-675 golden set, negative controls, top1 equal to MG-680 on every planting) and all-voices fingerprints (top mode
+# equal to the pre-feature rule on 24 songs, all mode superset, batch diversity on the same fingerprints). Every preset.
+foreach(_r6 IN ITEMS inner_voice_motif all_voices_fingerprint)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
+# MG-674 (R6-017): brief-constraint re-check gate (a revision that breaks a satisfied brief field is refused naming it;
+# the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
+# default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.
+foreach(_mg674 IN ITEMS recheck_gate plan_brief_conflict plan_brief_scripted_approval)
+    mg_test_program(mg_core_tests r6_${_mg674}_check ${PROJECT_SOURCE_DIR}/tests/r6/recheck/${_mg674}_check.cpp)
+    target_link_libraries(r6_${_mg674}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg674}_check)
+    add_test(NAME core.r6_${_mg674} COMMAND mg_core_tests r6_${_mg674}_check)
+    set_tests_properties(core.r6_${_mg674} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg674}_check: OK")
+endforeach()
+# MG-755 (R6-248): the metricCatalog() comment in analysis.h states the catalogue size (one number, read by the test and
+# compared with metricCatalog().size()) and names the metric registry; self-checked on doctored comments (every preset).
+mg_test_program(mg_core_tests r6_metric_catalog_comment_check ${PROJECT_SOURCE_DIR}/tests/r6/claims_code/metric_catalog_comment_check.cpp)
+target_link_libraries(r6_metric_catalog_comment_check PRIVATE mg_core)
+mg_apply_flags(r6_metric_catalog_comment_check)
+add_test(NAME core.r6_metric_catalog_comment COMMAND mg_core_tests r6_metric_catalog_comment_check
+         "${PROJECT_SOURCE_DIR}/include/midigenesis/analysis/analysis.h")
+set_tests_properties(core.r6_metric_catalog_comment PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_catalog_comment_check: OK")
+# MG-678 (R6-045): cap hits per call class (plus the dde52f17 retry regression), the multi-call plan precheck against the
+# role's share and the requested-form completion check. Mock providers and a fake clock; every preset incl. core-only.
+foreach(_mg678 IN ITEMS cap_hits plan_budget_precheck requested_form)
+    mg_test_program(mg_core_tests r6_${_mg678}_check ${PROJECT_SOURCE_DIR}/tests/r6/budget/${_mg678}_check.cpp)
+    target_link_libraries(r6_${_mg678}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg678}_check)
+    add_test(NAME core.r6_${_mg678} COMMAND mg_core_tests r6_${_mg678}_check)
+    set_tests_properties(core.r6_${_mg678} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg678}_check: OK")
+endforeach()
+# MG-726 (R6-167): grammar-based sentence generator and fuzz harness over the MG-724 table (coverage at k = 50, labelled
+# invalid mutation classes, determinism, planted parse fault). Generated text only; every preset incl. core-only.
+foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_fuzz_planted)
+    string(REPLACE "mgl_" "" _mg726_src "${_mg726}")
+    mg_test_program(mg_core_tests r6_${_mg726}_check ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fuzz/${_mg726_src}_check.cpp)
+    target_link_libraries(r6_${_mg726}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg726}_check)
+    add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
+    set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
+endforeach()
+# MG-735 (R6-169): MGL diagnostic code registry (source scan), diagnostic-quality census (Q1..Q4 with Wilson intervals) and
+# the freshness of docs/mgl/grammar/diagnostics.json. Generated and hand-written seeds only; every preset incl. core-only.
+foreach(_mg735 IN ITEMS registry:r6_mgl_diag_registry quality:r6_mgl_diag_quality fresh:r6_mgl_diag_registry_fresh)
+    string(REPLACE ":" ";" _mg735 "${_mg735}")
+    list(GET _mg735 0 _mg735_src)
+    list(GET _mg735 1 _mg735_prog)
+    mg_test_program(mg_core_tests ${_mg735_prog} ${PROJECT_SOURCE_DIR}/tests/r6/mgl/diagnostics/${_mg735_src}_check.cpp)
+    target_link_libraries(${_mg735_prog} PRIVATE mg_core)
+    mg_apply_flags(${_mg735_prog})
+endforeach()
+add_test(NAME core.r6_mgl_diag_registry COMMAND mg_core_tests r6_mgl_diag_registry "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.r6_mgl_diag_quality COMMAND mg_core_tests r6_mgl_diag_quality "${PROJECT_SOURCE_DIR}")
+add_test(NAME governance.r6_mgl_diag_registry_fresh COMMAND mg_core_tests r6_mgl_diag_registry_fresh "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_mgl_diag_registry PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry: OK" TIMEOUT 300)
+set_tests_properties(core.r6_mgl_diag_quality PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_quality: OK" TIMEOUT 900)
+set_tests_properties(governance.r6_mgl_diag_registry_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry_fresh: OK" TIMEOUT 300)
+# MG-734 (R6-168): MGL formatter idempotence and parse-format round-trip properties P1..P5 over the R6-004 songs, the
+# model examples and 5,000 MG-726 generated sentences; delta-debugging shrinker with a planted (test-only) formatter bug.
+foreach(_mg734 IN ITEMS properties shrink)
+    mg_test_program(mg_core_tests r6_mgl_roundtrip_${_mg734} ${PROJECT_SOURCE_DIR}/tests/r6/mgl/roundtrip/${_mg734}_check.cpp)
+    target_link_libraries(r6_mgl_roundtrip_${_mg734} PRIVATE mg_core)
+    mg_apply_flags(r6_mgl_roundtrip_${_mg734})
+    add_test(NAME core.r6_mgl_roundtrip_${_mg734} COMMAND mg_core_tests r6_mgl_roundtrip_${_mg734} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.r6_mgl_roundtrip_${_mg734} PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_roundtrip_${_mg734}: OK" TIMEOUT 900)
+endforeach()
+# MG-682 (R6-037): located repair and resample revision arms at matched evaluation budget on scripted failed-constraint
+# cases (R6-004 songs and their brief sidecars), span-hash and MG-674 re-check refusals. Offline engines; every preset.
+mg_test_program(mg_core_tests r6_revision_arms_check ${PROJECT_SOURCE_DIR}/tests/r6/revision/revision_arms_check.cpp)
+target_link_libraries(r6_revision_arms_check PRIVATE mg_core)
+mg_apply_flags(r6_revision_arms_check)
+add_test(NAME core.r6_revision_arms COMMAND mg_core_tests r6_revision_arms_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_revision_arms PROPERTIES PASS_REGULAR_EXPRESSION "r6_revision_arms_check: OK" TIMEOUT 600)
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
@@ -296,9 +477,85 @@ add_test(NAME core.r6_studio_envelope COMMAND mg_core_tests r6_studio_core_check
 add_test(NAME core.r6_studio_exit_codes COMMAND mg_core_tests r6_studio_core_check exit_codes "${_mg_r6_song}" "${_mg_r6_work}/exit_codes")
 add_test(NAME core.r6_studio_dry_run COMMAND mg_core_tests r6_studio_core_check dry_run "${_mg_r6_song}" "${_mg_r6_work}/dry_run")
 add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_check core_host "${_mg_r6_song}" "${_mg_r6_work}/core_host")
-add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/studio-cli.md")
+add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-691 (R6-069): `studio export` (byte identity with the studio export of a revision, export manifest) and `studio
+# album ...` (album store, palette and order results, album export) in process on an in-memory persistent host (Qt-free,
+# every preset; sources and README in tests/cli/studio/album_export).
+mg_test_program(mg_core_tests r6_studio_album_export_check cli/studio/album_export/studio_album_export_check.cpp)
+target_link_libraries(r6_studio_album_export_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_album_export_check)
+add_test(NAME core.r6_studio_export_manifest COMMAND mg_core_tests r6_studio_album_export_check export
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_export_manifest")
+add_test(NAME core.r6_studio_album COMMAND mg_core_tests r6_studio_album_export_check album
+         "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album")
+set_tests_properties(core.r6_studio_export_manifest core.r6_studio_album PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK" TIMEOUT 600)
+# MG-676 (R6-023): data-only renders of portable archives (an SMF and a JSON note list per branch head, read from the
+# archive file without the project database, checked by an independent SMF reader) and the committed cross-version
+# fixture archive tests/fixtures/r6/archive. Full builds run the program with the SQLite project store (real exports
+# with renders on and off, import, re-render of the archived snapshot); core-only builds run the Qt-free one. Sources
+# and README in tests/core/r6_archive.
+set(_mg_r6_archive_fixture "${MG_FIXTURE_DIR}/r6/archive")
+if(TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests r6_archive_sqlite_check core/r6_archive/r6_archive_sqlite_check.cpp)
+    target_link_libraries(r6_archive_sqlite_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(r6_archive_sqlite_check)
+    add_test(NAME core.r6_archive_data_only COMMAND mg_qt_tests r6_archive_sqlite_check data_only
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
+    add_test(NAME core.r6_archive_cross_version COMMAND mg_qt_tests r6_archive_sqlite_check cross_version
+             "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+    set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+else()
+    mg_test_program(mg_core_tests r6_archive_check core/r6_archive/r6_archive_check.cpp)
+    target_link_libraries(r6_archive_check PRIVATE mg_core)
+    mg_apply_flags(r6_archive_check)
+    add_test(NAME core.r6_archive_data_only COMMAND mg_core_tests r6_archive_check data_only
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
+    add_test(NAME core.r6_archive_cross_version COMMAND mg_core_tests r6_archive_check cross_version
+             "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+endif()
+set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_archive_check: OK" TIMEOUT 600)
+# MG-727 (R6-171): MGL version corpus and migration registry (Qt-free program, mg_core only; every preset). The frozen
+# corpus, its recorded outcomes and the grammar revision records live in tests/r6/mgl/versions (contract
+# docs/mgl/grammar/versioning.md); `r6_mgl_versions record <dir>` rewrites the recorded outcomes (never run by a test).
+set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions")
+mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
+target_link_libraries(r6_mgl_versions PRIVATE mg_core)
+mg_apply_flags(r6_mgl_versions)
+add_test(NAME core.r6_mgl_version_corpus COMMAND mg_core_tests r6_mgl_versions corpus "${_mg_r6_mgl_versions}"
+         "${PROJECT_SOURCE_DIR}/docs/mgl/grammar/versioning.md")
+set_tests_properties(core.r6_mgl_version_corpus PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_version_corpus: OK" TIMEOUT 600)
+add_test(NAME core.r6_mgl_migration_registry COMMAND mg_core_tests r6_mgl_versions registry "${_mg_r6_mgl_versions}"
+         "${PROJECT_SOURCE_DIR}/docs/mgl/grammar/versioning.md")
+set_tests_properties(core.r6_mgl_migration_registry PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_migration_registry: OK"
+                     TIMEOUT 600)
+# MG-690 (R6-068): studio branch, revision and history commands on in-memory workspaces: equality with the studio's own
+# merge, promotion and restore paths on deterministic fixture copies, explicit promotion, base revision, conflict report,
+# refusals that write nothing (Qt-free; every preset incl. core-only).
+mg_test_program(mg_core_tests r6_studio_branch_check cli/studio/branch/studio_branch_core_check.cpp)
+target_link_libraries(r6_studio_branch_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_branch_check)
+add_test(NAME core.r6_studio_branch COMMAND mg_core_tests r6_studio_branch_check)
+set_tests_properties(core.r6_studio_branch PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_branch_check: OK" TIMEOUT 300)
+# MG-686 (R6-066): studio plan show|lint|diff|apply on in-memory fixtures: checks before any commit, located diagnostics,
+# exit 4/5 refusals that write nothing, base revision, compile guard (--replace), locks, dry run (Qt-free; every preset).
+mg_test_program(mg_core_tests r6_studio_plan_apply_check cli/studio/plan/studio_plan_core_check.cpp)
+target_link_libraries(r6_studio_plan_apply_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_plan_apply_check)
+add_test(NAME core.r6_studio_plan_apply COMMAND mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(core.r6_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_plan_apply_check: OK" TIMEOUT 300)
+# MG-689 (R6-067) core.r6_studio_edit_ops / core.r6_studio_locks: `studio edit apply` (piano-roll edit rules, one version,
+# lock and stale refusals, equality with the studio edit path) and `studio lock add|remove|list` on MemoryWorkspaceStore.
+mg_test_program(mg_core_tests r6_studio_edit_check cli/studio/edit/studio_edit_core_check.cpp)
+target_link_libraries(r6_studio_edit_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_edit_check)
+add_test(NAME core.r6_studio_edit_ops COMMAND mg_core_tests r6_studio_edit_check ops "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
+add_test(NAME core.r6_studio_locks COMMAND mg_core_tests r6_studio_edit_check locks "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
+set_tests_properties(core.r6_studio_edit_ops core.r6_studio_locks PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_edit_check: OK" TIMEOUT 300)
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
 # examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)
@@ -432,3 +689,40 @@ target_link_libraries(r6_metamorphic_inverse_check PRIVATE mg_core)
 mg_apply_flags(r6_metamorphic_inverse_check)
 add_test(NAME core.r6_metamorphic_inverse COMMAND mg_core_tests r6_metamorphic_inverse_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/fixtures")
 set_tests_properties(core.r6_metamorphic_inverse PROPERTIES PASS_REGULAR_EXPRESSION "r6_metamorphic_inverse_check: OK")
+# MG-712 (R6-138): Qt-free relation declarations for every registered metric (registry size x 9 rows, planted defects,
+# MG-287 tempo/velocity rows, card field, committed generated table docs/lab/engineering/rounds/round6/metric-relations.md).
+mg_test_program(mg_core_tests r6_metric_relation_declarations_check r6/metamorphic/relation_declarations_check.cpp)
+target_link_libraries(r6_metric_relation_declarations_check PRIVATE mg_core)
+mg_apply_flags(r6_metric_relation_declarations_check)
+add_test(NAME core.r6_metric_relation_declarations COMMAND mg_core_tests r6_metric_relation_declarations_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_metric_relation_declarations PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_relation_declarations_check: OK")
+# MG-711 (R6-137): Qt-free property-based harness (seeded generator with size control, relation runner judged against
+# the MG-712 declarations, greedy shrinker to a replayable MGL/SMF/JSON counterexample; committed planted-bug sample).
+mg_test_program(mg_core_tests r6_property_harness_check r6/metamorphic/harness/harness_check.cpp)
+target_link_libraries(r6_property_harness_check PRIVATE mg_core)
+mg_apply_flags(r6_property_harness_check)
+add_test(NAME core.r6_property_harness COMMAND mg_core_tests r6_property_harness_check)
+set_tests_properties(core.r6_property_harness PROPERTIES PASS_REGULAR_EXPRESSION "r6_property_harness_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_property_shrink_check r6/metamorphic/harness/shrink_check.cpp)
+target_link_libraries(r6_property_shrink_check PRIVATE mg_core)
+mg_apply_flags(r6_property_shrink_check)
+add_test(NAME core.r6_property_shrink COMMAND mg_core_tests r6_property_shrink_check)
+set_tests_properties(core.r6_property_shrink PROPERTIES PASS_REGULAR_EXPRESSION "r6_property_shrink_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_property_planted_bug_check r6/metamorphic/harness/planted_bug_check.cpp)
+target_link_libraries(r6_property_planted_bug_check PRIVATE mg_core)
+mg_apply_flags(r6_property_planted_bug_check)
+add_test(NAME core.r6_property_planted_bug COMMAND mg_core_tests r6_property_planted_bug_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/harness/counterexamples")
+set_tests_properties(core.r6_property_planted_bug PROPERTIES PASS_REGULAR_EXPRESSION "r6_property_planted_bug_check: OK" TIMEOUT 600)
+# MG-717 (R6-145): graded construct planting classes of the one planting library (level set reproducible, level 0
+# byte-identical, regenerated manifest equals tests/r6/metamorphic/levels/manifest.json; labels equal an independent
+# recount; MG-287 degradation is the pitch_order level-5 preset).
+mg_test_program(mg_core_tests r6_construct_levels_check r6/metamorphic/levels/construct_levels_check.cpp)
+target_link_libraries(r6_construct_levels_check PRIVATE mg_core)
+mg_apply_flags(r6_construct_levels_check)
+add_test(NAME core.r6_construct_levels COMMAND mg_core_tests r6_construct_levels_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/levels")
+set_tests_properties(core.r6_construct_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_levels_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_construct_labels_check r6/metamorphic/levels/construct_labels_check.cpp)
+target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
+mg_apply_flags(r6_construct_labels_check)
+add_test(NAME core.r6_construct_levels_labels COMMAND mg_core_tests r6_construct_labels_check "${MG_FIXTURE_DIR}/r6/main/songs")
+set_tests_properties(core.r6_construct_levels_labels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_labels_check: OK" TIMEOUT 600)

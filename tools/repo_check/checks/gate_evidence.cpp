@@ -41,6 +41,9 @@ const std::regex kBadRe("^\\s*\\d+/\\d+\\s+Test\\s+#\\d+:.*(?:\\*\\*\\*|\\bNot R
                         std::regex::ECMAScript | std::regex::icase);
 const std::regex kRetryRe("^\\s*Test\\s+#(\\d+):\\s+(\\S+)\\s+\\.*\\**\\s*(.+?)\\s+[\\d.]+\\s+sec\\s*$");
 const std::regex kCountedBadRe("^\\s*\\d+/\\d+\\s+Test\\s+#(\\d+):.*\\*\\*\\*");
+// A counted failure whose ctest message wraps (a PASS_REGULAR_EXPRESSION ending in a newline prints
+// "Regex=[...\n] 11.39 sec"), so its time is on a later line: still a counted result line (lead fix 2026-12-05).
+const std::regex kWrappedBadRe("^\\s*\\d+/\\d+\\s+Test\\s+#(\\d+):\\s+(\\S+)\\s+\\.*\\*\\*\\*(\\w+)");
 // `gh run view --log` line prefix "<job>\t<step>\t<UTC time> " (optionally with a BOM before the time).
 const std::regex kGhLogPrefix("^[^\\t\\n]+\\t[^\\t\\n]+\\t(?:\\xEF\\xBB\\xBF)?\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z ?");
 const char* kCiWorkflow = "windows-ci";
@@ -109,8 +112,12 @@ std::string strOf(const Value& v) { return py::str(v); }
 // Lead decision 2026-12-05 (reversible): MG-860 made the MusicXML schema tests skip (exit 77) when no MSVC libxml2
 // is installed; governance.r6_musicxml_xsd_skip_reason guards the skip. A skip is still not a pass: it is accepted
 // here only for these names, and any other skipped, not-run or failed test keeps refusing the evidence.
+// Lead decision 2026-12-05 (reversible): after the history rewrite .autonomy/evidence is local only, so the two
+// recorded-corpus checks skip (SKIP_REGULAR_EXPRESSION "SKIPPED (local evidence not available") in a gate worktree
+// that has no local copy; their PASS_REGULAR_EXPRESSION still requires the OK line, so a skip is never a pass.
 const std::set<std::string>& hostSkipAllowed() {
-    static const std::set<std::string> s = {"export.musicxml_xsd", "mcp.export_musicxml_xsd"};
+    static const std::set<std::string> s = {"export.musicxml_xsd", "mcp.export_musicxml_xsd",
+                                            "governance.r6_corpus_census", "governance.r6_critique_stored_corpus"};
     return s;
 }
 bool isAllowedHostSkip(const std::string& name, const std::string& result) {
@@ -143,6 +150,9 @@ LogResult parseTestLog(const std::string& text) {
     for (const auto& ln : splitLines(text)) {
         if (std::regex_search(ln, m, kResultRe)) {
             setResult(out.results, m[2].str(), py::strip(m[3].str()));
+            numbers[m[2].str()] = m[1].str();
+        } else if (std::regex_search(ln, m, kWrappedBadRe)) {
+            setResult(out.results, m[2].str(), m[3].str());
             numbers[m[2].str()] = m[1].str();
         } else if (std::regex_search(ln, m, kRetryRe)) {
             retries[m[1].str()] = {m[2].str(), py::strip(m[3].str())};
@@ -1032,6 +1042,29 @@ void selfTest(Cases& c, const Context&) {
         t.write("known.txt", head + "\n");
         ctx.args = {"manifests", "--known-commits", utf8(t.root() / "known.txt")};
         c.expect("manifests/bom", runCaptured(&run, ctx).exit == 0, "BOM manifest refused");
+    }
+    // A counted failure whose message wraps over lines (PASS_REGULAR_EXPRESSION ending in a newline, its time on a later
+    // line) is a counted result: passed on the until-pass rerun it is flaky and passed; failed twice it stays a failure.
+    {
+        const std::string wrappedLog = "Test project C:/x/build\n"
+                                 "1/2 Test #1: a.one ..........   Passed    0.01 sec\n"
+                                 "    Start 2: core.wrapped\n"
+                                 "2/2 Test #2: core.wrapped ...........***Failed  Required regular expression not found. "
+                                 "Regex=[wrapped_check: OK\n"
+                                 "] 11.39 sec\n"
+                                 "wrapped_check: 1 failure(s)\n"
+                                 "    Start 2: core.wrapped\n";
+        const LogResult pass = parseTestLog(wrappedLog + "    Test #2: core.wrapped ...........   Passed   11.49 sec\n" +
+                                            "100% tests passed, 0 tests failed out of 2\n");
+        const bool passOk = pass.results.size() == 2 && pass.results[1].first == "core.wrapped" &&
+                            pass.results[1].second == "Passed" && pass.bad.empty() &&
+                            pass.flaky == std::vector<std::string>{"core.wrapped"};
+        c.expect("wrapped-counted-failure/rerun-passed", passOk, "wrapped counted failure not read as flaky and passed");
+        const LogResult fail = parseTestLog(wrappedLog + "    Test #2: core.wrapped ...........***Failed   11.49 sec\n" +
+                                            "50% tests passed, 1 tests failed out of 2\n");
+        const bool failOk = fail.results.size() == 2 && fail.results[1].second == "Failed" && !fail.bad.empty() &&
+                            fail.flaky.empty();
+        c.expect("wrapped-counted-failure/failed-twice", failOk, "wrapped counted failure that failed twice not a failure");
     }
     // gh log prefixes are stripped before the CI log is read.
     c.expect("gh-prefix", stripGhPrefixes("job\tstep\t2026-12-01T10:00:00.1234567Z 1/1 Test #1: a ... Passed 0.1 sec\n") ==

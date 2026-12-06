@@ -5,6 +5,7 @@
 // output. Qt-free, offline: no provider, no network.
 #include <string>
 
+#include "studio_audit_file.h"
 #include "studio_core.h"
 
 #include "midigenesis/ai/audit.h"
@@ -12,8 +13,7 @@
 
 namespace mg::studio {
 
-namespace {
-
+// Shared with `provider ... replay:<audit>` (MG-685); declared in studio_audit_file.h.
 constexpr std::size_t kMaxAuditFileBytes = 64u * 1024u * 1024u;  // same bound as the studio's audit store
 
 Result<ai::SessionAudit> readAuditFile(const std::string& path) {
@@ -41,6 +41,8 @@ Result<ai::SessionAudit> readAuditFile(const std::string& path) {
     if (!a.ok()) return R::fail("studio.parse.audit", a.error().message);
     return a;
 }
+
+namespace {
 
 Result<ai::PriceTable> readPrices(const Json& p) {
     using R = Result<ai::PriceTable>;
@@ -144,7 +146,7 @@ CatalogInfo auditExportCatalog() {
     c.sideEffect = "read";  // the audit is only read; --out writes a new file
     c.baseRevision = "none";
     // The catalog placeholders name no audit file, so the run examples show the documented refusals; a real run is
-    // `studio audit export AUDIT.json --out {outdir}/calls.jsonl --json` (docs/cli/studio-cli.md).
+    // `studio audit export AUDIT.json --out {outdir}/calls.jsonl --json` (docs/cli/README.md).
     c.examples = {{{"studio", "audit", "export", "{outdir}/no-such-audit.json", "--out", "{outdir}/calls.jsonl", "--json"}, 3,
                    "an audit file that does not exist is refused with studio.io.audit and nothing is written"},
                   {{"studio", "audit", "export", "--out", "{outdir}/calls.jsonl", "--json"}, 2,

@@ -7,6 +7,7 @@
 #    any case), and no local key file (claude-api.txt, *.keys.txt, *-api-keys.txt) is tracked.
 # Options (used by policy.secret_scan_negative): -DHYGIENE_ROOT=<dir> -DTRACKED_FILES_LIST=<file, one path per line>
 # -DSECRETS_ONLY=ON. Without TRACKED_FILES_LIST the tracked files come from `git ls-files`.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(DEFINED HYGIENE_ROOT)
     set(ROOT "${HYGIENE_ROOT}")
 else()

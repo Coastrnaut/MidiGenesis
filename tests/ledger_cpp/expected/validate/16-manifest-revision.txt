@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-144: manifest @CASE@/manifest.json source_revision differs from the feature's
+1 violation(s)

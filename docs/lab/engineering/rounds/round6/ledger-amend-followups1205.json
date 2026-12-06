@@ -1,0 +1,213 @@
+{
+  "format": "midigenesis.round6.ledger_amendment_provenance",
+  "amendment": "followups1205",
+  "date": "2026-12-05",
+  "provenance": "lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
+  "base_count": 870,
+  "new_count": 6,
+  "cumulative_count": 876,
+  "plan": "docs/lab/engineering/autocreator.md",
+  "owner_plan": "docs/lab/round6/round6-plan.md",
+  "id_map": "docs/lab/engineering/rounds/round6/id-map.json",
+  "warning": "Applied once by the lead with `python scripts/ledger.py amend-round6`; never re-append. The Round 6 extend manifest ledger-append.json stays the record of MG-644..MG-827.",
+  "predecessor_edits": [
+    {
+      "id": "MG-753",
+      "drop": [
+        "MG-742"
+      ],
+      "add": [
+        "MG-725"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "MG-871",
+      "name": "Multi-key Claude credential store and announced key rollover",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-05)",
+      "predecessors": [
+        "MG-685",
+        "MG-833",
+        "MG-587",
+        "MG-169",
+        "MG-485",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-871-multi-key-claude-credential-store-and-announced-key",
+      "spec_path": "specs/871-mg-871-multi-key-claude-credential-store-and-announced-key",
+      "scope": "Owner decision 2026-12-05 (Round 6 paid cap: combined total 491.711733 USD, up to five Claude API keys of 200 USD each, announced next-key rollover). Store up to 5 Claude API keys in Windows secure credential storage (the existing secure credential path; never in the workspace, the ledger, logs or the portable archive), each key with its own spend cap (default 200 USD, configurable lower) kept in the durable provider budget ledger beside the existing combined cap. Rollover policy in the Qt-free core (pure decision logic, no network, no Windows calls): the active key changes to the next key with remaining cap ONLY when the active key reaches its own cap or the provider answers with a credit-exhausted refusal; a rate limit (HTTP 429) or any transient error never rolls over and keeps the existing retry and backoff rules. Every rollover is announced to the person (studio notice and CLI line) and recorded in the budget ledger and the request journal (from key label, to key label, reason, spent per key, UTC time); never silent. An uncertain request (sent, no answer) is never resent automatically, on the old or the new key. The combined cap (491.711733 USD total) is still enforced across all keys; when every key is at its cap, or the combined cap is reached, paid work stops with the usual announced offline fallback. Key labels are the only identifiers shown or logged; key material is redacted everywhere. No silent switch to another provider (one provider, several keys)",
+      "acceptance": "rollover happens on a key's own cap and on a planted credit-exhausted refusal, never on a planted 429 or timeout; each rollover is announced and has one budget-ledger and one journal entry; an uncertain request is not resent after a rollover; spend stops at the combined cap and when all keys are exhausted; no key material appears in logs, journal, workspace or archive (planted-key scan); tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_multikey_rollover|core\\.r6_multikey_caps|core\\.r6_multikey_no_resend|test_credentials_multikey|governance\\.r6_multikey_redaction)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-872",
+      "name": "Multi-key UI and CLI: key list, caps and rollover log",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-05)",
+      "predecessors": [
+        "MG-871",
+        "MG-662",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover",
+      "spec_path": "specs/872-mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover",
+      "scope": "A studio panel and the CLI command family `midigenesis_ws studio keys list|add|remove|caps` over the MG-871 store: list the keys by label with spent, remaining and cap per key, the active key and the combined cap; add a key (read from the clipboard or standard input, never from the command line, never echoed), remove a key (its spend history stays in the budget ledger), set a per-key cap (never above the default 200 USD without an explicit owner flag, never raising the combined cap); show the rollover log (time, from, to, reason). No key material is printed, logged or put in JSON output (redacted logs); `--json` output follows the mg.studio.cli/1 envelope; the panel has keyboard equivalents and works offscreen",
+      "acceptance": "list/add/remove/caps work on a scratch credential target and print no key material (planted-key scan over stdout, stderr, logs and JSON); a cap above 200 USD without the flag and any change of the combined cap are refused; the panel shows per-key spent and remaining and the rollover log from a scripted MG-871 rollover; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_studio_keys|cli\\.r6_studio_keys_redaction|gui\\.r6_keys_panel)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-873",
+      "name": "Retire the ledger-family Python scripts, part B",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-05)",
+      "predecessors": [
+        "MG-870",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-873-retire-the-ledger-family-python-scripts-part-b",
+      "spec_path": "specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b",
+      "scope": "MG-869b part B (lead split 2026-12-05 under cycle-time rule 7, named in MG-870). Port scripts/round6_bootstrap.py, scripts/speckit_feature.py, scripts/premerge_check.py and scripts/baseline_check.py to C++/CMake (mg_ledger round, bind, premerge, baseline; mg_repo_check where a check fits better), retire the four scripts and their Python sides of the differential drivers (bind_diff, baseline_negative, merge_order, round_diff), keep every CTest name, and record the parity like MG-870: the Python output fixed once as expected-output fixtures before deletion, a parity record in the spec folder naming every converted case with its Python verdict. Every caller moves to mg_ledger (CTest registrations, cmake/*.cmake, scripts/README.md, CONTRIBUTING.md and the guides; CLAUDE.md engineering sections command names only); governance.r6_no_python_tooling drops the four scripts from its pending list and adds them to its deleted-script docs rule, so scripts/ holds only README.md and the experiments folder. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; Qt-free, offline, no download",
+      "acceptance": "the four scripts are deleted and no CTest, CMake file or guarded doc runs or names them; `ctest --preset windows-msvc-release -N` lists the test names of the base commit, none removed (the list diff is recorded); the parity record names every converted case; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_no_python_tooling|governance\\.r6_no_python_tooling_selftest|governance\\.round6_bootstrap|governance\\.round6_migration|governance\\.r6_merge_order|governance\\.r6_premerge_freshness|governance\\.baseline_negative|governance\\.baseline_integrity|governance\\.r6_ledger_cpp_.*)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-874",
+      "name": "Theory definitions and label follow-up (MG-725 red-team deferrals)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-05)",
+      "predecessors": [
+        "MG-725",
+        "MG-728",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-874-theory-definitions-and-label-follow-up-mg-725-red",
+      "spec_path": "specs/874-mg-874-theory-definitions-and-label-follow-up-mg-725-red",
+      "scope": "The deferred red-team items of MG-725 (docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md, section \"MG-874 scope\") and the label-content deferrals that MG-728, MG-742 and MG-753 routed here. The frozen MG-725 definitions and fixtures are never edited: every change is a new versioned definitions file and fixture set with a change log (theory-definitions header and section 14). (1) Label content: fill `expected_absent` and the not-applicable content on every worked-example and hard-negative label so the shared exact-multiset scoring rule (MG-728 contracts/reference-cli.md \"Shared exact-multiset scoring rule\") is meaningful; remove the double listing of the 12 `hn.cadence_*` labels (MG-728 B4, MG-753 M5); fix the we-10c chord-map `bass_pc` to the sounding bass (MG-753 m3a, MG-728 M2) and the `cd.pac_appoggiatura` fixture naming (MG-753 m1). (2) Held or prepared tendency tones: resolve the ambiguity MG-742 recorded (M4) with one stated rule and micro-fixtures. (3) The five MG-725 majors not closed: voice crossing persistence reading with the crossed whole-note vs re-struck pair (finding 4); pop texture voice separation, versioned and recorded per finding, and the pop scope of spacing, crossing and the leading-tone rule (finding 10); the ornamented and appoggiatura leading-tone and seventh cases with fixtures `hn.lt_retardation`, `hn.seventh_suspended`, `lt.passing_away` (finding 5); fixture `cd.top_rest` (finding 11); fixture coverage: `pf.crossed` in more textures, plants off the chord change and at beat 2.5, `hn.fifths_ornamented`, multi-finding passages (finding 13). (4) The deferred minors: diminished to perfect fifth in similar motion as a new rule id (finding 18), the rest rule of spacing runs stated (finding 22), and the performed-MIDI preprocessing requirement carried to the located checkers (finding 3)",
+      "acceptance": "the new definitions version and fixture set load, carry a change log entry per item and leave the frozen MG-725 files byte-identical; every worked example and hard negative has non-empty `expected` or `expected_absent` and no rule listed in both; each deferred finding of the MG-725 dispositions table has a disposition row citing the new file and section; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_definitions_frozen|governance\\.r6_theory_fixtures_manifest|core\\.r6_theory_fixtures_load|governance\\.r6_theory_definitions_v2|core\\.r6_theory_fixtures_v2_load)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-875",
+      "name": "Reference theory checkers follow-up (MG-728 red-team follow-up)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-05)",
+      "predecessors": [
+        "MG-728",
+        "MG-874",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-875-reference-theory-checkers-follow-up-mg-728-red",
+      "spec_path": "specs/875-mg-875-reference-theory-checkers-follow-up-mg-728-red",
+      "scope": "The follow-up id MG-728's red-team dispositions name (specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/redteam-dispositions.md). At the amendment window its table defers none of its 23 findings here; the two MG-725 fixture defects it surfaced (we-10c `bass_pc`, the double listing of the 12 `hn.cadence_*` labels) go to MG-874. This id carries the reference-side follow-through under MG-728's reference maintenance rule (contracts/reference-cli.md): when MG-874's new definitions version lands, the reference checkers move to it with a version bump and a change-log entry, the MG-725 fixture defects recorded in the reference's known-fixture notes are removed once fixed, and any finding MG-728's dispositions table later defers to MG-875 is handled here. Reference maintainers do not edit the product checker sources",
+      "acceptance": "the reference checkers run on MG-874's definitions version with a new reference version and change-log entry; the known-fixture notes no longer list the defects MG-874 fixed; every MG-728 dispositions row deferred to MG-875 has a fixed or rejected disposition; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_reference|governance\\.r6_theory_reference_selftest|governance\\.r6_theory_reference_frozen)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-876",
+      "name": "Key-estimate `as` profile with verified values (MG-736 B1 follow-up)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-05)",
+      "predecessors": [
+        "MG-736",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-876-key-estimate-as-profile-with-verified-values-mg",
+      "spec_path": "specs/876-mg-876-key-estimate-as-profile-with-verified-values-mg",
+      "scope": "MG-736 red-team findings 1 and 5 (lead decision B1, deferred to MG-876 in MG-736's dispositions): add the Albrecht-Shanahan (`as`) key profile and its Euclidean matching to the single key-estimate module only with the profile values checked verbatim against the 2013 source and the 12a, 12b and 12d Euclidean worked values recorded in MG-736's spec section \"Deferred to MG-876\", plus a verification fixture (source, page, values, checker) and the first/last-eight-measures caveat of the model stated. Until this feature passes, `as` is not offered by any command, metric or MCP tool",
+      "acceptance": "`as` profile values equal the cited source values (verification fixture) and the 12a, 12b and 12d Euclidean cases give the recorded values; before this feature `as` is refused or absent everywhere (scan); the Pearson modes of MG-736 are unchanged (their tests still pass); tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_key_modes|core\\.r6_key_as_profile_verified|core\\.r6_key_shipped_equivalence|core\\.r6_key_notes_only_ignores_chords)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    }
+  ]
+}

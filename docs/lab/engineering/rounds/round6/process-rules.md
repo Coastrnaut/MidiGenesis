@@ -20,7 +20,7 @@ offline, and never write the ledger; exit codes are 0 (no finding), 1 (findings,
 - `cmake -DSLOT=N -DACTION=release -P cmake/agent_slot.cmake` runs the same check first and refuses to release the slot
   (it stays on its branch) when the check fails, so the check is part of every merge even without `ACTION=check`.
 - The check takes well under 10 s (one `git cat-file --batch-check` for all blobs). Example replay:
-  `mg_ledger premerge check --branch d119dc5bfe^ --base 8c9fb5a5^` reports `STALE MG-202 .../spec.md`.
+  `mg_ledger premerge check --branch f1176d624e^ --base 2ca3a4c8^` reports `STALE MG-202 .../spec.md`.
 
 ## 2. Ledger lint and start times (P2)
 

@@ -4,7 +4,7 @@
 //   r6_studio_core_check exit_codes  <fixture-song> <scratch-dir>
 //   r6_studio_core_check dry_run     <fixture-song> <scratch-dir>
 //   r6_studio_core_check core_host   <fixture-song> <scratch-dir>
-//   r6_studio_core_check exit_table  <docs/cli/studio-cli.md>
+//   r6_studio_core_check exit_table  <docs/cli/README.md>
 // Prints "r6_studio_core_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
@@ -243,7 +243,7 @@ int modeExitCodes(const std::string& song, const fs::path& scratch) {
         {"ws.service.branch", 2}, {"ws.command.parse", 4}, {"ws.command.size", 4}, {"ws.blob.hash", 5},     {"ws.envelope.x", 5},
         {"ws.cli.export", 6},     {"ws.import.format", 2}, {"ws.import.plan", 5},  {"ws.health.low_space", 7}, {"ws.album.parse", 4},
         {"ws.album.export.io", 6}, {"ws.album.stale", 7},  {"ws.album.other", 5},  {"ws.store.open", 3},     {"ws.cli.not_found", 3},
-        {"ws.merge.conflicts", 7}, {"ws.merge.unknown", 2}, {"ws.merge.no_ancestor", 5}, {"ws.bridge.token", 2}, {"anything.else", 3}};
+        {"ws.merge.conflicts", 7}, {"ws.merge.unknown", 2}, {"ws.service.lock_override_required", 7}, {"ws.service.lock_change_content", 7}, {"ws.merge.no_ancestor", 5}, {"ws.bridge.token", 2}, {"anything.else", 3}};
     for (const auto& [code, exit] : golden) CHECK_MSG(st::exitCodeFor(code) == exit, code);
     // Total mapping: any string maps into the table.
     for (const char* c : {"", "studio.", "studio.unknown", "x", "ws.", "provider.http", "studio.provider.timeout", "studio.consent.missing"})
@@ -295,6 +295,52 @@ int modeExitCodes(const std::string& song, const fs::path& scratch) {
         bool declared = false;
         for (int d : row->exitCodes) declared = declared || d == r.code;
         CHECK_MSG(declared, c.command + " exit " + std::to_string(r.code) + " not declared");
+    }
+    // RP-179 C07-R3 / C07 #6: `studio do` clears a lock only with --allow-lock-override; a lock_change that also edits the
+    // material it unlocks is refused even with it.
+    {
+        auto lockSong = [](bool locked, int pitch) {
+            mg::Composition c;
+            c.title = "Locks";
+            mg::Track t;
+            t.id = c.allocateId();
+            t.name = "Lead";
+            mg::Note n;
+            n.id = c.allocateId();
+            n.start = 0;
+            n.duration = 480;
+            n.pitch = pitch;
+            n.locked = locked;
+            t.notes.push_back(n);
+            c.tracks.push_back(t);
+            return c;
+        };
+        const fs::path lockedPath = scratch / "locked.mgproj";
+        CHECK(mg::saveProject(lockedPath.string(), lockSong(true, 60)).ok());
+        auto head = runStudio({"studio", "do", "snapshot.read", "--input", lockedPath.string(), "--json", "--params", R"({"branch":"main"})"},
+                              memoryHost());
+        CHECK_MSG(head.code == 0, head.err);
+        CHECK(head.env["result"]["locks"]["notes"].size() == 1);
+        auto unlockParams = [&](int pitch) {
+            Json p = Json::object();
+            p["branch"] = "main";
+            p["base"] = head.env["result"]["token"].asString();
+            p["kind"] = "lock_change";
+            p["reason"] = "unlock";
+            p["score"] = mg::toJson(lockSong(false, pitch));
+            return p.dump();
+        };
+        auto refused = runStudio({"studio", "do", "change.commit", "--input", lockedPath.string(), "--json", "--params", unlockParams(60)},
+                                 memoryHost());
+        CHECK_MSG(refused.code == 7 && refused.env["error"]["code"].asString() == "ws.service.lock_override_required", refused.out);
+        auto mixed = runStudio({"studio", "do", "change.commit", "--input", lockedPath.string(), "--json", "--allow-lock-override", "--params",
+                                unlockParams(64)},
+                               memoryHost());
+        CHECK_MSG(mixed.code == 7 && mixed.env["error"]["code"].asString() == "ws.service.lock_change_content", mixed.out);
+        auto allowed = runStudio({"studio", "do", "change.commit", "--input", lockedPath.string(), "--json", "--allow-lock-override",
+                                  "--params", unlockParams(60)},
+                                 memoryHost());
+        CHECK_MSG(allowed.code == 0 && allowed.env["result"]["sequence"].asInt() == 3, allowed.out + allowed.err);
     }
     std::printf("r6_studio_core_check: OK exit_codes\n");
     return 0;

@@ -49,6 +49,16 @@ struct ExtendArgs {
 };
 int cmdExtend(const Paths& paths, const ExtendArgs& a);
 
+// MG-870: ports of ledger.py current, real and summary (the last ledger.py commands with a caller).
+int cmdCurrent(const Paths& paths, const std::string& id);
+struct RealArgs {
+    std::string id, state;
+    std::optional<std::string> note, evidence;
+    std::string kind = "real-audio-device";
+};
+int cmdReal(const Paths& paths, const RealArgs& a);
+int cmdSummary(const Paths& paths);
+
 // MG-840 (R6-264): the extend machinery shared with `mg_ledger round bootstrap dry-run` (round6_bootstrap.round6_cfg)
 // and `amend-round6`. RoundCfg is the shape of ledger.py ROUND4/ROUND5/ROUND6.
 struct RoundCfg {

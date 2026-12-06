@@ -1,7 +1,7 @@
 # Round-2 metric families (mg.metrics.v1)
 
 Families appended after the 39 frozen baseline metrics. Full per-metric fields are in the generated
-[metric-catalog.md](../../../metrics/metric-catalog.md). Every new metric reports a raw value in physical units, a
+[metric-catalog.md](../../reference/metrics/metric-catalog.md). Every new metric reports a raw value in physical units, a
 normalized value in 0..1, a confidence and an explicit unknown flag; target ranges are advisory and
 genre-neutral. Values are estimates of measurable properties, not judgements of taste or quality.
 Independent oracle: `tests/oracles/metric_family/` (C++, standard library only since MG-843; CTest `oracle.metric_families`).
@@ -504,13 +504,13 @@ the median.
 ## Calibration (MG-273)
 
 Style-specific target distributions, held-out coverage, two-sided calibrated fit and sensitivity sweeps over the
-symbolic metrics are documented in [calibration.md](../../../metrics/calibration.md). The MG-261 advisory style table is unchanged;
+symbolic metrics are documented in [calibration.md](../../reference/metrics/calibration.md). The MG-261 advisory style table is unchanged;
 reference pieces are synthetic originals, not a corpus, and carry no human ratings.
 
 ## Multiobjective ranking (MG-274)
 
 Pareto fronts, unknown-objective policies, preference score inside fronts and a diversity archive over metric
-vectors are documented in [ranking.md](../../../metrics/ranking.md). The round-1 composite score and weight profiles are unchanged.
+vectors are documented in [ranking.md](../../reference/metrics/ranking.md). The round-1 composite score and weight profiles are unchanged.
 
 ## Catalog target (MG-275)
 
@@ -521,11 +521,11 @@ unknown rule, overlap, fixtures and a source statement (register ids per family,
 known on at least one reference or calibration fixture. CTest `core.metric_catalog_target` (`metric_tool
 catalog-check`, every preset) fails below 100, on any field gap or on an id named nowhere in `tests/`; six baseline
 metrics are named only by the frozen baseline oracle and are listed as such. Summary and merged groups: generated
-[metric-catalog.md](../../../metrics/metric-catalog.md#catalog-target-mg-275). Metric values are estimates of measurable properties,
+[metric-catalog.md](../../reference/metrics/metric-catalog.md#catalog-target-mg-275). Metric values are estimates of measurable properties,
 not claims of quality.
 
 ## Evaluation visualization (MG-276)
 
 The studio Evaluation dock shows the self-similarity heatmap, tension and energy curves, a per-track metric
 breakdown and candidate differences, with JSON/CSV export; computation is Qt-free in mg_core. See
-[evaluation-view.md](../../../metrics/evaluation-view.md).
+[evaluation-view.md](../../reference/metrics/evaluation-view.md).

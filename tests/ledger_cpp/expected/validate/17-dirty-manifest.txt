@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-144: manifest @CASE@/manifest.json recorded a dirty worktree
+1 violation(s)

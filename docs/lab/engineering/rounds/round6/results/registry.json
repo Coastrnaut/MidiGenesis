@@ -1,0 +1,977 @@
+{
+  "entries": [
+    {
+      "claims": [
+        "C20-R1",
+        "C03-R4",
+        "C20-R3"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E01",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X1b local determinism census and /fp ablation",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C02-R1",
+        "C17-R1",
+        "C15-R4",
+        "C15-R3",
+        "C20-R4"
+      ],
+      "estimate": null,
+      "family": "C02-R1",
+      "id": "E02",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C02-R1"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Plan ablation suite: brief-level adherence and off-target effects (agent-written and recorded LLM plans)",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C03-R2",
+        "C16-R1",
+        "C16-R3",
+        "C17-R4"
+      ],
+      "estimate": null,
+      "family": "C16-R1",
+      "id": "E03",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C16-R1"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X3b compiled-song parameter adherence",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C15-R2",
+        "C18-R2",
+        "C19-R2",
+        "C14-R3"
+      ],
+      "estimate": null,
+      "family": "C15-R2",
+      "id": "E04",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C15-R2"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Within-song detector calibration against planted labels",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C05-R2",
+        "C05-R3",
+        "C01-R2"
+      ],
+      "estimate": null,
+      "family": "C05-R2",
+      "id": "E05",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C05-R2"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Validator error rates",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C07-R3",
+        "C07-R1",
+        "C04-R4"
+      ],
+      "estimate": null,
+      "family": "C07-R3",
+      "id": "E06",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C07-R3"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X4b edit contracts under several principals",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C08-R2",
+        "C08-R4",
+        "C08-R1"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E07",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X5b MIDI export roundtrip",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C09-R1",
+        "C09-R2",
+        "C07-R2"
+      ],
+      "estimate": null,
+      "family": "C09-R1",
+      "id": "E08",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C09-R1"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X8 kill-and-recover over real histories",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C13-R4",
+        "C13-R1"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E09",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Seed variance of metrics and composite",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C13-R3"
+      ],
+      "estimate": null,
+      "family": "C13-R3",
+      "id": "E10",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C13-R3"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Composite exploitation probe",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C14-R1",
+        "C14-R2",
+        "C14-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E11",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X7b selection comparison and missingness audit",
+      "weight": "census"
+    },
+    {
+      "claims": [
+        "C12-R1",
+        "C12-R3",
+        "C11-R4",
+        "C11-R3"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E13",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Telemetry and stored-attempt mining",
+      "weight": "census"
+    },
+    {
+      "claims": [
+        "C12-R3",
+        "C11-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E14",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "RQ12 mocked provider fault grid",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C10-R1",
+        "C10-R3",
+        "C10-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E15",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Canary egress test",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C02-R3",
+        "C17-R3"
+      ],
+      "estimate": null,
+      "family": "C17-R3",
+      "id": "E17",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C17-R3"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Seam baseline",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C20-R1",
+        "C20-R4",
+        "C20-R3"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E26",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "End-to-end autonomous rerun reproducibility",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C06-R1",
+        "C06-R3",
+        "C06-R4",
+        "C02-R4",
+        "C12-R4"
+      ],
+      "estimate": null,
+      "family": "C06-R1",
+      "id": "E29",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C06-R1"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C18-R1",
+        "C18-R2",
+        "C18-R3",
+        "C18-R4"
+      ],
+      "estimate": null,
+      "family": "C18-R2",
+      "id": "E31",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C18-R2"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Album coherence: album loop vs shared bible vs independent songs",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C18-R4",
+        "C19-R2",
+        "C18-R2"
+      ],
+      "estimate": null,
+      "family": "C18-R4",
+      "id": "E32",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C18-R4"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Near-duplicate guard calibration and album duplicate rate",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C10-R3",
+        "C05-R1",
+        "C06-R4",
+        "C07-R3"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E34",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Injection containment against a worst-case scripted model",
+      "weight": "by_construction"
+    },
+    {
+      "claims": [
+        "C05-R3",
+        "C11-R2"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E35",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Schema fuzz rejection census on both tool paths",
+      "weight": "by_construction"
+    },
+    {
+      "claims": [
+        "C05-R1",
+        "C06-R4",
+        "C07-R3",
+        "C12-R1",
+        "C12-R2"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E36",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Tool-safety enforcement census (propose-only, subsets, limits)",
+      "weight": "by_construction"
+    },
+    {
+      "claims": [
+        "C20-R3",
+        "C14-R4",
+        "C13-R4",
+        "C13-R2"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E39",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Specification curve over the final confirmatory primaries",
+      "weight": "census"
+    },
+    {
+      "claims": [
+        "C13-R1",
+        "C20-R2",
+        "C20-R3",
+        "C03-R1",
+        "C15-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E41",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Metamorphic census of metrics, engines and analyzers",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C01-R1",
+        "C01-R3",
+        "C03-R3"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E42",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Brief-paraphrase robustness of the offline parser",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C13-R1",
+        "C15-R2",
+        "C15-R3",
+        "C17-R2"
+      ],
+      "estimate": null,
+      "family": "C13-R1",
+      "id": "E43",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C13-R1"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Known-groups and graded sensitivity of metrics to their constructs",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C13-R1",
+        "C13-R4",
+        "C14-R1",
+        "C14-R2"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E44",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Effective number of metrics on untouched realisations",
+      "weight": "census"
+    },
+    {
+      "claims": [
+        "C20-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E46",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Performance scaling census of engines, analysis and the song pipeline",
+      "weight": "census"
+    },
+    {
+      "claims": [
+        "C04-R3",
+        "C06-R4",
+        "C06-R1"
+      ],
+      "estimate": null,
+      "family": "C04-R3",
+      "id": "E47",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C04-R3"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Critique counterfactual fault recall",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C04-R3",
+        "C05-R1",
+        "C06-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E48",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Critique checker validity, stored-critique support and explanation consistency",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C01-R2",
+        "C05-R3",
+        "C20-R3",
+        "C03-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E49",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "MGL grammar-fuzz census",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C05-R3",
+        "C06-R1",
+        "C02-R4",
+        "C01-R2"
+      ],
+      "estimate": null,
+      "family": "C05-R3",
+      "id": "E50",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C05-R3"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Diagnostic information and fix effectiveness (mechanical repairer)",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C15-R4",
+        "C15-R1",
+        "C13-R1",
+        "C03-R1",
+        "C02-R3",
+        "C17-R3"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E51",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Theory-checker precision, recall and disagreement",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C01-R4",
+        "C01-R3",
+        "C13-R1",
+        "C20-R2"
+      ],
+      "estimate": null,
+      "family": "C01-R4",
+      "id": "E52",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C01-R4"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Key-estimation accuracy, agreement and chord-map circularity",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C05-R1",
+        "C01-R2",
+        "C02-R4",
+        "C11-R1"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E56",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Descriptive re-analysis of the MG-286 recorded arms (P001..P030)",
+      "weight": "reanalysis"
+    },
+    {
+      "claims": [
+        "C01-R1",
+        "C01-R2",
+        "C02-R4",
+        "C13-R1"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E57",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "LLM plan plus engines vs the parser-only route on the tuning prompts (descriptive re-measurement)",
+      "weight": "reanalysis"
+    },
+    {
+      "claims": [
+        "C20-R2",
+        "C01-R2",
+        "C06-R1",
+        "C11-R1"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E58",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance",
+      "weight": "reanalysis"
+    },
+    {
+      "claims": [
+        "C13-R1",
+        "C13-R2",
+        "C02-R4"
+      ],
+      "estimate": null,
+      "family": "C13-R1",
+      "id": "E59",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C13-R1"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Trivial-generator controls for the headline metrics (per provider, one import path)",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C07-R1"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E60",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X4c stale-base refusal on planted edit cases (documented property)",
+      "weight": "by_construction"
+    },
+    {
+      "claims": [
+        "C01-R3",
+        "C01-R4"
+      ],
+      "estimate": null,
+      "family": "C01-R3",
+      "id": "E63",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [
+        "C01-R3"
+      ],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "Parser-only route on held-out phrasings: non-inferiority of held-out coverage to the tuning rate (E57b)",
+      "weight": "contrast"
+    },
+    {
+      "claims": [
+        "C13-R1",
+        "C13-R4"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E64",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X6b metric null control and graded perturbations on varied material",
+      "weight": "check"
+    },
+    {
+      "claims": [
+        "C02-R4",
+        "C01-R1"
+      ],
+      "estimate": null,
+      "family": null,
+      "id": "E65",
+      "interval": null,
+      "manifest_sha256": null,
+      "mde": null,
+      "moves": [],
+      "of_record": null,
+      "outcome": null,
+      "p_raw": null,
+      "reason": null,
+      "result_sha256": null,
+      "status": "not_run",
+      "title": "X2c adherence over the non-default genre presets",
+      "weight": "check"
+    }
+  ],
+  "experiments": "docs/lab/round6/experiments-r6.md",
+  "problems": [],
+  "schema": "mg.r6.results_registry/1"
+}

@@ -336,8 +336,11 @@ vector<string> check(const fs::path& root) {
     if (!std::regex_search(rdm, hold)) errs.push_back("ERROR RDM " + string(kReadme) + ": missing release hold statement");
     const vector<string> links = {"docs/lab/engineering/release/packaging.md", "docs/lab/engineering/release/release-readiness.md",
                                   "docs/guides/quickstart.md", "docs/guides/professional.md", "docs/guides/ai-composer.md",
-                                  "docs/guides/privacy-security.md", "docs/guides/workspace-format.md",
-                                  "docs/guides/developer-architecture.md"};
+                                  "docs/guides/privacy-security.md",
+                                  // RP-186 (owner 2026-12-05): workspace-format.md and developer-architecture.md left the
+                                  // public set (lab copies under docs/lab/reference/guides/); README links their public
+                                  // successors, the CLI reference (merged workspace CLI) and the architecture overview.
+                                  "docs/cli/README.md", "docs/architecture/README.md"};
     for (const auto& link : links)
         if (rdm.find("(" + link) == string::npos) errs.push_back("ERROR RDM " + string(kReadme) + ": missing link to " + link);
     const vector<string> stale = {R"(Studio 2\.0 is planned)", "pending, not implemented", R"(builds and tests every push to main\.)"};

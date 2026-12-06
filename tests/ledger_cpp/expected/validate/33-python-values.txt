@@ -1,0 +1,7 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-002: check 'None' exit_code True
+ERROR MG-144: predecessor MG-14'0 unknown
+ERROR MG-144: predecessors ["MG-14'0"] differ from plan ['MG-143']
+3 violation(s)

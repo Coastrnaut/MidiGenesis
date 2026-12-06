@@ -1,0 +1,586 @@
+{
+ "brief_id": "main-07",
+ "generator_version": 2,
+ "original": "Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter.",
+ "paraphrases": [
+  {
+   "draw": 2,
+   "id": "main-07-p01",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    }
+   ],
+   "text": "Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (one hundred seventy beats per minute exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 4,
+   "id": "main-07-p02",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Picture a quick jazz waltz for a late club set: three-four time, around 170 on the metronome (one hundred seventy beats per minute exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 5,
+   "id": "main-07-p03",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    }
+   ],
+   "text": "Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (a tempo of 170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 6,
+   "id": "main-07-p04",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    }
+   ],
+   "text": "Here is my brief. Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 8,
+   "id": "main-07-p05",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (170 beats per minute exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 11,
+   "id": "main-07-p06",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    }
+   ],
+   "text": "Here is my brief. Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (a tempo of 170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 14,
+   "id": "main-07-p07",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    }
+   ],
+   "text": "Here is my brief. Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (one hundred seventy beats per minute exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 16,
+   "id": "main-07-p08",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Picture a quick jazz waltz for a late club set: three-four time, around 170 on the metronome (170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 17,
+   "id": "main-07-p09",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Here is my brief. Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (170 beats per minute exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "draw": 20,
+   "id": "main-07-p10",
+   "targets": {
+    "brief_id": "main-07",
+    "hints": {
+     "genre": "jazz"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Head 1"
+      },
+      {
+       "bars": 16,
+       "name": "Solo"
+      },
+      {
+       "bars": 16,
+       "name": "Head 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 170
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Here is my brief. Picture a quick jazz waltz for a late club set: three-four time, around 170 on the metronome (170 beats per minute exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203007,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-07.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-07.md",
+ "source_sha256": "de1ae012616b13fbaf42abe7976983ebf7c945c7ba19087a9ce8d1a35da7af3c"
+}

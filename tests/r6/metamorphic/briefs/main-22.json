@@ -1,0 +1,598 @@
+{
+ "brief_id": "main-22",
+ "generator_version": 2,
+ "original": "A small chamber piece for strings and piano in Bb major, 4/4, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-22-p01",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in the key of Bb major, 4/4, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 2,
+   "id": "main-22-p02",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in the key of Bb major, 4/4, at 79 beats per minute. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 3,
+   "id": "main-22-p03",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in Bb major, four-four time, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 5,
+   "id": "main-22-p04",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_calm"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in the key of Bb major, 4/4, at a tempo of 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a peaceful, balanced character."
+  },
+  {
+   "draw": 6,
+   "id": "main-22-p05",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in Bb major, 4/4, at seventy-nine beats per minute. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 7,
+   "id": "main-22-p06",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in the key of Bb major, 4/4, at a tempo of 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 8,
+   "id": "main-22-p07",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_key_spelling"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in B-flat major, four-four time, at 79 beats per minute. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 9,
+   "id": "main-22-p08",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in the key of Bb major, four-four time, at seventy-nine beats per minute. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 11,
+   "id": "main-22-p09",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Here is my brief. A small chamber piece for strings and piano in Bb major, four-four time, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "draw": 12,
+   "id": "main-22-p10",
+   "targets": {
+    "brief_id": "main-22",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "Bb major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 79
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_calm"
+    }
+   ],
+   "text": "A small chamber piece for strings and piano in Bb major, 4/4, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a peaceful, balanced character."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203022,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-22.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-22.md",
+ "source_sha256": "eb1bd0f1435b33e099f9ab067825f98693dc6c47ad2bbeb7c28203f17b0be07a"
+}

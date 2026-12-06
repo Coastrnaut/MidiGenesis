@@ -9,11 +9,15 @@
 //
 // Proves that the Round 6 activation kept the cumulative plan and ledger consistent: the Round 5 archive equals
 // autocreator.md at the Round 5 plan revision; the six plan documents define MG-001 to the last amendment id once each,
-// in their own ranges, with a dependency line; the active plan's index rows; Round 6 entries equal round6-plan.md, which
-// equals a fresh render of the research proposal through the frozen id map plus the amendment pairs; the id map; the
+// in their own ranges, with a dependency line; the active plan's index rows; Round 6 entries match round6-plan.md, which
+// matches a fresh render of the research proposal through the frozen id map plus the amendment pairs; the id map; the
 // append and amendment manifests; the ledger state (pre-extend, extended or amended) with the prior records unchanged
-// against the ledger at round6.baseline_revision (re-gated, annotation and evidence-backed changes allowed); the Round 6
+// against the ledger at round6.baseline_revision, or at REWRITE_REV after the 2026-12-05 history rewrite (re-gated,
+// annotation and evidence-backed changes allowed); the Round 6
 // path rules; and the ledger validator (run in process). The Round 5 audit validator is retired (MG-867).
+// The plan comparisons are structural (chore/plan-render-robust-checks, 2026-12-05): MG ids once each and in order,
+// titles, phases, predecessor sets, spec slugs and research ids, with whitespace, padding and line wrapping ignored and
+// the scope/acceptance wording of round6-plan.md not compared; a harmless re-render passes, a real change still fails.
 //
 // mg_repo_check starts no process: `git show` and `git merge-base --is-ancestor` go through the R6-277 job protocol
 // (r6_277_jobs.h; driver tests/repo_check/drivers/r6-277-jobs.cmake). Without the driver, --round5-source and
@@ -52,6 +56,16 @@ using std::vector;
 namespace r277 = mg::repo_check::r277;
 
 const char* const ROUND5_SOURCE_REV = "267597a384439e5e656c085303ecb348b267f1f3";
+// History rewrite 2026-12-05 (owner-authorized force push): filter-branch removed .autonomy/evidence, logs and
+// checkpoints from every commit, so every commit id changed; REWRITE_REV remapped the ledger's ids (old -> new) and
+// nothing else (proved before commit: map-substituted old blobs == new blobs, byte-identical; the map is not tracked).
+// The ledger blob at round6.baseline_revision keeps the old ids, so the historical records are audited against the
+// ledger at REWRITE_REV; the records' identity and state must not have regressed from round6.baseline_revision to it,
+// and the baseline digest still binds round6.baseline_revision. Changes before the rewrite were audited by the gates
+// that recorded them.
+const char* const REWRITE_REV = "745d60617bc6b819f0e71b2d0113fc4331ad6585";
+const char* const REWRITE_DECISION =
+    "history rewrite 2026-12-05 (owner-authorized force push): source_revision ids remapped, no other field changed";
 const char* const ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round5.md";
 const char* const ACTIVE = "docs/lab/engineering/autocreator.md";
 const char* const ROUND6_DIR = "docs/lab/engineering/rounds/round6";
@@ -153,6 +167,23 @@ string stripWs(const string& s) {
     return rstripWs(s.substr(a));
 }
 bool startsWith(const string& s, const string& p) { return s.compare(0, p.size(), p) == 0; }
+bool asciiWs(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; }
+// Runs of ASCII whitespace as one space, none at either end: the form in which a re-render's whitespace, padding and
+// line wrapping no longer matter.
+string collapseWs(const string& s) {
+    string o;
+    bool gap = false;
+    for (char c : s) {
+        if (asciiWs(c)) {
+            gap = !o.empty();
+            continue;
+        }
+        if (gap) o += ' ';
+        gap = false;
+        o += c;
+    }
+    return o;
+}
 
 // check_ids(ids, first, last, label, r) of the Round 3 audit
 bool checkIds(const vector<Value>& ids, long long first, long long last, const string& label, Report& r) {
@@ -202,6 +233,7 @@ struct PlanEntry {
     bool dep = false;
     vector<string> preds;
     string slug, scope, acceptance;
+    string research;  // the R6 id of the "**Research id:** R6-NNN." line, empty when none
 };
 
 std::optional<std::pair<string, string>> heading(const string& line) {  // ^#### (MG-\d{3}) — (.+)$
@@ -254,25 +286,55 @@ bool depLine(const string& line, string& dep, string& slug, string& scope, strin
     return true;
 }
 
+// A "### Phase — X" heading in any whitespace form: X with its whitespace collapsed.
+std::optional<string> phaseHeading(const string& line) {
+    const string t = collapseWs(line);
+    if (startsWith(t, PHASE_PREFIX) && t.size() > std::string(PHASE_PREFIX).size())
+        return t.substr(std::string(PHASE_PREFIX).size());
+    return std::nullopt;
+}
+// A "#### MG-NNN — Title" heading in any whitespace form: (id, title with its whitespace collapsed).
+std::optional<std::pair<string, string>> looseHeading(const string& line) {
+    if (line.empty() || line[0] != '#') return std::nullopt;
+    return heading(collapseWs(line));
+}
+
+// Plan entries of one document. Whitespace-tolerant: headings in any spacing, and the dependency paragraph may be
+// wrapped over several lines (joined up to the next blank or heading line, whitespace collapsed), so a re-render that
+// only changes spacing, padding or line wrapping parses to the same entries.
 vector<PlanEntry> parsePlan(const string& doc, const string& text) {
     vector<PlanEntry> out;
     std::optional<string> phase;
-    for (const auto& line : splitLines(text)) {
-        if (startsWith(line, PHASE_PREFIX) && line.size() > std::string(PHASE_PREFIX).size()) {
-            phase = stripWs(line.substr(std::string(PHASE_PREFIX).size()));
+    const vector<string> lines = splitLines(text);
+    for (size_t i = 0; i < lines.size(); ++i) {
+        const string& line = lines[i];
+        if (auto ph = phaseHeading(line)) {
+            phase = *ph;
             continue;
         }
-        if (auto h = heading(line)) {
+        if (auto h = looseHeading(line)) {
             PlanEntry e;
             e.id = h->first;
-            e.name = stripWs(h->second);
+            e.name = h->second;
             e.phase = phase;
             e.doc = doc;
             out.push_back(e);
             continue;
         }
+        if (!out.empty() && out.back().research.empty() && startsWith(stripWs(line), "**Research id:** ")) {
+            const string t = collapseWs(line);
+            size_t a = std::string("**Research id:** ").size(), b = a;
+            while (b < t.size() && t[b] != '.' && t[b] != ' ' && t[b] != ',') ++b;
+            out.back().research = t.substr(a, b - a);
+            continue;
+        }
+        if (out.empty() || out.back().dep || !startsWith(stripWs(line), "**Dependency:** ")) continue;
+        string para = stripWs(line);
+        while (i + 1 < lines.size() && !stripWs(lines[i + 1]).empty() && stripWs(lines[i + 1])[0] != '#')
+            para += " " + stripWs(lines[++i]);
+        para = collapseWs(para);
         string dep, slug, scope, acc;
-        if (!out.empty() && !out.back().dep && depLine(line, dep, slug, scope, acc)) {
+        if (depLine(para, dep, slug, scope, acc)) {
             auto& e = out.back();
             e.dep = true;
             dep = stripWs(dep);
@@ -322,15 +384,6 @@ std::pair<vector<string>, std::map<string, string>> entryBlocks(const string& te
     return {order, out};
 }
 
-string sectionBody(const string& text) {
-    const string t = lf(text);
-    const auto i = t.find(PHASE_PREFIX);
-    if (i == string::npos) return "";
-    string s = t.substr(i);
-    while (!s.empty() && s.back() == '\n') s.pop_back();
-    return s;
-}
-
 // ---------------------------------------------------------------------------------------------- inputs
 
 struct Paths6 {
@@ -344,6 +397,7 @@ struct Inputs {
     vector<std::pair<string, string>> plans;  // (doc, text)
     string round6Plan, archive, source;
     std::optional<Value> baseline;
+    std::optional<Value> rewriteBaseline;  // the ledger at REWRITE_REV (history rewrite 2026-12-05), when readable
     std::optional<Paths6> paths;
     std::map<string, std::optional<Value>> amendManifests;  // name -> manifest (nullopt: given as None)
 };
@@ -360,6 +414,8 @@ struct Scope {
     vector<string> appliedNames;
     vector<Am> amendments;
     vector<string> amended, errors;
+    std::set<string> engineering;  // MG ids of engineering amendments: ledger records without an R6 plan entry
+    vector<mgledger::R6PredEdit> predEdits;  // followups1205: predecessor edits of existing entries, in order
     long long newAll = NEW, totalAll = TOTAL;
 };
 
@@ -375,6 +431,9 @@ Scope scope(const Value& idMap, const Value& proposal) {
         m.date = a.date;
         m.provenance = a.provenance;
         for (const auto& [r6, id] : a.pairs) m.ids.push_back(id);
+        m.ids.insert(m.ids.end(), a.mgOnly.begin(), a.mgOnly.end());  // MG-870: engineering amendment MG ids
+        s.engineering.insert(a.mgOnly.begin(), a.mgOnly.end());
+        s.predEdits.insert(s.predEdits.end(), a.predEdits.begin(), a.predEdits.end());
         m.pairs = a.pairs;
         m.baseCount = base;
         m.manifest = string(ROUND6_DIR) + "/ledger-amend-" + a.name + ".json";
@@ -383,7 +442,7 @@ Scope scope(const Value& idMap, const Value& proposal) {
         s.amendments.push_back(m);
     }
     for (const auto& a : s.amendments) s.amended.insert(s.amended.end(), a.ids.begin(), a.ids.end());
-    s.newAll = NEW + static_cast<long long>(s.amended.size());
+    s.newAll = NEW + static_cast<long long>(s.amended.size() - s.engineering.size());
     s.totalAll = TOTAL + static_cast<long long>(s.amended.size());
     return s;
 }
@@ -411,25 +470,87 @@ void auditArchive(const string& archive, const string& source, Report& r) {
                              string(ROUND5_SOURCE_REV).substr(0, 7) + " (must be byte-identical)");
 }
 
-// ^\| (MG-\d{3}) \| (.+?) \| (\w+) \|\s*$ (re.M), per line
+// A feature index row "| MG-NNN | Name | state |" in any cell padding: (id, name). The name keeps any inner "|" (the
+// cells between the id and the last cell); the state cell is one word.
 std::optional<std::pair<string, string>> indexRow(const string& line) {
-    if (!startsWith(line, "| ") || line.size() < 12) return std::nullopt;
-    const string id = line.substr(2, 6);
-    if (!isMgId(id) || line.compare(8, 3, " | ") != 0) return std::nullopt;
-    const size_t n0 = 11;
-    for (size_t p = n0 + 1; p + 3 <= line.size(); ++p) {
-        if (line.compare(p, 3, " | ") != 0) continue;
-        size_t w = p + 3, w0 = w;
-        while (w < line.size() && (std::isalnum(static_cast<unsigned char>(line[w])) || line[w] == '_' ||
-                                   static_cast<unsigned char>(line[w]) >= 0x80))
-            ++w;
-        if (w == w0 || line.compare(w, 2, " |") != 0) continue;
-        size_t e = w + 2;
-        while (e < line.size() && (line[e] == ' ' || line[e] == '\t' || line[e] == '\r' || line[e] == '\v' || line[e] == '\f')) ++e;
-        if (e != line.size()) continue;
-        return std::make_pair(id, line.substr(n0, p - n0));
+    const string t = stripWs(line);
+    if (t.size() < 2 || t.front() != '|' || t.back() != '|') return std::nullopt;
+    vector<string> cells;
+    size_t st = 1;
+    for (;;) {
+        const size_t p = t.find('|', st);
+        if (p == string::npos || p == t.size() - 1) {
+            cells.push_back(t.substr(st, t.size() - 1 - st));
+            break;
+        }
+        cells.push_back(t.substr(st, p - st));
+        st = p + 1;
     }
-    return std::nullopt;
+    if (cells.size() < 3) return std::nullopt;
+    const string id = stripWs(cells.front()), state = stripWs(cells.back());
+    if (!isMgId(id) || state.empty()) return std::nullopt;
+    for (char c : state)
+        if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '_' || static_cast<unsigned char>(c) >= 0x80))
+            return std::nullopt;
+    const string name = stripWs(join(vector<string>(cells.begin() + 1, cells.end() - 1), "|"));
+    if (name.empty()) return std::nullopt;
+    return std::make_pair(id, name);
+}
+
+// The structure of one plan entry that a re-render must keep: title, phase, predecessors (as a set), spec slug and
+// research id. Scope and acceptance wording are not part of it (the ledger and manifests bind them, see auditRecords).
+vector<std::pair<string, string>> structureFields(const PlanEntry& e) {
+    vector<string> preds = e.preds;
+    std::sort(preds.begin(), preds.end());
+    return {{"title", e.name},
+            {"phase", e.phase ? *e.phase : string("(none)")},
+            {"predecessors", preds.empty() ? string("none") : join(preds, ", ")},
+            {"spec slug", e.dep ? e.slug : string("(no dependency line)")},
+            {"research id", e.research.empty() ? string("(none)") : e.research}};
+}
+
+// Compares the entry structure of `got` (the document under audit) with `want` (the reference): the MG ids, each once
+// and in the same order, and every structure field. Problems name the id, the field and both values; `what` prefixes
+// each message and `against` names the reference.
+void compareStructure(const vector<PlanEntry>& want, const vector<PlanEntry>& got, const string& what,
+                      const string& against, Report& r) {
+    vector<string> wi, gi;
+    for (const auto& e : want) wi.push_back(e.id);
+    for (const auto& e : got) gi.push_back(e.id);
+    if (wi != gi) {
+        std::map<string, int> wc, gc;
+        for (const auto& i : wi) ++wc[i];
+        for (const auto& i : gi) ++gc[i];
+        const size_t before = r.problems.size();
+        for (const auto& [id, n] : wc) {
+            if (!gc.count(id)) r.problems.push_back(what + " " + id + " missing; it is in " + against);
+            if (n > 1) r.problems.push_back(against + " " + id + " appears " + std::to_string(n) + " times");
+        }
+        for (const auto& [id, n] : gc) {
+            if (!wc.count(id)) r.problems.push_back(what + " " + id + " is not in " + against);
+            if (n > 1) r.problems.push_back(what + " " + id + " appears " + std::to_string(n) + " times (duplicate)");
+        }
+        const bool sets = r.problems.size() == before;
+        if (sets)
+            for (size_t k = 0; k < gi.size(); ++k)
+                if (gi[k] != wi[k]) {
+                    r.problems.push_back(what + " " + gi[k] + " out of order at position " + std::to_string(k + 1) + " (" +
+                                         against + " has " + wi[k] + ")");
+                    break;
+                }
+    }
+    std::map<string, const PlanEntry*> wm;
+    for (const auto& e : want) wm.emplace(e.id, &e);
+    std::set<string> seen;
+    for (const auto& g : got) {
+        auto it = wm.find(g.id);
+        if (it == wm.end() || !seen.insert(g.id).second) continue;
+        const auto gf = structureFields(g), wf = structureFields(*it->second);
+        for (size_t k = 0; k < gf.size(); ++k)
+            if (gf[k].second != wf[k].second)
+                r.problems.push_back(what + " " + g.id + " " + gf[k].first + " differs from " + against + ": " +
+                                     mgledger::pyReprString(gf[k].second) + " vs " + mgledger::pyReprString(wf[k].second));
+    }
 }
 
 PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
@@ -472,48 +593,65 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
         if (rows[e->id] != 1)
             r.problems.push_back(e->id + " index: " + std::to_string(rows[e->id]) +
                                  " row(s) in the active plan's feature index (expected 1)");
-        else if (names[e->id] != e->name)
+        else if (collapseWs(names[e->id]) != e->name)
             r.problems.push_back(e->id + " index: row name differs from the entry heading");
     }
-    const auto [ownOrder, own] = entryBlocks(x.round6Plan);
-    const auto [actOrder, act] = entryBlocks(active);
-    std::map<string, PlanEntry> ownEntries;
-    for (const auto& e : parsePlan("round6-plan", lf(x.round6Plan))) ownEntries[e.id] = e;
-    for (const auto& fid : ownOrder) {
-        auto it = act.find(fid);
-        if (it == act.end()) continue;
-        if (it->second != own.at(fid)) r.problems.push_back(fid + " plan: active entry differs from " + ROUND6_PLAN);
-        const PlanEntry* a = nullptr;
+    // Structure, not bytes (owner-approved speed-up 2026-12-05): a re-render that changes only whitespace, wording of
+    // scope or acceptance, table padding or line wrapping passes; an MG id dropped, renumbered, duplicated or moved, or a
+    // changed title, phase, predecessor, spec slug or research id fails. The scope and acceptance text of every Round 6
+    // record stays bound to the active plan through the manifests and the ledger (auditRecords).
+    const vector<PlanEntry> own = parsePlan("round6-plan", lf(x.round6Plan));
+    std::set<string> ownIds;
+    for (const auto& e : own) ownIds.insert(e.id);
+    {
+        vector<PlanEntry> act;  // the active plan's copies of the round6-plan.md entries, in the active plan's order
         for (const auto* e : r6)
-            if (e->id == fid) {
-                a = e;
-                break;
+            if (ownIds.count(e->id)) act.push_back(*e);
+        vector<PlanEntry> ownInAct;
+        std::set<string> actIds;
+        for (const auto& e : act) actIds.insert(e.id);
+        for (const auto& e : own)
+            if (actIds.count(e.id)) ownInAct.push_back(e);
+        const size_t before = r.problems.size();
+        compareStructure(ownInAct, act, "plan: active entry", ROUND6_PLAN, r);
+        for (size_t i = before; i < r.problems.size(); ++i)  // "MG-NNN plan: active entry ..." as before
+            if (startsWith(r.problems[i], "plan: active entry MG-")) {
+                const string id = r.problems[i].substr(19, 6);
+                r.problems[i] = id + " plan: active entry differs from " + ROUND6_PLAN + " (" +
+                                r.problems[i].substr(26) + ")";
             }
-        std::optional<string> ownPhase;
-        if (auto oe = ownEntries.find(fid); oe != ownEntries.end()) ownPhase = oe->second.phase;
-        if (a && a->phase != ownPhase) r.problems.push_back(fid + " plan: phase differs from " + ROUND6_PLAN);
     }
-    std::set<string> extra;
-    for (const auto& [fid, b] : act)
-        if (!own.count(fid)) extra.insert(fid);
-    for (const auto& fid : extra)
-        if (FIRST <= num(fid) && num(fid) <= S.totalAll) r.problems.push_back(fid + " plan: not in " + ROUND6_PLAN);
-    if (static_cast<long long>(own.size()) != S.newAll)
-        r.problems.push_back(string(ROUND6_PLAN) + ": " + std::to_string(own.size()) + " entries, expected " +
+    for (const auto* e : r6)
+        if (!ownIds.count(e->id) && FIRST <= num(e->id) && num(e->id) <= S.totalAll &&
+            !S.engineering.count(e->id))
+            r.problems.push_back(e->id + " plan: not in " + ROUND6_PLAN);
+    if (static_cast<long long>(ownIds.size()) != S.newAll)
+        r.problems.push_back(string(ROUND6_PLAN) + ": " + std::to_string(ownIds.size()) + " entries, expected " +
                              std::to_string(S.newAll));
     const auto rr = mgledger::round6RenderAmended(fs::path(), x.proposal,
                                                   x.idMap.isObject() ? x.idMap : Value{Value::Kind::Object});
     vector<string> errs = rr.errors;  // S["errors"] + prepare_amended refusals (the facade returns both)
     if (!errs.empty()) {
         for (size_t i = 0; i < errs.size() && i < 20; ++i) r.problems.push_back("proposal: " + errs[i]);
-    } else if (sectionBody(rr.section) != sectionBody(x.round6Plan)) {
-        r.problems.push_back(string(ROUND6_PLAN) + " differs from a fresh render of " + PROPOSAL +
-                             " (frozen id map plus the amendment pairs); the frozen entries are never regenerated, "
-                             "amended entries come from `python -I scripts/round6_bootstrap.py amend-apply`");
     } else {
-        r.info.push_back("plan section: " + std::to_string(rr.entries) +
-                         " entries equal a fresh render of the proposal (frozen id map, " +
-                         std::to_string(S.amended.size()) + " amended)");
+        const vector<PlanEntry> fresh = parsePlan("render", lf(rr.section));
+        const size_t before = r.problems.size();
+        compareStructure(fresh, own, ROUND6_PLAN,
+                         string("a fresh render of ") + PROPOSAL + " (frozen id map plus the amendment pairs)", r);
+        if (r.problems.size() == before) {
+            std::map<string, int> perPhase;
+            vector<string> phaseOrder;
+            for (const auto& e : own) {
+                const string p = e.phase ? *e.phase : string("(none)");
+                if (!perPhase.count(p)) phaseOrder.push_back(p);
+                ++perPhase[p];
+            }
+            r.info.push_back("plan section: " + std::to_string(rr.entries) +
+                             " entries equal a fresh render of the proposal in structure (ids and order, titles, "
+                             "phases, predecessors, spec slugs, research ids; frozen id map, " +
+                             std::to_string(S.amended.size() - S.engineering.size()) + " amended; " + std::to_string(phaseOrder.size()) +
+                             " phases)");
+        }
     }
     if (!rr.deferred.empty() && errs.empty()) {
         std::set<string> held;
@@ -693,7 +831,7 @@ Notes auditIdMap(const Inputs& x, Report& r, const Scope& S) {
                              sha + "); the preregistration freeze reference does not match");
     if (r.problems.size() == before)
         r.info.push_back("id map: " + std::to_string(r6s.size()) + " R6 ids <-> " + std::to_string(mgs.size()) + " MG ids (" +
-                         std::to_string(NEW) + " frozen, " + std::to_string(S.amended.size()) +
+                         std::to_string(NEW) + " frozen, " + std::to_string(S.amended.size() - S.engineering.size()) +
                          " amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 " +
                          sha.substr(0, 12));
     Notes notes;
@@ -745,6 +883,8 @@ void auditRecords(const vector<Value>& records, const PlanMap& plan, const Notes
             if (string(k) == "predecessors") {
                 v = sortedList(v);
                 cur = sortedList(cur);
+            } else if (cur.isString() && string(k) != "slug" && string(k) != "spec_path") {
+                cur = S_(collapseWs(cur.text));  // the plan side is parsed whitespace-collapsed (re-render tolerance)
             }
             if (cj(v) != cj(cur)) r.problems.push_back(fid + " " + k + ": " + label + " value differs from plan");
         }
@@ -974,7 +1114,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
     if (!block || block->isNull()) {
         if (checkIds(ids, 1, HIST, "ledger (pre-extend)", r))
             r.info.push_back("state: pre-extend (643 records MG-001..MG-643; MG-644..MG-827 planned, appended by the lead "
-                             "with `python scripts/ledger.py extend --round 6`, then " + span(S.amended) +
+                             "with `mg_ledger extend --round 6`, then " + span(S.amended) +
                              " with `amend-round6`)");
         return "pre-extend";
     }
@@ -1005,7 +1145,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
         const string got = mgledger::pySliceTo(str(amendsV), 200);
         if (!amendsV.isArray() || entries.empty())
             r.problems.push_back("round6_amendments: " + span(present) +
-                                 " present but no amendment is recorded (`ledger.py amend-round6`), got " + got);
+                                 " present but no amendment is recorded (`mg_ledger amend-round6`), got " + got);
         vector<Value> names;
         for (const auto& e : entries) names.push_back(e.isObject() ? get(e, "name") : Value{});
         bool same = names.size() <= ams.size();
@@ -1014,7 +1154,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
             vector<string> all;
             for (const auto& a : ams) all.push_back(a.name);
             r.problems.push_back("round6_amendments: expected the amendments " + repr(strList(all)) +
-                                 " in order (`ledger.py amend-round6`), got " + got);
+                                 " in order (`mg_ledger amend-round6`), got " + got);
         } else {
             for (size_t i = 0; i < names.size(); ++i) done.push_back(&ams[i]);
             for (size_t i = 0; i < done.size(); ++i) {
@@ -1043,11 +1183,11 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
                              ")" +
                              (planned.empty() ? string()
                                               : "; " + span(planned) +
-                                                    " planned, appended by the lead with `python scripts/ledger.py amend-round6`"));
+                                                    " planned, appended by the lead with `mg_ledger amend-round6`"));
         }
     } else if (checkIds(ids, 1, TOTAL, "ledger (round6 declared)", r)) {
         r.info.push_back("state: extended (827 records MG-001..MG-827; " + span(S.amended) +
-                         " planned, appended by the lead with `python scripts/ledger.py amend-round6`)");
+                         " planned, appended by the lead with `mg_ledger amend-round6`)");
     }
     std::map<string, Value> cur;
     for (const auto& f : feats) cur.emplace(str(get(f, "id")), f);
@@ -1064,7 +1204,31 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
         if (!eq(get(*block, "baseline_records_sha256"), S_(digest)))
             r.problems.push_back("round6 baseline_records_sha256: does not match the first 643 records of the baseline "
                                  "ledger at " + mgledger::pySliceTo(rev, 10));
-        auditHistorical(cur, *x.baseline, r, HIST, rev.empty() ? "unknown" : rev, root, anc);
+        if (x.rewriteBaseline) {
+            // the rewrite ledger keeps every historical record's identity and never resets a state
+            std::map<string, Value> rw;
+            for (const auto& f : items(get(*x.rewriteBaseline, "features"))) rw.emplace(str(get(f, "id")), f);
+            const string rw7 = mgledger::pySliceTo(string(REWRITE_REV), 7);
+            for (const auto& b : prior.arr) {
+                const string fid = str(get(b, "id"));
+                auto it = rw.find(fid);
+                if (it == rw.end()) {
+                    r.problems.push_back(fid + ": missing from the ledger at the history rewrite " + rw7);
+                    continue;
+                }
+                for (const char* k : IDENTITY)
+                    if (cj(get(b, k)) != cj(get(it->second, k)))
+                        r.problems.push_back(fid + " " + k + ": identity field differs between baseline " +
+                                             mgledger::pySliceTo(rev, 7) + " and the history rewrite " + rw7);
+                if (resetTarget(get(b, "state"), get(it->second, "state")))
+                    r.problems.push_back(fid + " state: status reset " + str(get(b, "state")) + " -> " +
+                                         str(get(it->second, "state")) + " before the history rewrite " + rw7);
+            }
+            r.info.push_back("historical: audited against the ledger at " + rw7 + " (" + REWRITE_DECISION + ")");
+            auditHistorical(cur, *x.rewriteBaseline, r, HIST, REWRITE_REV, root, anc);
+        } else {
+            auditHistorical(cur, *x.baseline, r, HIST, rev.empty() ? "unknown" : rev, root, anc);
+        }
     }
     const size_t before = r.problems.size();
     std::map<string, Value> ref;
@@ -1195,20 +1359,39 @@ void auditPaths(const Paths6& paths, Report& r, const Scope& S) {
 
 // ---------------------------------------------------------------------------------------------- audit
 
+// followups1205: a manifest as audited, with the predecessor edits of the applied amendments applied (idempotent).
+// The plan entry and the ledger record carry the edit (`amend-round6` applies it to the record); the extend manifest
+// follows the plan like a re-render (`mg_ledger extend --round 6 --check-manifest` stays up to date), and a manifest
+// that still lists the old predecessors is audited as edited.
+Value withPredEdits(const Value& manifest, const Scope& S) {
+    if (S.predEdits.empty() || !manifest.isObject()) return manifest;
+    Value m = manifest;
+    Value* fs_ = m.find("features");
+    if (!fs_ || !fs_->isArray()) return m;
+    for (auto& f : fs_->arr)
+        for (const auto& e : S.predEdits) {
+            if (!f.isObject() || str(get(f, "id")) != e.id) continue;
+            vector<string> cur;
+            for (const auto& p : items(get(f, "predecessors"))) cur.push_back(str(p));
+            f.set("predecessors", strList(mgledger::applyPredEdit(cur, e)));
+        }
+    return m;
+}
+
 Report audit(const Inputs& x, const fs::path& root, Ancestry& anc) {
     Report r;
     const Scope S = scope(x.idMap, x.proposal);
     auditArchive(x.archive, x.source, r);
     const PlanMap plan = auditPlans(x, r, S);
     const Notes notes = auditIdMap(x, r, S);
-    const vector<Value> mf = auditManifest(x.manifest, plan, notes, r);
+    const vector<Value> mf = auditManifest(withPredEdits(x.manifest, S), plan, notes, r);
     std::map<string, vector<Value>> amf;
     for (const auto& a : S.amendments) {
         auto it = x.amendManifests.find(a.name);
         if (it == x.amendManifests.end() || !it->second)
             r.problems.push_back("amendment manifest " + a.manifest + " not given");
         else
-            amf[a.name] = auditAmendManifest(*it->second, plan, notes, r, a);
+            amf[a.name] = auditAmendManifest(withPredEdits(*it->second, S), plan, notes, r, a);
     }
     r.state = auditLedger(x, mf, plan, notes, r, amf, S, root, anc);
     if (x.paths) auditPaths(*x.paths, r, S);
@@ -1350,6 +1533,18 @@ Loaded load(const Options& o, const fs::path& root, r277::Jobs& jobs) {
                     x.baseline = mgledger::parse(utf8Text(*s, ".autonomy/ledger.json"));
                 } catch (const mgledger::ParseError& e) {
                     throw InputError(string("baseline ledger at ") + rev + ": unreadable (" + e.what() + ")");
+                }
+            }
+            // the rewrite ledger, when this history has it (otherwise the stricter audit against the baseline runs)
+            auto w = jobs.get("show-rewrite-" + mgledger::sha256Hex(string(REWRITE_REV) + ":.autonomy/ledger.json").substr(0, 16),
+                              root, {o.git, "show", string(REWRITE_REV) + ":.autonomy/ledger.json"}, 120);
+            if (!w) {
+                L.pending = true;
+            } else if (w->exit == 0) {
+                try {
+                    x.rewriteBaseline = mgledger::parse(utf8Text(w->out, ".autonomy/ledger.json"));
+                } catch (const mgledger::ParseError& e) {
+                    throw InputError(string("ledger at ") + REWRITE_REV + ": unreadable (" + e.what() + ")");
                 }
             }
         }
@@ -1555,9 +1750,17 @@ void selfTest(Cases& c, const Context& ctx) {
     F.base.round6Plan = r277::universal(F.base.round6Plan);
     F.base.ledger = F.pre;
     F.base.baseline.reset();
+    F.base.rewriteBaseline.reset();
     const Scope S0 = scope(F.base.idMap, F.base.proposal);
-    const long long last = S0.totalAll, n6 = last - HIST, na = last - TOTAL;
+    // MG-870: r6n and na count R6-mapped ids only (an engineering amendment adds ledger records, not R6 ids)
+    const long long last = S0.totalAll, n6 = last - HIST, r6n = S0.newAll, na = S0.newAll - NEW;
     const string first6 = S0.amendments.empty() || S0.amendments[0].ids.empty() ? string() : S0.amendments[0].ids.front();
+    string firstPass = "MG-001";  // the first historical record in state pass
+    for (const auto& f : items(get(F.pre, "features")))
+        if (eq(get(f, "state"), S_("pass"))) {
+            firstPass = str(get(f, "id"));
+            break;
+        }
 
     auto extended = [](Inputs& x, const Fixture& f) {
         x.ledger = f.extended;
@@ -1612,11 +1815,13 @@ void selfTest(Cases& c, const Context& ctx) {
              setPlan(x, "active", a + "\n\n" + block(a, "MG-700") + "\n");
          },
          {"MG-700"}, {}},
+        // scope wording of the active plan stays bound to the manifests and the ledger (the copy in round6-plan.md is
+        // compared in structure only)
         {"active_entry_drift", [&](Inputs& x, const Fixture&) { scopeDrift(x, "MG-700"); },
-         {"MG-700 plan: active entry differs from"}, {}},
+         {"MG-700 scope: manifest value differs from plan"}, {}},
         {"round6_plan_stale_against_proposal",
-         [](Inputs& x, const Fixture&) { x.proposal.find("features")->arr.at(3).set("scope", S_("Changed by research.")); },
-         {"round6-plan.md", "differs from a fresh render"}, {}},
+         [](Inputs& x, const Fixture&) { x.proposal.find("features")->arr.at(3).set("name", S_("Renamed by research")); },
+         {"round6-plan.md", "title differs from a fresh render"}, {}},
         {"feature_index_row_missing",
          [&](Inputs& x, const Fixture&) { setPlan(x, "active", replaceOnce(plan(x, "active"), "| MG-700 |", "| MG-7000 |")); },
          {"MG-700 index"}, {}},
@@ -1632,7 +1837,7 @@ void selfTest(Cases& c, const Context& ctx) {
          },
          {"MG-620"}, {}},
         {"id_map_bijection_passes", [](Inputs&, const Fixture&) {}, {},
-         {"id map: " + std::to_string(n6) + " R6 ids <-> " + std::to_string(n6) + " MG ids (184 frozen, " +
+         {"id map: " + std::to_string(r6n) + " R6 ids <-> " + std::to_string(r6n) + " MG ids (184 frozen, " +
           std::to_string(na) + " amended)"}},
         {"id_map_duplicate_mg", [&](Inputs& x, const Fixture&) { idFeat(x, 5).set("mg", get(idFeat(x, 4), "mg")); },
          {"id map", str(get(F.base.idMap.find("features")->arr.at(4), "mg"))}, {}},
@@ -1690,6 +1895,36 @@ void selfTest(Cases& c, const Context& ctx) {
              rec(x.ledger, "MG-020").set("name", S_("Renamed"));
          },
          {"MG-020"}, {}},
+        // history rewrite (REWRITE_REV): a source_revision remapped in the rewrite ledger is accepted; any other change
+        // after it, or an identity drift before it, is not
+        {"rewrite_id_remap_accepted",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("source_revision", S_(string(40, 'a')));
+             x.rewriteBaseline = x.ledger;
+         },
+         {}, {"historical: audited against the ledger at 745d606"}},
+        {"rewrite_id_remap_without_rewrite_ledger_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("source_revision", S_(string(40, 'a')));
+         },
+         {"MG-020 source_revision", "tampered"}, {}},
+        {"rewrite_non_id_change_after_rewrite_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("source_revision", S_(string(40, 'a')));
+             x.rewriteBaseline = x.ledger;
+             rec(x.ledger, "MG-020").set("attempts", I(99));
+         },
+         {"MG-020 attempts", "tampered"}, {}},
+        {"rewrite_ledger_identity_drift_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("name", S_("Renamed"));
+             x.rewriteBaseline = x.ledger;
+         },
+         {"MG-020 name: identity field differs between baseline"}, {}},
         {"extended_round6_identity_drift",
          [&](Inputs& x, const Fixture& f) {
              extended(x, f);
@@ -1716,8 +1951,8 @@ void selfTest(Cases& c, const Context& ctx) {
          },
          {"MG-827"}, {}},
         {"plan_render_uses_frozen_id_map_not_mg_order", [](Inputs&, const Fixture&) {}, {},
-         {std::to_string(n6) + " entries equal a fresh render of the proposal (frozen id map, " + std::to_string(na) +
-              " amended)",
+         {std::to_string(r6n) + " entries equal a fresh render of the proposal in structure",
+          "frozen id map, " + std::to_string(na) + " amended;",
           "deferred:", "MG-769, MG-827"}},
         {"amended_passes", amended, {},
          {"state: amended (" + std::to_string(last) + " records MG-001.." + mg3(last) + "; amendment rp178 MG-828..MG-835",
@@ -1796,7 +2031,131 @@ void selfTest(Cases& c, const Context& ctx) {
         {"amend_manifest_missing", [](Inputs& x, const Fixture&) { x.amendManifests["rp178"].reset(); },
          {"amendment manifest"}, {}},
         {"amended_entry_drift_against_round6_plan", [&](Inputs& x, const Fixture&) { scopeDrift(x, "MG-832"); },
-         {"MG-832 plan: active entry differs from"}, {}},
+         {"MG-832 scope: amendment manifest value differs from plan"}, {}},
+        // structural plan checks (chore/plan-render-robust-checks): a pure re-render passes ...
+        {"rerender_proposal_scope_wording_accepted",
+         [](Inputs& x, const Fixture&) { x.proposal.find("features")->arr.at(3).set("scope", S_("Changed by research.")); },
+         {}, {}},
+        {"rerender_round6_plan_wording_accepted",
+         [&](Inputs& x, const Fixture&) {
+             const string b = block(x.round6Plan, "MG-700");
+             x.round6Plan = replaceOnce(x.round6Plan, b,
+                                        replaceOnce(replaceOnce(b, "**Scope:** ", "**Scope:** Reworded. "),
+                                                    "**Acceptance:** ", "**Acceptance:** Reworded. "));
+         },
+         {}, {}},
+        {"rerender_whitespace_accepted",
+         [&](Inputs& x, const Fixture&) {
+             auto ws = [](string t) {
+                 t = r277::replaceAll(std::move(t), "\n\n", "\n  \n\n");
+                 t = r277::replaceAll(std::move(t), ". **Spec slug:** ", ".   **Spec slug:**  ");
+                 t = r277::replaceAll(std::move(t), string("#### MG-"), string("####   MG-"));
+                 t = r277::replaceAll(std::move(t), EM, string("  \xE2\x80\x94   "));
+                 return r277::replaceAll(std::move(t), "\n", "  \r\n");
+             };
+             x.round6Plan = ws(x.round6Plan);
+             setPlan(x, "active", ws(plan(x, "active")));
+         },
+         {}, {"entries equal a fresh render of the proposal in structure"}},
+        {"rerender_line_wrap_accepted",
+         [&](Inputs& x, const Fixture&) {
+             auto wrap = [](string t) {
+                 t = r277::replaceAll(std::move(t), ". **Scope:** ", ".\n**Scope:** ");
+                 return r277::replaceAll(std::move(t), " **Acceptance:** ", "\n    **Acceptance:** ");
+             };
+             x.round6Plan = wrap(x.round6Plan);
+             setPlan(x, "active", wrap(plan(x, "active")));
+         },
+         {}, {"entries equal a fresh render of the proposal in structure"}},
+        {"rerender_table_padding_accepted",
+         [&](Inputs& x, const Fixture&) {
+             string a = r277::replaceAll(plan(x, "active"), "| MG-", "|   MG-");
+             setPlan(x, "active", r277::replaceAll(std::move(a), " | pending |", "  |  pending    |"));
+         },
+         {}, {}},
+        {"rerender_amended_ledger_accepted",
+         [&](Inputs& x, const Fixture& f) {
+             amended(x, f);
+             const string b = block(x.round6Plan, "MG-830");
+             x.round6Plan = replaceOnce(x.round6Plan, b, replaceOnce(b, "**Scope:** ", "**Scope:**   Reworded. "));
+             setPlan(x, "active", r277::replaceAll(plan(x, "active"), "\n\n", "\n \n\n"));
+         },
+         {}, {}},
+        // ... and every real change still fails
+        {"round6_plan_id_dropped",
+         [&](Inputs& x, const Fixture&) { x.round6Plan = replaceOnce(x.round6Plan, block(x.round6Plan, "MG-700"), ""); },
+         {"round6-plan.md MG-700 missing"}, {}},
+        {"round6_plan_id_renumbered",
+         [&](Inputs& x, const Fixture&) {
+             x.round6Plan = replaceOnce(x.round6Plan, string("#### MG-700") + EM, string("#### MG-999") + EM);
+         },
+         {"round6-plan.md MG-700 missing", "round6-plan.md MG-999 is not in"}, {}},
+        {"round6_plan_id_duplicated",
+         [&](Inputs& x, const Fixture&) { x.round6Plan += "\n\n" + block(x.round6Plan, "MG-700") + "\n"; },
+         {"round6-plan.md MG-700 appears 2 times (duplicate)"}, {}},
+        {"round6_plan_ids_reordered",
+         [&](Inputs& x, const Fixture&) {
+             const string a = block(x.round6Plan, "MG-700"), b = block(x.round6Plan, "MG-701");
+             string t = replaceOnce(x.round6Plan, a, "@A@");
+             t = replaceOnce(t, b, a);
+             x.round6Plan = replaceOnce(t, "@A@", b);
+         },
+         {"round6-plan.md MG-701 out of order"}, {}},
+        {"round6_plan_predecessor_changed",
+         [&](Inputs& x, const Fixture&) {
+             const string b = block(x.round6Plan, "MG-700");
+             x.round6Plan = replaceOnce(x.round6Plan, b, replaceOnce(b, "**Dependency:** ", "**Dependency:** MG-650, "));
+         },
+         {"round6-plan.md MG-700 predecessors differs from a fresh render"}, {}},
+        {"round6_plan_title_changed",
+         [&](Inputs& x, const Fixture&) {
+             const string b = block(x.round6Plan, "MG-700");
+             x.round6Plan = replaceOnce(x.round6Plan, b, replaceOnce(b, EM, string(EM) + "Renamed "));
+         },
+         {"round6-plan.md MG-700 title differs from a fresh render"}, {}},
+        {"round6_plan_slug_changed",
+         [&](Inputs& x, const Fixture&) {
+             const string b = block(x.round6Plan, "MG-700");
+             x.round6Plan = replaceOnce(x.round6Plan, b, replaceOnce(b, "**Spec slug:** ", "**Spec slug:** x"));
+         },
+         {"round6-plan.md MG-700 spec slug differs from a fresh render"}, {}},
+        {"round6_plan_research_id_changed",
+         [&](Inputs& x, const Fixture&) {
+             const string b = block(x.round6Plan, "MG-700");
+             x.round6Plan = replaceOnce(x.round6Plan, b, replaceOnce(b, "**Research id:** R6-", "**Research id:** R6-9"));
+         },
+         {"round6-plan.md MG-700 research id differs from a fresh render"}, {}},
+        {"round6_plan_phase_changed",
+         [&](Inputs& x, const Fixture&) {
+             x.round6Plan = replaceOnce(x.round6Plan, string("#### MG-700") + EM,
+                                        string(PHASE_PREFIX) + "Moved\n\n#### MG-700" + EM);
+         },
+         {"round6-plan.md MG-700 phase differs from a fresh render"}, {}},
+        {"active_entry_predecessor_changed",
+         [&](Inputs& x, const Fixture&) {
+             const string a = plan(x, "active"), b = block(a, "MG-700");
+             setPlan(x, "active", replaceOnce(a, b, replaceOnce(b, "**Dependency:** ", "**Dependency:** MG-650, ")));
+         },
+         {"MG-700 plan: active entry differs from", "predecessors", "MG-700 predecessors: manifest value differs"}, {}},
+        {"active_entry_title_changed",
+         [&](Inputs& x, const Fixture&) {
+             const string a = plan(x, "active"), b = block(a, "MG-700");
+             setPlan(x, "active", replaceOnce(a, b, replaceOnce(b, EM, string(EM) + "Renamed ")));
+         },
+         {"MG-700 plan: active entry differs from", "MG-700 index: row name differs"}, {}},
+        {"extended_passed_record_reset_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, firstPass).set("state", S_("pending"));
+         },
+         {firstPass + " state: status reset pass -> pending"}, {}},
+        {"extended_record_deleted_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             auto& fs_ = x.ledger.find("features")->arr;
+             fs_.erase(fs_.begin() + 19);
+         },
+         {"MG-020 id: missing"}, {}},
         {"paths_clean", [](Inputs&, const Fixture&) {}, {}, {"paths:"}},
         {"retired_path_flagged",
          [](Inputs& x, const Fixture&) { x.paths->texts[ACTIVE] += "\nSee docs/round6/results/E-01.\n"; },
@@ -1816,6 +2175,60 @@ void selfTest(Cases& c, const Context& ctx) {
          [](Inputs& x, const Fixture&) { x.paths->files.insert("docs/lab/round6/id-map.json"); },
          {"docs/lab/round6/id-map.json"}, {}},
     };
+
+    // followups1205: a predecessor edit of an existing entry (MG-753 drops MG-742 and adds MG-725). The plan entry and
+    // the ledger record carry the edit, the extend manifest is audited with it; reverting either side, or dropping the
+    // edit from the id-map header, fails.
+    if (!S0.predEdits.empty()) {
+        const mgledger::R6PredEdit pe = S0.predEdits.front();
+        auto unedit = [pe](vector<string> v) {  // the predecessors before the edit, in the edited order
+            vector<string> out;
+            for (const auto& p : v)
+                if (std::find(pe.add.begin(), pe.add.end(), p) == pe.add.end()) out.push_back(p);
+            out.insert(out.end(), pe.drop.begin(), pe.drop.end());
+            return out;
+        };
+        cases.push_back({"predecessor_edit_applied_passes", amended, {}, {}});
+        cases.push_back({"predecessor_edit_ledger_not_applied",
+                         [=](Inputs& x, const Fixture& f) {
+                             amended(x, f);
+                             Value& r = rec(x.ledger, pe.id);
+                             vector<string> cur;
+                             for (const auto& p : items(get(r, "predecessors"))) cur.push_back(str(p));
+                             r.set("predecessors", strList(unedit(cur)));
+                         },
+                         {pe.id + " predecessors: ledger value differs from manifest"},
+                         {}});
+        cases.push_back({"predecessor_edit_plan_reverted",
+                         [=](Inputs& x, const Fixture&) {
+                             const string a = plan(x, "active"), b = block(a, pe.id);
+                             const string key = "**Dependency:** ";
+                             const size_t i = b.find(key), j = b.find(". **Spec slug:**", i);
+                             const string deps = b.substr(i + key.size(), j - i - key.size());
+                             vector<string> cur;
+                             for (size_t st = 0;;) {
+                                 const size_t k = deps.find(", ", st);
+                                 cur.push_back(deps.substr(st, k == string::npos ? string::npos : k - st));
+                                 if (k == string::npos) break;
+                                 st = k + 2;
+                             }
+                             setPlan(x, "active",
+                                     replaceOnce(a, b, replaceOnce(b, key + deps + ".", key + join(unedit(cur), ", ") + ".")));
+                         },
+                         {pe.id + " plan: active entry differs from", "predecessors"},
+                         {}});
+        cases.push_back({"predecessor_edit_dropped_from_id_map_header",
+                         [](Inputs& x, const Fixture&) {
+                             for (auto& h : x.idMap.find("amendments")->arr) {
+                                 Value n{Value::Kind::Object};
+                                 for (const auto& m : h.obj)
+                                     if (m.key != "predecessor_edits") n.obj.push_back(m);
+                                 h = n;
+                             }
+                         },
+                         {"id map: `amendments` header differs"},
+                         {}});
+    }
 
     Ancestry noAnc;  // fixture baselines equal the prior records: no ancestry question arises
     int passed = 0, total = 0;

@@ -1,0 +1,6 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED MG-869: pass without checks (fake pass)
+REFUSED MG-869: pass without native-windows evidence (mock-only cannot pass)
+REFUSED MG-869: pass without source_revision

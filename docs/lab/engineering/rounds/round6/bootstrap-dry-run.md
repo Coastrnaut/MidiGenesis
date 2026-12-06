@@ -7,9 +7,9 @@ Round 6 active: the repository ledger, `docs/lab/engineering/autocreator.md` and
 
 | Input | Value |
 |---|---|
-| Research proposal | `docs/lab/round6/ledger-proposal.json` on `research/paper` at b14e8c72, sha256 `f8fcabac0f863771a6938aaaf36545f809d755a12046f2f1da804adc22c24cca` (184 features, 36 batches, `mg_order` of 184 ids) |
-| Preregistration | `docs/lab/round6/experiments-r6.md` at b14e8c72, sha256 `8e5132c007b0a541004fce61a6f31f6668455479dbcd11cd83254aae7982a4c1` (the id map records the copy beside the proposal; recompute at bootstrap) |
-| Ledger | `.autonomy/ledger.json` on main at b6f72f14: 643 records, `round5` declared, `ledger valid` |
+| Research proposal | `docs/lab/round6/ledger-proposal.json` on `research/paper` at ccf15607, sha256 `f8fcabac0f863771a6938aaaf36545f809d755a12046f2f1da804adc22c24cca` (184 features, 36 batches, `mg_order` of 184 ids) |
+| Preregistration | `docs/lab/round6/experiments-r6.md` at ccf15607, sha256 `8e5132c007b0a541004fce61a6f31f6668455479dbcd11cd83254aae7982a4c1` (the id map records the copy beside the proposal; recompute at bootstrap) |
+| Ledger | `.autonomy/ledger.json` on main at 44c59d65: 643 records, `round5` declared, `ledger valid` |
 | Tool | `scripts/round6_bootstrap.py` (map, plan-section, dry-run); `scripts/ledger.py` reads `MG_PLAN_PATH` like `MG_LEDGER_PATH` (unset in normal runs) |
 | Test | CTest `governance.round6_bootstrap` (`tests/scripts/test_round6_bootstrap.py`, synthetic proposals, 10 cases) |
 

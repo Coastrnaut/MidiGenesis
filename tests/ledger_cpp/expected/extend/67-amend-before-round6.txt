@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED round6 is not declared; extend the ledger with `extend --round 6` first
+amend refused (1 problem(s)); nothing written

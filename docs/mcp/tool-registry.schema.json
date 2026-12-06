@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MidiGenesis MCP tool registry export (MG-183)",
-  "description": "Document produced by mg::mcp::ToolRegistry::exportDocument(). Written in the bounded JSON Schema subset that the product validator supports (docs/mcp/protocol.md, Tools); tests validate every export against it.",
+  "description": "Document produced by mg::mcp::ToolRegistry::exportDocument(). Written in the bounded JSON Schema subset that the product validator supports (docs/lab/reference/mcp/protocol.md, Tools); tests validate every export against it.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "version", "tools"],

@@ -1,0 +1,4 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED MG-836: no repository-relative spec_path

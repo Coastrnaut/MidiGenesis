@@ -586,7 +586,7 @@ int run(const Context& ctx) {
     if (!text) {
         // the OSError text of Path.read_text: the joined path in native form, as repr()
         std::string native = utf8(pp);
-        if (fs::path::preferred_separator == '\\') std::replace(native.begin(), native.end(), '/', '\\');
+        if constexpr (fs::path::preferred_separator == '\\') std::replace(native.begin(), native.end(), '/', '\\');
         std::cout << "ERROR cannot read inputs: [Errno 2] No such file or directory: " << py::reprString(native) << "\n";
         return kExitError;
     }

@@ -12,6 +12,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 
@@ -61,12 +62,14 @@ Json jobResultToJson(const JobResult& r) {
     Json j = Json::object();
     j["id"] = r.id; j["bestMidiSha256"] = r.bestMidiSha256; j["bestScore"] = r.bestScore;
     j["generationsRun"] = r.generationsRun; j["stopReason"] = r.stopReason; j["wallSeconds"] = r.wallSeconds;
+    j["guard"] = r.guard; j["flagged"] = r.flagged;
     return j;
 }
 JobResult jobResultFromJson(const Json& j) {
     JobResult r;
     r.id = j["id"].asString(); r.bestMidiSha256 = j["bestMidiSha256"].asString(); r.bestScore = j["bestScore"].asDouble();
     r.generationsRun = static_cast<int>(j["generationsRun"].asInt()); r.stopReason = j["stopReason"].asString(); r.wallSeconds = j["wallSeconds"].asDouble();
+    r.guard = j["guard"].asString("on"); r.flagged = static_cast<int>(j["flagged"].asInt(0));
     return r;
 }
 Json sessionToJson(const SessionUsage& s) {
@@ -157,7 +160,10 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         auto profile = analysis::weightProfileFor(profileName(job));
         if (!profile) return profile.error();
         const analysis::WeightProfile w = profile.value();
-        ScoreFn score = [w](const Composition& c) { return analysis::compositeScore(analysis::computeMetrics(c), w).score; };
+        // MG-671: every evaluated candidate goes through the campaign guard (recurrence ceiling + hard melody guards).
+        const std::optional<double> ceiling = job.recurrenceCeiling ? job.recurrenceCeiling : cfg.recurrenceCeiling;
+        CampaignGuard guard(cfg.guard, ceiling, job.recurrenceCeiling ? "job" : "campaign");
+        ScoreFn score = guard.wrap([w](const std::vector<analysis::MetricResult>& m) { return analysis::compositeScore(m, w).score; });
         EvolutionConfig ec = cfg.evolution;
         ec.seed = job.evolutionSeed;
         ec.timeBudgetSeconds = 0;  // a per-job time budget would make results depend on machine speed
@@ -166,6 +172,12 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         if (er.best.comp.tracks.empty()) {
             (void)persist();
             return R::fail("campaign.job_failed", "job '" + job.id + "' produced no candidate (" + er.stopReason + ")");
+        }
+        const CampaignGuardVerdict selected = campaignGuardVerdict(er.best.comp, analysis::computeMetrics(er.best.comp), ceiling);
+        if (cfg.guard && selected.flagged) {  // reject and record: no repair, no fallback selection
+            (void)persist();
+            return R::fail("campaign.job_failed", "job '" + job.id + "': no candidate passed the guards (" + std::to_string(guard.flaggedTotal()) +
+                                                      " flagged; best: " + selected.codes.front() + ")");
         }
         const auto bytes = midi::writeSmf(midi::compositionToSmf(er.best.comp));
         std::error_code fsErr;
@@ -178,7 +190,10 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         res.generationsRun = er.generationsRun;
         res.stopReason = er.stopReason;
         res.wallSeconds = since(j0);
+        res.guard = cfg.guard ? "on" : "off";
+        res.flagged = static_cast<int>(guard.flaggedTotal());
         Json rj = jobResultToJson(res);
+        rj["guard"] = guard.toJson(er.best.id, selected);
         rj["schema"] = "midigenesis.campaign-job";
         rj["request"] = exporter::requestToJson(job.request);
         rj["evolutionSeed"] = job.evolutionSeed;
@@ -235,9 +250,12 @@ Json campaignToJson(const CampaignConfig& cfg) {
         Json o = Json::object();
         o["id"] = job.id; o["evolutionSeed"] = job.evolutionSeed; o["weightProfile"] = job.weightProfile;
         o["request"] = exporter::requestToJson(job.request);
+        if (job.recurrenceCeiling) o["theme"] = themeJson(*job.recurrenceCeiling);  // MG-671: only when set
         jobs.push(o);
     }
     j["jobs"] = jobs;
+    if (!cfg.guard) j["guard"] = false;  // MG-671: only when off, so older configs keep their hash
+    if (cfg.recurrenceCeiling) j["theme"] = themeJson(*cfg.recurrenceCeiling);
     return j;
 }
 
@@ -275,8 +293,18 @@ Result<CampaignConfig> campaignFromJson(const Json& j) {
             job.request.title = o["title"].asString(job.id);
             if (o.contains("tempo")) job.request.tempo = o["tempo"].asDouble();
         }
+        auto jc = parseThemeCeiling(o["theme"], "job '" + job.id + "'");
+        if (!jc) return jc.error();
+        job.recurrenceCeiling = jc.value();
         cfg.jobs.push_back(std::move(job));
     }
+    if (j.contains("guard")) {
+        if (!j["guard"].isBool()) return R::fail("campaign.bad_guard", "'guard' must be true or false");
+        cfg.guard = j["guard"].asBool(true);
+    }
+    auto cc = parseThemeCeiling(j["theme"], "campaign");
+    if (!cc) return cc.error();
+    cfg.recurrenceCeiling = cc.value();
     if (auto st = validateCampaign(cfg); !st) return st.error();
     return cfg;
 }
@@ -289,6 +317,8 @@ Status validateCampaign(const CampaignConfig& cfg) {
         if (!ids.insert(job.id).second) return Status::fail("campaign.duplicate_job", "duplicate job id '" + job.id + "'");
         if (!gen::findPreset(job.request.preset)) return Status::fail("campaign.bad_preset", "job '" + job.id + "': unknown preset '" + job.request.preset + "'");
         if (!analysis::weightProfileFor(profileName(job))) return Status::fail("campaign.bad_weights", "job '" + job.id + "': no weight profile '" + profileName(job) + "'");
+        if (job.recurrenceCeiling && !(*job.recurrenceCeiling >= 0.0 && *job.recurrenceCeiling <= 1.0))
+            return Status::fail("campaign.bad_theme", "job '" + job.id + "': theme.recurrenceCeiling must be in 0..1");
     }
     const auto& e = cfg.evolution;
     if (e.population < 1 || e.population > 10000 || e.generations < 0 || e.generations > 100000 || e.selection.survivors < 1 ||
@@ -296,6 +326,8 @@ Status validateCampaign(const CampaignConfig& cfg) {
         e.mutationRate < 0 || e.mutationRate > 1 || e.crossoverRate < 0 || e.crossoverRate > 1)
         return Status::fail("campaign.bad_evolution", "evolution settings out of range");
     if (cfg.timeBudgetSeconds < 0) return Status::fail("campaign.bad_budget", "timeBudgetSeconds must be >= 0");
+    if (cfg.recurrenceCeiling && !(*cfg.recurrenceCeiling >= 0.0 && *cfg.recurrenceCeiling <= 1.0))
+        return Status::fail("campaign.bad_theme", "campaign: theme.recurrenceCeiling must be in 0..1");
     return okStatus();
 }
 

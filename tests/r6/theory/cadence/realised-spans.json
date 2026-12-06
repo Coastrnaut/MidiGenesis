@@ -1,0 +1,45 @@
+{
+  "schema": "mg.theory.realised_span_fixtures/1",
+  "about": "MG-753 FR-024 (red-team B1): realised harmonic-change fixtures with expected spans and findings. PPQ 480, 4/4, C major. Voices highest first; notes [tick, dur, pitch]; chords [tick, dur, roman, root_pc, pcs]; sections [startBar, bars] (0-based bars). spans are compared as [start, label] (the last span ends at the last note end, which moves with a shift). Shift s moves every onset by s ticks with the duration kept (an onset at tick 0 stays at 0 for a negative s and its end moves). A shifted variant must give the same spans and findings and scope diagnostic_unquantised.",
+  "fixtures": [
+    {"id": "driving_bass_v_i", "why": "eighth-note bass re-striking the root under I | V | I: one span per chord, PAC at 3840, never I -> I",
+     "key": {"tonic_pc": 0, "mode": "major"}, "phrase_ends": [3840], "sections": [],
+     "voices": [
+       {"name": "S", "notes": [[0, 1920, 72], [1920, 1920, 74], [3840, 1920, 72]]},
+       {"name": "A", "notes": [[0, 1920, 64], [1920, 1920, 62], [3840, 1920, 64]]},
+       {"name": "T", "notes": [[0, 1920, 55], [1920, 1920, 59], [3840, 1920, 55]]},
+       {"name": "B", "notes": [[0, 240, 48], [240, 240, 48], [480, 240, 48], [720, 240, 48], [960, 240, 48], [1200, 240, 48], [1440, 240, 48], [1680, 240, 48],
+                               [1920, 240, 43], [2160, 240, 43], [2400, 240, 43], [2640, 240, 43], [2880, 240, 43], [3120, 240, 43], [3360, 240, 43], [3600, 240, 43],
+                               [3840, 240, 48], [4080, 240, 48], [4320, 240, 48], [4560, 240, 48], [4800, 240, 48], [5040, 240, 48], [5280, 240, 48], [5520, 240, 48]]}],
+     "chords": [[0, 1920, "I", 0, [0, 4, 7]], [1920, 1920, "V", 7, [7, 11, 2]], [3840, 1920, "I", 0, [0, 4, 7]]],
+     "shifts": [-30, -15, -5, 5, 15, 30],
+     "expected": {"spans": [[0, "I"], [1920, "V"], [3840, "I"]],
+                  "findings": [{"tick": 3840, "subtype": "PAC", "iac_reason": [], "none_reason": null}],
+                  "scope": "declared_voices"}},
+    {"id": "cadential_six_four_held_bass", "why": "IV | I64 V | I with the bass G held under I64 and V: the six-four is labelled I, the penultimate span is V from 2880 (bass G held from 1920), PAC as in the chord-map mode",
+     "key": {"tonic_pc": 0, "mode": "major"}, "phrase_ends": [3840], "sections": [],
+     "voices": [
+       {"name": "S", "notes": [[0, 1920, 72], [1920, 960, 72], [2880, 960, 71], [3840, 1920, 72]]},
+       {"name": "A", "notes": [[0, 1920, 65], [1920, 960, 64], [2880, 960, 62], [3840, 1920, 64]]},
+       {"name": "T", "notes": [[0, 1920, 57], [1920, 960, 60], [2880, 960, 55], [3840, 1920, 55]]},
+       {"name": "B", "notes": [[0, 1920, 41], [1920, 1920, 43], [3840, 1920, 48]]}],
+     "chords": [[0, 1920, "IV", 5, [5, 9, 0]], [1920, 960, "I", 0, [0, 4, 7]], [2880, 960, "V", 7, [7, 11, 2]], [3840, 1920, "I", 0, [0, 4, 7]]],
+     "shifts": [-30, -15, -5, 5, 15, 30],
+     "expected": {"spans": [[0, "IV"], [1920, "I"], [2880, "V"], [3840, "I"]],
+                  "findings": [{"tick": 3840, "subtype": "PAC", "iac_reason": [], "none_reason": null}],
+                  "scope": "declared_voices"}},
+    {"id": "humanised_next_section_attack", "why": "sections [0, 2) and [2, 3) bars, no declared phrase ends; the second section attacks 5 ticks early (3835) and the first section's notes end there: the phrase end of section 1 is the I at 2880 (span holding 3839), no 5-tick span, PAC at 2880; section 2 ends on IV after I: none other at 3840",
+     "key": {"tonic_pc": 0, "mode": "major"}, "sections": [[0, 2], [2, 1]],
+     "voices": [
+       {"name": "S", "notes": [[0, 1920, 72], [1920, 960, 74], [2880, 955, 72], [3835, 1925, 72]]},
+       {"name": "A", "notes": [[0, 1920, 64], [1920, 960, 62], [2880, 955, 64], [3835, 1925, 65]]},
+       {"name": "T", "notes": [[0, 1920, 55], [1920, 960, 59], [2880, 955, 55], [3835, 1925, 57]]},
+       {"name": "B", "notes": [[0, 1920, 48], [1920, 960, 43], [2880, 955, 48], [3835, 1925, 41]]}],
+     "chords": [[0, 1920, "I", 0, [0, 4, 7]], [1920, 960, "V", 7, [7, 11, 2]], [2880, 960, "I", 0, [0, 4, 7]], [3840, 1920, "IV", 5, [5, 9, 0]]],
+     "shifts": [],
+     "expected": {"spans": [[0, "I"], [1920, "V"], [2880, "I"], [3840, "IV"]],
+                  "findings": [{"tick": 2880, "subtype": "PAC", "iac_reason": [], "none_reason": null},
+                               {"tick": 3840, "subtype": "none", "iac_reason": [], "none_reason": "other"}],
+                  "scope": "diagnostic_unquantised"}}
+  ]
+}

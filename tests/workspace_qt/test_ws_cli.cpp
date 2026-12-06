@@ -406,6 +406,50 @@ private slots:
         QCOMPARE(commitScore(outside, "manual_edit").code, 0);
     }
 
+    // RP-179 C07-R3: the command line clears a lock only with --allow-lock-override, recorded as the version's author.
+    // RP-179 C07 #6: a lock_change that also edits the material it unlocks is refused.
+    void clearingALockNeedsTheOverrideFlag() {
+        const QString dir = tmp_.filePath("lock-override.mgworkspace");
+        QCOMPARE(runCli({"create", u8(dir), "--title", "Lock override"}).code, 0);
+        auto request = [&](const mg::Composition& score, const char* kind) {
+            const std::string token = runCli({"history", u8(dir), "--json"}).json()["revisions"].asArray()[0]["token"].asString();
+            mg::Json p = mg::Json::object();
+            p["branch"] = "main";
+            p["base"] = token;
+            p["kind"] = kind;
+            p["reason"] = "lock override";
+            p["score"] = mg::toJson(score);
+            return makeCommand("change.commit", p).dump();
+        };
+        mg::Composition lockedScore = scoreWith(60);
+        lockedScore.tracks[0].notes[0].locked = true;
+        QCOMPARE(runCli({"command", u8(dir), "--request", "-"}, request(lockedScore, "lock_change")).code, 0);
+        auto versions = [&] { return runCli({"history", u8(dir), "--json"}).json()["revisions"].size(); };
+        const std::size_t before = versions();
+
+        // Without the flag: refused with exit 7, nothing stored.
+        const mg::Composition unlockedScore = scoreWith(60);
+        const Out refused = runCli({"command", u8(dir), "--request", "-"}, request(unlockedScore, "lock_change"));
+        QCOMPARE(refused.code, mg::wscli::kExitRefused);
+        QCOMPARE(QString::fromStdString(refused.json()["error"]["code"].asString()), QStringLiteral("ws.service.lock_override_required"));
+        QCOMPARE(versions(), before);
+
+        // Unlock and edit in one lock_change: refused even with the flag, nothing stored.
+        mg::Composition unlockEdit = scoreWith(60);
+        unlockEdit.tracks[0].notes[0].pitch += 4;
+        const Out mixed = runCli({"command", u8(dir), "--request", "-", "--allow-lock-override"}, request(unlockEdit, "lock_change"));
+        QCOMPARE(mixed.code, mg::wscli::kExitRefused);
+        QCOMPARE(QString::fromStdString(mixed.json()["error"]["code"].asString()), QStringLiteral("ws.service.lock_change_content"));
+        QCOMPARE(versions(), before);
+
+        // With the flag: the pure unlock is stored and its author records the override.
+        const Out allowed = runCli({"command", u8(dir), "--request", "-", "--allow-lock-override"}, request(unlockedScore, "lock_change"));
+        QVERIFY2(allowed.code == 0, allowed.out.c_str());
+        const mg::Json hist = runCli({"history", u8(dir), "--json"}).json();
+        QCOMPARE(hist["revisions"].size(), before + 1);
+        QCOMPARE(QString::fromStdString(hist["revisions"].asArray()[0]["author"].asString()), QStringLiteral("user:lock-override"));
+    }
+
     void commandRequestBounds() {
         const std::string big(mg::wscli::kMaxRequestBytes + 10, ' ');
         QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, big).code, mg::wscli::kExitParse);

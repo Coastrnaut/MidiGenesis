@@ -95,3 +95,6 @@ claude-api.txt
 *.keys.txt
 *-api-keys.txt
 openalex_key
+
+# Shared sccache compiler cache for local Ninja builds (cmake/msvc_env.cmake sets SCCACHE_DIR here)
+.sccache/

@@ -5,6 +5,7 @@
 #include "midigenesis/core/region_locks.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 #include "midigenesis/core/json.h"
@@ -80,11 +81,40 @@ Result<RevisionEnvelope> loadEnvelope(StoreReader& rd, const RevisionRecord& r) 
     return env;
 }
 
-std::string eventPayload(const Actor& a, std::initializer_list<std::pair<const char*, Json>> fields) {
+std::string eventPayload(const std::string& actorLabel, std::initializer_list<std::pair<const char*, Json>> fields) {
     Json j = Json::object();
-    j["actor"] = a.label();
+    j["actor"] = actorLabel;
     for (const auto& [k, v] : fields) j[k] = v;
     return j.dump();
+}
+
+std::string eventPayload(const Actor& a, std::initializer_list<std::pair<const char*, Json>> fields) { return eventPayload(a.label(), fields); }
+
+// RP-179 C07 #6: `after` with the lock marks of `before` on the material both hold (tracks by identity key, notes by id,
+// chords by index, sections by label, the stored region locks), so orch::lockViolations(before, result) names exactly the
+// material locked in `before` whose content, not only its lock, differs in `after`.
+Composition withLockMarksOf(Composition after, const Composition& before) {
+    std::map<std::string, bool> tracks;
+    std::map<StableId, bool> notes;
+    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
+        tracks[orch::trackIdentityKey(before, i)] = before.tracks[i].locked;
+        for (const auto& n : before.tracks[i].notes) notes[n.id] = n.locked;
+    }
+    std::vector<std::string> keys;
+    for (std::size_t i = 0; i < after.tracks.size(); ++i) keys.push_back(orch::trackIdentityKey(after, i));
+    for (std::size_t i = 0; i < after.tracks.size(); ++i) {
+        Track& t = after.tracks[i];
+        if (auto it = tracks.find(keys[i]); it != tracks.end()) t.locked = it->second;
+        for (auto& n : t.notes)
+            if (auto it = notes.find(n.id); it != notes.end()) n.locked = it->second;
+    }
+    for (std::size_t i = 0; i < after.chords.size() && i < before.chords.size(); ++i) after.chords[i].locked = before.chords[i].locked;
+    for (auto& sec : after.sections)
+        for (const auto& b : before.sections)
+            if (b.label == sec.label) sec.locked = b.locked;
+    if (auto it = before.metadata.find(kRegionLocksKey); it != before.metadata.end()) after.metadata[kRegionLocksKey] = it->second;
+    else after.metadata.erase(kRegionLocksKey);
+    return after;
 }
 
 // Lock-item keys ("track:X", "note:N", "chord:I", "section:L") of a summary, in orch::lockViolations notation.
@@ -315,6 +345,7 @@ struct WorkspaceService::Prepared {
     UndoNode push;
     std::optional<RevisionId> undoTop, redoTop;
     bool undoSelf = false, redoSelf = false;
+    bool lockOverride = false;  // RP-179 C07-R3: a non-interactive caller cleared a lock with the override flag
 };
 
 UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
@@ -516,11 +547,30 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     before.merge(orch::lockedTrackKeys(base->score));
     after.merge(orch::lockedTrackKeys(req.proposed.score));
     std::vector<std::string> exempt;
+    bool lockOverrideUsed = false;
     if (before != after) {
         if (caller.kind != ActorKind::User)
             return R::fail("ws.service.not_permitted", "only the person can lock or unlock material");
         if (req.kind != ChangeKind::LockChange && !isRestoreKind(req.kind))
             return R::fail("ws.service.locked", "lock changes need kind lock_change");
+        // RP-179 C07-R3: a non-interactive command line clears a lock only with the explicit override flag; its use is
+        // recorded as the version's author (kLockOverrideAuthor).
+        std::vector<std::string> cleared;
+        for (const auto& k : before)
+            if (!after.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0) cleared.push_back(k);
+        if (cleared.empty())
+            for (const auto& k : before)
+                if (!after.count(k)) cleared.push_back(k);
+        if (caller.nonInteractive && !cleared.empty()) {
+            if (!caller.lockOverride) {
+                std::string list;
+                for (const auto& k : cleared) list += (list.empty() ? "" : ", ") + k;
+                return R::fail("ws.service.lock_override_required",
+                               "this change clears lock(s) " + list +
+                                   "; a non-interactive command clears a lock only with --allow-lock-override; nothing was stored");
+            }
+            lockOverrideUsed = true;
+        }
         // MG-829: a track's lock change is exempted by its identity key only; the name key "track:<name>" of the summary
         // never exempts, so renaming a locked track (its name leaves the summary) stays a change of locked material.
         for (const auto& k : before)
@@ -534,6 +584,14 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             if (std::find(v.begin(), v.end(), "section:" + label) != v.end())
                 msg += "; section:" + label + " notes " + describeNoteIds(ids);
         return R::fail("ws.service.locked", msg);
+    }
+    // RP-179 C07 #6: a lock_change changes lock metadata only. The material it unlocks (and any other material locked
+    // before it) keeps its content; an unlock and an edit of the unlocked material are two versions.
+    if (req.kind == ChangeKind::LockChange) {
+        if (auto v = orch::lockViolations(base->score, withLockMarksOf(req.proposed.score, base->score)); !v.empty())
+            return R::fail("ws.service.lock_change_content",
+                           "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(base->score, v) +
+                               "; unlock first, then edit in a separate change; nothing was stored");
     }
     // MG-655 (R6-029): declared commit scope, checked with the shared scope check (also used by the selective merge).
     if (req.declaredScope) {
@@ -562,6 +620,7 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     if (!hist.ok() && (undoKind || hist.error().code != "ws.service.metadata")) return hist.error();
     if (!hist.ok()) hist = UndoHistory{};
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
+    out.lockOverride = lockOverrideUsed;
     out.noop = out.encoded.envelope.hash == out.head.envelopeHash;
     if (undoKind) {
         const bool undo = req.kind == ChangeKind::Undo;
@@ -678,7 +737,8 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     if (p->encoded.plan) r.planHash = p->encoded.plan->hash;
     r.constraintHash = p->encoded.constraints.hash;
     r.lockHash = p->encoded.locks.hash;
-    r.author = caller.label();
+    const std::string author = p->lockOverride ? std::string(kLockOverrideAuthor) : caller.label();
+    r.author = author;
     r.reason = request.reason;
     r.scope = request.scope;
     r.createdAt = t;
@@ -713,7 +773,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         provider["profile"] = Json(request.provider->profile);
         provider["model"] = Json(request.provider->model);
     }
-    std::string payload = eventPayload(caller, {{"branch", Json(p->branch.id.str())},
+    std::string payload = eventPayload(author, {{"branch", Json(p->branch.id.str())},
                                                 {"kind", Json(std::string(changeKindName(request.kind)))},
                                                 {"revision", Json(r.id.str())},
                                                 {"sequence", Json(r.sequence)},
@@ -934,7 +994,7 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     m.scope = r.scope;
     m.createdAt = r.createdAt;
     m.resultHash = r.envelopeHash;
-    if (r.author == "user") m.authorType = ActorKind::User;
+    if (r.author == "user" || r.author == kLockOverrideAuthor) m.authorType = ActorKind::User;
     else if (r.author == "system") m.authorType = ActorKind::System;
     else if (r.author.rfind("agent:", 0) == 0 && r.author.size() > 6) {
         m.authorType = ActorKind::Agent;

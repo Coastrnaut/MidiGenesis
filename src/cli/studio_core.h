@@ -1,5 +1,5 @@
 #pragma once
-// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/studio-cli.md and
+// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/README.md (full original docs/lab/reference/cli/studio-cli.md) and
 // specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/contracts/studio-cli.md.
 //
 // One Qt-free command core shared by two hosts: midigenesis_ws (persistent SQLite store, injected by
@@ -11,12 +11,14 @@
 #include <functional>
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::studio {
@@ -72,6 +74,9 @@ struct Host {
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
     // `write`: the command may write; `dryRun`: return a scratch copy, never the project itself.
     std::function<Result<ProjectAccess>(const std::string& dir, bool write, bool dryRun)> openProject;
+    // MG-691: opens a database file as a store (the portable archive snapshots the project through it). Empty: this host
+    // cannot write archives (studio.host.no_persistent_store). Trailing, so existing initialisers stay valid.
+    ws::StoreOpener storeOpener;
 };
 
 // ---------------- commands ----------------
@@ -79,7 +84,7 @@ class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
 
 // Catalog record of a command (MG-684, R6-062): what `studio --help --json` prints for it. Contract:
-// docs/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
+// docs/lab/reference/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
 // Every command fills it in its own registration row; a row without it is listed as incomplete and fails
 // core.r6_studio_catalog_schema. Schemas use the draft 2020-12 subset of mg::mcp::checkSchema.
 struct CatalogExample {
@@ -133,6 +138,24 @@ void addBuiltinCommands(Registry& r);
 // MG-667 (R6-005): analyze seeds (src/cli/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
+void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio_provider.cpp)
+void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
+void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
+void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
+void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
+// MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
+void addAlbumExportCommands(Registry& r);
+void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio_bench.cpp)
+void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio_metric_cards.cpp)
+void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio_screen.cpp)
+// MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
+// (src/cli/studio_branch.cpp).
+void addBranchCommands(Registry& r);
+// MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio_plan.cpp).
+void addPlanCommands(Registry& r);
+void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
+void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
+const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.
@@ -141,8 +164,22 @@ public:
     ws::WorkspaceService& service;
     const Json& params;
     bool dryRun = false;
+    bool allowLockOverride = false;  // RP-179 C07-R3: --allow-lock-override (a workspace command may clear a lock)
     std::string projectDir;  // empty in --input mode
     std::vector<std::string> warnings;
+    // MG-685: the run's id generator and clock (--seed, --clock), for records a command writes outside a commit.
+    ws::IdGenerator* ids = nullptr;
+    std::function<ws::UtcTime()> now;
+    // MG-690: the --base-revision (request base_revision) that run() already checked against the head of branch(); a
+    // command that needs the reviewed base (merge, promote) reads it here.
+    std::optional<std::string> baseRevision;
+    // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
+    std::optional<Json> errorResult;
+    // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
+    std::optional<std::uint64_t> seed;
+    // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
+    ws::WorkspaceStore* store = nullptr;
+    const Host* host = nullptr;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".

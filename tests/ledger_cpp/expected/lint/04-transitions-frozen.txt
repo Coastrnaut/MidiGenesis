@@ -1,0 +1,7 @@
+exit 1
+ledger unchanged
+--- stdout
+ATTEMPT-NO-GATE MG-327 attempts 1 -> 7 (no check with a new gate run_id)
+REOPEN-NO-REASON MG-836 pass -> pending (no new notes entry gives a reason)
+NO-START MG-869 specs/000-mg-838-planted-no-start (started_utc missing in the record and started.json)
+ledger lint: FAIL (3 finding(s))

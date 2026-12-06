@@ -1,0 +1,12 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-144: evidence manifest @CASE@/broken.json unreadable
+ERROR MG-144: check 'configure' run 20261130T154128Z not found in any recorded manifest (fabricated pass)
+ERROR MG-144: check 'build-debug' run 20261130T154128Z not found in any recorded manifest (fabricated pass)
+ERROR MG-144: check 'build-release' run 20261130T154128Z not found in any recorded manifest (fabricated pass)
+ERROR MG-144: check 'test-release' run 20261130T154128Z not found in any recorded manifest (fabricated pass)
+ERROR MG-144: check 'core-configure' run 20261130T154128Z not found in any recorded manifest (fabricated pass)
+ERROR MG-144: check 'core-build' run 20261130T154128Z not found in any recorded manifest (fabricated pass)
+ERROR MG-144: check 'core-test' run 20261130T154128Z not found in any recorded manifest (fabricated pass)
+8 violation(s)

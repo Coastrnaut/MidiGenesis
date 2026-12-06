@@ -1,0 +1,28 @@
+{
+  "after": 48.0,
+  "before": 55.0,
+  "case": {
+    "amount": 0,
+    "description": "transpose -7",
+    "factor": "1/1",
+    "permutation": [],
+    "relation": "transpose",
+    "semitones": -7
+  },
+  "case_index": 0,
+  "case_seed": "8743879788652985457",
+  "decompiler_diagnostics": [
+    "mgl.decompile.section_fill"
+  ],
+  "end_reason": "fixpoint",
+  "kind": "invariant",
+  "metric": "test.planted_mean_pitch",
+  "notes": 1,
+  "original_notes": 35,
+  "relation": "transpose",
+  "schema": "midigenesis.r6.property_counterexample.v1",
+  "seed": "20261203",
+  "steps_accepted": 15,
+  "steps_tried": 15,
+  "tolerance": 1e-09
+}

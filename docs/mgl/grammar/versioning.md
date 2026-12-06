@@ -1,0 +1,108 @@
+# MGL versioning contract
+
+MG-727 (R6-171). This page says when an MGL change is compatible, how a stored plan stays re-executable across versions,
+and which checks hold the rules. Basis: Raemaekers, van Deursen and Visser (2017), "Semantic versioning and impact of
+breaking changes in the Maven repository", doi:10.1016/j.jss.2016.04.008. That study found that breaking changes
+often ship in releases whose version number promises compatibility. A stated policy is only true if it is checked.
+
+Current major version: 1 (the header `MGL 1`, JSON `"mgl_version": 1`)
+
+Current schema revision: 3 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
+
+Current grammar revision: 1 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
+
+## Rules
+
+1. **Major version.** The integer in the header is the major version. A change that refuses or reinterprets a
+   document that was valid before is a major change. It needs a new major version and a migration step in the
+   migration registry (`MigrationRegistry::builtin()`, src/mgl/format.cpp). A newer major is refused, never guessed:
+   text gives `mgl.parse.unsupported_version` and JSON gives `mgl.migrate.newer_version`.
+2. **Minor revisions.** The schema revision and the grammar revision are minor. They grow only by additions: a new
+   production, alternative, enumerated value, field, punctuation, terminal or start symbol, or an alternative extended
+   only by optional or repeated parts. Every document that was valid stays valid with the same meaning.
+3. **Editorial changes.** Notes, example sentences, contexts, diagnostic code lists, follow lists, AST names and
+   examples may change without a revision bump.
+4. **No silent migration.** Converting an older document always reports the step names it applied (in order) and any
+   `mgl.migrate.*` notes, such as `mgl.migrate.dropped_field`. A conversion that cannot run is refused with a code.
+
+## Grammar change classes
+
+`mg_repo_check mgl-grammar-diff --old A --new B` prints every change with its class:
+
+| Change | Class |
+|---|---|
+| production, alternative, enumerated value, punctuation, terminal or start symbol removed | breaking |
+| optional or repeated part dropped from an alternative | breaking |
+| terminal pattern changed; production kind changed | breaking |
+| limit added or changed (it can refuse documents that were valid) | breaking |
+| keyword added (it reserves a word that was an Identifier) | breaking |
+| production, alternative, enumerated value, punctuation, terminal or start symbol added | additive |
+| alternative extended only by `[ ... ]` or `{ ... }` parts; limit removed | additive |
+| note, sentences, context, codes, follow, ast, examples and other descriptive fields | editorial |
+
+The overall class is the strongest one present: breaking, then additive, then editorial.
+
+## Migration registry
+
+| Step | From version | To version | Notes it can report |
+|---|---|---|---|
+| `round1_song_plan_to_mgl1` | 0 (round-1 song plan JSON) | 1 | `mgl.migrate.dropped_field` |
+
+## Corpus
+
+The frozen corpus is in [tests/r6/mgl/versions](../../../tests/r6/mgl/versions/README.md). Its documents are byte-exact
+copies taken from the repository history:
+
+- revision 1 at e45221709
+- revision 2 at d18cb523e (MG-617, override `THEME`)
+- revision 3 at 0d10e3065 (MG-620, `FOLLOW HARMONY` modes)
+- the R6-004 songs, as they are now
+- round-1 legacy JSON plans
+- two refused future-version documents
+
+For revisions 2 and 3, the new construct existed only as a documentation example at its commit. Each of those two
+revisions therefore has a short plan built around that example. For every document,
+[manifest.json](../../../tests/r6/mgl/versions/manifest.json) records the expected outcome on the current build:
+
+- accepted: compiles at seed 1 to the recorded SHA-256 of the MIDI file (export version 3).
+- migrated: the applied step names and notes, then the accepted fields.
+- refused: the error codes.
+
+MIDI identity is required within the same build. Identity across builds is the question of experiment E01.
+
+Checks:
+
+- `core.r6_mgl_version_corpus` replays every document and checks its recorded outcome, the file fingerprints and
+  the revision coverage. A document of revision 1 through the current one that is now refused fails unless it is
+  listed under Known breaks.
+- `core.r6_mgl_migration_registry` checks that the registry is one chain from version 0 to the current major, that
+  every step is named in the table above, and that every migrated corpus document records its steps.
+- `governance.r6_mgl_grammar_diff` compares the committed grammar with the frozen copy of its revision. It fails on
+  any structural change without a revision bump, and checks the class recorded for each revision.
+
+## Known breaks
+
+Corpus documents that the current build refuses without a migration. Each one needs a reason and an owner decision.
+
+| Corpus id | Since | Reason |
+|---|---|---|
+
+None.
+
+## Update procedure
+
+- **Grammar change.** Run `mg_repo_check mgl-grammar-diff --old tests/r6/mgl/versions/grammar/mgl-1.r<N>.grammar.json
+  --new docs/mgl/grammar/mgl-1.grammar.json`.
+  - Editorial only: nothing to do.
+  - Additive: bump the grammar revision, freeze the new grammar as `mgl-1.r<N+1>.grammar.json`, and add a
+    `grammar` record (classification `additive`) to the manifest.
+  - Breaking: needs a new major version, a migration step and an owner decision.
+- **Schema revision bump.** Add corpus documents for the new revision, with their source commit, and set
+  `schema_revision` in the manifest.
+- **An intended outcome change** (for example, a generator fix that changes MIDI bytes):
+  1. Run `mg_core_tests r6_mgl_versions record tests/r6/mgl/versions`.
+  2. Review every changed `expect` block.
+  3. Commit the change with its reason.
+  4. Regenerate the pins (`cmake/goldens_update.cmake`).
+
+  A change from accepted or migrated to refused is never recorded this way: it is a break.

@@ -1,6 +1,6 @@
 // hybrid_run: MG-128 end-to-end hybrid composition against a LOCAL OpenAI-compatible server (e.g. LM Studio on
 // 127.0.0.1). Not part of CTest: it needs a live server and a model the owner chose and loaded. Loopback only; no
-// API keys, no remote hosts, no downloads. See docs/guides/provider-operations.md ("Real local run, MG-128").
+// API keys, no remote hosts, no downloads. See docs/lab/reference/guides/provider-operations.md ("Real local run, MG-128").
 //
 //   hybrid_run --model ID --out-root DIR [--endpoint http://127.0.0.1:1234/v1] [--revision SHA]
 //              [--max-tokens 4096] [--timeout-s 900] [--attempts 2] [--brief ID]

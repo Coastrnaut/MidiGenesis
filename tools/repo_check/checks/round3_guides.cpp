@@ -12,6 +12,11 @@
 // Output: `<CLASS> <file>:<line> <detail>` per defect, then `round3 guide MG-XXX: OK (...)` or
 // `round3 guide MG-XXX: N defects (...)`. Exit 0 clean, 1 defects, 2 usage error (unknown feature, missing guide,
 // unreadable test list).
+// RP-186 (owner 2026-12-05): the workspace format guide moved to docs/lab/reference/guides/; the public quickstart and
+// professional guide no longer cite tests per workflow, so the per-workflow test citations (TRACE) and the offline
+// section's test citation (FLOW) are read from their full lab copies (Guide::citeRel), while every other rule (menus,
+// keys, cited tests, screenshots, links, the 11 flow steps, the offline section itself, consent, obsolete paths) still
+// reads the public page.
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -31,14 +36,17 @@ using r274::startsWith;
 struct Guide {
     std::string feature, rel;
     std::vector<std::string> sections;
+    std::string citeRel;  // full lab copy carrying the per-workflow test citations (empty: rel itself)
 };
 
 const std::vector<Guide>& guides() {
     static const std::vector<Guide> g = {
-        {"MG-572", "docs/guides/workspace-format.md", {"schema", "menus", "keys", "tests", "links"}},
-        {"MG-573", "docs/guides/quickstart.md", {"menus", "keys", "tests", "shots", "links"}},
-        {"MG-574", "docs/guides/professional.md", {"menus", "keys", "tests", "trace", "links"}},
-        {"MG-604", "docs/guides/quickstart.md", {"menus", "keys", "tests", "trace", "shots", "links", "flow", "obsolete"}},
+        {"MG-572", "docs/lab/reference/guides/workspace-format.md", {"schema", "menus", "keys", "tests", "links"}, ""},
+        {"MG-573", "docs/guides/quickstart.md", {"menus", "keys", "tests", "shots", "links"}, ""},
+        {"MG-574", "docs/guides/professional.md", {"menus", "keys", "tests", "trace", "links"},
+         "docs/lab/reference/guides/professional.md"},
+        {"MG-604", "docs/guides/quickstart.md", {"menus", "keys", "tests", "trace", "shots", "links", "flow", "obsolete"},
+         "docs/lab/reference/guides/quickstart.md"},
     };
     return g;
 }
@@ -228,8 +236,11 @@ public:
     GuideChecker(fs::path root, const Guide& g, std::set<std::string> registered, std::string source)
         : root_(std::move(root)), g_(g), registered_(std::move(registered)), source_(std::move(source)) {
         text_ = py::readText(r274::joinPath(root_, g_.rel)).value_or(std::string());
-        lines_ = r274::splitNl(text_);
-        proseLines();
+        prose_ = proseLines(r274::splitNl(text_));
+        citeRel_ = g_.citeRel.empty() ? g_.rel : g_.citeRel;
+        citeProse_ = g_.citeRel.empty()
+                         ? prose_
+                         : proseLines(r274::splitNl(py::readText(r274::joinPath(root_, g_.citeRel)).value_or(std::string())));
         for (const auto& t : registered_) {
             const auto dot = t.find('.');
             if (dot != std::string::npos) prefixes_.insert(t.substr(0, dot));
@@ -255,9 +266,8 @@ private:
     fs::path root_;
     const Guide& g_;
     std::set<std::string> registered_, prefixes_;
-    std::string source_, text_;
-    std::vector<std::string> lines_;
-    std::vector<std::pair<int, std::string>> prose_;
+    std::string source_, text_, citeRel_;
+    std::vector<std::pair<int, std::string>> prose_, citeProse_;  // citeProse_: lines of citeRel_ (TRACE, offline cite)
     std::vector<std::string> defects_;
     Stats st_;
 
@@ -265,10 +275,11 @@ private:
         defects_.push_back(cls + " " + (rel.empty() ? g_.rel : rel) + ":" + std::to_string(line) + " " + detail);
     }
 
-    void proseLines() {
+    static std::vector<std::pair<int, std::string>> proseLines(const std::vector<std::string>& lines) {
+        std::vector<std::pair<int, std::string>> prose;
         std::optional<std::string> fence;
-        for (std::size_t i = 0; i < lines_.size(); ++i) {
-            const std::string& line = lines_[i];
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            const std::string& line = lines[i];
             std::smatch m;
             if (std::regex_match(line, m, fenceRe())) {
                 const std::string mark = m[1].str();
@@ -281,8 +292,9 @@ private:
                     continue;
                 }
             }
-            if (!fence) prose_.emplace_back(static_cast<int>(i + 1), line);
+            if (!fence) prose.emplace_back(static_cast<int>(i + 1), line);
         }
+        return prose;
     }
 
     // ---------- schema ----------
@@ -524,7 +536,7 @@ private:
         };
         std::vector<Sec> secs;
         bool cur = false;
-        for (const auto& [n, line] : prose_) {
+        for (const auto& [n, line] : citeProse_) {
             if (startsWith(line, "### ")) {
                 secs.push_back({n, py::strip(line.substr(4)), {}});
                 cur = true;
@@ -536,7 +548,7 @@ private:
         }
         for (const auto& s : secs) {
             ++st_.workflows;
-            if (!citesRegistered(s.lines)) defect("TRACE", s.line, "workflow cites no registered test: " + s.title);
+            if (!citesRegistered(s.lines)) defect("TRACE", s.line, "workflow cites no registered test: " + s.title, citeRel_);
         }
     }
 
@@ -642,24 +654,34 @@ private:
             if (!found)
                 defect("FLOW", 0, "missing ### Step " + std::to_string(want) + ": (" + kFlowSteps[static_cast<std::size_t>(want - 1)] + ")");
         }
-        std::optional<std::pair<int, std::vector<std::pair<int, std::string>>>> offline;
-        int curIdx = -1;  // -1: no current section; otherwise collecting into `offline`
-        for (const auto& [n, line] : prose_) {
-            if (startsWith(line, "## ")) {
-                if (startsWith(py::lowerAscii(py::strip(line.substr(3))), "offline")) {
-                    offline = std::make_pair(n, std::vector<std::pair<int, std::string>>{});
-                    curIdx = 1;
-                } else {
-                    curIdx = -1;
+        using Section = std::optional<std::pair<int, std::vector<std::pair<int, std::string>>>>;
+        auto offlineSection = [](const std::vector<std::pair<int, std::string>>& prose) {
+            Section offline;
+            int curIdx = -1;  // -1: no current section; otherwise collecting into `offline`
+            for (const auto& [n, line] : prose) {
+                if (startsWith(line, "## ")) {
+                    if (startsWith(py::lowerAscii(py::strip(line.substr(3))), "offline")) {
+                        offline = std::make_pair(n, std::vector<std::pair<int, std::string>>{});
+                        curIdx = 1;
+                    } else {
+                        curIdx = -1;
+                    }
+                } else if (curIdx == 1) {
+                    offline->second.emplace_back(n, line);
                 }
-            } else if (curIdx == 1) {
-                offline->second.emplace_back(n, line);
             }
-        }
+            return offline;
+        };
+        const Section offline = offlineSection(prose_);
+        const Section citedOffline = g_.citeRel.empty() ? offline : offlineSection(citeProse_);
         if (!offline)
             defect("FLOW", 0, "missing the '## Offline' section (Compose offline and the announced fallback)");
-        else if (!citesRegistered(offline->second))
-            defect("FLOW", offline->first, "the offline section cites no registered test");
+        if (!citedOffline) {
+            if (!g_.citeRel.empty())
+                defect("FLOW", 0, "missing the '## Offline' section (Compose offline and the announced fallback)", citeRel_);
+        } else if (!citesRegistered(citedOffline->second)) {
+            defect("FLOW", citedOffline->first, "the offline section cites no registered test", citeRel_);
+        }
         std::vector<std::string> plain;
         for (const auto& [n, line] : prose_) plain.push_back(line);
         static const std::regex ws(R"(\s+)"), consent(R"(nothing connects[^.]*until you[^.]*agree)");
@@ -785,11 +807,12 @@ struct Mutation {
     enum Kind { Text, NewMigration, DrawnImage } kind = Text;
     std::string text;  // mutated guide (Text kind)
     bool anchorMissing = false;
+    bool cite = false;  // text replaces the guide's citeRel copy instead of the guide
 };
 
 std::string append(const std::string& s, const std::string& t) { return s + "\n" + t + "\n"; }
 
-std::vector<Mutation> mutations(const std::string& feature, const std::string& clean) {
+std::vector<Mutation> mutations(const std::string& feature, const std::string& clean, const std::string& citeClean) {
     auto replace = [&](const std::string& old, const std::string& nw, bool* missing) {
         if (!contains(clean, old)) *missing = true;
         return r274::replaceFirst(clean, old, nw);
@@ -842,6 +865,11 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
         m.anchorMissing = missing;
         out.push_back(std::move(m));
     };
+    auto addCite = [&](const std::string& cls, const std::string& label, std::string text) {
+        Mutation m{cls, label, Mutation::Text, std::move(text)};
+        m.cite = true;
+        out.push_back(std::move(m));
+    };
     if (feature == "MG-572") {
         out = common;
         bool miss = false;
@@ -861,7 +889,7 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
         out.push_back({"SHOT", "drawn (non-native) image", Mutation::DrawnImage, clean + "\n![Drawn](drawn.png)\n"});
     } else if (feature == "MG-574") {
         out = common;
-        add("TRACE", "workflow without a test", append(clean, "### Untested workflow\n\nDo something without a citation."));
+        addCite("TRACE", "workflow without a test", append(citeClean, "### Untested workflow\n\nDo something without a citation."));
     } else if (feature == "MG-604") {
         out = common;
         bool miss = false;
@@ -875,7 +903,7 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
         add("OBSOLETE", "retired menu (View > Panels)", append(clean, "Open **View > Panels > Tracks** to see the tracks."));
         add("OBSOLETE", "obsolete first-run path", append(clean, "Open **View > Composer workbench** to review."));
         out.push_back({"SHOT", "drawn (non-native) image", Mutation::DrawnImage, clean + "\n![Drawn](drawn.png)\n"});
-        add("TRACE", "step without a test", append(clean, "### Untested note\n\nNo citation here."));
+        addCite("TRACE", "step without a test", append(citeClean, "### Untested note\n\nNo citation here."));
         miss = false;
         add("FLOW", "offline section missing", replace("## Offline: the same song without AI", "## Other notes", &miss), miss);
         miss = false;
@@ -887,7 +915,7 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
 }
 
 // build_root(): the checker's inputs, the guide and every relative link/image target it names.
-void buildRoot(const fs::path& repo, const fs::path& tmp, const std::string& guideRel) {
+void buildRoot(const fs::path& repo, const fs::path& tmp, const std::string& guideRel, const std::string& citeRel) {
     std::error_code ec;
     for (const auto& rel : kInputs) {
         const fs::path src = r274::joinPath(repo, rel), dst = r274::joinPath(tmp, rel);
@@ -896,6 +924,7 @@ void buildRoot(const fs::path& repo, const fs::path& tmp, const std::string& gui
     }
     const fs::path guide = r274::joinPath(repo, guideRel);
     r274::copyFile(guide, r274::joinPath(tmp, guideRel));
+    if (!citeRel.empty()) r274::copyFile(r274::joinPath(repo, citeRel), r274::joinPath(tmp, citeRel));
     const fs::path repoRes = resolved(repo);
     for (const auto& target : r274::findall(linkRe(), py::readText(guide).value_or(""))) {
         if (r274::search(schemeRe(), target)) continue;
@@ -921,16 +950,16 @@ std::string testsList(const std::string& clean) {
 }
 
 // Applies a mutation to a prepared root; returns the extra file to remove afterwards (empty if none).
-fs::path applyMutation(const fs::path& root, const std::string& guideRel, const Mutation& m) {
+fs::path applyMutation(const fs::path& root, const Guide& g, const Mutation& m) {
     fs::path extra;
     if (m.kind == Mutation::NewMigration) {
         extra = root / "src/workspace/schema/0099_future.sql";
         py::writeText(extra, "PRAGMA user_version = 99;\nCREATE TABLE future_table (x INTEGER) STRICT;\n");
     } else if (m.kind == Mutation::DrawnImage) {
-        extra = root / "docs/guides/drawn.png";
+        extra = r274::joinPath(root, g.rel).parent_path() / "drawn.png";  // beside the guide, which names drawn.png
         py::writeText(extra, std::string("\x89PNG\r\n\x1a\n", 8) + std::string(16, '\0'));
     }
-    py::writeText(r274::joinPath(root, guideRel), m.text);
+    py::writeText(r274::joinPath(root, m.cite ? g.citeRel : g.rel), m.text);
     return extra;
 }
 
@@ -939,16 +968,17 @@ int plant(const Context& ctx, const fs::path& out) {
     for (const auto& g : guides()) {
         const auto clean = py::readText(r274::joinPath(ctx.root, g.rel));
         if (!clean) continue;
+        const std::string citeClean = g.citeRel.empty() ? *clean : py::readText(r274::joinPath(ctx.root, g.citeRel)).value_or("");
         auto prepare = [&](const std::string& name) {
             const fs::path dir = out / r274::caseDir(g.feature + " " + name);
-            buildRoot(ctx.root, dir, g.rel);
-            py::writeText(dir / "tests.txt", testsList(*clean));
+            buildRoot(ctx.root, dir, g.rel, g.citeRel);
+            py::writeText(dir / "tests.txt", testsList(*clean + "\n" + citeClean));
             ++n;
             return dir;
         };
         const fs::path cleanDir = prepare("clean copy");
         py::writeText(r274::joinPath(cleanDir, g.rel), *clean);
-        for (const auto& m : mutations(g.feature, *clean)) applyMutation(prepare(m.label), g.rel, m);
+        for (const auto& m : mutations(g.feature, *clean, citeClean)) applyMutation(prepare(m.label), g, m);
     }
     std::cout << "round3 guides plant: " << n << " cases written\n";
     return kExitOk;
@@ -965,6 +995,10 @@ int run(const Context& ctx) {
     std::error_code ec;
     if (!fs::is_regular_file(r274::joinPath(ctx.root, g->rel), ec)) {
         std::cout << "round3 guide " << feature << ": guide missing: " << g->rel << "\n";
+        return kExitError;
+    }
+    if (!g->citeRel.empty() && !fs::is_regular_file(r274::joinPath(ctx.root, g->citeRel), ec)) {
+        std::cout << "round3 guide " << feature << ": guide missing: " << g->citeRel << "\n";
         return kExitError;
     }
     std::string source, err;
@@ -997,9 +1031,10 @@ void selfTest(Cases& cs, const Context& ctx) {
     for (const auto& g : guides()) {
         const auto clean = py::readText(r274::joinPath(ctx.root, g.rel));
         if (!clean) continue;
+        const std::string citeClean = g.citeRel.empty() ? *clean : py::readText(r274::joinPath(ctx.root, g.citeRel)).value_or("");
         TempTree t("r3g");
-        buildRoot(ctx.root, t.root(), g.rel);
-        py::writeText(t.root() / "tests.txt", testsList(*clean));
+        buildRoot(ctx.root, t.root(), g.rel, g.citeRel);
+        py::writeText(t.root() / "tests.txt", testsList(*clean + "\n" + citeClean));
         Context c;
         c.root = t.root();
         c.args = {"--feature", g.feature, "--tests-file", sreg::nativeStr(t.root() / "tests.txt")};
@@ -1008,15 +1043,16 @@ void selfTest(Cases& cs, const Context& ctx) {
             failures.push_back(g.feature + ": clean copy does not pass");
             continue;
         }
-        for (const auto& m : mutations(g.feature, *clean)) {
+        for (const auto& m : mutations(g.feature, *clean, citeClean)) {
             ++total;
             if (m.anchorMissing) {
                 failures.push_back(g.feature + ": " + m.label + ": mutation anchor not found");
                 continue;
             }
-            const fs::path extra = applyMutation(t.root(), g.rel, m);
+            const fs::path extra = applyMutation(t.root(), g, m);
             const auto o = runCaptured(run, c);
             py::writeText(r274::joinPath(t.root(), g.rel), *clean);
+            if (!g.citeRel.empty()) py::writeText(r274::joinPath(t.root(), g.citeRel), citeClean);
             std::error_code ec;
             if (!extra.empty()) fs::remove(extra, ec);
             bool hit = false;

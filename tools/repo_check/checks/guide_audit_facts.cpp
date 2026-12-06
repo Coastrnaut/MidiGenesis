@@ -3,13 +3,15 @@
 // scripts/guide_audit_facts_check.py with the same checks, defect lines and exit codes; its self-test mutations are the
 // planted cases below.
 //   mg_repo_check guide-audit-facts [--root DIR] [--self-test] [--plant DIR]
-//   F8-02  docs/guides/song-and-album.md, section "## Budget": cites the recorded real song run
+//   F8-02  docs/lab/reference/guides/song-and-album.md (RP-186: the full guide left the public set), section "## Budget": cites the recorded real song run
 //          (.autonomy/evidence/MG-642/real-song/summary.json, which must exist), and the per-song figure on the
 //          "one song" line is at least the recorded campaign_totals.claude.known_cost_usd; the guide no longer says
 //          that no real run has been recorded.
 //   F8-03  docs/guides/troubleshooting.md: no outdated "cannot recover" text; links workspace-format.md#after-a-crash
-//          (the heading must exist there), cites test_studio_recovery (the test source must exist), and every recovery
-//          prompt it quotes is a string in src/gui/mainwindow.cpp.
+//          (the heading must exist in docs/lab/reference/guides/workspace-format.md, where RP-186 moved the page), and
+//          every recovery prompt it quotes is a string in src/gui/mainwindow.cpp. The full lab copy
+//          docs/lab/reference/guides/troubleshooting.md cites test_studio_recovery (the public page cites no tests since
+//          RP-186) and the test source must exist.
 // Output: one `<ID> <file> <detail>` line per defect, then `guide audit facts: C checks, D defects`. Exit 0 clean,
 // 1 defects. --plant DIR writes each planted input set as its own root (parity record). No network, no process start.
 #include <algorithm>
@@ -26,9 +28,12 @@
 namespace mg::repo_check {
 namespace {
 
-const std::string kSongGuide = "docs/guides/song-and-album.md";
+// RP-186 (owner 2026-12-05): song-and-album.md and workspace-format.md moved to docs/lab/reference/guides/; the public
+// troubleshooting page keeps the recovery text and link, its full lab copy keeps the test citation.
+const std::string kSongGuide = "docs/lab/reference/guides/song-and-album.md";
 const std::string kTrouble = "docs/guides/troubleshooting.md";
-const std::string kWsFormat = "docs/guides/workspace-format.md";
+const std::string kTroubleCited = "docs/lab/reference/guides/troubleshooting.md";
+const std::string kWsFormat = "docs/lab/reference/guides/workspace-format.md";
 const std::string kMainWindow = "src/gui/mainwindow.cpp";
 const std::string kRunRecord = ".autonomy/evidence/MG-642/real-song/summary.json";
 // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); without it the tracked byte copy is read.
@@ -160,7 +165,8 @@ Result check(const Files& files, const Record& record) {
     need(trouble.find("workspace-format.md#after-a-crash") != std::string::npos, "F8-03", kTrouble,
          "no link to workspace-format.md#after-a-crash");
     need(anchors(get(files, kWsFormat)).count("after-a-crash") != 0, "F8-03", kWsFormat, "no 'After a crash' heading");
-    need(trouble.find("test_studio_recovery") != std::string::npos, "F8-03", kTrouble, "does not cite test_studio_recovery");
+    need(get(files, kTroubleCited).find("test_studio_recovery") != std::string::npos, "F8-03", kTroubleCited,
+         "does not cite test_studio_recovery");
     const auto rt = files.find(kRecoveryTest);
     need(rt != files.end() && rt->second.has_value(), "F8-03", kRecoveryTest, "cited test source missing");
     const std::string code = get(files, kMainWindow);
@@ -176,7 +182,7 @@ Result check(const Files& files, const Record& record) {
 }
 
 void load(const fs::path& root, Files& files, Record& record) {
-    for (const auto& rel : {kSongGuide, kTrouble, kWsFormat, kMainWindow, kRecoveryTest})
+    for (const auto& rel : {kSongGuide, kTrouble, kTroubleCited, kWsFormat, kMainWindow, kRecoveryTest})
         files[rel] = ux::readUniversal(root / pathFromUtf8(rel));
     record.reset();
     auto raw = readText(root / pathFromUtf8(kRunRecord));
@@ -229,7 +235,7 @@ const std::vector<Plant>& plants() {
          sub(kTrouble, "## After a crash\n", "## After a crash\n\nThe studio does not offer the *Recover* prompt at startup.\n")},
         {"missing workspace recovery link", sub(kTrouble, "workspace-format.md#after-a-crash", "workspace-format.md")},
         {"missing After a crash heading", sub(kWsFormat, "## After a crash", "## Crashes")},
-        {"uncited recovery test", sub(kTrouble, "test_studio_recovery", "a test")},
+        {"uncited recovery test", sub(kTroubleCited, "test_studio_recovery", "a test")},
         {"missing recovery test source", [](Files& fs, Record&) { fs[kRecoveryTest] = std::nullopt; }},
         {"prompt not in code", sub(kMainWindow, "Recover song", "Restore song")},
     };

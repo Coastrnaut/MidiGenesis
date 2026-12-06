@@ -1,0 +1,4 @@
+exit 0
+ledger changed: 157277 diff lines, sha256 d5d8c1916da593da9f8975c947e4dd6db7267309cd0ef74de8f6f81252163a00
+--- stdout
+MG-836: wording note recorded for spec.md/plan.md at gated revision a50cf124fb

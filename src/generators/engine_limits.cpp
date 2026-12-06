@@ -54,7 +54,7 @@ std::vector<EngineLimits> measureCatalogLimits(const GeneratorRegistry& reg) {
 }
 
 const std::vector<std::string>& fallbackChain(TrackRole role) {
-    // Chosen from the measurement on docs/catalog/engine-limits.md: first a conventional engine of the role that works at
+    // Chosen from the measurement on docs/lab/reference/catalog/engine-limits.md: first a conventional engine of the role that works at
     // one bar, then one that also works at one bar with a register of at most 2 semitones, so a narrow register cannot
     // defeat the whole chain. Roles without engines of their own borrow melodic or chordal ones. core.engine_robustness
     // enforces registration, the one-bar limit and the narrow-register last resort.
@@ -128,7 +128,7 @@ std::string fallbackHint(const GeneratorRegistry& reg, const std::string& engine
     auto txt = [](int v, int none) { return v == none ? std::string("none") : std::to_string(v); };
     return "the catalogue measures " + engine + " at >= " + txt(l.minBars, 0) + " bars and a register of >= " + txt(l.minSpan, -1) +
            " semitones (this section: " + std::to_string(sectionBars) + " bars, register " + std::to_string(registerSpan) +
-           " semitones; docs/catalog/engine-limits.md); lengthen the section, widen the register or choose another engine";
+           " semitones; docs/guides/engines.md#engine-limits); lengthen the section, widen the register or choose another engine";
 }
 
 }  // namespace mg::gen

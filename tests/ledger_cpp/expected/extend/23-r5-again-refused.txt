@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED round5 already declared; the Round 5 records were appended already (never re-append)
+extend refused (1 problem(s)); nothing written

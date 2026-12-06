@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-181: real_validation blocked without a note naming the owner action
+1 violation(s)

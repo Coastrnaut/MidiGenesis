@@ -68,7 +68,7 @@ set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED v
 
 # MG-295: production MIDI export (Qt-free, every preset). Reference export via the CLI, checked by an independent
 # standard-library SMF reader written from the SMF 1.0 structure (not the product reader). The real DAW import is
-# human-only (docs/production/daw-import-checklist.md) and never a CTest result.
+# human-only (docs/lab/reference/production/daw-import-checklist.md) and never a CTest result.
 set(MG_PROD_FIX "${MG_FIXTURE_DIR}/production")
 set(MG_PROD_WORK "${CMAKE_CURRENT_BINARY_DIR}/production_midi")
 mg_test_program(mg_core_tests production_midi_check core_standalone/production_midi_check.cpp)
@@ -93,10 +93,7 @@ add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midi
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")
 set_tests_properties(cli.midi_export PROPERTIES FIXTURES_SETUP production_midi_pkg
     PASS_REGULAR_EXPRESSION "midi-export .* stems=[0-9]+ excluded=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ song_sha256=[0-9a-f]+")
-add_test(NAME cli.midi_export_usage COMMAND midigenesis midi-export)
-set_tests_properties(cli.midi_export_usage PROPERTIES WILL_FAIL TRUE)
-add_test(NAME cli.midi_export_missing_input COMMAND midigenesis midi-export "${CMAKE_CURRENT_BINARY_DIR}/no-such-piece.mgproj" --dir "${CMAKE_CURRENT_BINARY_DIR}")
-set_tests_properties(cli.midi_export_missing_input PROPERTIES WILL_FAIL TRUE)
+# cli.midi_export_usage and cli.midi_export_missing_input: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 add_test(NAME cli.midi_export_reserved_lane COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
          "-DARGS=--lanes|${MG_PROD_FIX}/lanes_reserved.json" "-DEXPECT_EXIT=5" "-DEXPECT_ERR=lanes\\.reserved_controller"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")

@@ -1,0 +1,4 @@
+exit 0
+ledger unchanged
+--- stdout
+manifest up to date (184 records)

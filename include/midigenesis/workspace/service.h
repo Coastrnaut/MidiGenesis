@@ -33,13 +33,24 @@ inline constexpr std::size_t kMaxHistoryLimit = 1000;
 inline constexpr std::size_t kMaxMergeParents = 7;  // plus the first parent = 8 (MG-319 ordinal 0..7)
 
 enum class ActorKind { User, Agent, System };
+// RP-179 C07-R3: author recorded for a version in which a person acting through a non-interactive command line cleared
+// a lock with the explicit override flag (--allow-lock-override). Read back as a person (RevisionMetadata::authorType User).
+inline constexpr const char* kLockOverrideAuthor = "user:lock-override";
+
 struct Actor {
     ActorKind kind = ActorKind::User;
     std::string role;  // agents only: [a-z0-9_-]{1,24}
+    // RP-179 C07-R3: a person acting through a non-interactive command line (midigenesis_ws, the studio command family).
+    // Such a caller may not clear a lock (track, chord, note, section or region) unless lockOverride is set (the command
+    // was given --allow-lock-override); without it the change is refused with ws.service.lock_override_required and
+    // nothing is stored. A version that clears a lock with the override is recorded with the author kLockOverrideAuthor.
+    bool nonInteractive = false;
+    bool lockOverride = false;
     std::string label() const;  // "user" | "agent:<role>" | "system"
     static Actor user() { return {ActorKind::User, {}}; }
     static Actor agent(std::string role) { return {ActorKind::Agent, std::move(role)}; }
     static Actor system() { return {ActorKind::System, {}}; }
+    static Actor cli(bool allowLockOverride = false) { return {ActorKind::User, {}, true, allowLockOverride}; }
 };
 
 enum class ChangeKind { ManualEdit, LockChange, MglCompile, Undo, Redo, Restore, AgentPatch, Merge, Approval, Constraints };
@@ -221,7 +232,9 @@ public:
     Result<StagedChange> stage(const ChangeRequest& request, const Actor& caller);
     // Compare-and-commit. Errors: ws.service.read_only, ws.service.text, ws.service.branch, ws.service.stale,
     // ws.service.locked, ws.service.not_permitted, ws.service.noop, ws.service.merge, ws.service.decision,
-    // ws.service.proposal, ws.envelope.*, ws.store.*. MG-338: blobs, revision, parents, head move, decision, proposal
+    // ws.service.proposal, ws.service.lock_override_required, ws.service.lock_change_content, ws.envelope.*,
+    // ws.store.*. RP-179 C07 #6: a lock_change may change lock metadata only; material that was locked before it
+    // (including the material it unlocks) must otherwise be unchanged (ws.service.lock_change_content). MG-338: blobs, revision, parents, head move, decision, proposal
     // approval and event are written in ONE store transaction; any error leaves nothing visible.
     Result<CommitResult> commit(const ChangeRequest& request, const Actor& caller);
     // MG-342 amendment (owner decision 2026-12-01, "Separate undo steps"): the person's ordered changes of one branch,

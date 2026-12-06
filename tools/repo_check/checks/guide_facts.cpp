@@ -445,7 +445,11 @@ const std::vector<std::pair<std::string, std::string>> kRuleKinds = {
     {"include_rules", "include"}, {"link_rules", "link"}, {"construct_rules", "construct"}};
 const std::vector<std::string> kDepHeader = {"Rule", "Kind", "ADR", "What it forbids"};
 const std::vector<std::string> kAdrHeader = {"ADR", "Decision"};
-const std::vector<std::string> kAdrDirs = {"docs/architecture/adr", "docs/lab/engineering/rounds/round3/adr"};
+// RP-186 (owner 2026-12-05): the ADRs moved to docs/lab/reference/architecture/adr/, and the three guides checked here
+// are read from their full lab copies under docs/lab/reference/guides/ (the public pages were trimmed; their Source
+// facts, threat-model, dependency-rule and ADR-index tables are lab-only).
+const char* kAdrDir = "docs/lab/reference/architecture/adr";
+const std::vector<std::string> kAdrDirs = {kAdrDir, "docs/lab/engineering/rounds/round3/adr"};
 const std::vector<std::string> kArchRequiredNames = {"core-no-qt", "core-links-no-qt", "workspace-writes-service-only",
                                                      "workspace-open-hosts-only", "governance.architecture",
                                                      "governance.edit_paths"};
@@ -500,7 +504,7 @@ Findings adrIndexRule(const std::string& text, Repo& repo) {
     const auto table = sectionTable(splitLines(text), "## ADR index");
     if (!table.hasHeader || table.header != kAdrHeader)
         return {{0, "adr-index", "ADR index header " + reprHeader(table) + " != " + ux::pyReprList(kAdrHeader)}};
-    const fs::path base = resolved(repo.root() / "docs" / "guides");
+    const fs::path base = resolved(repo.root() / "docs" / "lab" / "reference" / "guides");
     std::set<std::string> linked;
     for (const auto& [_, cells] : table.rows)
         for (const auto& target : links(ux::join(cells, " | "))) {
@@ -544,7 +548,7 @@ std::string firstDepRowCell(const std::string& text, std::size_t col, const std:
 const std::vector<Guide>& guides() {
     static const std::vector<Guide> g = [] {
         std::vector<Guide> v;
-        v.push_back(Guide{"ai-composer", "docs/guides/ai-composer.md",
+        v.push_back(Guide{"ai-composer", "docs/lab/reference/guides/ai-composer.md",
                           {"## Local or cloud", "## Two composer surfaces", "## Modes", "## Routing roles to providers",
                            "## Task map", "## Consent", "## Cost", "## What is saved and when", "## Interrupted work",
                            "## What real runs have shown", "## Limitations", "## Related guides", "## Source facts"},
@@ -553,7 +557,7 @@ const std::vector<Guide>& guides() {
                            "ws.toolloop.not_permitted", "payload.mismatch", "factory.consent_missing"},
                           {},
                           {}});
-        v.push_back(Guide{"privacy-security", "docs/guides/privacy-security.md",
+        v.push_back(Guide{"privacy-security", "docs/lab/reference/guides/privacy-security.md",
                           {"## Provider data flow", "## What is sent and what is not", "## Transcripts and retention",
                            "## Archives, backups and exports", "## Credentials", "## Audit records",
                            "## Threat model alignment", "## Limitations", "## Related documents", "## Source facts"},
@@ -565,7 +569,7 @@ const std::vector<Guide>& guides() {
                            {"threat", [](const std::string& t) { return replaceThreatCell(t, "T27", 2, "`core.not_a_register_test_mg576`"); }},
                            {"threat", [](const std::string& t) { return dropThreatRow(t, "T28"); }},
                            {"retention", [](const std::string& t) { return t + "\nDeleted transcripts are permanently deleted.\n"; }}}});
-        v.push_back(Guide{"developer-architecture", "docs/guides/developer-architecture.md",
+        v.push_back(Guide{"developer-architecture", "docs/lab/reference/guides/developer-architecture.md",
                           {"## Layers", "## The one authority: the workspace service", "## Command bus", "## State graphs",
                            "## Render backends", "## Extension contracts", "## Dependency rules", "## ADR index",
                            "## Limitations", "## Related documents", "## Source facts"},
@@ -723,7 +727,7 @@ Findings checkGuide(const Guide& cfg, const std::string& text, Repo& repo, Stats
         for (std::sregex_iterator m(ln.begin(), ln.end(), adrRe), e; m != e; ++m) {
             const bool r3 = (*m)[1].matched;
             const std::string num = (*m)[2].str();
-            const std::string dir = r3 ? "docs/lab/engineering/rounds/round3/adr" : "docs/architecture/adr";
+            const std::string dir = r3 ? "docs/lab/engineering/rounds/round3/adr" : kAdrDir;
             bool found = false;
             std::error_code ec;
             for (fs::directory_iterator it(repo.root() / pathFromUtf8(dir), ec), end; !ec && it != end; it.increment(ec)) {

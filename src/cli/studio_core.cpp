@@ -84,10 +84,12 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.io.*", kExitIo},
         {"studio.parse.*", kExitParse},
         {"studio.validation.*", kExitValidation},
+        {"studio.toolsafety.*", kExitValidation},  // MG-692: a failed tool-safety check of the shipped tables
         {"studio.export.*", kExitExport},
         {"studio.output.exists", kExitRefused},
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},
+        {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -104,12 +106,14 @@ int exitCodeFor(std::string_view codeView) {
     // Studio family (MG-662).
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
-        if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store")
+        if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
+            code == "studio.provider.unavailable_in_cli")
             return kExitRefused;
         if (startsWith(code, "studio.usage.")) return kExitUsage;
         if (startsWith(code, "studio.io.")) return kExitIo;
         if (startsWith(code, "studio.parse.")) return kExitParse;
         if (startsWith(code, "studio.validation.")) return kExitValidation;
+        if (startsWith(code, "studio.toolsafety.")) return kExitValidation;  // MG-692
         if (startsWith(code, "studio.export.")) return kExitExport;
         if (startsWith(code, "studio.consent.")) return kExitConsent;
         if (startsWith(code, "studio.budget.")) return kExitBudget;
@@ -118,6 +122,8 @@ int exitCodeFor(std::string_view codeView) {
     }
     // midigenesis_ws codes (MG-332 and later), moved verbatim from src/cli_ws/ws_cli.cpp: numbers unchanged.
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
+                                                  // RP-179 C07-R3 / C07 #6 lock refusals
+                                                  "ws.service.lock_override_required", "ws.service.lock_change_content",
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
                                                   "ws.import.not_empty",
@@ -136,6 +142,15 @@ int exitCodeFor(std::string_view codeView) {
     if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
     if (usageCodes.count(code)) return kExitUsage;
     if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
+    // MG-690 (R6-068): exact mappings for the branch, revision and history commands (no new exit code).
+    if (code == "ws.restore.unknown" || code == "ws.switch.unknown" || code == "ws.search.query" || code == "ws.diff.unknown" ||
+        code == "ws.version.unknown")
+        return kExitUsage;
+    if (code == "ws.restore.nothing" || code == "ws.switch.archived") return kExitRefused;
+    // MG-686 (R6-066): plan apply/diff (no new exit code).
+    if (code == "ws.plan.replace") return kExitRefused;
+    if (code == "ws.plan.invalid" || code == "ws.plan.compile" || code == "ws.plan.print") return kExitValidation;
+    if (code == "ws.plan.too_large") return kExitUsage;
     if (code.rfind("ws.command.", 0) == 0) return kExitParse;
     if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
     if (code == "ws.cli.export") return kExitExport;
@@ -252,7 +267,8 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
 namespace {
 
 // Options that never take a value.
-const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help"};
+const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
+                                      "replace", "all", "i-agree", "apply"};  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-691: album order --apply
 
 struct Parsed {
     std::vector<std::string> words;
@@ -285,6 +301,31 @@ Parsed parse(const std::vector<std::string>& args) {
     return p;
 }
 
+// MG-685 (R6-063): provider, consent and budget options. Strings as given; whole-number options as integers when they
+// are all digits and the cost as a number when it parses (otherwise the string, which the command's schema refuses).
+void addProviderOptions(const std::map<std::string, std::string>& opts, Json& params) {
+    auto get = [&](const char* k) -> const std::string* {
+        auto it = opts.find(k);
+        return it == opts.end() ? nullptr : &it->second;
+    };
+    for (const char* k : {"provider", "scope", "session", "prompt", "model"})
+        if (const auto* v = get(k)) params[k] = *v;
+    for (const char* k : {"max-tokens", "max-requests", "max-input-tokens", "max-output-tokens"}) {
+        const auto* v = get(k);
+        if (!v) continue;
+        std::string key(k);
+        for (auto& ch : key) ch = ch == '-' ? '_' : ch;
+        bool digits = !v->empty() && v->size() <= 15;
+        for (char ch : *v) digits = digits && ch >= '0' && ch <= '9';
+        params[key] = digits ? Json(static_cast<std::int64_t>(std::stoll(*v))) : Json(*v);
+    }
+    if (const auto* v = get("max-cost-usd")) {
+        auto j = Json::parse(*v);
+        params["max_cost_usd"] = j.ok() && j.value().isNumber() ? j.value() : Json(*v);
+    }
+    if (get("i-agree")) params["i_agree"] = true;
+}
+
 // splitmix64: a small, fully specified generator so ids derive from --seed alone.
 struct SplitMix {
     std::uint64_t state;
@@ -299,11 +340,11 @@ struct SplitMix {
 std::string usageText(const Host& host, const Registry& reg) {
     std::ostringstream o;
     o << host.program << " studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N]\n"
-      << "    [--request FILE|-] [--params JSON] [--base-revision ID] [--branch B] [--revision ID] [--out FILE] [--format F] [--overwrite]\n"
+      << "    [--allow-lock-override] [--request FILE|-] [--params JSON] [--base-revision ID] [--branch B] [--revision ID] [--out FILE] [--format F] [--overwrite]\n"
       << "commands:\n";
     for (const auto& r : reg.rows()) o << "  " << r.name << "  - " << r.summary << "\n";
     o << "exit codes: 0 ok, 1 internal, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused, 8 consent required, 9 budget, "
-         "10 provider failure (see docs/cli/studio-cli.md)\n";
+         "10 provider failure (see docs/cli/README.md#exit-codes)\n";
     return o.str();
 }
 
@@ -329,6 +370,7 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
             e["code"] = o.error->code;
             e["message"] = o.error->message;
             j["error"] = e;
+            if (o.result) j["result"] = *o.result;  // MG-690: details of a refusal (the merge conflict report)
         } else {
             j["result"] = o.result ? *o.result : Json::object();
         }
@@ -447,9 +489,36 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"branch", "revision", "out", "format"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
+            if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"references", "threshold"})  // MG-669: screen
+                if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"plan", "brief"})  // MG-668: adherence
+                if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"seeds", "mgl", "file", "title", "keys", "id", "slot", "reason"})  // MG-691
+                if (p.has(k)) params[k] = p.get(k);
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"album-base", "album_base"}, {"album-revision", "album_revision"}})
+                if (p.has(opt)) params[key] = p.get(opt);
+            for (const char* k : {"all", "apply"})
+                if (p.has(k)) params[k] = true;
+            // MG-690: branch, revision and history commands.
+            for (const char* k : {"from", "to", "name", "kind", "candidate", "hash", "target", "reason", "limit", "before", "author", "role",
+                                  "provider", "model", "since", "until", "instrument", "section", "decision"})
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("promote")) params["promote"] = true;
+            if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
+            if (p.has("replace")) params["replace"] = true;
+            for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
+            if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
+            if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
+            for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
+            addProviderOptions(p.opts, params);  // MG-685
         }
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
@@ -493,9 +562,19 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         // ---- open the song ----
         const bool hasProject = p.has("project");
+        // MG-668: --score FILE is the song, exactly like --input FILE; never together with --project or --input.
+        if (p.has("score") && (hasProject || p.has("input")))
+            return fail("studio.usage.song", "give the song once: --score FILE, --input FILE or --project DIR");
         // MG-667: --spec FILE (a generator spec) also opens the song when neither --project nor --input is given.
-        const bool specAsInput = !hasProject && !p.has("input") && p.has("spec");
-        const bool hasInput = p.has("input") || specAsInput;
+        const bool scoreAsInput = !hasProject && !p.has("input") && p.has("score");
+        const bool specAsInput = !hasProject && !p.has("input") && !scoreAsInput && p.has("spec");
+        // MG-691: --mgl FILE opens the song like --input for analyze and metrics only; album add-track reads it with
+        // --project, and plan and reproduce (MG-686, MG-670) read --mgl as their own plan file beside the song.
+        const bool mglOpensSong = row->name == "metrics" || row->name.rfind("analyze", 0) == 0;
+        if (p.has("mgl") && mglOpensSong && (hasProject || p.has("input") || p.has("score")))
+            return fail("studio.usage.song", "give the song once: --mgl FILE, --input FILE or --project DIR");
+        const bool mglAsInput = !hasProject && !p.has("input") && !scoreAsInput && !specAsInput && p.has("mgl") && mglOpensSong;
+        const bool hasInput = p.has("input") || specAsInput || scoreAsInput || mglAsInput;
         if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
         const bool songless = !hasProject && !hasInput && row->songOptional;  // MG-677
         if (!hasProject && !hasInput && !songless) return fail("studio.usage.song", "give --project DIR or --input FILE");
@@ -524,7 +603,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());
         } else {
-            const std::string input = specAsInput ? p.get("spec") : p.get("input");
+            const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : mglAsInput ? p.get("mgl") : p.get("input");
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
             auto read = readLegacy(input, *fmt, seed.value_or(1));
@@ -540,7 +619,14 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         Invocation inv(*svc, params);
         inv.dryRun = o.dryRun;
+        inv.baseRevision = baseRevision;
+        inv.seed = seed;  // MG-686
+        inv.ids = &ids;
+        inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
+        inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
+        inv.store = hasProject ? access.store.get() : memory.get();  // MG-691
+        inv.host = &host;
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {
@@ -556,6 +642,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
+            if (inv.errorResult) o.result = std::move(*inv.errorResult);  // MG-690
             return emit(o, json, out, err);
         }
         o.result = std::move(result).take();

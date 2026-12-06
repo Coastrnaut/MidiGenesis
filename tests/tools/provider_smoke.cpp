@@ -2,7 +2,7 @@
 // owner-approved scope (key-file account 1, Claude Opus 5.5, one model listing, at most one plan request plus one
 // repair turn, 2048 output tokens per request) and to the approved local model on loopback. Not part of CTest: it
 // contacts real providers and spends the owner's tokens; run it once, only with the owner's approval. See
-// docs/guides/provider-operations.md ("Real provider smoke, MG-181").
+// docs/lab/reference/guides/provider-operations.md ("Real provider smoke, MG-181").
 //
 //   provider_smoke --key-file PATH --out-root DIR [--revision SHA] [--skip-claude] [--skip-local]
 //                  [--local-endpoint http://127.0.0.1:1234/v1]

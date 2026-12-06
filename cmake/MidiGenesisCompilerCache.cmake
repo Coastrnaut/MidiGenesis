@@ -62,7 +62,10 @@ function(mg_configure_compiler_cache)
         set(status user-launcher)
         set(detail "${CMAKE_CXX_COMPILER_LAUNCHER}")
     else()
-        find_program(MG_SCCACHE_PROGRAM NAMES ${MG_SCCACHE_NAMES} DOC "sccache compiler cache (optional, never downloaded)")
+        # HINTS: winget's link folder, for shells started before sccache was installed by hand (lookup only).
+        find_program(MG_SCCACHE_PROGRAM NAMES ${MG_SCCACHE_NAMES}
+                     HINTS "$ENV{LOCALAPPDATA}/Microsoft/WinGet/Links"
+                     DOC "sccache compiler cache (optional, never downloaded)")
         if(NOT MG_SCCACHE_PROGRAM)
             set(status absent)
             set(detail "no sccache on the search path; nothing changed")

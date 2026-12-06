@@ -8,6 +8,11 @@ sidecars (rule r6-attr-1). It contacts no provider and copies no reply text, pro
   python -I scripts/experiments/corpus.py records [--kind K] | census --out PATH | census --check PATH
                                           | attributes --write | attributes --check     [--root DIR] [--sources FILE]
 Exit 0 ok, 1 a check differs, 2 refused. Library: load(root, sources_path) -> Corpus (records, iter_records, census).
+
+MG-776 (R6-235) holdout group, after the evidence build (MG-769) only; R6-061 exit classes (0 done, verdict in
+`outcome`; 2 usage, 3 io, 5 validation, 7 refused), unlike the older commands above:
+  python -I scripts/experiments/corpus.py holdout unseal --from SEALED_DIR [--midigenesis EXE] [--root DIR]
+  python -I scripts/experiments/corpus.py holdout verify [--root DIR]
 """
 import argparse
 import hashlib
@@ -509,7 +514,200 @@ def single_reader_violations(root: Path) -> list:
     return out
 
 
+# ---------------------------------------------------------------- MG-776 (R6-235) holdout unseal and verification
+# The sealed holdout (R6-245) enters the repository only after the evidence build (MG-769) is recorded. The sealed
+# folder has no default: it must be named with --from. Exit classes here are R6-061's (0, 2, 3, 5, 7); verdicts go in
+# `outcome`.
+HOLDOUT_DIR = "tests/fixtures/r6/holdout"
+HOLDOUT_HASHES = HOLDOUT_DIR + "/sealed.sha256"
+UNSEAL_RECORD = HOLDOUT_DIR + "/unseal.json"
+EVIDENCE_BUILD = "docs/lab/engineering/rounds/round6/evidence-build.json"
+HOLDOUT_USERS = ["E43", "E63"]
+HOLDOUT_LINE = re.compile(r"^([0-9a-f]{64})  ((?:briefs|sidecars|songs)/[A-Za-z0-9._-]+)$")
+HOLDOUT_SET = re.compile(r"^set ([0-9a-f]{64})$")
+DIAGNOSTIC = re.compile(r"\berror (mgl\.[A-Za-z0-9_.]+)")
+
+
+class HoldoutExit(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+def holdout_hashes(root: Path):
+    """(entries [(sha, path)], set hash) from sealed.sha256; exit 3 unreadable, 5 malformed."""
+    try:
+        text = (root / HOLDOUT_HASHES).read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        raise HoldoutExit(3, f"cannot read {HOLDOUT_HASHES}: {e.__class__.__name__}")
+    lines = text.split("\n")
+    if "\r" in text or len(lines) < 3 or lines[-1] != "" or not HOLDOUT_SET.match(lines[-2]):
+        raise HoldoutExit(5, f"{HOLDOUT_HASHES} malformed: expected '<sha256>  <path>' lines and a final 'set <sha256>'")
+    body = lines[:-2]
+    entries = []
+    for n, line in enumerate(body, 1):
+        m = HOLDOUT_LINE.match(line)
+        if not m:
+            raise HoldoutExit(5, f"{HOLDOUT_HASHES} line {n} malformed")
+        entries.append((m.group(1), m.group(2)))
+    paths = [p for _, p in entries]
+    if paths != sorted(set(paths)):
+        raise HoldoutExit(5, f"{HOLDOUT_HASHES} paths not sorted or duplicated")
+    set_hash = HOLDOUT_SET.match(lines[-2]).group(1)
+    if sha256_bytes("\n".join(body).encode("utf-8")) != set_hash:
+        raise HoldoutExit(5, f"{HOLDOUT_HASHES} set hash does not recompute")
+    return entries, set_hash
+
+
+def holdout_compare(folder: Path, entries):
+    """Raw-byte comparison of every listed file: (missing paths, mismatched paths)."""
+    missing, mismatched = [], []
+    for sha, rel in entries:
+        p = folder / rel
+        if not p.is_file():
+            missing.append(rel)
+        elif sha256_bytes(p.read_bytes()) != sha:
+            mismatched.append(rel)
+    return missing, mismatched
+
+
+def holdout_extra(root: Path, entries) -> list:
+    """Files in the holdout folder that are neither listed, the hash file nor the unseal record."""
+    allowed = {HOLDOUT_HASHES, UNSEAL_RECORD} | {f"{HOLDOUT_DIR}/{p}" for _, p in entries}
+    folder = root / HOLDOUT_DIR
+    found = sorted(p.relative_to(root).as_posix() for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []
+    return [p for p in found if p not in allowed]
+
+
+def holdout_git(root: Path, *args):
+    import subprocess
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=120)
+
+
+def evidence_build(root: Path):
+    """(record, sha256 of its file) or (None, None) before MG-769."""
+    p = root / EVIDENCE_BUILD
+    try:
+        rec = json.loads(p.read_bytes().decode("utf-8"))
+    except (OSError, ValueError):
+        return None, None
+    if not isinstance(rec, dict) or not rec.get("source_commit"):
+        return None, None
+    return rec, sha256_lf(p)
+
+
+def holdout_summary(outcome, entries, set_hash, problems=(), **extra) -> dict:
+    doc = {"schema": "midigenesis.r6.holdout_check.v1", "outcome": outcome, "files": len(entries),
+           "set_sha256": set_hash, "problems": sorted(problems)}
+    if outcome in ("holdout_hash_mismatch", "holdout_files_missing"):
+        doc["not_estimable"] = outcome  # entries using the set record not_estimable with this reason (FR-002/003)
+    doc.update(extra)
+    return doc
+
+
+def holdout_unseal(root: Path, source: Path, exe: Path) -> dict:
+    rec, rec_sha = evidence_build(root)
+    if rec is None:
+        raise HoldoutExit(7, f"refused: no evidence-build record ({EVIDENCE_BUILD}); the holdout stays sealed until MG-769")
+    entries, set_hash = holdout_hashes(root)
+    present = [p for p in holdout_extra(root, []) if p != HOLDOUT_HASHES]
+    present += [UNSEAL_RECORD] if (root / UNSEAL_RECORD).exists() else []
+    if present:
+        raise HoldoutExit(7, f"refused: {HOLDOUT_DIR} already holds {len(present)} file(s) besides sealed.sha256")
+    if not source.is_dir():
+        raise HoldoutExit(3, "sealed folder unreadable (give an existing --from folder)")
+    if not exe.is_file():
+        raise HoldoutExit(2, "give --midigenesis EXE (the shipped CLI that validates the MGL songs)")
+    missing, mismatched = holdout_compare(source, entries)
+    if missing:
+        return holdout_summary("holdout_files_missing", entries, set_hash, missing)
+    if mismatched:
+        return holdout_summary("holdout_hash_mismatch", entries, set_hash, mismatched)
+    import subprocess
+    excluded, songs = [], [p for _, p in entries if p.startswith("songs/") and p.endswith(".mgl")]
+    for rel in songs:  # FR-004: checked, never repaired; an invalid song is copied unchanged and listed
+        r = subprocess.run([str(exe), "mgl", "validate", str(source / rel)], capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            m = DIAGNOSTIC.search(r.stdout + "\n" + r.stderr)
+            excluded.append({"file": rel, "code": m.group(1) if m else f"exit_{r.returncode}"})
+    for _, rel in entries:
+        dst = root / HOLDOUT_DIR / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes((source / rel).read_bytes())
+    record = {"schema": "midigenesis.r6.holdout_unseal.v1", "feature": "MG-776", "r6": "R6-235",
+              "files": len(entries), "set_sha256": set_hash, "evidence_source_commit": rec["source_commit"],
+              "evidence_build_sha256": rec_sha, "checks": ["sha256 per file", "set hash", "midigenesis mgl validate"],
+              "songs_checked": len(songs), "excluded": excluded, "users": HOLDOUT_USERS,
+              "tool": "scripts/experiments/corpus.py holdout unseal"}
+    (root / UNSEAL_RECORD).write_bytes(dumps(record).encode("utf-8"))
+    return holdout_summary("unsealed", entries, set_hash, excluded=excluded,
+                           evidence_source_commit=rec["source_commit"], record=UNSEAL_RECORD)
+
+
+def holdout_verify(root: Path) -> dict:
+    entries, set_hash = holdout_hashes(root)
+    extra = holdout_extra(root, entries)
+    if not (root / UNSEAL_RECORD).is_file():
+        listed = [p for p in holdout_extra(root, []) if p != HOLDOUT_HASHES]
+        return holdout_summary("holdout_files_unexpected" if listed else "sealed", entries, set_hash, listed)
+    try:
+        record = json.loads((root / UNSEAL_RECORD).read_bytes().decode("utf-8"))
+        if not isinstance(record, dict) or record.get("schema") != "midigenesis.r6.holdout_unseal.v1":
+            raise ValueError("schema")
+    except (OSError, ValueError):
+        raise HoldoutExit(5, f"{UNSEAL_RECORD} malformed")
+    missing, mismatched = holdout_compare(root / HOLDOUT_DIR, entries)
+    if missing:
+        return holdout_summary("holdout_files_missing", entries, set_hash, missing)
+    if mismatched or record.get("set_sha256") != set_hash:
+        return holdout_summary("holdout_hash_mismatch", entries, set_hash, mismatched or ["set_sha256 in unseal.json"])
+    if extra:
+        return holdout_summary("holdout_files_unexpected", entries, set_hash, extra)
+    rec, _ = evidence_build(root)
+    source = rec.get("source_commit") if rec else None
+    if source is None or record.get("evidence_source_commit") != source:
+        return holdout_summary("unseal_not_after_freeze", entries, set_hash,
+                               ["evidence_source_commit differs from the evidence-build record"])
+    added = holdout_git(root, "log", "--diff-filter=A", "--format=%H", "--", UNSEAL_RECORD).stdout.split()
+    if not added or holdout_git(root, "status", "--porcelain", "--", UNSEAL_RECORD).stdout.strip():
+        return holdout_summary("unseal_not_committed", entries, set_hash, [UNSEAL_RECORD])
+    unseal_commit = added[0]
+    after = (unseal_commit != source
+             and holdout_git(root, "merge-base", "--is-ancestor", source, unseal_commit).returncode == 0)
+    if not after:
+        return holdout_summary("unseal_not_after_freeze", entries, set_hash,
+                               [f"unseal commit {unseal_commit[:10]} does not descend from {source[:10]}"])
+    return holdout_summary("verified", entries, set_hash, unseal_commit=unseal_commit, evidence_source_commit=source,
+                           excluded=record.get("excluded", []))
+
+
+def holdout_main(argv) -> int:
+    ap = argparse.ArgumentParser(prog="corpus.py holdout", description="Holdout unseal and verification (MG-776)")
+    ap.add_argument("action", choices=("unseal", "verify"))
+    ap.add_argument("--from", dest="source")
+    ap.add_argument("--root")
+    ap.add_argument("--midigenesis")
+    a = ap.parse_args(argv)  # usage errors exit 2
+    root = Path(a.root).resolve() if a.root else REPO
+    try:
+        if a.action == "unseal":
+            if not a.source:
+                raise HoldoutExit(2, "unseal needs --from DIR (the sealed folder is never defaulted)")
+            exe = Path(a.midigenesis) if a.midigenesis else root / "build/windows-msvc/Release/midigenesis.exe"
+            doc = holdout_unseal(root, Path(a.source), exe)
+        else:
+            doc = holdout_verify(root)
+    except HoldoutExit as e:
+        print(f"corpus holdout: {e}", file=sys.stderr)
+        return e.code
+    sys.stdout.write(json.dumps(doc, sort_keys=True, indent=1) + "\n")
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["holdout"]:
+        return holdout_main(argv[1:])
     ap = argparse.ArgumentParser(prog="corpus.py", description="Recorded-plan corpus loader (MG-664)")
     ap.add_argument("command", choices=("records", "census", "attributes"))
     ap.add_argument("--root")

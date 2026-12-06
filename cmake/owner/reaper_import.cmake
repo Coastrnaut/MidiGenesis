@@ -11,7 +11,7 @@
 #
 # No window handling: REAPER's question for multi-track MIDI files ("Expand N MIDI tracks to new REAPER tracks",
 # "Import MIDI tempo map", "Import N MIDI markers") is answered by the owner once (tick all three and choose "Don't
-# ask again"), or by hand while the run waits (docs/guides/daw-compatibility.md).
+# ask again"), or by hand while the run waits (docs/lab/reference/guides/daw-compatibility.md).
 #
 # Without REAPER (REAPER not given or not found) nothing is started: SKIPPED, exit 4. Nothing is downloaded and only
 # the given REAPER program is run. Log: <OUT_DIR>/reaper-run.log (user profile path redacted).

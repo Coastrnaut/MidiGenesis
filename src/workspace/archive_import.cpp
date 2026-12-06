@@ -16,6 +16,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive_renders.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/schema.h"
 
@@ -143,6 +144,7 @@ Result<std::vector<ContainerEntry>> validateArchiveEntries(const std::string& ar
         else if (e.name == kArchiveBackupManifestEntry) cap = kMaxManifestBytes;  // MG-347 manifest bound
         else if (e.name == kArchiveDatabaseEntry) cap = limits.maxSnapshotBytes;
         else if (e.name.rfind(assetPrefix, 0) == 0 && validArchiveAssetName(e.name.substr(assetPrefix.size()))) cap = limits.maxAssetBytes;
+        else if (validArchiveRenderName(e.name)) cap = limits.maxAssetBytes;  // MG-676: data-only renders, ignored by import
         else return R::fail("ws.archive.entries", "entry " + shown(e.name) + " is not part of a MidiGenesis archive");
         if (e.uncompressedSize > cap) return R::fail("ws.archive.limit", "entry " + shown(e.name) + " is larger than the import limit");
         total += e.uncompressedSize;

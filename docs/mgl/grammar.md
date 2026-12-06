@@ -1,21 +1,12 @@
 # MGL 1 text grammar
 
-This page is the complete reference for the text form of MGL 1: every reserved keyword of the lexer
-(`src/mgl/lexer.cpp`) and every statement and item form the parser accepts (`src/mgl/parser.cpp`). It is written
-for people who write plans by hand and for developers who change the language. The rules and worked examples given
-to models are in [model-reference.md](model-reference.md); how each construct is realized (compiled, validated or
-recorded only) is in [coverage-matrix.md](coverage-matrix.md); the JSON form is defined by
-[mgl-1.schema.json](mgl-1.schema.json).
-
-The machine-readable grammar generated from the parser's production table is `docs/mgl/grammar/mgl-1.ebnf`
-([mgl-1.ebnf](grammar/mgl-1.ebnf), JSON form [mgl-1.grammar.json](grammar/mgl-1.grammar.json); MG-724,
-`midigenesis mgl grammar`); CTest `core.r6_mgl_grammar_conformance` proves it covers every lexer keyword and that a
-sentence of every production parses. This page explains the grammar for people.
-
-The original MG-149 grammar contract (`specs/149-mg-149-parser-and-ast/contracts/text-grammar.md`) is kept as a
-historical record; it predates the MG-152..MG-155 and later additions and names only part of the keywords. This page
-supersedes it. The checker `mg_repo_check mgl-grammar-doc` (CTest `docs.mgl_grammar_complete`) fails when a
-lexer keyword is missing here, and validates every `mgl` example below with `midigenesis mgl validate`.
+This page is the complete reference for the text form of MGL 1: every reserved keyword and every statement and
+item form a plan can use, each with an example that validates. The JSON form is defined by
+[mgl-1.schema.json](mgl-1.schema.json); the machine-readable grammar is `docs/mgl/grammar/mgl-1.ebnf`
+([mgl-1.ebnf](grammar/mgl-1.ebnf), JSON form [mgl-1.grammar.json](grammar/mgl-1.grammar.json)), printed by
+`midigenesis mgl grammar`. The rules and worked examples given to models are in
+[model-reference.md](../lab/reference/mgl/model-reference.md); how each construct is realized (compiled, validated or
+recorded only) is in [coverage-matrix.md](../lab/reference/mgl/coverage-matrix.md).
 
 ## Lexical rules
 
@@ -111,7 +102,7 @@ section; 0.5 is neutral, and a section without `TENSION` plays exactly as one wi
   above 0.5 to a tension tone (a scale tone outside the sounding chord and the tonic triad), below 0.5 to a stable
   tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
 
-Higher TENSION therefore raises the tonal tension proxy (MG-262) of the section and lower TENSION lowers it. THEME,
+Higher TENSION therefore raises the tonal tension proxy of the section and lower TENSION lowers it. THEME,
 PHRASE and PATCH notes are written material and are not changed. The compose request projection of a plan carries
 TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the same
 rule to that section's engine notes. `HARMONY` selects the named harmony the section plays
@@ -281,7 +272,7 @@ PATCH TRACK LEAD BAR 3 { CLEAR }
 
 ## Keyword index
 
-All 53 reserved keywords of `src/mgl/lexer.cpp`, with where each is used.
+All 53 reserved keywords, with where each is used.
 
 | Keyword | Used in |
 |---|---|

@@ -1,0 +1,4 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED MG-836: is pass; a passed feature is never reopened. Use a new MG ID or the next round for further work (owner override: --reopen-owner "<reason>")

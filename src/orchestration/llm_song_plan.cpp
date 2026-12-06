@@ -420,6 +420,64 @@ bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
     return false;
 }
 
+const std::vector<std::string>& acceptPlanValueFields() {
+    static const std::vector<std::string> fields{kDivergenceTempo, kDivergenceMeter};
+    return fields;
+}
+
+Result<std::vector<PlanValueDecision>> planValueDecisions(const std::vector<PlanDivergence>& divergences, const std::vector<std::string>& accept) {
+    const auto& known = acceptPlanValueFields();
+    for (const auto& a : accept)
+        if (std::find(known.begin(), known.end(), a) == known.end())
+            return fail(kAcceptPlanValueFieldCode, "'" + clip(a, 32) + "' is not a plan value that can be accepted (tempo, meter); nothing was adopted");
+    std::vector<PlanValueDecision> out;
+    for (const auto& d : divergences) {
+        const bool take = std::find(accept.begin(), accept.end(), d.field) != accept.end();
+        out.push_back(PlanValueDecision{d.field, d.brief, d.plan, take ? kDecisionPlanAccepted : kDecisionBriefKept,
+                                        take ? kDecisionSourceAccept : kDecisionSourceDefault});
+    }
+    return out;
+}
+
+PlanDraft applyPlanValueDecisions(const PlanDraft& draft, const std::vector<PlanDivergence>& divergences, std::vector<PlanValueDecision>& decisions) {
+    PlanDraft out = draft;
+    for (std::size_t i = 0; i < divergences.size() && i < decisions.size(); ++i) {
+        if (decisions[i].decision != kDecisionPlanAccepted) continue;
+        PlanDraft next = adoptPlanValue(out, divergences[i]);
+        if (!usesPlanValue(next, divergences[i])) {
+            decisions[i].decision = kDecisionBriefKept;
+            decisions[i].source = kDecisionSourceInvalid;
+            continue;
+        }
+        out = std::move(next);
+    }
+    return out;
+}
+
+Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions) {
+    Json a = Json::array();
+    for (const auto& d : decisions) {
+        Json o = Json::object();
+        o["field"] = d.field;
+        o["brief"] = d.brief;
+        o["plan"] = d.plan;
+        o["decision"] = d.decision;
+        o["source"] = d.source;
+        a.push(o);
+    }
+    return a;
+}
+
+std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a) {
+    std::vector<PlanValueDecision> out;
+    if (!a.isArray()) return out;
+    for (const auto& d : a.asArray())
+        if (d.isObject())
+            out.push_back(PlanValueDecision{d["field"].asString(), d["brief"].asString(), d["plan"].asString(), d["decision"].asString(),
+                                            d["source"].asString()});
+    return out;
+}
+
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) { return checkLlmPlanReply(reply, base, PlanCheckOptions{}); }
 
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options) {
@@ -879,6 +937,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             v.provenance.revisionHash = p["revisionHash"].asString();
             v.provenance.edited = p["edited"].asBool();
             v.adoptedDivergences.clear();
+            v.planValueDecisions = planValueDecisionsFromJson(p["decisions"]);
             for (const auto& d : p["divergences"].isArray() ? p["divergences"].asArray() : JsonArray{})
                 if (d["adopted"].asBool()) v.adoptedDivergences.push_back(d["field"].asString());
             if (auto sid = ws::SessionId::parse(p["session"].asString()); sid.ok()) {
@@ -904,6 +963,21 @@ Result<std::optional<PlanProvenance>> SongSessionPlanner::provenanceOf(std::stri
     for (auto& v : h.value())
         if (v.adoptedPlan && *v.adoptedPlan == plan) return std::optional<PlanProvenance>(std::move(v.provenance));
     return std::optional<PlanProvenance>();
+}
+
+Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
+                                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor) {
+    auto found = attempt(attemptId);
+    if (!found.ok()) return found.error();
+    const std::vector<PlanDivergence> divergences = found.value() ? found.value()->divergences : std::vector<PlanDivergence>{};
+    auto decided = planValueDecisions(divergences, acceptPlanValue);
+    if (!decided.ok()) return decided.error();
+    std::vector<PlanValueDecision> decisions = std::move(decided).take();
+    const PlanDraft resolved = applyPlanValueDecisions(reviewed, divergences, decisions);
+    pendingDecisions_ = decisions;
+    auto out = adoptAndStart(attemptId, resolved, std::move(config), sessions, actor);
+    pendingDecisions_.reset();
+    return out;
 }
 
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, DurableSessionConfig config,
@@ -944,6 +1018,7 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
                     ds.mutArray()[i]["adopted"] = Json(usesPlanValue(reviewed, view.divergences[i]));
                 p["divergences"] = std::move(ds);
             }
+            if (pendingDecisions_ && !pendingDecisions_->empty()) p["decisions"] = planValueDecisionsJson(*pendingDecisions_);  // MG-674
             p["session"] = Json(start.session.record.id.str());
             p["actor"] = Json("user");
             auto tx = song_->store().write();

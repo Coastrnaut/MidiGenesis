@@ -1,0 +1,314 @@
+{
+  "brief_source" : "brief_targets",
+  "chord_fit" : 
+  {
+    "in_outcome" : false,
+    "threshold" : 0.5,
+    "threshold_status" : "uncalibrated",
+    "tracks" : 
+    [
+      {
+        "chord_tone_time" : 0.875,
+        "in_scale_time" : 1.0,
+        "margin" : 0.375,
+        "notes" : 320,
+        "pass" : true,
+        "role" : "bass",
+        "strong_beat_chord_tones" : 1.0,
+        "track" : "BASS"
+      },
+      {
+        "chord_tone_time" : 1.0,
+        "in_scale_time" : 1.0,
+        "margin" : 0.5,
+        "notes" : 240,
+        "pass" : true,
+        "role" : "piano",
+        "strong_beat_chord_tones" : 1.0,
+        "track" : "KEYS"
+      },
+      {
+        "chord_tone_time" : 0.82258100000000001,
+        "in_scale_time" : 1.0,
+        "margin" : 0.32258100000000001,
+        "notes" : 128,
+        "pass" : true,
+        "role" : "lead",
+        "strong_beat_chord_tones" : 1.0,
+        "track" : "LEAD"
+      }
+    ]
+  },
+  "declared_key" : "C major",
+  "failed_fields" : [ "plan_vs_brief.tempo", "score_vs_plan.tempo" ],
+  "inputs" : 
+  {
+    "brief" : 
+    {
+      "file" : "main-01.targets.json",
+      "sha256" : "<brief-sha256>"
+    },
+    "plan" : 
+    {
+      "file" : "tempo132.mgl",
+      "sha256" : "<plan-sha256>"
+    }
+  },
+  "interpretation" : "adherence to the plan and brief, field by field; not a judgement of musical quality",
+  "note" : "Margins are actual minus requested. The score's key verdict uses only the notes-only realised estimate (realised_key); the shipped estimate and the declared key are shown for reference and decide nothing. Chord fit is descriptive (threshold uncalibrated). Not a judgement of musical quality.",
+  "outcome" : "fail",
+  "plan_vs_brief" : 
+  {
+    "key" : 
+    {
+      "actual" : "C major",
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "C major",
+      "stated_in_text" : true,
+      "tolerance" : "declared tonic and mode family equal",
+      "unit" : "semitones"
+    },
+    "length" : 
+    {
+      "actual" : "40",
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "40",
+      "stated_in_text" : false,
+      "tolerance" : "abs(margin) <= 1 bar",
+      "unit" : "bars"
+    },
+    "metre" : 
+    {
+      "actual" : "4/4",
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "4/4",
+      "stated_in_text" : true,
+      "tolerance" : "exact",
+      "unit" : "quarters_per_bar"
+    },
+    "sections" : 
+    {
+      "actual" : "6",
+      "detail" : 
+      [
+        {
+          "actual_bars" : 4,
+          "actual_label" : "INTRO",
+          "index" : 0,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 4,
+          "requested_label" : "Intro"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "VERSE_1",
+          "index" : 1,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "Verse 1"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "CHORUS_1",
+          "index" : 2,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "Chorus 1"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "VERSE_2",
+          "index" : 3,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "Verse 2"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "CHORUS_2",
+          "index" : 4,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "Chorus 2"
+        },
+        {
+          "actual_bars" : 4,
+          "actual_label" : "OUTRO",
+          "index" : 5,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 4,
+          "requested_label" : "Outro"
+        }
+      ],
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "6",
+      "stated_in_text" : false,
+      "tolerance" : "count and bars per section equal",
+      "unit" : "sections"
+    },
+    "tempo" : 
+    {
+      "actual" : "132",
+      "given" : true,
+      "margin" : 8.0,
+      "pass" : false,
+      "requested" : "124",
+      "stated_in_text" : true,
+      "tolerance" : "abs(margin) <= 0.5 BPM",
+      "unit" : "bpm"
+    }
+  },
+  "realised_key" : 
+  {
+    "confidence" : 0.94166399999999995,
+    "evidence" : "notes_only",
+    "key" : "C major",
+    "rule" : "tonic_and_mode"
+  },
+  "schema" : "midigenesis.adherence_instrument/1",
+  "score_vs_plan" : 
+  {
+    "chords" : 
+    {
+      "actual" : "40",
+      "detail" : [],
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "40",
+      "tolerance" : "root and pitch-class set equal per plan chord",
+      "unit" : "chords"
+    },
+    "key" : 
+    {
+      "actual" : "C major",
+      "evidence" : "notes_only",
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "C major",
+      "rule" : "tonic_and_mode",
+      "tolerance" : "notes-only realised key equals the plan key (rule)",
+      "unit" : "semitones"
+    },
+    "length" : 
+    {
+      "actual" : "40",
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "40",
+      "tolerance" : "abs(margin) <= 1 bar",
+      "unit" : "bars"
+    },
+    "metre" : 
+    {
+      "actual" : "4/4",
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "4/4",
+      "tolerance" : "exact",
+      "unit" : "quarters_per_bar"
+    },
+    "sections" : 
+    {
+      "actual" : "6",
+      "detail" : 
+      [
+        {
+          "actual_bars" : 4,
+          "actual_label" : "INTRO",
+          "index" : 0,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 4,
+          "requested_label" : "INTRO"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "VERSE_1",
+          "index" : 1,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "VERSE_1"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "CHORUS_1",
+          "index" : 2,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "CHORUS_1"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "VERSE_2",
+          "index" : 3,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "VERSE_2"
+        },
+        {
+          "actual_bars" : 8,
+          "actual_label" : "CHORUS_2",
+          "index" : 4,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 8,
+          "requested_label" : "CHORUS_2"
+        },
+        {
+          "actual_bars" : 4,
+          "actual_label" : "OUTRO",
+          "index" : 5,
+          "label_match" : true,
+          "pass" : true,
+          "requested_bars" : 4,
+          "requested_label" : "OUTRO"
+        }
+      ],
+      "given" : true,
+      "margin" : 0.0,
+      "pass" : true,
+      "requested" : "6",
+      "tolerance" : "count and bars per section equal",
+      "unit" : "sections"
+    },
+    "tempo" : 
+    {
+      "actual" : "124",
+      "given" : true,
+      "margin" : -8.0,
+      "pass" : false,
+      "requested" : "132",
+      "tolerance" : "abs(margin) <= 0.5 BPM",
+      "unit" : "bpm"
+    }
+  },
+  "shipped" : 
+  {
+    "confidence" : 0.94787999999999994,
+    "evidence" : "notes_and_final_chord",
+    "key" : "C major",
+    "label" : "shipped",
+    "note" : "the shipped default estimate; it reads the last chord-map root and feeds no verdict"
+  }
+}

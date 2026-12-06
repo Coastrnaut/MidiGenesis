@@ -27,6 +27,11 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${_t} fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old)
         endif()
     endforeach()
+    # test_fluidsynth_loader times library loads (no blocking system dialog) and failed under parallel load, passing on
+    # the rerun (chore 2026-12-05): run it alone; its load bound is 30 s (a blocking dialog never returns).
+    if(TEST test_fluidsynth_loader)
+        set_tests_properties(test_fluidsynth_loader PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    endif()
 
     # Evidence tool (developer tool, not shipped): selftest with the substitute library in the default suite.
     mg_test_program(mg_qt_tests fluidsynth_tool tools/fluidsynth_tool.cpp)

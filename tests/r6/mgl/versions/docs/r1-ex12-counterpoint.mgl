@@ -1,0 +1,8 @@
+MGL 1
+COMPOSITION "Note against note"
+KEY D_DORIAN
+TEMPO 66
+SECTION A 8 BARS
+HARMONY main { Dm | C | Dm | Am | Bb | F | C | Dm }
+TRACK CANTUS { ENGINE pad_voice_led; ROLE PAD }
+TRACK COUNTER { ENGINE first_species_counterpoint; ROLE LEAD }

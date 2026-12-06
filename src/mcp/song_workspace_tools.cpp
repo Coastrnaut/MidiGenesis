@@ -19,6 +19,7 @@
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -258,40 +259,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
 // call must name that branch as `into`. Commits are the person's (DocumentBridge, Actor::user()) prepared against the
 // target token the client read (base_revision), so a moved target is refused as stale by the service; conflicts
 // (locked material and plan changes included) are reported and refused; nothing is written on any refusal.
-Json mergeReport(const ws::StagedMerge& s, const char* operation) {
-    Json j = Json::object();
-    j["operation"] = Json(operation);
-    j["applied"] = Json(false);
-    Json target = Json::object();
-    target["branch"] = Json(s.target.name);
-    target["branch_id"] = Json(s.target.id.str());
-    target["revision"] = Json(s.currentRevision.str());
-    target["token"] = Json(s.currentToken);
-    j["target"] = target;
-    j["incoming_revision"] = Json(s.incomingRevision.str());
-    j["ancestor_revision"] = Json(s.baseRevision.str());
-    JsonArray taken;
-    for (const auto& t : s.applied) taken.emplace_back(t);
-    j["taken"] = Json(std::move(taken));
-    JsonArray conflicts;
-    for (const auto& c : s.conflicts) {
-        Json o = Json::object();
-        o["kind"] = Json(std::string(ws::mergeItemKindName(c.kind)));
-        o["identity"] = Json(c.identity);
-        o["reason"] = Json(c.reason);
-        conflicts.push_back(std::move(o));
-    }
-    j["conflicts"] = Json(std::move(conflicts));
-    JsonArray ren;
-    for (const auto& [from, to] : s.renumbered) {
-        Json o = Json::object();
-        o["from"] = Json(static_cast<std::int64_t>(from));
-        o["to"] = Json(static_cast<std::int64_t>(to));
-        ren.push_back(std::move(o));
-    }
-    j["renumbered"] = Json(std::move(ren));
-    return j;
-}
+// The sequence itself is ws::runMergeAction (merge_action.h, MG-690).
 
 // A refusal that keeps the staged report (conflicts) in the structured result.
 ToolOutcome refusedWith(const Error& e, Json report) {
@@ -312,55 +280,22 @@ ToolOutcome mergeOrPromote(const Json& a, ToolContext& ctx, bool promote) {
     if (apply && base.empty())
         return fail("mcp.song.base_required", "applying needs base_revision, the target token you read; nothing was written");
     if (apply && svc.readOnly()) return errorOutcome("ws.service.read_only: the song workspace is open read-only");
-    std::optional<ws::StagedPromotion> promotion;
-    ws::StagedMerge staged;
-    if (promote) {
-        auto st = ws::stagePromotion(svc, into, a["candidate_revision"].asString(), a["candidate_hash"].asString());
-        if (!st.ok()) return fail(st.error());
-        promotion = std::move(st).take();
-        staged = promotion->merge;
-    } else {
-        auto st = ws::stageMerge(svc, into, a["from"].asString(), ws::MergeScope{});
-        if (!st.ok()) return fail(st.error());
-        staged = std::move(st).take();
+    // MG-690: the one merge-and-promote action shared with `midigenesis_ws merge|promote` and the studio family.
+    ws::MergeActionRequest req;
+    req.promote = promote;
+    req.into = into;
+    req.from = a["from"].asString();
+    req.candidate = a["candidate_revision"].asString();
+    req.candidateHash = a["candidate_hash"].asString();
+    req.apply = apply;
+    req.baseToken = base;  // the service refuses the commit as stale when the target moved since the client read it
+    req.label = promote ? std::string("promote candidate (MCP, launch grant)") : "Merge from " + a["from"].asString() + " (MCP, launch grant)";
+    ws::MergeActionOutcome act = ws::runMergeAction(svc, req);
+    if (act.error) {
+        if (!act.report || act.committed) return fail(*act.error);  // staging failed, or the stored version was not readable
+        return refusedWith(*act.error, std::move(*act.report));    // conflicts, stale, locked: the report names them
     }
-    Json report = mergeReport(staged, promote ? "promote" : "merge");
-    if (promotion) {
-        Json cand = Json::object();
-        cand["revision"] = Json(promotion->candidate.str());
-        cand["hash"] = Json(promotion->candidateHash);
-        cand["author"] = Json(promotion->author);
-        report["candidate"] = cand;
-    }
-    if (!apply) return ok(std::move(report));
-    if (!staged.clean())
-        return refusedWith({"ws.merge.conflicts", std::to_string(staged.conflicts.size()) +
-                                                      " conflict(s) must be resolved in the studio before merging; nothing was written"},
-                           std::move(report));
-    auto bridge = ws::DocumentBridge::attach(svc, into);
-    if (!bridge.ok()) return fail(bridge.error());
-    if (auto g = ws::requireOrigin(bridge->head().branch, staged.target.id, staged.target.name); !g.ok()) return fail(g.error());
-    staged.currentToken = base;  // the service refuses the commit as stale when the target moved since the client read it
-    Result<ws::CommitResult> committed = Error{"mcp.song.internal", "not committed"};
-    if (promotion) {
-        ws::StagedPromotion p = *promotion;
-        p.merge = staged;
-        committed = ws::commitPromotion(bridge.value(), p, "promote candidate (MCP, launch grant)");
-    } else {
-        committed = ws::commitMerge(bridge.value(), staged, "Merge from " + a["from"].asString() + " (MCP, launch grant)");
-    }
-    if (!committed.ok()) return refusedWith(committed.error(), std::move(report));
-    auto snap = svc.snapshotAt(committed->revision.str());
-    if (!snap.ok()) return fail(snap.error());
-    Json result = Json::object();
-    result["revision"] = Json(committed->revision.str());
-    result["token"] = Json(committed->token.str());
-    result["sequence"] = Json(static_cast<std::int64_t>(committed->sequence));
-    result["envelope_hash"] = Json(snap->revision.envelopeHash);
-    result["score_hash"] = Json(snap->revision.scoreHash);
-    report["result"] = result;
-    report["applied"] = Json(true);
-    return ok(std::move(report));
+    return ok(std::move(*act.report));
 }
 
 ToolOutcome mergeTool(const Json& a, ToolContext& ctx) { return mergeOrPromote(a, ctx, false); }

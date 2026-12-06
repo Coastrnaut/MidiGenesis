@@ -5,7 +5,7 @@
 // interval overlaps it (the MG-443 region-lock bounds, so a note crossing the section boundary is protected and a note
 // ending exactly at the section start is not). Checked through orch::lockViolations, the workspace service commit and
 // the shared JSON command contract (cli, gui and mcp hosts), agent patches on a draft branch, edits outside the locked
-// bars, and the person's unlock path (lock_change) which stays unchanged.
+// bars, and the person's unlock path (lock_change, which since RP-179 C07 #6 changes locks only).
 #include "mg_test_main.h"
 #include <cstdio>
 #include <string>
@@ -149,13 +149,18 @@ MG_TEST_MAIN(section_lock_notes_check) {
         noteAt(personOutside, 0, 3 * B)->pitch += 1;
         CHECK(svc.commit(change(head, personOutside), ws::Actor::user()).ok());
 
-        // Unlock path unchanged: the person unlocks (lock_change) and may change the same notes in that change.
+        // Unlock path: the person unlocks (lock_change). RP-179 C07 #6: a lock_change changes locks only, so unlocking and
+        // changing the same notes in that one change is refused (ws.service.lock_change_content); unlock, then edit.
         auto cur = svc.snapshot("main").take();
         Composition unlocked = cur.envelope.score;
         unlocked.sections[2].locked = false;
-        noteAt(unlocked, 1, 9 * B)->pitch += 2;
+        Composition unlockedEdited = unlocked;
+        noteAt(unlockedEdited, 1, 9 * B)->pitch += 2;
+        auto mixed = svc.commit(change(cur, unlockedEdited, ws::ChangeKind::LockChange), ws::Actor::user());
+        CHECK(!mixed.ok() && mixed.error().code == "ws.service.lock_change_content");
         CHECK(svc.commit(change(cur, unlocked, ws::ChangeKind::LockChange), ws::Actor::user()).ok());
         CHECK(svc.snapshot("main").value().envelope.locks.sections.empty());
+        CHECK(svc.commit(change(svc.snapshot("main").value(), unlockedEdited), ws::Actor::user()).ok());
     }
 
     // ---------------- lock invariant (orch::lockViolations) ----------------

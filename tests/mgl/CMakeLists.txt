@@ -79,7 +79,7 @@ mg_mgl_cli(schema_out 0 "mgl|schema|--out|${MG_MGL_OUT}/mgl-1.schema.json")
 mg_mgl_cli(examples_out 0 "mgl|examples|--out|${MG_MGL_OUT}/model-reference.md")
 set_tests_properties(cli.mgl_schema_out cli.mgl_examples_out PROPERTIES FIXTURES_SETUP mgl_schema_export)
 add_test(NAME cli.mgl_schema_drift COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol "${MG_MGL_OUT}/mgl-1.schema.json" "${PROJECT_SOURCE_DIR}/docs/mgl/mgl-1.schema.json")
-add_test(NAME cli.mgl_examples_drift COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol "${MG_MGL_OUT}/model-reference.md" "${PROJECT_SOURCE_DIR}/docs/mgl/model-reference.md")
+add_test(NAME cli.mgl_examples_drift COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol "${MG_MGL_OUT}/model-reference.md" "${PROJECT_SOURCE_DIR}/docs/lab/reference/mgl/model-reference.md")
 set_tests_properties(cli.mgl_schema_drift cli.mgl_examples_drift PROPERTIES FIXTURES_REQUIRED mgl_schema_export)
 mg_mgl_cli(schema_stdout 0 "mgl|schema" "-DREGEX=urn:midigenesis:mgl:1")
 mg_mgl_cli(schema_usage 2 "mgl|schema|extra")
@@ -88,7 +88,7 @@ mg_mgl_cli(examples_unwritable 3 "mgl|examples|--out|${MG_MGL_OUT}/no/such/dir/r
 # ---- MG-164 coverage matrix: export and drift against the checked-in copy ----
 mg_mgl_cli(coverage_out 0 "mgl|coverage|--out|${MG_MGL_OUT}/coverage-matrix.md")
 set_tests_properties(cli.mgl_coverage_out PROPERTIES FIXTURES_SETUP mgl_coverage_export)
-add_test(NAME cli.mgl_coverage_drift COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol "${MG_MGL_OUT}/coverage-matrix.md" "${PROJECT_SOURCE_DIR}/docs/mgl/coverage-matrix.md")
+add_test(NAME cli.mgl_coverage_drift COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol "${MG_MGL_OUT}/coverage-matrix.md" "${PROJECT_SOURCE_DIR}/docs/lab/reference/mgl/coverage-matrix.md")
 set_tests_properties(cli.mgl_coverage_drift PROPERTIES FIXTURES_REQUIRED mgl_coverage_export)
 mg_mgl_cli(coverage_usage 2 "mgl|coverage|extra")
 # ---- MG-165 corpus: one five-minute song reproduced through the shipped executable (also in the core-only build) ----

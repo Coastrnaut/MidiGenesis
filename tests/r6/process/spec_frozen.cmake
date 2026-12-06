@@ -76,7 +76,7 @@ planted_case(ledger_file_option RC 1 CWD "${R}" TEXTS "FROZEN-DRIFT MG-600"
     ARGS frozen --repo "${R}" --all --ledger "${R}/.autonomy/ledger.json")
 
 # test_lint_reports_frozen_drift: `mg_ledger lint` runs the same frozen findings (rev HEAD, from 644) on its root.
-# ledger.py lint has no repository option (its root is the script's checkout), so only mg_ledger runs here.
+# The retired ledger.py lint had no repository option (its root was the script's checkout), so only mg_ledger ran here.
 _setup(lint)
 planted_write("${R}" "${SP}/spec.md" "changed\n")
 planted_commit("${R}" _o edit)

@@ -1,6 +1,6 @@
 #pragma once
 // MCP protocol pin (MG-182). Contract: specs/182-mg-182-mcp-protocol-research/contracts/protocol.md; research record and
-// compatibility matrix: docs/mcp/protocol.md. Dual-era server: modern revision 2026-07-28 (per-request _meta version,
+// compatibility matrix: docs/lab/reference/mcp/protocol.md. Dual-era server: modern revision 2026-07-28 (per-request _meta version,
 // server/discover) and legacy revision 2025-11-25 (initialize handshake). stdio newline-delimited JSON-RPC 2.0 only.
 // Toolservice layer (ADR 0005): links mg_core only; no Qt, no sockets, no process launches.
 #include <cstddef>
@@ -15,7 +15,7 @@ namespace mg::mcp {
 
 inline constexpr const char* kModernRevision = "2026-07-28";
 inline constexpr const char* kLegacyRevision = "2025-11-25";
-// Newest first. The single product definition of the supported revisions (mirrored in docs/mcp/protocol.md).
+// Newest first. The single product definition of the supported revisions (mirrored in docs/mcp/README.md and docs/lab/reference/mcp/protocol.md).
 const std::vector<std::string>& supportedRevisions();
 bool isModernRevision(std::string_view revision);
 inline constexpr std::size_t kMaxEchoedRevisionBytes = 64;

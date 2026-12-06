@@ -1,0 +1,50 @@
+#pragma once
+// The one merge-and-promote action (MG-690, R6-068; extracted from MG-654, R6-025). `midigenesis_ws merge|promote`,
+// the MCP tools song.merge|song.promote and the studio family `studio branch merge|promote` all call runMergeAction, so
+// no entry point has a second merge or promotion implementation. Sequence (the studio's "Merge from branch" and
+// "Promote candidate"): stagePromotion / stageMerge (reads only) -> staged report -> without apply: done -> refused with
+// ws.merge.conflicts while any conflict remains (locked material and plan changes included) -> DocumentBridge of the
+// target as the person -> requireOrigin -> commitPromotion / commitMerge prepared against the token the caller reviewed
+// (the service refuses a moved target with ws.service.stale and locked material with ws.service.locked) -> the stored
+// version. Every refusal writes nothing. Callers keep their own pre-checks (usage, launch grant, project lock, health
+// guard) and output framing. Part of mg_core: no Qt, no network, no provider.
+#include <optional>
+#include <string>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::ws {
+
+struct MergeActionRequest {
+    bool promote = false;
+    std::string into;           // target branch name or id (always named by the caller)
+    std::string from;           // merge: source branch, revision id or named version
+    std::string candidate;      // promote: candidate revision id
+    std::string candidateHash;  // promote: the content hash the person reviewed
+    bool apply = false;         // false: stage and report only (writes nothing)
+    std::string baseToken;      // apply: the target token the person reviewed
+    std::string label;          // stored version label
+};
+
+struct MergeActionOutcome {
+    std::optional<Json> report;           // the staged report (absent when staging itself failed)
+    std::optional<Error> error;           // refusal or failure; nothing was written
+    std::optional<CommitResult> committed;
+    bool ok() const { return !error.has_value(); }
+};
+
+// Report of a staged merge or promotion: operation, applied, target {branch, branch_id, revision, token},
+// incoming_revision, ancestor_revision, taken, conflicts [{kind, identity, reason}], renumbered [{from, to}] and, for a
+// promotion, candidate {revision, hash, author}. The same keys MG-654 printed.
+Json mergeActionReport(const StagedMerge& staged, const StagedPromotion* promotion, bool promote);
+
+// Runs the action. On a commit the report gains `result` {revision, token, sequence, envelope_hash, score_hash} and
+// `applied` true. Errors: those of stagePromotion / stageMerge, ws.merge.conflicts, DocumentBridge::attach,
+// ws.bridge.branch, commitPromotion / commitMerge, and snapshot read errors after the commit.
+MergeActionOutcome runMergeAction(WorkspaceService& service, const MergeActionRequest& request);
+
+}  // namespace mg::ws

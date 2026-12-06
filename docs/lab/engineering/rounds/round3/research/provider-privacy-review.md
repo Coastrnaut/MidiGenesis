@@ -1,7 +1,7 @@
 # MG-495 Provider privacy review
 
 Round 3 research note. Access date for every source: 2026-11-30 (one read-only fetch each; no request to any
-provider). User-facing result: [provider privacy notice](../../../../../guides/provider-privacy-notice.md). Validate with
+provider). User-facing result: [provider privacy notice](../../../../reference/guides/provider-privacy-notice.md). Validate with
 `mg_repo_check provider-privacy` (CTest `governance.provider_privacy`; negative self-test
 `governance.provider_privacy_negative`).
 

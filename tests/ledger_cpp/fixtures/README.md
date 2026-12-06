@@ -5,7 +5,7 @@ exponent form, overflow to infinity, NaN/Infinity, negative zero, a 30-digit int
 escaped non-ASCII text, an astral character as raw UTF-8 and as a surrogate pair, lone surrogates, quotes and
 backslashes, empty and nested containers, and duplicate keys.
 
-`writer-corpus.expected.json` is what ledger.py's writer (`json.dumps(d, indent=2) + "\n"`, LF line ends) makes of
+`writer-corpus.expected.json` is what the writer of the retired scripts/ledger.py (deleted by MG-870) (`json.dumps(d, indent=2) + "\n"`, LF line ends) makes of
 it. It was written once with:
 
 ```
@@ -21,5 +21,5 @@ manifest with it (CMake cannot write those bytes from a string literal).
 
 `gate-manifest-MG-828.json` and `gate-manifest-MG-137.json` (owner 2026-12-05) are byte copies of the recorded gate
 manifests `.autonomy/evidence/MG-828/20261204T213846Z/manifest.json` (MG-836's first evidence entry, used by the record,
-set and lint cases through `_mg838.cmake`) and `.autonomy/evidence/MG-137/20261130T154128Z/manifest.json` (MG-144's,
+set and lint cases through `_mg838.cmake`, and by the MG-870 commands cases through `_mg870.cmake`) and `.autonomy/evidence/MG-137/20261130T154128Z/manifest.json` (MG-144's,
 used by validate cases 15-17). `.autonomy/evidence/` is local only (not in git), so the cases read these copies.

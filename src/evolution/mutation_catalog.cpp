@@ -1,4 +1,4 @@
-// MG-277 mutation catalog: 66 named operators with exact postconditions (see docs/evolution/mutation-catalog.md).
+// MG-277 mutation catalog: 66 named operators with exact postconditions (see docs/lab/reference/evolution/mutation-catalog.md).
 // Operators run on a working copy; the result is audited (locks, region, locked sections), size-checked and
 // validated before it replaces the input. All draws go through the caller's RandomStream.
 #include "midigenesis/evolution/mutation_catalog.h"

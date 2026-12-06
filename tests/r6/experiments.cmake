@@ -1,0 +1,45 @@
+# Round 6 experiment-pipeline tests (MG-786 pipeline, MG-776 holdout unseal, MG-778 E13, MG-777 E14, MG-779 E15).
+# Included by tests/governance/CMakeLists.txt inside its Python3_FOUND block (CMAKE_CURRENT_SOURCE_DIR is tests/).
+# Every test is a stdlib Python script run with `python -I`; experiment tests reach the product only through the
+# studio CLI binaries passed on the command line (the slot or gate Release build; never of record).
+set(_mg_r6x_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+
+# MG-786 (R6-076): unattended evidence pipeline orchestrator (scripts/experiments/evidence.py)
+foreach(_mg_r6x IN ITEMS plan order not_run reuse)
+    add_test(NAME governance.r6_pipeline_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/orchestrator/test_pipeline_${_mg_r6x}.py" ${_mg_r6x_bins})
+    set_tests_properties(governance.r6_pipeline_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_pipeline_${_mg_r6x}: OK" TIMEOUT 900)
+endforeach()
+
+# MG-776 (R6-235): holdout unseal and verification (scripts/experiments/corpus.py holdout). The tests build a synthetic
+# stand-in set in a scratch folder under the build tree; they never open the real sealed set.
+foreach(_mg_r6x IN ITEMS unsealed after_freeze)
+    add_test(NAME governance.r6_holdout_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout/test_holdout_${_mg_r6x}.py" ${_mg_r6x_bins}
+             --scratch "${CMAKE_BINARY_DIR}/r6_holdout_standin")
+    set_tests_properties(governance.r6_holdout_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_holdout_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-778 (R6-046): E13 telemetry and stored-attempt mining (scripts/experiments/e13/analysis.py) on planted roots
+# holding the real E13 entry and a synthetic recorded corpus; dry runs with the slot binaries, never of record.
+foreach(_mg_r6x IN ITEMS e13 e13_loader_parity)
+    add_test(NAME research.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/test_${_mg_r6x}.py" ${_mg_r6x_bins})
+    set_tests_properties(research.r6_${_mg_r6x} PROPERTIES LABELS research
+                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-777 (R6-033): E14 mocked provider fault grid (scripts/experiments/e14/analysis.py): classification on a simulated
+# studio CLI and a dry run of the real E14 entry on a planted root with the slot binaries; mocks only, never of record.
+add_test(NAME research.r6_e14 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e14/test_e14.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e14: OK" TIMEOUT 300)
+
+# MG-779 (R6-048): E15 canary egress test (scripts/experiments/e15/analysis.py and the runner's endpoint poller): the
+# poller self-test on a planted loopback process, the analysis on a simulated studio CLI and a dry run of the real E15
+# entry on a planted root with the slot binaries; offline only, never of record.
+add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 1800)

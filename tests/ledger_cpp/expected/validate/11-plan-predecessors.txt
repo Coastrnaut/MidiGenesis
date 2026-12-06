@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-302: predecessors ['MG-300'] differ from plan ['MG-301']
+1 violation(s)

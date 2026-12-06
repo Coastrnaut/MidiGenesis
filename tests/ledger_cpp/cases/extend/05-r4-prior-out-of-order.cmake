@@ -1,0 +1,10 @@
+# test_ledger_extend.py test_prior_ledger_out_of_order: MG-580 and MG-581 swapped.
+include("${CMAKE_CURRENT_LIST_DIR}/../_mg870.cmake")
+mg870_pre_round4()
+string(JSON _a GET "${doc}" features 579)
+string(JSON _b GET "${doc}" features 580)
+string(JSON doc SET "${doc}" features 579 "${_b}")
+string(JSON doc SET "${doc}" features 580 "${_a}")
+set(CASE_ARGS extend --round 4)
+set(EXPECT "REFUSED")
+set(EXPECT_UNCHANGED ON)

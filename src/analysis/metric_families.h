@@ -22,6 +22,9 @@ double entropyBits(const std::map<int, double>& h);   // -sum p log2 p over posi
 double conditionalEntropyBits(const std::vector<std::pair<int, int>>& pairs);  // H(next | prev)
 double jensenShannonBits(const std::map<int, double>& p, const std::map<int, double>& q);  // 0..1
 
+// MG-712 (R6-138): relation declarations of one metric id, key order (src/analysis/metric_relations_data.cpp).
+std::vector<MetricRelation> metricRelationsFor(const std::string& id);
+
 // MG-258 pitch family
 std::vector<MetricSpec> pitchSpecs();
 std::vector<MetricValue> computePitchMetrics(const Composition& c);
@@ -41,6 +44,11 @@ std::vector<MetricValue> computeHarmonicMetrics(const Composition& c, const Harm
 // at every distinct onset t of a pitched note with positive duration, over all non-drum tracks.
 struct Sonority { Tick tick; std::vector<int> pitches; };
 std::vector<Sonority> sonorityStream(const Composition& c);
+// Helpers of the voice family shared with the MG-742 metric reading (bodies unchanged from MG-261).
+std::vector<std::vector<int>> soundingAt(const std::vector<Tick>& onsets, std::vector<const Note*> notes);
+std::vector<const Note*> pitchedNotes(const Track& t);
+std::vector<Tick> pitchedOnsets(const Composition& c);
+const ChordEvent* chordSoundingAt(const Composition& c, Tick t);
 std::vector<MetricSpec> voiceSpecs();
 std::vector<MetricValue> computeVoiceMetrics(const Composition& c);
 

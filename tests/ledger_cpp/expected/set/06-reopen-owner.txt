@@ -1,0 +1,4 @@
+exit 0
+ledger changed: 157269 diff lines, sha256 5ba6769d662c0a06de6853a0d7634ce2905e70c519d38bd5bf75a17012acaa64
+--- stdout
+MG-836: pass -> pending

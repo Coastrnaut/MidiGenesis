@@ -1,0 +1,118 @@
+// MG-668 (R6-007): `studio adherence --plan PLAN [--brief BRIEF.json] (--score FILE | --input FILE | --project DIR)`
+// (studio family mg.studio.cli/1). Per-field adherence of the plan to the brief and of the song to the plan, the
+// notes-only realised key beside the labelled shipped estimate, and chord fit per track, from the one mg_core builder
+// (midigenesis/analysis/brief_adherence.h) that the MCP tool evaluate.adherence also uses. Verdicts go in
+// result.outcome (pass | fail, exit 0). Offline, read-only, writes nothing. Contract:
+// docs/lab/engineering/rounds/round6/contracts/adherence.md. Qt-free.
+#include <optional>
+#include <string>
+
+#include "studio_core.h"
+
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+
+namespace mg::studio {
+
+namespace {
+
+constexpr std::size_t kMaxBriefFileBytes = 1024u * 1024u;
+
+struct InputFile {
+    std::string text;
+    Json identity;  // {file: last path component, sha256}
+};
+
+Result<InputFile> readInput(const std::string& path, std::size_t maxBytes, const char* what) {
+    auto t = readText(path, maxBytes + 1);
+    if (!t.ok()) return Result<InputFile>::fail(std::string("studio.io.") + what, std::string("cannot read the ") + what + " file: " + t.error().message);
+    if (t.value().size() > maxBytes)
+        return Result<InputFile>::fail(std::string("studio.io.") + what, std::string("the ") + what + " file is larger than " +
+                                                                             std::to_string(maxBytes / 1024u) + " KiB");
+    InputFile f;
+    f.text = t.value();
+    f.identity = Json::object();
+    f.identity["file"] = pathToUtf8(pathFromUtf8(path).filename());  // never a directory
+    f.identity["sha256"] = sha256Hex(f.text);
+    return f;
+}
+
+Result<Json> cmdAdherence(Invocation& inv) {
+    const Json& planParam = inv.params["plan"];
+    if (!planParam.isString() || planParam.asString().empty())
+        return Result<Json>::fail("studio.usage.plan", "name the plan: studio adherence --plan PLAN.mgl [--brief BRIEF.json] --score SONG");
+    auto planFile = readInput(planParam.asString(), analysis::kMaxBriefMglBytes, "plan");
+    if (!planFile.ok()) return Result<Json>(planFile.error());
+    auto plan = analysis::instrumentPlanFromMgl(planFile->text);
+    if (!plan.ok())
+        return Result<Json>::fail("studio.validation.plan", "[" + plan.error().code + "] " + plan.error().message);
+
+    std::optional<analysis::AdherenceTargets> brief;
+    Json inputs = Json::object();
+    inputs["plan"] = planFile->identity;
+    const Json& briefParam = inv.params["brief"];
+    if (briefParam.isString()) {
+        auto briefFile = readInput(briefParam.asString(), kMaxBriefFileBytes, "brief");
+        if (!briefFile.ok()) return Result<Json>(briefFile.error());
+        auto t = analysis::adherenceTargetsFromText(briefFile->text);
+        if (!t.ok()) return Result<Json>::fail("studio.parse.brief", "[" + t.error().code + "] " + t.error().message);
+        brief = t.value();
+        inputs["brief"] = briefFile->identity;
+    }
+
+    auto snap = inv.service.snapshot(inv.branch());
+    if (!snap.ok()) return Result<Json>(snap.error());
+    auto report = analysis::adherenceInstrumentJson(brief ? &*brief : nullptr, plan.value(), snap->envelope.score);
+    if (!report.ok()) return Result<Json>::fail("studio.validation.plan", "[" + report.error().code + "] " + report.error().message);
+    Json j = std::move(report).take();
+    j["inputs"] = std::move(inputs);
+    return j;
+}
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();  // a literal that does not parse leaves the record incomplete (catalog check)
+}
+
+CatalogInfo adherenceCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["plan"], "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is checked (--project)"},
+        "brief": {"type": "string", "minLength": 1, "maxLength": 4096,
+                  "description": "brief JSON file: a midigenesis.r6.brief_targets.v1 sidecar or a midigenesis.brief/1 object"},
+        "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the song's MGL plan (.mgl or MGL .json)"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "outcome", "failed_fields", "score_vs_plan",
+        "realised_key", "shipped", "declared_key", "chord_fit", "inputs", "note"], "properties": {
+        "schema": {"type": "string", "enum": ["midigenesis.adherence_instrument/1"]},
+        "interpretation": {"type": "string"},
+        "outcome": {"type": "string", "enum": ["pass", "fail"]},
+        "failed_fields": {"type": "array", "items": {"type": "string"}},
+        "plan_vs_brief": {"type": "object", "description": "tempo, metre, key, length, sections: {given, requested, actual, pass, margin, unit, tolerance, stated_in_text?}"},
+        "brief_source": {"type": "string"},
+        "score_vs_plan": {"type": "object",
+            "description": "each field {given, requested, actual, pass (bool or null), margin (actual - requested, or null), unit, tolerance}"},
+        "realised_key": {"type": "object", "description": "evidence notes_only, key, confidence, rule"},
+        "shipped": {"type": "object", "description": "evidence notes_and_final_chord, key, confidence, label shipped"},
+        "declared_key": {"type": "string"},
+        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks"},
+        "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
+        "note": {"type": "string"}}})js");
+    c.outcomes = {"pass", "fail"};
+    c.sideEffect = "read";  // reads the plan, brief and song; writes nothing
+    c.examples = {{{"studio", "adherence", "--plan", "{song}", "--score", "{song}", "--json"}, 0,
+                   "per-field adherence of a song realised from its own plan (outcome pass)"},
+                  {{"studio", "adherence", "--score", "{song}", "--json"}, 2, "without --plan the command is refused with studio.usage.params"}};
+    return c;
+}
+
+}  // namespace
+
+void addAdherenceCommand(Registry& r) {
+    CommandRow row{"adherence", "per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE)",
+                   nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAdherence};
+    row.catalog = adherenceCatalog();
+    r.add(std::move(row));
+}
+
+}  // namespace mg::studio

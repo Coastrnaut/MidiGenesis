@@ -43,7 +43,7 @@ const OwnerScript kCMake[] = {
 constexpr const char* kOwnerTools = "docs/lab/engineering/owner-tools/";
 constexpr const char* kHyperV = "docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1";
 constexpr const char* kOwnerDoc = "docs/lab/owner/owner-validation.md";
-constexpr const char* kDawDoc = "docs/guides/daw-compatibility.md";
+constexpr const char* kDawDoc = "docs/lab/reference/guides/daw-compatibility.md";  // RP-186: moved from docs/guides/
 constexpr const char* kPackaging = "docs/lab/engineering/release/packaging.md";
 const char* const kReplaced[] = {
     "scripts/daw/run_reaper_import.ps1",  "scripts/daw/run_ableton_import.ps1", "scripts/owner/gpu-console-check.ps1",

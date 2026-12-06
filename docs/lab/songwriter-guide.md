@@ -6,7 +6,7 @@ comes from. Metrics are guards, not goals; only listening decides quality.
 
 ## The loop
 
-1. **Brief → plan.** Write an MGL plan (see [docs/mgl/model-reference.md](../mgl/model-reference.md)): KEY, TEMPO,
+1. **Brief → plan.** Write an MGL plan (see [docs/mgl/model-reference.md](reference/mgl/model-reference.md)): KEY, TEMPO,
    METER, SECTIONs with TYPE and ENERGY, one HARMONY loop per section type, then TRACKs.
 2. **Compile** with a seed: `midigenesis mgl compile song.mgl --seed 1 --out song.mid --project song.mgproj`.
 3. **Check guards**: `midigenesis analyze song.mgproj`, which reports the hard gate, `arrangement.register_collisions`

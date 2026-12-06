@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED MG-644 differs from manifest (name)
+extend refused (1 problem(s)); nothing written

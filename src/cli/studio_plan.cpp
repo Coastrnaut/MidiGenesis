@@ -1,0 +1,492 @@
+// MG-686 (R6-066): `studio plan show|lint|diff|apply` (studio family mg.studio.cli/1). A written MGL plan enters a song
+// workspace headless with the checks the studio runs before any commit: the one plan validation (mgl::checkPlan, MG-831)
+// and the plan lint (mgl::lintPlan, MG-619); errors refuse with exit 4 (parse) or 5 (validation, lint) and the located
+// diagnostics in the envelope's result, nothing written. `plan apply` then applies the studio's compile guard
+// (ws::compileGuard, MG-464: music that did not come from the current plan is replaced only with --replace) and commits
+// through the studio's single compile path ws::compilePlan (MG-328) on a person's DocumentBridge, against
+// --base-revision. `plan diff` previews the same compile without writing. Contract:
+// specs/686-mg-686-plan-edit-and-mgl-apply-commands/contracts/studio-plan.md. Qt-free, offline.
+#include <algorithm>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "studio_core.h"
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/exit_codes.h"
+#include "midigenesis/mgl/lint.h"
+#include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/mgl_compile_guard.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/version_diff.h"
+
+namespace mg::studio {
+
+namespace {
+
+constexpr std::size_t kMaxPlanFileBytes = ws::kMaxDraftTextBytes;  // 1 MiB, the compile path's own bound
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();  // a literal that does not parse leaves the record incomplete (catalog check)
+}
+
+struct PlanFile {
+    std::string text;
+    std::string name;    // last path component only
+    std::string sha256;
+};
+
+Result<PlanFile> readPlanFile(const Json& params) {
+    const Json& p = params["mgl"];
+    if (!p.isString() || p.asString().empty())
+        return Result<PlanFile>::fail("studio.usage.mgl", "name the plan file: --mgl PLAN.mgl");
+    auto t = readText(p.asString(), kMaxPlanFileBytes + 1);
+    if (!t.ok())  // the file name only, never the path
+        return Result<PlanFile>::fail("studio.io.mgl", "cannot read the plan file " + pathToUtf8(pathFromUtf8(p.asString()).filename()));
+    if (t.value().size() > kMaxPlanFileBytes)
+        return Result<PlanFile>::fail("studio.usage.mgl", "the plan file is larger than 1 MiB");
+    PlanFile f;
+    f.text = t.value();
+    f.name = pathToUtf8(pathFromUtf8(p.asString()).filename());
+    f.sha256 = sha256Hex(f.text);
+    return f;
+}
+
+std::string severityText(mgl::Severity s) {
+    switch (s) {
+        case mgl::Severity::Error: return "error";
+        case mgl::Severity::Warning: return "warning";
+        case mgl::Severity::Note: return "note";
+    }
+    return "error";
+}
+
+Json diagnosticJson(const char* source, const std::string& code, mgl::Severity severity, const mgl::SourceLocation& at,
+                    const std::string& path, const std::string& message, const std::string& hint) {
+    Json d = Json::object();
+    d["source"] = std::string(source);
+    d["code"] = code;
+    d["severity"] = severityText(severity);
+    d["line"] = Json(static_cast<std::int64_t>(at.line));
+    d["column"] = Json(static_cast<std::int64_t>(at.column));
+    d["path"] = path;
+    d["message"] = message;
+    d["hint"] = hint;
+    return d;
+}
+
+// The checks before any compile: parse + validation (mgl::checkPlan) and lint (mgl::lintPlan, also when validation
+// failed, so structural findings show). `error` is set when the plan must be refused.
+struct PlanChecked {
+    PlanFile file;
+    Json report;  // {file, sha256, errors, warnings, diagnostics, lint_rules_run, lint_rules_skipped}
+    std::optional<Error> error;
+    std::vector<std::string> warnings;  // "code: message" of every warning (returned, never blocking)
+};
+
+PlanChecked checkPlanFile(PlanFile file) {
+    PlanChecked c;
+    const auto check = mgl::checkPlan(file.text);
+    Json diags = Json::array();
+    std::size_t errors = 0, warnings = 0;
+    const char* source = check.document ? "validation" : "parse";
+    for (const auto& d : check.diagnostics) {
+        diags.push(diagnosticJson(source, d.code, d.severity, d.location, d.path, d.message, d.hint));
+        errors += d.severity == mgl::Severity::Error;
+        if (d.severity == mgl::Severity::Warning) {
+            ++warnings;
+            c.warnings.push_back(d.code + ": " + d.message);
+        }
+    }
+    Json rulesRun = Json::array(), rulesSkipped = Json::array();
+    std::size_t lintErrors = 0;
+    if (check.document) {
+        const auto lint = mgl::lintPlan(*check.document);
+        for (const auto& f : lint.findings) {
+            diags.push(diagnosticJson("lint", f.rule, f.severity, f.location, f.path, f.message, f.hint));
+            if (f.severity == mgl::Severity::Error) ++lintErrors;
+            if (f.severity == mgl::Severity::Warning) {
+                ++warnings;
+                c.warnings.push_back(f.rule + ": " + f.message);
+            }
+        }
+        for (const auto& r : lint.rulesRun) rulesRun.push(r);
+        for (const auto& [rule, why] : lint.rulesSkipped) {
+            Json s = Json::object();
+            s["rule"] = rule;
+            s["reason"] = why;
+            rulesSkipped.push(s);
+        }
+    }
+    errors += lintErrors;
+    c.report = Json::object();
+    c.report["file"] = file.name;
+    c.report["sha256"] = file.sha256;
+    c.report["errors"] = Json(static_cast<std::uint64_t>(errors));
+    c.report["warnings"] = Json(static_cast<std::uint64_t>(warnings));
+    c.report["diagnostics"] = diags;
+    c.report["lint_rules_run"] = rulesRun;
+    c.report["lint_rules_skipped"] = rulesSkipped;
+    if (!check.document) {
+        mgl::CliExit e = mgl::cliExitCode(check.diagnostics);
+        const bool parse = e == mgl::CliExit::Ok || e == mgl::CliExit::Parse;
+        c.error = Error{parse ? "studio.parse.mgl" : "studio.validation.mgl",
+                        "the plan " + file.name + (parse ? " does not parse" : " is not valid") + " (" + std::to_string(errors) +
+                            " error(s), see result.diagnostics); nothing was written"};
+    } else if (errors > 0) {
+        c.error = Error{"studio.validation.mgl", "the plan " + file.name + " has " + std::to_string(errors) +
+                                                     " validation or lint error(s) (see result.diagnostics); nothing was written"};
+    }
+    c.file = std::move(file);
+    return c;
+}
+
+// Reads and checks --mgl; on refusal the check report goes beside the error.
+Result<PlanChecked> checkedPlan(Invocation& inv) {
+    auto file = readPlanFile(inv.params);
+    if (!file.ok()) return Result<PlanChecked>(file.error());
+    PlanChecked c = checkPlanFile(std::move(file).take());
+    if (c.error) {
+        inv.errorResult = c.report;
+        return Result<PlanChecked>(*c.error);
+    }
+    for (const auto& w : c.warnings) inv.warnings.push_back("plan: " + w);
+    return c;
+}
+
+// Score content hash with the plan mirror removed: the music the compile produced (FR-008).
+std::string musicHash(Composition score) {
+    score.metadata.erase(ws::kPlanMirrorKey);
+    return ws::contentHash(ws::BlobKind::Score, toJson(score).dump());
+}
+
+bool hasNotes(const Composition& c) {
+    return std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return !t.notes.empty(); });
+}
+
+// ---------------- change report ----------------
+struct Counts {
+    std::uint64_t added = 0, removed = 0, modified = 0, moved = 0;
+    void add(ws::DiffKind k) {
+        switch (k) {
+            case ws::DiffKind::Added: ++added; break;
+            case ws::DiffKind::Removed: ++removed; break;
+            case ws::DiffKind::Modified: ++modified; break;
+            case ws::DiffKind::Moved: ++moved; break;
+        }
+    }
+    void into(Json& j) const {
+        j["added"] = Json(added);
+        j["removed"] = Json(removed);
+        j["modified"] = Json(modified);
+        j["moved"] = Json(moved);
+    }
+};
+
+std::string trackName(const Composition& c, StableId id) {
+    for (const auto& t : c.tracks)
+        if (t.id == id) return t.name;
+    return {};
+}
+
+// Index of the section holding `bar` in `c` (-1: none).
+int sectionOf(const Composition& c, int bar) {
+    for (std::size_t i = 0; i < c.sections.size(); ++i) {
+        const auto& s = c.sections[i];
+        if (bar >= s.startBar && bar < s.startBar + s.bars) return static_cast<int>(i);
+    }
+    return -1;
+}
+
+Json changeReport(const ws::RevisionEnvelope& from, const ws::RevisionEnvelope& to) {
+    const ws::VersionDiff d = ws::diffEnvelopes(from, to);
+    std::map<StableId, Counts> byTrack;
+    std::map<std::pair<int, std::string>, Counts> bySection;  // (start bar, label); (-1, "(none)") outside sections
+    for (const auto& n : d.notes) {
+        const bool removed = n.kind == ws::DiffKind::Removed;
+        const StableId track = removed ? n.fromTrack : n.toTrack;
+        byTrack[track].add(n.kind);
+        const Composition& side = removed ? from.score : to.score;
+        const std::optional<Note>& note = removed ? n.before : n.after;
+        int idx = -1;
+        if (note) idx = sectionOf(side, side.timeMap.tickToBar(note->start).bar);
+        const auto key = idx < 0 ? std::make_pair(-1, std::string("(none)"))
+                                 : std::make_pair(side.sections[static_cast<std::size_t>(idx)].startBar,
+                                                  side.sections[static_cast<std::size_t>(idx)].label);
+        bySection[key].add(n.kind);
+    }
+    Json tracks = Json::array();
+    for (const auto& [id, cnt] : byTrack) {
+        Json t = Json::object();
+        t["track"] = Json(static_cast<std::uint64_t>(id));
+        std::string name = trackName(to.score, id);
+        if (name.empty()) name = trackName(from.score, id);
+        t["name"] = name;
+        cnt.into(t);
+        tracks.push(t);
+    }
+    Json sections = Json::array();
+    for (const auto& [key, cnt] : bySection) {
+        Json s = Json::object();
+        s["label"] = key.second;
+        s["start_bar"] = Json(static_cast<std::int64_t>(key.first));
+        cnt.into(s);
+        sections.push(s);
+    }
+    Json out = Json::object();
+    out["by_track"] = tracks;
+    out["by_section"] = sections;
+    out["tracks"] = Json(static_cast<std::uint64_t>(d.tracks.size()));
+    out["chords"] = Json(static_cast<std::uint64_t>(d.chords.size()));
+    out["sections"] = Json(static_cast<std::uint64_t>(d.sections.size()));
+    out["locks"] = Json(static_cast<std::uint64_t>(d.locks.size()));
+    out["plan_changed"] = d.plan.has_value();
+    out["summary"] = d.summary();
+    return out;
+}
+
+// ---------------- the compile preview over a head ----------------
+struct Preview {
+    ws::RevisionEnvelope proposed;
+};
+
+bool isLockDiagnostic(const std::string& code) { return code.find(".locked") != std::string::npos; }
+
+// Compiles the checked plan over `head` exactly as ws::compilePlan does, without committing. A compile that would
+// change locked material is refused as ws.service.locked naming the lock; other compile errors as ws.plan.invalid.
+Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snapshot& head, std::uint64_t seed) {
+    auto loaded = orch::wb::loadPlan(plan.file.text, seed, &head.envelope.score);
+    if (!loaded.ok()) {
+        Json report = plan.report;
+        Json diags = report["diagnostics"];
+        std::optional<std::string> lock;
+        std::string first;
+        for (const auto& d : loaded.diagnostics) {
+            if (d.severity != mgl::Severity::Error) continue;
+            diags.push(diagnosticJson("compile", d.code, d.severity, d.location, d.path, d.message, d.hint));
+            if (first.empty()) first = d.code + ": " + d.message;
+            if (!lock && isLockDiagnostic(d.code)) lock = d.code + ": " + d.message;
+        }
+        report["diagnostics"] = diags;
+        inv.errorResult = report;
+        if (lock) return Result<Preview>::fail("ws.service.locked", "the plan would change locked material (" + *lock + "); nothing was written");
+        return Result<Preview>::fail("ws.plan.invalid", "the plan was not compiled: " + first + "; nothing was written");
+    }
+    auto st = orch::wb::planState(*loaded.composition);
+    if (!st.project) return Result<Preview>::fail("ws.plan.compile", "the compiled plan could not be read back; nothing was written");
+    auto env = ws::compiledEnvelope(head.envelope, st.project->plan, *loaded.composition);
+    if (!env.ok()) return Result<Preview>(env.error());
+    return Preview{std::move(env).take()};
+}
+
+std::uint64_t seedOf(const Invocation& inv) { return inv.seed.value_or(1); }
+
+// ---------------- handlers ----------------
+Result<Json> cmdPlanShow(Invocation& inv) {
+    auto snap = inv.params["revision"].isString() ? inv.service.snapshotAt(inv.params["revision"].asString()) : inv.service.snapshot(inv.branch());
+    if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)
+        return Result<Json>::fail("ws.service.revision", "malformed version id: " + snap.error().message);
+    if (!snap.ok()) return Result<Json>(snap.error());
+    const ws::PlanView v = ws::planViewOf(snap->envelope);
+    Json out = Json::object();
+    out["revision"] = snap->revision.id.str();
+    out["plan_state"] = std::string(ws::planStateName(v.state));
+    if (!v.planText.empty()) out["plan_text"] = v.planText;
+    if (!v.detachReason.empty()) out["detach_reason"] = v.detachReason;
+    return out;
+}
+
+Result<Json> cmdPlanLint(Invocation& inv) {
+    auto c = checkedPlan(inv);
+    if (!c.ok()) return Result<Json>(c.error());
+    return c->report;
+}
+
+Result<Json> cmdPlanDiff(Invocation& inv) {
+    auto c = checkedPlan(inv);
+    if (!c.ok()) return Result<Json>(c.error());
+    auto head = inv.service.snapshot(inv.branch());
+    if (!head.ok()) return Result<Json>(head.error());
+    const std::uint64_t seed = seedOf(inv);
+    auto p = preview(inv, c.value(), head.value(), seed);
+    if (!p.ok()) return Result<Json>(p.error());
+    auto enc = ws::encodeEnvelope(p->proposed);
+    if (!enc.ok()) return Result<Json>(enc.error());
+    Json out = Json::object();
+    out["file"] = c->file.name;
+    out["sha256"] = c->file.sha256;
+    out["seed"] = Json(seed);
+    out["from_hash"] = head->revision.envelopeHash;
+    out["to_hash"] = enc->contentHash();
+    out["music_hash"] = musicHash(p->proposed.score);
+    out["change"] = changeReport(head->envelope, p->proposed);
+    Json warnings = Json::array();
+    for (const auto& w : c->warnings) warnings.push(w);
+    out["warnings"] = warnings;
+    return out;
+}
+
+Result<Json> cmdPlanApply(Invocation& inv) {
+    auto c = checkedPlan(inv);
+    if (!c.ok()) return Result<Json>(c.error());
+    if (!inv.baseRevision && !inv.dryRun)
+        return Result<Json>::fail("studio.usage.base_revision",
+                                  "plan apply needs --base-revision <head revision> (the version you reviewed), or --dry-run; nothing was written");
+    auto bridge = ws::DocumentBridge::attach(inv.service, inv.branch());
+    if (!bridge.ok()) return Result<Json>(bridge.error());
+    const ws::Snapshot head = bridge->head();
+    // The studio's compile guard (MG-464): this command checks and previews in the same call, so the dry run is
+    // current; replacing music that did not come from the current plan needs the person's --replace.
+    ws::CompileGuardInput g;
+    g.planState = head.envelope.planState;
+    g.songHasNotes = hasNotes(head.envelope.score);
+    g.planValid = true;
+    g.dryRunCurrent = true;
+    g.confirmed = inv.params["replace"].isBool() && inv.params["replace"].asBool();
+    const auto decision = ws::compileGuard(g);
+    if (decision.outcome != ws::CompileGuardOutcome::Allowed)
+        return Result<Json>::fail("ws.plan.replace", decision.message + " Add --replace to replace the song's music with the plan's; nothing was written");
+    const std::uint64_t seed = seedOf(inv);
+    auto p = preview(inv, c.value(), head, seed);
+    if (!p.ok()) return Result<Json>(p.error());
+    ws::CompileRequest req;
+    req.source = c->file.text;
+    req.seed = seed;
+    req.baseToken = bridge->token();
+    req.label = "plan apply --mgl " + c->file.name + " (studio cli)";
+    auto committed = ws::compilePlan(bridge.value(), req);
+    if (!committed.ok()) return Result<Json>(committed.error());
+    auto snap = inv.service.snapshotAt(committed->revision.str());
+    if (!snap.ok()) return Result<Json>(snap.error());
+    Json out = Json::object();
+    out["file"] = c->file.name;
+    out["sha256"] = c->file.sha256;
+    out["seed"] = Json(seed);
+    out["revision"] = committed->revision.str();
+    out["token"] = committed->token.str();
+    out["sequence"] = Json(committed->sequence);
+    out["content_hash"] = snap->revision.envelopeHash;
+    out["score_hash"] = snap->revision.scoreHash;
+    out["music_hash"] = musicHash(snap->envelope.score);
+    out["plan_state"] = std::string(ws::planStateName(snap->envelope.planState));
+    out["versions"] = Json(committed->sequence - head.revision.sequence);
+    out["change"] = changeReport(head.envelope, snap->envelope);
+    Json warnings = Json::array();
+    for (const auto& w : c->warnings) warnings.push(w);
+    out["warnings"] = warnings;
+    return out;
+}
+
+// ---------------- catalog ----------------
+const char* kMglProp = R"js("mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)"})js";
+const char* kBranchProp = R"js("branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch name or id, default main"})js";
+
+const char* kDiagnosticItems = R"js({"type": "object", "required": ["source", "code", "severity", "line", "column", "path", "message", "hint"],
+    "properties": {"source": {"type": "string", "enum": ["parse", "validation", "lint", "compile"]}, "code": {"type": "string"},
+    "severity": {"type": "string", "enum": ["error", "warning", "note"]}, "line": {"type": "integer"}, "column": {"type": "integer"},
+    "path": {"type": "string"}, "message": {"type": "string"}, "hint": {"type": "string"}}})js";
+
+const char* kCountsProps = R"js("added": {"type": "integer"}, "removed": {"type": "integer"}, "modified": {"type": "integer"}, "moved": {"type": "integer"})js";
+
+std::string changeSchema() {
+    return std::string(R"js({"type": "object", "required": ["by_track", "by_section", "tracks", "chords", "sections", "locks", "plan_changed", "summary"],
+        "properties": {"by_track": {"type": "array", "items": {"type": "object", "required": ["track", "name", "added", "removed", "modified", "moved"],
+        "properties": {"track": {"type": "integer"}, "name": {"type": "string"}, )js") +
+           kCountsProps + R"js(}}}, "by_section": {"type": "array", "items": {"type": "object",
+        "required": ["label", "start_bar", "added", "removed", "modified", "moved"], "properties": {"label": {"type": "string"},
+        "start_bar": {"type": "integer"}, )js" +
+           kCountsProps + R"js(}}}, "tracks": {"type": "integer"}, "chords": {"type": "integer"}, "sections": {"type": "integer"},
+        "locks": {"type": "integer"}, "plan_changed": {"type": "boolean"}, "summary": {"type": "string"}}})js";
+}
+
+CatalogInfo info(const std::string& params, const std::string& output, const char* sideEffect, std::vector<CatalogExample> examples,
+                 const char* base) {
+    CatalogInfo c;
+    c.params = schemaOf(params.c_str());
+    c.output = schemaOf(output.c_str());
+    c.sideEffect = sideEffect;
+    c.baseRevision = base;
+    c.examples = std::move(examples);
+    return c;
+}
+
+std::string closed(const std::string& props, const std::string& required = "") {
+    return std::string(R"({"type": "object", "additionalProperties": false, )") + (required.empty() ? "" : "\"required\": [" + required + "], ") +
+           "\"properties\": {" + props + "}}";
+}
+
+bool alwaysWrites(const Json&) { return true; }
+
+void add(Registry& r, std::string name, std::string summary, bool writes, Handler h, CatalogInfo c, bool songOptional = false) {
+    CommandRow row{std::move(name), std::move(summary), writes ? std::function<bool(const Json&)>(alwaysWrites) : nullptr, false,
+                   {0, 1, 2, 3, 4, 5, 7}, std::move(h)};
+    row.catalog = std::move(c);
+    row.songOptional = songOptional;
+    r.add(std::move(row));
+}
+
+}  // namespace
+
+void addPlanCommands(Registry& r) {
+    const std::string branch = kBranchProp;
+    const std::string mgl = kMglProp;
+    const std::string lintOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "errors", "warnings", "diagnostics",
+        "lint_rules_run", "lint_rules_skipped"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"},
+        "errors": {"type": "integer"}, "warnings": {"type": "integer"}, "diagnostics": {"type": "array", "items": )js") +
+                                   kDiagnosticItems + R"js(}, "lint_rules_run": {"type": "array", "items": {"type": "string"}},
+        "lint_rules_skipped": {"type": "array", "items": {"type": "object", "required": ["rule", "reason"],
+        "properties": {"rule": {"type": "string"}, "reason": {"type": "string"}}}}}})js";
+
+    add(r, "plan show", "plan state (none | attached | detached), canonical plan text and detach reason of the head or --revision", false,
+        cmdPlanShow,
+        info(closed(branch + R"js(, "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "revision id"})js"),
+             R"js({"type": "object", "required": ["revision", "plan_state"], "properties": {"revision": {"type": "string"},
+                "plan_state": {"type": "string", "enum": ["none", "attached", "detached"]}, "plan_text": {"type": "string"},
+                "detach_reason": {"type": "string"}}})js",
+             "read", {{{"studio", "plan", "show", "--input", "{song}", "--json"}, 0, "the plan of the head of main"}}, "optional"));
+
+    add(r, "plan lint", "parse, validation and lint findings of --mgl FILE with locations and fix hints (no song needed; errors exit 4 or 5)",
+        false, cmdPlanLint,
+        info(closed(mgl, "\"mgl\""), lintOutput, "read",
+             {{{"studio", "plan", "lint", "--mgl", "{song}", "--json"}, 5,
+               "lint a plan file: a lint error (here the reference plan's BASS register outside its role gate) exits 5 with the located findings"}}, "none"),
+        true);
+
+    const std::string diffOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "from_hash", "to_hash",
+        "music_hash", "change", "warnings"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"},
+        "from_hash": {"type": "string"}, "to_hash": {"type": "string"}, "music_hash": {"type": "string"}, "change": )js") +
+                                   changeSchema() + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
+    add(r, "plan diff", "how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing", false,
+        cmdPlanDiff,
+        info(closed(branch + ", " + mgl, "\"mgl\""), diffOutput, "read",
+             {{{"studio", "plan", "diff", "--mgl", "{song}", "--input", "{song}", "--json"}, 5,
+               "a plan with a lint error is refused before any compile (exit 5); a clean plan prints the change by track and section"}},
+             "optional"));
+
+    const std::string applyOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "revision", "token",
+        "sequence", "content_hash", "score_hash", "music_hash", "plan_state", "versions", "change", "warnings"], "properties": {
+        "file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"}, "revision": {"type": "string"},
+        "token": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"},
+        "music_hash": {"type": "string"}, "plan_state": {"type": "string"}, "versions": {"type": "integer"}, "change": )js") +
+                                    changeSchema() + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
+    add(r, "plan apply",
+        "check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not "
+        "from the current plan)",
+        true, cmdPlanApply,
+        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"})js",
+                    "\"mgl\""),
+             applyOutput, "write",
+             {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 5,
+               "dry run on a copy: a plan with a lint error is refused (exit 5) and nothing is written"}},
+             "required"));
+}
+
+}  // namespace mg::studio

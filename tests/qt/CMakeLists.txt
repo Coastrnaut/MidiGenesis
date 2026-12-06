@@ -202,6 +202,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(gui.r6_connect_${_mg828_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-730 (R6-199) ux.r6_metric_tooltip: the Compare metrics view shows each metric's registry card text as the first
+    # tooltip line, its accessible description and, on keyboard row moves, the status line (offscreen, scripted MOCK).
+    mg_test_program(mg_studio_tests test_r6_metric_tooltip ${CMAKE_CURRENT_SOURCE_DIR}/r6/metric_cards/test_metric_tooltip.cpp)
+    target_link_libraries(test_r6_metric_tooltip PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+    set_target_properties(test_r6_metric_tooltip PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_r6_metric_tooltip)
+    add_test(NAME ux.r6_metric_tooltip COMMAND mg_studio_tests test_r6_metric_tooltip)
+    set_tests_properties(ux.r6_metric_tooltip PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-832 (R6-256, RP-178 F5-02): composer Cancel and close stop the provider request in flight within 2 s (scripted
     # slow provider, offscreen, no network). Named test gui.r6_composer_cancel_stops_request.
     mg_test_program(mg_studio_tests test_r6_composer_cancel_stops_request ${CMAKE_CURRENT_SOURCE_DIR}/r6/provider_cancel/test_composer_cancel_stops_request.cpp)
@@ -250,6 +259,9 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     # MG-512: suites that start the studio window and drive its single transport run serially.
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
+    # test_studio failed under parallel load and passed on the rerun (chore 2026-12-05): serial already, so an explicit
+    # wider bound for its window starts under machine-wide load (other slots and gates).
+    set_tests_properties(test_studio PROPERTIES TIMEOUT 900)
 
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
 

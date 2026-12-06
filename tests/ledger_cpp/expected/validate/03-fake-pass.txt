@@ -1,0 +1,6 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-002: pass without checks (fake pass)
+ERROR MG-002: pass without native-windows evidence (mock-only cannot pass)
+2 violation(s)

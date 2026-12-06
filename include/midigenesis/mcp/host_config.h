@@ -1,6 +1,6 @@
 #pragma once
 // MCP host configuration generator (MG-198). Contract: specs/198-mg-198-mcp-host-configuration/contracts/host-config.md; user
-// guide: docs/mcp/host-configuration.md. Builds copy-pasteable registration text for Claude Code (`claude mcp add` command and a
+// guide: docs/mcp/README.md (full original docs/lab/reference/mcp/host-configuration.md). Builds copy-pasteable registration text for Claude Code (`claude mcp add` command and a
 // `.mcp.json` document) and Claude Desktop (`claude_desktop_config.json` document) from an absolute executable path, workspace
 // roots and launch grants, plus the host-side tool names (`mcp__<server>__<tool>`, dots replaced by underscores) and a read-only
 // allow-list derived from the registry. Pure text generation: no Qt, no I/O, never edits a host configuration file.

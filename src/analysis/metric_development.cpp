@@ -7,10 +7,14 @@
 // score). Independent implementation; Qt-free.
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <numeric>
 #include <map>
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/analysis/development_detector.h"
 
 namespace mg::analysis {
 
@@ -195,5 +199,299 @@ std::vector<Tick> motifReturnTicks(const Composition& c) {
 }
 
 std::vector<MetricValue> computeDevelopmentDescriptors(const Composition& c) { return detail::computeDevelopmentMetrics(c); }
+
+// ---- MG-680 (R6-016): development detector ----
+// Query-by-motif over the top voice (R6-018 rule: first pitched Lead-role track, else the pitched track with the highest
+// mean pitch; highest note per onset). Integer tick arithmetic only. Types and thresholds: see development_detector.h
+// and specs/680-mg-680-development-detector (FR-003, FR-004).
+namespace {
+
+bool devPitched(const Track& t) {
+    return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != kPercussionChannel && !t.notes.empty();
+}
+
+int devTopVoice(const Composition& c) {
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        if (devPitched(c.tracks[i]) && c.tracks[i].role == TrackRole::Lead) return static_cast<int>(i);
+    int best = -1;
+    auto mean = [](const Track& t) {
+        std::int64_t s = 0;
+        for (const auto& n : t.notes) s += n.pitch;
+        return static_cast<double>(s) / static_cast<double>(t.notes.size());
+    };
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        if (devPitched(c.tracks[i]) && (best < 0 || mean(c.tracks[i]) > mean(c.tracks[static_cast<std::size_t>(best)]))) best = static_cast<int>(i);
+    return best;
+}
+
+std::vector<Note> devSkyline(const std::vector<Note>& notes) {
+    std::map<Tick, Note> top;
+    for (const auto& n : notes) {
+        if (n.duration <= 0) continue;
+        auto it = top.find(n.start);
+        if (it == top.end() || n.pitch > it->second.pitch) top[n.start] = n;
+    }
+    std::vector<Note> out;
+    for (auto& [s, n] : top) out.push_back(n);
+    return out;
+}
+
+std::string devChordAt(const Composition& c, Tick t) {
+    for (const auto& ch : c.chords)
+        if (ch.start <= t && t < ch.start + ch.duration) return ch.symbol;
+    return {};
+}
+
+int devRank(const std::string& type) {
+    const auto& t = developmentTypes();
+    return static_cast<int>(std::find(t.begin(), t.end(), type) - t.begin());
+}
+
+struct Cand {
+    DevelopmentOccurrence occ;
+    int rank = 0;
+};
+
+}  // namespace
+
+const std::vector<std::string>& developmentTypes() {
+    static const std::vector<std::string> t = {"exact", "reharmonised", "transposed", "augmented", "diminished", "varied", "re_rhythmed", "fragmented"};
+    return t;
+}
+
+Result<DevelopmentReport> detectDevelopments(const Composition& c, const std::vector<Note>& motifIn, const DevelopmentOptions& opt) {
+    const std::vector<Note> M = devSkyline(motifIn);
+    if (static_cast<int>(M.size()) < kDevelopmentMinMotifNotes || static_cast<int>(M.size()) > kDevelopmentMaxMotifNotes)
+        return Result<DevelopmentReport>::fail("development.bad_motif", "motif needs " + std::to_string(kDevelopmentMinMotifNotes) + ".." +
+                                                                            std::to_string(kDevelopmentMaxMotifNotes) + " notes (one per onset), got " +
+                                                                            std::to_string(M.size()));
+    const int top = devTopVoice(c);
+    if (top < 0) return Result<DevelopmentReport>::fail("development.no_top_voice", "no pitched track");
+    const Track& tr = c.tracks[static_cast<std::size_t>(top)];
+    const std::vector<Note> S = devSkyline(tr.notes);
+    const std::size_t n = M.size();
+    const int ppq = c.timeMap.ppq();
+    const Tick tolOn = opt.onsetToleranceDiv > 0 ? ppq / opt.onsetToleranceDiv : 0;
+
+    DevelopmentReport rep;
+    rep.trackIndex = top;
+    rep.track = tr.name;
+    rep.trackId = static_cast<std::int64_t>(tr.id);
+    rep.motifNotes = static_cast<int>(n);
+    rep.motifStart = M.front().start;
+    rep.motifEnd = 0;
+    for (const auto& m : M) rep.motifEnd = std::max(rep.motifEnd, m.end());
+    rep.onsetToleranceTicks = static_cast<int>(tolOn);
+
+    std::vector<Tick> q(n);
+    for (std::size_t k = 0; k < n; ++k) q[k] = M[k].start - M[0].start;
+
+    auto make = [&](const std::string& type, std::size_t from, std::size_t to /*inclusive*/, int semis, int matched) {
+        Cand cd;
+        DevelopmentOccurrence& o = cd.occ;
+        o.type = type;
+        o.track = tr.name;
+        o.trackId = rep.trackId;
+        o.startTick = S[from].start;
+        o.endTick = 0;
+        for (std::size_t j = from; j <= to; ++j) o.endTick = std::max(o.endTick, S[j].end());
+        o.semitones = semis;
+        o.matchedNotes = matched;
+        o.motifNotes = static_cast<int>(n);
+        cd.rank = devRank(type);
+        return cd;
+    };
+
+    std::vector<Cand> cands;
+    for (std::size_t i = 0; i < S.size(); ++i) {
+        const int s = S[i].pitch - M[0].pitch;
+        bool full = false;
+        // Full-length: n consecutive line notes with the motif's intervals.
+        if (i + n <= S.size()) {
+            bool pitches = true;
+            for (std::size_t k = 0; k < n && pitches; ++k) pitches = S[i + k].pitch - M[k].pitch == s;
+            if (pitches) {
+                full = true;
+                std::vector<Tick> r(n);
+                for (std::size_t k = 0; k < n; ++k) r[k] = S[i + k].start - S[i].start;
+                bool same = true;
+                for (std::size_t k = 0; k < n && same; ++k) same = r[k] == q[k] && S[i + k].duration == M[k].duration;
+                std::string type;
+                std::string ratio;
+                if (same) {
+                    if (s != 0) type = "transposed";
+                    else {
+                        bool chordsSame = true;
+                        for (std::size_t k = 0; k < n && chordsSame; ++k) chordsSame = devChordAt(c, S[i + k].start) == devChordAt(c, M[k].start);
+                        type = chordsSame ? "exact" : "reharmonised";
+                    }
+                } else {
+                    // Constant stretch num/den (den <= stretchMaxDen) of every onset offset and of the end of the last note.
+                    const Tick endOcc = r[n - 1] + S[i + n - 1].duration, endMot = q[n - 1] + M[n - 1].duration;
+                    const Tick tol = opt.stretchTickTolerance;
+                    int bestNum = 0, bestDen = 0;
+                    for (int den = 1; den <= opt.stretchMaxDen && bestDen == 0; ++den)
+                        for (int num = 1; num <= opt.maxStretch.num * den; ++num) {
+                            if (num == den || std::gcd(num, den) != 1) continue;
+                            if (static_cast<std::int64_t>(num) * opt.minStretch.den < static_cast<std::int64_t>(opt.minStretch.num) * den) continue;
+                            if (static_cast<std::int64_t>(num) * opt.maxStretch.den > static_cast<std::int64_t>(opt.maxStretch.num) * den) continue;
+                            bool fits = std::llabs(endOcc * den - endMot * num) <= tol * den;
+                            for (std::size_t k = 1; k < n && fits; ++k) fits = std::llabs(r[k] * den - q[k] * num) <= tol * den;
+                            if (fits) { bestNum = num; bestDen = den; break; }
+                        }
+                    if (bestDen > 0) {
+                        type = bestNum > bestDen ? "augmented" : "diminished";
+                        ratio = std::to_string(bestNum) + "/" + std::to_string(bestDen);
+                    } else type = "re_rhythmed";
+                }
+                Cand cd = make(type, i, i + n - 1, s, static_cast<int>(n));
+                cd.occ.ratio = ratio;
+                cands.push_back(cd);
+            }
+        }
+        // Varied: every motif note in order, at most maxAddedPerNote added notes before each, onsets within tolerance.
+        if (opt.maxAddedPerNote > 0) {
+            std::size_t j = i;
+            int added = 0;
+            bool ok = true;
+            for (std::size_t k = 1; k < n && ok; ++k) {
+                ok = false;
+                for (int skip = 0; skip <= opt.maxAddedPerNote; ++skip) {
+                    const std::size_t x = j + 1 + static_cast<std::size_t>(skip);
+                    if (x >= S.size()) break;
+                    if (S[x].pitch - M[k].pitch == s && std::llabs((S[x].start - S[i].start) - q[k]) <= tolOn) {
+                        added += skip;
+                        j = x;
+                        ok = true;
+                        break;
+                    }
+                }
+            }
+            std::size_t from = i;
+            if (ok && i > 0 && S[i - 1].start >= S[i].start - tolOn && S[i - 1].end() <= S[i].start) {  // grace before the first note
+                ++added;
+                from = i - 1;
+            }
+            if (ok && added > 0) {
+                Cand cd = make("varied", from, j, s, static_cast<int>(n));
+                cd.occ.addedNotes = added;
+                cands.push_back(cd);
+            }
+        }
+        // Fragmented: longest contiguous run of >= minFragmentNotes and < n motif notes, same intervals and rhythm.
+        if (!full) {
+            std::size_t bestM = 0, bestO = 0;
+            int bestS = 0;
+            for (std::size_t o = 0; o + 1 < n; ++o) {
+                const int so = S[i].pitch - M[o].pitch;
+                if (S[i].duration != M[o].duration) continue;
+                std::size_t m = 1;
+                while (o + m < n && i + m < S.size() && S[i + m].pitch - M[o + m].pitch == so &&
+                       S[i + m].start - S[i].start == M[o + m].start - M[o].start && S[i + m].duration == M[o + m].duration)
+                    ++m;
+                if (m > bestM) { bestM = m; bestO = o; bestS = so; }
+            }
+            if (static_cast<int>(bestM) >= opt.minFragmentNotes && bestM < n) {
+                Cand cd = make("fragmented", i, i + bestM - 1, bestS, static_cast<int>(bestM));
+                cd.occ.keptNotes = static_cast<int>(bestM);
+                cd.occ.motifOffset = static_cast<int>(bestO);
+                cands.push_back(cd);
+            }
+        }
+    }
+
+    // Source: the exact occurrence at the motif's own onset; drop everything else overlapping the source span.
+    std::vector<Cand> kept;
+    for (auto& cd : cands) {
+        const bool overlapsSource = cd.occ.startTick < rep.motifEnd && cd.occ.endTick > rep.motifStart;
+        if (!overlapsSource) { kept.push_back(cd); continue; }
+        if (cd.occ.type == "exact" && cd.occ.startTick == rep.motifStart && cd.occ.semitones == 0) {
+            cd.occ.source = true;
+            cd.rank = -1;
+            kept.push_back(cd);
+        }
+    }
+    // Overlaps: more matched motif notes, then type precedence, then earlier start.
+    std::stable_sort(kept.begin(), kept.end(), [](const Cand& a, const Cand& b) {
+        if (a.occ.matchedNotes != b.occ.matchedNotes) return a.occ.matchedNotes > b.occ.matchedNotes;
+        if (a.rank != b.rank) return a.rank < b.rank;
+        return a.occ.startTick < b.occ.startTick;
+    });
+    for (const auto& cd : kept) {
+        auto clash = std::find_if(rep.occurrences.begin(), rep.occurrences.end(), [&](const DevelopmentOccurrence& o) {
+            return cd.occ.startTick < o.endTick && cd.occ.endTick > o.startTick; });
+        if (clash == rep.occurrences.end()) rep.occurrences.push_back(cd.occ);
+        else if (!clash->source) clash->alternatives.push_back({cd.occ.type, cd.occ.startTick, cd.occ.endTick, cd.occ.semitones, cd.occ.matchedNotes});
+    }
+    for (auto& o : rep.occurrences)
+        std::stable_sort(o.alternatives.begin(), o.alternatives.end(), [](const DevelopmentAlternative& a, const DevelopmentAlternative& b) {
+            return a.startTick != b.startTick ? a.startTick < b.startTick : devRank(a.type) < devRank(b.type); });
+    std::sort(rep.occurrences.begin(), rep.occurrences.end(), [](const DevelopmentOccurrence& a, const DevelopmentOccurrence& b) {
+        return a.startTick < b.startTick; });
+    for (auto& o : rep.occurrences) {
+        const auto p = c.timeMap.positionAt(o.startTick);
+        o.bar = p.bar + 1;
+        o.beat = p.beat + 1;
+        o.barLast = c.timeMap.positionAt(std::max<Tick>(o.startTick, o.endTick - 1)).bar + 1;
+    }
+    return rep;
+}
+
+Json developmentReportJson(const DevelopmentReport& r, const DevelopmentOptions& opt) {
+    Json j = Json::object();
+    j["schema"] = kDevelopmentReportSchema;
+    j["track"] = r.track;
+    j["track_id"] = r.trackId;
+    Json m = Json::object();
+    m["notes"] = r.motifNotes;
+    m["start_tick"] = static_cast<std::int64_t>(r.motifStart);
+    m["end_tick"] = static_cast<std::int64_t>(r.motifEnd);
+    j["motif"] = m;
+    Json o = Json::object();
+    o["min_fragment_notes"] = opt.minFragmentNotes;
+    o["onset_tolerance_ticks"] = r.onsetToleranceTicks;
+    o["max_added_per_note"] = opt.maxAddedPerNote;
+    o["stretch_max_den"] = opt.stretchMaxDen;
+    o["min_stretch"] = std::to_string(opt.minStretch.num) + "/" + std::to_string(opt.minStretch.den);
+    o["max_stretch"] = std::to_string(opt.maxStretch.num) + "/" + std::to_string(opt.maxStretch.den);
+    o["stretch_tick_tolerance"] = opt.stretchTickTolerance;
+    j["options"] = o;
+    Json occs = Json::array();
+    for (const auto& x : r.occurrences) {
+        Json e = Json::object();
+        e["type"] = x.type;
+        e["source"] = x.source;
+        e["track"] = x.track;
+        e["track_id"] = x.trackId;
+        e["bar"] = x.bar;
+        e["beat"] = x.beat;
+        e["bar_last"] = x.barLast;
+        e["start_tick"] = static_cast<std::int64_t>(x.startTick);
+        e["end_tick"] = static_cast<std::int64_t>(x.endTick);
+        e["semitones"] = x.semitones;
+        e["matched_notes"] = x.matchedNotes;
+        e["motif_notes"] = x.motifNotes;
+        if (x.type == "augmented" || x.type == "diminished") e["ratio"] = x.ratio;
+        if (x.type == "varied") e["added_notes"] = x.addedNotes;
+        if (x.type == "fragmented") {
+            e["kept_notes"] = x.keptNotes;
+            e["motif_offset"] = x.motifOffset;
+        }
+        Json alts = Json::array();
+        for (const auto& a : x.alternatives) {
+            Json aj = Json::object();
+            aj["type"] = a.type;
+            aj["start_tick"] = static_cast<std::int64_t>(a.startTick);
+            aj["end_tick"] = static_cast<std::int64_t>(a.endTick);
+            aj["semitones"] = a.semitones;
+            aj["matched_notes"] = a.matchedNotes;
+            alts.push(aj);
+        }
+        e["alternatives"] = alts;
+        occs.push(e);
+    }
+    j["occurrences"] = occs;
+    return j;
+}
 
 }  // namespace mg::analysis

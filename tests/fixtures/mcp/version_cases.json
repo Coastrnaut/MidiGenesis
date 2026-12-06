@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.mcp-version-cases",
   "version": 1,
-  "note": "MG-182 oracle. Client message shapes adapted from the official MCP examples (modelcontextprotocol.io, accessed 2026-11-30): 2026-07-28 basic/index _meta example, server/discover request, versioning UnsupportedProtocolVersionError example; 2025-11-25 lifecycle initialize example. Expected outcomes follow docs/mcp/protocol.md.",
+  "note": "MG-182 oracle. Client message shapes adapted from the official MCP examples (modelcontextprotocol.io, accessed 2026-11-30): 2026-07-28 basic/index _meta example, server/discover request, versioning UnsupportedProtocolVersionError example; 2025-11-25 lifecycle initialize example. Expected outcomes follow docs/lab/reference/mcp/protocol.md.",
   "supported": ["2026-07-28", "2025-11-25"],
   "cases": [
     {"name": "modern discover at 2026-07-28", "kind": "modern",

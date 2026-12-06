@@ -111,7 +111,9 @@ private slots:
             t.start();
             auto r = FluidSynthLibrary::load(d.filePath(name));
             QCOMPARE(QString::fromStdString(r.error().code), QString("fluidsynth.load_failed"));
-            QVERIFY(t.elapsed() < 5000);  // typed error, never a blocking system dialog
+            // typed error, never a blocking system dialog (that would never return); 30 s, not 5 s, tolerates a loaded
+            // machine (chore 2026-12-05: the 5 s bound failed under parallel load)
+            QVERIFY(t.elapsed() < 30000);
         }
         auto inc = FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH_INCOMPLETE);
         QCOMPARE(QString::fromStdString(inc.error().code), QString("fluidsynth.entry_points_missing"));

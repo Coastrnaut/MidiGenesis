@@ -2,13 +2,13 @@
 
 The owner approved Round 5 (full songs and albums with Claude and Qwen) in chat ("approve round 5") with the plan
 `docs/lab/engineering/rounds/round5/round5-plan.md` (MG-612..MG-643). Baseline
-[9c03341](https://github.com/Coastrnaut/MidiGenesis/commit/52df08b1b2bd600f575e106e574e605f1cc2ab13): 611 records
+[52df08b](https://github.com/Coastrnaut/MidiGenesis/commit/52df08b1b2bd600f575e106e574e605f1cc2ab13): 611 records
 (MG-001..MG-611, the Round 4 owner amendment MG-611 included), 609 pass, 2 blocked (owner holds MG-010 and MG-135).
 
 ## What MG-612 changed
 
 - The Round 4 AutoCreator is archived byte for byte as `docs/lab/engineering/rounds/archive/autocreator-round4.md` (same committed blob as
-  `autocreator.md` at 9c03341, which is also the blob at the owner's later plan commit 37ce057). The root
+  `autocreator.md` at 52df08b, which is also the blob at the owner's later plan commit 149f07e). The root
   `autocreator.md` is now the Round 5 specification: owner decisions, baseline, design principles, the cumulative
   rules still in force (with the Round 4 additions: online-offer default, one-step connection, role tool sets,
   workspace layout), gate targets, the feature index and the 32 owner entries with their Spec Kit prompts. Only the

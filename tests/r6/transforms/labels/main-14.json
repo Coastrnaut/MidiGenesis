@@ -1,0 +1,4199 @@
+{
+ "compile_seed": 20261203,
+ "generator_version": 1,
+ "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+ "plantings": [
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 18,
+     "beat": 1,
+     "end_tick": 25920,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 75,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 73,
+       "role": "motif",
+       "start": 21600,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 78,
+       "role": "motif",
+       "start": 24480,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 20160,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "267ad4ac463702c2a67cfc86e9cd66a29f9877982b142b5c539b1fe4f8562b98",
+   "params": {
+    "semitones": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262217,
+   "song": "main-14",
+   "source": {
+    "bar": 10,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 18720,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 12960,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 18,
+     "beat": 1,
+     "end_tick": 25920,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 77,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 75,
+       "role": "motif",
+       "start": 21600,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 80,
+       "role": "motif",
+       "start": 24480,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 20160,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "a35c30a6522f1a0bbf962da199f2e3545f3f384e8287bccf2dd42c4f7be4bbe8",
+   "params": {
+    "semitones": 4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262217,
+   "song": "main-14",
+   "source": {
+    "bar": 10,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 18720,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 12960,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 18,
+     "beat": 1,
+     "end_tick": 25920,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 78,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 21600,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 81,
+       "role": "motif",
+       "start": 24480,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 20160,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "28df534b5e5f9fcd5f61d28cdfb275a165028aae1cb758ac6f44be7b74e73cbc",
+   "params": {
+    "semitones": 5
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262217,
+   "song": "main-14",
+   "source": {
+    "bar": 10,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 18720,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 12960,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 18,
+     "beat": 1,
+     "end_tick": 25920,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 80,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 78,
+       "role": "motif",
+       "start": 21600,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 83,
+       "role": "motif",
+       "start": 24480,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 20160,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "7500cee10d07b625bac58e3b42a230f317c5e876be19fe8bd8aa8236d7cb71c8",
+   "params": {
+    "semitones": 7
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262217,
+   "song": "main-14",
+   "source": {
+    "bar": 10,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 18720,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 12960,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 34560,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 87
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 24,
+     "bar_last": 27,
+     "beat": 1,
+     "end_tick": 38400,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 34560,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 73,
+       "role": "motif",
+       "start": 35520,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 36960,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 33120,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "31583d7acda5813afb4685655ac5e7a501f5fbaba474243f8d5c54c17aa09a06",
+   "params": {
+    "changed": 1,
+    "fraction": "1/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263217,
+   "song": "main-14",
+   "source": {
+    "bar": 20,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 33120,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 31680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 27360,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 15600,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 73,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 14160,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 11520,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "34e42cc1aeb8eb4352ee946d84923af06dfb381ab9846c72218a748cc5235ccb",
+   "params": {
+    "changed": 2,
+    "fraction": "2/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263217,
+   "song": "main-14",
+   "source": {
+    "bar": 20,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 33120,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 31680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 27360,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 14640,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 73,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 14160,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 11520,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "b7b1f898726219f9e44f31da60e76d421cbb037daad916f940ca000b37255466",
+   "params": {
+    "changed": 3,
+    "fraction": "3/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263217,
+   "song": "main-14",
+   "source": {
+    "bar": 20,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 33120,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 31680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 27360,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 14640,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 73,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 14160,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 11520,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "b7b1f898726219f9e44f31da60e76d421cbb037daad916f940ca000b37255466",
+   "params": {
+    "changed": 3,
+    "fraction": "4/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263217,
+   "song": "main-14",
+   "source": {
+    "bar": 20,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 33120,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 31680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 27360,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 31680,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 21,
+     "bar_last": 24,
+     "beat": 1,
+     "end_tick": 34560,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 75,
+       "role": "ornament",
+       "start": 28800,
+       "velocity": 89
+      },
+      {
+       "duration": 360,
+       "pitch": 73,
+       "role": "motif",
+       "start": 28920,
+       "velocity": 89
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 30240,
+       "velocity": 87
+      },
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 33120,
+       "velocity": 84
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 28800,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "3bb21f925848feb41404f58845da59ce896763d14fa1c71bd20dc1d05e30aa75",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264217,
+   "song": "main-14",
+   "source": {
+    "bar": 26,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 41760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 40320,
+      "velocity": 84
+     }
+    ],
+    "start_tick": 36000,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 31680,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 21,
+     "bar_last": 24,
+     "beat": 1,
+     "end_tick": 34560,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 75,
+       "role": "ornament",
+       "start": 28800,
+       "velocity": 89
+      },
+      {
+       "duration": 360,
+       "pitch": 73,
+       "role": "motif",
+       "start": 28920,
+       "velocity": 89
+      },
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 30240,
+       "velocity": 87
+      },
+      {
+       "duration": 1320,
+       "pitch": 71,
+       "role": "motif",
+       "start": 30360,
+       "velocity": 87
+      },
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 33120,
+       "velocity": 84
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 28800,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "196d7550a575365755b957ce43f22645daa6aaecee0d39053fff220cb77ac85f",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264217,
+   "song": "main-14",
+   "source": {
+    "bar": 26,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 41760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 40320,
+      "velocity": 84
+     }
+    ],
+    "start_tick": 36000,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 31680,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 21,
+     "bar_last": 24,
+     "beat": 1,
+     "end_tick": 34560,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 75,
+       "role": "ornament",
+       "start": 28800,
+       "velocity": 89
+      },
+      {
+       "duration": 360,
+       "pitch": 73,
+       "role": "motif",
+       "start": 28920,
+       "velocity": 89
+      },
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 30240,
+       "velocity": 87
+      },
+      {
+       "duration": 1320,
+       "pitch": 71,
+       "role": "motif",
+       "start": 30360,
+       "velocity": 87
+      },
+      {
+       "duration": 120,
+       "pitch": 78,
+       "role": "ornament",
+       "start": 33120,
+       "velocity": 84
+      },
+      {
+       "duration": 1320,
+       "pitch": 76,
+       "role": "motif",
+       "start": 33240,
+       "velocity": 84
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 28800,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "17de9396cefbba1165c0854381f560feee3a8007a4cc2f2ca815c633ee37a0c5",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 3
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264217,
+   "song": "main-14",
+   "source": {
+    "bar": 26,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 41760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 40320,
+      "velocity": 84
+     }
+    ],
+    "start_tick": 36000,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "error": {
+    "code": "transform.no_source",
+    "message": "no top-voice window of 1, 2 or 4 bars with 3..16 notes"
+   },
+   "level": 4,
+   "seed": 20264217,
+   "status": "refused",
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 61
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 68
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1440,
+      "pitch": 39,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1440,
+      "pitch": 66,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch": 75,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch": 61,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 12960,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 64,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 60
+      },
+      {
+       "duration": 480,
+       "pitch": 61,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 60
+      },
+      {
+       "duration": 1440,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 60
+      }
+     ],
+     "section": "OPENING",
+     "start_tick": 8640,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "85d1db32a1a4c59efb94b88bee978b811bf176cb82fd43df871bbb58cf5b2d86",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265217,
+   "song": "main-14",
+   "source": {
+    "bar": 13,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 23040,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 17280,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 61
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 68
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1440,
+      "pitch": 39,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1440,
+      "pitch": 66,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch": 75,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch": 61,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 12960,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 64,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 50
+      },
+      {
+       "duration": 480,
+       "pitch": 61,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 50
+      },
+      {
+       "duration": 1440,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 50
+      }
+     ],
+     "section": "OPENING",
+     "start_tick": 8640,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "f8aba0c05cea0b35ba7dce3ab40e227a9c4a0a357f7211214ffa2575167d8f57",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -10
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265217,
+   "song": "main-14",
+   "source": {
+    "bar": 13,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 23040,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 17280,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 61
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 68
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1440,
+      "pitch": 39,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1440,
+      "pitch": 66,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch": 75,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch": 61,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 12960,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 64,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 40
+      },
+      {
+       "duration": 480,
+       "pitch": 61,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 40
+      },
+      {
+       "duration": 1440,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 40
+      }
+     ],
+     "section": "OPENING",
+     "start_tick": 8640,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "8f6ba846548de8f820b77f49dea28b1a5dbaf9fc485f2b6beddf2f9037fa0fea",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -20
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265217,
+   "song": "main-14",
+   "source": {
+    "bar": 13,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 23040,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 17280,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 61
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 68
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1440,
+      "pitch": 39,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 1440,
+      "pitch": 59,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1440,
+      "pitch": 66,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch": 75,
+      "start": 10080,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 1440,
+      "pitch": 40,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch": 61,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 12960,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 64,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 30
+      },
+      {
+       "duration": 480,
+       "pitch": 61,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 30
+      },
+      {
+       "duration": 1440,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 30
+      }
+     ],
+     "section": "OPENING",
+     "start_tick": 8640,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "d2ad4f53b0a6aa0e64c1e30c0c0147519c113cd4c7f6580ba7ab042900bb7291",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -30
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265217,
+   "song": "main-14",
+   "source": {
+    "bar": 13,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 23040,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 17280,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "C#m",
+      "root_from": 1,
+      "root_to": 10,
+      "start": 17280,
+      "to": "A#m"
+     },
+     {
+      "duration": 1440,
+      "from": "A",
+      "root_from": 9,
+      "root_to": 6,
+      "start": 18720,
+      "to": "F#"
+     },
+     {
+      "duration": 1440,
+      "from": "E",
+      "root_from": 4,
+      "root_to": 1,
+      "start": 20160,
+      "to": "C#"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 41,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 68,
+      "pitch_to": 70,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 77,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 42,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 69,
+      "pitch_to": 70,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 78,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 41,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 61
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 59,
+      "pitch_to": 61,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 77,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 15,
+     "beat": 1,
+     "end_tick": 21600,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 17280,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 18720,
+       "velocity": 89
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 87
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 17280,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "6b7e6b6957bf3beefc099bb55d2e2a1745504e1d073dc3d259101c7e58e47615",
+   "params": {
+    "root_shift": 9,
+    "substitution": "relative"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266217,
+   "song": "main-14",
+   "source": {
+    "bar": 25,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     }
+    ],
+    "start_tick": 34560,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "C#m",
+      "root_from": 1,
+      "root_to": 5,
+      "start": 17280,
+      "to": "Fm"
+     },
+     {
+      "duration": 1440,
+      "from": "A",
+      "root_from": 9,
+      "root_to": 1,
+      "start": 18720,
+      "to": "C#"
+     },
+     {
+      "duration": 1440,
+      "from": "E",
+      "root_from": 4,
+      "root_to": 8,
+      "start": 20160,
+      "to": "G#"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 41,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 61,
+      "pitch_to": 60,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 55
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 77,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 41,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 69,
+      "pitch_to": 68,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 77,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 39,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 61
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 59,
+      "pitch_to": 60,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 75,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 17280,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 86
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 17520,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 87
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 17760,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 80
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 18000,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 80
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 18240,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 88
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 18480,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 89
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 20160,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 90
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 20400,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 20640,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 83
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 20880,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 86
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 21120,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 36,
+      "start": 21360,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 15,
+     "beat": 1,
+     "end_tick": 21600,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 17280,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 18720,
+       "velocity": 89
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 87
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 17280,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "9df4359e826c654abb8c72f64f92bee8fc069650bb0a1903ae0ad32e63abae06",
+   "params": {
+    "root_shift": 4,
+    "substitution": "mediant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266217,
+   "song": "main-14",
+   "source": {
+    "bar": 25,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     }
+    ],
+    "start_tick": 34560,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "C#m",
+      "root_from": 1,
+      "root_to": 6,
+      "start": 17280,
+      "to": "F#m"
+     },
+     {
+      "duration": 1440,
+      "from": "A",
+      "root_from": 9,
+      "root_to": 2,
+      "start": 18720,
+      "to": "D"
+     },
+     {
+      "duration": 1440,
+      "from": "E",
+      "root_from": 4,
+      "root_to": 9,
+      "start": 20160,
+      "to": "A"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 42,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 68,
+      "pitch_to": 69,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 78,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 38,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 61,
+      "pitch_to": 62,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 74,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 59,
+      "pitch_to": 57,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 68,
+      "pitch_to": 69,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 18720,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 90
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 18960,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 84
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 19200,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 87
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 19440,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 83
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 19680,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 19920,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 90
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 15,
+     "beat": 1,
+     "end_tick": 21600,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 17280,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 18720,
+       "velocity": 89
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 87
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 17280,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "9cbab1ca4abc7029204d19971db9c6c347933e4dd121fd6e79bd30ff91b63028",
+   "params": {
+    "root_shift": 5,
+    "substitution": "subdominant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266217,
+   "song": "main-14",
+   "source": {
+    "bar": 25,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     }
+    ],
+    "start_tick": 34560,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "C#m",
+      "root_from": 1,
+      "root_to": 7,
+      "start": 17280,
+      "to": "Gm"
+     },
+     {
+      "duration": 1440,
+      "from": "A",
+      "root_from": 9,
+      "root_to": 3,
+      "start": 18720,
+      "to": "D#"
+     },
+     {
+      "duration": 1440,
+      "from": "E",
+      "root_from": 4,
+      "root_to": 10,
+      "start": 20160,
+      "to": "A#"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 38,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 61,
+      "pitch_to": 62,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 55
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 68,
+      "pitch_to": 67,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 74,
+      "start": 17280,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 39,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 61,
+      "pitch_to": 63,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 69,
+      "pitch_to": 70,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 75,
+      "start": 18720,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 40,
+      "pitch_to": 41,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 61
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 59,
+      "pitch_to": 58,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 68,
+      "pitch_to": 70,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1440,
+      "pitch_from": 76,
+      "pitch_to": 77,
+      "start": 20160,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 17280,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 86
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 17520,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 87
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 17760,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 80
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 18000,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 80
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 18240,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 88
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 18480,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 89
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 39,
+      "start": 18720,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 90
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 39,
+      "start": 18960,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 84
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 39,
+      "start": 19200,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 87
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 39,
+      "start": 19440,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 83
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 39,
+      "start": 19680,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 39,
+      "start": 19920,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 90
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 20160,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 90
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 20400,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 20640,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 83
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 20880,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 86
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 21120,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     },
+     {
+      "duration": 225,
+      "pitch_from": 37,
+      "pitch_to": 38,
+      "start": 21360,
+      "track": "PULSE",
+      "track_id": 2,
+      "velocity": 91
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 15,
+     "beat": 1,
+     "end_tick": 21600,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 17280,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 18720,
+       "velocity": 89
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 87
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 17280,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "3ba1049398e1d337b5a4c6c58fa1a68849bbd9a8b7b24b1208e6922fa39e70e0",
+   "params": {
+    "root_shift": 6,
+    "substitution": "tritone"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266217,
+   "song": "main-14",
+   "source": {
+    "bar": 25,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     }
+    ],
+    "start_tick": 34560,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 10,
+     "beat": 1,
+     "end_tick": 13440,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 11520,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "3072eca3054e4729781d2499ad2fb771b921e3e3af5f80b221279c0a72c6a454",
+   "params": {
+    "keep": "3/4",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267217,
+   "song": "main-14",
+   "source": {
+    "bar": 15,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 20160,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 10,
+     "beat": 1,
+     "end_tick": 13440,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 11520,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "3072eca3054e4729781d2499ad2fb771b921e3e3af5f80b221279c0a72c6a454",
+   "params": {
+    "keep": "2/3",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267217,
+   "song": "main-14",
+   "source": {
+    "bar": 15,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 20160,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 10,
+     "beat": 1,
+     "end_tick": 13440,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 11520,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "3072eca3054e4729781d2499ad2fb771b921e3e3af5f80b221279c0a72c6a454",
+   "params": {
+    "keep": "1/2",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267217,
+   "song": "main-14",
+   "source": {
+    "bar": 15,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 20160,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 10,
+     "beat": 1,
+     "end_tick": 13440,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 76,
+       "role": "motif",
+       "start": 11520,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 90
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 11520,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "3072eca3054e4729781d2499ad2fb771b921e3e3af5f80b221279c0a72c6a454",
+   "params": {
+    "keep": "1/3",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267217,
+   "song": "main-14",
+   "source": {
+    "bar": 15,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 20160,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 12,
+     "beat": 1,
+     "end_tick": 17280,
+     "notes": [
+      {
+       "duration": 720,
+       "pitch": 73,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 89
+      },
+      {
+       "duration": 2160,
+       "pitch": 71,
+       "role": "motif",
+       "start": 10800,
+       "velocity": 87
+      },
+      {
+       "duration": 2160,
+       "pitch": 76,
+       "role": "motif",
+       "start": 15120,
+       "velocity": 84
+      }
+     ],
+     "section": "OPENING",
+     "start_tick": 8640,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "79481613d74eb93d6b61da1418820411ea1b35a29d0b60d4e29faefeaf9b36f4",
+   "params": {
+    "factor": "3/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268217,
+   "song": "main-14",
+   "source": {
+    "bar": 26,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 41760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 40320,
+      "velocity": 84
+     }
+    ],
+    "start_tick": 36000,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 25920,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 28800,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 30240,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 31680,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 73,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 89
+      },
+      {
+       "duration": 2880,
+       "pitch": 71,
+       "role": "motif",
+       "start": 23040,
+       "velocity": 87
+      },
+      {
+       "duration": 2880,
+       "pitch": 76,
+       "role": "motif",
+       "start": 28800,
+       "velocity": 84
+      }
+     ],
+     "section": "SWELL",
+     "start_tick": 20160,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "4c6cfe774d74842699248dcfd7883b5122cdc2d7a5a47ca479f1276ef1bcdf2e",
+   "params": {
+    "factor": "2/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268217,
+   "song": "main-14",
+   "source": {
+    "bar": 26,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 41760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 40320,
+      "velocity": 84
+     }
+    ],
+    "start_tick": 36000,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 3,
+     "bar_last": 12,
+     "beat": 1,
+     "end_tick": 17280,
+     "notes": [
+      {
+       "duration": 1200,
+       "pitch": 73,
+       "role": "motif",
+       "start": 2880,
+       "velocity": 89
+      },
+      {
+       "duration": 3600,
+       "pitch": 71,
+       "role": "motif",
+       "start": 6480,
+       "velocity": 87
+      },
+      {
+       "duration": 3600,
+       "pitch": 76,
+       "role": "motif",
+       "start": 13680,
+       "velocity": 84
+      }
+     ],
+     "section": "OPENING",
+     "start_tick": 2880,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "17d6b9d0a9008515c5322eb68db2773799ac29c3471e8592bd21c34736ffbdfb",
+   "params": {
+    "factor": "5/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268217,
+   "song": "main-14",
+   "source": {
+    "bar": 26,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 41760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 40320,
+      "velocity": 84
+     }
+    ],
+    "start_tick": 36000,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 11520,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 12960,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 14400,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 17280,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 18720,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 20160,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 23040,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 24480,
+      "track": "HIGH",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "763cf5b6b23ea5af6ef53b0e9f424fa9229f027e88c3ae9e3e708334b7a723ed",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 18,
+     "beat": 1,
+     "end_tick": 25920,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 73,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 89
+      },
+      {
+       "duration": 4320,
+       "pitch": 71,
+       "role": "motif",
+       "start": 12960,
+       "velocity": 87
+      },
+      {
+       "duration": 4320,
+       "pitch": 76,
+       "role": "motif",
+       "start": 21600,
+       "velocity": 84
+      }
+     ],
+     "section": "OPENING",
+     "start_tick": 8640,
+     "track": "HIGH",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "633478eb51d12cf8e8e90a43c77eff4a120e21f251ec931926654c482f8f8021",
+   "params": {
+    "factor": "3/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268217,
+   "song": "main-14",
+   "source": {
+    "bar": 26,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 41760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 73,
+      "start": 36000,
+      "velocity": 89
+     },
+     {
+      "duration": 1440,
+      "pitch": 71,
+      "start": 37440,
+      "velocity": 87
+     },
+     {
+      "duration": 1440,
+      "pitch": 76,
+      "start": 40320,
+      "velocity": 84
+     }
+    ],
+    "start_tick": 36000,
+    "track": "HIGH",
+    "track_id": 3
+   },
+   "transform": "augment"
+  }
+ ],
+ "schema": "midigenesis.r6.planted_set.v1",
+ "seed_list": "tests/fixtures/r6/main/planted-transform-seeds.json",
+ "song": "main-14",
+ "song_file": "tests/fixtures/r6/main/songs/main-14.mgl"
+}

@@ -1,0 +1,159 @@
+{
+  "harmonies": [
+    {
+      "bars": [
+        [
+          "F#m"
+        ],
+        [
+          "Bm7",
+          "E7"
+        ],
+        {
+          "bars": [
+            [
+              "A"
+            ],
+            [
+              "C#7/G#"
+            ]
+          ],
+          "repeat": 2
+        }
+      ],
+      "name": "verse_prog"
+    },
+    {
+      "bars": [
+        {
+          "bars": [
+            [
+              "F#m"
+            ],
+            {
+              "bars": [
+                [
+                  "D"
+                ]
+              ],
+              "repeat": 2
+            }
+          ],
+          "repeat": 3
+        }
+      ],
+      "name": "main"
+    }
+  ],
+  "key": {
+    "mode": "dorian",
+    "tonic": "F#"
+  },
+  "meters": [
+    {
+      "denominator": 4,
+      "numerator": 3
+    },
+    {
+      "bar": 9,
+      "denominator": 8,
+      "numerator": 7
+    }
+  ],
+  "mgl_version": 1,
+  "pickup": "1/4",
+  "ppq": 960,
+  "sections": [
+    {
+      "bars": 8,
+      "energy": 0.4,
+      "harmony": "verse_prog",
+      "name": "A",
+      "tension": 0.25,
+      "type": "verse"
+    },
+    {
+      "bars": 8,
+      "energy": 0.8,
+      "name": "B",
+      "type": "chorus"
+    }
+  ],
+  "tempos": [
+    {
+      "bpm": 90.0
+    },
+    {
+      "at": {
+        "bar": 9,
+        "beat": "5/2"
+      },
+      "bpm": 96.5
+    },
+    {
+      "at": {
+        "bar": 13
+      },
+      "bpm": 100.0
+    }
+  ],
+  "themes": [
+    {
+      "motif": [
+        "F#4",
+        "r",
+        "A4",
+        "C#5"
+      ],
+      "name": "BASE",
+      "rhythm": [
+        "1/8t3:2",
+        "1/8t3:2",
+        "1/8t3:2",
+        "1/4."
+      ]
+    },
+    {
+      "development": "retrograde_inversion",
+      "from": "BASE",
+      "name": "VAR"
+    }
+  ],
+  "title": "Time study",
+  "tracks": [
+    {
+      "channel": 2,
+      "engine": "bass_octave",
+      "follow": {
+        "kind": "harmony",
+        "target": "verse_prog"
+      },
+      "name": "BASS",
+      "program": 33,
+      "register": {
+        "high": "F#3",
+        "low": "F#1"
+      },
+      "role": "bass",
+      "sections": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "engine": "contour_arch",
+      "follow": {
+        "kind": "track",
+        "target": "BASS"
+      },
+      "name": "ECHO",
+      "params": {
+        "density": 2.5,
+        "rest": 0.2
+      },
+      "role": "lead",
+      "theme": "VAR",
+      "variation": 0.1
+    }
+  ]
+}

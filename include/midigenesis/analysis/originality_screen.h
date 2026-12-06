@@ -1,0 +1,53 @@
+#pragma once
+// MG-669 (R6-008): the near-literal originality screen as a product instrument. One report builder over the shipped
+// MG-085 `screenOriginality` (unchanged; this is its product caller, claims-code item 8, RP-168), used by the studio
+// command `studio screen`, the MCP tool `score.screen` and the bundle export (`originality_screen.json`). The report
+// always names the detector and its version, the threshold with its calibration status, and every compared source with
+// its label and declared provenance (stored here, since the engine corpus keeps fingerprints only), and states that it
+// is a near-literal screen, not a judgement of overlap risk or merit. Read-only, deterministic, offline, Qt-free.
+// Contract: specs/669-mg-669-originality-screen-as-a-product-command/contracts/screen.md.
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+
+namespace mg::analysis {
+
+inline constexpr const char* kScreenSchema = "midigenesis.originality_screen/1";
+inline constexpr const char* kScreenReferencesSchema = "midigenesis.screen_references/1";
+inline constexpr const char* kScreenDetectorName = "near_literal_ngram";
+inline constexpr const char* kScreenDetectorVersion = "mg-085/1";  // bump with any change to the MG-085 fingerprint
+inline constexpr int kScreenNgram = 6;
+inline constexpr double kScreenDefaultThreshold = 0.35;
+inline constexpr std::size_t kMaxScreenSources = 64;
+inline constexpr std::size_t kMaxScreenLabelBytes = 128;
+inline constexpr const char* kScreenStatement =
+    "Near-literal screen: it finds melodic n-grams that the song shares with the given reference sources only. It is "
+    "not a judgement of overlap risk or merit.";
+
+// One melodic line: the highest note at each onset of one pitched (not drum or percussion) track.
+struct ScreenLine {
+    std::string track;
+    std::vector<Note> melody;
+};
+
+struct ScreenSource {
+    std::string label;       // 1..128 bytes, unique within one screen
+    std::string provenance;  // "original" or "approved:<note>" (anything else is refused by the engine corpus)
+    Json identity;           // optional {file, sha256}; copied into the report when it is an object
+    std::vector<ScreenLine> lines;
+};
+
+// The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).
+std::vector<ScreenLine> screenLinesOf(const Composition& c);
+
+// The report (schema kScreenSchema). `callerThreshold`: false = the default 0.35, status "uncalibrated"; true = a
+// value given by the caller, status "caller_set". Outcome "hit" (max overlap >= threshold), "clear", or "not_screened"
+// (no sources). Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer
+// than 128 bytes or duplicate), screen.provenance (not original/approved:..., from the engine corpus rule).
+Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources,
+                                   double threshold = kScreenDefaultThreshold, bool callerThreshold = false);
+
+}  // namespace mg::analysis

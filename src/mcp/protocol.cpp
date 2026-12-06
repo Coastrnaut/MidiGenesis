@@ -1,4 +1,4 @@
-// MG-182 MCP protocol pin. Rules: docs/mcp/protocol.md and specs/182-mg-182-mcp-protocol-research/contracts/protocol.md.
+// MG-182 MCP protocol pin. Rules: docs/lab/reference/mcp/protocol.md and specs/182-mg-182-mcp-protocol-research/contracts/protocol.md.
 #include "midigenesis/mcp/protocol.h"
 
 namespace mg::mcp {

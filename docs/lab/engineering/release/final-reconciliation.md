@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `2b9c30374b`.
+**Result: incomplete** at revision `a4bc9bdfa5`.
 
 ## Release hold
 
@@ -104,7 +104,7 @@ Release hold: no tag, no release and no publication without the owner's separate
 
 | Feature | Scope | State | Note |
 |---|---|---|---|
-| MG-642 | approved real Claude and local Qwen song and album production run within a new owner spend cap | pass | Real production run 2026-12-03 (Claude claude-opus-5-5 + local Qwen qwen/qwen3.8-27b): first run held S5b on HTTP 400 (critic schema maxItems; fixed in 7aedb502), owner-cap retry recorded and sent once; brief done, exit 0, song exported (qwen/s1, judge orders consistent); Claude 0.93228 USD, committed 63.453581 -> 64.391127 of the 91.711733 hard cap |
+| MG-642 | approved real Claude and local Qwen song and album production run within a new owner spend cap | pass | Real production run 2026-12-03 (Claude claude-opus-5-5 + local Qwen qwen/qwen3.8-27b): first run held S5b on HTTP 400 (critic schema maxItems; fixed in 08241a1d), owner-cap retry recorded and sent once; brief done, exit 0, song exported (qwen/s1, judge orders consistent); Claude 0.93228 USD, committed 63.453581 -> 64.391127 of the 91.711733 hard cap |
 
 ### Owner hands-on checks
 
@@ -345,7 +345,7 @@ Round-1 passes whose recorded source revision predates the current history root:
 | MG-607 | approved real Claude and local Qwen connect run within the owner spend cap | pass | real-model | MG-607 real connect and AI song runs 2026-12-02/03: LM Studio Qwen3.8 27B detect and AI song (no charge); Claude claude-opus-5-5 paste-key connect (1 models request) and AI song (0.53 USD, 35 tool calls); cumulative Claude spend about 62.24 of the 71.71 USD cap |
 | MG-608 | owner Narrator checks | pending | - | - |
 | MG-609 | owner visual review of native screenshots | pending | - | - |
-| MG-642 | approved real Claude and local Qwen song and album production run within a new owner spend cap | pass | real-model | Real production run 2026-12-03 (Claude claude-opus-5-5 + local Qwen qwen/qwen3.8-27b): first run held S5b on HTTP 400 (critic schema maxItems; fixed in 7aedb502), owner-cap retry recorded and sent once; brief done, exit 0, song exported (qwen/s1, judge orders consistent); Claude 0.93228 USD, committed 63.453581 -> 64.391127 of the 91.711733 hard cap |
+| MG-642 | approved real Claude and local Qwen song and album production run within a new owner spend cap | pass | real-model | Real production run 2026-12-03 (Claude claude-opus-5-5 + local Qwen qwen/qwen3.8-27b): first run held S5b on HTTP 400 (critic schema maxItems; fixed in 08241a1d), owner-cap retry recorded and sent once; brief done, exit 0, song exported (qwen/s1, judge orders consistent); Claude 0.93228 USD, committed 63.453581 -> 64.391127 of the 91.711733 hard cap |
 
 ## Blocked
 
@@ -358,7 +358,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `2b9c30374b`; commits: 3424; attribution findings: 0; forbidden-wording findings: 0.
+Revision `a4bc9bdfa5`; commits: 3424; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 

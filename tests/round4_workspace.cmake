@@ -15,6 +15,11 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${_mg_r4_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
         endif()
     endforeach()
+    # test_panels_tab failed under parallel load and passed on the rerun (chore 2026-12-05): serial already, so a wider
+    # bound for the window start-up under machine-wide load (other slots and gates).
+    if(TEST test_panels_tab)
+        set_tests_properties(test_panels_tab PROPERTIES TIMEOUT 600)
+    endif()
 endif()
 
 # Round 4 workspace reorganization: Review hub (MG-600), Settings consolidation (MG-601), Simple and Professional levels

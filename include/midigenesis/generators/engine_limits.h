@@ -32,7 +32,7 @@ struct EngineLimits {
 EngineLimits measureEngineLimits(const GeneratorRegistry& reg, const StrategyInfo& s);
 std::vector<EngineLimits> measureCatalogLimits(const GeneratorRegistry& reg);  // reg.list(true) order
 
-// Ordered fallback engines per role (documented on docs/catalog/engine-limits.md). Each is measured at 1 bar.
+// Ordered fallback engines per role (documented on docs/lab/reference/catalog/engine-limits.md). Each is measured at 1 bar.
 const std::vector<std::string>& fallbackChain(TrackRole role);
 
 struct EngineFallback {

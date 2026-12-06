@@ -12,7 +12,8 @@
 //              workspace command line midigenesis_ws), following lines are expected output matched in order,
 //              `...` matches any text, `[exit N]` sets the expected exit code, `# ` lines are comments.
 //   counts     `<!--count:KIND-->N` markers equal the product's own counts.
-//   generated  docs/mgl/model-reference.md, coverage-matrix.md, mgl-1.schema.json equal `midigenesis mgl ...` output.
+//   generated  docs/lab/reference/mgl/model-reference.md, coverage-matrix.md (RP-186) and docs/mgl/mgl-1.schema.json
+//              equal `midigenesis mgl ...` output.
 //   models     removed neural-model names (term list tools/repo_check/data/removed-model-terms.txt) only on lines
 //              that state removal.
 //   links      relative links and anchors resolve (external links are never fetched).
@@ -47,12 +48,14 @@ using std::vector;
 
 const vector<string> kSections = {"examples", "counts", "generated", "models", "links", "samples"};
 const vector<string> kCountKinds = {"strategies", "presets", "metrics", "mgl-constructs", "mcp-tools"};
-const vector<string> kDocDirs = {"docs/guides", "docs/mgl", "docs/mcp", "docs/catalog", "docs/metrics", "docs/samples"};
+// RP-186 (owner 2026-12-05): docs/cli and docs/architecture hold public pages now.
+const vector<string> kDocDirs = {"docs/guides",  "docs/mgl",     "docs/mcp",     "docs/cli",
+                                 "docs/architecture", "docs/catalog", "docs/metrics", "docs/samples"};
 const vector<string> kDocFiles = {"README.md", "examples/README.md"};
 const char* const kModelExempt = "docs/lab/engineering/reports/feature-evidence.md";
 const vector<string> kRemovalContext = {"removed", "retired", "historical", "legacy", "round-1", "round 1", "no longer", "archive"};
-const vector<std::pair<string, string>> kGenerated = {{"docs/mgl/model-reference.md", "examples"},
-                                                      {"docs/mgl/coverage-matrix.md", "coverage"},
+const vector<std::pair<string, string>> kGenerated = {{"docs/lab/reference/mgl/model-reference.md", "examples"},
+                                                      {"docs/lab/reference/mgl/coverage-matrix.md", "coverage"},
                                                       {"docs/mgl/mgl-1.schema.json", "schema"}};
 const char* const kTermsFile = "tools/repo_check/data/removed-model-terms.txt";
 constexpr int kTimeout = 300;
@@ -1062,8 +1065,9 @@ void selfTest(Cases& c, const Context& ctx) {
     if (!fs::exists(clean / ".ready", ec)) {
         r277::writeBytes(clean / "README.md", r277::replaceAll(kCleanReadme, "{n}", std::to_string(rows)));
         r277::writeBytes(clean / "docs" / "guides" / "g.md", string(kGuide) + "\nThe " + term + " engine was removed in round 2.\n");
-        r277::writeBytes(clean / "docs" / "mgl" / "model-reference.md", r277::readBytes(baseOut / "model-reference.md"));
-        r277::writeBytes(clean / "docs" / "mgl" / "coverage-matrix.md", r277::readBytes(baseOut / "coverage-matrix.md"));
+        const fs::path labMgl = clean / "docs" / "lab" / "reference" / "mgl";
+        r277::writeBytes(labMgl / "model-reference.md", r277::readBytes(baseOut / "model-reference.md"));
+        r277::writeBytes(labMgl / "coverage-matrix.md", r277::readBytes(baseOut / "coverage-matrix.md"));
         makeSample(clean, sampleData, nullptr, nullptr);
         r277::writeBytes(clean / ".ready", "");
     }
@@ -1075,7 +1079,7 @@ void selfTest(Cases& c, const Context& ctx) {
         {"FOREIGN", "examples", [](const fs::path& r) { editFile(r, "README.md", "$ midigenesis validate a.mid", "$ git --version"); }},
         {"COUNT", "counts", [](const fs::path& r) { editFile(r, "README.md", "-->", "-->1"); }},
         {"COUNT-KIND", "counts", [](const fs::path& r) { editFile(r, "README.md", "count:strategies", "count:widgets"); }},
-        {"GENERATED", "generated", [](const fs::path& r) { appendFile(r, "docs/mgl/coverage-matrix.md", "stale line\n"); }},
+        {"GENERATED", "generated", [](const fs::path& r) { appendFile(r, "docs/lab/reference/mgl/coverage-matrix.md", "stale line\n"); }},
         {"MODEL", "models", [term](const fs::path& r) { appendFile(r, "docs/guides/g.md", "Use the " + term + " engine for melodies.\n"); }},
         {"LINK", "links", [](const fs::path& r) { appendFile(r, "docs/guides/g.md", "[gone](nowhere.md)\n"); }},
         {"ANCHOR", "links", [](const fs::path& r) { editFile(r, "README.md", "#second-heading", "#third-heading"); }},

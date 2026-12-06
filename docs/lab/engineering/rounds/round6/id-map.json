@@ -2,7 +2,7 @@
   "format": "midigenesis.round6.id_map",
   "first": "MG-644",
   "count": 226,
-  "experiments_r6_sha256": "fdb2508d06392eae36d128859d9d3fb7758e4be9da62b17b2606ee1dd4c59f3f",
+  "experiments_r6_sha256": "b3db5f17d84824be26fb6cdd1b824f7cf0fc09011171c3f13ffe5dcf1023deba",
   "frozen_count": 184,
   "amendments": [
     {
@@ -20,6 +20,35 @@
       "first": "MG-836",
       "last": "MG-869",
       "count": 34
+    },
+    {
+      "name": "cpptools2",
+      "date": "2026-12-05",
+      "provenance": "owner request 2026-12-05 (\"do MG-869b now\"), the split of MG-869 under cycle-time rule 7 (MG-869b becomes MG-870); engineering-only, no research id",
+      "first": "MG-870",
+      "last": "MG-870",
+      "count": 1,
+      "research": "none"
+    },
+    {
+      "name": "followups1205",
+      "date": "2026-12-05",
+      "provenance": "lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
+      "first": "MG-871",
+      "last": "MG-876",
+      "count": 6,
+      "research": "none",
+      "predecessor_edits": [
+        {
+          "id": "MG-753",
+          "drop": [
+            "MG-742"
+          ],
+          "add": [
+            "MG-725"
+          ]
+        }
+      ]
     }
   ],
   "features": [

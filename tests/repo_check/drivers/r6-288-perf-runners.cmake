@@ -406,14 +406,14 @@ endif()
 # Each guide names its command (`cmake [-D<option>=<value> ...] -P cmake/<runner>.cmake`) and the dropped sampling.
 file_has(guides.build "${MG_ROOT}/docs/guides/build.md" "cmake -D[^`]* -P cmake/build_timing[.]cmake" "CPU load"
     "concurrent compiler processes")
-file_has(guides.campaigns "${MG_ROOT}/docs/guides/campaigns.md" "cmake -D[^\n]* -P cmake/campaign[.]cmake" "nvidia-smi"
+file_has(guides.campaigns "${MG_ROOT}/docs/lab/reference/guides/campaigns.md" "cmake -D[^\n]* -P cmake/campaign[.]cmake" "nvidia-smi"
     "working set")
 file_has(guides.performance_gate "${MG_ROOT}/docs/lab/engineering/rounds/round3/research/performance-gate.md"
     "cmake -P cmake/perf_gate[.]cmake")
 set(gone_rx "run-performance-gate\\.ps1|build_timing\\.ps1|run-campaign\\.ps1")
 set(stale "")
 file(GLOB cmake_files "${MG_ROOT}/cmake/*.cmake")
-foreach(f "${MG_ROOT}/docs/guides/build.md" "${MG_ROOT}/docs/guides/campaigns.md"
+foreach(f "${MG_ROOT}/docs/guides/build.md" "${MG_ROOT}/docs/lab/reference/guides/campaigns.md"
         "${MG_ROOT}/docs/lab/engineering/rounds/round3/research/performance-gate.md"
         "${MG_ROOT}/tests/performance.cmake" ${cmake_files})
     file(READ "${f}" text)

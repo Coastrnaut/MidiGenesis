@@ -39,13 +39,48 @@ std::string evidenceStatusName(EvidenceStatus s);  // "checked" | "literature-on
 inline constexpr const char* kMetricInterpretation = "diagnostic, not quality";
 inline constexpr const char* kMetricCheckCitation = "docs/lab/paper/";  // a cited check names a docs/lab/paper document
 
+// MG-712 (R6-138): the metric's declared behaviour under one metamorphic relation, stated before any test runs.
+// Contract: specs/712-mg-712-relation-declarations-for-every-registered-metri/contracts/metric-relations.md.
+// Declarations are on the raw value in the metric's units. kind: "invariant" (unchanged within `tolerance`, absolute),
+// "equivariant" (moves by `map`), "known-change" (changes; `map` holds the direction) or "undeclared" (no claim; the
+// reason states the doubt).
+struct MetricRelation {
+    std::string relation;  // one of metricRelationKeys()
+    std::string kind;
+    std::string map;
+    double tolerance = 0.0;
+    std::string reason;
+};
+inline constexpr const char* kMetricRelationsSchema = "midigenesis.r6.metric_relations.v1";
+inline constexpr double kDefaultInvariantTolerance = 1e-9;
+
 struct MetricCard {
     std::string construct;     // the property the metric estimates (from the registry's own direction statement)
     EvidenceStatus status = EvidenceStatus::Unchecked;
     std::string reference;     // where the status is backed; checked/literature-only must cite docs/lab/paper/
     std::string failureModes;  // known failure modes ("none recorded (no validity check)" when nothing is stated)
     std::string interpretation;  // always kMetricInterpretation
+    std::vector<MetricRelation> relations;  // MG-712: one per metricRelationKeys() entry, key order
 };
+
+// MG-712: the nine declared relation keys in order: the MG-707 catalogue with time_shift split by variant
+// (transpose, tempo_scale, time_shift:bars, time_shift:ticks, track_reorder, channel_remap, enharmonic_respell,
+// section_reorder) plus velocity_scale (the MG-287 velocity perturbation).
+const std::vector<std::string>& metricRelationKeys();
+struct MetricRelationRow {
+    std::string id;
+    MetricRelation decl;
+};
+// Every declaration of the compiled data table, registry order then key order.
+std::vector<MetricRelationRow> metricRelationRows();
+// One message per defect ("<id>/<relation>: unknown metric id", "... unknown relation", "... unknown kind <k>",
+// "... equivariant without map", "... known-change without direction", "... missing reason", "... negative tolerance", "... duplicate
+// declaration", "<id>/<relation>: missing declaration"); empty = complete and valid against the registry.
+std::vector<std::string> validateMetricRelationRows(const std::vector<MetricRelationRow>& rows);
+std::string metricRelationsCanonical(const std::vector<MetricRelationRow>& rows);  // id|relation|kind|map|tol|reason LF
+std::string metricRelationsSha256();    // sha256 hex of the canonical text of metricRelationRows()
+std::string metricRelationsMarkdown();  // docs/lab/engineering/rounds/round6/metric-relations.md
+Json metricRelationsJson(const MetricCard& card);  // [{relation, kind, map, tolerance, reason}]
 
 struct MetricSpec {
     std::string id;
@@ -67,6 +102,14 @@ struct MetricSpec {
     std::string source;        // MG-275: research register ids and/or "original" statement (assigned per family)
     MetricCard card;           // MG-646: validity record (filled for every registered metric)
 };
+
+// MG-730 (R6-199): the one card text of a metric, shown verbatim by the studio (`studio metrics card`), the MCP
+// `metrics.catalog` items and the Compare metrics tooltip:
+// "Validity: <status>. <interpretation>. Construct: <construct>. Evidence: <reference>. Known failure modes: <modes>."
+// Fields are inserted verbatim (no trimming or clipping).
+std::string metricCardText(const MetricCard& card);
+// {construct, evidence_status, reference, known_failure_modes, interpretation, text}: registryJson()'s card plus text.
+Json metricCardJson(const MetricCard& card);
 
 // MG-646: one message per card defect ("<id>: card missing construct", "<id>: card bad interpretation",
 // "<id>: card checked without a cited docs/lab/paper check", ...); empty when the card is complete.

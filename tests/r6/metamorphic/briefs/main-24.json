@@ -1,0 +1,622 @@
+{
+ "brief_id": "main-24",
+ "generator_version": 2,
+ "original": "Chamber miniature in E minor, waltz time at 103 BPM, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-24-p01",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Chamber miniature in E minor, waltz time at a tempo of 103 BPM, twenty-eight bars. Structure: an exposition of eight bars presenting the main motif, an episode of eight bars that develops it in a related key area, a return of eight bars bringing the motif back, and a short coda of four bars ending on the tonic."
+  },
+  {
+   "draw": 2,
+   "id": "main-24-p02",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. Chamber miniature in the key of E minor, waltz time at a tempo of 103 BPM, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic."
+  },
+  {
+   "draw": 4,
+   "id": "main-24-p03",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Here is my brief. Chamber miniature in E minor, waltz time at 103 beats per minute, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic."
+  },
+  {
+   "draw": 5,
+   "id": "main-24-p04",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    }
+   ],
+   "text": "Chamber miniature in E minor, waltz time at a tempo of 103 BPM, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic."
+  },
+  {
+   "draw": 6,
+   "id": "main-24-p05",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Chamber miniature in E minor, waltz time at one hundred three beats per minute, twenty-eight bars. Structure: an exposition of eight bars presenting the main motif, an episode of eight bars that develops it in a related key area, a return of eight bars bringing the motif back, and a short coda of four bars ending on the tonic."
+  },
+  {
+   "draw": 8,
+   "id": "main-24-p06",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Chamber miniature in the key of E minor, waltz time at 103 BPM, twenty-eight bars. Structure: an exposition of eight bars presenting the main motif, an episode of eight bars that develops it in a related key area, a return of eight bars bringing the motif back, and a short coda of four bars ending on the tonic."
+  },
+  {
+   "draw": 11,
+   "id": "main-24-p07",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. Chamber miniature in the key of E minor, waltz time at one hundred three beats per minute, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic."
+  },
+  {
+   "draw": 12,
+   "id": "main-24-p08",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Chamber miniature in the key of E minor, waltz time at 103 BPM, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic."
+  },
+  {
+   "draw": 13,
+   "id": "main-24-p09",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. Chamber miniature in the key of E minor, waltz time at 103 beats per minute, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic."
+  },
+  {
+   "draw": 15,
+   "id": "main-24-p10",
+   "targets": {
+    "brief_id": "main-24",
+    "hints": {
+     "genre": "chamber"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "E minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 28
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Exposition"
+      },
+      {
+       "bars": 8,
+       "name": "Episode"
+      },
+      {
+       "bars": 8,
+       "name": "Return"
+      },
+      {
+       "bars": 4,
+       "name": "Coda"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 103
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Chamber miniature in the key of E minor, waltz time at a tempo of 103 BPM, twenty-eight bars. Structure: an exposition of eight bars presenting the main motif, an episode of eight bars that develops it in a related key area, a return of eight bars bringing the motif back, and a short coda of four bars ending on the tonic."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203024,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-24.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-24.md",
+ "source_sha256": "973ab907d342203d52b065f03139574726bafb64116f67b0e60c1771499cb385"
+}

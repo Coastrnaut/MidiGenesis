@@ -1,0 +1,184 @@
+{
+  "cases": [
+    {
+      "alpha": 0.05,
+      "critical": 45,
+      "effect": 0.0,
+      "kind": "wilcoxon",
+      "mc_se": 0.0020708449966137014,
+      "n": 10,
+      "power": 0.0449,
+      "source": "2^n enumeration + independent simulation"
+    },
+    {
+      "alpha": 0.05,
+      "critical": 45,
+      "effect": 0.8,
+      "kind": "wilcoxon",
+      "mc_se": 0.004575559419349726,
+      "n": 10,
+      "power": 0.7016,
+      "source": "2^n enumeration + independent simulation"
+    },
+    {
+      "alpha": 0.05,
+      "critical": 61,
+      "effect": 0.6,
+      "kind": "wilcoxon",
+      "mc_se": 0.004917046979641337,
+      "n": 12,
+      "power": 0.5907,
+      "source": "2^n enumeration + independent simulation"
+    },
+    {
+      "alpha": 0.05,
+      "critical": 101,
+      "effect": 0.55,
+      "kind": "wilcoxon",
+      "mc_se": 0.004792042466422851,
+      "n": 16,
+      "power": 0.6427,
+      "source": "2^n enumeration + independent simulation"
+    },
+    {
+      "alpha": 0.05,
+      "effect": 0.5,
+      "kind": "sign",
+      "n": 10,
+      "power": 0.13647270795430053,
+      "source": "exact binomial enumeration"
+    },
+    {
+      "alpha": 0.05,
+      "effect": 0.55,
+      "kind": "sign",
+      "n": 24,
+      "power": 0.6023441925123567,
+      "source": "exact binomial enumeration"
+    },
+    {
+      "alpha": 0.05,
+      "effect": 0.3,
+      "kind": "sign",
+      "n": 40,
+      "power": 0.40427411649339456,
+      "source": "exact binomial enumeration"
+    },
+    {
+      "alpha": 0.05,
+      "kind": "mcnemar",
+      "n": 30,
+      "p_b": 0.3,
+      "p_c": 0.1,
+      "power": 0.43310299687640513,
+      "source": "exact trinomial enumeration"
+    },
+    {
+      "alpha": 0.05,
+      "kind": "mcnemar",
+      "n": 60,
+      "p_b": 0.2,
+      "p_c": 0.1,
+      "power": 0.3319869977856644,
+      "source": "exact trinomial enumeration"
+    },
+    {
+      "alpha": 0.05,
+      "kind": "mcnemar",
+      "n": 20,
+      "p_b": 0.1,
+      "p_c": 0.1,
+      "power": 0.008548469552689734,
+      "source": "exact trinomial enumeration"
+    },
+    {
+      "kind": "wilson_halfwidth",
+      "n": 50,
+      "p": 0.5,
+      "source": "quadratic formula",
+      "value": 0.13355485683171414
+    },
+    {
+      "kind": "wilson_halfwidth",
+      "n": 600,
+      "p": 0.05,
+      "source": "quadratic formula",
+      "value": 0.017617497671570653
+    },
+    {
+      "kind": "wilson_halfwidth",
+      "n": 263,
+      "p": 0.30798479087452474,
+      "source": "quadratic formula",
+      "value": 0.055460528552262904
+    },
+    {
+      "alpha": 0.05,
+      "effect": 0.0,
+      "kind": "tost",
+      "margin": 0.5,
+      "n": 24,
+      "power": 0.5789703053738429,
+      "source": "Simpson integration"
+    },
+    {
+      "alpha": 0.05,
+      "effect": 0.1,
+      "kind": "tost",
+      "margin": 0.5,
+      "n": 40,
+      "power": 0.7961308186632117,
+      "source": "Simpson integration"
+    },
+    {
+      "alpha": 0.05,
+      "effect": 0.0,
+      "kind": "tost",
+      "margin": 0.3,
+      "n": 100,
+      "power": 0.8246290735005873,
+      "source": "Simpson integration"
+    },
+    {
+      "alpha": 0.05,
+      "kind": "retrodesign",
+      "power": 0.1700750457530855,
+      "se": 0.1,
+      "source": "Simpson integration",
+      "true_effect": 0.1,
+      "type_m": 2.4909284425033498,
+      "type_s": 0.009045271962581153
+    },
+    {
+      "alpha": 0.05,
+      "kind": "retrodesign",
+      "power": 0.5160052739761684,
+      "se": 0.25,
+      "source": "Simpson integration",
+      "true_effect": 0.5,
+      "type_m": 1.3862651465671003,
+      "type_s": 7.263595109059022e-05
+    },
+    {
+      "alpha": 0.05,
+      "kind": "retrodesign",
+      "power": 0.05701294063487627,
+      "se": 8.1,
+      "source": "Simpson integration",
+      "true_effect": 2.0,
+      "type_m": 9.536627594074337,
+      "type_s": 0.2396176544552196
+    },
+    {
+      "kind": "wilson_halfwidth",
+      "n": 263,
+      "p": 0.30798479087452474,
+      "source": "Newcombe 1998, doi:10.1002/(SICI)1097-0258(19980430)17:8<857::AID-SIM777>3.0.CO;2-E, Table I",
+      "tolerance": 0.0001,
+      "value": 0.05545
+    }
+  ],
+  "reps": 10000,
+  "schema": "midigenesis.r6.power_reference.v1",
+  "seed": 20261204
+}

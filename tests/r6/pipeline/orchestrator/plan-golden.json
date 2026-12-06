@@ -1,0 +1,46 @@
+{
+  "entries": [
+    {
+      "cost": "offline",
+      "decision": "run",
+      "depends_on": [],
+      "id": "E81",
+      "reason": "no committed result; no evidence-build record (MG-769 pending): nothing is reused",
+      "reuse": {
+        "reason": "no committed result; no evidence-build record (MG-769 pending): nothing is reused"
+      }
+    },
+    {
+      "cost": "offline",
+      "decision": "run",
+      "depends_on": [],
+      "id": "E82",
+      "reason": "no committed result; no evidence-build record (MG-769 pending): nothing is reused",
+      "reuse": {
+        "reason": "no committed result; no evidence-build record (MG-769 pending): nothing is reused"
+      }
+    },
+    {
+      "cost": "offline",
+      "decision": "run",
+      "depends_on": [
+        "E81",
+        "E82"
+      ],
+      "id": "E83",
+      "reason": "no committed result; no evidence-build record (MG-769 pending): nothing is reused",
+      "reuse": {
+        "reason": "no committed result; no evidence-build record (MG-769 pending): nothing is reused"
+      }
+    }
+  ],
+  "only": null,
+  "order": [
+    "E81",
+    "E82",
+    "E83"
+  ],
+  "registry_entries": 3,
+  "rerun_all": false,
+  "schema": "midigenesis.r6.evidence_plan.v1"
+}

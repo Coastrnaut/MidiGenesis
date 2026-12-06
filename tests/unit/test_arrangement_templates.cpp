@@ -350,8 +350,8 @@ private slots:
     }
 
     void documentedInGuide() {
-        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/guides/arrangement-templates.md");
-        QVERIFY2(in.good(), "docs/guides/arrangement-templates.md missing");
+        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/lab/reference/guides/arrangement-templates.md");
+        QVERIFY2(in.good(), "docs/lab/reference/guides/arrangement-templates.md missing");
         std::stringstream ss;
         ss << in.rdbuf();
         std::string doc = ss.str();

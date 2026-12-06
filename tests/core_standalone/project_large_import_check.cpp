@@ -4,10 +4,12 @@
 // Optimized builds import the MG-543 notes1m fixture through loadProject and the workspace legacy reader (MG-332);
 // debug builds use notes100k and print that notes1m was skipped. No timing is measured or asserted.
 #include "mg_test_main.h"
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <string>
 
 #include "midigenesis/core/json.h"
@@ -122,7 +124,12 @@ void hostile(const std::filesystem::path& dir) {
 
 MG_TEST_MAIN(project_large_import_check) {
     std::error_code ec;
-    const auto dir = std::filesystem::temp_directory_path() / ("mg_project_large_import_" + std::to_string(std::rand()));
+    // A folder of its own per run (chore 2026-12-05): std::rand() is unseeded, so every run used the same folder and a
+    // concurrent run (another build tree, slot or gate) wrote and deleted its files under this one; the json-bomb and
+    // oversized-file checks then failed and passed on the rerun.
+    const auto unique = std::to_string(std::random_device{}()) + "_" +
+                        std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+    const auto dir = std::filesystem::temp_directory_path() / ("mg_project_large_import_" + unique);
     std::filesystem::create_directories(dir, ec);
     largeImport(dir, "notes100k");
     if (kOptimized) largeImport(dir, "notes1m");

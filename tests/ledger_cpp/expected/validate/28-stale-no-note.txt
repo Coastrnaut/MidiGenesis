@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-327: stale evidence: spec/plan changed after gated revision e452217092 (specs/327-mg-327-document-bridge/plan.md, specs/327-mg-327-document-bridge/spec.md); a wording-only change needs `mg_ledger wording ID --note TEXT`; otherwise re-gate
+1 violation(s)

@@ -1,0 +1,177 @@
+# MGL reference
+
+MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
+tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
+models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code.
+
+| Page | Contents | Produced by |
+|---|---|---|
+| [grammar.md](../../../mgl/grammar.md) | Complete text grammar: every keyword (including `BPM`, `CLEAR`, `LOCK`, `TENSION`) and statement form with a validated example | written by hand, checked by `docs.mgl_grammar_complete` |
+| [model-reference.md](model-reference.md) | Rules and eight worked examples (the quick reference given to models) | `midigenesis mgl examples` |
+| [coverage-matrix.md](coverage-matrix.md) | Every construct with its realization (compiled, validated or recorded) | `midigenesis mgl coverage` |
+| [mgl-1.schema.json](../../../mgl/mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
+
+The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->129 constructs (aliases not counted).
+
+model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
+not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
+[grammar.md](../../../mgl/grammar.md#keyword-index) lists every keyword with its full grammar.
+
+## Commands
+
+```text
+midigenesis mgl validate PLAN [--lint [--json]]
+midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+midigenesis mgl inspect PLAN [--base FILE.mgproj]
+midigenesis mgl revision PLAN PROJECT.mgproj
+midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+midigenesis mgl schema|examples|coverage [--out FILE]
+midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+midigenesis mgl grammar [--json | --schema] [--out FILE]
+```
+
+`mgl grammar` (MG-724) prints the complete generated MGL 1 text grammar: ISO 14977 EBNF by default, the JSON grammar
+(`midigenesis.mgl.grammar.v1`) with `--json` and its JSON Schema with `--schema`. The committed copies are
+[grammar/mgl-1.ebnf](../../../mgl/grammar/mgl-1.ebnf), [grammar/mgl-1.grammar.json](../../../mgl/grammar/mgl-1.grammar.json) and
+[grammar/mgl-1.grammar.schema.json](../../../mgl/grammar/mgl-1.grammar.schema.json); each production lists the diagnostic codes it
+can raise and the semantic and lint codes that can follow (described on this page).
+
+Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
+
+`validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
+against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the
+section, bar sums and bar-line crossings, theme strong beats against the plan's chords, duplicate names and the MIDI
+channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
+Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
+`specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
+
+`registers` (MG-638) plans registers for the whole mix: it suggests a REGISTER band per pitched engine track (bass
+low, harmony in the middle, melody above, a high layer above the melody; one sustained harmony part per band among
+parts that play together), flags overlapping parts with their colliding notes, and measures
+`arrangement.register_collisions` by compiling the plan and each candidate layout over the seeds (default 1,2,3). A
+changed layout is suggested only when its mean collision rate is strictly lower; otherwise the plan is kept. `--out`
+writes the proposed plan to a new file (the input path is refused with `registers.same_path`); the plan itself is never
+changed. The MCP tool `mgl.registers` returns the same report and proposed text, and the studio offers octave moves
+for the song on screen under Tools > Register planner. Contract:
+`specs/638-mg-638-whole-mix-register-planner/contracts/register-planner.md`.
+
+## A plan from start to finish
+
+The sample plan [morning_canon.mgl](../../../samples/morning_canon.mgl) (written for this repository) is used below; the
+documentation checker runs these commands in a scratch folder that holds a copy of `docs/samples/` as `samples/`.
+
+```console mg-verify
+# Validate, then confirm the plan is already in canonical form.
+$ midigenesis mgl validate samples/morning_canon.mgl
+ok samples/morning_canon.mgl warnings=0 notes=0
+$ midigenesis mgl format samples/morning_canon.mgl --check
+canonical samples/morning_canon.mgl
+# Compile with a seed; also write a project that remembers the plan.
+$ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out canon.mid --project canon.mgproj
+wrote canon.mid tracks=4 notes=144 bars=8 seed=303
+# The revision identifies the plan and project pair that a patch must be based on.
+$ midigenesis mgl revision samples/morning_canon.mgl canon.mgproj
+r1-...
+```
+
+`inspect` previews what a compile would change, as JSON, without writing anything. `decompile` goes the other way:
+it writes a plan that reproduces an existing MIDI file or project exactly (recorded engine notes are kept, not
+re-run) and lists what the plan cannot carry:
+
+```console mg-verify
+$ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out canon.mid
+wrote canon.mid ...
+$ midigenesis mgl decompile canon.mid --out back.mgl
+canon.mid: /tracks/0/engine: note mgl.decompile.engine: 4 recorded engine(s) are not re-run; their notes are kept exactly ...
+$ midigenesis mgl validate back.mgl
+ok back.mgl ...
+```
+
+A file that is not a plan is refused with a located diagnostic and a non-zero exit code (5 here; see the exit codes
+above):
+
+```console mg-verify
+$ midigenesis mgl validate samples/README.md
+samples/README.md: 1:1: error mgl.lex.unexpected_char: unexpected character '#' ...
+[exit 5]
+```
+
+## Section overrides and per-section themes
+
+Inside a TRACK, `IN <SECTION> { ... }` changes the track for one section: `ENGINE`, `THEME`, `DENSITY`, `PARAM`,
+`VARIATION` (recorded only) and `MUTE`. `THEME <name>` (MG-617) names a THEME or PHRASE, so one instrument can carry
+both its verse and its chorus melody:
+
+```text
+TRACK VOX { ROLE LEAD; THEME VERSE_TUNE; IN CHORUS { THEME CHORUS_TUNE } }
+TRACK KEYS { ENGINE gv_ghost_variation; ROLE PIANO; REGISTER F2..F4; IN OUTRO { THEME VERSE_TUNE } }
+```
+
+The section's theme is tiled from the section start and its notes are tagged with the theme name. An override THEME
+replaces the track's ENGINE in that section; an override that sets both ENGINE and THEME uses the engine and the
+compiler reports the theme as ignored (`mgl.compile.unrealized`). An unknown name is `mgl.sem.unknown_reference`.
+The formatter writes override items in the order ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE; the JSON form uses
+`"theme"` in `tracks[*].overrides[*]`. Editing a theme with the `replace_motif` transaction re-tiles every section
+that plays it, including override sections.
+
+Melody metrics (MG-617) read the whole melody: every Lead-role track merged (top note per onset), or, when a song has
+no Lead-role track, every non-bass track that plays a theme, or as a last resort the highest track. `analyze` reports
+the choice as `melodySource` and says "no Lead-role track" when there is none.
+
+## Engine parameters (MG-621)
+
+- Whole-number parameters (`length`, `unit_bars`, `phrase_bars`, `chord_snap`, `span` and others) refuse fractions:
+  `PARAM length = 4.5` fails with `mgl.sem.param_integer` and the hint "use 4 or 5". The contour engines' `density`
+  (notes per beat, 1..4) still accepts older fractional values but plays them rounded down: `PARAM density = 2.5` plays
+  as 2 and validation warns `mgl.sem.param_truncated` with the hint "write 2 or 3". Values outside 1..4 fail with
+  `mgl.sem.param_range`.
+- The drum engines' `energy` (0..1, engine version 2, MG-653) scales every hit velocity continuously (x0.65 at 0, x1.0
+  at the default 0.7, x1.15 at 1), so every value acts. The pattern changes only above 0.5: every value from 0 to 0.5
+  plays the same base pattern; above 0.5 a crash opens the first bar, and `drums_four_on_floor` (open hats above 0.6, sixteenth hats above
+  0.8), `drums_breakbeat` and `drums_rock` (an extra kick above 0.6) and `drums_half_time` (an extra kick above 0.5) add
+  hits. `drums_broken_beat` and `drums_ambient_pulse` only add the crash. The parameter description returned by the MCP
+  `generator.describe` tool states the same. An opt-in `velocity` parameter (0.25..1.5, default 1) scales every hit.
+  A section `ENERGY` passed to a drum track keeps the threshold-only response (the compiler sets `energy_velocity = 0`,
+  so compiled plans stay pinned, and the full-song engine does the same because it applies its own section dynamics);
+  `PARAM energy_velocity = 1` on the track opts in to the continuous velocity response.
+- `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
+  chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
+  earlier output.
+- Leads written for you (owner decision 2026-12-03): when an AI plan (Claude, Qwen or the announced offline plan in the
+  AI song flow) or the built-in planner gives a `LEAD` (or `MELODY`) track a motif or phrase engine, the studio adds
+  `PARAM chord_snap = 1` to the plan it generates from. A `chord_snap` value already in the plan, `0` included, is kept;
+  plans you write yourself are never changed, and the engine default stays `0`.
+- `PARAM span = 7` on a `contour_*` engine draws the contour over eight scale pitches centred in the register, so the
+  line moves by step more often (`0`, the default, uses the whole register).
+- `PARAM density_mode = 1` on a track (or an `IN` block) with `DENSITY` below 1 keeps the same thinned notes but holds
+  each one until the next kept note instead of leaving gaps; without `DENSITY` it warns `mgl.sem.density_mode_unused`.
+  When `DENSITY` removes every strong-beat note of a pitched track in a section, the compiler reports the note
+  `mgl.compile.density_strong_beats`.
+
+## Section tension and cadences
+
+- `TENSION t` on a section shapes its ENGINE notes. 0.5 is neutral; a section without `TENSION` plays the same notes as
+  `TENSION 0.5`. Above 0.5 the notes get louder (up to +15 % velocity) and a seeded share of them (up to half) moves by
+  a step to tones outside the chord and the tonic triad; below 0.5 they get softer (down to -15 %) and the share moves
+  to chord tones of the tonic triad. Drums change only in loudness; bass notes on a chord change keep their pitch.
+  Higher planned tension gives a higher measured tonal tension proxy (`tension.curve_correlation`, MG-262).
+  The song-engine path (the compose request built from an MGL plan, and AI or planner plans whose sections give a
+  `tension`) carries the value as the section's declared tension, and `composeSong` applies the same rule to the engine
+  notes of that section (the recurring song theme is not changed); a section without one plays as before.
+- `CADENCE` on a harmony shapes the cadence chord: the melody (LEAD, WINDS, BRASS) ends on the tonic (HALF: the
+  dominant's root or fifth) and holds it to the chord's end, stepping in from the leading tone or scale degree 2 for
+  AUTHENTIC and DECEPTIVE; the bass plays the chord roots; chord and pad parts put the target on top and the root at the
+  bottom of the cadence chord's attack.
+- Themes, phrases and PATCH notes are never changed by either. [grammar.md](../../../mgl/grammar.md#section) and
+  [grammar.md](../../../mgl/grammar.md#harmony) give the exact rules.
+
+## Where MGL is used
+
+- The studio's MGL editor (MG-162) edits, validates and previews plans.
+- The MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers` and `mgl.compile_candidate` and the transactional edit tools ([API and MCP setup](../guides/api-mcp-setup.md)).
+- Model providers receive [model-reference.md](model-reference.md) as the language description.
+- Locks are respected: `PATCH` and compile never change locked tracks, chords or notes.

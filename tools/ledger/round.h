@@ -27,9 +27,21 @@ std::pair<int, std::string> validateText(const Paths& paths);
 
 // MG-867 (R6-291): facade over the round6_bootstrap ports for the Round 6 migration audit (mg_repo_check
 // round6-migration). Python names in brackets.
+// Amendment followups1205 (owner 2026-12-05 schedule rule 3): a later amendment may change the predecessors of an
+// existing pending Round 6 entry. The edit drops and adds MG ids; the rendered plan entry, the extend manifest and
+// (through `amend-round6`) the ledger record follow it. Recorded in the id-map header
+// ("predecessor_edits") and in the amendment manifest.
+struct R6PredEdit {
+    std::string id;
+    std::vector<std::string> drop, add;
+};
+// predecessors after the edit: drop removed, add appended once (idempotent)
+std::vector<std::string> applyPredEdit(const std::vector<std::string>& preds, const R6PredEdit& e);
 struct R6Amendment {
     std::string name, date, provenance;
     std::vector<std::pair<std::string, std::string>> pairs;  // R6 id -> MG id ("map")
+    std::vector<std::string> mgOnly;  // MG-870: the MG ids of an engineering amendment (no R6 ids, no pairs)
+    std::vector<R6PredEdit> predEdits;  // followups1205: predecessor edits of existing entries
 };
 struct R6Scope {
     std::vector<std::string> appliedNames;  // applied_amendments(id_map) names, in order

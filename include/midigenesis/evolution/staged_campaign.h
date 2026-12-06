@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,7 @@ struct StagedJob {
     std::uint64_t seed = 1;          // evolution and refinement seed
     std::string weightProfile;       // empty = request.preset
     JobBudget budget;
+    std::optional<double> recurrenceCeiling;  // MG-671 job theme (overrides the campaign's); 0..1
 };
 
 struct StagedCampaignConfig {
@@ -48,6 +50,11 @@ struct StagedCampaignConfig {
     std::vector<StagedJob> jobs;     // 1..256
     EvolutionConfig evolution;       // defaults for jobs; seed replaced per job
     int finalists = 3;               // exported finalists (1..64)
+    // MG-671: campaign guard on the evolve and refine stages (default on; "guard": false = off) and the plan's
+    // recurrence ceiling ("theme": {"recurrenceCeiling": 0..1}); printed only when set. A job whose final result is
+    // still flagged with the guard on ends "failed" with failure "guard_rejected".
+    bool guard = true;
+    std::optional<double> recurrenceCeiling;
 };
 
 Json stagedCampaignToJson(const StagedCampaignConfig& cfg);

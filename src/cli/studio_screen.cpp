@@ -1,0 +1,156 @@
+// MG-669 (R6-008): `studio screen --references MANIFEST.json [--threshold X] (--score FILE | --input FILE | --project
+// DIR)` (studio family mg.studio.cli/1). Runs the shipped near-literal screen (MG-085 screenOriginality, through the
+// mg_core report builder midigenesis/analysis/originality_screen.h that the MCP tool score.screen and the bundle export
+// also use) against the reference sources the manifest lists, each with its label and declared provenance. The verdict
+// (hit | clear) goes in result.outcome with exit 0. Offline, read-only, writes nothing; files are named by last path
+// component and sha256 only. Contract: specs/669-mg-669-originality-screen-as-a-product-command/contracts/screen.md.
+// Qt-free.
+#include <charconv>
+#include <filesystem>
+#include <set>
+#include <string>
+#include <system_error>
+#include <vector>
+
+#include "studio_core.h"
+
+#include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/legacy_import.h"
+
+namespace mg::studio {
+
+namespace {
+
+constexpr std::size_t kMaxManifestBytes = 1024u * 1024u;
+
+Result<double> thresholdOf(const Json& p) {
+    if (p.isNull()) return analysis::kScreenDefaultThreshold;
+    const std::string s = p.asString();
+    double v = 0;
+    const auto [end, ec] = std::from_chars(s.data(), s.data() + s.size(), v);
+    if (ec != std::errc() || end != s.data() + s.size() || !(v > 0.0 && v <= 1.0))
+        return Result<double>::fail("studio.usage.threshold", "--threshold must be a number greater than 0 and at most 1");
+    return v;
+}
+
+struct Loaded {
+    std::vector<analysis::ScreenSource> sources;
+    Json identity;  // the manifest {file, sha256}
+};
+
+Result<Loaded> loadManifest(const std::string& path) {
+    namespace fs = std::filesystem;
+    auto t = readText(path, kMaxManifestBytes + 1);
+    if (!t.ok()) return Result<Loaded>::fail("studio.io.references", "cannot read the references file: " + t.error().message);
+    if (t.value().size() > kMaxManifestBytes) return Result<Loaded>::fail("studio.parse.references", "the references file is larger than 1024 KiB");
+    auto j = Json::parse(t.value());
+    if (!j.ok()) return Result<Loaded>::fail("studio.parse.references", "the references file is not valid JSON: " + j.error().message);
+    const Json& m = j.value();
+    if (!m.isObject() || m["schema"].asString() != analysis::kScreenReferencesSchema)
+        return Result<Loaded>::fail("studio.parse.references", std::string("the references file must be an object with schema ") +
+                                                                   analysis::kScreenReferencesSchema);
+    for (const auto& [k, v] : m.asObject())
+        if (k != "schema" && k != "sources") return Result<Loaded>::fail("studio.parse.references", "unknown field '" + k + "' in the references file");
+    if (!m["sources"].isArray() || m["sources"].size() == 0 || m["sources"].size() > analysis::kMaxScreenSources)
+        return Result<Loaded>::fail("studio.usage.references", "the references file must list 1 to " + std::to_string(analysis::kMaxScreenSources) + " sources");
+
+    Loaded out;
+    out.identity = Json::object();
+    const fs::path manifestPath = pathFromUtf8(path);
+    out.identity["file"] = pathToUtf8(manifestPath.filename());
+    out.identity["sha256"] = sha256Hex(t.value());
+    const fs::path base = manifestPath.parent_path();
+    for (const auto& e : m["sources"].asArray()) {
+        if (!e.isObject() || !e["label"].isString() || !e["provenance"].isString() || !e["file"].isString())
+            return Result<Loaded>::fail("studio.parse.references", "every source needs string fields label, provenance and file");
+        for (const auto& [k, v] : e.asObject())
+            if (k != "label" && k != "provenance" && k != "file") return Result<Loaded>::fail("studio.parse.references", "unknown source field '" + k + "'");
+        analysis::ScreenSource s;
+        s.label = e["label"].asString();
+        s.provenance = e["provenance"].asString();
+        fs::path file = pathFromUtf8(e["file"].asString());
+        if (file.is_relative()) file = base / file;
+        const std::string filePath = pathToUtf8(file);
+        const auto fmt = ws::legacyFormatForPath(filePath);
+        if (!fmt) return Result<Loaded>::fail("studio.usage.input_format", "source '" + s.label + "': the file must be .mgl, .json, .mid, .midi or .mgproj");
+        std::error_code ec;
+        if (!fs::is_regular_file(file, ec))
+            return Result<Loaded>::fail("studio.io.reference", "source '" + s.label + "': cannot read " + pathToUtf8(file.filename()));
+        auto read = ws::readLegacy(filePath, *fmt, 1);  // an MGL plan is realised with seed 1
+        if (!read.ok()) return Result<Loaded>::fail("studio.parse.reference", "source '" + s.label + "': [" + read.error().code + "] " + read.error().message);
+        s.identity = Json::object();
+        s.identity["file"] = read->fileName;
+        s.identity["sha256"] = read->sourceSha256;
+        s.lines = analysis::screenLinesOf(read->envelope.score);
+        out.sources.push_back(std::move(s));
+    }
+    return out;
+}
+
+Result<Json> cmdScreen(Invocation& inv) {
+    const Json& refs = inv.params["references"];
+    if (!refs.isString() || refs.asString().empty())
+        return Result<Json>::fail("studio.usage.references", "name the reference sources: studio screen --references REFS.json --score SONG");
+    auto threshold = thresholdOf(inv.params["threshold"]);
+    if (!threshold.ok()) return Result<Json>(threshold.error());
+    auto loaded = loadManifest(refs.asString());
+    if (!loaded.ok()) return Result<Json>(loaded.error());
+
+    auto snap = inv.service.snapshot(inv.branch());
+    if (!snap.ok()) return Result<Json>(snap.error());
+    auto report = analysis::originalityScreenJson(snap->envelope.score, loaded->sources, threshold.value(), !inv.params["threshold"].isNull());
+    if (!report.ok()) return Result<Json>::fail("studio.validation.source", "[" + report.error().code + "] " + report.error().message);
+    Json j = std::move(report).take();
+    Json inputs = Json::object();
+    inputs["references"] = loaded->identity;
+    j["inputs"] = std::move(inputs);
+    return j;
+}
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();  // a literal that does not parse leaves the record incomplete (catalog check)
+}
+
+CatalogInfo screenCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["references"], "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is screened (--project)"},
+        "references": {"type": "string", "minLength": 1, "maxLength": 4096,
+                       "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]"},
+        "threshold": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9.]+$",
+                      "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
+        "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs"], "properties": {
+        "schema": {"type": "string", "enum": ["midigenesis.originality_screen/1"]},
+        "kind": {"type": "string", "enum": ["near_literal_screen"]},
+        "statement": {"type": "string"},
+        "disclaimer": {"type": "string"},
+        "detector": {"type": "object", "description": "name, version, n, unit, symbols, transposition, transposition_rule"},
+        "threshold": {"type": "object", "description": "value, status (uncalibrated | caller_set), rule, note"},
+        "outcome": {"type": "string", "enum": ["hit", "clear"]},
+        "max_overlap": {"type": "number"},
+        "song_lines": {"type": "array", "items": {"type": "object"}},
+        "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, file, sha256, lines"}},
+        "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit"}},
+        "inputs": {"type": "object", "description": "references: {file, sha256}"}}})js");
+    c.outcomes = {"hit", "clear"};
+    c.sideEffect = "read";  // reads the song and the reference files; writes nothing
+    c.examples = {{{"studio", "screen", "--references", "{song}", "--score", "{song}", "--json"}, 4,
+                   "a song file is not a references manifest (studio.parse.references)"},
+                  {{"studio", "screen", "--score", "{song}", "--json"}, 2, "without --references the command is refused with studio.usage.params"}};
+    return c;
+}
+
+}  // namespace
+
+void addScreenCommand(Registry& r) {
+    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE)",
+                   nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};
+    row.catalog = screenCatalog();
+    r.add(std::move(row));
+}
+
+}  // namespace mg::studio

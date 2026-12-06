@@ -21,6 +21,8 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/independent_critic.h"
@@ -44,6 +46,8 @@ struct IterationOptions {
     std::int64_t maxOutputTokens = 2048;  // 0..16384 for the whole iteration
     std::int64_t maxMillis = 0;         // 0..600000; 0 = no time limit (offline runs are bounded by rounds)
     std::uint64_t seed = 1;
+    // MG-674 (R6-017): the brief whose satisfied constraints every round must keep (re-check gate); unset = no re-check.
+    std::optional<analysis::AdherenceTargets> brief;
 };
 std::optional<std::string> validateIterationOptions(const IterationOptions& options);
 
@@ -70,6 +74,7 @@ struct IterationRound {
     mgl::Transaction transaction;
     bool accepted = false;
     std::string reason;
+    Json recheck;  // MG-674: RecheckResult::toJson() of the round's candidate (null without a brief)
 };
 
 struct IterationResult {
@@ -87,6 +92,29 @@ struct IterationResult {
     std::string baseRevision;
     bool ok() const { return error.empty(); }
 };
+
+// ---------------- MG-674 (R6-017) brief-constraint re-check gate ----------------
+// Contract: specs/674-mg-674-brief-constraint-re-check-gate/contracts/recheck-and-decisions.md. Before a revision is
+// committed, every brief field the song satisfied before it (tempo, metre, key, length, sections; the MG-668 adherence
+// instrument's score rules, the brief targets in the plan's place) is measured again on the revised song; a field
+// satisfied before and not after breaks the gate. Fields not satisfied before are never protected.
+inline constexpr const char* kRecheckBrokenCode = "orch.recheck.broken";
+struct BriefFieldStatus {
+    std::string field;   // tempo | metre | key | length | sections
+    std::string status;  // kept | broken | unsatisfied_before | fixed | not_stated
+    std::string requested, before, after;  // the instrument's texts
+};
+struct RecheckResult {
+    std::vector<BriefFieldStatus> fields;  // fixed order tempo, metre, key, length, sections
+    std::vector<std::string> broken;       // same order
+    bool refused() const { return !broken.empty(); }
+    std::string message() const;           // "the revision breaks satisfied brief constraint(s): tempo, key; nothing was committed"
+    Json toJson() const;                   // {fields:[{field,status,requested,before,after}], broken:[...], refused}
+};
+// Errors: adherence.bad_request (the instrument refuses the brief's sections).
+Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after);
+// The gate: ok, or kRecheckBrokenCode with message() when the revision breaks a satisfied field.
+Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after);
 
 IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions& options = {}, const std::atomic<bool>* cancel = nullptr);
 

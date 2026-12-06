@@ -1,0 +1,6 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR feature IDs must be exactly MG-001..MG-869 in order
+ERROR MG-869: predecessor MG-868 unknown
+2 violation(s)

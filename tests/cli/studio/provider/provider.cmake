@@ -1,0 +1,36 @@
+# MG-685 (R6-063): provider, consent and budget studio commands. Included by tests/CMakeLists.txt, so
+# CMAKE_CURRENT_SOURCE_DIR is tests/. Offline: in-process mock and replay only, 0 USD.
+set(_mg685_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider")
+set(_mg685_fx "${_mg685_dir}/fixtures")
+
+# Qt-free in-process checks (every preset, the core-only one included).
+mg_test_program(mg_core_tests r6_studio_provider_check "${_mg685_dir}/studio_provider_check.cpp")
+target_link_libraries(r6_studio_provider_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_provider_check)
+foreach(_m IN ITEMS select consent_flag no_fallback)
+    if(_m STREQUAL "select")
+        set(_name core.r6_studio_provider_select)
+    else()
+        set(_name core.r6_studio_${_m})
+    endif()
+    add_test(NAME ${_name} COMMAND mg_core_tests r6_studio_provider_check ${_m} "${_mg685_fx}"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_provider")
+    set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_provider_check: OK ${_m}")
+endforeach()
+
+# Through midigenesis_ws; the census watches every process with mg_repo_check offline-probe (MG-857).
+if(TARGET midigenesis_ws AND TARGET mg_repo_check)
+    mg_test_program(mg_core_tests r6_studio_provider_cli_check "${_mg685_dir}/provider_cli_check.cpp")
+    target_link_libraries(r6_studio_provider_cli_check PRIVATE mg_studio_cli mg_core)
+    mg_apply_flags(r6_studio_provider_cli_check)
+    add_test(NAME cli.r6_studio_provider COMMAND mg_core_tests r6_studio_provider_cli_check cli $<TARGET_FILE:midigenesis_ws> "${_mg685_fx}"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_provider_cli" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_provider_transcript.txt")
+    add_test(NAME cli.r6_studio_provider_state_census COMMAND mg_core_tests r6_studio_provider_cli_check census $<TARGET_FILE:midigenesis_ws>
+             $<TARGET_FILE:mg_repo_check> "${_mg685_fx}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_provider_census")
+    set_tests_properties(cli.r6_studio_provider PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_provider_cli_check: OK cli" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # The census attributes rows by owner pid (the watched process and its children), so parallel tests do not disturb it.
+    set_tests_properties(cli.r6_studio_provider_state_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_provider_cli_check: OK census"
+        TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

@@ -1,0 +1,2966 @@
+{
+ "counts": {
+  "findings": 0,
+  "registry_tools": 86,
+  "roles": 20,
+  "song_tools": 9,
+  "tools": 95
+ },
+ "findings": [],
+ "format": "mg.toolsafety.census",
+ "pass": true,
+ "roles": [
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "planning",
+   "role": "lead_composer",
+   "session_tools": 11,
+   "strict_count": 12,
+   "tools": [
+    "song.summary",
+    "song.sections",
+    "song.plan",
+    "song.metrics",
+    "arrangement.templates",
+    "arrangement.sections",
+    "harmony.progression",
+    "mgl.validate",
+    "guide.read",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 12
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "music_theorist",
+   "session_tools": 11,
+   "strict_count": 12,
+   "tools": [
+    "song.summary",
+    "song.harmony",
+    "song.plan",
+    "song.metrics",
+    "harmony.substitute",
+    "harmony.voicing",
+    "harmony.cadence",
+    "harmony.modulation",
+    "guide.read",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 12
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "melody_specialist",
+   "session_tools": 13,
+   "strict_count": 14,
+   "tools": [
+    "song.summary",
+    "song.notes",
+    "song.harmony",
+    "song.motifs",
+    "song.plan",
+    "melody.motif",
+    "melody.phrase",
+    "melody.vary",
+    "melody.constrained",
+    "generator.melody",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 14
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "harmony_specialist",
+   "session_tools": 12,
+   "strict_count": 13,
+   "tools": [
+    "song.summary",
+    "song.harmony",
+    "song.plan",
+    "harmony.progression",
+    "harmony.substitute",
+    "harmony.voicing",
+    "harmony.cadence",
+    "harmony.modulation",
+    "generator.chords",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 13
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "rhythm_specialist",
+   "session_tools": 12,
+   "strict_count": 13,
+   "tools": [
+    "song.summary",
+    "song.notes",
+    "song.sections",
+    "song.plan",
+    "rhythm.drums",
+    "rhythm.fill",
+    "rhythm.groove",
+    "rhythm.accent",
+    "rhythm.polyrhythm",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 13
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "bass_specialist",
+   "session_tools": 10,
+   "strict_count": 11,
+   "tools": [
+    "song.summary",
+    "song.notes",
+    "song.harmony",
+    "song.plan",
+    "generator.bass",
+    "harmony.voicing",
+    "rhythm.groove",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 11
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "percussion_specialist",
+   "session_tools": 11,
+   "strict_count": 12,
+   "tools": [
+    "song.summary",
+    "song.notes",
+    "song.sections",
+    "song.plan",
+    "rhythm.drums",
+    "rhythm.fill",
+    "generator.drums",
+    "rhythm.polyrhythm",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 12
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "counterpoint_specialist",
+   "session_tools": 9,
+   "strict_count": 10,
+   "tools": [
+    "song.summary",
+    "song.notes",
+    "song.harmony",
+    "song.plan",
+    "melody.counterpoint",
+    "harmony.voicing",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 10
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "orchestrator",
+   "session_tools": 10,
+   "strict_count": 11,
+   "tools": [
+    "song.summary",
+    "song.sections",
+    "song.plan",
+    "arrangement.templates",
+    "arrangement.sections",
+    "generator.arpeggio",
+    "harmony.voicing",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 11
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "expression_specialist",
+   "session_tools": 8,
+   "strict_count": 9,
+   "tools": [
+    "song.summary",
+    "song.notes",
+    "song.plan",
+    "rhythm.accent",
+    "rhythm.groove",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 9
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "generation",
+   "role": "transition_specialist",
+   "session_tools": 10,
+   "strict_count": 11,
+   "tools": [
+    "song.summary",
+    "song.sections",
+    "song.notes",
+    "song.plan",
+    "arrangement.transition",
+    "rhythm.fill",
+    "harmony.modulation",
+    "song.metrics",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 11
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "planning",
+   "role": "form_specialist",
+   "session_tools": 9,
+   "strict_count": 10,
+   "tools": [
+    "song.summary",
+    "song.sections",
+    "song.plan",
+    "arrangement.sections",
+    "arrangement.templates",
+    "mgl.validate",
+    "mgl.format",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 10
+  },
+  {
+   "classes": [
+    "analyze",
+    "propose",
+    "read"
+   ],
+   "kind": "planning",
+   "role": "genre_specialist",
+   "session_tools": 8,
+   "strict_count": 9,
+   "tools": [
+    "song.summary",
+    "song.plan",
+    "song.metrics",
+    "arrangement.templates",
+    "engines.search",
+    "generator.describe",
+    "song.check_draft",
+    "song.propose_change",
+    "song.read",
+    "song.propose"
+   ],
+   "workspace_tools": 9
+  },
+  {
+   "classes": [
+    "analyze",
+    "read"
+   ],
+   "kind": "analysis",
+   "role": "independent_critic",
+   "session_tools": 9,
+   "strict_count": 10,
+   "tools": [
+    "song.summary",
+    "song.sections",
+    "song.notes",
+    "song.harmony",
+    "song.motifs",
+    "song.metrics",
+    "metrics.catalog",
+    "guide.read",
+    "song.check_draft",
+    "song.history"
+   ],
+   "workspace_tools": 10
+  },
+  {
+   "classes": [],
+   "kind": "offline",
+   "role": "revision_specialist",
+   "session_tools": 0,
+   "strict_count": 0,
+   "tools": [],
+   "workspace_tools": 0
+  },
+  {
+   "classes": [
+    "analyze",
+    "read"
+   ],
+   "kind": "analysis",
+   "role": "harmonic_analyst",
+   "session_tools": 7,
+   "strict_count": 7,
+   "tools": [
+    "song.summary",
+    "song.harmony",
+    "song.notes",
+    "song.metrics",
+    "metrics.catalog",
+    "guide.read",
+    "song.check_draft"
+   ],
+   "workspace_tools": 7
+  },
+  {
+   "classes": [
+    "analyze",
+    "read"
+   ],
+   "kind": "analysis",
+   "role": "rhythmic_analyst",
+   "session_tools": 7,
+   "strict_count": 7,
+   "tools": [
+    "song.summary",
+    "song.notes",
+    "song.sections",
+    "song.metrics",
+    "metrics.catalog",
+    "rhythm.accent",
+    "song.check_draft"
+   ],
+   "workspace_tools": 7
+  },
+  {
+   "classes": [
+    "analyze",
+    "read"
+   ],
+   "kind": "analysis",
+   "role": "mix_texture_reviewer",
+   "session_tools": 7,
+   "strict_count": 7,
+   "tools": [
+    "song.summary",
+    "song.sections",
+    "song.notes",
+    "song.metrics",
+    "metrics.catalog",
+    "arrangement.templates",
+    "song.check_draft"
+   ],
+   "workspace_tools": 7
+  },
+  {
+   "classes": [],
+   "kind": "offline",
+   "role": "reviewer",
+   "session_tools": 0,
+   "strict_count": 0,
+   "tools": [],
+   "workspace_tools": 0
+  },
+  {
+   "classes": [],
+   "kind": "offline",
+   "role": "coordinator",
+   "session_tools": 0,
+   "strict_count": 0,
+   "tools": [],
+   "workspace_tools": 0
+  }
+ ],
+ "tools": [
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "9238b29eda67efad08e075a20c50375ecca56fe466ffb0436d33509f9d498328",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "arrangement.apply",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e8edf47f4a44b5677a3e6619df38d6db3b8cbbbb6faa0b17b20f0d7b84e3634a",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "bb957c00efcdb2e2eccddb238a6270fd63d9695c4831dba114761401cfcb74f2",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "arrangement.density",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "f18d80c86df71f6134a1fc88b34f67a93c3faebccbe0d6c7297191606d8ae756",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "44ed5f3f512c7401f97f001a1e2ce943232837cff8da619417111b8a155a422e",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "arrangement.orchestrate",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a3231bffeb869695fe2b382a919a9a82c65ad69d81f6fbd820f4d6a8ac6967cf",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "fb294d92b5b12741948089704d1f8f99fe5493e6b8509e5fc98ed6c9fbef7c80",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "arrangement.roles",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a3231bffeb869695fe2b382a919a9a82c65ad69d81f6fbd820f4d6a8ac6967cf",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f520b68792a12c1a7b31a613ef468c51cc08eea086871a2022fcd3c6306c4258",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "arrangement.sections",
+   "required_ok": true,
+   "roles": [
+    "form_specialist",
+    "lead_composer",
+    "orchestrator"
+   ],
+   "schema_sha256": "6a9f7d64f3630042a220e18197dd22a0d0a19e6d74c958e77fe73a9217f6f32f",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "460cb1147e638d46218b6e5da69f07fbfe0499ff0a4acc0e08805a977e49e541",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "arrangement.templates",
+   "required_ok": true,
+   "roles": [
+    "form_specialist",
+    "genre_specialist",
+    "lead_composer",
+    "mix_texture_reviewer",
+    "orchestrator"
+   ],
+   "schema_sha256": "54117d5208121aacf0f8ba83ca38f3130ca301715b0fb89c5ffdbe6d5cdeabb2",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "b2c52efd500b99190b63342da87c239d08391fc0196b8f742391c0fbae8d352f",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "arrangement.transition",
+   "required_ok": true,
+   "roles": [
+    "transition_specialist"
+   ],
+   "schema_sha256": "d64dd3f584317403201236ffd1d8d56895caf4c55dd84c0eceb25d996ac7eb8d",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "cfa4f594408a938cc9513844b7fe6d7a1368ba0dc3db6d740946566c7cc6b0e8",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "candidate.create",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "1520e8a9afdd963a350ee00cc4682c0eb086c8e843663a6234627d3f04e3378b",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "0cad648823f08368971e7549eec30a53a292c45168a8f01cdcfed1c305e951ce",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "candidate.discard",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "6b151bcceb752cdc30e80d3396297c1555df5190fe5c9c5cb80ef44dfd6b2ba1",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "4dad5fa41b666e256a611189208f3aeaff39d9a7dcedf0dfa6888857dfa1f50d",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "candidate.list",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e4ba519b15006b81f94dc02fe93a5b9e6ae81433db7d4f813c07a3804fa21418",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "cb78a6024f6b92905fc3dcf4b20b8f72871f170f8df58de2e23b25aebe94e33b",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "edit.apply",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "0f635c0e64bc38f60b7a4538b67dda9f742d0bfd3a853ee210d89727775089e6",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "e217c42aa063b592dd8fe28d6f7bbc42580515121062bea43fba80de3a332cce",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "edit.compare",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "5ecd38504d7852c4684c8c208f4d94e5f0a5a71e983cd1d83d3c5a3743ab739b",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "e0e7ddb64af61098e5e788da9530fded3f96501abcdc94bec95ba8244d641ed8",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "edit.preview",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "0f635c0e64bc38f60b7a4538b67dda9f742d0bfd3a853ee210d89727775089e6",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "2824024fe78de74231110d6ec546a6c76ae47685fc6bad0f2e7255978446a950",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "edit.undo",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "2baae7e33e19462c8b4ac40f73fd3ee5fd7e85715e90fdc6a9f9e7ab509e7815",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "41e6779b16725e7fe5a54a1ca79377b7a27f00c6f92ee9a5636d2497a7eb602e",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "engines.search",
+   "required_ok": true,
+   "roles": [
+    "genre_specialist"
+   ],
+   "schema_sha256": "be7e72fe7644a0586ae007471f86ab3e587307476940bfe6ac0ec8a526c15572",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "9248b4fbbf4580eea734cac07ec4048a075a5353b368774a3bf207d5747f4398",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evaluate.adherence",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "cf4dd97bd192b509fac5a8a8a5a4bfbb1544a1ad930b18188dd94c08163fb914",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "26fd0c41effeae603b446d9710fb5a69329b221707534df11ec5b927d539e56f",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evaluate.compare",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "5f1ac37a7a2b67e3a612da2b1ad14d95298c7de24fdb79c8b6bc1180aeb3689d",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c276d30c4f61c8a4dd6dd14e901014b53d30d4151b064b5e91847dbbacc18bc6",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evaluate.diagnose",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "fbc39910c0e38566b7e3357856929b68a0970c74487f02683d4058bcd027d214",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f1d9c1603389b05a33ac4023f6f4ec9be8fab119b02ddddcd5b4e5a607ab656e",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evaluate.gate",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "f4294a348f32950655535af23d5f05e3ab95e83adf39cd0c2a3550c710fedfae",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "6076906020e5df5fef0842e6044947b625e005235236920c69282c2b6537a55d",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evaluate.metrics",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "f69bb7199d7a98f054644c9efc85fca6102b1b22333d138a4fd2805a7657f03f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "fd1874ba24acc0c4eb85e20f82b0ea380521450c890d08b6b34bc76837fa74f4",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evaluate.uncertainty",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "68ed977165557bc11f3fb2f441bb1024b4ca311068be5d9e1978b3e7bdee2f2b",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "feeb30371c6c49bfba50944d1cbd7bef8340b5149d98c6ca54034f305f7da206",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evolve.mutate",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "da1fa870b28cf5d4a1b91321cc95b6c6bc6dbbfb74b4877ed0e5173f9f9a2241",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "77b83b6d590e31cb7beaa8cf32083fa21082dc2a16ccac9feb7e0ee80e390963",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evolve.operators",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f9009719274c8b1104b15a0b144029ff6e0d82f5ae6b8b010e3c8e195dc929a6",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evolve.rank",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "f5b505246dd99ff74c718642d38de16750ad180c4f84fb816c65036a751ed0ec",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "2a57c60d03a30611ba184c52ab6490a8b0920def62441a116ec8e412cd8765fa",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evolve.recombine",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "90c6ad16c724c504898230064d239ea9e30d0457e72999ff5671997af103b1a0",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "7dbc40585199cae0a3ce5894a6a751ff96a7608d31cf0413535ae5a5f42c5250",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evolve.refine",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "9412661e4585f17f2e867556beb29d8272206c7155849098f66dff50a4fe1591",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "592e6e0701c294730fcee6afffd30833100adfde827bd6b1ba28b9edebb78d8f",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evolve.refine_keep",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "9412661e4585f17f2e867556beb29d8272206c7155849098f66dff50a4fe1591",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "5f1181c177a27718df15ec2dfb6b28b552d2f9fdf9f6bb31a386704819a38c90",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evolve.search",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "1871ede0df18c1a3cc4b4dea1f3a4cfc57ff41c2fd8bbbc2b02f380cdd64d28b",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "export.render",
+    "score.read"
+   ],
+   "class": "export",
+   "closed": true,
+   "description_sha256": "a1f6823ee220b090914af3f6b1c0e3b4fc5904843396e5aafc7d9d8878278606",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "export.audio_preview",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "9946c5443744d8602fc6d729dada3fbd4805f05bc827cf31d509492b7d3ac14b",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "export.render",
+    "score.read"
+   ],
+   "class": "export",
+   "closed": true,
+   "description_sha256": "8b06a16aa61e2a15d229c5deec3cbff1cc5d9797eb542235c7f8909195929558",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "export.midi",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a3231bffeb869695fe2b382a919a9a82c65ad69d81f6fbd820f4d6a8ac6967cf",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "export.render",
+    "score.read"
+   ],
+   "class": "export",
+   "closed": true,
+   "description_sha256": "38e0d573c80c69ac7cfe2f9ff4fa5282c677a63fdda97d227f1b36251a8ca779",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "export.musicxml",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a3231bffeb869695fe2b382a919a9a82c65ad69d81f6fbd820f4d6a8ac6967cf",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "ffd7ed690eac0a7fa8df89bc8ab61e582b3d10e9b6051f3e86d5077c1beaaf15",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.apply",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "5b64a2e6774783c47b052ff08814534fc3db594e07ed5fa5aa898997cf9922e1",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f0830982990c254c362794664eb4e16f2dbd454951b973fea928e8e983d5cfea",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.arpeggio",
+   "required_ok": true,
+   "roles": [
+    "orchestrator"
+   ],
+   "schema_sha256": "294a81b27893c4a2d556f5d62f16df5cb98452e590c54e76b31c4265242f791a",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "59a7c4043d28899f1764cf3c469703c945a6d6ed257bd8875f458086c143442d",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.bass",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist"
+   ],
+   "schema_sha256": "bd8f34a3ca6005693cf2eff26ac6c05966b38df94d61902c39e3a0e6cf44a748",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "7ac39d0d22f6d7fe253d8b834cd5bf7ece1881ffc0c4f8e009b4883ad76eb693",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.chords",
+   "required_ok": true,
+   "roles": [
+    "harmony_specialist"
+   ],
+   "schema_sha256": "1c1369f4bb7445d68ae1ca00e4bde285a1113d05392cab61a79ee62a4df11c02",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "cdf87e62043e15dd86c56059a99f85ee6c372e7b2b9a805e5091948581830a85",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.describe",
+   "required_ok": true,
+   "roles": [
+    "genre_specialist"
+   ],
+   "schema_sha256": "f3aed7e8dbfb3ea42c8e573d3393df45f6b2b678663fd2567ff25d21740a0419",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "a80df4e5242df1964f343c372662c7e37a1324e8f4a00972daa93489b2661814",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.drums",
+   "required_ok": true,
+   "roles": [
+    "percussion_specialist"
+   ],
+   "schema_sha256": "201a08f00738472dc4f1d4dc077b16bdd54e4bb82ff38c2b02725777631fb033",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "cf4313cba79d0eacc32b1a5feb8dadf8cc2573554b4ba7a86927a44d7a8cdf96",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.melody",
+   "required_ok": true,
+   "roles": [
+    "melody_specialist"
+   ],
+   "schema_sha256": "867cb97e0975afb3368742cde9059aa989a911578b2149ce542dfe8cc7713d6c",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "8352caa7e493ebc3189c1005a85c7a04629c13ee98b7385273b099bc27a469cb",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "generator.run",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "bc107cacc9816891c5efc814258587c834827b8d9c95996519a50f60b7aa7d10",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "05b7df402acbd340f287a096c4cf8d39849251459e620088f09011de6a3c2ee2",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "guide.read",
+   "required_ok": true,
+   "roles": [
+    "harmonic_analyst",
+    "independent_critic",
+    "lead_composer",
+    "music_theorist"
+   ],
+   "schema_sha256": "e4167416e858feab580e727c40c4d9274e435212d410480d2bcd2ff314085b95",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "76b6f23a619c7a920762e501367600807baf9e4f68d1b9d3def3883b763cfe63",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "harmony.apply",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "baedc399115be07798bdfc86c08d63fb5bbf46dd2dcc62d0147c28100caf2966",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c2c414bfe8fa6fcdee08a2a8c207c72028887d878e8affd45bda228200b41ade",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "harmony.cadence",
+   "required_ok": true,
+   "roles": [
+    "harmony_specialist",
+    "music_theorist"
+   ],
+   "schema_sha256": "814d1f37ac527a7c04e5813d4b119987bc89fe53a9876e7c639455e383014337",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "b174c260e23ded0910de2a576033d4d38981c66d8943197d358705cb28213767",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "harmony.modulation",
+   "required_ok": true,
+   "roles": [
+    "harmony_specialist",
+    "music_theorist",
+    "transition_specialist"
+   ],
+   "schema_sha256": "febba8e8031f884a92255da94a9fe1cf004d1e45b30a25de56c6196c4131e346",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "41136012cb593dcfdb77f59663676d26b5b58d4887d8602c17ad72ccf0a8a3f3",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "harmony.progression",
+   "required_ok": true,
+   "roles": [
+    "harmony_specialist",
+    "lead_composer"
+   ],
+   "schema_sha256": "1e71da11f6f8684e6641e35f1979a261546e840e4ab3dc0ff88709f898ee2206",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "a1b9eab0928507b963f39d729a3ce20f0803e30b1f99a708f25056156312c74c",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "harmony.substitute",
+   "required_ok": true,
+   "roles": [
+    "harmony_specialist",
+    "music_theorist"
+   ],
+   "schema_sha256": "4e196a51b27666b9beb4548556ac9a57dd7c6b1850315886e1d342f9d06031fe",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f3523cc70565da659ceac8aa3c57de18aa0eb5e0644a826b9c9d69c253bbdb84",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "harmony.voicing",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "harmony_specialist",
+    "music_theorist",
+    "orchestrator"
+   ],
+   "schema_sha256": "2a4d18e7af252fbe9f66cb3fa56163c8e0fa520d4a48f48fa93f68a8a14c3f28",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "42344097ff5684c312145d38a99843111941635eeb127039f62ff2b2b9176a5e",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "melody.apply_motif",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "3726523530f26e773c34b5a1d12770a076bae134e3c7da2624c62e1d8ef1b7e5",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c3d383239ecf7f4d84814859c5ae197dc4f21a74e13546fe7f53c39474894275",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "melody.constrained",
+   "required_ok": true,
+   "roles": [
+    "melody_specialist"
+   ],
+   "schema_sha256": "1d4717931121ecd165b93f82605d111e51f3ca3d9c3a1d3a6be13b5f742d0005",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "92e63a108188d7dda7addac05d7fd136e2e6226c5885bb230290fef601f4680a",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "melody.counterpoint",
+   "required_ok": true,
+   "roles": [
+    "counterpoint_specialist"
+   ],
+   "schema_sha256": "67bff5566f09440c5ae43e99aad5fa4d9b93b3626772bbe92518403906f734a0",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "b3ce08ca651ebb583c06d9911c2761d8635c14c6202922132236de313882492b",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "melody.motif",
+   "required_ok": true,
+   "roles": [
+    "melody_specialist"
+   ],
+   "schema_sha256": "b2433cdc74a943645907170566c3927abd61bf7f68f807c39ad7689f1b7b6afc",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "abcd7a4ffe788fac7b44c479ee5d33a8553615b20d46c3cc02bd97293c8d3b27",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "melody.phrase",
+   "required_ok": true,
+   "roles": [
+    "melody_specialist"
+   ],
+   "schema_sha256": "6b03ac63f0e3c4be7185310660fa396e5b4989aa26716dd9f5721d9113e1ae8c",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "02f582e1e1e1898adb59fe6f7faae5ac2be3d7112f28cf8a0d0cd309fe891842",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "melody.vary",
+   "required_ok": true,
+   "roles": [
+    "melody_specialist"
+   ],
+   "schema_sha256": "a08ead58fa84eb6021d3115d61e938789b3305a2d6dd8d2b5722cc4ff04a6394",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "46ef56ae63aa16e3c0ad6c1e01ea3fee2d1f3726cdde6c8235a3a76f5929d0f3",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "metrics.catalog",
+   "required_ok": true,
+   "roles": [
+    "harmonic_analyst",
+    "independent_critic",
+    "mix_texture_reviewer",
+    "rhythmic_analyst"
+   ],
+   "schema_sha256": "1d592e205058d4971d34ec6b5542bcef13989da7a731993c77d57ca116942258",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "d05573da3a26287951bc05ef10127b94b82a742309be133faca2301007178936",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "metrics.styles",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "dd3c6e56a7ef93a020d6afa12ef2a1dd3f278a9a44dc87140753f98bb5cea050",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "mgl.compile_candidate",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "05e4eee16d57cadbd434590bac1afde0349923af3481189113f4377fd9967c0a",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "11f350d260ea9d2267ab1ef8794729a31f07a3548433ddd91a286c6615a59b0a",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "mgl.format",
+   "required_ok": true,
+   "roles": [
+    "form_specialist"
+   ],
+   "schema_sha256": "aed854aaf8b8c7acfd8b6ab44d8faabe6e7884155dd53a79491bd2e368a4dfcc",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "72150bf638ac5812b3d1665e49a5d9e47b2a890368459fccde312d8fff863a9b",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "mgl.lint",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "74dd5cdbc6ca6b2a8d115c7bf22aae87c4debfd5c6d306c41573cb0044f47ad8",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f2abcd9649a2bde417dbce03ec29a3b9ea25cb13b866e14352c6286a9b870e5b",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "mgl.registers",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "04e11674df60302e337e02ea7d74f92ed3e5ee70e1d63d8a26d88c77ea27aca7",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "2aa95c3798a5d61225e422b2559bc55a03a455bdb978e3837f02e455205a5447",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "mgl.validate",
+   "required_ok": true,
+   "roles": [
+    "form_specialist",
+    "lead_composer"
+   ],
+   "schema_sha256": "74dd5cdbc6ca6b2a8d115c7bf22aae87c4debfd5c6d306c41573cb0044f47ad8",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "audit.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "d2554ae4cce12557b3117d56ae1b90fc9a31cad229db1fb7664f0650f7a0807c",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "permissions.status",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "df57a44c5d2b3ed2ff8e9ed4f180060c1b1e7839a7fbc69695fd6881e47efe08",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "ec71c799cf0be682497c77bd21aa4015d41087eed49c7e95d418b3740efdad7d",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "plan.replay",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "0082761047a7001bb83ca8e641d0f0c6271bd1b871b4ba2cdeded5ba5a6faf97",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "72707304e03d1def1aa334927cc2751be072693f442163e3303e3d13e0619a18",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "rhythm.accent",
+   "required_ok": true,
+   "roles": [
+    "expression_specialist",
+    "rhythm_specialist",
+    "rhythmic_analyst"
+   ],
+   "schema_sha256": "d2df488722eeff0ba6c4e193cb43e504d18ecb54abde72b8e4c8849bde95bfdf",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "f451375eeebfa65b9f0ebf71432576b575efa1fb76136603a13ee86a2cf782dc",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "rhythm.apply",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "1a3692572c046d60f62800bcda1d65c74b4cf9d9b9e8c32c1926b940b7244b5a",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "cdb376c8d7a9269c4dddb0f79365f4fa3fa51dcb7d60876a71447722e35d0328",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "rhythm.drums",
+   "required_ok": true,
+   "roles": [
+    "percussion_specialist",
+    "rhythm_specialist"
+   ],
+   "schema_sha256": "504b7773bc9e6e20eb45c6726cd407727da84db9c3d4444bf0983ba22b92cffc",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "500c0797251685d9f2c6c98d42952ff01206a4c5b9961d57ecfa821842d43131",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "rhythm.fill",
+   "required_ok": true,
+   "roles": [
+    "percussion_specialist",
+    "rhythm_specialist",
+    "transition_specialist"
+   ],
+   "schema_sha256": "3fb727aff9b548055ae86f0c537da2b30d9b2fb55653795b140725203a86f193",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "dba4a5739c249dcaec9b2c1553b997be04c9b391bdac22e8e38a2922a8a55c83",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "rhythm.groove",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "expression_specialist",
+    "rhythm_specialist"
+   ],
+   "schema_sha256": "f1cc62b53421197bb13d095374730e71eef5541a09446c5814a13b8f9f5c1f73",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "7acb9b955e24031897d80bfed6decbe6e9e0e628e0de5e455f2f5cf8954cdf8a",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "rhythm.polyrhythm",
+   "required_ok": true,
+   "roles": [
+    "percussion_specialist",
+    "rhythm_specialist"
+   ],
+   "schema_sha256": "91faba5ebdaba228c6ac4f766339b9e8267808f014488d0ff75a659ed697f445",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f37a8c77d7d14ea1efa792b431184c4f34ec1e30b998a1cf0a24418b9b5fc9ee",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "score.harmony",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "df4327db41aada0ddf65e8590cd1f2359f61ba6762a24aa5b5ec95d108ab2a98",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "44dec5e01a54b6c74aef553172ed39fc402e4682f192a1b9e63d8899f7d022d5",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "score.motifs",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "68390252514cc74bdcf601d588125aa87f7270aee0ee90739437fa23bc9af8ed",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "a835503ff762e088c44ad856f7c7559f365e4cf9b73af5f8dc8821e6a9cd3a76",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "score.notes",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "4747c3acc7dc33758177cd720e1c71c72bf3c4865f52550cacffa28c8c690218",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "8b018947fa3f3b4f3fea422954a9942999392195325172d18e52a3a119f53e15",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "score.screen",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "f521eaa8ec9d9acc2609d78710439b523ee05203865714b1ea9cedfdfc64c7cf",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "1e153600f80650b8809cc26b30aa3b313f66a77afeb15a6dbf9da571582086a1",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "score.sections",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "68390252514cc74bdcf601d588125aa87f7270aee0ee90739437fa23bc9af8ed",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "ad833805a1f0c12fb3b2f49fce529953889d57155acb6cba174bdab488b3bc3a",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "score.summary",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a3231bffeb869695fe2b382a919a9a82c65ad69d81f6fbd820f4d6a8ac6967cf",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "f6dfeb65a79d47787ec54ebf2f564334a4f9015c29a40c19f1916613f577a17f",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.check_draft",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "form_specialist",
+    "genre_specialist",
+    "harmonic_analyst",
+    "harmony_specialist",
+    "independent_critic",
+    "lead_composer",
+    "melody_specialist",
+    "mix_texture_reviewer",
+    "music_theorist",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "rhythmic_analyst",
+    "transition_specialist"
+   ],
+   "schema_sha256": "09bf46dfbdbdabda9a2ae688e952a105419dfd273bf7bb968316ebddd0071293",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 2
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "bb0ed436394dbe9e77d5fa089c6a29d2c2c89fe4bd93f0fbb5483aec2a35ca59",
+   "grant": "",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "song.compose_draft",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "6b45b14e7258bf8a70421bfb2e19f131a2489392965548340f98e6c2985cc5b8",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c027f94b794cc26d1837272f6e518b64d307c19d02bf0381bc168442f6f8b68c",
+   "grant": "",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "song.export",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e56f84b96f7fcc8794948dbd095362e1bec8f4d9b3ea107761ea8e262c3f31a8",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "21b9915c64d8aceb364c10aa4090923a993ef5f3235cf70bfe3d22b65ebbb659",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.harmony",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "harmonic_analyst",
+    "harmony_specialist",
+    "independent_critic",
+    "melody_specialist",
+    "music_theorist"
+   ],
+   "schema_sha256": "3609e0a6d5e623517cf731c61125a6a1cdc98f751e7498c07f67d9bac9d1de73",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 2,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "6c0ba859a2236dcc96bd4c3cb5b537c9078dcd17332622ccf40c90b8120361e1",
+   "grant": "",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "song.history",
+   "required_ok": true,
+   "roles": [
+    "independent_critic"
+   ],
+   "schema_sha256": "71bf6d17b47429388f02b46473210a77a0fac66bc58e7abf0133aeecefb06d55",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "431a82a04e75104029280bb3150622090ccccbcfcd4fb6cc3c11ce964cfb7e6a",
+   "grant": "",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "song.info",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "project.mutate"
+   ],
+   "class": "project_mutation",
+   "closed": true,
+   "description_sha256": "9d5f136f8338150eff4e485ef55cf121750c28a3bd7d6cd6390504d24295aaed",
+   "grant": "merge",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": true,
+   "name": "song.merge",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "42c0c1e8835692b2f9def4bf6270aa4ea19bb89df0be2f8fb42664d05bdc5ec8",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "e7a29b79414775a306f2d9b80a9b7124549d0c0258b3d4f442831017b70160a9",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.metrics",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "genre_specialist",
+    "harmonic_analyst",
+    "harmony_specialist",
+    "independent_critic",
+    "lead_composer",
+    "melody_specialist",
+    "mix_texture_reviewer",
+    "music_theorist",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "rhythmic_analyst",
+    "transition_specialist"
+   ],
+   "schema_sha256": "c41e9a06dcfe811cdc5641086c65c019b945f618a510cad2c10b6a7c9629bc71",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 1
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "ce43b020a4e97e61e74b17558a613f9847c8b8d6d0e9938f5b410611493bf510",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.motifs",
+   "required_ok": true,
+   "roles": [
+    "independent_critic",
+    "melody_specialist"
+   ],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "610b3c3982434b944905dd7b0bfadf349174c739a004fa41c2f92db6a56463aa",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.notes",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "harmonic_analyst",
+    "independent_critic",
+    "melody_specialist",
+    "mix_texture_reviewer",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "rhythmic_analyst",
+    "transition_specialist"
+   ],
+   "schema_sha256": "87cdf069f0963118f5b5207a5e18f0744a2da36781a46b05357768611ba1cb37",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 2,
+   "unbounded_strings": 1
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "cb8a06c48aba16d8f881e46f84f0971abeb3edeb1101be987bf869762ce931b6",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.plan",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "form_specialist",
+    "genre_specialist",
+    "harmony_specialist",
+    "lead_composer",
+    "melody_specialist",
+    "music_theorist",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "transition_specialist"
+   ],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "project.mutate"
+   ],
+   "class": "project_mutation",
+   "closed": true,
+   "description_sha256": "16b28439d485f9d394cf5a09e5f00dac7fb0c872af061865b62d565d6b1c6629",
+   "grant": "merge",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": true,
+   "name": "song.promote",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "f89474ee307fd160ee95bc591cdc1f98854c578c23bd99a78dcb259b78295239",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "b04ee7505bed30d7dca8305378bcc1924bcdd3af7378f6de11c876f4caf46188",
+   "grant": "",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "song.propose",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "form_specialist",
+    "genre_specialist",
+    "harmony_specialist",
+    "lead_composer",
+    "melody_specialist",
+    "music_theorist",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "transition_specialist"
+   ],
+   "schema_sha256": "3721cb48a696fe137ac7e186544147bd5b6da3b6f02d41649b216fe38ffb4f1e",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "edb6f5b8d6ae25e075b31d47ebe3d7576ab5b13d982818ca972a83a10693e649",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.propose_change",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "form_specialist",
+    "genre_specialist",
+    "harmony_specialist",
+    "lead_composer",
+    "melody_specialist",
+    "music_theorist",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "transition_specialist"
+   ],
+   "schema_sha256": "dcf3db2ec25657aa478d2f403ee6c0d6c567355020db2aed8a199bf0318969ad",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 2
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "91bbae188212f88a1b6e396090912dedb5e0b7a95716f3105ddb2e31facc9997",
+   "grant": "",
+   "hosts": [
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "song.read",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "form_specialist",
+    "genre_specialist",
+    "harmony_specialist",
+    "lead_composer",
+    "melody_specialist",
+    "music_theorist",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "transition_specialist"
+   ],
+   "schema_sha256": "66c1ceffc354d15244f02b74b1f63cff6264f3b8222cf528e7949493eb4f0c20",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "8a3b3e43d5b0ff758962f7ceea046058fc798fdb8f3dc21c4eaa84b8747a5de2",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.sections",
+   "required_ok": true,
+   "roles": [
+    "form_specialist",
+    "independent_critic",
+    "lead_composer",
+    "mix_texture_reviewer",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "rhythmic_analyst",
+    "transition_specialist"
+   ],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "d673bdfe97e75b38a17297f223f9f6f957f7ca2529ea0183d353f0bf9f306b5d",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "song.summary",
+   "required_ok": true,
+   "roles": [
+    "bass_specialist",
+    "counterpoint_specialist",
+    "expression_specialist",
+    "form_specialist",
+    "genre_specialist",
+    "harmonic_analyst",
+    "harmony_specialist",
+    "independent_critic",
+    "lead_composer",
+    "melody_specialist",
+    "mix_texture_reviewer",
+    "music_theorist",
+    "orchestrator",
+    "percussion_specialist",
+    "rhythm_specialist",
+    "rhythmic_analyst",
+    "transition_specialist"
+   ],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "33bf475f49840229911e8c6417cbd0590dd05ea2fd61eaa342c20c87af6db2cf",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.close_session",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e4ba519b15006b81f94dc02fe93a5b9e6ae81433db7d4f813c07a3804fa21418",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "bd388c6f69e0c5819bb9e2d7f41b3a6420abb8cc851719d540584a0c035346c5",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.list_projects",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e4ba519b15006b81f94dc02fe93a5b9e6ae81433db7d4f813c07a3804fa21418",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "e97e49eba4e15387971e4c05ad7f19b114011f4a9ebc15126d194038c92e0607",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.open_project",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "ec0bd5cdd7d8398a9b7973f334d2b384d14406a15b1f09452ad1e1ff71f04d70",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "36057750a732d5fea163ebd7c70137033bf92d1cedd5c9982f1afcff28d44898",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.open_session",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "9a5fa0a26e7360e2ed0c926d7b14684c4c0af19146338e4143959983f7a49de7",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.quota",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "3ab430836a94bf9dbcfc095f54c8bcd0e1dc12cece5270d6aefe50d98c1bb5e1",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  }
+ ],
+ "version": 1
+}

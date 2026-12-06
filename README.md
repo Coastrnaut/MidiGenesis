@@ -18,65 +18,34 @@ loopback probe for a local model server such as LM Studio), and remote providers
 AI generation and choose an explicitly allowlisted HTTPS provider such as the Claude API. See
 [security](docs/lab/engineering/security/security.md).
 
-## What it does today
+## What it does
 
-- **Engines.** <!--count:strategies-->292 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
-  groove, bass, accompaniment, arpeggio, mathematical, stochastic, automata, spectral, form, orchestration,
-  expression, transitions) and <!--count:presets-->57 genre profiles. See the [engines guide](docs/guides/engines.md).
-- **MGL.** A plan language with validator, formatter, compiler, decompiler, patches and previews
-  ([MGL reference](docs/mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->129 constructs.
-- **Evaluation.** <!--count:metrics-->118 explained metrics with calibration, multiobjective ranking and an evaluation
-  view ([metrics](docs/metrics/README.md)); evolution, mutation and crossover catalogs and resumable campaigns.
-- **Language models (optional).** Claude over the official API, or a local OpenAI-compatible server such as
-  LM Studio, plan pieces that MidiGenesis' own engines then compose; budgets, consent, privacy filtering, audit and
-  replay apply ([API and MCP setup](docs/guides/api-mcp-setup.md)). A real local-model run is recorded (MG-128).
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->76 tools for inspection, generation, harmony, melody,
-  rhythm, arrangement, evaluation, evolution, transactional edits and export, behind explicit grants.
-- **Studio.** Timeline, piano roll, chords, tracks with mute, solo and locks, transport, variations, library, MGL
-  editor, evaluation dock, provider settings, instrument preview with a user-installed FluidSynth and an approved
-  SoundFont ([instrument preview](docs/guides/instrument-preview.md)).
-- **Studio 2.0 (Round 3).** Durable song workspaces (a `.mgworkspace` folder over SQLite with versions, branches and
-  crash recovery, plus a portable `.mgarchive`), a layered multi-track piano roll, AI-first and professional
-  workspaces, and an AI composer with guided, collaborative and autonomous modes, a provider per role (native
-  algorithms, Claude, or local Qwen) and approval of every change to the accepted song. Guides:
-  [quickstart](docs/guides/quickstart.md), [professional](docs/guides/professional.md),
-  [AI composer](docs/guides/ai-composer.md), [privacy and security](docs/guides/privacy-security.md),
-  [workspace format](docs/guides/workspace-format.md), [developer architecture](docs/guides/developer-architecture.md).
-- **Export.** MIDI, per-track MIDI, MusicXML (validated against the official 4.0 XSD in CTest), oscillator WAV
-  preview, reproducible bundles, audiovisual packages with a frame-accurate visual feed that an optional, locally
-  installed projectM can render ([visual bridge](docs/guides/visual-bridge.md)).
+- **Engines.** <!--count:strategies-->292 catalog strategies and <!--count:presets-->57 genre profiles
+  ([engines guide](docs/guides/engines.md)).
+- **MGL.** A plan language with validator, formatter, compiler and decompiler ([MGL reference](docs/mgl/README.md));
+  MGL 1 has <!--count:mgl-constructs-->129 constructs.
+- **Evaluation.** <!--count:metrics-->118 explained metrics, ranking and evolutionary refinement.
+- **Studio.** Song workspaces with versions, branches and crash recovery, a multi-track piano roll, and an AI composer
+  with guided, collaborative and autonomous modes that asks before any change to the accepted song
+  ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
+- **Language models (optional).** Claude over the official API or a local server such as LM Studio plan pieces that
+  the built-in engines then compose, with consent, budgets and audit.
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->78 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
+- **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 
 ## Status
 
-**Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
-(owner decision OD-4); nothing is tagged or uploaded. The latest declared round in
-[`.autonomy/ledger.json`](.autonomy/ledger.json) is <!--status:round-->Round 6 (the Paper v2 evidence pack, MG-644..MG-869,
-[Round 6 plan](docs/lab/engineering/autocreator.md), entries in
-[round6-plan.md](docs/lab/engineering/rounds/round6/round6-plan.md)); the ledger holds
-<!--status:records-->869 cumulative records: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0,
-[archived plan](docs/lab/engineering/rounds/archive/autocreator-round3.md)), 30 Round 4 (the AI-first studio: 29 plan
-features and the owner amendment MG-611), 32 Round 5 ([Round 5 plan](docs/lab/engineering/rounds/round5/round5-plan.md))
-and 226 Round 6 (184 planned plus 8 end-user fixes MG-828..MG-835 from the RP-178 audit and 34 C++/CMake tooling features MG-836..MG-869). Rounds 2 to 5 are implemented and gated and Round 6 is active; two Round 1 records
-are blocked (MG-010 withdrawn by the owner, MG-135 the release candidate on hold). Every feature with its tests and
-evidence is listed in [feature evidence](docs/lab/engineering/reports/feature-evidence.md), the owner's open decisions in the
-[owner review](docs/lab/engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
-[release readiness report](docs/lab/engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
-[release and packaging](docs/lab/engineering/release/packaging.md). A hosted Windows CI workflow (GitHub Actions) builds and tests main;
-its latest recorded verdict is in the release readiness report.
-
-**Not done or not verified (claims we do not make):**
-
-| Area | State |
-|---|---|
-| Still in progress | Round 6 is active and most of its features are still pending ([Round 6 plan](docs/lab/engineering/rounds/round6/round6-plan.md)); Rounds 4 and 5 are complete in the ledger; see the live feature evidence |
-| Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496), and the owner-approved plan-only versus tool-use full-song comparison with both (MG-375) is recorded as measurements only, with no quality claim; no listening was done |
-| Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
-| DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |
-| Packaging | The release candidate on a clean machine is blocked (MG-135); clean-VM and device checks are owner-only and pending ([release and packaging](docs/lab/engineering/release/packaging.md)) |
-| Performance | Measured on one development host only; several design targets are missed (see the release readiness report) |
-| Removed scope | Specialized neural music models were removed in round 2 (MG-138); none is bundled, downloaded or used |
+**Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
+nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
+round is <!--status:round-->Round 6 and the ledger holds <!--status:records-->876 records (136 Round 1, 165 Round 2,
+280 Round 3, 30 Round 4, 32 Round 5 and 233 Round 6). Package and readiness records:
+[release and packaging](docs/lab/engineering/release/packaging.md),
+[release readiness](docs/lab/engineering/release/release-readiness.md). Metrics are explained estimates, not
+judgements of quality; no listening study was run. What is not done or not verified is listed in the
+[full project overview](docs/lab/reference/root/README.md#status).
 
 ## Quick start
+
 
 Full walkthrough: [build guide](docs/guides/build.md). You need Visual Studio 2026 (or 2022) with the C++ workload,
 CMake 3.25 or newer, and Qt 6.5 or newer for MSVC x64.
@@ -110,37 +79,23 @@ Batch examples: [examples/](examples/README.md).
 
 ## Documentation
 
-| Guide | Contents |
+| Page | Contents |
 |---|---|
-| [Documentation index](docs/README.md) | What docs/ holds; plans, round records, release and security records are in docs/lab/engineering |
-| [Build and install](docs/guides/build.md) | Fresh Windows 11 setup, presets, tests, install, ZIP package |
-| [Release and packaging](docs/lab/engineering/release/packaging.md) | Package contents, Qt modules, legal holds, owner-only clean-VM and device checks |
-| [Tutorial](docs/guides/tutorial.md) | Your first song with the command line and in the studio |
-| [Engines](docs/guides/engines.md) | Strategy families, genre profiles, seeds and reproduction, optional models, extension SDK |
-| [API and MCP setup](docs/guides/api-mcp-setup.md) | Claude and local model providers; registering the MCP server in a host |
-| [MGL reference](docs/mgl/README.md) | The plan language, its commands and generated reference pages |
-| [Strategy catalog](docs/catalog/README.md) | Every strategy and genre profile, with fixtures |
-| [Metrics](docs/metrics/README.md) | Metric catalog, calibration, ranking and evaluation view |
-| [Sample compositions](docs/samples/README.md) | Four short pieces generated by MidiGenesis, reproducible by SHA-256 |
-| [Provider operations](docs/guides/provider-operations.md) | Keys, budgets, resilience, LM Studio, privacy, audit and replay |
-| [Instrument preview](docs/guides/instrument-preview.md), [visual bridge](docs/guides/visual-bridge.md) | FluidSynth preview and the projectM feed |
-| [Troubleshooting](docs/guides/troubleshooting.md) | Exit codes, Qt problems, recovery journal, library database |
-| [Feature evidence](docs/lab/engineering/reports/feature-evidence.md) | Every MG ID with its state, tests and evidence (generated) |
-| [DAW compatibility](docs/guides/daw-compatibility.md) | Automated checks and the manual import procedure |
-| [Experimental protocol](docs/lab/engineering/protocol/protocol.md) | Frozen round-2 preregistration, sealed holdout prompts, reproducibility manifest |
-| [Licenses](docs/licenses/THIRD_PARTY_NOTICES.md) | Third-party notices and [dependencies](docs/licenses/dependencies.json) |
-
-The documentation is checked by `mg_repo_check docs-check` (CTest `docs.check`): verified command examples, counts,
-generated MGL pages, sample hashes, links, and the rule that no removed model is described as active.
+| [Quick start](docs/guides/quickstart.md) | First song in the studio and on the command line |
+| [Build and install](docs/guides/build.md) | Windows setup, presets, tests, install, package |
+| [Studio guide](docs/guides/professional.md) | Piano roll, arrangement, versions, export, recovery |
+| [AI composer](docs/guides/ai-composer.md) | Providers, modes, consent, cost |
+| [Privacy and security](docs/guides/privacy-security.md) | What is sent, stored and recorded |
+| [CLI](docs/cli/README.md), [MCP](docs/mcp/README.md), [MGL](docs/mgl/README.md) | Command-line, MCP and plan-language reference |
+| [Architecture](docs/architecture/README.md) | Layers and dependency rules |
+| [All pages](docs/README.md) | Documentation index; research and engineering records are in [docs/lab](docs/lab/README.md) |
 
 ## Contributing
 
-Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): build and test, the repository checks,
-how a feature is made and where the documentation lives. Please discuss significant changes first and include tests
-and dependency/license provenance. If you change the ledger, regenerate the evidence table
-with `build/windows-msvc/Release/mg_ledger.exe evidence`. If you change documented commands or counts, run the documentation
-checker (`ctest --preset windows-msvc-release -R "^docs\."`).
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). If you change documented commands or
+counts, run the documentation checks (`ctest --preset windows-msvc-release -R "^docs\."`).
 
 ## License
 
-[MIT](LICENSE). Optional third-party components, models and assets are subject to their own licenses.
+[MIT](LICENSE). Optional third-party components are subject to their own licenses
+([third-party notices](docs/licenses/THIRD_PARTY_NOTICES.md)).

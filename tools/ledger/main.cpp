@@ -1,20 +1,24 @@
-// mg_ledger: portable C++20 port of scripts/ledger.py (MG-837, R6-261: `validate` and `roundtrip`; MG-838, R6-262:
-// `record`, `set`, `wording`, `lint` and `extend`, each equal to ledger.py byte for byte, see commands.h).
-// ledger.py stays the live tool until the cutover feature R6-264; this program must agree with it byte for byte
-// (governance.r6_ledger_cpp_roundtrip, governance.r6_ledger_cpp_validate_diff, governance.r6_ledger_cpp_negative).
+// mg_ledger: portable C++20 ledger tool (MG-837, R6-261: `validate` and `roundtrip`; MG-838, R6-262: `record`, `set`,
+// `wording`, `lint` and `extend`; MG-839/MG-840: reports, bind, premerge, round; MG-870: `current`, `real`, `summary`).
+// It replaced scripts/ledger.py, which MG-870 deleted; the behaviour it was proven equal to byte for byte is kept by
+// the fixed expected-output tests in tests/ledger_cpp (governance.r6_ledger_cpp_*).
 //
-//   mg_ledger [--root DIR] validate          same stdout and exit code as `python -I scripts/ledger.py validate`
-//   mg_ledger [--root DIR] roundtrip IN OUT  load IN and write it unchanged to OUT in ledger.py's writer form
+//   mg_ledger [--root DIR] validate          check the ledger invariants (exit 1 on any violation)
+//   mg_ledger [--root DIR] roundtrip IN OUT  load IN and write it unchanged to OUT in the ledger writer form
 //   mg_ledger [--root DIR] record ID MANIFEST [--tests REGEX] [--replace]
 //   mg_ledger [--root DIR] set ID STATE [--blocker T] [--next T] [--divergence T] [--note T] [--reopen-owner R]
 //   mg_ledger [--root DIR] wording ID --note TEXT
 //   mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]
 //   mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]
 //                                 [--write-manifest | --check-manifest]
+//   mg_ledger [--root DIR] current ID        set the active feature
+//   mg_ledger [--root DIR] real ID STATE [--note T] [--evidence FILE] [--kind K]   real-validation sub-gate state
+//   mg_ledger [--root DIR] summary           state counts and planned, not appended ids
 //
-// Exit codes: 0 ok / valid, 1 violations or an error where ledger.py raises (nothing on stdout, reason on stderr),
-// 2 usage error (and the exit codes of lint and extend that ledger.py gives 2). Environment: MG_LEDGER_PATH,
-// MG_PLAN_PATH, MG_ID_MAP_PATH as in ledger.py; MG_LEDGER_NOW fixes the written time (differential tests only).
+// Exit codes: 0 ok / valid, 1 violations or an internal error (nothing on stdout, reason on stderr), 2 usage error
+// (and the exit codes 2 of lint and extend). Environment: MG_LEDGER_PATH, MG_PLAN_PATH, MG_ID_MAP_PATH;
+// MG_LEDGER_NOW fixes the written time and MG_LEDGER_FROZEN_REV the commit lint's frozen-spec part reads instead of
+// HEAD (tests only).
 // Option parsing follows argparse for the documented spellings (`--opt VALUE`, `--opt=VALUE`, options between
 // positionals); argparse's prefix abbreviations are not reproduced (plan A3).
 #include "commands.h"
@@ -51,7 +55,7 @@ int usage(const std::string& why) {
 }
 
 int internalError(const std::string& why) {
-    std::fprintf(stderr, "mg_ledger: %s (ledger.py raises here)\n", why.c_str());
+    std::fprintf(stderr, "mg_ledger: %s (internal error)\n", why.c_str());
     return 1;
 }
 
@@ -224,6 +228,27 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
         a.checkManifest = p->flags.count("--check-manifest") > 0;
         return cmdExtend(paths, a);
     }
+    if (cmd == "current") {  // MG-870
+        auto p = parseSub(rest, {}, {}, 1, why);
+        if (!p) return usage("current: " + why);
+        return cmdCurrent(paths, p->pos[0]);
+    }
+    if (cmd == "real") {  // MG-870
+        auto p = parseSub(rest, {"--note", "--evidence", "--kind"}, {}, 2, why);
+        if (!p) return usage("real: " + why);
+        RealArgs a;
+        a.id = p->pos[0];
+        a.state = p->pos[1];
+        a.note = opt(*p, "--note");
+        a.evidence = opt(*p, "--evidence");
+        if (auto k = opt(*p, "--kind")) a.kind = *k;
+        return cmdReal(paths, a);
+    }
+    if (cmd == "summary") {  // MG-870
+        auto p = parseSub(rest, {}, {}, 0, why);
+        if (!p) return usage("summary: " + why);
+        return cmdSummary(paths);
+    }
     return usage("unknown command " + cmd);
 }
 
@@ -256,7 +281,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "lint", "extend"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "lint", "extend", "current", "real", "summary"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

@@ -65,3 +65,36 @@ docs/mgl/grammar/* -text
 tests/fixtures/records/** -text
 # RP-179 C12-R1: byte-exact copies of the MG-286 real Claude run read by core.budget_estimate_vs_recorded
 tests/fixtures/r6/spend_safety/mg286/** -text
+tests/r6/transforms/labels/*.json -text
+# MG-725 (R6-176) frozen theory definitions: the manifest pins the sha256 of the exact LF bytes; the fixtures (SMF binary,
+# JSON and MGL compared byte for byte with a regeneration) and the generator stay byte-exact in every checkout
+docs/lab/engineering/rounds/round6/contracts/theory-definitions.md text eol=lf
+tests/r6/theory/fixtures/** -text
+tests/r6/theory/fixtures/**/*.mid binary
+# MG-874 version 2 definitions and fixture set: the manifest and check-v2 pin the exact LF bytes
+docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md text eol=lf
+tests/r6/theory/fixtures-v2/** -text
+scripts/experiments/validity.py text eol=lf
+# MG-676 cross-version archive fixture: committed bytes are the reference (SHA-256 in expected.json); expected.json is compared as text
+tests/fixtures/r6/archive/*.mgarchive binary
+tests/fixtures/r6/archive/expected.json -text
+# MG-679 results registry: evidence.py results check compares the exact LF bytes with a fresh build
+docs/lab/engineering/rounds/round6/results/registry.json text eol=lf
+docs/lab/engineering/rounds/round6/results/registry.md text eol=lf
+# MG-727 MGL version corpus: documents are byte-exact copies (SHA-256 in manifest.json); the frozen grammar copies and the manifest are compared as bytes
+tests/r6/mgl/versions/docs/** -text
+tests/r6/mgl/versions/grammar/** -text
+tests/r6/mgl/versions/manifest.json -text
+tests/r6/end_user_paths/edge/*.mid binary
+# MG-717 construct level set: manifest.json and frozen.json are hashed byte for byte
+tests/r6/metamorphic/levels/*.json -text
+# MG-728 frozen reference theory checkers: sha256 in theory-reference-protocol.md over the exact LF bytes
+scripts/experiments/theory_reference/** text eol=lf
+# MG-728 blind v1 archive: sha256 recorded in theory-reference-protocol.md over the exact bytes
+specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/** -text
+# MG-683 journey goldens: compared line by line, LF in every checkout
+tests/journeys/r6/goldens/*.txt text eol=lf
+# MG-735 generated diagnostic registry and census table, MG-734 counterexample sample: the checkers compare exact LF bytes
+docs/mgl/grammar/diagnostics.json text eol=lf
+docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf
+tests/r6/mgl/roundtrip/counterexamples/* text eol=lf

@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,7 @@ struct CampaignJob {
     gen::ComposeRequest request;
     std::uint64_t evolutionSeed = 1;
     std::string weightProfile;      // analysis weight profile; empty = request.preset
+    std::optional<double> recurrenceCeiling;  // MG-671 job theme (overrides the campaign's); 0..1
 };
 
 struct CampaignConfig {
@@ -32,6 +34,10 @@ struct CampaignConfig {
     std::vector<CampaignJob> jobs;
     EvolutionConfig evolution;      // shared by all jobs; seed is replaced by each job's evolutionSeed
     double timeBudgetSeconds = 0;   // 0 = unlimited; checked before each job (the first job of a session always runs)
+    // MG-671: campaign guard (default on; off = the unguarded arm, stored as "guard": false) and the plan's recurrence
+    // ceiling ("theme": {"recurrenceCeiling": 0..1}). Both are printed only when set, so older configs keep their hash.
+    bool guard = true;
+    std::optional<double> recurrenceCeiling;
 };
 
 Json campaignToJson(const CampaignConfig& cfg);
@@ -46,6 +52,8 @@ struct JobResult {
     int generationsRun = 0;
     std::string stopReason;
     double wallSeconds = 0.0;
+    std::string guard = "on";       // MG-671 guard state of the job ("on" | "off")
+    int flagged = 0;                // MG-671 flagged evaluations (rejected when on, recorded when off)
 };
 
 // Measured process times (GetProcessTimes on Windows; std::clock fallback elsewhere, kernel time unknown there).

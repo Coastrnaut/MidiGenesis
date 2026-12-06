@@ -782,6 +782,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
     ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
     MG_TRY(writeText("export_report.json", dropReport.toJson().dump(1) + "\n"));
+    // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
+    if (opt.originalityScreen) {
+        auto screen = analysis::originalityScreenJson(c, opt.screenSources);
+        if (!screen) { cleanup(); return screen.error(); }
+        MG_TRY(writeText("originality_screen.json", screen.value().dump(1) + "\n"));
+    }
     std::size_t notes = 0;
     for (auto& t : c.tracks) notes += t.notes.size();
     Json manifest = Json::object();

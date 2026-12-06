@@ -89,9 +89,10 @@ CatalogInfo analyzeSeedsCatalog() {
             "quantile": {"type": "string"}, "statistic": {"type": "string"}}},
         "registry_size": {"type": "integer", "minimum": 0},
         "metric_count": {"type": "integer", "minimum": 0},
-        "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "known", "unknown", "unknown_all"],
+        "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "evidence_status", "known", "unknown", "unknown_all"],
             "description": "also mean, sd, ci_low, ci_high: a number, or null when absent (never 0 for an unknown)", "properties": {
             "id": {"type": "string"}, "family": {"type": "string"}, "kind": {"type": "string"},
+            "evidence_status": {"type": "string", "enum": ["checked", "literature-only", "unchecked"]},
             "known": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0},
             "unknown_all": {"type": "boolean"}}}}}})js");
     c.sideEffect = "read";  // reads the spec file only; writes nothing

@@ -379,6 +379,70 @@ int checkCommandContract() {
     CHECK(notObject["error"]["code"].asString() == "ws.command.schema");
     return 0;
 }
+
+// RP-179 C07-R3: a non-interactive command line clears a lock only with --allow-lock-override (Actor::cli(true)), which
+// is recorded as the version's author. RP-179 C07 #6: a lock_change changes lock metadata only.
+int checkCliLockOverrideAndLockChangeContent() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "cli-locks").value();
+    auto first = svc.snapshot("main").value();
+    // Adding a lock clears nothing: the command line needs no flag.
+    CHECK(svc.commit(change(first, scoreWith(0, true), ChangeKind::LockChange, "lock note 2"), Actor::cli()).ok());
+    auto locked = svc.snapshot("main").value();
+    CHECK(locked.envelope.locks.notes.size() == 1 && locked.revision.author == "user");
+    auto versions = [&] { return svc.history("main", 100).value().size(); };
+    const std::size_t before = versions();
+
+    // C07 #6: a lock_change that unlocks note 2 and also edits it is refused for every caller; nothing is stored.
+    auto unlockEdit = scoreWith(0);
+    unlockEdit.tracks[0].notes[1].pitch += 5;
+    CHECK(CODE(svc.commit(change(locked, unlockEdit, ChangeKind::LockChange, "unlock and edit"), Actor::user()), "ws.service.lock_change_content"));
+    CHECK(CODE(svc.commit(change(locked, unlockEdit, ChangeKind::LockChange, "unlock and edit"), Actor::cli(true)), "ws.service.lock_change_content"));
+    CHECK(CODE(svc.stage(change(locked, unlockEdit, ChangeKind::LockChange), Actor::user()), "ws.service.lock_change_content"));
+    // ... also when the unlocked note is removed.
+    auto unlockRemove = scoreWith(0);
+    unlockRemove.tracks[0].notes.erase(unlockRemove.tracks[0].notes.begin() + 1);
+    CHECK(CODE(svc.commit(change(locked, unlockRemove, ChangeKind::LockChange), Actor::user()), "ws.service.lock_change_content"));
+    CHECK(versions() == before);
+
+    // C07-R3: the command line (cli host) clearing the lock without the flag is refused; nothing is stored.
+    const mg::JsonObject unlock{{"branch", "main"}, {"base", locked.token.str()}, {"kind", "lock_change"}, {"reason", "unlock note 2"},
+                                {"score", mg::toJson(scoreWith(0))}};
+    auto noFlag = executeCommand(svc, makeCommand("change.commit", mg::Json(unlock)), hostActor(Host::Cli));
+    CHECK(!noFlag["ok"].asBool() && noFlag["error"]["code"].asString() == "ws.service.lock_override_required");
+    CHECK(noFlag["error"]["message"].asString().find("note:") != std::string::npos);
+    auto noFlagStage = executeCommand(svc, makeCommand("change.stage", mg::Json(unlock)), hostActor(Host::Cli));
+    CHECK(!noFlagStage["ok"].asBool() && noFlagStage["error"]["code"].asString() == "ws.service.lock_override_required");
+    // A restore to the unlocked first version clears the lock too: refused the same way.
+    CHECK(CODE(svc.restore("main", locked.token.str(), first.revision.id.str(), ChangeKind::Restore, "restore", Actor::cli()),
+               "ws.service.lock_override_required"));
+    CHECK(versions() == before && svc.snapshot("main").value().revision.id == locked.revision.id);
+
+    // With the flag: allowed, and the version records the override as its author (also in the attribution metadata).
+    auto withFlag = executeCommand(svc, makeCommand("change.commit", mg::Json(unlock)), Actor::cli(true));
+    CHECK(withFlag["ok"].asBool());
+    auto unlocked = svc.snapshot("main").value();
+    CHECK(unlocked.envelope.locks.notes.empty() && versions() == before + 1);
+    CHECK(unlocked.revision.author == kLockOverrideAuthor);
+    auto meta = svc.revisionMetadata(unlocked.revision.id.str());
+    CHECK(meta.ok() && meta->author == kLockOverrideAuthor && meta->authorType == ActorKind::User && meta->operation == "lock_change");
+
+    // The flag is recorded only where a lock was cleared: an ordinary edit with the flag stays "user".
+    auto edit = scoreWith(0);
+    edit.tracks[0].notes[1].pitch += 5;
+    CHECK(svc.commit(change(unlocked, edit, ChangeKind::ManualEdit, "edit after unlock"), Actor::cli(true)).ok());
+    CHECK(svc.snapshot("main").value().revision.author == "user");
+
+    // The person in the studio (interactive) needs no flag; a pure lock_change is allowed.
+    auto head = svc.snapshot("main").value();
+    auto relock = edit;
+    relock.tracks[0].notes[1].locked = true;
+    CHECK(svc.commit(change(head, relock, ChangeKind::LockChange, "relock"), Actor::user()).ok());
+    head = svc.snapshot("main").value();
+    CHECK(svc.commit(change(head, edit, ChangeKind::LockChange, "unlock in the studio"), Actor::user()).ok());
+    CHECK(svc.snapshot("main").value().revision.author == "user");
+    return 0;
+}
 }  // namespace
 
 int runAll() {
@@ -396,6 +460,8 @@ int runAll() {
     if (checkConcurrentConflicts()) return 1;
     std::fprintf(stderr, "running %s\n", "checkCommandContract");
     if (checkCommandContract()) return 1;
+    std::fprintf(stderr, "running %s\n", "checkCliLockOverrideAndLockChangeContent");
+    if (checkCliLockOverrideAndLockChangeContent()) return 1;
     return 0;
 }
 

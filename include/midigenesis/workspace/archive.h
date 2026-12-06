@@ -9,6 +9,8 @@
 //   backup/backup.sqlite    the MG-347 snapshot: written by the engine, rollback journal (no write-ahead sidecar),
 //                           export-excluded transcript tables scrubbed unless the transcript policy keeps them
 //   assets/<name>           optional files the person declares licensed for this archive
+//   renders/...             MG-676 data-only renders (archive_renders.h): per branch head an SMF and a JSON note list,
+//                           plus renders/index.json, rendered from the staged snapshot; on by default
 // exportArchive writes a staging backup (createBackup), packs it with the assets into "<target>.partial-<hex>",
 // verifies the whole archive (inspectArchive into a scratch folder) and publishes it under the target name without ever
 // replacing an existing file; every temporary file and folder is removed whatever happens. Part of mg_core: no Qt, no
@@ -83,6 +85,7 @@ struct ArchiveRequest {
     std::string target;  // ends with .mgarchive; must not exist; its folder must exist
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
+    bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
     std::vector<ArchiveAsset> assets;
     std::optional<UtcTime> now;
 };
@@ -91,6 +94,8 @@ struct ArchiveReport {
     ArchiveManifest manifest;
     BackupManifest snapshot;
     std::uint64_t bytes = 0;
+    std::uint64_t renderBytes = 0;  // MG-676: total bytes of the renders/ entries (the measured size cost)
+    std::size_t renderedHeads = 0;  // MG-676: distinct head revisions rendered
 };
 // Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io,
 // ws.archive.too_large, the MG-347
@@ -102,6 +107,7 @@ struct ArchiveInspection {
     BackupManifest snapshot;
     std::string backupDirectory;  // <scratch>/backup: an MG-347 backup folder (verified)
     std::string assetDirectory;   // <scratch>/assets (empty when there are none)
+    std::string renderDirectory;  // MG-676: <scratch>/renders (empty when the archive has no renders)
 };
 // Validates the container, extracts every entry into the new folder `scratch` (created; must not exist), checks every
 // SHA-256 and size against mgarchive.json and verifies the backup folder with verifyBackupFolder. The caller removes

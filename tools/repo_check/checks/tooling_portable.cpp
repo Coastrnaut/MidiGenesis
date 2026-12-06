@@ -49,6 +49,9 @@ const std::vector<AllowEntry>& realAllowlist() {
          "links iphlpapi and ws2_32 (inside if(WIN32)) for offline_probe_os.cpp only"},
         {"tools/ledger/process.cpp", {"shell-launch"}, Kind::Permanent, "",
          "C++20 has no process API; mg_ledger starts git through the C library popen in this one file (MG-837)"},
+        {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
+         "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
+         "Windows-only by nature (the product is native Windows MSVC)"},
     };
     return list;
 }

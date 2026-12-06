@@ -660,6 +660,10 @@ struct Decl {
     bool hasMap = false;
     std::vector<std::pair<std::string, std::string>> map;
     std::string r6First, r6Last;
+    // MG-870: an engineering amendment (no research id) lists its MG ids here; it has no R6 ids, no id-map feature
+    // entries and no plan section rendered from the proposal (its plan entry is written in the active plan by hand)
+    std::vector<std::string> mgOnly;
+    std::vector<R6PredEdit> predEdits;  // followups1205: predecessor edits of existing entries (round.h)
 };
 
 // round6_bootstrap.AMENDMENTS, in application order
@@ -675,7 +679,17 @@ const std::vector<Decl>& AMENDMENTS() {
         {"cpptools", "2026-12-04",
          "owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, "
          "docs/lab/round6/prompts.md)",
-         false, {}, "", ""},
+         false, {}, "", "R6-293", {}},  // MG-870: R6 range closed at R6-293 (a later amendment follows)
+        {"cpptools2", "2026-12-05",
+         "owner request 2026-12-05 (\"do MG-869b now\"), the split of MG-869 under cycle-time rule 7 (MG-869b becomes "
+         "MG-870); engineering-only, no research id",
+         true, {}, "", "", {"MG-870"}, {}},
+        {"followups1205", "2026-12-05",
+         "lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced "
+         "rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 "
+         "and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
+         true, {}, "", "", {"MG-871", "MG-872", "MG-873", "MG-874", "MG-875", "MG-876"},
+         {{"MG-753", {"MG-742"}, {"MG-725"}}}},
     };
     return a;
 }
@@ -755,6 +769,7 @@ std::pair<std::vector<Decl>, std::vector<std::string>> resolveAmendments(const V
             for (const auto& pr : a.map) prevR6 = std::max(prevR6, num(pr.first));
             nxt = std::max(nxt, num(a.map.back().second) + 1);
         }
+        if (!a.mgOnly.empty()) nxt = std::max(nxt, num(a.mgOnly.back()) + 1);  // MG-870: engineering MG ids are taken
         out.push_back(std::move(a));
     }
     return {out, errs};
@@ -1000,6 +1015,16 @@ PreparedAmended prepareAmended(AmendCtx& ac, const Value& prop, const Value& idM
             if (!p || num(*p) < num(e.id)) keep.push_back(p);
         e.preds = keep;
     }
+    for (const auto& a : amendments)  // followups1205: predecessor edits of existing entries
+        for (const auto& pe : a.predEdits)
+            for (auto& e : r.es) {
+                if (e.id != pe.id) continue;
+                std::vector<std::string> cur;
+                for (const auto& p : e.preds)
+                    if (p) cur.push_back(*p);
+                e.preds.clear();
+                for (const auto& p : applyPredEdit(cur, pe)) e.preds.push_back(p);
+            }
     auto ep = entryProblems(r.es);
     r.errs.insert(r.errs.end(), ep.begin(), ep.end());
     return r;
@@ -1020,7 +1045,7 @@ std::vector<Entry> amendmentEntries(AmendCtx& ac, const std::vector<Entry>& es, 
 Value amendedIdMap(AmendCtx& ac, const Value& idMap, const Value& prop, const std::vector<Decl>& as) {
     std::vector<Decl> resolved;
     for (auto& a : ac.resolved(as, &prop, false))
-        if (!a.map.empty()) resolved.push_back(a);
+        if (!a.map.empty() || !a.mgOnly.empty()) resolved.push_back(a);
     auto bt = batchOf(prop);
     auto by = byId(prop);
     if (!idMap.isObject()) throw PythonError("AttributeError: id map is not a dict");
@@ -1057,9 +1082,28 @@ Value amendedIdMap(AmendCtx& ac, const Value& idMap, const Value& prop, const st
         h.set("name", Value::str(a.name));
         h.set("date", Value::str(a.date));
         h.set("provenance", Value::str(a.provenance));
-        h.set("first", Value::str(a.map.front().second));
-        h.set("last", Value::str(a.map.back().second));
-        h.set("count", Value::integer(static_cast<long long>(a.map.size())));
+        if (!a.mgOnly.empty()) {  // MG-870: engineering amendment, no R6 ids
+            h.set("first", Value::str(a.mgOnly.front()));
+            h.set("last", Value::str(a.mgOnly.back()));
+            h.set("count", Value::integer(static_cast<long long>(a.mgOnly.size())));
+            h.set("research", Value::str("none"));
+            if (!a.predEdits.empty()) {  // followups1205
+                Value pes = arr();
+                for (const auto& pe : a.predEdits) {
+                    Value o;
+                    o.kind = Value::Kind::Object;
+                    o.set("id", Value::str(pe.id));
+                    o.set("drop", strList(pe.drop));
+                    o.set("add", strList(pe.add));
+                    pes.arr.push_back(std::move(o));
+                }
+                h.set("predecessor_edits", std::move(pes));
+            }
+        } else {
+            h.set("first", Value::str(a.map.front().second));
+            h.set("last", Value::str(a.map.back().second));
+            h.set("count", Value::integer(static_cast<long long>(a.map.size())));
+        }
         hs.arr.push_back(std::move(h));
     }
     out.set("amendments", std::move(hs));
@@ -1243,6 +1287,9 @@ std::pair<std::vector<std::string>, std::vector<std::string>> applyAmendment(Ame
         if (!missing.empty()) return {{}, missing};
         if (target->map.empty()) return {{}, {"amendment " + *name + " has no R6 ids in the proposal yet"}};
     }
+    if (!target->mgOnly.empty())  // MG-870
+        return {{}, {"amendment " + target->name + " is an engineering amendment (no R6 ids): write its plan entry in "
+                     "the active plan and its header in the id map by hand"}};
     std::vector<Decl> use;
     for (const auto& a : amendments)
         if (done.count(a.name) || a.name == target->name) use.push_back(a);
@@ -1590,6 +1637,15 @@ int runAmendRound6(const std::vector<std::string>& args, const std::optional<std
 // ------------------------------------------------------------------------------------------------- MG-867 facade
 // (R6-291): the round6_bootstrap functions the Round 6 migration audit (mg_repo_check round6-migration) calls.
 
+std::vector<std::string> applyPredEdit(const std::vector<std::string>& preds, const R6PredEdit& e) {
+    std::vector<std::string> out;
+    for (const auto& p : preds)
+        if (std::find(e.drop.begin(), e.drop.end(), p) == e.drop.end()) out.push_back(p);
+    for (const auto& p : e.add)
+        if (std::find(out.begin(), out.end(), p) == out.end()) out.push_back(p);
+    return out;
+}
+
 R6Scope round6Scope(const Value& idMap, const Value& proposal) {
     R6Scope s;
     auto [applied, errs] = appliedAmendments(idMap, AMENDMENTS());
@@ -1597,7 +1653,7 @@ R6Scope round6Scope(const Value& idMap, const Value& proposal) {
     s.errors = errs;
     s.errors.insert(s.errors.end(), rerrs.begin(), rerrs.end());
     for (const auto& a : applied) s.appliedNames.push_back(a.name);
-    for (const auto& a : resolved) s.resolved.push_back(R6Amendment{a.name, a.date, a.provenance, a.map});
+    for (const auto& a : resolved) s.resolved.push_back(R6Amendment{a.name, a.date, a.provenance, a.map, a.mgOnly, a.predEdits});
     return s;
 }
 

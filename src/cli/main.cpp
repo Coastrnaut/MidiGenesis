@@ -7,6 +7,7 @@
 #include <cmath>
 #include <variant>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -61,7 +62,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
         {"batch", {{"dir"}, {}}},
-        {"campaign", {{"dir", "max-jobs", "resume"}, {}}},
+        {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
         {"catalog", {{}, {}}},
         {"presets", {{}, {}}},
@@ -92,7 +93,7 @@ int usage() {
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
-                 "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]\n"
+                 "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
                  "  midigenesis catalog [ID]\n"
@@ -451,11 +452,23 @@ int cmdCampaign(const Args& a) {
     if (a.has("max-jobs")) opt.maxJobs = std::stoi(a.get("max-jobs"));
     opt.onJobDone = [](const evo::JobResult& r, int done, int total) {
         std::cout << "job " << r.id << " done " << done << "/" << total << " score=" << r.bestScore << " generations=" << r.generationsRun
-                  << " wall_s=" << r.wallSeconds << " best_sha256=" << r.bestMidiSha256 << "\n" << std::flush;
+                  << " wall_s=" << r.wallSeconds << " best_sha256=" << r.bestMidiSha256 << " guard=" << r.guard << " flagged=" << r.flagged << "\n"
+                  << std::flush;
     };
+    // MG-671: --guard on|off (default on). The state is part of the stored campaign, so it cannot change on resume.
+    std::optional<bool> guard;
+    if (a.has("guard")) {
+        const std::string g = a.get("guard");
+        if (g != "on" && g != "off") return fail(2, "--guard expects on or off, got '" + g + "'");
+        if (a.has("resume")) return fail(2, "--guard cannot be used with --resume: the guard state is stored in the campaign");
+        guard = g == "on";
+    }
     Result<evo::CampaignReport> rep = Error{};
+    std::string guardState = "on";
     if (a.has("resume")) {
         if (!a.positional.empty()) return usage();
+        if (auto t = readText(a.get("resume") + "/campaign.json", 16 * 1024 * 1024))
+            if (auto j = Json::parse(t.value()); j && j.value().contains("guard") && !j.value()["guard"].asBool(true)) guardState = "off";
         rep = evo::resumeCampaign(a.get("resume"), opt);
     } else {
         if (a.positional.size() != 1 || !a.has("dir")) return usage();
@@ -465,14 +478,17 @@ int cmdCampaign(const Args& a) {
         if (!j) return fail(4, j.error().message);
         auto cfg = evo::campaignFromJson(j.value());
         if (!cfg) return fail(campaignExit(cfg.error()), "[" + cfg.error().code + "] " + cfg.error().message);
-        rep = evo::runCampaign(cfg.value(), a.get("dir"), opt);
+        auto c = cfg.value();
+        if (guard) c.guard = *guard;
+        guardState = c.guard ? "on" : "off";
+        rep = evo::runCampaign(c, a.get("dir"), opt);
     }
     if (!rep) return fail(campaignExit(rep.error()), "[" + rep.error().code + "] " + rep.error().message);
     const auto& r = rep.value();
     std::cout << "campaign status=" << r.status << " stop=" << r.stopReason << " completed=" << r.jobsCompleted << "/" << r.jobsTotal
               << " ran=" << r.jobsRunThisSession << (r.resumed ? " resumed" : "") << " wall_s=" << r.session.wallSeconds
               << " cpu_user_s=" << r.session.cpuUserSeconds << " cpu_kernel_s=" << r.session.cpuKernelSeconds << " cpu_source=" << r.session.cpuTimeSource
-              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size() << "\n";
+              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size() << " guard=" << guardState << "\n";
     return 0;
 }
 
@@ -537,7 +553,7 @@ int cmdCatalog(const Args& a) {
               << "\nenabled=" << (reg.enabled(s.id) ? "true" : "false") << "\ndescription=" << s.description << "\nprovenance=" << s.provenance << "\nseed_policy=" << gen::seedPolicyName(s.seedPolicy) << "\n";
     if (s.seedPolicy != gen::SeedPolicy::Open) std::cout << "seed_policy_reason=" << s.seedPolicyReason << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
-    // MG-636: measured limits on the catalog fixture (docs/catalog/engine-limits.md describes the probe).
+    // MG-636: measured limits on the catalog fixture (docs/lab/reference/catalog/engine-limits.md describes the probe).
     const auto lim = gen::measureEngineLimits(reg, s);
     std::cout << "min_section_bars=" << (lim.minBars > 0 ? std::to_string(lim.minBars) : "none")
               << "\nmin_register_span=" << (lim.minSpan > 0 ? std::to_string(lim.minSpan) : "none") << "\n";

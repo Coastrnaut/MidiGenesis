@@ -1,0 +1,2892 @@
+{
+  "bars": [
+    8,
+    16
+  ],
+  "build": {
+    "build_type": "Release",
+    "compiler": "MSVC 19.51.36260.0",
+    "engine_version": "midigenesis 0.1.0",
+    "fp_mode": "precise",
+    "preset": "windows-msvc-ninja",
+    "source_commit": "e39dcb5a31a4c2dd8ff5bbbc9feabde7d87bd4dd-dirty"
+  },
+  "cells": [
+    {
+      "bars": 8,
+      "notes": 64,
+      "stages": {
+        "analyze_all": {
+          "ci_high_ms": 25.80655,
+          "ci_low_ms": 23.4466,
+          "median_ms": 24.78105,
+          "ok": true,
+          "p95_ms": 26.6517,
+          "samples": 10
+        },
+        "critic": {
+          "ci_high_ms": 4.134,
+          "ci_low_ms": 2.7033,
+          "median_ms": 3.508,
+          "ok": true,
+          "p95_ms": 4.6845,
+          "samples": 10
+        },
+        "export_musicxml": {
+          "ci_high_ms": 0.05695,
+          "ci_low_ms": 0.0559,
+          "median_ms": 0.05605,
+          "ok": true,
+          "p95_ms": 0.0604,
+          "samples": 10
+        },
+        "export_smf": {
+          "ci_high_ms": 0.0109,
+          "ci_low_ms": 0.0107,
+          "median_ms": 0.01075,
+          "ok": true,
+          "p95_ms": 0.0114,
+          "samples": 10
+        },
+        "mgl_compile": {
+          "ci_high_ms": 0.49115,
+          "ci_low_ms": 0.4482,
+          "median_ms": 0.45685,
+          "ok": true,
+          "p95_ms": 0.5443,
+          "samples": 10
+        },
+        "pipeline": {
+          "ci_high_ms": 216.88485,
+          "ci_low_ms": 188.8772,
+          "median_ms": 203.28195,
+          "ok": true,
+          "p95_ms": 226.0374,
+          "samples": 10
+        }
+      },
+      "tracks": 1
+    },
+    {
+      "bars": 8,
+      "notes": 112,
+      "stages": {
+        "analyze_all": {
+          "ci_high_ms": 49.0369,
+          "ci_low_ms": 38.16915,
+          "median_ms": 44.4396,
+          "ok": true,
+          "p95_ms": 52.0554,
+          "samples": 10
+        },
+        "critic": {
+          "ci_high_ms": 4.97,
+          "ci_low_ms": 4.845549999999999,
+          "median_ms": 4.912,
+          "ok": true,
+          "p95_ms": 5.0603,
+          "samples": 10
+        },
+        "export_musicxml": {
+          "ci_high_ms": 0.1511,
+          "ci_low_ms": 0.14555,
+          "median_ms": 0.14785,
+          "ok": true,
+          "p95_ms": 0.1607,
+          "samples": 10
+        },
+        "export_smf": {
+          "ci_high_ms": 0.0311,
+          "ci_low_ms": 0.028499999999999998,
+          "median_ms": 0.02935,
+          "ok": true,
+          "p95_ms": 0.0316,
+          "samples": 10
+        },
+        "mgl_compile": {
+          "ci_high_ms": 0.5098,
+          "ci_low_ms": 0.3769,
+          "median_ms": 0.4849,
+          "ok": true,
+          "p95_ms": 0.5294,
+          "samples": 10
+        },
+        "pipeline": {
+          "ci_high_ms": 276.27345,
+          "ci_low_ms": 261.824,
+          "median_ms": 269.96295,
+          "ok": true,
+          "p95_ms": 285.2708,
+          "samples": 10
+        }
+      },
+      "tracks": 2
+    },
+    {
+      "bars": 16,
+      "notes": 128,
+      "stages": {
+        "analyze_all": {
+          "ci_high_ms": 52.7242,
+          "ci_low_ms": 46.1569,
+          "median_ms": 49.34355,
+          "ok": true,
+          "p95_ms": 59.9222,
+          "samples": 10
+        },
+        "critic": {
+          "ci_high_ms": 8.3279,
+          "ci_low_ms": 7.837149999999999,
+          "median_ms": 8.0457,
+          "ok": true,
+          "p95_ms": 8.4033,
+          "samples": 10
+        },
+        "export_musicxml": {
+          "ci_high_ms": 0.2099,
+          "ci_low_ms": 0.1942,
+          "median_ms": 0.1953,
+          "ok": true,
+          "p95_ms": 0.2437,
+          "samples": 10
+        },
+        "export_smf": {
+          "ci_high_ms": 0.033100000000000004,
+          "ci_low_ms": 0.0324,
+          "median_ms": 0.032549999999999996,
+          "ok": true,
+          "p95_ms": 0.0339,
+          "samples": 10
+        },
+        "mgl_compile": {
+          "ci_high_ms": 0.55335,
+          "ci_low_ms": 0.5039,
+          "median_ms": 0.5395000000000001,
+          "ok": true,
+          "p95_ms": 0.5907,
+          "samples": 10
+        },
+        "pipeline": {
+          "ci_high_ms": 284.5632,
+          "ci_low_ms": 262.0652,
+          "median_ms": 274.23490000000004,
+          "ok": true,
+          "p95_ms": 287.2832,
+          "samples": 10
+        }
+      },
+      "tracks": 1
+    },
+    {
+      "bars": 16,
+      "notes": 224,
+      "stages": {
+        "analyze_all": {
+          "ci_high_ms": 103.42965,
+          "ci_low_ms": 88.47125,
+          "median_ms": 91.46945,
+          "ok": true,
+          "p95_ms": 112.5045,
+          "samples": 10
+        },
+        "critic": {
+          "ci_high_ms": 10.3932,
+          "ci_low_ms": 9.9843,
+          "median_ms": 10.0703,
+          "ok": true,
+          "p95_ms": 10.7182,
+          "samples": 10
+        },
+        "export_musicxml": {
+          "ci_high_ms": 0.3396,
+          "ci_low_ms": 0.3306,
+          "median_ms": 0.33499999999999996,
+          "ok": true,
+          "p95_ms": 0.354,
+          "samples": 10
+        },
+        "export_smf": {
+          "ci_high_ms": 0.0591,
+          "ci_low_ms": 0.0577,
+          "median_ms": 0.05885,
+          "ok": true,
+          "p95_ms": 0.0613,
+          "samples": 10
+        },
+        "mgl_compile": {
+          "ci_high_ms": 0.63005,
+          "ci_low_ms": 0.5941000000000001,
+          "median_ms": 0.6101000000000001,
+          "ok": true,
+          "p95_ms": 0.6405,
+          "samples": 10
+        },
+        "pipeline": {
+          "ci_high_ms": 281.7587,
+          "ci_low_ms": 251.93955,
+          "median_ms": 268.80485,
+          "ok": true,
+          "p95_ms": 290.3429,
+          "samples": 10
+        }
+      },
+      "tracks": 2
+    }
+  ],
+  "comparable": true,
+  "engines": [
+    {
+      "ci_high_ms": 0.0217,
+      "ci_low_ms": 0.01965,
+      "id": "contour_ascending",
+      "median_ms": 0.0199,
+      "ok": true,
+      "p95_ms": 0.0284,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0206,
+      "ci_low_ms": 0.019,
+      "id": "contour_descending",
+      "median_ms": 0.019549999999999998,
+      "ok": true,
+      "p95_ms": 0.0218,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02065,
+      "ci_low_ms": 0.02,
+      "id": "contour_arch",
+      "median_ms": 0.020249999999999997,
+      "ok": true,
+      "p95_ms": 0.0211,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02015,
+      "ci_low_ms": 0.01935,
+      "id": "contour_inverted_arch",
+      "median_ms": 0.01985,
+      "ok": true,
+      "p95_ms": 0.0348,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0199,
+      "ci_low_ms": 0.0194,
+      "id": "contour_wave",
+      "median_ms": 0.01965,
+      "ok": true,
+      "p95_ms": 0.02,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0197,
+      "ci_low_ms": 0.01745,
+      "id": "contour_flat",
+      "median_ms": 0.019200000000000002,
+      "ok": true,
+      "p95_ms": 0.024,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.019,
+      "ci_low_ms": 0.01795,
+      "id": "motif_repetition",
+      "median_ms": 0.018250000000000002,
+      "ok": true,
+      "p95_ms": 0.0194,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0173,
+      "ci_low_ms": 0.017,
+      "id": "motif_sequence_up",
+      "median_ms": 0.0172,
+      "ok": true,
+      "p95_ms": 0.0174,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01645,
+      "ci_low_ms": 0.0161,
+      "id": "motif_sequence_down",
+      "median_ms": 0.016149999999999998,
+      "ok": true,
+      "p95_ms": 0.0166,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.019950000000000002,
+      "ci_low_ms": 0.0192,
+      "id": "motif_inversion_answer",
+      "median_ms": 0.0195,
+      "ok": true,
+      "p95_ms": 0.0227,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016649999999999998,
+      "ci_low_ms": 0.016399999999999998,
+      "id": "motif_retrograde_answer",
+      "median_ms": 0.0165,
+      "ok": true,
+      "p95_ms": 0.0169,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0158,
+      "ci_low_ms": 0.0154,
+      "id": "motif_augmentation_cycle",
+      "median_ms": 0.015649999999999997,
+      "ok": true,
+      "p95_ms": 0.0163,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0134,
+      "ci_low_ms": 0.013049999999999999,
+      "id": "call_response",
+      "median_ms": 0.01325,
+      "ok": true,
+      "p95_ms": 0.0135,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0146,
+      "ci_low_ms": 0.014249999999999999,
+      "id": "antecedent_consequent",
+      "median_ms": 0.0144,
+      "ok": true,
+      "p95_ms": 0.0147,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016,
+      "ci_low_ms": 0.0156,
+      "id": "question_answer",
+      "median_ms": 0.0158,
+      "ok": true,
+      "p95_ms": 0.0162,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.021,
+      "ci_low_ms": 0.0202,
+      "id": "ornamented_phrase",
+      "median_ms": 0.02055,
+      "ok": true,
+      "p95_ms": 0.0254,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.8185,
+      "ci_low_ms": 0.8062499999999999,
+      "id": "beam_search_melody",
+      "median_ms": 0.81245,
+      "ok": true,
+      "p95_ms": 0.8241,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.03125,
+      "ci_low_ms": 0.0304,
+      "id": "markov_order1",
+      "median_ms": 0.03055,
+      "ok": true,
+      "p95_ms": 0.0444,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02725,
+      "ci_low_ms": 0.0266,
+      "id": "markov_order2",
+      "median_ms": 0.0269,
+      "ok": true,
+      "p95_ms": 0.028,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01175,
+      "ci_low_ms": 0.0115,
+      "id": "first_species_counterpoint",
+      "median_ms": 0.0115,
+      "ok": true,
+      "p95_ms": 0.0121,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0078,
+      "ci_low_ms": 0.0075,
+      "id": "comp_block",
+      "median_ms": 0.007549999999999999,
+      "ok": true,
+      "p95_ms": 0.0078,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.00875,
+      "ci_low_ms": 0.0086,
+      "id": "comp_broken",
+      "median_ms": 0.0087,
+      "ok": true,
+      "p95_ms": 0.0088,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0069,
+      "ci_low_ms": 0.0068,
+      "id": "comp_ostinato",
+      "median_ms": 0.0069,
+      "ok": true,
+      "p95_ms": 0.007,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01315,
+      "ci_low_ms": 0.013,
+      "id": "comp_comping",
+      "median_ms": 0.013,
+      "ok": true,
+      "p95_ms": 0.0132,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0091,
+      "ci_low_ms": 0.0089,
+      "id": "comp_alberti",
+      "median_ms": 0.0089,
+      "ok": true,
+      "p95_ms": 0.0094,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.13065,
+      "ci_low_ms": 0.1266,
+      "id": "pad_voice_led",
+      "median_ms": 0.1279,
+      "ok": true,
+      "p95_ms": 0.134,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1289,
+      "ci_low_ms": 0.1266,
+      "id": "pad_evolving_sparse",
+      "median_ms": 0.12745,
+      "ok": true,
+      "p95_ms": 0.1299,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0054,
+      "ci_low_ms": 0.0053,
+      "id": "bass_root_fifth",
+      "median_ms": 0.0053,
+      "ok": true,
+      "p95_ms": 0.0056,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0074,
+      "ci_low_ms": 0.0072,
+      "id": "bass_walking",
+      "median_ms": 0.0072499999999999995,
+      "ok": true,
+      "p95_ms": 0.0075,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0088,
+      "ci_low_ms": 0.0087,
+      "id": "bass_pedal",
+      "median_ms": 0.0087,
+      "ok": true,
+      "p95_ms": 0.0089,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0073,
+      "ci_low_ms": 0.0071,
+      "id": "bass_syncopated",
+      "median_ms": 0.0072,
+      "ok": true,
+      "p95_ms": 0.0074,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0109,
+      "ci_low_ms": 0.01065,
+      "id": "bass_arpeggiated",
+      "median_ms": 0.01075,
+      "ok": true,
+      "p95_ms": 0.0129,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0089,
+      "ci_low_ms": 0.0085,
+      "id": "bass_octave",
+      "median_ms": 0.00875,
+      "ok": true,
+      "p95_ms": 0.0133,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.026,
+      "ci_low_ms": 0.0254,
+      "id": "arp_up",
+      "median_ms": 0.0256,
+      "ok": true,
+      "p95_ms": 0.0293,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0256,
+      "ci_low_ms": 0.025,
+      "id": "arp_down",
+      "median_ms": 0.02515,
+      "ok": true,
+      "p95_ms": 0.0263,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.026000000000000002,
+      "ci_low_ms": 0.025750000000000002,
+      "id": "arp_updown",
+      "median_ms": 0.0259,
+      "ok": true,
+      "p95_ms": 0.0263,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02605,
+      "ci_low_ms": 0.0259,
+      "id": "arp_downup",
+      "median_ms": 0.02595,
+      "ok": true,
+      "p95_ms": 0.0262,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0356,
+      "ci_low_ms": 0.0354,
+      "id": "arp_converge",
+      "median_ms": 0.0354,
+      "ok": true,
+      "p95_ms": 0.0357,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0358,
+      "ci_low_ms": 0.03535,
+      "id": "arp_diverge",
+      "median_ms": 0.035449999999999995,
+      "ok": true,
+      "p95_ms": 0.0362,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.026000000000000002,
+      "ci_low_ms": 0.0257,
+      "id": "arp_random",
+      "median_ms": 0.0259,
+      "ok": true,
+      "p95_ms": 0.0261,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.032,
+      "ci_low_ms": 0.03025,
+      "id": "arp_evolving",
+      "median_ms": 0.0307,
+      "ok": true,
+      "p95_ms": 0.0336,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01465,
+      "ci_low_ms": 0.0144,
+      "id": "drums_four_on_floor",
+      "median_ms": 0.0145,
+      "ok": true,
+      "p95_ms": 0.0151,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.015,
+      "ci_low_ms": 0.0148,
+      "id": "drums_breakbeat",
+      "median_ms": 0.0149,
+      "ok": true,
+      "p95_ms": 0.0152,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0154,
+      "ci_low_ms": 0.0153,
+      "id": "drums_half_time",
+      "median_ms": 0.0153,
+      "ok": true,
+      "p95_ms": 0.0156,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0168,
+      "ci_low_ms": 0.0166,
+      "id": "drums_rock",
+      "median_ms": 0.0167,
+      "ok": true,
+      "p95_ms": 0.0172,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0671,
+      "ci_low_ms": 0.041,
+      "id": "drums_broken_beat",
+      "median_ms": 0.0416,
+      "ok": true,
+      "p95_ms": 0.0943,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0169,
+      "ci_low_ms": 0.0165,
+      "id": "drums_ambient_pulse",
+      "median_ms": 0.0167,
+      "ok": true,
+      "p95_ms": 0.0174,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01865,
+      "ci_low_ms": 0.0183,
+      "id": "euclidean_melody",
+      "median_ms": 0.0184,
+      "ok": true,
+      "p95_ms": 0.0192,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0216,
+      "ci_low_ms": 0.02105,
+      "id": "euclid_drum_layers",
+      "median_ms": 0.0214,
+      "ok": true,
+      "p95_ms": 0.0218,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0103,
+      "ci_low_ms": 0.00925,
+      "id": "polyrhythm_layers",
+      "median_ms": 0.00955,
+      "ok": true,
+      "p95_ms": 0.0127,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01245,
+      "ci_low_ms": 0.0117,
+      "id": "additive_meter_riff",
+      "median_ms": 0.011949999999999999,
+      "ok": true,
+      "p95_ms": 0.013,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0076500000000000005,
+      "ci_low_ms": 0.0074,
+      "id": "clave_son",
+      "median_ms": 0.0075,
+      "ok": true,
+      "p95_ms": 0.0078,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.00775,
+      "ci_low_ms": 0.0075,
+      "id": "tresillo_bass",
+      "median_ms": 0.0076500000000000005,
+      "ok": true,
+      "p95_ms": 0.0081,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0097,
+      "ci_low_ms": 0.0093,
+      "id": "cantor_rhythm",
+      "median_ms": 0.0095,
+      "ok": true,
+      "p95_ms": 0.0109,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0209,
+      "ci_low_ms": 0.01985,
+      "id": "fibonacci_degrees",
+      "median_ms": 0.0201,
+      "ok": true,
+      "p95_ms": 0.031,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01525,
+      "ci_low_ms": 0.015050000000000001,
+      "id": "lucas_degrees",
+      "median_ms": 0.0152,
+      "ok": true,
+      "p95_ms": 0.0154,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0185,
+      "ci_low_ms": 0.01805,
+      "id": "tribonacci_degrees",
+      "median_ms": 0.0182,
+      "ok": true,
+      "p95_ms": 0.019,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01325,
+      "ci_low_ms": 0.0128,
+      "id": "pell_rhythm",
+      "median_ms": 0.0131,
+      "ok": true,
+      "p95_ms": 0.0137,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01355,
+      "ci_low_ms": 0.0131,
+      "id": "padovan_rhythm",
+      "median_ms": 0.01335,
+      "ok": true,
+      "p95_ms": 0.0137,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.018349999999999998,
+      "ci_low_ms": 0.0179,
+      "id": "catalan_contour",
+      "median_ms": 0.01815,
+      "ok": true,
+      "p95_ms": 0.0192,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01685,
+      "ci_low_ms": 0.016399999999999998,
+      "id": "prime_degrees",
+      "median_ms": 0.0166,
+      "ok": true,
+      "p95_ms": 0.0171,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0152,
+      "ci_low_ms": 0.0145,
+      "id": "collatz_melody",
+      "median_ms": 0.014849999999999999,
+      "ok": true,
+      "p95_ms": 0.0159,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0204,
+      "ci_low_ms": 0.02,
+      "id": "thue_morse_rhythm",
+      "median_ms": 0.0201,
+      "ok": true,
+      "p95_ms": 0.0207,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02085,
+      "ci_low_ms": 0.01935,
+      "id": "rudin_shapiro_accents",
+      "median_ms": 0.01985,
+      "ok": true,
+      "p95_ms": 0.0292,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0106,
+      "ci_low_ms": 0.0101,
+      "id": "kolakoski_rhythm",
+      "median_ms": 0.01035,
+      "ok": true,
+      "p95_ms": 0.0108,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.019700000000000002,
+      "ci_low_ms": 0.01725,
+      "id": "golomb_durations",
+      "median_ms": 0.018000000000000002,
+      "ok": true,
+      "p95_ms": 0.0376,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0262,
+      "ci_low_ms": 0.0222,
+      "id": "recaman_melody",
+      "median_ms": 0.024,
+      "ok": true,
+      "p95_ms": 0.0283,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0154,
+      "ci_low_ms": 0.014249999999999999,
+      "id": "van_der_corput_melody",
+      "median_ms": 0.015050000000000001,
+      "ok": true,
+      "p95_ms": 0.0161,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0263,
+      "ci_low_ms": 0.02525,
+      "id": "fibonacci_word_rhythm",
+      "median_ms": 0.026000000000000002,
+      "ok": true,
+      "p95_ms": 0.0266,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0222,
+      "ci_low_ms": 0.0215,
+      "id": "stern_diatomic_melody",
+      "median_ms": 0.0219,
+      "ok": true,
+      "p95_ms": 0.025,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0222,
+      "ci_low_ms": 0.0218,
+      "id": "norgard_infinity_series",
+      "median_ms": 0.022,
+      "ok": true,
+      "p95_ms": 0.0224,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01235,
+      "ci_low_ms": 0.01195,
+      "id": "look_and_say_density",
+      "median_ms": 0.0121,
+      "ok": true,
+      "p95_ms": 0.0138,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.041550000000000004,
+      "ci_low_ms": 0.0406,
+      "id": "ca_rule30_rhythm",
+      "median_ms": 0.040900000000000006,
+      "ok": true,
+      "p95_ms": 0.0428,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.03835,
+      "ci_low_ms": 0.03745,
+      "id": "ca_rule90_texture",
+      "median_ms": 0.03775,
+      "ok": true,
+      "p95_ms": 0.0444,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.03345,
+      "ci_low_ms": 0.03185,
+      "id": "ca_rule110_melody",
+      "median_ms": 0.032350000000000004,
+      "ok": true,
+      "p95_ms": 0.0353,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.040249999999999994,
+      "ci_low_ms": 0.039650000000000005,
+      "id": "ca_rule184_pulse",
+      "median_ms": 0.04,
+      "ok": true,
+      "p95_ms": 0.0413,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0509,
+      "ci_low_ms": 0.0493,
+      "id": "life_texture",
+      "median_ms": 0.04975,
+      "ok": true,
+      "p95_ms": 0.0562,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0559,
+      "ci_low_ms": 0.0434,
+      "id": "lorenz_melody",
+      "median_ms": 0.0443,
+      "ok": true,
+      "p95_ms": 0.0591,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0572,
+      "ci_low_ms": 0.0558,
+      "id": "lorenz_two_voice",
+      "median_ms": 0.056,
+      "ok": true,
+      "p95_ms": 0.0671,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.052599999999999994,
+      "ci_low_ms": 0.0515,
+      "id": "rossler_melody",
+      "median_ms": 0.052,
+      "ok": true,
+      "p95_ms": 0.0581,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016550000000000002,
+      "ci_low_ms": 0.016149999999999998,
+      "id": "logistic_melody",
+      "median_ms": 0.01635,
+      "ok": true,
+      "p95_ms": 0.0168,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0198,
+      "ci_low_ms": 0.0193,
+      "id": "tent_map_rhythm",
+      "median_ms": 0.0196,
+      "ok": true,
+      "p95_ms": 0.0209,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016,
+      "ci_low_ms": 0.01525,
+      "id": "henon_melody",
+      "median_ms": 0.01545,
+      "ok": true,
+      "p95_ms": 0.0233,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01695,
+      "ci_low_ms": 0.01675,
+      "id": "lsys_algae_rhythm",
+      "median_ms": 0.016849999999999997,
+      "ok": true,
+      "p95_ms": 0.0172,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0161,
+      "ci_low_ms": 0.0157,
+      "id": "lsys_koch_melody",
+      "median_ms": 0.016,
+      "ok": true,
+      "p95_ms": 0.018,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0168,
+      "ci_low_ms": 0.0162,
+      "id": "lsys_dragon_turns",
+      "median_ms": 0.016550000000000002,
+      "ok": true,
+      "p95_ms": 0.0183,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02665,
+      "ci_low_ms": 0.0264,
+      "id": "lsys_plant_branching",
+      "median_ms": 0.0265,
+      "ok": true,
+      "p95_ms": 0.028,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0155,
+      "ci_low_ms": 0.0149,
+      "id": "lsys_sierpinski_arrowhead",
+      "median_ms": 0.015050000000000001,
+      "ok": true,
+      "p95_ms": 0.0293,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0126,
+      "ci_low_ms": 0.01225,
+      "id": "fractal_subdivision_rhythm",
+      "median_ms": 0.01255,
+      "ok": true,
+      "p95_ms": 0.013,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02165,
+      "ci_low_ms": 0.0211,
+      "id": "fractal_self_similar_melody",
+      "median_ms": 0.0213,
+      "ok": true,
+      "p95_ms": 0.0221,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.03585,
+      "ci_low_ms": 0.0346,
+      "id": "random_walk_melody",
+      "median_ms": 0.035199999999999995,
+      "ok": true,
+      "p95_ms": 0.0367,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.021400000000000002,
+      "ci_low_ms": 0.0197,
+      "id": "gaussian_brownian_melody",
+      "median_ms": 0.02015,
+      "ok": true,
+      "p95_ms": 0.027,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.019700000000000002,
+      "ci_low_ms": 0.0187,
+      "id": "pink_noise_melody",
+      "median_ms": 0.0195,
+      "ok": true,
+      "p95_ms": 0.0201,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0411,
+      "ci_low_ms": 0.04035,
+      "id": "zipf_melody",
+      "median_ms": 0.040900000000000006,
+      "ok": true,
+      "p95_ms": 0.0443,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01595,
+      "ci_low_ms": 0.0157,
+      "id": "poisson_onsets",
+      "median_ms": 0.0158,
+      "ok": true,
+      "p95_ms": 0.0162,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.023399999999999997,
+      "ci_low_ms": 0.0227,
+      "id": "levy_flight_melody",
+      "median_ms": 0.022850000000000002,
+      "ok": true,
+      "p95_ms": 0.0299,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0462,
+      "ci_low_ms": 0.04575,
+      "id": "chord_tone_weighted",
+      "median_ms": 0.04605,
+      "ok": true,
+      "p95_ms": 0.0467,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0223,
+      "ci_low_ms": 0.0214,
+      "id": "brownian_bridge_melody",
+      "median_ms": 0.0216,
+      "ok": true,
+      "p95_ms": 0.0234,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.012,
+      "ci_low_ms": 0.0117,
+      "id": "twelve_tone_row",
+      "median_ms": 0.0119,
+      "ok": true,
+      "p95_ms": 0.0121,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0133,
+      "ci_low_ms": 0.01285,
+      "id": "twelve_tone_retrograde_inversion",
+      "median_ms": 0.01295,
+      "ok": true,
+      "p95_ms": 0.0138,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0155,
+      "ci_low_ms": 0.0149,
+      "id": "isorhythm",
+      "median_ms": 0.0152,
+      "ok": true,
+      "p95_ms": 0.0161,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01905,
+      "ci_low_ms": 0.018349999999999998,
+      "id": "canon_at_octave",
+      "median_ms": 0.0186,
+      "ok": true,
+      "p95_ms": 0.021,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02675,
+      "ci_low_ms": 0.0264,
+      "id": "mirror_canon",
+      "median_ms": 0.026549999999999997,
+      "ok": true,
+      "p95_ms": 0.0276,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0206,
+      "ci_low_ms": 0.0198,
+      "id": "crab_canon",
+      "median_ms": 0.0203,
+      "ok": true,
+      "p95_ms": 0.0215,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0168,
+      "ci_low_ms": 0.0157,
+      "id": "tintinnabuli",
+      "median_ms": 0.0161,
+      "ok": true,
+      "p95_ms": 0.0178,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.019,
+      "ci_low_ms": 0.0131,
+      "id": "additive_process",
+      "median_ms": 0.0136,
+      "ok": true,
+      "p95_ms": 0.02,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0368,
+      "ci_low_ms": 0.0363,
+      "id": "phasing_process",
+      "median_ms": 0.036449999999999996,
+      "ok": true,
+      "p95_ms": 0.0374,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.022,
+      "ci_low_ms": 0.0195,
+      "id": "hocket",
+      "median_ms": 0.01975,
+      "ok": true,
+      "p95_ms": 0.0239,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.00955,
+      "ci_low_ms": 0.0082,
+      "id": "harmonic_series_melody",
+      "median_ms": 0.00825,
+      "ok": true,
+      "p95_ms": 0.0121,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0083,
+      "ci_low_ms": 0.0082,
+      "id": "xenakis_sieve",
+      "median_ms": 0.0082,
+      "ok": true,
+      "p95_ms": 0.0086,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0388,
+      "ci_low_ms": 0.0377,
+      "id": "shepard_ascent",
+      "median_ms": 0.03805,
+      "ok": true,
+      "p95_ms": 0.0432,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0122,
+      "ci_low_ms": 0.012,
+      "id": "fourier_contour",
+      "median_ms": 0.0121,
+      "ok": true,
+      "p95_ms": 0.0123,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0104,
+      "ci_low_ms": 0.0102,
+      "id": "lissajous_two_voice",
+      "median_ms": 0.01025,
+      "ok": true,
+      "p95_ms": 0.0105,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0208,
+      "ci_low_ms": 0.0204,
+      "id": "mandelbrot_escape_melody",
+      "median_ms": 0.020450000000000003,
+      "ok": true,
+      "p95_ms": 0.0217,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0054,
+      "ci_low_ms": 0.0053,
+      "id": "ambient_texture",
+      "median_ms": 0.0053,
+      "ok": true,
+      "p95_ms": 0.0055,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.004,
+      "ci_low_ms": 0.0039,
+      "id": "drone_fifths",
+      "median_ms": 0.0039,
+      "ok": true,
+      "p95_ms": 0.0042,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0059,
+      "ci_low_ms": 0.0057,
+      "id": "riser_build",
+      "median_ms": 0.00575,
+      "ok": true,
+      "p95_ms": 0.0061,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0072499999999999995,
+      "ci_low_ms": 0.00715,
+      "id": "groove_swing_riff",
+      "median_ms": 0.0072,
+      "ok": true,
+      "p95_ms": 0.0077,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.021449999999999997,
+      "ci_low_ms": 0.0208,
+      "id": "search_dp_smooth",
+      "median_ms": 0.021,
+      "ok": true,
+      "p95_ms": 0.0249,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0281,
+      "ci_low_ms": 0.0279,
+      "id": "search_forward_check",
+      "median_ms": 0.0281,
+      "ok": true,
+      "p95_ms": 0.0309,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0237,
+      "ci_low_ms": 0.0234,
+      "id": "search_bidirectional_phrase",
+      "median_ms": 0.02345,
+      "ok": true,
+      "p95_ms": 0.0243,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.3751,
+      "ci_low_ms": 0.3204,
+      "id": "search_cadence_target",
+      "median_ms": 0.33415,
+      "ok": true,
+      "p95_ms": 0.4407,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.035,
+      "ci_low_ms": 0.0331,
+      "id": "search_exact_endpoint",
+      "median_ms": 0.03395,
+      "ok": true,
+      "p95_ms": 0.0369,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.2919,
+      "ci_low_ms": 0.2494,
+      "id": "search_interval_budget",
+      "median_ms": 0.259,
+      "ok": true,
+      "p95_ms": 0.3452,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.057350000000000005,
+      "ci_low_ms": 0.0444,
+      "id": "search_rhythm_conditioned",
+      "median_ms": 0.047,
+      "ok": true,
+      "p95_ms": 0.0858,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0146,
+      "ci_low_ms": 0.0138,
+      "id": "motif_interval_expansion",
+      "median_ms": 0.01435,
+      "ok": true,
+      "p95_ms": 0.0193,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0153,
+      "ci_low_ms": 0.0139,
+      "id": "motif_interval_contraction",
+      "median_ms": 0.0142,
+      "ok": true,
+      "p95_ms": 0.0177,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0201,
+      "ci_low_ms": 0.0182,
+      "id": "motif_pitch_rotation",
+      "median_ms": 0.01915,
+      "ok": true,
+      "p95_ms": 0.0284,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0152,
+      "ci_low_ms": 0.0141,
+      "id": "motif_rhythm_rotation",
+      "median_ms": 0.014450000000000001,
+      "ok": true,
+      "p95_ms": 0.0159,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0177,
+      "ci_low_ms": 0.0151,
+      "id": "motif_fragmentation",
+      "median_ms": 0.0172,
+      "ok": true,
+      "p95_ms": 0.0196,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0199,
+      "ci_low_ms": 0.0196,
+      "id": "motif_recombination",
+      "median_ms": 0.019700000000000002,
+      "ok": true,
+      "p95_ms": 0.0203,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0152,
+      "ci_low_ms": 0.01425,
+      "id": "motif_interpolation",
+      "median_ms": 0.01495,
+      "ok": true,
+      "p95_ms": 0.0162,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0142,
+      "ci_low_ms": 0.0136,
+      "id": "motif_metric_displacement",
+      "median_ms": 0.014,
+      "ok": true,
+      "p95_ms": 0.0148,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016399999999999998,
+      "ci_low_ms": 0.016,
+      "id": "motif_rational_augmentation",
+      "median_ms": 0.0161,
+      "ok": true,
+      "p95_ms": 0.017,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01435,
+      "ci_low_ms": 0.0141,
+      "id": "motif_rational_diminution",
+      "median_ms": 0.0143,
+      "ok": true,
+      "p95_ms": 0.0148,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0149,
+      "ci_low_ms": 0.0123,
+      "id": "motif_progressive_rhythm",
+      "median_ms": 0.013000000000000001,
+      "ok": true,
+      "p95_ms": 0.0157,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0138,
+      "ci_low_ms": 0.0129,
+      "id": "motif_metric_reinterpretation",
+      "median_ms": 0.01325,
+      "ok": true,
+      "p95_ms": 0.0141,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0273,
+      "ci_low_ms": 0.0231,
+      "id": "phrase_sentence",
+      "median_ms": 0.0249,
+      "ok": true,
+      "p95_ms": 0.0361,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0255,
+      "ci_low_ms": 0.02395,
+      "id": "phrase_contrasting_period",
+      "median_ms": 0.024399999999999998,
+      "ok": true,
+      "p95_ms": 0.0365,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.038,
+      "ci_low_ms": 0.0328,
+      "id": "phrase_compound_period",
+      "median_ms": 0.0356,
+      "ok": true,
+      "p95_ms": 0.0393,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0322,
+      "ci_low_ms": 0.03075,
+      "id": "phrase_rounded",
+      "median_ms": 0.03125,
+      "ok": true,
+      "p95_ms": 0.0332,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.019450000000000002,
+      "ci_low_ms": 0.0183,
+      "id": "phrase_sequence_to_cadence",
+      "median_ms": 0.0188,
+      "ok": true,
+      "p95_ms": 0.0235,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02465,
+      "ci_low_ms": 0.02185,
+      "id": "phrase_antecedent_expansion",
+      "median_ms": 0.02275,
+      "ok": true,
+      "p95_ms": 0.0255,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02155,
+      "ci_low_ms": 0.021150000000000002,
+      "id": "phrase_elision",
+      "median_ms": 0.02135,
+      "ok": true,
+      "p95_ms": 0.0221,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.025750000000000002,
+      "ci_low_ms": 0.0229,
+      "id": "phrase_truncation",
+      "median_ms": 0.02325,
+      "ok": true,
+      "p95_ms": 0.0303,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.8379,
+      "ci_low_ms": 0.7969,
+      "id": "expect_implication_realization",
+      "median_ms": 0.8203499999999999,
+      "ok": true,
+      "p95_ms": 0.8622,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.94145,
+      "ci_low_ms": 0.9269,
+      "id": "expect_leap_compensation",
+      "median_ms": 0.9337,
+      "ok": true,
+      "p95_ms": 0.9608,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.9473499999999999,
+      "ci_low_ms": 0.9152,
+      "id": "expect_phrase_arch",
+      "median_ms": 0.9351,
+      "ok": true,
+      "p95_ms": 0.9632,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 1.13475,
+      "ci_low_ms": 1.1181,
+      "id": "expect_controlled_surprise",
+      "median_ms": 1.12395,
+      "ok": true,
+      "p95_ms": 1.1714,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 1.0432,
+      "ci_low_ms": 0.977,
+      "id": "expect_repetition_avoidance",
+      "median_ms": 1.0176500000000002,
+      "ok": true,
+      "p95_ms": 1.0967,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.20534999999999998,
+      "ci_low_ms": 0.153,
+      "id": "vl_shortest_path",
+      "median_ms": 0.16494999999999999,
+      "ok": true,
+      "p95_ms": 0.2696,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.38165,
+      "ci_low_ms": 0.3732,
+      "id": "vl_assignment_motion",
+      "median_ms": 0.37915,
+      "ok": true,
+      "p95_ms": 0.3916,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.53145,
+      "ci_low_ms": 0.47275,
+      "id": "vl_common_tone",
+      "median_ms": 0.5236,
+      "ok": true,
+      "p95_ms": 0.5458,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.4464,
+      "ci_low_ms": 0.41575,
+      "id": "vl_contrary_outer",
+      "median_ms": 0.4383,
+      "ok": true,
+      "p95_ms": 0.4652,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.2668,
+      "ci_low_ms": 0.22575,
+      "id": "vl_register_aware",
+      "median_ms": 0.25680000000000003,
+      "ok": true,
+      "p95_ms": 0.301,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.2879,
+      "ci_low_ms": 0.27465,
+      "id": "vl_spacing_targets",
+      "median_ms": 0.2786,
+      "ok": true,
+      "p95_ms": 0.2945,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1528,
+      "ci_low_ms": 0.1494,
+      "id": "hp_circle_of_fifths",
+      "median_ms": 0.15050000000000002,
+      "ok": true,
+      "p95_ms": 0.17,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1461,
+      "ci_low_ms": 0.1419,
+      "id": "hp_descending_thirds",
+      "median_ms": 0.1439,
+      "ok": true,
+      "p95_ms": 0.1894,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1519,
+      "ci_low_ms": 0.1471,
+      "id": "hp_ascending_fifths",
+      "median_ms": 0.1488,
+      "ok": true,
+      "p95_ms": 0.1559,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.10965,
+      "ci_low_ms": 0.07365,
+      "id": "hp_pedal_point",
+      "median_ms": 0.10014999999999999,
+      "ok": true,
+      "p95_ms": 0.1155,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1244,
+      "ci_low_ms": 0.1182,
+      "id": "hp_modal_interchange",
+      "median_ms": 0.1212,
+      "ok": true,
+      "p95_ms": 0.1337,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.16315000000000002,
+      "ci_low_ms": 0.15175,
+      "id": "hp_secondary_dominant_chain",
+      "median_ms": 0.15685,
+      "ok": true,
+      "p95_ms": 0.1988,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1281,
+      "ci_low_ms": 0.1257,
+      "id": "hp_deceptive_cadence",
+      "median_ms": 0.12719999999999998,
+      "ok": true,
+      "p95_ms": 0.132,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.24535,
+      "ci_low_ms": 0.1744,
+      "id": "hp_chromatic_approach",
+      "median_ms": 0.22915000000000002,
+      "ok": true,
+      "p95_ms": 0.2519,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.2931,
+      "ci_low_ms": 0.2793,
+      "id": "tm_pivot_modulation",
+      "median_ms": 0.28554999999999997,
+      "ok": true,
+      "p95_ms": 0.3091,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1357,
+      "ci_low_ms": 0.1263,
+      "id": "tm_common_tone_modulation",
+      "median_ms": 0.13,
+      "ok": true,
+      "p95_ms": 0.173,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1843,
+      "ci_low_ms": 0.16115000000000002,
+      "id": "tm_direct_modulation",
+      "median_ms": 0.1689,
+      "ok": true,
+      "p95_ms": 0.1981,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.16449999999999998,
+      "ci_low_ms": 0.14629999999999999,
+      "id": "tm_sequential_modulation",
+      "median_ms": 0.1526,
+      "ok": true,
+      "p95_ms": 0.2151,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1658,
+      "ci_low_ms": 0.15815,
+      "id": "tm_tonicization",
+      "median_ms": 0.16049999999999998,
+      "ok": true,
+      "p95_ms": 0.1727,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1839,
+      "ci_low_ms": 0.181,
+      "id": "tm_return_to_tonic",
+      "median_ms": 0.182,
+      "ok": true,
+      "p95_ms": 0.2,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0268,
+      "ci_low_ms": 0.0259,
+      "id": "cpx_second_species",
+      "median_ms": 0.026299999999999997,
+      "ok": true,
+      "p95_ms": 0.0305,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.04005,
+      "ci_low_ms": 0.0386,
+      "id": "cpx_third_species",
+      "median_ms": 0.0393,
+      "ok": true,
+      "p95_ms": 0.0421,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.033350000000000005,
+      "ci_low_ms": 0.0307,
+      "id": "cpx_fourth_species",
+      "median_ms": 0.03165,
+      "ok": true,
+      "p95_ms": 0.0558,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0253,
+      "ci_low_ms": 0.0246,
+      "id": "cpx_florid",
+      "median_ms": 0.02475,
+      "ok": true,
+      "p95_ms": 0.0265,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.015,
+      "ci_low_ms": 0.0145,
+      "id": "cpx_invertible_octave",
+      "median_ms": 0.0147,
+      "ok": true,
+      "p95_ms": 0.0159,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0222,
+      "ci_low_ms": 0.02155,
+      "id": "cpx_contrary_motion",
+      "median_ms": 0.0219,
+      "ok": true,
+      "p95_ms": 0.0225,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0625,
+      "ci_low_ms": 0.05995,
+      "id": "cpx_rhythmic_imitation",
+      "median_ms": 0.0608,
+      "ok": true,
+      "p95_ms": 0.0778,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0543,
+      "ci_low_ms": 0.0477,
+      "id": "cnf_delayed_canon",
+      "median_ms": 0.0506,
+      "ok": true,
+      "p95_ms": 0.058,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0467,
+      "ci_low_ms": 0.0424,
+      "id": "cnf_interval_canon",
+      "median_ms": 0.043399999999999994,
+      "ok": true,
+      "p95_ms": 0.0748,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0473,
+      "ci_low_ms": 0.0457,
+      "id": "cnf_diminution_canon",
+      "median_ms": 0.0459,
+      "ok": true,
+      "p95_ms": 0.0504,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0392,
+      "ci_low_ms": 0.0367,
+      "id": "cnf_augmentation_canon",
+      "median_ms": 0.0375,
+      "ok": true,
+      "p95_ms": 0.0399,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.4927,
+      "ci_low_ms": 0.4835,
+      "id": "cnf_stretto",
+      "median_ms": 0.48625,
+      "ok": true,
+      "p95_ms": 0.5214,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 3.2489,
+      "ci_low_ms": 3.168,
+      "id": "cnf_fugal_exposition",
+      "median_ms": 3.2172,
+      "ok": true,
+      "p95_ms": 3.401,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.031,
+      "ci_low_ms": 0.0297,
+      "id": "rg_additive_grouping",
+      "median_ms": 0.030199999999999998,
+      "ok": true,
+      "p95_ms": 0.0321,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02955,
+      "ci_low_ms": 0.0292,
+      "id": "rg_metric_displacement",
+      "median_ms": 0.02935,
+      "ok": true,
+      "p95_ms": 0.03,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.06455,
+      "ci_low_ms": 0.0624,
+      "id": "rg_complementary",
+      "median_ms": 0.0628,
+      "ok": true,
+      "p95_ms": 0.0829,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01815,
+      "ci_low_ms": 0.0174,
+      "id": "rg_hocket",
+      "median_ms": 0.017849999999999998,
+      "ok": true,
+      "p95_ms": 0.0193,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0261,
+      "ci_low_ms": 0.0257,
+      "id": "rg_hemiola",
+      "median_ms": 0.025849999999999998,
+      "ok": true,
+      "p95_ms": 0.0262,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0432,
+      "ci_low_ms": 0.0424,
+      "id": "rg_cross_rhythm",
+      "median_ms": 0.042749999999999996,
+      "ok": true,
+      "p95_ms": 0.0436,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0387,
+      "ci_low_ms": 0.0386,
+      "id": "rg_alternating_density",
+      "median_ms": 0.038650000000000004,
+      "ok": true,
+      "p95_ms": 0.039,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.13705,
+      "ci_low_ms": 0.1352,
+      "id": "gv_accent_redistribution",
+      "median_ms": 0.1358,
+      "ok": true,
+      "p95_ms": 0.1451,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.15025,
+      "ci_low_ms": 0.1476,
+      "id": "gv_correlated_timing",
+      "median_ms": 0.1488,
+      "ok": true,
+      "p95_ms": 0.1756,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1386,
+      "ci_low_ms": 0.1349,
+      "id": "gv_laid_back_bass",
+      "median_ms": 0.13735,
+      "ok": true,
+      "p95_ms": 0.1597,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.13874999999999998,
+      "ci_low_ms": 0.13415,
+      "id": "gv_push_pull",
+      "median_ms": 0.13474999999999998,
+      "ok": true,
+      "p95_ms": 0.1811,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1575,
+      "ci_low_ms": 0.1343,
+      "id": "gv_swing_curve",
+      "median_ms": 0.13535,
+      "ok": true,
+      "p95_ms": 0.1617,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1526,
+      "ci_low_ms": 0.147,
+      "id": "gv_ghost_variation",
+      "median_ms": 0.1503,
+      "ok": true,
+      "p95_ms": 0.1772,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02195,
+      "ci_low_ms": 0.020999999999999998,
+      "id": "pc_call_response",
+      "median_ms": 0.0216,
+      "ok": true,
+      "p95_ms": 0.0228,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.029899999999999996,
+      "ci_low_ms": 0.0267,
+      "id": "pc_tom_fill",
+      "median_ms": 0.02745,
+      "ok": true,
+      "p95_ms": 0.0546,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0223,
+      "ci_low_ms": 0.0214,
+      "id": "pc_brush_accents",
+      "median_ms": 0.02185,
+      "ok": true,
+      "p95_ms": 0.024,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0623,
+      "ci_low_ms": 0.06135,
+      "id": "pc_breakbeat_variation",
+      "median_ms": 0.061799999999999994,
+      "ok": true,
+      "p95_ms": 0.0651,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0199,
+      "ci_low_ms": 0.01715,
+      "id": "pc_ostinato_development",
+      "median_ms": 0.018099999999999998,
+      "ok": true,
+      "p95_ms": 0.0549,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0249,
+      "ci_low_ms": 0.0239,
+      "id": "pc_phrase_boundary_fills",
+      "median_ms": 0.024300000000000002,
+      "ok": true,
+      "p95_ms": 0.0255,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0287,
+      "ci_low_ms": 0.0278,
+      "id": "bi_contrary_to_lead",
+      "median_ms": 0.028,
+      "ok": true,
+      "p95_ms": 0.0296,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0217,
+      "ci_low_ms": 0.0106,
+      "id": "bi_syncopated_anticipation",
+      "median_ms": 0.011099999999999999,
+      "ok": true,
+      "p95_ms": 0.0492,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016649999999999998,
+      "ci_low_ms": 0.016,
+      "id": "bi_chromatic_walk",
+      "median_ms": 0.01635,
+      "ok": true,
+      "p95_ms": 0.0175,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.015050000000000001,
+      "ci_low_ms": 0.014,
+      "id": "bi_delayed_root",
+      "median_ms": 0.01475,
+      "ok": true,
+      "p95_ms": 0.0159,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0173,
+      "ci_low_ms": 0.0164,
+      "id": "bi_pedal_to_walking",
+      "median_ms": 0.016849999999999997,
+      "ok": true,
+      "p95_ms": 0.0177,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016050000000000002,
+      "ci_low_ms": 0.0126,
+      "id": "bi_call_response",
+      "median_ms": 0.01325,
+      "ok": true,
+      "p95_ms": 0.0195,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0255,
+      "ci_low_ms": 0.024149999999999998,
+      "id": "at_stride",
+      "median_ms": 0.0245,
+      "ok": true,
+      "p95_ms": 0.0256,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02355,
+      "ci_low_ms": 0.0223,
+      "id": "at_ragtime_alternating",
+      "median_ms": 0.02255,
+      "ok": true,
+      "p95_ms": 0.0249,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02715,
+      "ci_low_ms": 0.02605,
+      "id": "at_waltz",
+      "median_ms": 0.026750000000000003,
+      "ok": true,
+      "p95_ms": 0.0276,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0304,
+      "ci_low_ms": 0.0298,
+      "id": "at_ostinato_development",
+      "median_ms": 0.030199999999999998,
+      "ok": true,
+      "p95_ms": 0.0328,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0514,
+      "ci_low_ms": 0.0392,
+      "id": "at_broken_contrary",
+      "median_ms": 0.042300000000000004,
+      "ok": true,
+      "p95_ms": 0.0635,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0161,
+      "ci_low_ms": 0.0156,
+      "id": "at_sparse_comping_response",
+      "median_ms": 0.015649999999999997,
+      "ok": true,
+      "p95_ms": 0.0173,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.07239999999999999,
+      "ci_low_ms": 0.07089999999999999,
+      "id": "ax_pendulum_skip",
+      "median_ms": 0.0716,
+      "ok": true,
+      "p95_ms": 0.0729,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02475,
+      "ci_low_ms": 0.0225,
+      "id": "ax_alternating_inversion",
+      "median_ms": 0.023,
+      "ok": true,
+      "p95_ms": 0.0622,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.048299999999999996,
+      "ci_low_ms": 0.04775,
+      "id": "ax_rhythmic_mask",
+      "median_ms": 0.048,
+      "ok": true,
+      "p95_ms": 0.0489,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0221,
+      "ci_low_ms": 0.0216,
+      "id": "ax_register_exchange",
+      "median_ms": 0.021949999999999997,
+      "ok": true,
+      "p95_ms": 0.0227,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0531,
+      "ci_low_ms": 0.0511,
+      "id": "ax_interleaved_sets",
+      "median_ms": 0.051449999999999996,
+      "ok": true,
+      "p95_ms": 0.0659,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0978,
+      "ci_low_ms": 0.0948,
+      "id": "ax_phase_shift",
+      "median_ms": 0.096,
+      "ok": true,
+      "p95_ms": 0.1007,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02265,
+      "ci_low_ms": 0.0186,
+      "id": "is_prime_gap_rhythm",
+      "median_ms": 0.01935,
+      "ok": true,
+      "p95_ms": 0.0259,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0436,
+      "ci_low_ms": 0.0424,
+      "id": "is_golomb_staircase",
+      "median_ms": 0.0431,
+      "ok": true,
+      "p95_ms": 0.046,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.038650000000000004,
+      "ci_low_ms": 0.0377,
+      "id": "is_vdc_fill",
+      "median_ms": 0.0381,
+      "ok": true,
+      "p95_ms": 0.0402,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0359,
+      "ci_low_ms": 0.03265,
+      "id": "is_beatty_hocket",
+      "median_ms": 0.0332,
+      "ok": true,
+      "p95_ms": 0.0374,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0284,
+      "ci_low_ms": 0.027200000000000002,
+      "id": "is_stern_brocot_polyrhythm",
+      "median_ms": 0.02765,
+      "ok": true,
+      "p95_ms": 0.0293,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0133,
+      "ci_low_ms": 0.0125,
+      "id": "is_rudin_shapiro_walk",
+      "median_ms": 0.0129,
+      "ok": true,
+      "p95_ms": 0.0134,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0628,
+      "ci_low_ms": 0.06075,
+      "id": "ds_rossler_spikes",
+      "median_ms": 0.062,
+      "ok": true,
+      "p95_ms": 0.0732,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.1852,
+      "ci_low_ms": 0.1675,
+      "id": "ds_thomas_rotation",
+      "median_ms": 0.16895,
+      "ok": true,
+      "p95_ms": 0.2037,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0238,
+      "ci_low_ms": 0.02005,
+      "id": "ds_ikeda_dynamics",
+      "median_ms": 0.021699999999999997,
+      "ok": true,
+      "p95_ms": 0.0243,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.012150000000000001,
+      "ci_low_ms": 0.01125,
+      "id": "ds_tent_rational_rhythm",
+      "median_ms": 0.0116,
+      "ok": true,
+      "p95_ms": 0.0135,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.032100000000000004,
+      "ci_low_ms": 0.0291,
+      "id": "ds_circle_map_lock",
+      "median_ms": 0.030600000000000002,
+      "ok": true,
+      "p95_ms": 0.0425,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0243,
+      "ci_low_ms": 0.0224,
+      "id": "ds_standard_map_two_voice",
+      "median_ms": 0.0232,
+      "ok": true,
+      "p95_ms": 0.0246,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0563,
+      "ci_low_ms": 0.0506,
+      "id": "ra_gray_scott_rhythm",
+      "median_ms": 0.0539,
+      "ok": true,
+      "p95_ms": 0.0588,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0329,
+      "ci_low_ms": 0.0313,
+      "id": "ra_excitable_ring",
+      "median_ms": 0.0315,
+      "ok": true,
+      "p95_ms": 0.0347,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0265,
+      "ci_low_ms": 0.02455,
+      "id": "ra_reversible_palindrome",
+      "median_ms": 0.025,
+      "ok": true,
+      "p95_ms": 0.027,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0108,
+      "ci_low_ms": 0.0061,
+      "id": "ra_cyclic_waves",
+      "median_ms": 0.0063,
+      "ok": true,
+      "p95_ms": 0.023,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01235,
+      "ci_low_ms": 0.01195,
+      "id": "ra_coupled_cells",
+      "median_ms": 0.012150000000000001,
+      "ok": true,
+      "p95_ms": 0.0183,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02665,
+      "ci_low_ms": 0.02135,
+      "id": "gc_degree_walk",
+      "median_ms": 0.026250000000000002,
+      "ok": true,
+      "p95_ms": 0.0273,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0263,
+      "ci_low_ms": 0.0228,
+      "id": "gc_chord_graph",
+      "median_ms": 0.02385,
+      "ok": true,
+      "p95_ms": 0.0274,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0553,
+      "ci_low_ms": 0.0543,
+      "id": "gc_path_motif",
+      "median_ms": 0.0547,
+      "ok": true,
+      "p95_ms": 0.058,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0142,
+      "ci_low_ms": 0.0134,
+      "id": "gc_eulerian_phrase",
+      "median_ms": 0.01345,
+      "ok": true,
+      "p95_ms": 0.0148,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.012199999999999999,
+      "ci_low_ms": 0.011449999999999998,
+      "id": "gc_spanning_tree_form",
+      "median_ms": 0.01185,
+      "ok": true,
+      "p95_ms": 0.0124,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0514,
+      "ci_low_ms": 0.0458,
+      "id": "sp_constrained_first_order",
+      "median_ms": 0.048299999999999996,
+      "ok": true,
+      "p95_ms": 0.0628,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0555,
+      "ci_low_ms": 0.0354,
+      "id": "sp_renewal_rhythm",
+      "median_ms": 0.0542,
+      "ok": true,
+      "p95_ms": 0.0567,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0157,
+      "ci_low_ms": 0.0152,
+      "id": "sp_correlated_walk",
+      "median_ms": 0.015349999999999999,
+      "ok": true,
+      "p95_ms": 0.0162,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01685,
+      "ci_low_ms": 0.0163,
+      "id": "sp_weighted_grammar",
+      "median_ms": 0.016550000000000002,
+      "ok": true,
+      "p95_ms": 0.0172,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0254,
+      "ci_low_ms": 0.0248,
+      "id": "sp_duration_conditioned",
+      "median_ms": 0.0251,
+      "ok": true,
+      "p95_ms": 0.0267,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0398,
+      "ci_low_ms": 0.03825,
+      "id": "sa_partial_ranking",
+      "median_ms": 0.0388,
+      "ok": true,
+      "p95_ms": 0.0406,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.03195,
+      "ci_low_ms": 0.0306,
+      "id": "sa_inharmonic_partials",
+      "median_ms": 0.031,
+      "ok": true,
+      "p95_ms": 0.0341,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.016149999999999998,
+      "ci_low_ms": 0.0152,
+      "id": "sa_modal_contour",
+      "median_ms": 0.0156,
+      "ok": true,
+      "p95_ms": 0.0267,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01345,
+      "ci_low_ms": 0.01295,
+      "id": "sa_interference_rhythm",
+      "median_ms": 0.0132,
+      "ok": true,
+      "p95_ms": 0.0137,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0242,
+      "ci_low_ms": 0.0229,
+      "id": "sa_beat_accents",
+      "median_ms": 0.02375,
+      "ok": true,
+      "p95_ms": 0.0246,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0165,
+      "ci_low_ms": 0.016,
+      "id": "mp_additive_process",
+      "median_ms": 0.01625,
+      "ok": true,
+      "p95_ms": 0.0167,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0139,
+      "ci_low_ms": 0.0134,
+      "id": "mp_subtractive_process",
+      "median_ms": 0.0137,
+      "ok": true,
+      "p95_ms": 0.0148,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02625,
+      "ci_low_ms": 0.02225,
+      "id": "mp_phase_shift",
+      "median_ms": 0.02355,
+      "ok": true,
+      "p95_ms": 0.0435,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.012150000000000001,
+      "ci_low_ms": 0.0109,
+      "id": "mp_rhythmic_permutation",
+      "median_ms": 0.011550000000000001,
+      "ok": true,
+      "p95_ms": 0.0122,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0308,
+      "ci_low_ms": 0.0276,
+      "id": "mp_register_accumulation",
+      "median_ms": 0.03,
+      "ok": true,
+      "p95_ms": 0.0316,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01405,
+      "ci_low_ms": 0.0134,
+      "id": "af_rondo",
+      "median_ms": 0.013600000000000001,
+      "ok": true,
+      "p95_ms": 0.0153,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0135,
+      "ci_low_ms": 0.01295,
+      "id": "af_variation_set",
+      "median_ms": 0.0132,
+      "ok": true,
+      "p95_ms": 0.0137,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01625,
+      "ci_low_ms": 0.0149,
+      "id": "af_arch",
+      "median_ms": 0.01525,
+      "ok": true,
+      "p95_ms": 0.0271,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01265,
+      "ci_low_ms": 0.012150000000000001,
+      "id": "af_sonata",
+      "median_ms": 0.01235,
+      "ok": true,
+      "p95_ms": 0.013,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0166,
+      "ci_low_ms": 0.0151,
+      "id": "af_passacaglia",
+      "median_ms": 0.0155,
+      "ok": true,
+      "p95_ms": 0.0171,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0161,
+      "ci_low_ms": 0.01575,
+      "id": "af_ground_bass",
+      "median_ms": 0.016,
+      "ok": true,
+      "p95_ms": 0.0163,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0121,
+      "ci_low_ms": 0.0118,
+      "id": "ne_piecewise_target",
+      "median_ms": 0.01195,
+      "ok": true,
+      "p95_ms": 0.0122,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0124,
+      "ci_low_ms": 0.0116,
+      "id": "ne_density_staging",
+      "median_ms": 0.01195,
+      "ok": true,
+      "p95_ms": 0.0128,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0127,
+      "ci_low_ms": 0.0123,
+      "id": "ne_delayed_climax",
+      "median_ms": 0.01245,
+      "ok": true,
+      "p95_ms": 0.013,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01225,
+      "ci_low_ms": 0.012,
+      "id": "ne_multiple_climaxes",
+      "median_ms": 0.01205,
+      "ok": true,
+      "p95_ms": 0.0128,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0125,
+      "ci_low_ms": 0.0121,
+      "id": "ne_controlled_release",
+      "median_ms": 0.01225,
+      "ok": true,
+      "p95_ms": 0.0127,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.04525,
+      "ci_low_ms": 0.041249999999999995,
+      "id": "ot_register_partition",
+      "median_ms": 0.042,
+      "ok": true,
+      "p95_ms": 0.0484,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0168,
+      "ci_low_ms": 0.014849999999999999,
+      "id": "ot_timbral_handoff",
+      "median_ms": 0.0166,
+      "ok": true,
+      "p95_ms": 0.017,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0156,
+      "ci_low_ms": 0.0151,
+      "id": "ot_octave_doubling",
+      "median_ms": 0.0152,
+      "ok": true,
+      "p95_ms": 0.0161,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0525,
+      "ci_low_ms": 0.0419,
+      "id": "ot_antiphonal",
+      "median_ms": 0.05105,
+      "ok": true,
+      "p95_ms": 0.0532,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.03095,
+      "ci_low_ms": 0.0301,
+      "id": "ot_sparse_to_dense",
+      "median_ms": 0.03025,
+      "ok": true,
+      "p95_ms": 0.0326,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.02725,
+      "ci_low_ms": 0.026099999999999998,
+      "id": "ot_melody_foreground",
+      "median_ms": 0.0264,
+      "ok": true,
+      "p95_ms": 0.0406,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.06035,
+      "ci_low_ms": 0.0594,
+      "id": "ii_piano_hands",
+      "median_ms": 0.06005,
+      "ok": true,
+      "p95_ms": 0.0606,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0128,
+      "ci_low_ms": 0.0126,
+      "id": "ii_string_divisi",
+      "median_ms": 0.0127,
+      "ok": true,
+      "p95_ms": 0.0134,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.06445000000000001,
+      "ci_low_ms": 0.0377,
+      "id": "ii_guitar_voicing",
+      "median_ms": 0.0556,
+      "ok": true,
+      "p95_ms": 0.1003,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0237,
+      "ci_low_ms": 0.0217,
+      "id": "ii_wind_breath",
+      "median_ms": 0.022449999999999998,
+      "ok": true,
+      "p95_ms": 0.0259,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0334,
+      "ci_low_ms": 0.03245,
+      "id": "ii_brass_call_response",
+      "median_ms": 0.0329,
+      "ok": true,
+      "p95_ms": 0.0342,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01395,
+      "ci_low_ms": 0.0129,
+      "id": "ex_phrase_crescendo",
+      "median_ms": 0.0132,
+      "ok": true,
+      "p95_ms": 0.0217,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0146,
+      "ci_low_ms": 0.013,
+      "id": "ex_cadence_ritardando",
+      "median_ms": 0.013600000000000001,
+      "ok": true,
+      "p95_ms": 0.0157,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0162,
+      "ci_low_ms": 0.01355,
+      "id": "ex_articulation_contrast",
+      "median_ms": 0.0142,
+      "ok": true,
+      "p95_ms": 0.0185,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.021650000000000003,
+      "ci_low_ms": 0.01335,
+      "id": "ex_accent_shaping",
+      "median_ms": 0.014249999999999999,
+      "ok": true,
+      "p95_ms": 0.0306,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.01475,
+      "ci_low_ms": 0.01415,
+      "id": "ex_rubato_compensation",
+      "median_ms": 0.014450000000000001,
+      "ok": true,
+      "p95_ms": 0.0151,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.025599999999999998,
+      "ci_low_ms": 0.0223,
+      "id": "ex_ensemble_timing",
+      "median_ms": 0.024149999999999998,
+      "ok": true,
+      "p95_ms": 0.0523,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0153,
+      "ci_low_ms": 0.0107,
+      "id": "tr_pivot_bridge",
+      "median_ms": 0.01125,
+      "ok": true,
+      "p95_ms": 0.0176,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.014350000000000002,
+      "ci_low_ms": 0.0136,
+      "id": "tr_rhythmic_thinning",
+      "median_ms": 0.0139,
+      "ok": true,
+      "p95_ms": 0.0149,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0148,
+      "ci_low_ms": 0.0143,
+      "id": "tr_motif_pickup",
+      "median_ms": 0.0144,
+      "ok": true,
+      "p95_ms": 0.0171,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0195,
+      "ci_low_ms": 0.0133,
+      "id": "tr_drum_fill",
+      "median_ms": 0.01395,
+      "ok": true,
+      "p95_ms": 0.0205,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.04135,
+      "ci_low_ms": 0.0243,
+      "id": "tr_dropout",
+      "median_ms": 0.0371,
+      "ok": true,
+      "p95_ms": 0.057,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0151,
+      "ci_low_ms": 0.014499999999999999,
+      "id": "tr_register_sweep",
+      "median_ms": 0.01465,
+      "ok": true,
+      "p95_ms": 0.0164,
+      "samples": 10
+    },
+    {
+      "ci_high_ms": 0.0154,
+      "ci_low_ms": 0.0147,
+      "id": "tr_energy_ramp",
+      "median_ms": 0.014950000000000001,
+      "ok": true,
+      "p95_ms": 0.0157,
+      "samples": 10
+    }
+  ],
+  "failed_stages": [],
+  "grid": "smoke",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i9-14900K",
+    "logical_processors": 32,
+    "os": "Windows 10.0 build 26300",
+    "ram_bytes": 68422488064
+  },
+  "invocation": 1,
+  "invocations": 1,
+  "iterations": 10,
+  "load": {
+    "note": "no load figure is recorded (Windows has no load average); the bench never refuses to run on load",
+    "recorded": false
+  },
+  "outcome": "ok",
+  "peak_working_set_bytes": 31907840,
+  "schema": "mg.bench.v1",
+  "seed": 20261203,
+  "tracks": [
+    1,
+    2
+  ],
+  "warmup": 2,
+  "warnings": []
+}

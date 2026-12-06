@@ -1,4 +1,4 @@
-// MG-831 (R6-255, RP-178 F4-04): the published model reference (docs/mgl/model-reference.md, the language description sent
+// MG-831 (R6-255, RP-178 F4-04): the published model reference (docs/lab/reference/mgl/model-reference.md, the language description sent
 // to Claude and Qwen) equals the generated one, states that pickup notes are written with PATCH on bar 0 (and the
 // mgl.compile.pickup_empty warning), and its pickup_melody example as printed in the doc compiles with a note before the
 // first downbeat. mg_core only (Qt-free), offline.
@@ -36,12 +36,12 @@ MG_TEST_MAIN_ARGS(r6_model_reference_pickup, int argc, char** argv) {
         std::fprintf(stderr, "usage: r6_model_reference_pickup REPO_ROOT\n");
         return 2;
     }
-    std::ifstream f(std::string(argv[1]) + "/docs/mgl/model-reference.md", std::ios::binary);
+    std::ifstream f(std::string(argv[1]) + "/docs/lab/reference/mgl/model-reference.md", std::ios::binary);
     std::ostringstream ss;
     ss << f.rdbuf();
     const std::string doc = lf(ss.str());
-    if (doc.empty()) fail("docs/mgl/model-reference.md missing or empty");
-    if (doc != lf(mgl::modelReference())) fail("docs/mgl/model-reference.md differs from `midigenesis mgl examples` output");
+    if (doc.empty()) fail("docs/lab/reference/mgl/model-reference.md missing or empty");
+    if (doc != lf(mgl::modelReference())) fail("docs/lab/reference/mgl/model-reference.md differs from `midigenesis mgl examples` output");
     if (doc.find("mgl.compile.pickup_empty") == std::string::npos) fail("rules do not mention mgl.compile.pickup_empty");
     if (doc.find("PICKUP") == std::string::npos || doc.find("BAR 0") == std::string::npos) fail("rules do not state PATCH on bar 0 for pickups");
 

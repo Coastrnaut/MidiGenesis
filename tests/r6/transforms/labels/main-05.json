@@ -1,0 +1,4349 @@
+{
+ "compile_seed": 20261203,
+ "generator_version": 1,
+ "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+ "plantings": [
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 3840,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 4080,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 4320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 4560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 4800,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 5040,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 97
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 3,
+     "bar_last": 3,
+     "beat": 1,
+     "end_tick": 5280,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 41,
+       "role": "motif",
+       "start": 3840,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 41,
+       "role": "motif",
+       "start": 4080,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 4320,
+       "velocity": 86
+      },
+      {
+       "duration": 240,
+       "pitch": 46,
+       "role": "motif",
+       "start": 4560,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 50,
+       "role": "motif",
+       "start": 4800,
+       "velocity": 86
+      }
+     ],
+     "section": "RIFF_1",
+     "start_tick": 3840,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "69744de6c790ebf896c5559a264acd26c6dee269fb11c5a5c6df5e2ce1349774",
+   "params": {
+    "semitones": -2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262208,
+   "song": "main-05",
+   "source": {
+    "bar": 42,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 80640,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78720,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78960,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 79200,
+      "velocity": 86
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 79440,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 79680,
+      "velocity": 86
+     }
+    ],
+    "start_tick": 78720,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 3840,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 4080,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 4320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 4560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 4800,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 5040,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 97
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 3,
+     "bar_last": 3,
+     "beat": 1,
+     "end_tick": 5280,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 39,
+       "role": "motif",
+       "start": 3840,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 39,
+       "role": "motif",
+       "start": 4080,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 41,
+       "role": "motif",
+       "start": 4320,
+       "velocity": 86
+      },
+      {
+       "duration": 240,
+       "pitch": 44,
+       "role": "motif",
+       "start": 4560,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 48,
+       "role": "motif",
+       "start": 4800,
+       "velocity": 86
+      }
+     ],
+     "section": "RIFF_1",
+     "start_tick": 3840,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "6c3c9c48853861ab510523402b1ddb1b3c7ea6216e7529bbe764c8d777566d9c",
+   "params": {
+    "semitones": -4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262208,
+   "song": "main-05",
+   "source": {
+    "bar": 42,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 80640,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78720,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78960,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 79200,
+      "velocity": 86
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 79440,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 79680,
+      "velocity": 86
+     }
+    ],
+    "start_tick": 78720,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 3840,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 4080,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 4320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 4560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 4800,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 5040,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 97
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 3,
+     "bar_last": 3,
+     "beat": 1,
+     "end_tick": 5280,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 38,
+       "role": "motif",
+       "start": 3840,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 38,
+       "role": "motif",
+       "start": 4080,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 40,
+       "role": "motif",
+       "start": 4320,
+       "velocity": 86
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 4560,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 47,
+       "role": "motif",
+       "start": 4800,
+       "velocity": 86
+      }
+     ],
+     "section": "RIFF_1",
+     "start_tick": 3840,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "bd4e04de42af8448b8a5760922c56653218f318d27d5370c6b4544970ab228ed",
+   "params": {
+    "semitones": -5
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262208,
+   "song": "main-05",
+   "source": {
+    "bar": 42,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 80640,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78720,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78960,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 79200,
+      "velocity": 86
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 79440,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 79680,
+      "velocity": 86
+     }
+    ],
+    "start_tick": 78720,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 3840,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 4080,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 4320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 4560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 4800,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 5040,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 97
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 3,
+     "bar_last": 3,
+     "beat": 1,
+     "end_tick": 5280,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 36,
+       "role": "motif",
+       "start": 3840,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 36,
+       "role": "motif",
+       "start": 4080,
+       "velocity": 87
+      },
+      {
+       "duration": 240,
+       "pitch": 38,
+       "role": "motif",
+       "start": 4320,
+       "velocity": 86
+      },
+      {
+       "duration": 240,
+       "pitch": 41,
+       "role": "motif",
+       "start": 4560,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 45,
+       "role": "motif",
+       "start": 4800,
+       "velocity": 86
+      }
+     ],
+     "section": "RIFF_1",
+     "start_tick": 3840,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "3d7e29b8df1d8f98517beb9a246d443dff4164fe9ed9d86cc038056f16d7904e",
+   "params": {
+    "semitones": -7
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262208,
+   "song": "main-05",
+   "source": {
+    "bar": 42,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 80640,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78720,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 78960,
+      "velocity": 87
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 79200,
+      "velocity": 86
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 79440,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 79680,
+      "velocity": 86
+     }
+    ],
+    "start_tick": 78720,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 30,
+     "bar_last": 31,
+     "beat": 1,
+     "end_tick": 58320,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 55680,
+       "velocity": 90
+      },
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 55920,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 56640,
+       "velocity": 91
+      },
+      {
+       "duration": 480,
+       "pitch": 50,
+       "role": "motif",
+       "start": 56880,
+       "velocity": 91
+      },
+      {
+       "duration": 240,
+       "pitch": 52,
+       "role": "motif",
+       "start": 57360,
+       "velocity": 91
+      },
+      {
+       "duration": 240,
+       "pitch": 50,
+       "role": "motif",
+       "start": 57600,
+       "velocity": 92
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 57840,
+       "velocity": 92
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 58080,
+       "velocity": 92
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 55680,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "b6cd98d722fd492de190f17c4f969a693dfa41a3845f6d17bd2c8dcb7fbf2620",
+   "params": {
+    "changed": 2,
+    "fraction": "1/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263208,
+   "song": "main-05",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1920,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 240,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 480,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 720,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 960,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 1200,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 1440,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 1680,
+      "velocity": 92
+     }
+    ],
+    "start_tick": 0,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 30,
+     "bar_last": 31,
+     "beat": 1,
+     "end_tick": 59040,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 45,
+       "role": "motif",
+       "start": 55680,
+       "velocity": 90
+      },
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 56160,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 56880,
+       "velocity": 91
+      },
+      {
+       "duration": 480,
+       "pitch": 50,
+       "role": "motif",
+       "start": 57120,
+       "velocity": 91
+      },
+      {
+       "duration": 240,
+       "pitch": 52,
+       "role": "motif",
+       "start": 57600,
+       "velocity": 91
+      },
+      {
+       "duration": 240,
+       "pitch": 50,
+       "role": "motif",
+       "start": 57840,
+       "velocity": 92
+      },
+      {
+       "duration": 720,
+       "pitch": 48,
+       "role": "motif",
+       "start": 58080,
+       "velocity": 92
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 58800,
+       "velocity": 92
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 55680,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "f11807b93ac899fc9ef6b3aa518e6d1815aa52854e781af9c7277d33ba628e51",
+   "params": {
+    "changed": 4,
+    "fraction": "2/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263208,
+   "song": "main-05",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1920,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 240,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 480,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 720,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 960,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 1200,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 1440,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 1680,
+      "velocity": 92
+     }
+    ],
+    "start_tick": 0,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 27,
+     "bar_last": 29,
+     "beat": 1,
+     "end_tick": 54720,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 45,
+       "role": "motif",
+       "start": 49920,
+       "velocity": 90
+      },
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 50400,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 48,
+       "role": "motif",
+       "start": 51120,
+       "velocity": 91
+      },
+      {
+       "duration": 480,
+       "pitch": 50,
+       "role": "motif",
+       "start": 52080,
+       "velocity": 91
+      },
+      {
+       "duration": 240,
+       "pitch": 52,
+       "role": "motif",
+       "start": 52560,
+       "velocity": 91
+      },
+      {
+       "duration": 960,
+       "pitch": 50,
+       "role": "motif",
+       "start": 52800,
+       "velocity": 92
+      },
+      {
+       "duration": 720,
+       "pitch": 48,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 92
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 54480,
+       "velocity": 92
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 49920,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "3daacf853c73db5f22d81c5063707dbb5f7ad85c1145ca2b46fa21e5570d79b8",
+   "params": {
+    "changed": 6,
+    "fraction": "3/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263208,
+   "song": "main-05",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1920,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 240,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 480,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 720,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 960,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 1200,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 1440,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 1680,
+      "velocity": 92
+     }
+    ],
+    "start_tick": 0,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 19440,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 45,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 90
+      },
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 48,
+       "role": "motif",
+       "start": 14640,
+       "velocity": 91
+      },
+      {
+       "duration": 480,
+       "pitch": 50,
+       "role": "motif",
+       "start": 15600,
+       "velocity": 91
+      },
+      {
+       "duration": 960,
+       "pitch": 52,
+       "role": "motif",
+       "start": 16080,
+       "velocity": 91
+      },
+      {
+       "duration": 960,
+       "pitch": 50,
+       "role": "motif",
+       "start": 17040,
+       "velocity": 92
+      },
+      {
+       "duration": 720,
+       "pitch": 48,
+       "role": "motif",
+       "start": 18000,
+       "velocity": 92
+      },
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 18720,
+       "velocity": 92
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 13440,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "9ff3553ac531647a52a1a93698d6141e76e72edc6bbf16dab0c07c7bde83ee6e",
+   "params": {
+    "changed": 8,
+    "fraction": "4/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263208,
+   "song": "main-05",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1920,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 240,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 480,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 720,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 960,
+      "velocity": 91
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 1200,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 1440,
+      "velocity": 92
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 1680,
+      "velocity": 92
+     }
+    ],
+    "start_tick": 0,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 13,
+     "beat": 1,
+     "end_tick": 24480,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 45,
+       "role": "ornament",
+       "start": 23040,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23160,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23280,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 23520,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 23760,
+       "velocity": 93
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 24000,
+       "velocity": 94
+      }
+     ],
+     "section": "CHORUS_1",
+     "start_tick": 23040,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "becc448cf694a2ea201b10fed8c44b9a44fca8b5f894b78674db0ed2bff31ae2",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264208,
+   "song": "main-05",
+   "source": {
+    "bar": 22,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 42240,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 40800,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 41040,
+      "velocity": 93
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 41280,
+      "velocity": 94
+     }
+    ],
+    "start_tick": 40320,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 13,
+     "beat": 1,
+     "end_tick": 24480,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 45,
+       "role": "ornament",
+       "start": 23040,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23160,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23280,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 23520,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 23760,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 54,
+       "role": "ornament",
+       "start": 24000,
+       "velocity": 94
+      },
+      {
+       "duration": 360,
+       "pitch": 52,
+       "role": "motif",
+       "start": 24120,
+       "velocity": 94
+      }
+     ],
+     "section": "CHORUS_1",
+     "start_tick": 23040,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "214e047961154650472d42ae17a7602d251feba28960a70ee425a69f35c8fb2a",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264208,
+   "song": "main-05",
+   "source": {
+    "bar": 22,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 42240,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 40800,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 41040,
+      "velocity": 93
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 41280,
+      "velocity": 94
+     }
+    ],
+    "start_tick": 40320,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 13,
+     "beat": 1,
+     "end_tick": 24480,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 45,
+       "role": "ornament",
+       "start": 23040,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23160,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23280,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 23520,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 50,
+       "role": "ornament",
+       "start": 23760,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 48,
+       "role": "motif",
+       "start": 23880,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 54,
+       "role": "ornament",
+       "start": 24000,
+       "velocity": 94
+      },
+      {
+       "duration": 360,
+       "pitch": 52,
+       "role": "motif",
+       "start": 24120,
+       "velocity": 94
+      }
+     ],
+     "section": "CHORUS_1",
+     "start_tick": 23040,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "f7a53d4c147f6e19235af011cc5547b6440620c8e4cfc0f1a1ad3f00746d3f5d",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 3
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264208,
+   "song": "main-05",
+   "source": {
+    "bar": 22,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 42240,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 40800,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 41040,
+      "velocity": 93
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 41280,
+      "velocity": 94
+     }
+    ],
+    "start_tick": 40320,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 13,
+     "beat": 1,
+     "end_tick": 24480,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 45,
+       "role": "ornament",
+       "start": 23040,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23160,
+       "velocity": 93
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 23280,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 47,
+       "role": "ornament",
+       "start": 23520,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 45,
+       "role": "motif",
+       "start": 23640,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 50,
+       "role": "ornament",
+       "start": 23760,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 48,
+       "role": "motif",
+       "start": 23880,
+       "velocity": 93
+      },
+      {
+       "duration": 120,
+       "pitch": 54,
+       "role": "ornament",
+       "start": 24000,
+       "velocity": 94
+      },
+      {
+       "duration": 360,
+       "pitch": 52,
+       "role": "motif",
+       "start": 24120,
+       "velocity": 94
+      }
+     ],
+     "section": "CHORUS_1",
+     "start_tick": 23040,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "879d615b18818bb06fa81e36e4a6849b22cc89fba27880cc94a04541da9e043e",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264208,
+   "song": "main-05",
+   "source": {
+    "bar": 22,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 42240,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 40800,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 41040,
+      "velocity": 93
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 41280,
+      "velocity": 94
+     }
+    ],
+    "start_tick": 40320,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 21,
+     "bar_last": 21,
+     "beat": 1,
+     "end_tick": 40320,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 80
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38640,
+       "velocity": 80
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 38880,
+       "velocity": 80
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39120,
+       "velocity": 80
+      },
+      {
+       "duration": 240,
+       "pitch": 64,
+       "role": "motif",
+       "start": 39360,
+       "velocity": 80
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39600,
+       "velocity": 80
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 39840,
+       "velocity": 80
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 40080,
+       "velocity": 80
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 38400,
+     "track": "GUITAR",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "ccd90c946400cb989b5e466fea300abf40340a9cebf94112a82c4b31f29d06ed",
+   "params": {
+    "octave_shift": 12,
+    "velocity_offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265208,
+   "song": "main-05",
+   "source": {
+    "bar": 41,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 78720,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 76800,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 77040,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 77280,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 77520,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 77760,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 78000,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 78240,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 78480,
+      "velocity": 88
+     }
+    ],
+    "start_tick": 76800,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 21,
+     "bar_last": 21,
+     "beat": 1,
+     "end_tick": 40320,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 70
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38640,
+       "velocity": 70
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 38880,
+       "velocity": 70
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39120,
+       "velocity": 70
+      },
+      {
+       "duration": 240,
+       "pitch": 64,
+       "role": "motif",
+       "start": 39360,
+       "velocity": 70
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39600,
+       "velocity": 70
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 39840,
+       "velocity": 70
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 40080,
+       "velocity": 70
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 38400,
+     "track": "GUITAR",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "558dcaa40df2b6ce9df306b122351a9bb8ba1e774a035fae623dce14bbc03dbe",
+   "params": {
+    "octave_shift": 12,
+    "velocity_offset": -10
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265208,
+   "song": "main-05",
+   "source": {
+    "bar": 41,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 78720,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 76800,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 77040,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 77280,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 77520,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 77760,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 78000,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 78240,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 78480,
+      "velocity": 88
+     }
+    ],
+    "start_tick": 76800,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 21,
+     "bar_last": 21,
+     "beat": 1,
+     "end_tick": 40320,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 60
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38640,
+       "velocity": 60
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 38880,
+       "velocity": 60
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39120,
+       "velocity": 60
+      },
+      {
+       "duration": 240,
+       "pitch": 64,
+       "role": "motif",
+       "start": 39360,
+       "velocity": 60
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39600,
+       "velocity": 60
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 39840,
+       "velocity": 60
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 40080,
+       "velocity": 60
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 38400,
+     "track": "GUITAR",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "9f63482a16e88c261c12ceab1c849a699df7bfbeb5319a1f2265e81845f41f8f",
+   "params": {
+    "octave_shift": 12,
+    "velocity_offset": -20
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265208,
+   "song": "main-05",
+   "source": {
+    "bar": 41,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 78720,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 76800,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 77040,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 77280,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 77520,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 77760,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 78000,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 78240,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 78480,
+      "velocity": 88
+     }
+    ],
+    "start_tick": 76800,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 21,
+     "bar_last": 21,
+     "beat": 1,
+     "end_tick": 40320,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 50
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 38640,
+       "velocity": 50
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 38880,
+       "velocity": 50
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39120,
+       "velocity": 50
+      },
+      {
+       "duration": 240,
+       "pitch": 64,
+       "role": "motif",
+       "start": 39360,
+       "velocity": 50
+      },
+      {
+       "duration": 240,
+       "pitch": 62,
+       "role": "motif",
+       "start": 39600,
+       "velocity": 50
+      },
+      {
+       "duration": 240,
+       "pitch": 60,
+       "role": "motif",
+       "start": 39840,
+       "velocity": 50
+      },
+      {
+       "duration": 240,
+       "pitch": 57,
+       "role": "motif",
+       "start": 40080,
+       "velocity": 50
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 38400,
+     "track": "GUITAR",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "5832dd650459252eb602540fa104403bdd455a95f6258833f33a32194afc8e54",
+   "params": {
+    "octave_shift": 12,
+    "velocity_offset": -30
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265208,
+   "song": "main-05",
+   "source": {
+    "bar": 41,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 78720,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 76800,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 77040,
+      "velocity": 90
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 77280,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 77520,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 77760,
+      "velocity": 89
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 78000,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 78240,
+      "velocity": 88
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 78480,
+      "velocity": 88
+     }
+    ],
+    "start_tick": 76800,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "G",
+      "root_from": 7,
+      "root_to": 4,
+      "start": 9600,
+      "to": "E"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 43,
+      "pitch_to": 44,
+      "start": 9600,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 105
+     },
+     {
+      "duration": 230,
+      "pitch_from": 43,
+      "pitch_to": 44,
+      "start": 9960,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 40,
+      "start": 10320,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 40,
+      "start": 10800,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 930,
+      "pitch_from": 55,
+      "pitch_to": 56,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 84
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 64,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 80
+     },
+     {
+      "duration": 930,
+      "pitch_from": 55,
+      "pitch_to": 56,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 80
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 64,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 6,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11040,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9840,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 10320,
+       "velocity": 98
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 99
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 9600,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "3a7259112b346711d91f4ad79d3a820991e221c1dddb98c9ebd0a551ebd447a9",
+   "params": {
+    "root_shift": 9,
+    "substitution": "relative"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266208,
+   "song": "main-05",
+   "source": {
+    "bar": 24,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44160,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44400,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 44640,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 44880,
+      "velocity": 98
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 45120,
+      "velocity": 99
+     }
+    ],
+    "start_tick": 44160,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "G",
+      "root_from": 7,
+      "root_to": 11,
+      "start": 9600,
+      "to": "B"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 43,
+      "pitch_to": 42,
+      "start": 9600,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 105
+     },
+     {
+      "duration": 230,
+      "pitch_from": 43,
+      "pitch_to": 42,
+      "start": 9960,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 39,
+      "start": 10320,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 39,
+      "start": 10800,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 930,
+      "pitch_from": 55,
+      "pitch_to": 54,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 84
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 63,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 80
+     },
+     {
+      "duration": 930,
+      "pitch_from": 55,
+      "pitch_to": 54,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 80
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 63,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 6,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11040,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9840,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 10320,
+       "velocity": 98
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 99
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 9600,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "af3841204a329a6247d786c2a176ffaa143779a59e63bad73fca215ceb8787a3",
+   "params": {
+    "root_shift": 4,
+    "substitution": "mediant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266208,
+   "song": "main-05",
+   "source": {
+    "bar": 24,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44160,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44400,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 44640,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 44880,
+      "velocity": 98
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 45120,
+      "velocity": 99
+     }
+    ],
+    "start_tick": 44160,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "G",
+      "root_from": 7,
+      "root_to": 0,
+      "start": 9600,
+      "to": "C"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 36,
+      "start": 10320,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 36,
+      "start": 10800,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 930,
+      "pitch_from": 59,
+      "pitch_to": 60,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 82
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 60,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 80
+     },
+     {
+      "duration": 930,
+      "pitch_from": 59,
+      "pitch_to": 60,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 76
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 60,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 6,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11040,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9840,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 10320,
+       "velocity": 98
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 99
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 9600,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "44b1f141f44188395a040d50573ad319ff717ede487d656ae6d77978ec3ad35d",
+   "params": {
+    "root_shift": 5,
+    "substitution": "subdominant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266208,
+   "song": "main-05",
+   "source": {
+    "bar": 24,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44160,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44400,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 44640,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 44880,
+      "velocity": 98
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 45120,
+      "velocity": 99
+     }
+    ],
+    "start_tick": 44160,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "G",
+      "root_from": 7,
+      "root_to": 1,
+      "start": 9600,
+      "to": "C#"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 43,
+      "pitch_to": 44,
+      "start": 9600,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 105
+     },
+     {
+      "duration": 230,
+      "pitch_from": 43,
+      "pitch_to": 44,
+      "start": 9960,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 37,
+      "start": 10320,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 230,
+      "pitch_from": 38,
+      "pitch_to": 37,
+      "start": 10800,
+      "track": "BASS",
+      "track_id": 3,
+      "velocity": 85
+     },
+     {
+      "duration": 930,
+      "pitch_from": 55,
+      "pitch_to": 56,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 84
+     },
+     {
+      "duration": 930,
+      "pitch_from": 59,
+      "pitch_to": 61,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 82
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 61,
+      "start": 9600,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 80
+     },
+     {
+      "duration": 930,
+      "pitch_from": 55,
+      "pitch_to": 56,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 80
+     },
+     {
+      "duration": 930,
+      "pitch_from": 59,
+      "pitch_to": 61,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 76
+     },
+     {
+      "duration": 930,
+      "pitch_from": 62,
+      "pitch_to": 61,
+      "start": 10560,
+      "track": "GUITAR",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 6,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11040,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 9840,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 98
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 10320,
+       "velocity": 98
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 99
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 9600,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "dbb46bbd887512b533e7172d6f390cdad913c6196816358de71a19b497e7a4e5",
+   "params": {
+    "root_shift": 6,
+    "substitution": "tritone"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266208,
+   "song": "main-05",
+   "source": {
+    "bar": 24,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44160,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 44400,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 44640,
+      "velocity": 98
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 44880,
+      "velocity": 98
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 45120,
+      "velocity": 99
+     }
+    ],
+    "start_tick": 44160,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 40800,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 41040,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 41280,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 40320,
+       "velocity": 82
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 40560,
+       "velocity": 81
+      },
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 40800,
+       "velocity": 81
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 41040,
+       "velocity": 81
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 40320,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "6def62c5bfabf07facf72d1000d4f65d7b6e879bf3d624fa7288d327c54e6e62",
+   "params": {
+    "keep": "3/4",
+    "kept_notes": 4,
+    "offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267208,
+   "song": "main-05",
+   "source": {
+    "bar": 44,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 84480,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82560,
+      "velocity": 82
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82800,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 83040,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 83280,
+      "velocity": 81
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 83520,
+      "velocity": 80
+     }
+    ],
+    "start_tick": 82560,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 40800,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 41040,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 41280,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 40320,
+       "velocity": 81
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 40560,
+       "velocity": 81
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 40800,
+       "velocity": 80
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 40320,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "b3bd7e31b91394f22137436dd4eb3b176cd93e7bc51bc34e50432183749e75a3",
+   "params": {
+    "keep": "2/3",
+    "kept_notes": 3,
+    "offset": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267208,
+   "song": "main-05",
+   "source": {
+    "bar": 44,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 84480,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82560,
+      "velocity": 82
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82800,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 83040,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 83280,
+      "velocity": 81
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 83520,
+      "velocity": 80
+     }
+    ],
+    "start_tick": 82560,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 40800,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 41040,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 41280,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 45,
+       "role": "motif",
+       "start": 40320,
+       "velocity": 81
+      },
+      {
+       "duration": 240,
+       "pitch": 48,
+       "role": "motif",
+       "start": 40560,
+       "velocity": 81
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 40800,
+       "velocity": 80
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 40320,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "b3bd7e31b91394f22137436dd4eb3b176cd93e7bc51bc34e50432183749e75a3",
+   "params": {
+    "keep": "1/2",
+    "kept_notes": 3,
+    "offset": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267208,
+   "song": "main-05",
+   "source": {
+    "bar": 44,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 84480,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82560,
+      "velocity": 82
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82800,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 83040,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 83280,
+      "velocity": 81
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 83520,
+      "velocity": 80
+     }
+    ],
+    "start_tick": 82560,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40320,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 40560,
+      "track": "RIFF_GTR",
+      "track_id": 1,
+      "velocity": 93
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 40800,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 40320,
+       "velocity": 82
+      },
+      {
+       "duration": 240,
+       "pitch": 43,
+       "role": "motif",
+       "start": 40560,
+       "velocity": 81
+      }
+     ],
+     "section": "RIFF_2",
+     "start_tick": 40320,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "975526d6e14738c48e0398af9d6f801f3eaf044c5ce04ca61883e1eed143dfed",
+   "params": {
+    "keep": "1/3",
+    "kept_notes": 2,
+    "offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267208,
+   "song": "main-05",
+   "source": {
+    "bar": 44,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 84480,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82560,
+      "velocity": 82
+     },
+     {
+      "duration": 240,
+      "pitch": 43,
+      "start": 82800,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 83040,
+      "velocity": 81
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 83280,
+      "velocity": 81
+     },
+     {
+      "duration": 480,
+      "pitch": 52,
+      "start": 83520,
+      "velocity": 80
+     }
+    ],
+    "start_tick": 82560,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 37,
+     "bar_last": 38,
+     "beat": 1,
+     "end_tick": 72000,
+     "notes": [
+      {
+       "duration": 360,
+       "pitch": 45,
+       "role": "motif",
+       "start": 69120,
+       "velocity": 95
+      },
+      {
+       "duration": 360,
+       "pitch": 45,
+       "role": "motif",
+       "start": 69480,
+       "velocity": 95
+      },
+      {
+       "duration": 360,
+       "pitch": 48,
+       "role": "motif",
+       "start": 69840,
+       "velocity": 96
+      },
+      {
+       "duration": 360,
+       "pitch": 50,
+       "role": "motif",
+       "start": 70200,
+       "velocity": 96
+      },
+      {
+       "duration": 360,
+       "pitch": 52,
+       "role": "motif",
+       "start": 70560,
+       "velocity": 96
+      },
+      {
+       "duration": 360,
+       "pitch": 50,
+       "role": "motif",
+       "start": 70920,
+       "velocity": 97
+      },
+      {
+       "duration": 360,
+       "pitch": 48,
+       "role": "motif",
+       "start": 71280,
+       "velocity": 97
+      },
+      {
+       "duration": 360,
+       "pitch": 45,
+       "role": "motif",
+       "start": 71640,
+       "velocity": 97
+      }
+     ],
+     "section": "CHORUS_2",
+     "start_tick": 69120,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "3bdc61dd8387978b342a57c5cdc4bbf4b9ab896aac91a9dabbb182323206eab1",
+   "params": {
+    "factor": "3/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268208,
+   "song": "main-05",
+   "source": {
+    "bar": 23,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42240,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42480,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 42720,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 42960,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 43200,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 43440,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 43680,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 43920,
+      "velocity": 97
+     }
+    ],
+    "start_tick": 42240,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 37,
+     "bar_last": 38,
+     "beat": 1,
+     "end_tick": 72960,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 45,
+       "role": "motif",
+       "start": 69120,
+       "velocity": 95
+      },
+      {
+       "duration": 480,
+       "pitch": 45,
+       "role": "motif",
+       "start": 69600,
+       "velocity": 95
+      },
+      {
+       "duration": 480,
+       "pitch": 48,
+       "role": "motif",
+       "start": 70080,
+       "velocity": 96
+      },
+      {
+       "duration": 480,
+       "pitch": 50,
+       "role": "motif",
+       "start": 70560,
+       "velocity": 96
+      },
+      {
+       "duration": 480,
+       "pitch": 52,
+       "role": "motif",
+       "start": 71040,
+       "velocity": 96
+      },
+      {
+       "duration": 480,
+       "pitch": 50,
+       "role": "motif",
+       "start": 71520,
+       "velocity": 97
+      },
+      {
+       "duration": 480,
+       "pitch": 48,
+       "role": "motif",
+       "start": 72000,
+       "velocity": 97
+      },
+      {
+       "duration": 480,
+       "pitch": 45,
+       "role": "motif",
+       "start": 72480,
+       "velocity": 97
+      }
+     ],
+     "section": "CHORUS_2",
+     "start_tick": 69120,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "b4c7825bd2059ce6bb2eb85ffa15a4232b68c137a75f7376793d8a0a6b6f18fb",
+   "params": {
+    "factor": "2/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268208,
+   "song": "main-05",
+   "source": {
+    "bar": 23,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42240,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42480,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 42720,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 42960,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 43200,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 43440,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 43680,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 43920,
+      "velocity": 97
+     }
+    ],
+    "start_tick": 42240,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 17,
+     "beat": 1,
+     "end_tick": 31680,
+     "notes": [
+      {
+       "duration": 600,
+       "pitch": 45,
+       "role": "motif",
+       "start": 26880,
+       "velocity": 95
+      },
+      {
+       "duration": 600,
+       "pitch": 45,
+       "role": "motif",
+       "start": 27480,
+       "velocity": 95
+      },
+      {
+       "duration": 600,
+       "pitch": 48,
+       "role": "motif",
+       "start": 28080,
+       "velocity": 96
+      },
+      {
+       "duration": 600,
+       "pitch": 50,
+       "role": "motif",
+       "start": 28680,
+       "velocity": 96
+      },
+      {
+       "duration": 600,
+       "pitch": 52,
+       "role": "motif",
+       "start": 29280,
+       "velocity": 96
+      },
+      {
+       "duration": 600,
+       "pitch": 50,
+       "role": "motif",
+       "start": 29880,
+       "velocity": 97
+      },
+      {
+       "duration": 600,
+       "pitch": 48,
+       "role": "motif",
+       "start": 30480,
+       "velocity": 97
+      },
+      {
+       "duration": 600,
+       "pitch": 45,
+       "role": "motif",
+       "start": 31080,
+       "velocity": 97
+      }
+     ],
+     "section": "CHORUS_1",
+     "start_tick": 26880,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "939e276b2f7f07b5611d2ca15560a1179653362a272dcf7dda3bf98af748935f",
+   "params": {
+    "factor": "5/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268208,
+   "song": "main-05",
+   "source": {
+    "bar": 23,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42240,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42480,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 42720,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 42960,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 43200,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 43440,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 43680,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 43920,
+      "velocity": 97
+     }
+    ],
+    "start_tick": 42240,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8eb29ae399107a5fd831952b58ad1b55d59ab070634faf891fbd327ff3339f47",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 17,
+     "beat": 1,
+     "end_tick": 32640,
+     "notes": [
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 26880,
+       "velocity": 95
+      },
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 27600,
+       "velocity": 95
+      },
+      {
+       "duration": 720,
+       "pitch": 48,
+       "role": "motif",
+       "start": 28320,
+       "velocity": 96
+      },
+      {
+       "duration": 720,
+       "pitch": 50,
+       "role": "motif",
+       "start": 29040,
+       "velocity": 96
+      },
+      {
+       "duration": 720,
+       "pitch": 52,
+       "role": "motif",
+       "start": 29760,
+       "velocity": 96
+      },
+      {
+       "duration": 720,
+       "pitch": 50,
+       "role": "motif",
+       "start": 30480,
+       "velocity": 97
+      },
+      {
+       "duration": 720,
+       "pitch": 48,
+       "role": "motif",
+       "start": 31200,
+       "velocity": 97
+      },
+      {
+       "duration": 720,
+       "pitch": 45,
+       "role": "motif",
+       "start": 31920,
+       "velocity": 97
+      }
+     ],
+     "section": "CHORUS_1",
+     "start_tick": 26880,
+     "track": "RIFF_GTR",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "fd1fad3c8742445a5f769d7fdaee5d127dc9189fe93f36b611ee527173b74e25",
+   "params": {
+    "factor": "3/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268208,
+   "song": "main-05",
+   "source": {
+    "bar": 23,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42240,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 42480,
+      "velocity": 95
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 42720,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 42960,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 52,
+      "start": 43200,
+      "velocity": 96
+     },
+     {
+      "duration": 240,
+      "pitch": 50,
+      "start": 43440,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 48,
+      "start": 43680,
+      "velocity": 97
+     },
+     {
+      "duration": 240,
+      "pitch": 45,
+      "start": 43920,
+      "velocity": 97
+     }
+    ],
+    "start_tick": 42240,
+    "track": "RIFF_GTR",
+    "track_id": 1
+   },
+   "transform": "augment"
+  }
+ ],
+ "schema": "midigenesis.r6.planted_set.v1",
+ "seed_list": "tests/fixtures/r6/main/planted-transform-seeds.json",
+ "song": "main-05",
+ "song_file": "tests/fixtures/r6/main/songs/main-05.mgl"
+}

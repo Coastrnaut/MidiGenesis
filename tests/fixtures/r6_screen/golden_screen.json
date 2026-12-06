@@ -1,0 +1,105 @@
+{
+  "detector" : 
+  {
+    "n" : 6,
+    "name" : "near_literal_ngram",
+    "symbols" : "pitch interval clamped to +/-12 semitones and duration-ratio class of consecutive notes",
+    "transposition" : "invariant",
+    "transposition_rule" : "Pitch intervals and duration ratios are compared, never absolute pitches, so a copy transposed by any interval gives the same overlap and is reported as a hit when the original is.",
+    "unit" : "the top line (highest note per onset) of each pitched track; drum and percussion tracks are not screened",
+    "version" : "mg-085/1"
+  },
+  "disclaimer" : "Similarity screening against the approved reference corpus only; not a legal determination of originality or noninfringement.",
+  "inputs" : 
+  {
+    "references" : 
+    {
+      "file" : "refs.json",
+      "sha256" : "<sha256:refs.json>"
+    }
+  },
+  "kind" : "near_literal_screen",
+  "matches" : 
+  [
+    {
+      "hit" : true,
+      "overlap" : 1.0,
+      "provenance" : "original",
+      "reference_track" : "LEAD",
+      "source" : "self",
+      "track" : "LEAD"
+    },
+    {
+      "hit" : true,
+      "overlap" : 1.0,
+      "provenance" : "approved:r6-screen-fixture",
+      "reference_track" : "LEAD",
+      "source" : "transposed",
+      "track" : "LEAD"
+    }
+  ],
+  "max_overlap" : 1.0,
+  "outcome" : "hit",
+  "schema" : "midigenesis.originality_screen/1",
+  "song_lines" : 
+  [
+    {
+      "ngrams" : 6,
+      "notes" : 12,
+      "track" : "LEAD"
+    }
+  ],
+  "sources" : 
+  [
+    {
+      "file" : "song.mgl",
+      "label" : "self",
+      "lines" : 
+      [
+        {
+          "ngrams" : 6,
+          "notes" : 12,
+          "track" : "LEAD"
+        }
+      ],
+      "provenance" : "original",
+      "sha256" : "<sha256:song.mgl>"
+    },
+    {
+      "file" : "transposed.mgl",
+      "label" : "transposed",
+      "lines" : 
+      [
+        {
+          "ngrams" : 6,
+          "notes" : 12,
+          "track" : "LEAD"
+        }
+      ],
+      "provenance" : "approved:r6-screen-fixture",
+      "sha256" : "<sha256:transposed.mgl>"
+    },
+    {
+      "file" : "unrelated.mgl",
+      "label" : "unrelated",
+      "lines" : 
+      [
+        {
+          "ngrams" : 6,
+          "notes" : 12,
+          "track" : "LEAD"
+        }
+      ],
+      "provenance" : "original",
+      "sha256" : "<sha256:unrelated.mgl>"
+    }
+  ],
+  "statement" : "Near-literal screen: it finds melodic n-grams that the song shares with the given reference sources only. It is not a judgement of overlap risk or merit.",
+  "threshold" : 
+  {
+    "note" : "the default 0.35 stays uncalibrated until experiment E04 reports",
+    "rule" : "hit when an overlap is at least the threshold; overlap = shared n-grams / n-grams of the reference line",
+    "status" : "uncalibrated",
+    "value" : 0.34999999999999998
+  }
+}

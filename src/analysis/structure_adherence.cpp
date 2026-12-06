@@ -9,6 +9,7 @@
 #include <cstdio>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::analysis {
@@ -177,9 +178,15 @@ Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureReque
             part.chords = std::move(own);
             if (!any) add("section.key_estimate", false, false, keyText(*sr.key), "no pitched notes", reg);
             else {
-                auto est = estimateKey(part, KeyEvidence::NotesOnly);
-                add("section.key_estimate", false, sameKey(est.key, *sr.key), keyText(*sr.key),
-                    keyText(est.key) + " (estimated from notes, r = " + num(est.correlation) + ")", reg);
+                // MG-736 FR-019: a flat or empty weighted distribution has no key (D7); never compare an invented key.
+                KeyOptions ko;
+                ko.mode = KeyMode::NotesOnly;
+                auto est = estimateKeyWith(part, ko).value();  // default options are valid
+                if (!est.key)
+                    add("section.key_estimate", false, false, keyText(*sr.key), "flat pitch-class distribution", reg);
+                else
+                    add("section.key_estimate", false, sameKey(est.legacyKey, *sr.key), keyText(*sr.key),
+                        keyText(est.legacyKey) + " (estimated from notes, r = " + num(est.legacyScore) + ")", reg);
             }
         }
     }

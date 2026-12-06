@@ -1,0 +1,165 @@
+{
+  "analysis_committed_utc": "2026-12-04T09:00:00-05:00",
+  "attempts": [
+    {
+      "detail": "planted",
+      "kind": "check",
+      "seq": 1,
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "config": "release",
+      "exit": 0,
+      "kind": "call",
+      "ok": true,
+      "program": "midigenesis_studio_core",
+      "seq": 2
+    },
+    {
+      "config": "release",
+      "exit": 0,
+      "kind": "call",
+      "ok": true,
+      "program": "midigenesis_studio_core",
+      "seq": 3
+    },
+    {
+      "kind": "exclusion",
+      "reason": "timeout",
+      "seq": 4,
+      "unit": "song-07"
+    },
+    {
+      "function": "wilcoxon_signed_rank",
+      "kind": "stats",
+      "method": "wilcoxon_signed_rank_exact",
+      "seq": 5
+    },
+    {
+      "function": "bootstrap_ci",
+      "kind": "stats",
+      "method": "percentile_bootstrap_ci",
+      "seq": 6
+    }
+  ],
+  "declared": {
+    "arms": {
+      "A": 40,
+      "B": 40
+    },
+    "exclusion_rules": [
+      "timeout"
+    ],
+    "fault_classes": {
+      "wrong_cadence": {
+        "field": "cadence_ok",
+        "op": "==",
+        "value": false
+      }
+    },
+    "intervals": [
+      "primary"
+    ],
+    "invariances": {
+      "pitch_class_entropy": [
+        "transpose"
+      ]
+    },
+    "max_units": 80,
+    "parameters": {
+      "temperature": 0.2
+    },
+    "predictions": [
+      {
+        "direction": "increase",
+        "manipulation": "brief",
+        "metric": "paired difference"
+      }
+    ],
+    "primary_metric": "paired difference",
+    "registration": {
+      "kind": "internal",
+      "record": null
+    },
+    "schema": "midigenesis.r6.declared.v1",
+    "secondary_metrics": [
+      "agreement"
+    ],
+    "seeds": [
+      20261203,
+      20261204
+    ],
+    "unit": "cluster:song"
+  },
+  "entry": {
+    "fallback": "sign_test",
+    "methods": [
+      "wilcoxon_signed_rank_exact",
+      "percentile_bootstrap_ci"
+    ]
+  },
+  "expect": [
+    [
+      "D9",
+      "minor"
+    ]
+  ],
+  "manifest": {
+    "driving_commit": "0123456789abcdef",
+    "entry": "E90",
+    "entry_sha256": "planted-entry-hash",
+    "fallback": "sign_test",
+    "methods": [
+      "wilcoxon_signed_rank_exact",
+      "percentile_bootstrap_ci"
+    ],
+    "seeds": [
+      20261203,
+      20261204
+    ],
+    "started_utc": "2026-12-05T10:00:00Z",
+    "studio_calls": 2
+  },
+  "note": "Round 5 D9: the set temperature differs from the effective one.",
+  "result": {
+    "achieved": {
+      "arms": {
+        "A": 40,
+        "B": 40
+      },
+      "diagnostics": {
+        "shown": 12,
+        "total": 12
+      },
+      "effective_parameters": {
+        "temperature": 0.7
+      },
+      "fault_cases": [
+        {
+          "cadence_ok": false,
+          "class": "wrong_cadence"
+        },
+        {
+          "cadence_ok": false,
+          "class": "wrong_cadence"
+        }
+      ],
+      "metrics": [
+        "paired difference",
+        "agreement"
+      ]
+    },
+    "outcome": "support",
+    "primary": {
+      "estimate": 0.3,
+      "interval": [
+        0.1,
+        0.5
+      ],
+      "interval_unit": "cluster:song",
+      "metric": "paired difference",
+      "p_raw": 0.01
+    }
+  }
+}

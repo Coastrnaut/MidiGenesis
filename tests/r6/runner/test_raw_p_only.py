@@ -1,6 +1,6 @@
 """MG-666 governance.r6_runner_raw_p_only: the result of a planted inferential entry holds its raw p and no
 Holm-adjusted or adjusted value; an analysis returning a Holm-adjusted primary p is rejected (exit 5) naming the key;
-the runner code never calls Holm."""
+the runner code never calls Holm (freeze.py imports the statistics package only for the MG-705 power gate)."""
 import json
 import re
 import sys
@@ -44,7 +44,13 @@ def main():
             f.append("E95 rejected result still carries an adjusted key")
     for src in (P.REPO / "scripts/experiments/run_experiment.py", P.REPO / "scripts/experiments/freeze.py"):
         code = "\n".join(ln.split("#", 1)[0] for ln in src.read_text(encoding="utf-8").splitlines())
-        if re.search(r"\bholm\s*\(", code) or re.search(r"import\s+stats|from\s+stats", code):
+        if src.name == "freeze.py":
+            # MG-705: freeze.py imports the package for the power gate only; it may use nothing else from it.
+            used = set(re.findall(r"\bstats\.(\w+)", code))
+            if re.search(r"\bholm\s*\(", code) or re.search(r"from\s+stats", code) or \
+                    not used <= {"size_entry", "freeze_problem"}:
+                f.append(f"freeze.py calls Holm or uses the statistics package beyond the power gate: {sorted(used)}")
+        elif re.search(r"\bholm\s*\(", code) or re.search(r"import\s+stats|from\s+stats", code):
             f.append(f"{src.name} calls Holm or imports the statistics package")
     return P.report(NAME, f, "raw p recorded, Holm-adjusted primary rejected, no Holm call in the runner")
 

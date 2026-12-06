@@ -123,7 +123,7 @@ ProvenanceBadge badgeForCandidate(const ProposalDetail& d) {
 ProvenanceBadge badgeForRevisionAuthor(std::string_view author) {
     ProvenanceBadge b;
     b.evidence = "version author '" + std::string(author) + "'";
-    if (author == "user") {
+    if (author == "user" || author == "user:lock-override") {  // RP-179 C07-R3: the person, with the CLI lock override
         b.kind = AuthorKind::Person;
     } else if (author == "system") {
         b.kind = AuthorKind::System;

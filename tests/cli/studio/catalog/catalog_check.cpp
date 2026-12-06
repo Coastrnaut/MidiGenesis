@@ -2,7 +2,7 @@
 // five modes, one named test each:
 //   r6_studio_catalog_check schema      <studio-catalog.schema.json> <fixture-song> <scratch dir>   core.r6_studio_catalog_schema
 //   r6_studio_catalog_check help_json   <midigenesis_ws> <midigenesis_studio_core> <work dir>        cli.r6_studio_help_json
-//   r6_studio_catalog_check docs        <docs/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
+//   r6_studio_catalog_check docs        <docs/lab/reference/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
 //   r6_studio_catalog_check covers      <repo root> <planted dir> [--report FILE]                    governance.r6_studio_catalog_covers_entries
 //   r6_studio_catalog_check sufficiency <midigenesis_ws> <midigenesis_studio_core> <song> <work dir> cli.r6_studio_catalog_sufficiency
 // Prints "r6_studio_catalog_check: OK <mode>" on success. Offline: the only processes started are the two studio hosts
@@ -436,8 +436,8 @@ int modeDocs(const fs::path& page, bool write) {
     }
     std::string why;
     const int d = firstDiff(committed, generated, &why);
-    EXPECT(d == 0, "docs/cli/command-catalog.md is stale at line " + std::to_string(d) + " (" + why +
-                       "); regenerate: mg_core_tests r6_studio_catalog_check docs docs/cli/command-catalog.md --write");
+    EXPECT(d == 0, "docs/lab/reference/cli/command-catalog.md is stale at line " + std::to_string(d) + " (" + why +
+                       "); regenerate: mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write");
     // Planted: a command added after the page was generated makes the page stale.
     const st::Registry grown = builtinPlus({completeRow("planted added")});
     EXPECT(firstDiff(generated, st::catalogMarkdown(grown), nullptr) != 0, "planted stale page detected");
@@ -475,6 +475,9 @@ struct Ref {
     }
 };
 
+// Separates a span from the explicit owner written after it (see codeSpans).
+const std::string kOwnerMark = "\x1f";
+
 std::vector<std::string> codeSpans(const std::vector<std::string>& lines) {
     std::vector<std::string> spans;
     for (const auto& l : lines) {
@@ -485,7 +488,14 @@ std::vector<std::string> codeSpans(const std::vector<std::string>& lines) {
             if (a == std::string::npos) break;
             const auto b = l.find('`', a + 1);
             if (b == std::string::npos) break;
-            spans.push_back(l.substr(a + 1, b - a - 1));
+            std::string span = l.substr(a + 1, b - a - 1);
+            // An explicit owner right after the span, `studio x` (R6-NNN), names the feature that adds the command
+            // when that is not the section's own feature; classify() adds it to the owners of this span only.
+            static const std::regex ownerNote(R"(^ \((R6-[0-9]+)\))");
+            std::smatch om;
+            const std::string after = l.substr(b + 1);
+            if (std::regex_search(after, om, ownerNote)) span += kOwnerMark + om[1].str();
+            spans.push_back(span);
             i = b + 1;
         }
     }
@@ -564,9 +574,13 @@ Coverage covers(const fs::path& experiments, const fs::path& prompts, const fs::
 
     auto classify = [&](const std::string& source, const std::vector<std::string>& owners, const std::vector<std::string>& spanList) {
         std::set<std::string> seen;
-        for (const auto& span : spanList) {
+        for (const auto& marked : spanList) {
+            const auto mark = marked.find(kOwnerMark);
+            const std::string span = marked.substr(0, mark);
+            std::vector<std::string> spanOwners = owners;
+            if (mark != std::string::npos) spanOwners.push_back(marked.substr(mark + kOwnerMark.size()));
             for (const auto& w : studioWords(span)) {
-                Ref ref{source, "studio", w, owners, {}};
+                Ref ref{source, "studio", w, spanOwners, {}};
                 if (!seen.insert(ref.key()).second) continue;
                 bool ok = false;
                 for (const auto& n : registered) ok = ok || isPrefix(n, w) || isPrefix(w, n);
@@ -574,8 +588,8 @@ Coverage covers(const fs::path& experiments, const fs::path& prompts, const fs::
                     ref.cls = "registered";
                 } else {
                     std::string pending;
-                    bool unknown = owners.empty();
-                    for (const auto& o : owners) {
+                    bool unknown = spanOwners.empty();
+                    for (const auto& o : spanOwners) {
                         auto it = r6ToMg.find(o);
                         if (it == r6ToMg.end()) {
                             unknown = true;
@@ -596,7 +610,7 @@ Coverage covers(const fs::path& experiments, const fs::path& prompts, const fs::
             }
             const std::string lw = legacyWord(span);
             if (!lw.empty()) {
-                Ref ref{source, "legacy", {lw}, owners, {}};
+                Ref ref{source, "legacy", {lw}, spanOwners, {}};
                 if (!seen.insert(ref.key()).second) continue;
                 if (legacyMidigenesis().count(lw)) {
                     ref.cls = "registered";
@@ -704,6 +718,8 @@ int modeCovers(const fs::path& root, const fs::path& planted, const std::string&
     EXPECT(findCls(p, "R6-902/plan studio ghost cmd") == "planned: R6-902", "pending feature design text is planned");
     EXPECT(findCls(p, "E03 studio alt one") == "planned: R6-902" && findCls(p, "E03 studio alt two") == "planned: R6-902",
            "alternatives expand");
+    EXPECT(findCls(p, "R6-901/plan studio later cmd") == "planned: R6-902",
+           "P6 an explicit (R6-NNN) owner after the span counts when the section's own feature has passed");
     EXPECT(p.defects == 3, "planted defects 3");
     return 0;
 }

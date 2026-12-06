@@ -400,7 +400,9 @@ def write_md(rep, path):
 
 def run(a):
     paper, out = os.path.abspath(a.paper_dir), os.path.abspath(a.out_dir)
-    if os.path.commonpath([out, paper]) == paper:
+    # On another drive (CI: temp on C:, checkout on D:) commonpath raises; such a path is never inside the paper.
+    if os.path.splitdrive(out)[0].lower() == os.path.splitdrive(paper)[0].lower() and \
+            os.path.commonpath([out, paper]) == paper:
         raise CheckError(EXIT_USAGE, "--out-dir must not be inside the paper directory (it is read-only)")
     if not os.path.isdir(paper):
         raise CheckError(EXIT_IO, f"paper directory not found: {display(paper)}")

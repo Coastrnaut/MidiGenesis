@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED baseline revision no-such-revision-mg838 not found
+extend refused (1 problem(s)); nothing written

@@ -1,0 +1,4 @@
+exit 0
+ledger unchanged
+--- stdout
+amendment manifest up to date (34 records)

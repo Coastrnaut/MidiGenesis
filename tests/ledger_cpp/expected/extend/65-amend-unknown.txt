@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED Round 6 amendment nope is not in the id map (applied there: rp178, cpptools, cpptools2, followups1205); apply it to the plan and the id map first with `python -I scripts/round6_bootstrap.py amend-apply --amendment nope`
+amend refused (1 problem(s)); nothing written

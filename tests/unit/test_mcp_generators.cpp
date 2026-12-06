@@ -1,5 +1,5 @@
 // MG-187 generator tools: generator.describe/run over the whole registry (every strategy reachable; fingerprint equal to the
-// direct registry run on the catalog fixture input and to docs/catalog/strategies.md), parameter and context validation,
+// direct registry run on the catalog fixture input and to docs/lab/reference/catalog/strategies.md), parameter and context validation,
 // provenance, typed convenience tools, and generator.apply creating workspace candidates only through MGL transactions (locks,
 // base revision and section overrides respected; project unchanged).
 #include "mg_test_main.h"
@@ -54,7 +54,7 @@ Json param(const std::string& name, double v) {
 
 std::map<std::string, std::string> catalogDocPrefixes() {
     std::map<std::string, std::string> out;
-    std::istringstream in(mgtest::readText(std::string(MG_DOCS_DIR) + "/catalog/strategies.md"));
+    std::istringstream in(mgtest::readText(std::string(MG_DOCS_DIR) + "/lab/reference/catalog/strategies.md"));
     std::string line;
     while (std::getline(in, line)) {
         if (line.rfind("| ", 0) != 0) continue;
@@ -160,14 +160,14 @@ void TestMcpGenerators::everyStrategyReachable() {
         QVERIFY(r.bytes <= mcp::kMaxToolResultBytes);
         auto d = doc.find(info.id);
         if (d != doc.end()) {
-            QVERIFY2(fp.rfind(d->second, 0) == 0, (info.id + " differs from docs/catalog/strategies.md").c_str());
+            QVERIFY2(fp.rfind(d->second, 0) == 0, (info.id + " differs from docs/lab/reference/catalog/strategies.md").c_str());
             ++docChecked;
         }
         ++reached;
     }
     QCOMPARE(reached, list.size());
     QVERIFY(docChecked >= 200);
-    qInfo("reached %zu strategies; %zu fingerprints also matched docs/catalog/strategies.md", reached, docChecked);
+    qInfo("reached %zu strategies; %zu fingerprints also matched docs/lab/reference/catalog/strategies.md", reached, docChecked);
 }
 
 void TestMcpGenerators::describeMatchesRegistry() {

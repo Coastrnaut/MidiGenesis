@@ -1,0 +1,25 @@
+# MG-736 red-team dispositions (research blind red team, 2026-12-05)
+
+Source: research's findings on feat/mg-736-key-estimate at 42db65f1 (1 blocker, 4 majors, 7 minors, 1 research-owned).
+Lead decisions B1 and M2-M5 of 2026-12-05 applied. Commits: spec 8c0359b1; plan, research, data model and API contract
+d495888c; tasks 7d974140. The MG-728 reading was re-based at 695fa545 (only its spec.md and contracts/reference-cli.md
+were read).
+
+| # | severity | finding (short) | disposition | where |
+|---|---|---|---|---|
+| 1 | blocker | `as` values entered unverified against the section 12.1 GAP; AS 2013 is a first/last-eight-measures model | deferred to MG-876 (lead B1): `as` and Euclidean matching dropped from MG-736; enters only after the values are checked against the 2013 paper; caveat wording fixed in FR-015 | spec.md: Why, FR-004, FR-005, FR-010, FR-015, "Deferred to MG-876" @ 8c0359b1; plan.md A1, research.md R3, contracts/key-estimate-api.md @ d495888c |
+| 2 | major | reported key is the legacy argmax, not D7 | fixed (lead M2): `key` = D7 first tied key; `legacy_key`/`legacy_score` keep today's argmax and are the only fields `estimateKey` and the adherence items read; augmented-triad test | spec.md FR-002, FR-003, FR-009, FR-016, US1-1..3, US3-3, Edge Cases @ 8c0359b1; plan.md Design, data-model.md, contract "Legacy equivalence" and "Key rule" @ d495888c; tasks T006, T008, T009, T015(c) @ 7d974140 |
+| 3 | major | flat/empty input reports C major; structure_adherence.cpp:180 passes a flat section declared C major | fixed (lead M3): `key` optional, null with score/runner_up/margin null and tied_keys empty; legacy fields keep C major, 0; FR-019 makes `section.key_estimate` fail on a null key (defined input unchanged) | spec.md US1-5, US3-7, US3-8, FR-009, FR-010, FR-019 @ 8c0359b1; plan.md Design, research.md R2, R5 @ d495888c; tasks T013, T015(g)(h), T018 @ 7d974140 |
+| 4 | major | `bass_weight` depends on file format (SMF Bass role only via GM programs 32-39) | fixed (lead M4): Bass role only, no-op on the MG-725 .mid fixtures, E52 ablation null on .mid, reference agreement at 1.0 with the input format stated; .mid/.mgl pair test | spec.md FR-007, FR-018, US3-5 @ 8c0359b1; research.md R9, contract differences @ d495888c; tasks T015(e), T019 @ 7d974140 |
+| 5 | major | tests cannot catch a wrong Euclidean/`as` implementation; hand values for 12a, 12b, 12d | deferred to MG-876: the Euclidean hand values apply only to `as`, which B1 removes; recorded verbatim in the spec's deferred section to become `core.r6_key_modes` cases when `as` enters. The Pearson worked examples 12a, 12b (with its second-place tie) and 12d (rotation guard) are tested here | spec.md US3-2, "Deferred to MG-876" @ 8c0359b1; tasks T015(b) @ 7d974140 |
+| 6 | minor | runner-up and margin under ties undefined | fixed: runner-up = first in D7 order among the best-scoring keys other than `key`; margin 0 on a first-place tie; agrees with MG-728 RD8 (12b: C major) | spec.md Edge Cases, US3-2 @ 8c0359b1; plan.md Design, research.md R4 @ d495888c; task T013 @ 7d974140 |
+| 7 | minor | undefined-input tests imprecise (zero-duration notes; variance test) | fixed: empty iff the final weighted vector sums to 0; flat iff sum > 0 and all 12 equal; evaluated after bass weight and boost; tests include zero-duration notes and a bass-weight-made flat case | spec.md Edge Cases, US3-7 @ 8c0359b1; research.md R5 @ d495888c; task T015(g) @ 7d974140 |
+| 8 | minor | "last chord" is stored order; applied flag true even when the bin is 0 | fixed: both stated | spec.md FR-008, Edge Cases @ 8c0359b1; data-model.md, contract @ d495888c |
+| 9 | minor | wrong call-site facts (no metric calls estimateKey; `shipped` has no product caller) | fixed in MG-736's documents (Why, research R2); E52's wording is research-owned | spec.md Why, FR-001, FR-016 @ 8c0359b1; research.md R2, plan.md A8 @ d495888c |
+| 10 | minor | single-estimator scan brittle | fixed: whitespace and trailing `.0` normalised, first five values of each vector, plus the 24-key rotation idiom; planted-copy self-test | spec.md US3-9 @ 8c0359b1; plan.md Design, research.md R8 @ d495888c; task T015(i) @ 7d974140 |
+| 11 | minor | output only major/minor (K4 modal labels never produced); `count` semantics | fixed: both stated | spec.md Edge Cases, FR-006 @ 8c0359b1; data-model.md, contract @ d495888c |
+| 12 | minor | bit-exact golden portability | fixed: FR-020 (both presets /fp:precise, no contraction; a mismatch elsewhere is a finding, never a silent re-pin) | spec.md FR-020 @ 8c0359b1; plan.md Technical Context, research.md R6 @ d495888c |
+| 13 | research-owned | E52 names contradiction cases "fifth, relative and tritone"; fixtures section 9 builds step, relative, parallel, fifth | noted: research records a pre-run analysis note; no MG-736 change | - |
+
+Counts: fixed 10 (#2, #3, #4, #6-#12), deferred to MG-876 2 (#1, #5), rejected 0, research-owned 1 (#13).
+Open blockers or majors in MG-736: none (#1 and #5 leave MG-736's scope with `as`).

@@ -63,6 +63,8 @@ struct R6Amend {
     std::vector<std::string> ids;
     long long baseCount = 0;
     std::string manifest, note;
+    bool engineering = false;  // MG-870: header "research": "none" (no R6 ids, no id-map feature entries)
+    Value predEdits;           // followups1205: the header's "predecessor_edits" (absent: null)
     const std::string& first() const { return ids.front(); }
     const std::string& last() const { return ids.back(); }
 };
@@ -96,6 +98,8 @@ std::vector<R6Amend> round6AmendmentList(const fs::path& p) {
         if (const Value* d = h.find("date")) a.date = *d;
         if (const Value* pv = h.find("provenance")) a.provenance = *pv;
         a.ids = ids;
+        if (const Value* rs = h.find("research")) a.engineering = pyEq(*rs, Value::str("none"));
+        if (const Value* pe = h.find("predecessor_edits")) a.predEdits = *pe;
         a.baseCount = base;
         a.manifest = std::string(ROUND6_DIR) + "/ledger-amend-" + a.name + ".json";
         a.note = "R6 amendment " + a.name + ": " + pyStr(a.provenance);
@@ -239,8 +243,12 @@ std::pair<std::vector<Value>, std::vector<std::string>> amend6Records(const std:
     }
     if (!errs.empty()) return {{}, errs};
     RoundCfg cfg{6, 0, 0, 0, "", "", "", "", "", "", "", "", idMapStr, {}};
-    auto [notes, nerrs] = roundIdMapNotes(cfg, a.ids, P);
-    if (!nerrs.empty()) return {{}, nerrs};
+    std::map<std::string, std::vector<std::string>> notes;
+    if (!a.engineering) {  // MG-870: an engineering amendment has no id-map entries, only the amendment note
+        auto [n, nerrs] = roundIdMapNotes(cfg, a.ids, P);
+        if (!nerrs.empty()) return {{}, nerrs};
+        notes = std::move(n);
+    }
     std::vector<Value> records;
     for (const auto* e : entries) {
         Value r = buildPlanRecord(*e);
@@ -269,6 +277,7 @@ Value buildAmend6Manifest(const std::vector<Value>& records, const R6Amend& a) {
     m.set("warning", Value::str("Applied once by the lead with `python scripts/ledger.py amend-round6`; never "
                                 "re-append. The Round 6 extend manifest ledger-append.json stays the record of "
                                 "MG-644..MG-827."));
+    if (!a.predEdits.isNull()) m.set("predecessor_edits", a.predEdits);  // followups1205
     Value f = arr();
     f.arr = records;
     m.set("features", std::move(f));
@@ -327,12 +336,13 @@ std::pair<std::optional<Value>, std::vector<std::string>> planAmend6(const Value
     if (!rerrs.empty()) return {std::nullopt, rerrs};
     if (manifest) {
         Value want = buildAmend6Manifest(records, a);
-        for (const char* k : {"format", "amendment", "base_count", "new_count", "cumulative_count"}) {
+        for (const char* k : {"format", "amendment", "base_count", "new_count", "cumulative_count", "predecessor_edits"}) {
             const Value* have = pyGet(*manifest, k);
             Value none;
-            if (!pyEq(have ? *have : none, *want.find(k)))
+            const Value* w = want.find(k);  // predecessor_edits: absent on both sides unless the amendment has edits
+            if (!pyEq(have ? *have : none, w ? *w : none))
                 errs.push_back(std::string("amendment manifest ") + k + ": " + reprOpt(have) + ", expected " +
-                               pyRepr(*want.find(k)));
+                               reprOpt(w));
         }
         const Value* mfv = pyGet(*manifest, "features");
         std::vector<Value> mf = (mfv && pyTruthy(*mfv)) ? pyIter(*mfv) : std::vector<Value>{};
@@ -370,6 +380,39 @@ std::pair<std::optional<Value>, std::vector<std::string>> planAmend6(const Value
         throw PythonError("UnicodeEncodeError: surrogates not allowed");
     Value out = d;
     Value* of = out.find("features");
+    // followups1205: predecessor edits of existing pending records (the plan entry already carries the edit; the
+    // validator below compares the record with it)
+    for (const Value& pe : a.predEdits.isArray() ? a.predEdits.arr : std::vector<Value>{}) {
+        R6PredEdit e;
+        if (const Value* i = pe.find("id")) e.id = pyStr(*i);
+        for (const char* k : {"drop", "add"})
+            if (const Value* l = pe.find(k); l && l->isArray())
+                for (const Value& x : l->arr) (std::string(k) == "drop" ? e.drop : e.add).push_back(pyStr(x));
+        Value* rec = nullptr;
+        for (Value& f : of->arr)
+            if (const Value* id = f.find("id"); id && pyEq(*id, Value::str(e.id))) rec = &f;
+        if (!rec) {
+            errs.push_back("predecessor edit: " + e.id + " is not in the ledger");
+            continue;
+        }
+        const Value* st = rec->find("state");
+        if (!st || !pyEq(*st, Value::str("pending")))
+            errs.push_back("predecessor edit: " + e.id + " is " + reprOpt(st) +
+                           ", only a pending record's predecessors change (a passed feature gets a new id)");
+        std::vector<std::string> cur;
+        if (const Value* ps = rec->find("predecessors"); ps && ps->isArray())
+            for (const Value& x : ps->arr) cur.push_back(pyStr(x));
+        for (const auto& x : e.drop)
+            if (std::find(cur.begin(), cur.end(), x) == cur.end())
+                errs.push_back("predecessor edit: " + e.id + " has no predecessor " + x + " to drop");
+        for (const auto& x : e.add)
+            if (std::find(cur.begin(), cur.end(), x) != cur.end())
+                errs.push_back("predecessor edit: " + e.id + " already has predecessor " + x);
+        Value nl = arr();
+        for (const auto& x : applyPredEdit(cur, e)) nl.arr.push_back(Value::str(x));
+        rec->set("predecessors", std::move(nl));
+    }
+    if (!errs.empty()) return {std::nullopt, errs};
     for (const auto& r : records) of->arr.push_back(r);
     Value list = arr();
     if (const Value* prior = out.find("round6_amendments"); prior && pyTruthy(*prior)) list.arr = pyIter(*prior);
@@ -463,7 +506,7 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
                 continue;
             }
             if (canon(*cur) != canon(parse(*text))) {
-                lines.push_back("STALE " + manShown + " differs from the plan; run `ledger.py amend-round6 --amendment " +
+                lines.push_back("STALE " + manShown + " differs from the plan; run `mg_ledger amend-round6 --amendment " +
                                 am->name + " --write-manifest`");
                 rc = 1;
                 continue;
@@ -516,8 +559,12 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
     }
     saveLedger(P.ledger, *out, L.crlf, nowIso());
     lines.push_back("amended round 6: " + n + " records appended pending (" + span + ", amendment " + am->name + "); " +
-                    std::to_string(am->baseCount) + " prior records unchanged");
-    lines.push_back("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
+                    std::to_string(am->baseCount) + " prior records unchanged" +
+                    (am->predEdits.isArray() && !am->predEdits.arr.empty()
+                         ? " except the predecessors of " + std::to_string(am->predEdits.arr.size()) +
+                               " pending record(s) (predecessor_edits)"
+                         : std::string()));
+    lines.push_back("next: mg_ledger evidence; mg_ledger owner-review --write; "
                     "ctest --preset windows-msvc-release -R governance.round6_migration");
     return 0;
 }

@@ -1,0 +1,678 @@
+{
+ "brief_id": "main-16",
+ "generator_version": 2,
+ "original": "Club track request: house music at 127 BPM in F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-16-p01",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Club track request: house music at 127 beats per minute in F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 3,
+   "id": "main-16-p02",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Club track request: house music at 127 BPM in the key of F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 4,
+   "id": "main-16-p03",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. Club track request: house music at 127 BPM in the key of F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 5,
+   "id": "main-16-p04",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    }
+   ],
+   "text": "Club track request: house music at one hundred twenty-seven beats per minute in F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 7,
+   "id": "main-16-p05",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. Club track request: house music at 127 BPM in the key of F minor, straight four-on-the-floor in four-four time. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 8,
+   "id": "main-16-p06",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Club track request: house music at a tempo of 127 BPM in the key of F minor, straight four-on-the-floor in four-four time. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 9,
+   "id": "main-16-p07",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    }
+   ],
+   "text": "Here is my brief. Club track request: house music at 127 BPM in F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 11,
+   "id": "main-16-p08",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Here is my brief. Club track request: house music at a tempo of 127 BPM in F minor, straight four-on-the-floor in four-four time. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 15,
+   "id": "main-16-p09",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Club track request: house music at 127 BPM in F minor, straight four-on-the-floor in four-four time. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "draw": 17,
+   "id": "main-16-p10",
+   "targets": {
+    "brief_id": "main-16",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "F minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 64
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Build"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Drop 2"
+      },
+      {
+       "bars": 8,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 127
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Here is my brief. Club track request: house music at one hundred twenty-seven beats per minute in F minor, straight four-on-the-floor in four-four time. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203016,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-16.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-16.md",
+ "source_sha256": "aa31c3b6abb6aa4a718415c0a622187aa41ddfe787d5e2bf9bbf309d4f9ab5da"
+}

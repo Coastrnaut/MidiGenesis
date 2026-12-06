@@ -152,7 +152,10 @@ function(planted_row name want rc pyrc nc np verdict)
 endfunction()
 
 # Runs `mg_ledger premerge <ARGS>` in CWD (default REPO); RC is the expected exit code ("0|1" allows either); every
-# TEXTS entry must occur in stdout, no NOTEXTS entry may; FAST: under 10 s (wall clock and the printed seconds).
+# TEXTS entry must occur in stdout, no NOTEXTS entry may; FAST: under 10 s (wall clock and the printed seconds). A FAST
+# case at 10 s or more is timed again, up to 3 runs, and fails only when every run is that slow (best of 3; load-tolerant,
+# chore 2026-12-05: one run under parallel ctest and gate load measured 10 s, and two runs in a row did under the
+# 8-job governance suite; the 10 s hook limit itself is unchanged).
 # With PYTHON (and without NOPY) also `python -I <REPO>/scripts/premerge_check.py <ARGS>` in CWD: exit code and stdout
 # (seconds masked) must be equal. Sets PLANTED_OUT in the caller to the mg_ledger stdout.
 function(planted_case name)
@@ -160,12 +163,24 @@ function(planted_case name)
     if(NOT C_CWD)
         set(C_CWD "${REPO}")
     endif()
-    string(TIMESTAMP t0 "%s" UTC)
-    execute_process(COMMAND "${MG_LEDGER}" premerge ${C_ARGS} WORKING_DIRECTORY "${C_CWD}"
-                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
-    string(TIMESTAMP t1 "%s" UTC)
-    math(EXPR dt "${t1} - ${t0}")
-    string(REPLACE "\r\n" "\n" out "${out}")
+    foreach(attempt 1 2 3)
+        string(TIMESTAMP t0 "%s" UTC)
+        execute_process(COMMAND "${MG_LEDGER}" premerge ${C_ARGS} WORKING_DIRECTORY "${C_CWD}"
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+        string(TIMESTAMP t1 "%s" UTC)
+        math(EXPR dt "${t1} - ${t0}")
+        string(REPLACE "\r\n" "\n" out "${out}")
+        set(slow FALSE)
+        if(dt GREATER_EQUAL 10)
+            set(slow TRUE)
+        elseif(out MATCHES ", ([0-9]+)\\.[0-9] s[)\"]" AND CMAKE_MATCH_1 GREATER_EQUAL 10)
+            set(slow TRUE)
+        endif()
+        if(NOT C_FAST OR NOT slow)
+            break()
+        endif()
+        message("[timing] ${name}: ${dt} s on run ${attempt}; timing again")
+    endforeach()
     set(why "")
     if(NOT rc MATCHES "^(${C_RC})$")
         string(APPEND why " exit ${rc} (want ${C_RC})")
@@ -183,11 +198,11 @@ function(planted_case name)
         endif()
     endforeach()
     if(C_FAST)
-        if(dt GREATER 10)
-            string(APPEND why " took ${dt} s (want < 10 s)")
+        if(dt GREATER_EQUAL 10)
+            string(APPEND why " took ${dt} s in 3 runs (want < 10 s)")
         endif()
         if(out MATCHES ", ([0-9]+)\\.[0-9] s[)\"]" AND CMAKE_MATCH_1 GREATER_EQUAL 10)
-            string(APPEND why " printed ${CMAKE_MATCH_1} s (want < 10 s)")
+            string(APPEND why " printed ${CMAKE_MATCH_1} s in 3 runs (want < 10 s)")
         endif()
     endif()
     _planted_defects(nc "${out}")

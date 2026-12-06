@@ -1,0 +1,25 @@
+{
+  "id": "S1259",
+  "category": "evaluation",
+  "title": "What Is a Paraphrase?",
+  "authors": "Rahul Bhagat; Eduard Hovy",
+  "year": "2013",
+  "venue": "Computational Linguistics 39(3), 463-472 (ACL Anthology J13-3001)",
+  "doi": "10.1162/COLI_a_00166",
+  "url": "https://aclanthology.org/J13-3001/",
+  "access_date": "2026-12-05",
+  "verification_level": "full text",
+  "verified_via": "Research source check of the full paper on 2026-12-05 (research/paper 13d53346, redteam-verification.md, section 'MG-713 source check')",
+  "locator": "section 2 pp. 464-469; Table 1 p. 470",
+  "claim": "Quasi-paraphrases fall into 25 lexical classes, each defined by the change it makes (for example synonym substitution, function word variation, change of voice, verb/noun conversion, change of modality); function word variation changes only function words.",
+  "method": "Typology built from manual analysis of paraphrase pairs in existing corpora, with class frequencies.",
+  "limitations": "English only; class boundaries are definitional and some rewrites fit more than one class; frequencies come from the authors' samples.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Rewrite templates tagged with one strictly meaning-preserving class each keep every explicit brief target, so parser differences on the paraphrases are parser faults, not brief changes.",
+  "alternatives": "Model-written paraphrases; untyped ad hoc rewrites.",
+  "test": "scripts/experiments/validity.py paraphrase check-typology (CTest governance.r6_paraphrase_typology); tests/r6/metamorphic/briefs/README.md; experiment E42",
+  "decision": "MG-713 (E42) tags each paraphrase template with one used class (synonym_substitution or change_of_voice) or the untyped scope form filler_insertion; generator version 2 retagged fw_filler, fw_tempo_of, fw_key_of and vn_length to fit the paper's definitions.",
+  "informs": [
+    "MG-713"
+  ]
+}

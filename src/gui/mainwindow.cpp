@@ -1568,6 +1568,7 @@ Status MainWindow::saveProjectAs(const QString& path) {
 Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo) {
     auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
     exporter::BundleOptions opt = bo;
+    opt.originalityScreen = true;  // MG-669: originality_screen.json (no reference picker yet: outcome not_screened)
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);

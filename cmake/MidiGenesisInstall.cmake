@@ -70,8 +70,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
 endif()
 
 # RP-178 F8-04: every program a user guide tells the user to run is installed. The workspace MCP server
-# (workspace-cli.md "Assistant access", song-and-album.md "Claude Code over MCP"; Qt Core + Qt Sql) and the optional
-# visualiser host (visual-bridge.md; Qt Gui, loads a user-installed libprojectM at runtime, which is never shipped)
+# (docs/cli/README.md and docs/mcp/README.md "Workspace server"; full originals docs/lab/reference/guides/workspace-cli.md
+# "Assistant access" and docs/lab/reference/guides/song-and-album.md "Claude Code over MCP"; Qt Core + Qt Sql) and the
+# optional visualiser host (docs/lab/reference/guides/visual-bridge.md; Qt Gui, loads a user-installed libprojectM at runtime, which is never shipped)
 # ship next to the other tools, each with its own Qt deployment step and the same exclusions as midigenesis_ws.
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
     install(TARGETS midigenesis_ws_mcp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

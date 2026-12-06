@@ -7,7 +7,7 @@
 Backlog and measurements: [round2-backlog.json](round2-backlog.json), checked by `python -I
 scripts/research_backlog.py check` (CTest `governance.research_backlog`; negative cases
 `governance.research_backlog_negative`). The checker recomputes every "after" number below from the committed
-reports and every "before" number from the same reports at revision `2b960d1` (the pre-fix state recorded by MG-286
+reports and every "before" number from the same reports at revision `db37450` (the pre-fix state recorded by MG-286
 and MG-287).
 
 ## 1. Source review
@@ -114,7 +114,7 @@ real-model arms and A4 (RB-012).
 cmake --build --preset windows-msvc-release -j 16
 build\windows-msvc\Release\mg_core_tests.exe compare_tool run --repo . --out docs\lab\engineering\benchmarks\round2-comparative-tuning.json
 build\windows-msvc\Release\mg_core_tests.exe validity_tool run . --out docs\lab\engineering\metrics-studies\validity-study.json
-python -I scripts/research_backlog.py extract --before 2b960d1
+python -I scripts/research_backlog.py extract --before db37450
 python -I scripts/research_backlog.py check
 ctest --preset windows-msvc-release -R "core.planner_inline_forms|benchmark.comparative_report|metrics.validity_report|governance.research"
 ```

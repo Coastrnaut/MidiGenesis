@@ -1,6 +1,6 @@
 #pragma once
 // MCP tool-call quotas (MG-199). Contract: specs/199-mg-199-tool-fuzz-and-quotas/contracts/quotas.md; bounds table:
-// docs/mcp/protocol.md "Bounds, quotas and fuzzing (MG-199)". Before a permitted tool runs, the server checks the size of its
+// docs/lab/reference/mcp/protocol.md "Bounds, quotas and fuzzing (MG-199)". Before a permitted tool runs, the server checks the size of its
 // arguments, a server-wide token bucket (all calls; closing and reopening sessions does not reset it), and, when the call names an
 // open session, that session's token bucket and lifetime call total. A refused call runs nothing and consumes nothing; the client
 // gets an isError result whose text starts with mcp.quota.arguments_too_large, mcp.quota.rate_limited (with "retry after N ms")

@@ -1,6 +1,6 @@
 // midigenesis_mcp (MG-184): MCP server over stdio. Reads newline-delimited JSON-RPC messages from stdin, writes only
 // protocol messages to stdout (one per line, flushed), logs to stderr, exits when stdin reaches end-of-file. No sockets,
-// no listener, no child processes, no shell. Protocol pin and client recipes: docs/mcp/protocol.md.
+// no listener, no child processes, no shell. Protocol pin and client recipes: docs/lab/reference/mcp/protocol.md.
 #include <cstdio>
 #include <cstring>
 #include <filesystem>

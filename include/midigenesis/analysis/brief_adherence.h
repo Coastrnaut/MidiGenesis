@@ -8,6 +8,8 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/structure_adherence.h"
@@ -51,5 +53,78 @@ Result<AdherenceBrief> adherenceBriefFromText(std::string_view text);
 // hard_violations, soft_violations, items[...]}, note}; a part the brief does not state is left out.
 // Errors: the MG-271 request errors (adherence.bad_request), adherence.brief.empty.
 Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& c);
+
+// ---------------- MG-668 (R6-007) adherence instrument ----------------
+// Per-field report: plan vs brief (tempo, metre, key, length, sections) and score vs plan (tempo, metre, key, length,
+// sections, chords), each with pass and a signed margin (actual - requested), the realised key from the notes only
+// (estimateKey with KeyEvidence::NotesOnly; the only key evidence of a verdict), the shipped estimate
+// (KeyEvidence::NotesAndFinalChord) labelled `shipped`, and chord fit per track. Wraps promptAdherence,
+// evaluateStructureAdherence, estimateKey and melodyChordFitByTrack; changes none of them. Used by `studio adherence`
+// and the MCP tool evaluate.adherence (input `plan`). Contract: docs/lab/engineering/rounds/round6/contracts/adherence.md.
+inline constexpr const char* kInstrumentSchema = "midigenesis.adherence_instrument/1";
+inline constexpr const char* kBriefTargetsSchema = "midigenesis.r6.brief_targets.v1";
+inline constexpr double kChordFitThreshold = 0.5;  // chord_tone_time; uncalibrated, descriptive
+
+struct SectionTarget {
+    std::string label;
+    int bars = 0;
+};
+
+// Normalised targets of a brief or the declarations of a plan. A field without value is not given.
+struct AdherenceTargets {
+    std::string source;  // brief_targets | brief | mgl | plan
+    std::optional<double> tempo;
+    std::optional<std::pair<int, int>> metre;
+    std::optional<KeySignature> key;
+    std::optional<int> lengthBars;
+    std::optional<double> lengthSeconds;  // brief/1 duration_seconds only
+    std::optional<std::vector<SectionTarget>> sections;
+    std::vector<std::pair<std::string, bool>> statedInText;  // sidecar only: field -> stated in the prose
+};
+
+// A `midigenesis.r6.brief_targets.v1` sidecar (strict fields) or a `midigenesis.brief/1` object.
+// Errors: adherence.brief.* (as adherenceBriefFromJson), adherence.brief.type (not a JSON object).
+Result<AdherenceTargets> adherenceTargetsFromJson(const Json& j);
+// JSON text only (optional BOM). Errors: adherence.brief.type (not JSON), then as adherenceTargetsFromJson.
+Result<AdherenceTargets> adherenceTargetsFromText(std::string_view text);
+AdherenceTargets adherenceTargetsFromBrief(const AdherenceBrief& b);
+
+struct InstrumentPlan {
+    AdherenceTargets targets;  // declared TEMPO (first), METER (first), KEY, SECTIONs; lengthBars = sum of section bars
+    Composition realised;      // compiled with seed 1: chord map and length when no section is declared
+};
+// Errors: adherence.plan.load (does not load; first diagnostic), adherence.plan.compile (does not compile),
+// adherence.plan.size (> 256 KiB).
+Result<InstrumentPlan> instrumentPlanFromMgl(std::string_view text);
+
+// The report (`midigenesis.adherence_instrument/1`). `brief` may be null (no plan_vs_brief part).
+// Errors: adherence.bad_request (the wrapped structure check refuses the plan's sections).
+Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const InstrumentPlan& plan, const Composition& score);
+
+// The instrument's `score_vs_plan` part with the brief targets standing in for the plan (plan = brief, realised =
+// score): the per-field verdicts of a song against a brief. Used by the MG-674 re-check and the MG-678 form check.
+Result<Json> scoreVsTargets(const AdherenceTargets& brief, const Composition& score);
+
+// ---------------- MG-678 (R6-045) requested-form completion check ----------------
+// After a plan ended normally (stated by the caller, not inferred), the delivered song is compared with the brief on
+// sections (count and bars per section), length (within one bar) and tempo (within 0.5 BPM) through the instrument's
+// rules. Field status: delivered | missing | not_stated (the brief does not state it; never makes the form
+// incomplete). Result status: complete | incomplete | not_checked (the plan did not end normally; carries the stop
+// reason; never complete). Fields in order sections, length, tempo.
+struct FormField {
+    std::string field;
+    std::string status;
+    std::string requested;
+    std::string delivered;
+};
+struct RequestedForm {
+    std::string status;
+    std::string stopReason;
+    std::vector<FormField> fields;
+    std::vector<std::string> missing() const;
+    Json toJson() const;  // {"status", "stop_reason", "fields": [{"field", "status", "requested", "delivered"}]}
+};
+Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally,
+                                         std::string stopReason = {});
 
 }  // namespace mg::analysis

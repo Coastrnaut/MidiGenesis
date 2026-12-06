@@ -1,0 +1,5 @@
+exit evidence 0, owner-review 0, baseline report 0
+file feature-evidence.md: sha256 81e629d41dc933ecc3e6f36e1d8a8d56faa1d821643879b5b090f07bf1d875c7
+file owner-review.md: sha256 0d75633e24f8d44e772748cb0580b83d896cd7a199657611aa7e5702f0da9e4e
+file docs/lab/engineering/rounds/round2/baseline.md: sha256 4345f93a8dff9cc144836ba4e8796009fe3f3b8ab37c75f7b60a8bb967c6464a
+file .autonomy/baseline/reconciliation.json: sha256 9dbb6416330be1ee93d5350e3dbf7a8f5fe65d50202036569c111de80af7ea74

@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <random>
 #include <set>
 #include <system_error>
@@ -16,6 +17,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive_container.h"
+#include "midigenesis/workspace/archive_renders.h"
 #include "midigenesis/workspace/schema.h"
 
 namespace mg::ws {
@@ -163,7 +165,8 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
     for (std::size_t i = 1; i < entries.size(); ++i) {
         const std::string& n = entries[i].name;
         const bool known = n == kArchiveBackupManifestEntry || n == kArchiveDatabaseEntry ||
-                           (n.rfind(kArchiveAssetPrefix, 0) == 0 && validArchiveAssetName(n.substr(std::string(kArchiveAssetPrefix).size())));
+                           (n.rfind(kArchiveAssetPrefix, 0) == 0 && validArchiveAssetName(n.substr(std::string(kArchiveAssetPrefix).size()))) ||
+                           validArchiveRenderName(n);  // MG-676
         if (!known || !listed.count(n)) return R::fail("ws.archive.entries", "the archive holds an unexpected entry");
     }
     std::set<std::string> seen;
@@ -174,13 +177,21 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
     const fs::path assetDir = root / "assets";
     fs::create_directories(backupDir, ec);
     if (ec) return R::fail("ws.archive.scratch", "the inspection folder cannot be created");
-    bool anyAsset = false;
+    const fs::path renderDir = root / "renders";
+    bool anyAsset = false, anyRender = false;
     for (std::size_t i = 1; i < entries.size(); ++i) {
         const auto& e = entries[i];
         fs::path target;
         if (e.name == kArchiveBackupManifestEntry) target = backupDir / kBackupManifestFile;
         else if (e.name == kArchiveDatabaseEntry) target = backupDir / kBackupDatabaseFile;
-        else {
+        else if (validArchiveRenderName(e.name)) {  // MG-676
+            if (!anyRender) {
+                fs::create_directories(renderDir, ec);
+                if (ec) return R::fail("ws.archive.scratch", "the inspection folder cannot be created");
+                anyRender = true;
+            }
+            target = renderDir / pathFromUtf8(e.name.substr(std::string(kArchiveRendersPrefix).size()));
+        } else {
             if (!anyAsset) {
                 fs::create_directories(assetDir, ec);
                 if (ec) return R::fail("ws.archive.scratch", "the inspection folder cannot be created");
@@ -204,6 +215,7 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
     out.snapshot = std::move(snapshot).take();
     out.backupDirectory = pathToUtf8(backupDir);
     out.assetDirectory = anyAsset ? pathToUtf8(assetDir) : std::string();
+    out.renderDirectory = anyRender ? pathToUtf8(renderDir) : std::string();
     return out;
 }
 
@@ -277,6 +289,28 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
         if (auto s = addFile(std::string(kArchiveAssetPrefix) + a.name, pathFromUtf8(a.sourcePath)); !s.ok()) return s.error();
         m.assets.emplace_back(a.name, a.licence);
     }
+    // MG-676: data-only renders of every branch head, read from the staged snapshot (the data this archive holds).
+    std::uint64_t renderBytes = 0;
+    std::size_t renderedHeads = 0;
+    if (request.renders) {
+        auto opened = open(pathToUtf8(backupDir / kBackupDatabaseFile), true);
+        if (!opened.ok()) return opened.error();
+        std::unique_ptr<WorkspaceStore> snapshotStore = std::move(opened).take();
+        Result<ArchiveRenderSet> set = [&]() -> Result<ArchiveRenderSet> {
+            auto reader = snapshotStore->read();
+            if (!reader.ok()) return reader.error();
+            return renderHeads(*reader.value());
+        }();
+        snapshotStore.reset();  // closed before the archive is packed and verified
+        if (!set.ok()) return set.error();
+        ArchiveRenderSet renders = std::move(set).take();
+        for (auto& f : renders.files) {
+            m.entries.push_back({f.name, sha256Hex(f.bytes), static_cast<std::uint64_t>(f.bytes.size())});
+            renderBytes += f.bytes.size();
+            sources.push_back({f.name, {}, std::move(f.bytes)});
+        }
+        renderedHeads = renders.renderedHeads;
+    }
     std::sort(m.entries.begin(), m.entries.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
     sources.insert(sources.begin(), ContainerSource{kArchiveManifestEntry, {}, archiveManifestToJson(m)});
     if (auto s = writeContainer(pathToUtf8(partial), sources); !s.ok()) return s.error();
@@ -298,6 +332,8 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     report.manifest = std::move(m);
     report.snapshot = backup->manifest;
     report.bytes = fs::file_size(target, ec);
+    report.renderBytes = renderBytes;
+    report.renderedHeads = renderedHeads;
     return report;
 }
 

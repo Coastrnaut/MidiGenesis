@@ -18,7 +18,7 @@ namespace {
 int adherenceUsage() {
     std::cerr << "usage: midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)\n"
                  "  Compares the piece with the brief (MG-084 prompt items, MG-271 structure items) and prints\n"
-                 "  midigenesis.adherence/1 JSON. Brief fields: docs/guides/cli.md#adherence. Offline; never contacts a model.\n";
+                 "  midigenesis.adherence/1 JSON. Brief fields: docs/cli/README.md#adherence. Offline; never contacts a model.\n";
     return 2;
 }
 

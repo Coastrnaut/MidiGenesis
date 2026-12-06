@@ -14,6 +14,11 @@ Every song a run produces is kept for listening in a DAW: a studio call whose --
 file is copied, with its .mgl/.mgproj/plan/project-directory source, to out/experiments/E-NN/<run-utc>/songs/<arm>/
 <unit>_s<seed>.mid and listed in songs/index.csv; an analysis may also call ctx.song_path() and ctx.keep_song().
 Each run gets its own folder and no run deletes another run's songs.
+Every finished run's deviations.md also gets a generated deviation report (MG-706): the frozen entry and its optional
+declaration file scripts/experiments/eNN/declared.json compared with what the run did (classes D1-D10, X1-X6, minor or
+major); it never changes the outcome or the exit code. `run_experiment.py deviations <run_dir> [--write]` regenerates
+it (text outside the markers is kept) and `run_experiment.py deviation-summary <run_dir>... [--out FILE]` writes the
+round summary.
 Contract: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md.
 """
 import argparse
@@ -179,6 +184,111 @@ def check_evidence_build(record, bin_root: Path, configurations):
     return True, "ok", prov
 
 
+# --------------------------------------------------------------------------------------------- endpoint poller (E15)
+POLL_INTERVAL_MS = 100  # frozen in E15
+POLL_METHOD = ("iphlpapi GetExtendedTcpTable/GetExtendedUdpTable (owner pid): the tables Get-NetTCPConnection and "
+               "Get-NetUDPEndpoint -OwningProcess report, read directly because the cmdlets take longer than the interval")
+TCP_STATES = ("", "closed", "listen", "syn_sent", "syn_received", "established", "fin_wait1", "fin_wait2", "close_wait",
+              "closing", "last_ack", "time_wait", "delete_tcb")
+
+
+def endpoint_rows():
+    """[(pid, endpoint)] for every TCP and UDP endpoint of the machine, IPv4 and IPv6 (no administrator rights).
+    Raises OSError when a table cannot be read."""
+    import ctypes
+    import socket
+    import struct
+    api = ctypes.WinDLL("iphlpapi")
+    out = []
+    # (proto, function, table class, family, row size): TCP_TABLE_OWNER_PID_ALL = 5, UDP_TABLE_OWNER_PID = 1
+    for proto, fn, cls, fam, size in (("tcp", api.GetExtendedTcpTable, 5, socket.AF_INET, 24),
+                                      ("tcp", api.GetExtendedTcpTable, 5, socket.AF_INET6, 56),
+                                      ("udp", api.GetExtendedUdpTable, 1, socket.AF_INET, 12),
+                                      ("udp", api.GetExtendedUdpTable, 1, socket.AF_INET6, 28)):
+        need = ctypes.c_ulong(0)
+        fn(None, ctypes.byref(need), False, fam, cls, 0)
+        for _ in range(5):  # the table can grow between the two calls
+            buf = ctypes.create_string_buffer(need.value + 4096)
+            need = ctypes.c_ulong(len(buf))
+            err = fn(buf, ctypes.byref(need), False, fam, cls, 0)
+            if err == 0:
+                break
+            if err != 122:  # ERROR_INSUFFICIENT_BUFFER
+                raise OSError(f"{proto} table: error {err}")
+        else:
+            raise OSError(f"{proto} table: kept growing")
+        raw, v6 = buf.raw, fam == socket.AF_INET6
+        for i in range(struct.unpack_from("<I", raw, 0)[0]):
+            o = 4 + i * size
+
+            def addr(at):
+                return socket.inet_ntop(fam, raw[at:at + (16 if v6 else 4)])
+
+            def port(at):
+                return struct.unpack_from(">H", raw, at)[0]
+            if proto == "tcp" and not v6:
+                state, pid = struct.unpack_from("<I", raw, o)[0], struct.unpack_from("<I", raw, o + 20)[0]
+                ep = {"local": f"{addr(o + 4)}:{port(o + 8)}", "remote": f"{addr(o + 12)}:{port(o + 16)}"}
+            elif proto == "tcp":
+                state, pid = struct.unpack_from("<I", raw, o + 48)[0], struct.unpack_from("<I", raw, o + 52)[0]
+                ep = {"local": f"[{addr(o)}]:{port(o + 20)}", "remote": f"[{addr(o + 24)}]:{port(o + 44)}"}
+            else:
+                state, pid = None, struct.unpack_from("<I", raw, o + (8 if not v6 else 24))[0]
+                ep = {"local": f"{addr(o)}:{port(o + 4)}" if not v6 else f"[{addr(o)}]:{port(o + 20)}"}
+            ep = dict(ep, proto=proto, family=6 if v6 else 4)
+            if state is not None:
+                ep["state"] = TCP_STATES[state] if state < len(TCP_STATES) else str(state)
+            out.append((pid, ep))
+    return out
+
+
+def poll_process(cmd, data, timeout, env, on_start=None):
+    """Run `cmd` and sample the endpoint tables for its process id at start and every POLL_INTERVAL_MS until it ends
+    (out of process). Returns (exit code or None on timeout, stdout bytes, poll block with every endpoint seen).
+    Connections shorter than the interval can be missed; a process that ends before the first sample is unsampled."""
+    import threading
+    import time
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE if data is not None else None, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, env=env)
+    seen, stamps, error, stop = {}, [], [], threading.Event()
+
+    def loop():
+        while True:
+            alive, t = proc.poll() is None, time.monotonic()
+            if not alive:
+                return
+            try:
+                rows = endpoint_rows()
+            except OSError as e:
+                error.append(str(e))
+                return
+            stamps.append(t)
+            for pid, ep in rows:
+                if pid == proc.pid:
+                    seen[json.dumps(ep, sort_keys=True)] = ep
+            if stop.wait(POLL_INTERVAL_MS / 1000):
+                return
+    thread = threading.Thread(target=loop, daemon=True)
+    thread.start()
+    if on_start:
+        on_start(proc.pid)
+    try:
+        stdout, _ = proc.communicate(data, timeout=timeout)
+        code = proc.returncode
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.communicate()
+        code, stdout = None, b""
+    stop.set()
+    thread.join()
+    gaps = [round((b - a) * 1000) for a, b in zip(stamps, stamps[1:])]
+    poll = {"method": POLL_METHOD, "interval_ms": POLL_INTERVAL_MS, "samples": len(stamps),
+            "achieved_interval_ms": max(gaps) if gaps else None, "endpoints": [seen[k] for k in sorted(seen)]}
+    if error:
+        poll["error"] = error[0]
+    return code, stdout, poll
+
+
 # ---------------------------------------------------------------------------------------------------------- context
 class Context:
     """What an analysis gets: the entry, mode, seeds, the studio CLI caller and the attempt log."""
@@ -192,6 +302,7 @@ class Context:
         self.attempts.write_bytes(b"")
         self.seq = self.calls = self.exclusions = 0
         self.notes = []
+        self.last_poll = None  # the poll block of the last studio(..., poll=True) call (E15)
 
     def _append(self, rec):
         self.seq += 1
@@ -286,8 +397,10 @@ class Context:
         return {"folder": self.rel(str(self.songs_dir)), "index_sha256": sha256(index.read_bytes()),
                 "count": self.song_count}
 
-    def studio(self, config, program, args, request=None, timeout=300):
-        """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope)."""
+    def studio(self, config, program, args, request=None, timeout=300, poll=False):
+        """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope).
+        poll=True samples the process's TCP/UDP endpoints while it runs (poll_process); the attempt record then holds
+        `endpoints` and `poll`, and ctx.last_poll the whole poll block."""
         if program not in STUDIO_PROGRAMS:
             raise ValueError(f"program {program!r} is not a studio CLI program")
         folder = self.bin_dirs.get(config)
@@ -302,19 +415,28 @@ class Context:
                 cmd += ["--request", "-"]
             data = json.dumps(request, sort_keys=True).encode("utf-8")
         self.calls += 1
-        try:
-            proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
-            code, stdout = proc.returncode, proc.stdout
-        except subprocess.TimeoutExpired:
-            code, stdout = None, b""
+        polled = None
+        if poll:
+            code, stdout, polled = poll_process(cmd, data, timeout, qt_path_env(folder))
+            self.last_poll = polled
+        else:
+            try:
+                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+                code, stdout = proc.returncode, proc.stdout
+            except subprocess.TimeoutExpired:
+                code, stdout = None, b""
         try:
             envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
         except (ValueError, UnicodeDecodeError):
             envelope = None
-        self._append({"kind": "call", "program": program, "config": config, "args": [self.short(str(a)) for a in args],
-                      "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
-                      "error_code": ((envelope or {}).get("error") or {}).get("code"),
-                      "envelope_sha256": sha256(stdout) if stdout else None})
+        rec = {"kind": "call", "program": program, "config": config, "args": [self.short(str(a)) for a in args],
+               "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
+               "error_code": ((envelope or {}).get("error") or {}).get("code"),
+               "envelope_sha256": sha256(stdout) if stdout else None}
+        if polled is not None:
+            rec["endpoints"] = polled["endpoints"]
+            rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method")}
+        self._append(rec)
         self._keep_outputs(config, program, args, request)
         return code, envelope
 
@@ -417,6 +539,270 @@ def render_md(result: dict) -> str:
             lines += ["", f"Back to the paper: \"{result['paper_consequence']}\""]
     lines += ["", f"Exclusions: {result.get('exclusions', 0)} (attempts.jsonl). Deviations: deviations.md.", ""]
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------------------------- deviations
+# MG-706 (R6-126): compare the frozen entry and its declaration file (scripts/experiments/eNN/declared.json, committed
+# with the analysis) with what the run did (manifest, attempts.jsonl with its `call` and `stats` lines, result). The
+# report is disclosed beside the result: a finding never changes the outcome or the exit code.
+DEVIATION_CLASSES = {  # id: (name, severity)
+    "D1": ("comparison_not_run", "major"), "D2": ("truncated_diagnostics", "minor"),
+    "D3": ("promised_interval_missing", "major"), "D4": ("unit_mismatch", "major"),
+    "D5": ("fault_class_shift", "major"), "D6": ("analysis_committed_after_start", "major"),
+    "D7": ("unlogged_analysis_run", "major"), "D8": ("impossible_direction", "major"),
+    "D9": ("set_vs_effective", "minor"), "D10": ("registration_unrecorded", "minor"),
+    "X1": ("n_short", "minor"), "X2": ("undeclared_exclusion", "major"), "X3": ("undeclared_method", "major"),
+    "X4": ("metric_not_computed", "major"), "X5": ("stopping_rule_exceeded", "major"), "X6": ("seeds_differ", "minor"),
+}
+SECTION_BEGIN, SECTION_END = "<!-- mg-deviation-report:begin -->", "<!-- mg-deviation-report:end -->"
+DECLARED = "declared.json"
+PREDICATE_OPS = {"==": lambda a, b: a == b, "!=": lambda a, b: a != b, "<": lambda a, b: a < b,
+                 "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b,
+                 "in": lambda a, b: a in b}
+
+
+def utc(stamp):
+    """An ISO 8601 time (any offset, or Z) as an aware UTC datetime; None if missing or unreadable."""
+    try:
+        t = datetime.datetime.fromisoformat(str(stamp).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)).astimezone(datetime.timezone.utc)
+
+
+def holds(pred, case) -> bool:
+    """A declared fault-class predicate {field, op, value} on one generated case; malformed means it fails."""
+    try:
+        return bool(PREDICATE_OPS[pred["op"]](case[pred["field"]], pred["value"]))
+    except (KeyError, TypeError):
+        return False
+
+
+def registry_statement(man) -> str:
+    return (f"Registry: internal. Entry {man.get('entry')} sha256 {man.get('entry_sha256')} is frozen in "
+            f"{freeze.FROZEN} of this repository (driving commit {man.get('driving_commit') or 'none'}, run started "
+            f"{man.get('started_utc')}); no third-party registry was used.")
+
+
+def deviation_findings(inp):
+    """(findings, not declared, not checked) of one run. inp: entry {methods, fallback}, declared (dict or None),
+    manifest, attempts (list), result, analysis_committed_utc (str or None)."""
+    dec, man, res = inp.get("declared") or {}, inp.get("manifest") or {}, inp.get("result") or {}
+    attempts, entry = inp.get("attempts") or [], inp.get("entry") or {}
+    ach = res.get("achieved") if isinstance(res.get("achieved"), dict) else {}
+    primary = res.get("primary") if isinstance(res.get("primary"), dict) else {}
+    refused = res.get("outcome") == "not_run"
+    found, not_declared, not_checked = [], [], [f"{name} (missing or unreadable)" for name in inp.get("missing") or []]
+
+    def add(cid, detail):
+        found.append({"class": cid, "name": DEVIATION_CLASSES[cid][0], "severity": DEVIATION_CLASSES[cid][1],
+                      "detail": detail})
+
+    def declared(key, *classes):
+        if key in dec:
+            return True
+        not_declared.append(f"{key} ({', '.join(classes)})")
+        return False
+
+    got = ach.get("arms") if isinstance(ach.get("arms"), dict) else {}
+    if declared("arms", "D1", "X1"):  # D1 comparison not run, X1 n short
+        for arm, planned in sorted(dec["arms"].items()):
+            n = None if refused else got.get(arm)
+            if not n:
+                add("D1", f"arm {arm} declared n {planned}, " +
+                    (f"run refused ({res.get('reason')})" if refused else f"achieved {n or 0}"))
+            elif is_number(planned) and n < planned:
+                add("X1", f"arm {arm} planned n {planned}, achieved {n}")
+    diag = ach.get("diagnostics")  # D2 truncated diagnostics
+    if isinstance(diag, dict) and is_number(diag.get("shown")) and is_number(diag.get("total")) \
+            and diag["shown"] < diag["total"]:
+        add("D2", f"diagnostics shown {diag['shown']} of {diag['total']}")
+    if declared("intervals", "D3"):  # D3 promised interval missing
+        for m in dec["intervals"]:
+            block = primary if m == "primary" else (res.get("secondary") or {}).get(m)
+            iv = block.get("interval") if isinstance(block, dict) else None
+            if not (isinstance(iv, (list, tuple)) and len(iv) == 2 and all(is_number(v) for v in iv)):
+                add("D3", f"interval promised for {m}, none reported")
+    if declared("unit", "D4") and str(dec["unit"]).startswith("cluster:") and primary.get("interval"):
+        unit = primary.get("interval_unit") or "case"  # D4 clustered unit, interval at another unit
+        if unit != dec["unit"]:
+            add("D4", f"unit of analysis {dec['unit']}, interval computed at {unit}")
+    if declared("fault_classes", "D5"):  # D5 generated cases fail their declared fault-class predicate
+        bad = {}
+        for case in ach.get("fault_cases") or []:
+            cls = case.get("class") if isinstance(case, dict) else None
+            pred = dec["fault_classes"].get(cls)
+            if pred is None or not holds(pred, case):
+                bad.setdefault(cls, [0, pred])[0] += 1
+        for cls, (k, pred) in sorted(bad.items(), key=lambda x: str(x[0])):
+            add("D5", f"class {cls}: {k} generated case(s) " + (
+                f"fail {pred.get('field')} {pred.get('op')} {pred.get('value')!r}" if isinstance(pred, dict)
+                else "of an undeclared class"))
+    committed, started = utc(inp.get("analysis_committed_utc")), utc(man.get("started_utc"))
+    if committed is None:  # D6 analysis committed after the run started
+        not_checked.append("D6 (no git history for the analysis folder)")
+    elif started is None:
+        not_checked.append("D6 (no run start time)")
+    elif committed > started:
+        add("D6", f"analysis folder last committed {committed:%Y-%m-%dT%H:%M:%SZ}, run started "
+                  f"{started:%Y-%m-%dT%H:%M:%SZ}")
+    calls = sum(1 for a in attempts if a.get("kind") == "call")  # D7 calls outside the logged wrapper
+    if "attempts.jsonl" in (inp.get("missing") or []):
+        pass  # named under not checked; a missing log is not turned into a finding
+    elif man.get("studio_calls") != calls:
+        add("D7", f"manifest counts {man.get('studio_calls')} studio calls, attempts.jsonl logs {calls}")
+    seqs = [a.get("seq") for a in attempts]
+    if seqs != list(range(1, len(seqs) + 1)):
+        add("D7", "attempts.jsonl sequence is not 1..n (a logged line is missing or out of order)")
+    if declared("predictions", "D8") and declared("invariances", "D8"):  # D8 impossible predicted direction
+        for p in dec["predictions"]:
+            if p.get("direction") in ("increase", "decrease") and \
+                    p.get("manipulation") in (dec["invariances"].get(p.get("metric")) or []):
+                add("D8", f"{p.get('metric')} predicted to {p.get('direction')} under {p.get('manipulation')}, "
+                          f"declared invariant under it")
+    if declared("parameters", "D9"):  # D9 set value differs from effective value
+        eff = ach.get("effective_parameters") if isinstance(ach.get("effective_parameters"), dict) else {}
+        for k, v in sorted(dec["parameters"].items()):
+            if k not in eff:
+                add("D9", f"parameter {k} set {v!r}, effective value not reported")
+            elif eff[k] != v:
+                add("D9", f"parameter {k} set {v!r}, effective {eff[k]!r}")
+    if declared("registration", "D10"):  # D10 external registration claimed without a record
+        reg = dec["registration"] if isinstance(dec["registration"], dict) else {}
+        if reg.get("kind") != "internal" and not reg.get("record"):
+            add("D10", f"registration kind {reg.get('kind')!r} without a record")
+    if declared("exclusion_rules", "X2"):  # X2 exclusions outside the declared rules
+        reasons = {}
+        for a in attempts:
+            if a.get("kind") == "exclusion" and a.get("reason") not in dec["exclusion_rules"]:
+                reasons[str(a.get("reason"))] = reasons.get(str(a.get("reason")), 0) + 1
+        for r, k in sorted(reasons.items()):
+            add("X2", f"{k} exclusion(s) with reason {r!r} not among the declared rules")
+    allowed = set(entry.get("methods") or []) | {entry.get("fallback")}  # X3 methods called but not declared
+    for m in sorted({a.get("method") for a in attempts if a.get("kind") == "stats"} - allowed, key=str):
+        add("X3", f"statistics method {m} called, entry declares {', '.join(entry.get('methods') or []) or 'none'} "
+                  f"(fallback {entry.get('fallback') or 'none'})")
+    computed = set(ach.get("metrics") or [])  # X4 declared metrics not computed
+    if declared("primary_metric", "X4") and primary.get("metric") != dec["primary_metric"]:
+        add("X4", f"primary metric {dec['primary_metric']!r} declared, result reports {primary.get('metric')!r}")
+    for m in (dec.get("secondary_metrics") or []):
+        if m not in computed:
+            add("X4", f"secondary metric {m!r} declared, not computed")
+    if declared("max_units", "X5"):  # X5 stopping rule exceeded
+        total = sum(v for v in got.values() if is_number(v))
+        if is_number(dec["max_units"]) and total > dec["max_units"]:
+            add("X5", f"{total} units run, stopping rule allows {dec['max_units']}")
+    if declared("seeds", "X6") and list(dec["seeds"]) != list(man.get("seeds") or []):  # X6 seeds differ
+        add("X6", f"declared seeds {dec['seeds']}, run used {man.get('seeds')}")
+    found.sort(key=lambda f: (f["class"][0] != "D", int(f["class"][1:]), f["detail"]))
+    return found, not_declared, not_checked
+
+
+def deviation_report(inp) -> dict:
+    """The deviation report (midigenesis.r6.deviations.v1) of one run."""
+    found, not_declared, not_checked = deviation_findings(inp)
+    man, res = inp.get("manifest") or {}, inp.get("result") or {}
+    return {"schema": "midigenesis.r6.deviations.v1", "entry": man.get("entry"), "entry_sha256": man.get("entry_sha256"),
+            "outcome": res.get("outcome"), "findings": found,
+            "counts": {s: sum(f["severity"] == s for f in found) for s in ("major", "minor")},
+            "not_declared": not_declared, "not_checked": not_checked, "registry": registry_statement(man)}
+
+
+def run_inputs(run_dir: Path, root: Path, manifest=None) -> dict:
+    """What the report compares, read from a run folder; OSError when the folder has no readable manifest."""
+    man = manifest if manifest is not None else read_json(run_dir / "manifest.json")
+    if not isinstance(man, dict):
+        raise OSError(f"{run_dir.name}: manifest.json missing or not JSON")
+    attempts, missing = [], []
+    result = read_json(run_dir / "result.json")
+    if not isinstance(result, dict):
+        missing.append("result.json")
+    if not (run_dir / "attempts.jsonl").is_file():
+        missing.append("attempts.jsonl")
+    else:
+        for line in (run_dir / "attempts.jsonl").read_bytes().decode("utf-8", "replace").splitlines():
+            try:
+                rec = json.loads(line) if line.strip() else None
+            except ValueError:
+                rec = None  # an unreadable line shows up as a sequence gap (D7)
+            if isinstance(rec, dict):
+                attempts.append(rec)
+    eid = str(man.get("entry") or "")
+    folder = f"scripts/experiments/e{eid[1:].zfill(2)}"
+    declared = read_json(root / folder / DECLARED) if eid else None
+    committed = git(root, "log", "-1", "--format=%cI", "--", folder) if eid else None
+    return {"entry": {"methods": man.get("methods") or [], "fallback": man.get("fallback")},
+            "declared": declared if isinstance(declared, dict) else None, "manifest": man, "attempts": attempts,
+            "result": result if isinstance(result, dict) else {}, "missing": missing,
+            "analysis_committed_utc": (committed or "").strip() or None}
+
+
+def render_section(report) -> str:
+    lines = [SECTION_BEGIN, "## Generated deviation report", "", report["registry"], ""]
+    lines += [f"- {f['class']} ({f['severity']}) {f['name']}: {f['detail']}" for f in report["findings"]] or ["none"]
+    if report["not_declared"]:
+        lines += ["", "Not declared (not checked): " + "; ".join(report["not_declared"])]
+    if report["not_checked"]:
+        lines += ["", "Not checked: " + "; ".join(report["not_checked"])]
+    return "\n".join(lines + [SECTION_END])
+
+
+def merge_section(text: str, section: str) -> str:
+    """Replace the generated section (or append it); every other character of the file is kept."""
+    b, e = text.find(SECTION_BEGIN), text.find(SECTION_END)
+    if b >= 0 and e > b:
+        return text[:b] + section + text[e + len(SECTION_END):]
+    sep = "" if not text or text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
+    return text + sep + section + "\n"
+
+
+def render_summary(reports) -> str:
+    lines = ["# Round 6 deviation summary", "",
+             f"Registry: internal. Every entry is frozen by sha256 in {freeze.FROZEN} of this repository and run from "
+             "a recorded commit and start time (the statement per entry is in its deviations.md); no third-party "
+             "registry was used.", "", "| Entry | Outcome | Major | Minor | Classes |", "|---|---|---|---|---|"]
+    for r in sorted(reports, key=lambda r: (len(str(r["entry"])), str(r["entry"]))):
+        classes = ", ".join(sorted({f["class"] for f in r["findings"]}, key=lambda c: (c[0] != "D", int(c[1:]))))
+        lines.append(f"| {r['entry']} | {r['outcome']} | {r['counts']['major']} | {r['counts']['minor']} | "
+                     f"{classes or 'none'} |")
+    return "\n".join(lines) + "\n"
+
+
+def deviation_main(cmd, argv) -> int:
+    """`deviations <run_dir> [--write]` and `deviation-summary <run_dir>... [--out FILE]`; exit 0 with or without
+    findings, 2 usage, 3 an unreadable run folder."""
+    ap = argparse.ArgumentParser(prog=f"run_experiment.py {cmd}")
+    ap.add_argument("run_dirs", nargs=1 if cmd == "deviations" else "+")
+    ap.add_argument("--root")
+    ap.add_argument("--write" if cmd == "deviations" else "--out", **({"action": "store_true"} if cmd == "deviations"
+                                                                      else {}))
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    reports = []
+    for d in a.run_dirs:
+        d = Path(d).resolve()
+        try:
+            reports.append((d, deviation_report(run_inputs(d, root))))
+        except OSError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return EXIT_IO
+    if cmd == "deviations":
+        d, rep = reports[0]
+        if a.write:
+            p = d / "deviations.md"
+            old = p.read_bytes().decode("utf-8") if p.is_file() else ""
+            p.write_bytes(merge_section(old, render_section(rep)).encode("utf-8"))
+        print(json.dumps(rep, indent=2, sort_keys=True))
+        return EXIT_OK
+    text = render_summary([r for _, r in reports])
+    if a.out:
+        Path(a.out).write_bytes(text.encode("utf-8"))
+    else:
+        sys.stdout.write(text)
+    return EXIT_OK
 
 
 # ---------------------------------------------------------------------------------------------------------- run
@@ -563,11 +949,15 @@ class Run:
         spec = importlib.util.spec_from_file_location(f"r6_analysis_e{self.entry.number}", self.analysis)
         mod = importlib.util.module_from_spec(spec)
         sys.path.insert(0, str(self.analysis.parent))  # an analysis may import modules beside it
+        getattr(sys.modules.get("stats"), "CALLS", []).clear()
         try:
             spec.loader.exec_module(mod)
             return mod.analyze(self.ctx)
         finally:
             sys.path.remove(str(self.analysis.parent))
+            # MG-706: the statistics methods the analysis called (the package logs them), one attempt line each
+            for c in list(getattr(sys.modules.get("stats"), "CALLS", [])):
+                self.ctx._append({"kind": "stats", "function": c.get("function"), "method": c.get("method")})
 
     def manifest(self, outcome, exit_code):
         e = self.entry
@@ -620,8 +1010,11 @@ class Run:
         dev = [f"# Deviations {e.id}", ""] + ([f"- {d}" for d in self.deviations] or ["none"])
         if self.ctx.notes:
             dev += ["", "## Notes", ""] + [f"- {n}" for n in self.ctx.notes]
-        (out / "deviations.md").write_bytes(("\n".join(dev) + "\n").encode("utf-8"))
-        write_json(out / "manifest.json", self.manifest(res["outcome"], exit_code))
+        # MG-706: the generated deviation report (outcome and exit code unchanged)
+        man = self.manifest(res["outcome"], exit_code)
+        section = render_section(deviation_report(run_inputs(out, self.root, man)))
+        (out / "deviations.md").write_bytes(merge_section("\n".join(dev) + "\n", section).encode("utf-8"))
+        write_json(out / "manifest.json", man)
         if self.a.evidence_dir:  # copy the run files and record the command
             ev = Path(self.a.evidence_dir).resolve()
             ev.mkdir(parents=True, exist_ok=True)
@@ -671,11 +1064,20 @@ class Run:
         return self.finish(res, EXIT_REFUSED if res["outcome"] == "not_run" else EXIT_OK)
 
 
+def ctx_rel(root: Path, p: Path) -> str:
+    try:
+        return p.relative_to(root).as_posix()
+    except ValueError:
+        return p.name
+
+
 def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def main(argv) -> int:
+    if argv and argv[0] in ("deviations", "deviation-summary"):
+        return deviation_main(argv[0], argv[1:])
     ap = argparse.ArgumentParser(prog="run_experiment.py")
     ap.add_argument("entry")
     for opt in ("--bin-root", "--dev-bin", "--dry-run", "--mock", "--use-fallback", "--seeds", "--out",
@@ -719,9 +1121,10 @@ def main(argv) -> int:
     tree = (head.strip() if head else None, status is not None and status.strip() == "",
             "not a git tree" if status is None else ("uncommitted changes" if status.strip() else "clean"))
     if mode == "registered":
-        out_dir = root / RESULTS / f"E-{nn}"
+        # MG-786: a pipeline re-run names its own --out folder, so a committed result is never overwritten
+        out_dir = Path(a.out).resolve() if a.out else root / RESULTS / f"E-{nn}"
         if (out_dir / "result.json").is_file():
-            print(f"error: a recorded result exists in {RESULTS}/E-{nn}; a recorded outcome is never re-run",
+            print(f"error: a recorded result exists in {ctx_rel(root, out_dir)}; a recorded outcome is never re-run",
                   file=sys.stderr)
             return EXIT_REFUSED
     else:

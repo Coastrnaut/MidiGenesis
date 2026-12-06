@@ -2,6 +2,7 @@
 // Every stage reloads its inputs from the artifacts written by the previous stage, so an uninterrupted run and an
 // interrupted-then-resumed run take exactly the same path. Pure C++20 (no Qt, no network).
 #include "midigenesis/evolution/staged_campaign.h"
+#include "midigenesis/evolution/campaign_guards.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -164,6 +165,7 @@ struct StageOutcome {
     std::string text;
     std::vector<std::uint8_t> midi;  // finalize: best.mid bytes
     StagedJobResult result;          // finalize / failure
+    Json guard;                      // MG-671 guard block of a guard_rejected job
 };
 
 Result<Json> stageRecord(const std::string& dir, const StagedJob& job, const std::string& stage) {
@@ -185,7 +187,13 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
     StageOutcome out;
     const std::string name = campaignStageName(stage);
     out.artifact = jobRel(job.id, name + ".json");
-    const ScoreFn score = scoreFor(job);
+    const ScoreFn score = scoreFor(job);  // unguarded composite (finalize score)
+    // MG-671: evolve and refine search with the campaign guard (recurrence ceiling + hard melody guards).
+    const std::optional<double> ceiling = job.recurrenceCeiling ? job.recurrenceCeiling : cfg.recurrenceCeiling;
+    const std::string ceilingSource = job.recurrenceCeiling ? "job" : "campaign";
+    CampaignGuard guard(cfg.guard, ceiling, ceilingSource);
+    const analysis::WeightProfile weights = profileOrDefault(job);
+    const ScoreFn guarded = guard.wrap([weights](const std::vector<analysis::MetricResult>& m) { return analysis::compositeScore(m, weights).score; });
     Json rec = Json::object();
     rec["schema"] = "midigenesis.staged-stage";
     rec["job"] = job.id;
@@ -199,7 +207,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             ec.selection.survivors = std::min(ec.selection.survivors, ec.population);
             ec.selection.elites = std::min(ec.selection.elites, ec.selection.survivors);
             ec.timeBudgetSeconds = job.budget.wallSeconds;
-            EvolutionReport er = evolve(job.request, ec, score, cancel);
+            EvolutionReport er = evolve(job.request, ec, guarded, cancel);
             if (er.stopReason == "cancelled") { out.cancelled = true; return out; }
             if (er.best.comp.tracks.empty()) { out.failed = true; out.failure = "job_failed"; return out; }
             if (noteCount(er.best.comp) > job.budget.maxNotes) { out.failed = true; out.failure = "job_over_budget"; return out; }
@@ -216,6 +224,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             rec["population"] = ec.population;
             rec["generations"] = ec.generations;
             rec["notes"] = static_cast<std::uint64_t>(noteCount(er.best.comp));
+            rec["guard"] = guard.toJson(er.best.id, campaignGuardVerdict(er.best.comp, analysis::computeMetrics(er.best.comp), ceiling));
             break;
         }
         case CampaignStage::Critique: {
@@ -245,7 +254,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             if (job.budget.refineProposals == 0) note = "skipped: refine budget 0";
             else if (plan.operators.empty()) note = "skipped: no usable critique finding";
             else {
-                auto run = critiqueGuidedSearch(refined, plan, job.budget.refineProposals, job.seed, score, cancel);
+                auto run = critiqueGuidedSearch(refined, plan, job.budget.refineProposals, job.seed, guarded, cancel);
                 if (!run) return run.error();
                 if (run->stopReason == "cancelled") { out.cancelled = true; return out; }
                 accepted = run->accepted;
@@ -258,6 +267,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             rec["projectSha256"] = sha.value();
             rec["accepted"] = accepted;
             rec["note"] = note;
+            rec["guard"] = guard.toJson(job.id, campaignGuardVerdict(refined, analysis::computeMetrics(refined), ceiling));
             break;
         }
         case CampaignStage::Finalize: {
@@ -274,6 +284,17 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             out.result.status = "complete";
             out.result.evolveScore = er.value()["score"].asDouble();
             out.result.finalScore = score(c.value());
+            // MG-671: the final result is checked once more; with the guard on a flagged result is not a finalist.
+            const CampaignGuardVerdict fv = campaignGuardVerdict(c.value(), analysis::computeMetrics(c.value()), ceiling);
+            CampaignGuard fg(cfg.guard, ceiling, ceilingSource);
+            Json finalGuard = fg.toJson(job.id, fv);
+            finalGuard["stagesFlaggedTotal"] = er.value()["guard"]["flaggedTotal"].asInt(0) + rf.value()["guard"]["flaggedTotal"].asInt(0);
+            if (cfg.guard && fv.flagged) {
+                out.failed = true;
+                out.failure = "guard_rejected";
+                out.guard = finalGuard;
+                return out;
+            }
             out.result.generationsRun = static_cast<int>(er.value()["generationsRun"].asInt());
             out.result.critiqueFindings = static_cast<int>(crRec.value()["findings"].asInt());
             out.result.refineAccepted = static_cast<int>(rf.value()["accepted"].asInt());
@@ -285,6 +306,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             rec["weightProfile"] = profileName(job);
             rec["budget"] = budgetToJson(job.budget);
             rec["scoreNote"] = "composite metric score under the job's weight profile; not a measure of musical quality";
+            rec["guard"] = finalGuard;
             out.artifact = jobRel(job.id, "result.json");
             break;
         }
@@ -345,6 +367,7 @@ Result<StagedReport> execute(const StagedCampaignConfig& cfg, const std::string&
                 Json rec = jobResultToJson(fr);
                 rec["schema"] = "midigenesis.staged-job";
                 rec["budget"] = budgetToJson(job.budget);
+                if (!o->guard.isNull()) rec["guard"] = o->guard;  // MG-671 guard_rejected
                 auto sha = writeArtifact(dir, jobRel(job.id, "result.json"), rec.dump(1));
                 if (!sha) return sha.error();
                 e = appendEntry(cp, job.id, "job_failed", jobRel(job.id, "result.json"), sha.value());
@@ -436,9 +459,12 @@ Json stagedCampaignToJson(const StagedCampaignConfig& cfg) {
         o["seed"] = static_cast<std::uint64_t>(job.seed);
         o["weightProfile"] = job.weightProfile;
         o["budget"] = budgetToJson(job.budget);
+        if (job.recurrenceCeiling) o["theme"] = themeJson(*job.recurrenceCeiling);  // MG-671: only when set
         jobs.push(o);
     }
     j["jobs"] = jobs;
+    if (!cfg.guard) j["guard"] = false;  // MG-671: only when off, so older configs keep their hash
+    if (cfg.recurrenceCeiling) j["theme"] = themeJson(*cfg.recurrenceCeiling);
     return j;
 }
 
@@ -471,8 +497,18 @@ Result<StagedCampaignConfig> stagedCampaignFromJson(const Json& j) {
         job.budget.refineProposals = static_cast<int>(b["refineProposals"].asInt(40));
         job.budget.maxNotes = static_cast<std::size_t>(b["maxNotes"].asInt(200000));
         job.budget.wallSeconds = b["wallSeconds"].asDouble(0.0);
+        auto jc = parseThemeCeiling(o["theme"], "job '" + job.id + "'");
+        if (!jc) return R::fail("campaign.config_invalid", jc.error().message);
+        job.recurrenceCeiling = jc.value();
         cfg.jobs.push_back(job);
     }
+    if (j.contains("guard")) {
+        if (!j["guard"].isBool()) return R::fail("campaign.config_invalid", "'guard' must be true or false");
+        cfg.guard = j["guard"].asBool(true);
+    }
+    auto cc = parseThemeCeiling(j["theme"], "campaign");
+    if (!cc) return R::fail("campaign.config_invalid", cc.error().message);
+    cfg.recurrenceCeiling = cc.value();
     if (auto st = validateStagedCampaign(cfg); !st) return st.error();
     return cfg;
 }
@@ -493,7 +529,11 @@ Status validateStagedCampaign(const StagedCampaignConfig& cfg) {
         if (b.maxNotes < 1 || b.maxNotes > 50'000'000) return bad("job '" + job.id + "': maxNotes must be 1..50000000");
         if (!(b.wallSeconds >= 0.0)) return bad("job '" + job.id + "': wallSeconds must be >= 0");
         if (!analysis::weightProfileFor(profileName(job))) return bad("job '" + job.id + "': unknown weight profile '" + profileName(job) + "'");
+        if (job.recurrenceCeiling && !(*job.recurrenceCeiling >= 0.0 && *job.recurrenceCeiling <= 1.0))
+            return bad("job '" + job.id + "': theme.recurrenceCeiling must be in 0..1");
     }
+    if (cfg.recurrenceCeiling && !(*cfg.recurrenceCeiling >= 0.0 && *cfg.recurrenceCeiling <= 1.0))
+        return bad("campaign: theme.recurrenceCeiling must be in 0..1");
     return okStatus();
 }
 
