@@ -94,6 +94,7 @@ A runner wants to lock or unlock a track, a section, a bar region, notes or a ch
 - A later op in the file may target notes changed by an earlier op; ops apply in file order to one working copy and
   the whole file is one commit (all or nothing).
 - An op that changes nothing (for example a move by 0): exit 5 (the piano roll refuses no-op edits).
+- `lock list --revision` with a malformed revision id: exit 2 (`ws.service.revision`).
 
 ## Requirements *(mandatory)*
 
