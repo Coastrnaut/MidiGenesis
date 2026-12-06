@@ -133,6 +133,15 @@ tests/fixtures/pins-manifest.json                      # pins
 - Sessions recorded before MG-740 have no stdout blobs and no rejected-argv sidecar: their stdout is compared raw and
   their rejections are reported `withheld`.
 
+- Analyze I1: Clarifications Q4 names a session driver in tests/r6/operator/driver/; that folder is MG-752's scripted
+  session driver (scaffold, freeze, run). This feature's tests record their sessions with
+  tests/r6/operator/replay/replay_common.cmake and do not create tests/r6/operator/driver/.
+- Analyze U1: the recorded `--provider claude` step relies on the studio refusing an unknown or unavailable provider
+  before any connection (MG-685: only offline, mock: and replay: are built); if the host accepted it, the test uses a
+  constructed copy of the step instead.
+- Analyze C1: zero outbound connections is enforced by the provider census (only recorded offline, mock: and replay:
+  arms run); no socket probe is added.
+
 ## Complexity Tracking
 
 None.
