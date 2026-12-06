@@ -19,6 +19,25 @@ holding the real E46 entry, run with the slot's Release binaries on the smallest
 registered run on the R6-230 evidence build, started outside ctest, and its result
 docs/lab/engineering/rounds/round6/results/E-46/result.md remain the only open task.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: On which host is E46 timed? → A: The engineering machine; its metadata (CPU, logical processors, RAM, OS; no user
+  or machine name) is recorded and results are per host.
+- Q: Is load controlled or checked before timing? → A: No (lead decision F3): Windows has no load average and the
+  parallel-slot regime never gives an idle machine, so E46 is descriptive single-process timing; the logical processor
+  count is recorded, no run is refused or repeated because of load, and the result labels every timing as taken
+  without load control.
+- Q: Which build is timed? → A: The R6-230 evidence build (source commit, preset, compiler full version and flags);
+  the runner refuses another source commit as `not_run: wrong_build`; the binary sha256 is recorded as information
+  only; Debug is never timed.
+- Q: Does the registered run happen inside ctest? → A: No. `research.r6_e46` runs only the runner self-check and the
+  dry run; the registered run is started with `python -I scripts/experiments/run_experiment.py E46` outside ctest, so
+  parallel test jobs never share the timed process window.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; the mock arm is a pipeline check only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Time the frozen grid and describe the scaling (Priority: P1)
@@ -89,8 +108,10 @@ which secondaries the build cannot measure.
   any cell, or the catalog lacks `bench run`; `contrary` when a stage or the full pipeline has a slope above 1 in both
   censuses (named as looking superlinear); `support` otherwise (descriptive figures reported). `null` is not used.
 - **FR-006**: Every result is labelled as single-process timings taken without load control, with the host CPU,
-  logical processor count, RAM, OS and the build label (compiler, preset, fp mode, engine version, source commit).
-- **FR-007**: The registered run is never started inside ctest; `research.r6_e46` runs the analysis on a simulated CLI
+  logical processor count, RAM, OS and the build label (compiler, preset, fp mode, engine version, source commit). No
+  run is refused or repeated because of load; Debug is never timed; the binary sha256 is information only.
+- **FR-007**: The registered run is never started inside ctest (it is started with
+  `python -I scripts/experiments/run_experiment.py E46`); `research.r6_e46` runs the analysis on a simulated CLI
   and a dry run on the smallest grid only.
 - **FR-008**: Only pre-declared technical failures are excluded; each is counted and listed. Exit codes follow the
   R6-061 table only; the verdict is in result.outcome.
