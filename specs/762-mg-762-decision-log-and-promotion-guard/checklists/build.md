@@ -47,6 +47,11 @@
 - [x] CHK022 - Is the contract deliverable location named (round 6 contracts folder)? [Traceability, Plan §Project Structure]
 - [x] CHK023 - Are evidence locations named? [Traceability, Quickstart]
 
+## Appended 2026-12-06 (checklist run 2)
+
+- [x] CHK024 - Is the behaviour defined when a record cannot be written for a reason other than size (store busy or read-only)? [Exception Flow, Spec §Edge Cases]
+- [x] CHK025 - Is it stated that a run without a decision log behaves exactly as before (no records, same steps)? [Consistency, Spec §FR-001]
+
 ## Notes
 
-- Review 2026-12-06: all 23 items met by the spec, plan and contract as written; no fix needed.
+- Review 2026-12-06: CHK001-CHK023 met as written. Run 2 appended CHK024 and CHK025; both needed a spec fix (edge case: any log write failure ends the run with that error and keeps earlier records; FR-001: no log given, no records and unchanged steps). 25/25 after the fix.

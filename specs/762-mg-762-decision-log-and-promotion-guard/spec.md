@@ -67,7 +67,7 @@ Promotion of a draft to accepted main remains the person's explicit act (the R6-
 
 ### Edge Cases
 
-- A record larger than the per-record limit is refused before anything is written for that step and the run ends with an error; the earlier records stay intact.
+- A record larger than the per-record limit is refused before anything is written for that step and the run ends with an error; the earlier records stay intact. Any other log write failure (store busy, read-only) ends the run the same way with the store's error, before the step's effect goes further.
 - A run that is refused before its first step (mode, not started, not draft, options) writes no record.
 - A log that is empty verifies as intact with zero records.
 - Two runs in the same session append to one log; the chain continues across runs and each run's records carry a run number.
@@ -77,7 +77,7 @@ Promotion of a draft to accepted main remains the person's explicit act (the R6-
 
 ### Functional Requirements
 
-- **FR-001**: When a decision log is given, the loop MUST append one record (schema `mg.auto.decision/1`) per step to the session's log in the song workspace, in step order; a step's record MUST be durable before the loop sends a provider request or ends the run, and a stage record MUST be written right after its draft write, before the next step.
+- **FR-001**: A run without a decision log writes no record and keeps its MG-758 steps unchanged. When a decision log is given, the loop MUST append one record (schema `mg.auto.decision/1`) per step to the session's log in the song workspace, in step order; a step's record MUST be durable before the loop sends a provider request or ends the run, and a stage record MUST be written right after its draft write, before the next step.
 - **FR-002**: A record MUST hold: run number and sequence number, step index, kind and iteration, input and output song revision hashes, the check results per check (id, satisfied, distance) for check steps, the located fault, the action, its seed and arguments, the selection or refusal reason and code, the stop rule for stop steps, the provider label (`offline`, `mock`, `replay`) and the budget used so far (evaluations, provider requests, cost 0 for offline and mock).
 - **FR-003**: Records MUST be append-only and hash-chained: each holds the hash of the previous record of the same log (the first holds 64 zeros) and its own hash over its content; verification MUST report intact or the first bad sequence position.
 - **FR-004**: The log MUST NOT hold raw replies, transcripts, prompt text or credentials; a record is at most 16 KiB (the workspace event payload limit, inside the 64 KiB ceiling) and larger song data is referenced by revision hash, never copied.
