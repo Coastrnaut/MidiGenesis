@@ -372,7 +372,10 @@ int registryChecks() {
     std::size_t first = reg.size();
     for (std::size_t i = 0; i < reg.size(); ++i)
         if (reg[i].family == "song") { first = i; break; }
-    CHECK(first + 8 == reg.size());  // appended after every existing family
+    std::size_t later = 0;  // MG-756: the seam family is appended after the song family
+    for (std::size_t i = first; i < reg.size(); ++i)
+        if (reg[i].family == "seam") ++later;
+    CHECK(first + 8 + later == reg.size());  // appended after every earlier family
     const MetricKind kinds[] = {MetricKind::Descriptor, MetricKind::Descriptor, MetricKind::Guard, MetricKind::Guard,
                                 MetricKind::Guard,      MetricKind::Guard,      MetricKind::Descriptor, MetricKind::Guard};
     for (std::size_t i = 0; i < 8; ++i) {

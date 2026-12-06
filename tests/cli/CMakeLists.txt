@@ -215,6 +215,37 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-756 (R6-014): the six seam metric ids in `midigenesis analyze --all` (with the per-boundary `seams` object) and in
+# `studio analyze seeds`; no new command (cmake -P, offline).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_seam_metrics_in_analyze
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DLEGACY=$<TARGET_FILE:midigenesis>"
+                "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-03.mgl" "-DBOUNDARIES=5"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_seam_cli"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_cli.cmake")
+    set_tests_properties(cli.r6_seam_metrics_in_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_seam_metrics_in_analyze: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-757 (R6-218): studio theory check|key|export-notes equal the product library (cmake -P, offline).
+if(TARGET midigenesis_ws)
+    foreach(_mg757 check key export)
+        if(_mg757 STREQUAL "export")
+            set(_mg757_name cli.r6_theory_export_notes)
+            set(_mg757_pass "r6_theory_export_notes: OK")
+        else()
+            set(_mg757_name cli.r6_theory_${_mg757})
+            set(_mg757_pass "r6_theory_${_mg757}: OK")
+        endif()
+        add_test(NAME ${_mg757_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
+                    "-DSONG_DIR=${MG_FIXTURE_DIR}/r6/main/songs" "-DGOLDENS=${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/goldens"
+                    "-DFIXTURES=${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_theory_${_mg757}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_${_mg757}_cli.cmake")
+        set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     add_test(NAME cli.r6_ws_starts_without_qt_path
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>"

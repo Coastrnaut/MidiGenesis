@@ -11,7 +11,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 | ia | 133 | none 83, planned 35, studio 15 |
 | legacy | 52 | legacy 27, planned 17, studio 8 |
 | mcp | 78 | mcp 63, planned 9, studio 6 |
-| experiments | 18 | planned 8, studio 10 |
+| experiments | 18 | planned 6, studio 12 |
 
 Violations: 0. Unmapped: 0.
 
@@ -311,8 +311,8 @@ None.
 | E49 | `midigenesis_ws studio mgl` | mgl | planned | R6-174 |
 | E50 | `midigenesis_ws studio mgl repair\|validate` | mgl repair | planned | R6-175 |
 | E50 | `midigenesis_ws studio mgl repair\|validate` | mgl validate | planned | R6-175 |
-| E51 | `midigenesis_ws studio theory check` | theory check | planned | R6-218 |
-| E52 | `midigenesis_ws studio theory key` | theory key | planned | R6-218 |
+| E51 | `midigenesis_ws studio theory check` | theory check | studio | theory check |
+| E52 | `midigenesis_ws studio theory key` | theory key | studio | theory key |
 | E59 | `studio analyze` | analyze | studio | analyze |
 | E60 | `studio do` | do | studio | do |
 | E63 | `studio lab arm` | lab arm | planned | R6-011 |

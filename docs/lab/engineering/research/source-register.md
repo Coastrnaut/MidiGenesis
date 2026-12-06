@@ -7614,11 +7614,26 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-713 (E42) tags each paraphrase template with one used class (synonym_substitution or change_of_voice) or the untyped scope form filler_insertion; generator version 2 retagged fw_filler, fw_tempo_of, fw_key_of and vn_length to fit the paper's definitions.
 - Informs: MG-713
 
+### Round 6 key-profile source (MG-876)
+
+**S1260** Joshua Albrecht; Daniel Shanahan (2013). *Pitch Distributions in Melodies and Harmonies of Major and Minor Keys (key-finding profiles)*. Music Perception 31(1). DOI 10.1525/mp.2013.31.1.59; <https://doi.org/10.1525/mp.2013.31.1.59>. Accessed 2026-12-06; verification: bibliographic record (MG-876 plan step 2026-12-06: the DOI resolves to a closed-access publisher page (HTTP 403 to an automated fetch) and the scholarly index lists no open full text, so the profile table was not read; bibliographic record only)
+
+- Claim (profile table (major and minor key profiles); not read, pending verification): Key profiles derived from a corpus of the first and last eight measures of pieces, matched by Euclidean distance; values not recorded here because the table was not read.
+- Method: Corpus-derived pitch-class distributions; Euclidean matching (per MG-736 red-team findings 1 and 5).
+- Limitations / opposing findings: Not verified: the profile values must be checked verbatim against the article's table before any use; the model reads the first and last eight measures, not whole passages.
+- Provenance / licence: Cited only; no values or text copied.
+- Design hypothesis: A third profile with Euclidean matching gives key experiments a profile-sensitivity check beside Krumhansl-Kessler and Temperley.
+- Alternatives: Krumhansl-Kessler 1982 and Temperley 1999 profiles (shipped in MG-736).
+- Test: core.r6_key_as_profile_verified (planned, blocked until the table is read); core.r6_key_modes keeps `as` refused (key.unknown_option)
+- Decision: MG-876 blocked at plan: `as` stays refused until a person or agent reads the article's table and records the 24 values in the verification fixture.
+- Informs: MG-876
+
 ### Round 6 features (sources added so far)
 
 | Feature | Sources or rationale |
 |---|---|
 | MG-713 | S1259 |
+| MG-876 | S1260 |
 
 ## Excluded candidates (not counted)
 

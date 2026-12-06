@@ -129,10 +129,12 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.import.not_empty",
                                                   // MG-654 merge / promote (mappings only, no new exit code)
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
-                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop"};
+                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
+                                                  "ws.merge.semantic"};  // MG-745: held until --accept-semantic
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
-                                                     "ws.bridge.token"};
+                                                     "ws.bridge.token",
+                                                     "key.unknown_option", "key.invalid_option"};  // MG-757: theory key options
     if (refused.count(code)) return kExitRefused;
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
@@ -268,7 +270,8 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                      "replace", "all", "i-agree", "apply"};  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-691: album order --apply
+                                      "replace", "all", "i-agree", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-691: album order --apply
+                                      "accept-semantic"};                    // MG-745: accept-semantic
 
 struct Parsed {
     std::vector<std::string> words;
@@ -507,6 +510,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                   "provider", "model", "since", "until", "instrument", "section", "decision"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("promote")) params["promote"] = true;
+            if (p.has("accept-semantic")) params["accept_semantic"] = true;  // MG-745
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
             for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands
@@ -517,6 +521,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
+            if (p.has("passage-id")) params["passage_id"] = p.get("passage-id");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
         }

@@ -24,7 +24,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
   ([engines guide](docs/guides/engines.md)).
 - **MGL.** A plan language with validator, formatter, compiler and decompiler ([MGL reference](docs/mgl/README.md));
   MGL 1 has <!--count:mgl-constructs-->129 constructs.
-- **Evaluation.** <!--count:metrics-->118 explained metrics, ranking and evolutionary refinement.
+- **Evaluation.** <!--count:metrics-->124 explained metrics, ranking and evolutionary refinement.
 - **Studio.** Song workspaces with versions, branches and crash recovery, a multi-track piano roll, and an AI composer
   with guided, collaborative and autonomous modes that asks before any change to the accepted song
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
