@@ -19,7 +19,7 @@
 ## Phase 4: User Story 2 - Redundancy and the effective number (P1)
 
 - [ ] T005 [US2] Tests first (part construct): Jacobi eigenvalues of known matrices within 1e-9; k identical metrics -> participation ratio 1, Kaiser 1, clusters 1; k orthogonal metrics (zero sample Spearman by construction) -> ratio k within 1e-9, clusters k; average-linkage merge order and heights equal to the hand values; pairwise deletion counts; a metric unknown on more than 20% of songs and a constant metric excluded and listed; `matrix_table` reads the studio matrix excerpt; the effective-number interval row has n_clusters = songs and two runs give identical rows (FR-010)
-- [ ] T006 [US2] Implement `pearson`, `correlation_matrix`, `jacobi_eigenvalues`, `average_linkage`, `clusters_at`, `effective_number`, `effective_number_ci`, `matrix_table` in scripts/experiments/stats.py
+- [ ] T006 [US2] Implement `pearson_r`, `correlation_matrix`, `jacobi_eigenvalues`, `average_linkage`, `clusters_at`, `effective_number`, `effective_number_ci`, `matrix_table` in scripts/experiments/stats.py
 
 ## Phase 5: User Story 3 - MTMM (P2)
 

@@ -165,6 +165,15 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_multiverse COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_multiverse.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-714/multiverse-selftest.json")
     set_tests_properties(governance.r6_multiverse PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_multiverse: OK" TIMEOUT 600)
+    # MG-718 (R6-146): construct-validity statistics in scripts/experiments/stats.py against the hand-computed values of
+    # tests/r6/metamorphic/stats/expected.json; both parts also scan for package functions defined twice.
+    foreach(_mg_r6_cv IN ITEMS construct mtmm)
+        add_test(NAME governance.r6_${_mg_r6_cv}_stats COMMAND ${Python3_EXECUTABLE} -I
+                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/stats/test_construct_stats.py" --part ${_mg_r6_cv}
+                 --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-718/${_mg_r6_cv}-selftest.json")
+        set_tests_properties(governance.r6_${_mg_r6_cv}_stats PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_cv}_stats: OK" TIMEOUT 600)
+    endforeach()
     # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
     # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run serially.
     foreach(_mg_r6_mp IN ITEMS registry:registry unregistered_refused:unregistered claim_families:claim_families)

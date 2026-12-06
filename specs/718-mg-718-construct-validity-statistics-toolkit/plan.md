@@ -10,7 +10,7 @@ A "Construct validity" section in `scripts/experiments/stats.py` (the one statis
 rule 2026-12-05: Python brief, in few files, so no separate mtmm.py). It adds only: `auc_mann_whitney`, `cliffs_delta`,
 `known_groups` (AUC and Cliff's delta rows with song-cluster bootstrap intervals through `cluster_bootstrap_ci`),
 `monotonicity` (Spearman rho through the package `spearman`, song-cluster bootstrap, isotonic violation count, dead
-zones), `pearson` (secondary only), `correlation_matrix` (Spearman, pairwise deletion with counts, > 20% unknown or
+zones), `pearson_r` (secondary only; named apart from the clean-room `pearson` of theory_reference.py, an independent oracle), `correlation_matrix` (Spearman, pairwise deletion with counts, > 20% unknown or
 constant metrics excluded and listed), `jacobi_eigenvalues`, `average_linkage` / `clusters_at`, `effective_number`
 (participation ratio primary, Kaiser count, cluster count at |rho| >= 0.8) with `effective_number_ci` (songs resampled
 through `cluster_bootstrap_ci`), `song_means`, `mtmm` (convergent, heterotrait-monomethod, heterotrait-heteromethod

@@ -1523,6 +1523,313 @@ def multiverse_main(argv):
     return 0
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Construct validity (MG-718, R6-146; Cronbach and Meehl 1955, doi:10.1037/h0040957; Campbell and Fiske 1959,
+# doi:10.1037/h0046016). Known groups (AUC, Cliff's delta), monotonicity across planted levels, the Spearman matrix of
+# song-level metric values, Jacobi eigenvalues, average-linkage clustering, the effective number of metrics and the
+# multitrait-multimethod summary. Resampling and Spearman are the package's own (cluster_bootstrap_ci, spearman).
+# ---------------------------------------------------------------------------------------------------------------------
+MAX_UNKNOWN_SHARE = 0.2   # a metric unknown on more songs than this is left out of the matrix
+REDUNDANT_RHO = 0.8       # |rho| at or above which metrics fall into one redundancy cluster
+DEAD_ZONE_TOL = 1e-12
+
+
+def auc_mann_whitney(high, low):
+    """P(high > low) + 0.5 P(tie) over every (high, low) pair (Mann-Whitney U / (n1 n2)); nan without a pair."""
+    h, lo = _finite(high), _finite(low)
+    if not h or not lo:
+        return NAN
+    wins = sum((a > b) + 0.5 * (a == b) for a in h for b in lo)
+    return wins / (len(h) * len(lo))
+
+
+def cliffs_delta(high, low):
+    """Cliff's delta = P(high > low) - P(high < low) = 2 AUC - 1."""
+    return 2.0 * auc_mann_whitney(high, low) - 1.0
+
+
+def _grouped(units, fn):
+    return fn([v for g, v in units if g == "high"], [v for g, v in units if g == "low"])
+
+
+def known_groups(groups, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Known-groups rows for one metric. groups: [(song, high_values, low_values)]. AUC and Cliff's delta with
+    song-cluster bootstrap intervals (songs, then values inside each drawn song)."""
+    clusters = [[("high", float(v)) for v in _finite(h)] + [("low", float(v)) for v in _finite(lo)]
+                for _, h, lo in groups]
+    clusters = [c for c in clusters if c]
+    auc = cluster_bootstrap_ci(clusters, lambda u: _grouped(u, auc_mann_whitney), resamples, seed, level, "auc")
+    delta = cluster_bootstrap_ci(clusters, lambda u: _grouped(u, cliffs_delta), resamples, seed, level, "cliffs_delta")
+    for row in (auc, delta):
+        row["method"] = "mann_whitney_auc with cluster_bootstrap_ci (songs)"
+        if len(clusters) < 2:
+            row.update(interval=[NAN, NAN], reason="fewer than 2 songs: interval not estimable")
+    return {"auc": auc, "cliffs_delta": delta, "n_songs": len(clusters), "n_dropped_songs": len(groups) - len(clusters)}
+
+
+def _pairs_rho(units):
+    return spearman([a for a, _ in units], [b for _, b in units])
+
+
+def monotonicity(rows, direction=1, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Monotonicity of one metric across planted levels. rows: [(song, level, value)]; direction +1 when the value
+    should rise with the level, -1 when it should fall. Spearman rho of (level, value) with a song-cluster bootstrap
+    interval, the isotonic violations (adjacent levels of a song moving against the direction) and the dead zones
+    (adjacent levels whose across-song mean values differ by at most DEAD_ZONE_TOL)."""
+    by_song = {}
+    for song, lvl, v in rows:
+        if v is not None and math.isfinite(v):
+            by_song.setdefault(str(song), {}).setdefault(int(lvl), []).append(float(v))
+    clusters = [[(lvl, x) for lvl in sorted(s) for x in s[lvl]] for _, s in sorted(by_song.items())]
+    row = cluster_bootstrap_ci(clusters, _pairs_rho, resamples, seed, level, "spearman_rho")
+    row["method"] = "spearman with cluster_bootstrap_ci (songs)"
+    if _undefined(row["estimate"]):
+        row["reason"] = "rho not estimable (constant level or value)"
+    elif len(clusters) < 2:
+        row.update(interval=[NAN, NAN], reason="fewer than 2 songs: interval not estimable")
+    violations = []
+    for song, s in sorted(by_song.items()):
+        lv = sorted(s)
+        for a, b in zip(lv, lv[1:]):
+            if direction * (mean(s[b]) - mean(s[a])) < 0:
+                violations.append([song, a, b])
+    levels = sorted({lvl for s in by_song.values() for lvl in s})
+    means = {lvl: mean([mean(s[lvl]) for s in by_song.values() if lvl in s]) for lvl in levels}
+    dead = [[a, b] for a, b in zip(levels, levels[1:]) if abs(means[b] - means[a]) <= DEAD_ZONE_TOL]
+    return {"rho": row, "violations": len(violations), "violation_pairs": violations, "dead_zones": dead,
+            "level_means": [[lvl, means[lvl]] for lvl in levels], "n_songs": len(clusters), "direction": direction}
+
+
+def pearson_r(x, y):
+    """Pearson r (secondary only; the matrix uses Spearman); nan when the lengths differ or a side is constant."""
+    if len(x) != len(y) or len(set(x)) < 2 or len(set(y)) < 2:
+        return NAN
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    num = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    return num / math.sqrt(sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y))
+
+
+def correlation_matrix(table, max_unknown=MAX_UNKNOWN_SHARE, with_pearson=False):
+    """Spearman matrix of song-level values. table: {metric: {song: value or None}}. Pairwise deletion with the count
+    per pair; a metric unknown (missing or None) on more than max_unknown of the songs, or constant, is excluded and
+    listed. Metrics sorted by name."""
+    songs = sorted({s for col in table.values() for s in col})
+    keep, excluded = [], []
+    for m in sorted(table):
+        known = {s: float(v) for s, v in table[m].items() if v is not None and math.isfinite(v)}
+        share = 1.0 - len(known) / len(songs) if songs else 1.0
+        if share > max_unknown:
+            excluded.append({"metric": m, "reason": "unknown on more than 20% of songs", "unknown_share": share})
+        elif len(set(known.values())) < 2:
+            excluded.append({"metric": m, "reason": "constant", "unknown_share": share})
+        else:
+            keep.append((m, known))
+    k = len(keep)
+    rho = [[1.0 if i == j else NAN for j in range(k)] for i in range(k)]
+    n = [[len(keep[i][1]) if i == j else 0 for j in range(k)] for i in range(k)]
+    pr = [[1.0 if i == j else NAN for j in range(k)] for i in range(k)] if with_pearson else None
+    for i in range(k):
+        for j in range(i + 1, k):
+            common = sorted(set(keep[i][1]) & set(keep[j][1]))
+            x, y = [keep[i][1][s] for s in common], [keep[j][1][s] for s in common]
+            rho[i][j] = rho[j][i] = spearman(x, y) if len(common) >= 2 else NAN
+            n[i][j] = n[j][i] = len(common)
+            if with_pearson:
+                pr[i][j] = pr[j][i] = pearson_r(x, y) if len(common) >= 2 else NAN
+    out = {"metrics": [m for m, _ in keep], "rho": rho, "n": n, "excluded": excluded, "n_songs": len(songs)}
+    if with_pearson:
+        out["pearson"] = pr
+    return out
+
+
+def jacobi_eigenvalues(matrix, tol=1e-14, max_sweeps=100):
+    """Eigenvalues of a symmetric matrix by cyclic Jacobi rotations (Golub and Van Loan, sect. 8.5), largest first."""
+    a = [[float(v) for v in row] for row in matrix]
+    k = len(a)
+    scale = math.sqrt(sum(v * v for row in a for v in row)) or 1.0
+    for _ in range(max_sweeps):
+        off = math.sqrt(sum(a[i][j] ** 2 for i in range(k) for j in range(k) if i != j))
+        if off <= tol * scale:
+            break
+        for p in range(k - 1):
+            for q in range(p + 1, k):
+                if a[p][q] == 0.0:
+                    continue
+                theta = (a[q][q] - a[p][p]) / (2.0 * a[p][q])
+                t = (1.0 if theta >= 0 else -1.0) / (abs(theta) + math.sqrt(theta * theta + 1.0))
+                c = 1.0 / math.sqrt(t * t + 1.0)
+                s = t * c
+                for r in range(k):  # A <- A J (columns p, q), then J^T A (rows p, q)
+                    arp, arq = a[r][p], a[r][q]
+                    a[r][p], a[r][q] = c * arp - s * arq, s * arp + c * arq
+                for r in range(k):
+                    apr, aqr = a[p][r], a[q][r]
+                    a[p][r], a[q][r] = c * apr - s * aqr, s * apr + c * aqr
+    return sorted((a[i][i] for i in range(k)), reverse=True)
+
+
+def average_linkage(names, rho):
+    """Agglomerative clustering, average linkage on the distance 1 - |rho| (undefined rho = distance 1). Returns the
+    merges [(members_a, members_b, height)] in order; ties merge the pair whose first member sorts first."""
+    idx = {m: i for i, m in enumerate(names)}
+
+    def dist(a, b):
+        r = rho[idx[a]][idx[b]]
+        return 1.0 if _undefined(r) else 1.0 - abs(r)
+    clusters, merges = [[m] for m in sorted(names)], []
+    while len(clusters) > 1:
+        best = None
+        for i in range(len(clusters)):
+            for j in range(i + 1, len(clusters)):
+                d = mean([dist(a, b) for a in clusters[i] for b in clusters[j]])
+                key = (d, sorted(clusters[i] + clusters[j])[0], clusters[i][0], clusters[j][0])
+                if best is None or key < best[0]:
+                    best = (key, i, j, d)
+        _, i, j, d = best
+        merged = sorted(clusters[i] + clusters[j])
+        merges.append((list(clusters[i]), list(clusters[j]), d))
+        clusters = [c for k, c in enumerate(clusters) if k not in (i, j)] + [merged]
+        clusters.sort()
+    return merges
+
+
+def clusters_at(names, rho, min_abs_rho=REDUNDANT_RHO):
+    """Redundancy clusters: average-linkage merges up to the height 1 - min_abs_rho, sorted."""
+    groups = {m: [m] for m in names}
+    for a, b, h in average_linkage(names, rho):
+        if h > 1.0 - min_abs_rho + 1e-12:
+            break
+        merged = sorted(a + b)
+        for m in merged:
+            groups[m] = merged
+    return sorted({tuple(g) for g in groups.values()})
+
+
+def effective_number(names, rho):
+    """Effective number of metrics: participation ratio (sum lambda)^2 / sum lambda^2 of the Spearman matrix
+    eigenvalues (primary), the Kaiser count (lambda > 1) and the cluster count at |rho| >= 0.8."""
+    filled = [[0.0 if _undefined(v) else v for v in row] for row in rho]
+    eig = jacobi_eigenvalues(filled)
+    s2 = sum(v * v for v in eig)
+    return {"participation_ratio": (sum(eig) ** 2 / s2) if s2 > 0 else NAN,
+            "kaiser": sum(1 for v in eig if v > 1.0 + 1e-12), "clusters_08": len(clusters_at(names, rho)),
+            "eigenvalues": eig}
+
+
+def effective_number_ci(table, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
+    """Participation ratio with a song-cluster bootstrap interval: songs drawn with replacement (each draw is a copy
+    of the song's metric vector, keyed apart so pairwise deletion still sees it), matrix and ratio recomputed."""
+    songs = sorted({s for col in table.values() for s in col})
+    metrics = sorted(table)
+
+    def ratio(units):
+        t = {m: {f"{k}:{song}": table[m].get(song) for k, song in enumerate(units)} for m in metrics}
+        mat = correlation_matrix(t)
+        return effective_number(mat["metrics"], mat["rho"])["participation_ratio"] if len(mat["metrics"]) else NAN
+    row = cluster_bootstrap_ci([[s] for s in songs], ratio, resamples, seed, level, "participation_ratio")
+    row["method"] = "cluster_bootstrap_ci (songs)"
+    return row
+
+
+def song_means(records):
+    """Song-level table {metric: {song: mean}} from rows {song, metric, value} (seeds and engine families averaged);
+    a song whose values are all unknown gets None."""
+    acc = {}
+    for r in records:
+        acc.setdefault(r["metric"], {}).setdefault(str(r["song"]), [])
+        v = r.get("value")
+        if v is not None and math.isfinite(v):
+            acc[r["metric"]][str(r["song"])].append(float(v))
+    return {m: {s: (mean(v) if v else None) for s, v in col.items()} for m, col in acc.items()}
+
+
+def mtmm(table, traits, methods):
+    """Multitrait-multimethod summary on song-level values (traits = declared constructs, methods = registry
+    families): mean convergent (same trait, other method), heterotrait-monomethod and heterotrait-heteromethod Spearman
+    correlations and the Campbell-Fiske criteria: (1) convergent > 0; (2) convergent > every heterotrait-heteromethod
+    value sharing a metric and the other method; (3) convergent > every heterotrait-monomethod value sharing a metric;
+    (4) the heterotrait pattern agrees across blocks (mean Spearman of the block vectors; needs 3 traits)."""
+    names = sorted(m for m in table if m in traits and m in methods)
+    mat = correlation_matrix({m: table[m] for m in names})
+    ix = {m: i for i, m in enumerate(mat["metrics"])}
+    ms = mat["metrics"]
+
+    def r(a, b):
+        return mat["rho"][ix[a]][ix[b]]
+    conv, htmm, hthm = [], [], []
+    for i, a in enumerate(ms):
+        for b in ms[i + 1:]:
+            same_t, same_m = traits[a] == traits[b], methods[a] == methods[b]
+            if same_t and not same_m:
+                conv.append((a, b))
+            elif not same_t and same_m:
+                htmm.append((a, b))
+            elif not same_t and not same_m:
+                hthm.append((a, b))
+    c = {"c1": [0, 0], "c2": [0, 0], "c3": [0, 0]}
+    for a, b in conv:
+        v = r(a, b)
+        c["c1"][0] += v > 0
+        c["c1"][1] += 1
+        for x, y in ((a, b), (b, a)):
+            for z in ms:
+                if traits[z] == traits[x]:
+                    continue
+                if methods[z] == methods[y]:       # heterotrait-heteromethod in the row or column of (a, b)
+                    c["c2"][0] += v > r(x, z)
+                    c["c2"][1] += 1
+                elif methods[z] == methods[x]:     # heterotrait-monomethod sharing x
+                    c["c3"][0] += v > r(x, z)
+                    c["c3"][1] += 1
+    tr = sorted({traits[m] for m in ms})
+    blocks = {}
+    for a in ms:
+        for b in ms:
+            if traits[a] < traits[b]:
+                key = tuple(sorted((methods[a], methods[b])))
+                blocks.setdefault(key, {})[(traits[a], traits[b])] = r(a, b)
+    pairs = [(t1, t2) for i, t1 in enumerate(tr) for t2 in tr[i + 1:]]
+    vecs = [[blk[p] for p in pairs] for _, blk in sorted(blocks.items()) if all(p in blk for p in pairs)]
+    if len(tr) < 3 or len(vecs) < 2:
+        c4 = {"not_estimable": "needs at least 3 traits and 2 complete blocks"}
+    else:
+        agree = [spearman(vecs[i], vecs[j]) for i in range(len(vecs)) for j in range(i + 1, len(vecs))]
+        agree = [v for v in agree if not _undefined(v)]
+        c4 = {"mean_rho": mean(agree) if agree else NAN, "blocks": len(vecs)}
+
+    def avg(pairs_):
+        vals = [r(a, b) for a, b in pairs_ if not _undefined(r(a, b))]
+        return mean(vals) if vals else NAN
+    return {"metrics": ms, "excluded": mat["excluded"], "convergent_mean": avg(conv), "htmm_mean": avg(htmm),
+            "hthm_mean": avg(hthm), "counts": {"convergent": len(conv), "htmm": len(htmm), "hthm": len(hthm)},
+            "criteria": {"c1": {"passed": c["c1"][0], "total": c["c1"][1]},
+                         "c2": {"passed": c["c2"][0], "total": c["c2"][1]},
+                         "c3": {"passed": c["c3"][0], "total": c["c3"][1]}, "c4": c4}}
+
+
+def levels_rows(docs, construct, metric):
+    """[(song, level, value)] from `studio validity levels --json` documents (song table: construct -> metric ->
+    one value per level, aligned with `levels`)."""
+    out = []
+    for d in docs:
+        series = ((d.get("song") or {}).get(construct) or {}).get(metric)
+        if series is None:
+            continue
+        for lvl, v in zip(d.get("levels") or [], series):
+            out.append((d.get("song_id"), lvl, v))
+    return out
+
+
+def matrix_table(docs):
+    """Song-level table {metric: {song: mean}} from `studio validity matrix --json` documents (several documents of
+    one song, e.g. seeds or engine families, are averaged)."""
+    recs = []
+    for d in docs:
+        for m, v in zip(d.get("columns") or [], (d.get("song") or {}).get("values") or []):
+            recs.append({"song": d.get("song_id"), "metric": m, "value": v})
+    return song_means(recs)
+
+
 # ---------------------------------------------------------------------------------------------------------- call log
 # MG-706: the runner copies CALLS into attempts.jsonl (`stats` lines) so the deviation report can compare the methods
 # an analysis called with the entry's methods and fallback. Only the outermost call of a logged method is recorded
@@ -1534,7 +1841,10 @@ LOGGED_METHODS = {"wilson": "wilson_ci", "mcnemar_exact": "exact_mcnemar",
                   "wilcoxon_signed_rank": "wilcoxon_signed_rank_exact", "bootstrap_ci": "percentile_bootstrap_ci",
                   "bootstrap_rank_biserial": "percentile_bootstrap_ci", "spearman": "spearman",
                   "spearman_bootstrap_ci": "percentile_bootstrap_ci", "kendall_tau_b": "kendall_tau_b", "holm": "holm",
-                  "sign_test": "sign_test", "permutation_test": "permutation_test"}
+                  "sign_test": "sign_test", "permutation_test": "permutation_test",
+                  "auc_mann_whitney": "mann_whitney_auc", "known_groups": "mann_whitney_auc",
+                  "monotonicity": "spearman", "correlation_matrix": "spearman", "mtmm": "spearman",
+                  "effective_number_ci": "cluster_bootstrap_ci"}
 _depth = [0]
 
 

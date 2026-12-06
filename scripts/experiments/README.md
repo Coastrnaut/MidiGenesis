@@ -139,3 +139,18 @@ share of at least 0.9, `fragile` below 0.5, else `mixed`). No joint test: it is 
 the frozen primary stays the reported result. The section also adds `sign_test` (exact, zeros dropped or split evenly),
 `permutation_test` (sign-flip of the mean) and the Pratt zero method of `wilcoxon_signed_rank`. Test:
 `governance.r6_multiverse` (planted tables in `tests/r6/stats/multiverse_reference.json`).
+
+## Construct validity (MG-718)
+
+The construct-validity section of `stats.py` adds only what the package lacked: `auc_mann_whitney` (ties one half) and
+`cliffs_delta` (2 AUC - 1), `known_groups` (both with song-cluster bootstrap intervals through `cluster_bootstrap_ci`),
+`monotonicity` (Spearman rho across planted levels with a song-cluster interval, isotonic violations for the declared
+direction, dead zones), `correlation_matrix` (Spearman of song-level values, pairwise deletion with counts; a metric
+unknown on more than 20% of songs, or constant, is excluded and listed; `pearson_r` only as a secondary),
+`jacobi_eigenvalues`, `average_linkage` and `clusters_at` (distance 1 - |rho|, cut at |rho| >= 0.8), `effective_number`
+(participation ratio primary, Kaiser count, cluster count) and `effective_number_ci` (songs resampled), `song_means`
+(seed and engine-family means per song), `mtmm` (convergent, heterotrait-monomethod and heterotrait-heteromethod means,
+Campbell-Fiske criteria 1-4), and the readers `levels_rows` and `matrix_table` for `studio validity levels|matrix
+--json`. Tests: `governance.r6_construct_stats`, `governance.r6_mtmm_stats` (hand-computed values in
+`tests/r6/metamorphic/stats/expected.json`; both also check that no package function is defined twice under
+scripts/experiments/).
