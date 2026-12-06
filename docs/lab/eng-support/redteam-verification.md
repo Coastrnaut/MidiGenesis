@@ -90,3 +90,31 @@ Ruling: the exposure matters for one measure only, and is handled by reporting, 
   the paper v2 deviation log).
 - Prevention: later product-checker briefs read only MG-728's contracts/reference-cli.md and the FR text, never its
   spec.md headings or full file.
+
+## MG-753 (2026-12-05)
+
+Table: specs/753-mg-753-located-harmony-and-cadence-checkers/redteam-dispositions.md @ 3b954a2a (feat/mg-753-cadence);
+spec changes d007db89 (ancestor of 3b954a2a). Spec phase: research verified the spec, plan and tasks text; at merge the
+fixture files tests/r6/theory/cadence/realised-spans.json (T005b) and classifier-table.json (T005a) and test T009 must
+exist and pass, and research rechecks B1 there.
+
+| finding | sev | engineering | research | commit checked | why |
+|---|---|---|---|---|---|
+| B1 | blocker | fixed | verified (spec) | 3b954a2a | FR-006 cuts realised spans at harmonic change over beat windows, never at bass onsets; a held bass under a label change and an eighth-note re-struck bass must not split or merge spans; +-5..30 tick offsets must not add spans; no one-bar cap; "MG-753 scope: the feature does not pass without it". FR-010 phrase end = onset of the harmonic span containing E-1. FR-024 lists the fixtures (driving bass V -> I PAC, I64 -> V -> I over held G PAC, +-5/15/30 shifts same spans with `diagnostic_unquantised`, humanised next-section attack); T005b writes them. FR-023 binds MG-756 and E17/MG-785 |
+| M1 | major | fixed | verified | d007db89 | Edge Cases now "rests at a span's onset", quoting §2 |
+| M2 | major | fixed | verified | 3b954a2a | Reading decisions R1-R26 with frozen quotes or red-team basis and MG-728 RD column; points (a)-(g) are R16-R22, each decided |
+| M3 | major | fixed | verified (spec) | d007db89 | FR-007 seventh-superset rule: the added pitch class must sound more than half the span or at the onset for at least one beat; US3-6 controls for the three counterexamples |
+| M4 | major | fixed | verified (spec) | d007db89 | FR-021 covers every §11 row and reason, a multi-reason IAC, no_top both ways, viio/viio7/V7 -> I, DC both forms, PC major and minor, every none_reason incl. tonic pedal and viih7, final I6, bass none, minor v -> i, merged penultimate with bass change, voice crossing; T005a |
+| M5 | major | fixed | verified | 481d4333, d007db89 | FR-020 cites MG-728 contracts/reference-cli.md "Shared exact-multiset scoring rule" (present at 481d4333); a rule in both lists is scored by `expected`; label content to MG-874 |
+| M6 | major | fixed | verified (spec) | 3b954a2a | FR-018 `diagnostic_unquantised` for any onset or end off the PPQ/4 and PPQ/6 grids, with `off_grid_notes`, precedence over polyphonic; FR-023 consumer rule (exclude from primaries or report separately with counts) |
+| m3a | minor | deferred (MG-874) | deferral accepted | d007db89 | The stand-alone part of m3 (we-10c chord-map bass_pc 7/0 vs sounding D/E); R1 never reads bass_pc, so MG-753 does not depend on it |
+| m3b | minor | rejected | rejection accepted | - | The contra-* part of m3 was the red team's error: contradiction passages put the chord map in another key by design (contra-fifth-b4-k01min-v0: Abm over C#) |
+
+rd-exposed rows: R3/R18 (minor v -> i as `unknown_chord`) and R10 (integer-tick labeller weights). Both accepted.
+R3: §2's vocabulary rule ("outside this vocabulary ... is `unknown`", boundaries "not checked") already gives the
+not_applicable reading, and §11's "no cadence" is consistent with it, so the RD2 choice is the better-supported reading;
+it stays marked, and E51 agreement on minor v -> i phrase ends is counted in the rd-exposed set. R10: integer ticks vs
+beats changes no label except at exact coverage ties; it stays marked for the same split.
+
+Result: MG-753 has 0 open blockers or majors; spec-level verification complete. Merge allowed from research's side;
+pass needs the T005a/T005b/T009 evidence at the merge commit (research rechecks B1 on the fixtures).
