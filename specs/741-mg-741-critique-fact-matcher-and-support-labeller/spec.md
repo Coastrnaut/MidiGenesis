@@ -81,8 +81,12 @@ run's report is kept; the matcher is not tuned against the set afterwards.
 - A bar span locator is inside the fact's section when the span lies within the section's start and end bars.
 - Advice that states an expected value ("should reach 0.70"): checked as a prediction against post-change facts when
   the caller supplies them, else `not_checkable` with reason `prediction_without_post_facts`.
-- Two facts for the same metric (metric value and located extreme): a locator statement uses the located fact, a
-  plain number statement the metric fact.
+- Several facts for the same metric: a statement with a locator uses the located fact, a statement with an above or
+  below direction uses the direction fact, a plain number statement the metric fact.
+- A statement whose only claim is "rises" or "falls" (no fact kind records a change over time): `unsupported` with
+  reason `no_fact`; it is never mapped to above or below.
+- No statements: an empty map. A song with no facts: every checkable statement is `unsupported/no_fact`.
+- Validation set file missing or its hash differs from the manifest: the test refuses and names the file.
 
 ## Requirements *(mandatory)*
 
@@ -90,27 +94,41 @@ run's report is kept; the matcher is not tuned against the set afterwards.
 
 - **FR-001**: The matcher MUST be deterministic, Qt-free, offline and live in the core beside the splitter.
 - **FR-002**: Input: the splitter's statements and a fact set (metric facts with value; located facts with section;
-  direction facts with above or below and the median; section spans; optional post-change facts). Output: per
-  statement the label, a reason (`number`, `locator`, `direction`, `no_fact`, `unknown_metric`, or the splitter's
-  not-checkable reason), the fact id it used, the stated and measured values and the locator.
+  direction facts with above or below and the median; section spans with name, start bar and end bar; optional
+  post-change metric facts). Output: per statement one of the labels `supported`, `contradicted`, `unsupported`,
+  `not_checkable`; a reason, one of `number`, `locator`, `direction` (contradicted), `no_fact`, `unknown_metric`
+  (unsupported), `no_claim`, `prediction_without_post_facts` or the splitter's not-checkable reason (not_checkable),
+  empty for supported; the fact id it used; the stated and measured values; and the locator.
 - **FR-003**: Labelling order: not checkable first; unknown metric -> unsupported; no fact for the metric (or for the
   statement's kind: located, direction) -> unsupported; wrong locator -> contradicted; wrong direction ->
   contradicted; number outside |stated - measured| <= stated precision (plus 1e-9) -> contradicted; otherwise
   supported. A statement with a known metric and no number, locator or direction -> not_checkable (`no_claim`).
+  Advice stating an expected value is checked by the same rules against the post-change fact of the metric when
+  supplied, else `not_checkable/prediction_without_post_facts`. Stated precision: 0.5 x 10^-(decimals), divided by
+  100 for a percent (the percent itself is read as a fraction); 0.5 for an integer. Section names compare in upper
+  case after the splitter's normalisation.
 - **FR-004**: Aliases come from the registry display names and the prompt-kit fact labels (the frozen alias table
   of MG-723); an unknown alias is unsupported, never guessed.
 - **FR-005**: `core.r6_critique_match` MUST run planted cases of every label, score the frozen set through its
   manifest, fail when any constructed contradicted or unsupported statement is labelled supported, and compare the
   report with the committed first-run report `tests/r6/critique/matcher/validation-report.json` (written only by an
-  explicit `--write` run, once).
+  explicit `--write` run, once; `--write` refuses when the committed report already exists). In the validation run
+  the statements are produced by the MG-723 splitter from each item's text; the construction fields are read only to
+  score.
 - **FR-006**: Output MUST be byte-identical across runs (canonical JSON).
-- **FR-007**: Offline only, zero outbound connections, 0 USD.
+- **FR-007**: Offline only, zero outbound connections, 0 USD; no provider is contacted, so there is no fallback or
+  provider switch to announce. The Qt-free rule is guarded by the configure-time mg_core link check and CTest
+  `governance.qt_free_core`.
+- **FR-008**: Evidence: the `core.r6_critique_match` log and the committed report
+  `tests/r6/critique/matcher/validation-report.json`.
 
 ### Key Entities
 
 - **Fact**: id, kind (metric, located, direction), metric, value, section, direction, median.
 - **Statement match**: statement index, label, reason, fact id, stated and measured values, locator.
-- **Validation report**: per-label agreement counts, confusion table, disagreement list, set hash.
+- **Section span**: id, name, start bar, end bar (inclusive).
+- **Validation report**: per-label agreement counts, confusion table, disagreement list, set hash, and the count of
+  constructed contradicted or unsupported statements labelled supported.
 
 ## Success Criteria *(mandatory)*
 
@@ -119,6 +137,7 @@ run's report is kept; the matcher is not tuned against the set afterwards.
 - **SC-001**: 0 constructed contradicted or unsupported statements labelled supported.
 - **SC-002**: Every disagreement with the construction label is listed with both labels (target: 600 of 600 agree).
 - **SC-003**: Two runs give byte-identical output; the report equals the committed first-run report.
+- **SC-005**: The 600 statements of the set are matched in under 1 second on the Release build.
 - **SC-004**: `ctest --preset windows-msvc-release -R "^(core\.r6_critique_match)"` passes.
 
 ## Assumptions
