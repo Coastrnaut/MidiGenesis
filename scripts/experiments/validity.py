@@ -2268,6 +2268,26 @@ def paraphrase_brief(num):
             "generator_version": PARA_VERSION, "paraphrases": out}
 
 
+# Why each generator version replaced the one before (the pins manifest keeps old hashes: never change them in place).
+PARA_CHANGES = {
+    2: "post-merge correction of MG-713 after the source check against Bhagat and Hovy 2013 (section 2 pp. 464-469; "
+       "Table 1 p. 470): fw_filler is the untyped scope form filler_insertion; fw_tempo_of, fw_key_of and vn_length "
+       "are synonym_substitution; texts, draws and targets unchanged"}
+
+
+def para_previous_versions():
+    """Hashes of every earlier generator version, carried forward from the committed manifest."""
+    path = REPO / PARA_DIR / "manifest.json"
+    if not path.exists():
+        return []
+    old = json.loads(read_lf(path).decode("utf-8"))
+    prev = old.get("previous_versions", [])
+    if old["generator_version"] < PARA_VERSION:
+        prev = prev + [{"generator_version": old["generator_version"], "files": old["files"],
+                        "set_sha256": old["set_sha256"], "replaced_because": PARA_CHANGES[old["generator_version"] + 1]}]
+    return prev
+
+
 def para_files():
     """{file name: LF bytes} of the 24 brief files and the manifest (the manifest hashes the committed README)."""
     files = {}
@@ -2278,7 +2298,8 @@ def para_files():
     hashes["README.md"] = sha256(read_lf(REPO / PARA_DIR / "README.md"))
     manifest = {"schema": "midigenesis.r6.paraphrase_manifest.v1", "generator": GENERATOR,
                 "generator_version": PARA_VERSION, "count": 24 * PARA_PER_BRIEF, "files": hashes,
-                "set_sha256": sha256("".join("%s %s\n" % kv for kv in sorted(hashes.items())).encode("ascii"))}
+                "set_sha256": sha256("".join("%s %s\n" % kv for kv in sorted(hashes.items())).encode("ascii")),
+                "previous_versions": para_previous_versions()}
     files["manifest.json"] = (json.dumps(manifest, sort_keys=True, indent=1) + "\n").encode("ascii")
     return files
 

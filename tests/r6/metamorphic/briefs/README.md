@@ -124,7 +124,6 @@ python -I scripts/experiments/validity.py paraphrase write
   content nouns "tempo"/"key") and `vn_length` ("length" is not a nominalisation of "last"/"run") retagged
   `synonym_substitution`; `voice_passive` gained the modality note above. `function_word_variation` and
   `verb_noun_conversion` are now excluded. Paraphrase texts, draws, seeds and targets are unchanged; only the class
-  fields, the generator version and the hashes changed. Version 1 hashes: `set_sha256`
-  8d816496a69587e7639c091613837f240c9d8d87219045110d3fb515c72951e7, `manifest.json` sha256
-  d974cd51e0535d50e19448dcc585b652420ce2824bb1e1141d64ea6cdb248533. Version 2 hashes: see `manifest.json` and
-  `specs/713-mg-713-deterministic-brief-paraphrase-templates/post-merge-correction.md`.
+  fields, the generator version and the hashes changed. `manifest.json` keeps the version 1 file hashes and set hash
+  under `previous_versions` with the reason (pinned values never change in place); old and new hashes are also
+  listed in `specs/713-mg-713-deterministic-brief-paraphrase-templates/post-merge-correction.md`.

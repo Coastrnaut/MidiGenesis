@@ -36,8 +36,10 @@ the 24 files). Template ids keep their version 1 prefixes.
 
 | | Version 1 (merge 5d11ef85) | Version 2 |
 |---|---|---|
-| manifest `set_sha256` | 8d816496a69587e7639c091613837f240c9d8d87219045110d3fb515c72951e7 | dcf8f8dd03ae2f142ffb31ff4b2504aaf7c5bffa26f44fcd271afd263627cff9 |
-| `manifest.json` sha256 (LF) | d974cd51e0535d50e19448dcc585b652420ce2824bb1e1141d64ea6cdb248533 | 7e2e775c94858611911876b10dcd1b9cbced3e7a8e178ade62195f2e3a60e353 |
+| manifest `set_sha256` | 8d816496a69587e7639c091613837f240c9d8d87219045110d3fb515c72951e7 | 77c8ba408cd90073381a9e373717085da03aec13fedd78ef608acdc396d0c788 |
+| `manifest.json` sha256 (LF) | d974cd51e0535d50e19448dcc585b652420ce2824bb1e1141d64ea6cdb248533 | cfb22572a5441b6baf335cd631409aa00449870017e458e0fe3c790904e71cf9 |
 
-Regenerated with `python -I scripts/experiments/validity.py paraphrase write`; `tests/fixtures/pins-manifest.json`
+The version 2 `manifest.json` keeps every version 1 hash under `previous_versions` with the reason, since the pins
+manifest classes it `determinism` (a pinned value never changes in place); the generator carries that block forward
+from the committed manifest. Regenerated with `python -I scripts/experiments/validity.py paraphrase write`; `tests/fixtures/pins-manifest.json`
 regenerated with `cmake -DCLASS=pins -P cmake/goldens_update.cmake`.
