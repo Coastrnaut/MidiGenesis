@@ -22,9 +22,9 @@ bounded dry run).
 ## Phase 4: Polish
 
 - [X] T006 Add the E42 row to scripts/experiments/README.md
-- [ ] T007 Run `ctest -R "^research\.r6_e42$"` through the build token; fix until green
-- [ ] T008 Test-count check `ctest -N -R "^(research\.r6_e42)$"` gives 1; full Release ctest after merging main
-- [ ] T009 Evidence of the dev test run under .autonomy/evidence/MG-799/ (command, exit code, log sha256, revision; local only)
+- [X] T007 Run `ctest -R "^research\.r6_e42$"` through the build token; fix until green
+- [X] T008 Test-count check `ctest -N -R "^(research\.r6_e42)$"` gives 1; full Release ctest after merging main
+- [X] T009 Evidence of the dev test run under .autonomy/evidence/MG-799/ (command, exit code, log sha256, revision; local only)
 - [ ] T010 RUN OF RECORD (open until MG-769; outside ctest): `python -I scripts/experiments/run_experiment.py E42 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, pairs.json, agreement.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-42/
 
 ## Dependencies
