@@ -32,5 +32,5 @@
 ## Notes
 
 - Product-facing names (the `op replay` verb, `studio replay`, `--cross-build`, the test names,
-  `python -I`) are not implementation details (CLAUDE.md, Spec Kit section). The report and volatile-list schema ids and the `replay.*` diagnostic codes are product-facing
-  name of the evidence file.
+  `python -I`) are not implementation details (CLAUDE.md, Spec Kit section). The report and volatile-list schema ids and the `replay.*` diagnostic
+  codes are product-facing names of the evidence files.
