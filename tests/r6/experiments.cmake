@@ -42,7 +42,11 @@ set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXP
 # entry on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
          ${_mg_r6x_bins})
-set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 1800)
+# Bound: the dev run took 747 s under a loaded parallel suite (one PowerShell bound sweep per second per unit), so the
+# ctest TIMEOUT is 2700 s with the runner subprocess at 2400 s (tests/r6/e15/test_e15.py RUN_TIMEOUT), and PROCESSORS 2
+# reserves CPU for the sweep. Not RUN_SERIAL: that would hold the whole parallel suite for the test's duration.
+set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 2700
+                     PROCESSORS 2)
 
 # MG-791 (R6-079): hashed evidence bundle (evidence.py bundle/verify), MG-789 (R6-077): crash-resumable journal
 # (run-all --resume; the kill-point census kills the orchestrator's process tree at 60 seeded points), MG-790 (R6-078):
