@@ -155,3 +155,10 @@ set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e51 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e51/test_e51.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600)
+
+# MG-815 (R6-223): E59 trivial-generator controls (scripts/experiments/e59/analysis.py) on a simulated studio CLI
+# (planted support, null, contrary, missing composite, crash, recorded plans per provider) and a bounded dry run of the
+# real E59 entry (two songs, one seed) with the slot binaries. Offline only, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e59 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e59/test_e59.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e59 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e59: OK" TIMEOUT 300)
