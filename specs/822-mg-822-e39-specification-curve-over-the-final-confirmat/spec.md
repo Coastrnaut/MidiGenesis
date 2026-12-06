@@ -107,6 +107,10 @@ across specifications.
 - **FR-008**: The result is recorded under docs/lab/engineering/rounds/round6/results/E-39/ with manifest (evidence
   source commit, preset, compiler full version, seeds, fixture-set hash, multiplicity registry hash, script sha256),
   attempts, deviations, result.md and the curves; `not_run` of the whole entry is a blocker.
+- **FR-010**: Outcome classes: `support` when both controls are labelled correctly and every registry primary has a
+  label or a named per-primary `not_run` reason (a complete descriptive census); `not_estimable` with the reason when a
+  control is mislabelled (void) or no primary could be analysed; `null` and `contrary` do not apply (descriptive entry,
+  no falsifier as a claim test). Fragile labels never change the outcome class.
 - **FR-009**: Offline only: zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model
   and date.
 
