@@ -22,7 +22,7 @@
 
 ## Phase 4: Verification
 
-- [ ] T009 Build Release through the build token and run `ctest --preset agent-ninja-release -R "^(research\.r6_e51|governance\.r6_no_python_tooling)$"`
+- [X] T009 Build Release through the build token and run `ctest --preset agent-ninja-release -R "^(research\.r6_e51|governance\.r6_no_python_tooling)$"`
 - [ ] T010 [US3] RUN OF RECORD (OPEN, pre-build): after MG-769 and MG-721 pass, run `python -I scripts/experiments/run_experiment.py E51 --bin-root <evidence build>` from a clean tree and commit docs/lab/engineering/rounds/round6/results/E-51/ (result.md, disagreements.json, manifest); compare local kappa with MG-721's validated cohen_kappa
 
 ## Dependencies
