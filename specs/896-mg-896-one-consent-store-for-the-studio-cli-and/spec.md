@@ -31,7 +31,8 @@ option where a security rule is involved.
   never as a second source of consent.
 - Q: What happens when a read needs to import a legacy row but cannot write the store (lock busy, store unwritable)? →
   A: The read fails closed for that call (no grant) and the import is retried on the next read (lead decision); a read
-  that needs no import never takes the lock. `--dry-run` never imports.
+  that needs no import never takes the lock. `--dry-run` never imports. A song opened in memory (`--input`) keeps its
+  anchor for that command only, so a grant recorded on it does not carry to a later command, as before.
 - Q: What actor and time does an imported studio-window grant get, since the legacy settings key holds no time? → A:
   actor `studio`, `recorded_at` the import time, `source` `imported` (lead decision); an imported CLI row keeps its
   original actor and time with `source` `imported`.
@@ -155,7 +156,8 @@ the two consent dialogs naming the seam command.
 - **FR-004**: `studio consent show --json` MUST keep its `consents` array (scopes `mock` and `replay`, unchanged keys)
   and add `provider_grants`: every persistent provider grant in the store (provider, destination, model, actor,
   recorded_at), sorted by provider, destination, model.
-- **FR-005**: The studio window's persistent grant, revoke and revoke-all MUST write the store; session grants MUST stay
+- **FR-005**: The studio window's persistent grant, revoke and revoke-all MUST write the store (revoke-all also removes
+  every legacy settings key); session grants MUST stay
   in memory only and MUST NOT be written to the store.
 - **FR-006**: A valid version 1 consent row in a song MUST be imported once into the store as a song grant with its
   original actor and time, the first time either route reads consent for that song; the row MUST NOT be deleted.
@@ -165,17 +167,21 @@ the two consent dialogs naming the seam command.
 - **FR-008**: Each import MUST leave an import marker in the store; a legacy row or key with a marker MUST NOT be
   imported again, so a revoked grant stays revoked.
 - **FR-009**: A damaged legacy row, a damaged store file or a record with an unknown format MUST yield no grant (fail
-  closed); with a damaged store no legacy location is read as consent. Recording into a damaged store MUST be refused (`studio.consent.store_damaged`) without overwriting it.
+  closed); with a damaged store no legacy location is read as consent. The store file is damaged when it is not JSON or
+  its `schema` is not `mg.consent.store/1`; a single grant with a missing or invalid field is ignored; a legacy row is
+  damaged when its format is not `mg.studio.consent` or its flag is not `--i-agree`. Recording into a damaged store MUST be refused (`studio.consent.store_damaged`) without overwriting it.
 - **FR-010**: Nothing MUST grant consent without an explicit act: only `--i-agree` on the CLI or the consent dialog in
   the window records a grant; a song without recorded consent MUST stay without it.
 - **FR-011**: The store MUST hold no credentials, keys, secrets or prompt text: only scope, project id or provider,
   destination, model, actor and time.
-- **FR-012**: The store MUST NOT be written inside a song workspace or a portable archive.
+- **FR-012**: The store MUST NOT be written inside a song workspace or a portable archive; the only consent-related
+  value in a song is the non-secret consent anchor.
 - **FR-013**: The store location MUST be the `MIDIGENESIS_CONSENT_STORE` environment variable when set, else the
   studio window's settings directory (`consent-store.json` beside an explicit settings file), else the per-user
   application data folder (`MidiGenesis/consent-store.json`).
 - **FR-014**: Writes MUST be atomic (write a temporary file, then replace) and serialised by a lock file with a bounded
-  wait, so concurrent recorders cannot lose a grant.
+  wait of at most 5 seconds (a lock file older than 60 seconds is stale and removed, so a killed writer cannot block
+  consent), so concurrent recorders cannot lose a grant.
 - **FR-015**: The offline default, the cloud consent dialog, no silent provider switch and no automatic resend MUST
   stay unchanged; the store module MUST be part of the Qt-free, network-free core.
 - **FR-016**: The parity map MUST mark `consent record` and `consent show` as seam commands naming the shared entry
@@ -192,7 +198,7 @@ the two consent dialogs naming the seam command.
 - **Provider grant**: kind `provider`, provider, destination, model, actor, recorded_at, source.
 - **Consent anchor**: a random token per song (view preference `studio.consent`/`anchor`), not consent and not a
   secret; made on the first grant or import of that song, never by a dry run.
-- **Import marker**: which legacy item was imported (`song:<project id>:<anchor>:<scope>` or `settings:<legacy key hash>`) and
+- **Import marker**: which legacy item was imported (`song:<project id>:<scope>:<first 16 hex of the sha256 of the version 1 row text>` or `settings:<legacy key hash>`) and
   when.
 
 ## Success Criteria *(mandatory)*
@@ -205,6 +211,8 @@ the two consent dialogs naming the seam command.
 - **SC-003**: A grant for song A is honoured for 0 other songs; a revoked migrated grant comes back 0 times.
 - **SC-004**: 0 parity rows for consent remain divergent; `governance.r6_cli_parity` passes.
 - **SC-005**: Two concurrent CLI recorders on two songs leave 2 of 2 grants in the store.
+
+SC-001, SC-002, SC-003 and SC-005 are measured by `cli.r6_consent_single_store`; SC-004 by `governance.r6_cli_parity`.
 
 ## Assumptions
 
