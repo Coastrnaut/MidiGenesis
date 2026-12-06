@@ -30,6 +30,21 @@ located bible-motif occurrences, then compares the masked songs whole and sectio
 and reports every flag with its detector, representation, threshold, value, pair, spans and masked spans. The
 near-literal top-line screen is reported beside it as the reference detector.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Where do the thresholds come from? → A: Provisional defaults in code; the frozen values come from the E32
+  calibration split and are recorded as a versioned change.
+- Q: How does the guard relate to the whole-track album screen (R6-056) and the near-literal screen (R6-008)? → A:
+  R6-056 adds a whole-track screen to album check and R6-008 is the reference screen; this guard calls R6-008 and the
+  R6-219 representations and adds only the motif mask, the section containment threshold and the report; it is the
+  guard the album loop uses.
+- Q: Does the guard bring a second detector implementation? → A: No: one detector library (R6-019 all-voices line
+  extraction and motif search, R6-219 representations, the R6-008 screen); no second implementation.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Planted near-copies are flagged on the right pair and span (Priority: P1)
@@ -145,7 +160,9 @@ workspace album.
   `flagged` when any pair is flagged, else `clear`. Every report MUST name the detector library version, every
   representation used and every threshold, also when nothing is flagged.
 - **FR-009**: The guard MUST use only the shared detector library (motif map, representations, originality screen,
-  voice-line extraction); its source files MUST contain no n-gram, shingle, hash or fingerprint code of their own,
+  voice-line extraction); it adds only the motif mask, the span containment thresholds and the report, and it is the
+  guard the album loop uses (the whole-track album check screen of R6-056 is a separate caller of the same library).
+  Its source files MUST contain no n-gram, shingle, hash or fingerprint code of their own,
   checked by a source test.
 - **FR-010**: `midigenesis_ws studio album duplicates` MUST expose the guard (`--album TOKEN` to address an earlier
   album revision, default the head) with outcomes `flagged`, `clear` and `too_few_songs`, side effect `read`, the
