@@ -13,6 +13,11 @@ MG-776 (R6-235) holdout group, after the evidence build (MG-769) only; R6-061 ex
 `outcome`; 2 usage, 3 io, 5 validation, 7 refused), unlike the older commands above:
   python -I scripts/experiments/corpus.py holdout unseal --from SEALED_DIR [--midigenesis EXE] [--root DIR]
   python -I scripts/experiments/corpus.py holdout verify [--root DIR]
+
+MG-739 (R6-172) MGL diagnostic taxonomy of the loader's records plus the P1 refusal rows (exit 0 done, 1 --check
+differs, 2 refused: loader refusal, unredacted canary, missing source, registry or P1 file):
+  python -I scripts/experiments/corpus.py taxonomy [--root DIR] [--sources FILE] [--registry FILE] [--p1 FILE|none]
+                                                   [--json OUT] [--md OUT] [--check]
 """
 import argparse
 import hashlib
@@ -704,10 +709,335 @@ def holdout_main(argv) -> int:
     return 0
 
 
+# MGL diagnostic taxonomy of the recorded attempts (MG-739, R6-172) -------------------------------------------------
+# Reads only the diagnostic fields of the loader's records (plus the P1 refusal rows the scope names) and writes codes,
+# locators and counts; never message text, MGL text, prompt or reply text. A canary in a read field is a refusal.
+TAXONOMY_SCHEMA = "midigenesis.r6.mgl_error_taxonomy.v1"
+REGISTRY_FILE = "docs/mgl/grammar/diagnostics.json"
+P1_FILE = "docs/lab/p1/RESULTS.md"
+CANARIES = ("MG739-CANARY-UNREDACTED", "sk-ant-")
+CODE = r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+"
+LINT_RE = re.compile(r"^(" + CODE + r") \| (\d+):(\d+) \|")
+COMPILER_RE = re.compile(r"(\d+):(\d+): (?:error|warning|note) (" + CODE + r"):")
+P1_CODE_RE = re.compile(r"`(" + CODE + r")`(?: ×(\d+))?(?: \(lines? (\d+(?:-\d+)?)\))?")
+STAGE_FIELDS = ("reasons", "reason", "errors", "warnings", "findings")
+CLASSES = ("with_diagnostics", "without_diagnostics", "unreadable")
+
+
+class Unredacted(LoaderError):
+    """A read field holds a canary: refuse, name the record and field, never echo the text."""
+
+
+def guard(text, rid, field):
+    if isinstance(text, str) and any(c in text for c in CANARIES):
+        raise Unredacted(f"record {rid} field {field} holds an unredacted canary string; nothing written")
+    return text
+
+
+def parse_line(text):
+    """(code, locator) of one diagnostic string, or None. Wrapper prefixes and [bracketed] tags are never codes."""
+    m = LINT_RE.match(text)
+    if m:
+        return m.group(1), f"{m.group(2)}:{m.group(3)}"
+    m = COMPILER_RE.search(text)
+    if m:
+        return m.group(3), f"{m.group(1)}:{m.group(2)}"
+    return None
+
+
+def stage_strings(body, rid):
+    """(field, value) pairs of the diagnostic fields of a stage file; rulesRun and rulesSkipped are rule names."""
+    out = []
+    for key in STAGE_FIELDS:
+        v = body.get(key)
+        for i, item in enumerate(v if isinstance(v, list) else [v] if v is not None else []):
+            out.append((f"{key}[{i}]" if isinstance(v, list) else key, item))
+    rev = body.get("revised")
+    if isinstance(rev, dict) and rev.get("reason") is not None:
+        out.append(("revised.reason", rev["reason"]))
+    return out
+
+
+def diagnostics_of(items, rid):
+    """Diagnostics from (field, value) pairs: strings parsed, objects with a code used as they are."""
+    diags, uncoded = [], 0
+    for field, item in items:
+        if isinstance(item, dict):
+            for k in ("code", "message", "line", "column"):
+                guard(item.get(k), rid, f"{field}.{k}")
+            if isinstance(item.get("code"), str) and re.fullmatch(CODE, item["code"]):
+                loc = f"{item['line']}:{item.get('column', 0)}" if isinstance(item.get("line"), int) else None
+                diags.append({"code": item["code"], "locator": loc, "field": field.split("[")[0]})
+            continue
+        if not isinstance(item, str):
+            continue
+        guard(item, rid, field)
+        parsed = parse_line(item)
+        if parsed:
+            diags.append({"code": parsed[0], "locator": parsed[1], "field": field.split("[")[0]})
+        elif item.strip():
+            uncoded += 1
+    return diags, uncoded
+
+
+def p1_records(path: Path, rid_prefix="p1"):
+    """Run rows of the `| run | plan |` tables of the P1 results; provider from the section heading."""
+    text = path.read_text(encoding="utf-8")
+    date = (re.search(r"\d{4}-\d{2}-\d{2}", text) or [None])[0]
+    out, heading, in_table = [], "", False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            heading, in_table = line[3:], False
+        elif line.startswith("| run | plan |"):
+            in_table = True
+        elif in_table and line.startswith("|") and not line.startswith("|---"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            name, plan = cells[0], cells[1] if len(cells) > 1 else ""
+            rid = f"{rid_prefix}:{name.split()[0]}"
+            guard(plan, rid, "plan")
+            word = heading.split()[0].lower() if heading else ""
+            provider = {"qwen": "local", "claude": "claude"}.get(word, word or None)
+            paren = re.search(r"\(([^,)]*)", heading)
+            model = paren.group(1).strip() if paren and "/" in paren.group(1) else None
+            hdate = (re.search(r"\d{4}-\d{2}-\d{2}", heading) or [None])[0] or date
+            diags = []
+            if plan.startswith("**refused**"):
+                for m in P1_CODE_RE.finditer(plan):
+                    diags += [{"code": m.group(1), "locator": f"lines {m.group(3)}" if m.group(3) else None,
+                               "field": "plan"}] * int(m.group(2) or 1)
+            rep = re.search(r"after (\d+) repair turns?", plan)
+            out.append({"id": rid, "source": "p1-results", "kind": "p1_row", "provider": provider,
+                        "label": f"recorded {model or 'unrecorded-model'} {hdate}", "grade": "bindable",
+                        "turn": "repair" if rep and int(rep.group(1)) >= 1 else "first", "next": None,
+                        "diagnostics": diags, "class": "with_diagnostics" if diags else "without_diagnostics",
+                        "uncoded": 0})
+        elif in_table and not line.startswith("|"):
+            in_table = False
+    return out
+
+
+def attempts_of(corpus: Corpus):
+    """One attempt per loader record, in record order; nothing is skipped."""
+    by_file = {(r["source"], r["file"]): r for r in corpus.records if r["kind"] == "stage"}
+    out = []
+    for r in corpus.records:
+        a = {"id": r["id"], "source": r["source"], "kind": r["kind"], "provider": r["provider"] or "unrecorded",
+             "label": r["label"], "grade": "bindable" if r["grade"] == "bindable" else f"unbindable:{r['reason']}",
+             "turn": "first", "next": None, "diagnostics": [], "class": "without_diagnostics", "uncoded": 0}
+        if r["kind"] in ("cell", "call"):
+            raw = corpus.raw.get(r["id"], (None, None))[0]
+            if not isinstance(raw, dict):
+                a["class"] = "unreadable"
+            else:
+                a["diagnostics"], a["uncoded"] = diagnostics_of([("error", raw.get("error"))], r["id"])
+                a["turn"] = "repair" if isinstance(raw.get("repairs"), int) and raw["repairs"] >= 1 else "first"
+        elif r["kind"] == "stage":
+            p = corpus.root / r["file"]
+            try:
+                body = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                body = None
+            if not isinstance(body, dict):
+                a["class"] = "unreadable"
+            else:
+                items = stage_strings(body, r["id"])
+                a["diagnostics"], a["uncoded"] = diagnostics_of(items, r["id"])
+                stem = Path(r["file"]).name[:-len(".json")]
+                m = re.fullmatch(r"(.+)\.turn(\d+)\.refused", stem)
+                if m:
+                    n = int(m.group(2))
+                    a["turn"] = "first" if n == 1 else "repair"
+                    folder = r["file"].rsplit("/", 1)[0]
+                    for cand in (f"{m.group(1)}.turn{n + 1}.refused.json", f"{m.group(1)}.json"):
+                        nxt = by_file.get((r["source"], f"{folder}/{cand}"))
+                        if nxt is not None:
+                            a["next"] = nxt["id"]
+                            break
+                if any(d["field"] == "revised.reason" for d in a["diagnostics"]):
+                    a["turn"] = "repair"  # a revision of an accepted plan; its stage file is final
+        if a["class"] != "unreadable" and a["diagnostics"]:
+            a["class"] = "with_diagnostics"
+        out.append(a)
+    return out
+
+
+def files_sha256(corpus: Corpus) -> dict:
+    return {sid: {"path": src["path"], "files": len(corpus.files.get(sid, {})),
+                  "files_sha256": sha256_bytes("".join(f"{p} {h}\n" for p, h in sorted(corpus.files.get(sid, {}).items()))
+                                               .encode("utf-8"))}
+            for sid, src in sorted(corpus.source_kinds.items())}
+
+
+def shown(path: Path, root: Path) -> str:
+    for base in (root, REPO):
+        try:
+            return path.resolve().relative_to(base.resolve()).as_posix()
+        except ValueError:
+            pass
+    return path.name
+
+
+def taxonomy(root: Path, sources=None, registry=None, p1=None) -> dict:
+    """The taxonomy document (deterministic). Raises LoaderError on any refusal."""
+    root = Path(root)
+    missing = missing_local_sources(root, sources)
+    if missing:
+        raise UnknownSource(f"{len(missing)} listed source(s) absent from {root}: first {missing[0]}")
+    reg_path = Path(registry) if registry else REPO / REGISTRY_FILE
+    if not reg_path.is_file():
+        raise LoaderError(f"registry {reg_path.name} not found")
+    reg = {c["code"]: c for c in read_json(reg_path)["codes"]}
+    corpus = load(root, sources)
+    attempts = attempts_of(corpus)
+    p1_path = None if p1 == "none" else Path(p1) if p1 else REPO / P1_FILE
+    if p1_path is not None:
+        if not p1_path.is_file():
+            raise LoaderError(f"P1 results {p1_path.name} not found")
+        attempts += p1_records(p1_path)
+    ids = {a["id"]: a for a in attempts}
+    rows, uncoded = {}, 0
+    for a in attempts:
+        uncoded += a["uncoded"]
+        nxt = ids.get(a["next"]) if a["next"] else None
+        next_codes = {d["code"] for d in nxt["diagnostics"]} if nxt else set()
+        for d in a["diagnostics"]:
+            row = rows.setdefault(d["code"], {"code": d["code"], "first": {}, "repair": {}, "removed": 0, "kept": 0,
+                                              "no_next_turn": 0, "attempts": set(), "locators": set()})
+            row[a["turn"]][a["provider"]] = row[a["turn"]].get(a["provider"], 0) + 1
+            row["no_next_turn" if nxt is None else "kept" if d["code"] in next_codes else "removed"] += 1
+            row["attempts"].add(a["id"])
+            if d["locator"]:
+                row["locators"].add(d["locator"])
+    codes, unregistered, families = [], [], {}
+    for code in sorted(rows):
+        row = rows[code]
+        n = row["removed"] + row["kept"]
+        out = {"code": code, "first": dict(sorted(row["first"].items())), "repair": dict(sorted(row["repair"].items())),
+               "removed": row["removed"], "kept": row["kept"], "no_next_turn": row["no_next_turn"], "n_removal": n,
+               "removal_rate": round(row["removed"] / n, 6) if n else None, "attempts": len(row["attempts"]),
+               "occurrences": sum(row["first"].values()) + sum(row["repair"].values()),
+               "locators": sorted(row["locators"])}
+        entry = reg.get(code)
+        if entry is None:
+            unregistered.append(out)
+            continue
+        fam = code.rsplit(".", 1)[0]
+        out.update(stage=entry.get("stage"), production=entry.get("rule"), severity=entry.get("severity"), family=fam)
+        codes.append(out)
+        f = families.setdefault(fam, {"codes": [], "occurrences": 0})
+        f["codes"].append(code)
+        f["occurrences"] += out["occurrences"]
+
+    def by(key):
+        t = {}
+        for a in attempts:
+            c = t.setdefault(a[key], {k: 0 for k in CLASSES})
+            c[a["class"]] += 1
+        return dict(sorted(t.items()))
+
+    total = len(attempts)
+    return {
+        "schema": TAXONOMY_SCHEMA,
+        "basis": "recorded data only (R6-220 loader records plus the P1 refusal rows); 0 USD; no provider contacted; "
+                 "codes, locators and counts only; observational, feeds the fix ranking only, never a rate claim",
+        "inputs": {"sources": files_sha256(corpus),
+                   "registry": {"path": shown(reg_path, root), "sha256": sha256_lf(reg_path), "codes": len(reg)},
+                   "p1": None if p1_path is None else {"path": shown(p1_path, root), "sha256": sha256_lf(p1_path)}},
+        "records": {"total": total, "loader_records": len(corpus.records),
+                    "by_class": {k: sum(1 for a in attempts if a["class"] == k) for k in CLASSES},
+                    "by_source": by("source"), "by_grade": by("grade"), "by_provider": by("provider"),
+                    "unreadable": sorted(a["id"] for a in attempts if a["class"] == "unreadable"),
+                    "uncoded_error_strings": uncoded},
+        "codes": codes,
+        "unregistered": unregistered,
+        "families": dict(sorted(families.items())),
+        "turn_rules": "stage <S>.turn1.refused = first turn, turnN (N>1) = repair; its next turn is <S>.turn<N+1>.refused "
+                      "or the accepted <S>.json; revised.reason = repair, final; cell/call error = repair when the row "
+                      "records repairs >= 1, else first, final; P1 refused row after N >= 1 repair turns = repair, final",
+    }
+
+
+def taxonomy_md(doc: dict) -> str:
+    def prov(d):
+        return ", ".join(f"{k} {v}" for k, v in d.items()) or "-"
+
+    rec = doc["records"]
+    lines = ["# MGL diagnostic taxonomy of the recorded Round 5 attempts (MG-739, R6-172)", "",
+             "Generated by `python -I scripts/experiments/corpus.py taxonomy`; do not edit by hand.", "",
+             f"Basis: {doc['basis']}.", "",
+             "MG-286 cells store only the final error of an attempt, so their first-turn counts are a lower bound. "
+             "Cells with small n are reported with their n.", "",
+             "## Records", "",
+             f"Total {rec['total']} ({rec['loader_records']} loader records plus P1 rows): "
+             + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in rec["by_class"].items())
+             + f"; error strings without a parsable code: {rec['uncoded_error_strings']}.", "",
+             "| group | with diagnostics | without | unreadable |", "|---|---|---|---|"]
+    for key in ("by_source", "by_grade", "by_provider"):
+        for name, c in rec[key].items():
+            lines.append(f"| {key[3:]}: {name} | {c['with_diagnostics']} | {c['without_diagnostics']} | {c['unreadable']} |")
+    lines += ["", "Unreadable records: " + (", ".join(rec["unreadable"]) or "none") + ".", "",
+              "## Codes (registered)", "",
+              "| code | stage | production | family | first turn | repair turn | removed / kept / no next turn | removal rate (n) |",
+              "|---|---|---|---|---|---|---|---|"]
+    for c in doc["codes"]:
+        rate = "-" if c["removal_rate"] is None else f"{c['removal_rate']:.3f}"
+        lines.append(f"| `{c['code']}` | {c['stage']} | {c['production']} | {c['family']} | {prov(c['first'])} | "
+                     f"{prov(c['repair'])} | {c['removed']} / {c['kept']} / {c['no_next_turn']} | {rate} ({c['n_removal']}) |")
+    lines += ["", "## Rule families", "", "| family | codes | occurrences |", "|---|---|---|"]
+    for fam, f in doc["families"].items():
+        lines.append(f"| {fam} | {', '.join(f['codes'])} | {f['occurrences']} |")
+    lines += ["", "## Unregistered codes", ""]
+    if doc["unregistered"]:
+        lines += ["| code | first turn | repair turn | removed / kept / no next turn |", "|---|---|---|---|"]
+        lines += [f"| `{c['code']}` | {prov(c['first'])} | {prov(c['repair'])} | {c['removed']} / {c['kept']} / "
+                  f"{c['no_next_turn']} |" for c in doc["unregistered"]]
+    else:
+        lines.append("None: every observed code has a registry entry.")
+    inp = doc["inputs"]
+    lines += ["", "## Inputs", "", f"Turn rules: {doc['turn_rules']}.", "",
+              f"Registry `{inp['registry']['path']}` sha256 `{inp['registry']['sha256']}` ({inp['registry']['codes']} codes)."]
+    if inp["p1"]:
+        lines.append(f"P1 results `{inp['p1']['path']}` sha256 `{inp['p1']['sha256']}`.")
+    lines += ["", "| source | path | files | files_sha256 |", "|---|---|---|---|"]
+    lines += [f"| {sid} | {s['path']} | {s['files']} | `{s['files_sha256']}` |" for sid, s in inp["sources"].items()]
+    return "\n".join(lines) + "\n"
+
+
+def taxonomy_main(argv) -> int:
+    ap = argparse.ArgumentParser(prog="corpus.py taxonomy", description="MGL diagnostic taxonomy (MG-739)")
+    for opt in ("--root", "--sources", "--registry", "--p1", "--json", "--md"):
+        ap.add_argument(opt)
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args(argv)
+    try:
+        doc = taxonomy(Path(a.root) if a.root else REPO, a.sources, a.registry, a.p1)
+    except LoaderError as e:
+        print(f"taxonomy: refused: {e}", file=sys.stderr)
+        return 2
+    texts = {a.json: dumps(doc), a.md: taxonomy_md(doc)}
+    if not a.json and not a.md:
+        sys.stdout.write(dumps(doc))
+        return 0
+    if a.check:
+        bad = [p for p, t in texts.items() if p and (not Path(p).is_file() or
+               Path(p).read_bytes().replace(b"\r\n", b"\n").decode("utf-8") != t)]
+        print("taxonomy: " + ("differs in " + ", ".join(bad) if bad else "equal"))
+        return 1 if bad else 0
+    for p, t in texts.items():
+        if p:
+            Path(p).parent.mkdir(parents=True, exist_ok=True)
+            Path(p).write_bytes(t.encode("utf-8"))
+    print(f"taxonomy: wrote {', '.join(p for p in texts if p)} ({doc['records']['total']} records, "
+          f"{len(doc['codes'])} registered codes, {len(doc['unregistered'])} unregistered)")
+    return 0
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["holdout"]:
         return holdout_main(argv[1:])
+    if argv[:1] == ["taxonomy"]:
+        return taxonomy_main(argv[1:])
     ap = argparse.ArgumentParser(prog="corpus.py", description="Recorded-plan corpus loader (MG-664)")
     ap.add_argument("command", choices=("records", "census", "attributes"))
     ap.add_argument("--root")
