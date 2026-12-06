@@ -46,7 +46,7 @@ doi:10.1198/106186007X178663: a reproducible compendium derives every reported n
   docs/lab/round6/inventory.md: `software-missing`, `experiment-missing`, `both`, `none`, `literature-only`).
 - **After status** (by the frozen rules R2 of docs/lab/engineering/rounds/round6/claim-table-rules.md): `measured:
   contrary` (any contrary member of the family), else `newly backed` (a member whose rule holds), else `measured: null`
-  (every member that ran is null), else `measured: not backed after Holm` (a support whose rule fails on the adjusted
+  (at least one member ran and every member that ran is null), else `measured: not backed after Holm` (a support whose rule fails on the adjusted
   p), else `untested` (no member ran: not_run and not_estimable members named with their reasons, or no member at all).
   Census, check, by_construction and reanalysis entries, contrast entries without a family, and shipped build features
   never change a status.
@@ -149,6 +149,7 @@ rules.
 - A family with a single member: Holm equals the raw p.
 - A contrary member never needs its rule to hold: any contrary gives `measured: contrary`.
 - An entry that targets a reason not in the inventory: listed under `unknown reasons` in the claim table, never dropped.
+- A family table written under other rules than the current rules file: `claims table` exits 5 and writes nothing.
 - No result file at all (before any registered run): every member counted with p = 1, every reason `untested`.
 
 ## Requirements *(mandatory)*
@@ -167,7 +168,8 @@ rules.
 - **FR-004**: Only a contrast entry whose family is the reason can change its status; census, check, by_construction,
   reanalysis entries, family-less contrast entries and build features MUST never change a status.
 - **FR-005**: Both commands MUST refuse (exit 5, nothing written) when the claim-table-rules file's LF sha256 differs
-  from the hash frozen by R6-002, or when the results registry reports a problem.
+  from the hash frozen by R6-002, when the results registry reports a problem, or (for `claims table`) when the
+  family table records another rules hash than the current rules file.
 - **FR-006**: Exit codes MUST be the R6-061 classes only: 0 (verdict in `outcome`), 2 usage, 3 io (missing inventory,
   experiments file or family table), 5 validation.
 - **FR-007**: Default output folder is docs/lab/engineering/rounds/round6/evidence-release/; nothing is written under
