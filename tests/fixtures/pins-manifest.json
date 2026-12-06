@@ -309,6 +309,16 @@
       }
     },
     {
+      "glob": "include/midigenesis/theory/checkers.h",
+      "class": "input",
+      "why": "MG-742 located voice-leading checkers: the frozen theory-definitions.md sha256 each finding reports (provenance of the definitions read), not an output pin"
+    },
+    {
+      "glob": "tests/r6/theory/voice/voice_checkers_check.cpp",
+      "class": "input",
+      "why": "MG-742 voice checker test: asserts findings carry the frozen theory-definitions.md sha256 (provenance), not an output pin"
+    },
+    {
       "glob": "tests/r6/theory/fixtures-v2/dev/*.label.json",
       "class": "input",
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
