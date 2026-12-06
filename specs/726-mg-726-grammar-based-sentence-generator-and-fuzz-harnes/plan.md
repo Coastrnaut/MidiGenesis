@@ -92,6 +92,9 @@ Contract: [contracts/grammar-fuzz.md](contracts/grammar-fuzz.md). Data model: [d
   external fixture. R6-004 songs can be added as extra contexts later without changing the report format.
 - K3 (analyze A2): the stability check compares line offsets, not columns (extra spaces move columns by design).
 
+- Analyze 2026-12-05: 0 CRITICAL/HIGH; FR-001..FR-009 each mapped to tasks (FR-001..003 T003, FR-004 T007, FR-005/006
+  T005, FR-007 T009, FR-008 T007, FR-009 T001/T010); K2 and K3 recorded above (they landed with the tasks commit).
+
 ## Project Structure
 
 ```text
