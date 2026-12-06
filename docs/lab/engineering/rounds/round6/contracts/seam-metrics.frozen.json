@@ -1,0 +1,9 @@
+{
+  "schema": "midigenesis.r6.seam_contract_frozen.v1",
+  "feature": "MG-756",
+  "contract": "docs/lab/engineering/rounds/round6/contracts/seam-metrics.md",
+  "sha256": "59752071b59c9e3506b074caa4eca0fd3d87565215b4899dfd2149a5cff90679",
+  "recorded_utc": "2026-12-06T04:36:17Z",
+  "engine_features": ["MG-760", "MG-766"],
+  "deviations": []
+}
