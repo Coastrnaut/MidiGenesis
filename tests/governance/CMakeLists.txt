@@ -120,6 +120,8 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_${_mg_r6_name} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_name}: OK" TIMEOUT 600)
     endforeach()
+    # Round 6 experiment-pipeline tests (MG-786, MG-776, MG-777, MG-778, MG-779): tests/r6/experiments.cmake
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/experiments.cmake")
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>")
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)

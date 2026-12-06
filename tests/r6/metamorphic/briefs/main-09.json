@@ -1,6 +1,6 @@
 {
  "brief_id": "main-09",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "Compose a relaxed jazz waltz in B-flat major, 3/4 at 88 BPM, 52 bars overall. Form: a 4-bar intro from the piano alone, then the head stated over 16 bars, a solo chorus of 16 bars over the same changes, and the head again for 16 bars to close. The melody needs a clear, singable shape so its return is easy to recognise.",
  "paraphrases": [
   {
@@ -60,7 +60,7 @@
      "id": "syn_tempo_words"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -170,7 +170,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
@@ -229,7 +229,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
@@ -406,11 +406,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -524,7 +524,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
@@ -583,7 +583,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
