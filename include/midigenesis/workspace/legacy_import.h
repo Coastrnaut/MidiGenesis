@@ -38,6 +38,7 @@ struct LegacyRead {
     std::string fileName;      // last path component only
     std::string sourceSha256;  // of the exact source bytes
     std::string title;         // score title, else the file name without extension
+    std::string sourceVersion; // MG-878: "formatVersion N" (project), "smf format N" (MIDI); empty when not recorded
     RevisionEnvelope envelope;
     std::string scoreHash;     // contentHash(Score, toJson(score).dump())
     std::vector<DroppedItem> dropped;

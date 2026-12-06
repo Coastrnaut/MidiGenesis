@@ -194,6 +194,43 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
         PASS_REGULAR_EXPRESSION "studio_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-883 (followups1206): repeated pinned (--seed and --clock) studio runs on one project and a pinned resumed song flow
+# succeed with unique identifiers; first runs unchanged (cmake -P on midigenesis_ws).
+if(TARGET midigenesis_ws)
+    foreach(_t "cli.r6_studio_pinned_rerun|pinned_rerun" "cli.r6_song_create_resume_pinned|song_resume_pinned")
+        string(REPLACE "|" ";" _t "${_t}")
+        list(GET _t 0 _name)
+        list(GET _t 1 _script)
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_${_script}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/pinned/${_script}.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_name}: OK" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
+# MG-878 (followups1206): write commands refuse a folder without a workspace and leave it unchanged; every legacy
+# import announces its migration (cmake -P on midigenesis_ws and midigenesis; judged by exit code and an OK line).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_compose_empty_folder
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_compose_empty_folder"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/compose_empty_folder.cmake")
+    add_test(NAME cli.r6_migration_note
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMG=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_migration_note"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/migration_note.cmake")
+    set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-879 (RP-178 F3-09): planted implausible SMF files give one named warning each through validate and import.
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_smf_plausibility_warnings
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMG=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_smf_plausibility"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/smf_plausibility/plausibility_warnings.cmake")
+    set_tests_properties(cli.r6_smf_plausibility_warnings PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-729 (R6-182): the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)

@@ -153,6 +153,11 @@
       }
     },
     {
+      "glob": "tests/r6/operator/replay/*.cmake",
+      "class": "input",
+      "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
+    },
+    {
       "glob": "tests/r6/operator/transcript/*.cmake",
       "class": "input",
       "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
@@ -3100,6 +3105,12 @@
       "class": "input",
       "count": 60,
       "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
+    },
+    {
+      "path": "tests/r6/operator/replay/replay_common.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
     },
     {
       "path": "tests/r6/operator/transcript/transcript_chain.cmake",
