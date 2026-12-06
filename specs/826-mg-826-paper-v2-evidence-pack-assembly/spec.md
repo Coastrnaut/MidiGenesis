@@ -21,6 +21,18 @@ the release assembly and the release check, exercised on planted run folders, pl
 evidence-build record. The release of record (the committed `evidence-release/release-manifest.json` and `README.md` of
 the round) waits for MG-769 and every listed predecessor.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers from docs/lab/round6/prompts.md#r6-090 (Q1-Q5), recorded without prompting.
+
+- Q: Is the release published or tagged? → A: No: the release is committed files and a local bundle; tags, GitHub releases and uploads need separate owner authorisation (FR-010).
+- Q: What happens when drift is found on release? → A: It is reported in the manifest; the release still completes, because fixing the paper is the research lead's step (FR-007).
+- Q: Which predecessors does the release wait for? → A: Generated from the feature table: the pipeline tools plus every experiment feature, E26 (R6-087) last among them (Run hold).
+- Q: How does the release relate to the round integration feature? → A: Integration reconciles the ledger and depends on this release; this feature changes no ledger record (Assumptions).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check, never evidence (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One command assembles a complete evidence pack (Priority: P1)
@@ -135,8 +147,9 @@ is re-run with the differing field named.
 - **FR-008**: docs/lab/paper/ MUST stay byte-identical; outputs go only to evidence-release/ and out/.
 - **FR-009**: Exit codes MUST be the studio classes only: 0 the command did its job (verdict in `outcome`), 2 usage,
   3 io, 5 validation; no new code.
-- **FR-010**: Offline only: zero outbound connections, 0 USD; no publication, tag or upload (Clarification Q1); the
-  product is reached only through the shipped studio CLI and the R6-002 runner.
+- **FR-010**: Offline only: zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model
+  and date (a mock arm is a pipeline check, never evidence); no publication, tag, GitHub release or upload (Clarification
+  Q1); the product is reached only through the shipped studio CLI and the R6-002 runner.
 - **FR-011**: A release assembled without the evidence-build record (MG-769 pending) or on a development binary tree
   MUST be marked `of_record: false` in its manifest and README.
 
@@ -165,3 +178,4 @@ is re-run with the differing field named.
   the instruments; this feature adds the release assembly, the release manifest, README and the release check.
 - Round 6 registers no optional entry.
 - The release of record is assembled once, after every predecessor has a committed result.
+- The round integration feature reconciles the ledger and depends on this release; this feature writes no ledger record.
