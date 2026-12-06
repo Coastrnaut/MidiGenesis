@@ -73186,7 +73186,7 @@
       ],
       "slug": "mg-728-reference-theory-checkers-built-from-the-frozen",
       "spec_path": "specs/728-mg-728-reference-theory-checkers-built-from-the-frozen",
-      "scope": "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party package), written only from the frozen definitions spec (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) and its cited sources. It is built before any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its author cannot see that code; the protocol also forbids reading src/theory, src/analysis/metric_voice.cpp, src/analysis/analysis.cpp and tests/oracles/metric_family_oracle.py and records author, sources read and date. Input is the plain JSON note list of the R6-176 fixtures; output is the located-finding JSON schema of the spec. The reference ships with its own tests and is frozen when this feature closes: the sha256 of every file under tests/r6/theory/reference/ goes into the protocol and a governance check fails if a later feature changes it",
+      "scope": "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party package), written only from the frozen definitions spec (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) and its cited sources. It is built before any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its author cannot see that code; the protocol also forbids reading src/theory, src/analysis/metric_voice.cpp, src/analysis/analysis.cpp and tests/oracles/metric_family_oracle.py and records author, sources read and date. Input is the plain JSON note list of the R6-176 fixtures; output is the located-finding JSON schema of the spec. The reference ships with its own tests and is frozen when this feature closes: the sha256 of every file under scripts/experiments/theory_reference/ goes into the protocol and a governance check fails if a later feature changes it",
       "acceptance": "Every rule passes the hand-worked examples of the definitions spec and the R6-176 development split labels; outputs follow the shared finding schema; the protocol lists the sources read; the frozen hashes match; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_reference|governance\\.r6_theory_reference_selftest|governance\\.r6_theory_reference_frozen)\"` passes",
       "state": "pass",
       "attempts": 1,
@@ -73266,8 +73266,8 @@
         "R6 proposal paper_claims: [\"C13-R1\",\"C15-R4\",\"C20-R2\"]",
         "R6 proposal theme: T29",
         "R6 proposal experiments: []",
-        "R6 proposal evidence_expected: [\"tests/r6/theory/reference/\",\"docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md\"]",
-        "R6 proposal files: [\"tests/r6/theory/reference/\",\"docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md\"]",
+        "R6 proposal evidence_expected: [\"scripts/experiments/theory_reference/\",\"docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md\"]",
+        "R6 proposal files: [\"scripts/experiments/theory_reference/\",\"docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline"
       ],
@@ -75732,7 +75732,7 @@
       "attempts": 3,
       "source_revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
       "started_utc": "2026-12-06T06:46:10+00:00",
-      "updated_utc": "2026-12-06T13:31:50+00:00",
+      "updated_utc": "2026-12-06T15:39:36+00:00",
       "checks": [
         {
           "name": "configure",
@@ -75814,7 +75814,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Amendment followups1206b (lead 2026-12-06, documentation only, no FR or SC change, not a reopen): core.r6_auto_objective_guard was written inside MG-758's own work and is one of its recorded tests (it is in the test regex of its gate BG record); scope and acceptance text unchanged (cycle-time rule 8).",
+        "source_revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+        "blobs": {
+          "spec.md": "f5f54bece05213c4a3139cb2d3a9f69daab3226c",
+          "plan.md": "3cefd007a741dfb48cb5fe4cb733a977bddd2685"
+        },
+        "utc": "2026-12-06T15:39:36+00:00"
+      }
     },
     {
       "id": "MG-759",
@@ -76297,7 +76306,7 @@
       "slug": "mg-766-boundary-aware-transition-engine",
       "spec_path": "specs/766-mg-766-boundary-aware-transition-engine",
       "scope": "The transition engine family uses the R6-013 position-in-form cue to shape fills and pickups into section boundaries, as an opt-in, deterministic mode selected by the same `--engine-mode boundary-aware` flag that R6-200 adds to `studio reproduce` and `midigenesis mgl compile`; it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17)",
-      "acceptance": "Mode is opt-in and deterministic per seed; songs with the mode off keep their hashes; no call from the engine to a held-out measure; `ctest --preset windows-msvc-release -R \"^(core\\.r6_boundary_transitions|cli\\.r6_engine_mode_transition)\"` passes",
+      "acceptance": "Mode is opt-in and deterministic per seed; songs with the mode off keep their hashes; no call from the engine to a held-out measure; the held-out guard governance.r6_boundary_transition_heldout passes (amendment followups1206b); `ctest --preset windows-msvc-release -R \"^(core\\.r6_boundary_transitions|cli\\.r6_engine_mode_transition|governance\\.r6_boundary_transition_heldout)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -77259,7 +77268,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; the run of record (E17) waits on MG-890 and MG-891 as well as the listed predecessors (amendment followups1206b, lead decision 2026-12-06: the validator refuses later ids as predecessors)"
     },
     {
       "id": "MG-786",
@@ -84278,7 +84287,7 @@
       "attempts": 1,
       "source_revision": "91c6bee93b9bb541a74977be74c53038837593a3",
       "started_utc": "2026-12-06T04:27:28+00:00",
-      "updated_utc": "2026-12-06T08:43:31+00:00",
+      "updated_utc": "2026-12-06T15:39:36+00:00",
       "checks": [
         {
           "name": "configure",
@@ -84352,7 +84361,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Amendment followups1206b (lead 2026-12-06, documentation only, no FR or SC change, not a reopen): the independence scan of the reference refuses '..' path segments (protocol section 12.2 row R2-9; research 6759f30d on research/paper, verified in 54aa2b6f); scope and acceptance text unchanged (cycle-time rule 8).",
+        "source_revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+        "blobs": {
+          "spec.md": "7d01097930d5c3918318f30dd72ce4e37cd43fcf",
+          "plan.md": "b1244afc3fc69bf2305b3176907e2f87baa06541"
+        },
+        "utc": "2026-12-06T15:39:36+00:00"
+      }
     },
     {
       "id": "MG-876",
@@ -84367,22 +84385,23 @@
       "spec_path": "specs/876-mg-876-key-estimate-as-profile-with-verified-values-mg",
       "scope": "MG-736 red-team findings 1 and 5 (lead decision B1, deferred to MG-876 in MG-736's dispositions): add the Albrecht-Shanahan (`as`) key profile and its Euclidean matching to the single key-estimate module only with the profile values checked verbatim against the 2013 source and the 12a, 12b and 12d Euclidean worked values recorded in MG-736's spec section \"Deferred to MG-876\", plus a verification fixture (source, page, values, checker) and the first/last-eight-measures caveat of the model stated. Until this feature passes, `as` is not offered by any command, metric or MCP tool",
       "acceptance": "`as` profile values equal the cited source values (verification fixture) and the 12a, 12b and 12d Euclidean cases give the recorded values; before this feature `as` is refused or absent everywhere (scan); the Pearson modes of MG-736 are unchanged (their tests still pass); tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_key_modes|core\\.r6_key_as_profile_verified|core\\.r6_key_shipped_equivalence|core\\.r6_key_notes_only_ignores_chords)$\"` passes",
-      "state": "pending",
+      "state": "blocked",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-06T04:27:27+00:00",
+      "updated_utc": "2026-12-06T15:39:41+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": null,
+      "blocker": "Deferred past Round 6: owner decision via the PM 2026-12-06, \"Defer past Round 6\"; Albrecht and Shanahan 2013 (the as profile source) is closed access, so its 24 profile values cannot be verified from the primary source. Not a pass; real_validation stays not_applicable; as stays refused with key.unknown_option.",
       "divergence": null,
       "notes": [
-        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
+        "Amendment followups1206b: deferred past Round 6 (owner via PM 2026-12-06: \"Defer past Round 6\"); spec.md and plan.md keep a To unblock note."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "To unblock (later round): a person with access records the article's profile table in tests/r6/theory/key/as-profile-verification.json (source, doi, page, table, 24 values, checker) and sets S1260 verification_level to full text; then tasks and implement from specs/876-.../plan.md unchanged."
     },
     {
       "id": "MG-877",
@@ -84815,9 +84834,226 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-887",
+      "name": "TD 9 step 4 inner-voice exception on two version 2 seventh labels (MG-882 amendment A2)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06b)",
+      "predecessors": [
+        "MG-882",
+        "MG-875",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-887-td-9-step-4-inner-voice-exception-on-two",
+      "spec_path": "specs/887-mg-887-td-9-step-4-inner-voice-exception-on-two",
+      "scope": "Amendment A2 of MG-882 (research recheck on research/paper ea165f0f7, docs/lab/eng-support/redteam-verification.md \"MG-882 amendment A1 recheck\"): research reads the TD 9 step 4 inner-voice exception as applying to `hn.seventh_held_chord_tone-chorale-k00maj-0180` and `hn.seventh_held_chord_tone-chorale-k01min-0183` (the frustrated leading tone reached one chord early: V8 item 3 keeps step 4 unchanged, and r keeps its step-3 meaning, the voice's first note with onset in [tc, tc + 480] whose pitch differs from n.pitch; with n chosen by V8 item 2, r.pitch = n.pitch - 4 in an inner voice over I, so neither passage has a finding). The two labels in tests/r6/theory/fixtures-v2/ and the MG-875 reference checkers in scripts/experiments/theory_reference/ change together (reference change-log entry, version bump only if a checker changes), the fixture manifest is regenerated and the corrected fixtures are frozen by sha256, and a protocol section 9 entry in docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md (FR-011 of MG-875) quotes TD 9 step 4 as the deciding text. The other 19 labels MG-882 relabelled stay exactly as they are; the case where the voice holds degree 5 over tc without playing it again is not decided here (a version 3 question). The change is in the dev split only (both passages are dev passages), so no test-split number moves. Labels and reference only: no product checker change",
+      "acceptance": "the reference checkers agree with both changed labels (0 mismatches and 0 known label defects in `dev`); the other 19 MG-882 labels are byte-identical; the protocol section 9 entry quotes step 4; the corrected fixtures are frozen by sha256 and the frozen check passes; version 1 fixtures and their results are byte-identical; research rechecks the two labels and the recheck is recorded; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_reference|governance\\.r6_theory_reference_frozen|governance\\.r6_theory_reference_selftest|governance\\.r6_theory_definitions_v2|core\\.r6_theory_fixtures_v2_load)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-888",
+      "name": "Operator transcript records a dirty source tree instead of failing (MG-737 follow-up)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06b)",
+      "predecessors": [
+        "MG-737",
+        "MG-729",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-888-operator-transcript-records-a-dirty-source-tree",
+      "spec_path": "specs/888-mg-888-operator-transcript-records-a-dirty-source-tree",
+      "scope": "MG-737 finding: the build stamps `source_commit` as `<sha>-dirty` when it is configured on a tree with uncommitted changes (cmake/MidiGenesisBuildProvenance.cmake), and the operator transcript checks then fail (4 transcript tests on a dirty configure), so a dirty build cannot be told apart from a broken transcript. The wrapper accepts a dirty build and records the dirty state explicitly in the transcript provenance (the commit without the suffix plus a separate dirty flag, or the suffixed value with a documented meaning), the transcript schema and the operator guide document it, and a dirty state is never hidden or silently dropped. A clean configure records the same fields as today",
+      "acceptance": "the transcript tests pass on a clean configure and on a dirty one (the dirty case planted in the test, not taken from the developer's tree); a transcript written by a dirty build records the dirty state in its provenance and verifies; a clean build's transcript records the clean state; the schema and the operator guide name the field; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_operator_transcript_schema|governance\\.r6_operator_transcript_chain|governance\\.r6_operator_transcript_redaction|governance\\.r6_operator_transcript_dirty)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-889",
+      "name": "Lab arm declared-key check: declared key and notes-only estimate per arm (P001 D minor)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06b)",
+      "predecessors": [
+        "MG-720",
+        "MG-736",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-889-lab-arm-declared-key-check-declared-key-and",
+      "spec_path": "specs/889-mg-889-lab-arm-declared-key-check-declared-key-and",
+      "scope": "Research finding (research/paper e6c3372c2, docs/lab/paper/v2/deviation-log.md, E57 row): for P001 (\"D minor\", seed 2026) `studio lab arm` arms A1 and A2 realise D major although the constraint set says D minor in every arm (a realisation miss of class \"mode\", not a parse miss). Possible causes: (a) refinement changes the mode; (b) the notes-only estimator confuses parallel major and minor. Add a note-output option to `studio lab arm` that reports, per arm, the declared key of the constraint set and the notes-only key estimate (MG-736 module) of the realised notes, plus the realised pitch-class histogram needed to tell (a) from (b); then trace P001 and route the cause either to a refinement fix (new id, product) or to an MG-736 estimator follow-up (new id), with the trace recorded. The option is opt-in: arm outputs without it stay byte-identical",
+      "acceptance": "for P001 seed 2026 each arm A0, A1 and A2 reports the declared key D minor and its notes-only estimate; the report is deterministic (byte-identical twice); arm SMF bytes and default arm JSON are unchanged without the option; the cause of the A1/A2 mode miss is recorded with its evidence and routed to a named follow-up; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_studio_lab_commands|cli\\.r6_lab_arm_key_report)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-890",
+      "name": "sep/1 voice separation in the realised-notes cadence checker (seam deviation 3)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06b)",
+      "predecessors": [
+        "MG-753",
+        "MG-885",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-890-sep-1-voice-separation-in-the-realised-notes",
+      "spec_path": "specs/890-mg-890-sep-1-voice-separation-in-the-realised-notes",
+      "scope": "The realised-notes cadence checker (src/theory/checkers_harmony.*, MG-753) marks a song `diagnostic_polyphonic` when a track overlaps itself, although theory definitions version 2 V7 defines `sep/1` voice separation for pop textures; MG-877 implements V7 only in the located voice-leading checkers. Apply `sep/1` to the cadence scope computation so a chord track separated by `sep/1` keeps the song in scope, behind the definitions version (version 1 results byte-identical), with the separation version recorded in the report. This changes a seam measure (`seam.cadence_at_boundary` reads this checker), so it needs seam deviation 3 with OWNER approval recorded before implementation, and it is on the freeze path (it merges before MG-769). MG-785's run of record (E17) waits on this feature. Research's binding conditions: sep/1 and its parameters come only from the theory v2 V7 text and the R6-004 plans; no agent or lead runs seam or analyze on MG-760 or MG-766 output before deviation 3 is recorded. Qt-free core",
+      "acceptance": "seam deviation 3 is recorded with the owner's approval before any implementation commit; on the 24 R6-004 songs every song whose only overlap is a chord track separated by `sep/1` has its cadence scope in scope (not `diagnostic_polyphonic`), with the separation recorded in the report; the 10 monophonic songs keep their values; dev fixtures stay byte-identical; version 1 results are byte-identical; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_theory_cadence_checker|core\\.r6_theory_cadence_modes|core\\.r6_theory_cadence_sep1|governance\\.r6_seam_contract_frozen)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-891",
+      "name": "`--engine-mode` on studio analyze and snapshot, and a seams block in studio analyze --all",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06b)",
+      "predecessors": [
+        "MG-756",
+        "MG-760",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-891-engine-mode-on-studio-analyze-and-snapshot",
+      "spec_path": "specs/891-mg-891-engine-mode-on-studio-analyze-and-snapshot",
+      "scope": "`--engine-mode` on `studio analyze` and on `studio snapshot --out` for .mgl inputs (the mode reaches the realisation only), plus a structured `seams` block in `studio analyze --all` built by seamReportToJson. No seam deviation is needed. MG-785's run of record (E17) waits on this feature. Research's five conditions: (1) exactly one `_cli_allow` line in tests/r6/seams/seam_contract_frozen.cmake: one file, one pattern, an exact count, and a reason naming MG-891 and \"analysis only\"; never mgl_cli.cpp or a compile path; `--engine-mode` reaches the realisation only; (2) no seam pattern in snapshot; (3) a planted extra-use self-test in the seam contract guard; (4) the seams block is byte-equal to `midigenesis analyze --all`'s seam report on the 24 R6-004 songs in default mode; (5) no peek: until seam deviation 3 is recorded, the boundary-aware mode runs only on hand-built or planted fixtures",
+      "acceptance": "each of the five conditions holds and is checked by a named test (the allow line count and reason, no seam pattern in snapshot, the planted extra use refused, the byte-equal seams block on the 24 songs in default mode, boundary-aware runs on planted fixtures only before deviation 3); default-mode analyze and snapshot outputs are unchanged apart from the new block; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_seam_contract_frozen|cli\\.r6_seam_metrics_in_analyze|cli\\.r6_studio_analyze_engine_mode|cli\\.r6_studio_analyze_seams_block)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-892",
+      "name": "`op plan` and `op run` take --clock (MG-740 finding)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06b)",
+      "predecessors": [
+        "MG-729",
+        "MG-737",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-892-op-plan-and-op-run-take-clock",
+      "spec_path": "specs/892-mg-892-op-plan-and-op-run-take-clock",
+      "scope": "Finding of the slot-8 MG-740 replay work: the operator wrapper's `op studio` passes `--clock` to the studio host, but `op plan` and `op run` do not accept it, so the drafts and records they write carry the wall clock and a replay cannot pin them. Both verbs take `--clock` (the same format as the studio host option); the drafts' and records' wall-clock fields follow it; without the option the behaviour is unchanged; the option is declared in the wrapper's verb table and in the operator guide, and an invalid value is refused with the documented exit code (schema error, field named, no process started)",
+      "acceptance": "`op plan` and `op run` with a pinned `--clock` give byte-identical drafts and records twice; their wall-clock fields equal the pinned clock; without `--clock` the outputs are as before; an invalid clock exits 5 naming the field; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_operator_wrapper_table|governance\\.r6_operator_wrapper_schema|cli\\.r6_operator_wrapper_smoke|governance\\.r6_operator_clock)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-893",
+      "name": "MG-732 parity follow-ups: export originality screen, one consent store, audit disagreement rows",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06b)",
+      "predecessors": [
+        "MG-732",
+        "MG-694",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-893-mg-732-parity-follow-ups-export-originality",
+      "spec_path": "specs/893-mg-893-mg-732-parity-follow-ups-export-originality",
+      "scope": "The divergences the MG-732 parity report (docs/lab/reference/cli/parity-report.md) lists for engineering: (1) `studio export --originality-screen`: the studio window sets BundleOptions.originalityScreen while `studio export --format package` uses the default options; the CLI gains the option so the same bundle (originality_screen.json listed in manifest.json) is produced headless, and cli.r6_parity_golden compares every bundle file with the option on; (2) consent stored twice: the CLI keeps consent in the song's view preferences and the GUI in the Qt ConsentStore; one store becomes the source of truth for both routes (or the two are reconciled with a documented single reader), with no consent lost on migration and no consent granted silently; (3) the 11 rows of \"Studio action audit rows the parity map disagrees with\": each is resolved by correcting the audit coverage map (tests/cli/studio/audit/coverage-map.json) or the parity map, or kept with a recorded reason, so the section lists only rows with a reason. Existing CLI outputs stay byte-identical without the new option",
+      "acceptance": "`studio export --format package --originality-screen` produces originality_screen.json listed in manifest.json and every bundle file equals the studio window's bundle; consent recorded through either route is read by both and none is lost or silently granted; the parity report lists 0 unexplained audit disagreement rows; existing parity and audit tests pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_cli_parity|cli\\.r6_parity_execute|cli\\.r6_parity_golden|cli\\.r6_studio_export_originality|cli\\.r6_consent_single_store)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-06T15:17:17+00:00",
+  "updated_utc": "2026-12-06T16:07:57+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -84931,6 +85167,19 @@
       "base_count": 876,
       "base_records_sha256": "b618a4411d32dd07315d7e31a081ee116950017602eda7e6bdee996d960dda15",
       "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-followups1206.json",
+      "plan": "docs/lab/engineering/autocreator.md",
+      "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
+    },
+    {
+      "name": "followups1206b",
+      "date": "2026-12-06",
+      "ids": "MG-887..MG-893",
+      "count": 7,
+      "provenance": "lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), --engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run (MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; engineering-only, no research id",
+      "base_revision": "3913c13126b1273f36881314c11ab103e8eac472",
+      "base_count": 886,
+      "base_records_sha256": "d5e13a8365067d0769777e478d1cb18fffe3982cf0d585671921cf68fc5f38f5",
+      "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-followups1206b.json",
       "plan": "docs/lab/engineering/autocreator.md",
       "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
     }

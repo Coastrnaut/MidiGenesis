@@ -700,6 +700,15 @@ const std::vector<Decl>& AMENDMENTS() {
          "tempo units MG-716 found (MG-886); engineering-only, no research id",
          true, {}, "", "", {"MG-877", "MG-878", "MG-879", "MG-880", "MG-881", "MG-882", "MG-883", "MG-884",
           "MG-885", "MG-886"}, {}},
+        {"followups1206b", "2026-12-06",
+         "lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two "
+         "version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab "
+         "arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), "
+         "--engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run "
+         "(MG-892), the MG-732 parity follow-ups (MG-893) and the MG-785 dependency on MG-890 and MG-891; "
+         "engineering-only, no research id",
+         true, {}, "", "", {"MG-887", "MG-888", "MG-889", "MG-890", "MG-891", "MG-892", "MG-893"},
+         {}},
     };
     return a;
 }
