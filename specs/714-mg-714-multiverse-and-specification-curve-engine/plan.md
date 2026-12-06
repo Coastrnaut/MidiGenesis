@@ -92,7 +92,7 @@ tests/fixtures/pins-manifest.json           (pins classes of the new files, rege
 
 ## Known issues
 
-- None at plan time.
+- Analyze LOW T1: the data model names the zero-handling dimension `zeros` (machine name); the spec says "zero handling".
 
 ## Complexity Tracking
 
