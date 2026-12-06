@@ -42,3 +42,8 @@ T001-T002 -> T003 -> T004 -> US1 (T005, T006) -> US2 (T007-T009) -> US3 (T010-T0
 ## Implementation strategy
 
 MVP = US1 (recorded studio calls with validation); then plan/run and the session verbs; then the governance tables.
+
+## Phase 7: Convergence
+
+- [ ] T015 Add a `{home}` anchor (the user's home folder, last in the anchor order) to `Session.anchors` in scripts/experiments/studio.py and list it in docs/lab/engineering/rounds/round6/operator/op-cli.md, so no recorded argv carries a home path per plan: constraints (partial)
+- [ ] T016 Record in specs/729-mg-729-operator-wrapper-convenience-entry-point-for-rec/research.md the lead decision that the runner templates start this repository's runner (`{repo}`), not `{root}`'s, because `--root` may name a planted root without the runner, per plan: template table (contradicts)
