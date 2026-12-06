@@ -1,113 +1,73 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E49 MGL grammar-fuzz census (MG-805, pre-build)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-797-806-exp-prebuild3` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/e49/analysis.py` implements E49's registered analysis for the R6-002 runner. It checks the studio
+catalog for `mgl fuzz` and `mgl roundtrip`, runs the grammar arm (valid derivations plus the campaign's invalid
+mutants) and the uniform ablation as successive `studio mgl fuzz` calls with seeds 20261203, 20261204, ... until each
+arm has 20,000 cases, the bytes baseline as one call per seed document with 20,000 cases split over the documents,
+and `studio mgl roundtrip` on every seed document. Findings are classified into the support predicate's classes;
+the result is the bounded-failure rate of arms 1-3 with the rule-of-three bound, round-trip property rates and the
+per-arm secondaries. `tests/r6/e49/test_e49.py` (CTest `research.r6_e49`) runs it on a simulated studio CLI with
+planted faults and dry-runs the real entry with the slot binaries bounded to small case counts. The run of record
+stays open (MG-769).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, `python -I` (experiments pipeline only)
+**Primary Dependencies**: scripts/experiments/stats.py (`rule_of_three`, MG-721), the runner's `ctx.studio`
+**Storage**: run folder written by the runner (out/r6-dry for dry runs; results/E-49 for the run of record)
+**Testing**: CTest `research.r6_e49` (tests/r6/experiments.cmake), simulated studio CLI plus a bounded slot dry run
+**Target Platform**: Windows x64; the analysis is platform-neutral
+**Project Type**: registered experiment analysis + test
+**Performance Goals**: CTest under 300 s; the registered run about 500 fuzz calls (a grammar call of 5000 requested
+cases returns about 100 cases in under 1 s on the slot build, measured 2026-12-06)
+**Constraints**: product only through `ctx.studio`; no network, no subprocess in the analysis; never reads
+out/r6-holdout; offline, 0 USD
+**Scale/Scope**: analysis about 200 lines, test about 200 lines, one CMake block, one allow-list line
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Registered analysis (E49, entry sha256 04b59980...628d35)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- Arms: (1) grammar coverage derivations and (2) the campaign's invalid-by-construction mutants (`--mode grammar`),
+  (3) MG-166 byte mutants (`--mode bytes`, matched 20,000 cases), (4) uniform expansion (`--mode uniform`, ablation).
+  Seeds from the 20261203 family; seed documents: 24 R6-004 songs plus the committed Round 5 MGL.
+- Primary: bounded-failure rate over arm 1-3 cases (no `exception`, `timeout`, `unbounded`, `unsanitized` finding),
+  count and proportion; rule-of-three bound 3 / n when no failure occurs (a bound for the declared generators).
+- Support predicate: crashes == 0 and timeouts == 0 and rejected_grammar_sentences == 0 and
+  non_idempotent_formats == 0 (spec FR-003 mapping).
+- Secondaries: valid/invalid split, coverage, findings by kind and stage, distinct findings per arm, expectation
+  misses, round-trip property rates P1..P5; unmeasurable ones `not_estimable` with reasons (spec FR-006).
+- Census: no interval, no test, no p. Stopping rule: fixed case counts; an arm that cannot reach its count within
+  MAX_CALLS calls, or an excluded call, makes the census incomplete (`not_estimable`), never a pass.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: Python only in scripts/experiments and its tests; allow-list entry in the C++ repo check |
+| II Offline, deterministic core | pass: no network or process module; fixed seeds; core untouched |
+| III Modular engines | n/a: no engine change |
+| IV Verified MIDI correctness | n/a: MGL text only |
+| V Test-first, evidence | pass: planted outcomes in research.r6_e49 before the run of record |
+| VI Honest quality claims | pass: census counts and a stated bound only; unmeasurable secondaries named |
+| VII Provenance, privacy | pass: run files use repo-relative paths (runner `ctx.short`) |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e49/analysis.py
+tests/r6/e49/test_e49.py
+tests/r6/experiments.cmake                       # research.r6_e49
+tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e49/
+tests/r6/end_user_paths/honesty-reasons.json     # only if the honesty checker asks for the new test
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Divergence note (pre-build)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Open predecessor MG-769 (evidence build). Pass needs the frozen-build run (`run_experiment.py E49 --bin-root
+<evidence build>`) and its committed result under docs/lab/engineering/rounds/round6/results/E-49/ with
+counterexamples/. MG-721 (`rule_of_three`) is merged on main, record pending; the analysis uses it as is.
