@@ -1046,7 +1046,7 @@ void selfTest(Cases& c, const Context&) {
     // A counted failure whose message wraps over lines (PASS_REGULAR_EXPRESSION ending in a newline, its time on a later
     // line) is a counted result: passed on the until-pass rerun it is flaky and passed; failed twice it stays a failure.
     {
-        const std::string head = "Test project C:/x/build\n"
+        const std::string wrappedLog = "Test project C:/x/build\n"
                                  "1/2 Test #1: a.one ..........   Passed    0.01 sec\n"
                                  "    Start 2: core.wrapped\n"
                                  "2/2 Test #2: core.wrapped ...........***Failed  Required regular expression not found. "
@@ -1054,13 +1054,13 @@ void selfTest(Cases& c, const Context&) {
                                  "] 11.39 sec\n"
                                  "wrapped_check: 1 failure(s)\n"
                                  "    Start 2: core.wrapped\n";
-        const LogResult pass = parseTestLog(head + "    Test #2: core.wrapped ...........   Passed   11.49 sec\n" +
+        const LogResult pass = parseTestLog(wrappedLog + "    Test #2: core.wrapped ...........   Passed   11.49 sec\n" +
                                             "100% tests passed, 0 tests failed out of 2\n");
         const bool passOk = pass.results.size() == 2 && pass.results[1].first == "core.wrapped" &&
                             pass.results[1].second == "Passed" && pass.bad.empty() &&
                             pass.flaky == std::vector<std::string>{"core.wrapped"};
         c.expect("wrapped-counted-failure/rerun-passed", passOk, "wrapped counted failure not read as flaky and passed");
-        const LogResult fail = parseTestLog(head + "    Test #2: core.wrapped ...........***Failed   11.49 sec\n" +
+        const LogResult fail = parseTestLog(wrappedLog + "    Test #2: core.wrapped ...........***Failed   11.49 sec\n" +
                                             "50% tests passed, 1 tests failed out of 2\n");
         const bool failOk = fail.results.size() == 2 && fail.results[1].second == "Failed" && !fail.bad.empty() &&
                             fail.flaky.empty();

@@ -295,7 +295,7 @@ set_tests_properties(governance.r6_gate_redact_home PROPERTIES TIMEOUT 120
 # because _gate_do_step tested its macro parameter as a variable name).
 add_test(NAME governance.r6_gate_known_flaky
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_known_flaky"
-                 -P "${CMAKE_CURRENT_LIST_DIR}/r6/gate_workflow/known_flaky_test.cmake")
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/known_flaky_test.cmake")
 set_tests_properties(governance.r6_gate_known_flaky PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_gate_known_flaky: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # MG-842 (R6-266): warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
