@@ -426,6 +426,9 @@ it; both rows marked so were written after the exposure.
 | R25 | A tied `notes_only` key gives `no_key` detail `tied` | red-team m5; §12.3 "a key is never invented" | none (RD8/RD9 rank keys; neither covers using a tied key) | |
 | R26 | Section-end entries keyed by section end (`shared_phrase_end`) | red-team m6 | none | |
 | R27 | Off-grid onsets give `diagnostic_unquantised` | red-team M6; §2 "Input scope (convention). The input is quantised and legato" | none | |
+| R28 | (implement, reversible lead decision 2026-12-05) Realised bass and top tolerate onsets within PPQ/16 ticks (30 at 480) of a span edge: a lowest-voice note starting in (t, t + 30] replaces a note ending there or a rest at t; top onsets in the last 30 ticks of the final span are left out. On quantised input (grid PPQ/4 or PPQ/6) no onset lies that close to a grid point, so both equal the frozen readings; the chord-map mode always uses the frozen readings | FR-024 needs the same findings for onsets shifted +-5..30 ticks and for a next-section attack 5 ticks early | none | |
+| R29 | (implement, reversible lead decision 2026-12-05) A chord-map span declared without a roman (MGL harmony written with chord symbols) is named from its declared root and pitch classes by the plan §Labeller naming table; a declared roman is used as is | §2 chord map "(tick, duration, roman, root pitch class, pitch classes ...)"; without it every R6-004 song would be `unknown_chord` at every phrase end | none | |
+| R30 | (implement, reversible lead decision 2026-12-05) Percussion = GM channel 10 or a Drums or Percussion track role (the product metrics' own drum test) | spec Edge Cases "Percussion tracks (GM channel 10) are never voices"; compiled MGL drum tracks carry the Drums role | none | |
 
 `rd-exposed` decisions: 2 (R3, R10; R18 restates R3).
 

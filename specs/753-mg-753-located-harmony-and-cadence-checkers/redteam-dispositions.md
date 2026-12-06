@@ -28,3 +28,9 @@ only MG-728's contracts/reference-cli.md was read (its "Shared exact-multiset sc
 
 Counts: fixed 15, deferred 1, rejected 1 (17 rows: B1, M1-M6, m1, m2, m3a, m3b, m4-m9; m3 is split per the lead's
 ruling). No blocker or major is open.
+
+Implement status (2026-12-05, branch feat/mg-736-874-theory-impl): B1 is fixed in code (harmonic spans in
+src/theory/checkers_harmony.cpp) and proven by tests/r6/theory/cadence/realised-spans.json (3 fixtures, 15 variants
+with the shifts) in core.r6_theory_cadence_checker; M4 by classifier-table.json (29 rows, both modes); M3 by the
+passing-tone controls in ambiguous-spans.json (core.r6_theory_chord_labeller). The parts deferred to MG-874 (M5
+appoggiatura label content, m3a fixture naming) are carried in MG-874's scope.

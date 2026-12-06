@@ -226,6 +226,16 @@ summary and the checklist count.
 
 ## Known issues
 
+- Implement gate (T001, 2026-12-05): the group branch feat/mg-736-874-theory-impl was cut from main 2093d3b2 (MG-728
+  and MG-736 merged there) and merged this spec branch at 1c510eefe. MG-728 contracts/reference-cli.md and MG-736
+  contracts/key-estimate-api.md were re-read: the only difference is the reference path
+  (`scripts/experiments/theory_reference/`, wording only, fixed in spec and plan); no FR/SC change.
+- Implement decisions (reversible, spec reading decisions R28-R30): realised bass/top onset tolerance PPQ/16, chord-map
+  romans named from root and pitch classes when the map declares none, percussion by channel 10 or Drums/Percussion
+  role.
+- Finding (implement): every one of the 24 R6-004 songs is `diagnostic_unquantised` (engine note ends or onsets off
+  the PPQ/4 and PPQ/6 grids; `scope_flags` also list `diagnostic_polyphonic` where a track's notes overlap), so by
+  FR-023 their song-level results are diagnostics for MG-756 and E17.
 - The realised mode with the `notes_only` key may estimate a different key on short minor-mode passages; those
   passages are reported, not counted as passes or failures (spec US1 scenario 7). (Recorded at plan time.)
 - Analyze round 1 (2026-12-05): 1 HIGH (realised `unknown_chord` untested) and 4 MEDIUM (realised edge cases, dev
