@@ -98,12 +98,19 @@ docs/lab/engineering/rounds/round6/metric-cards/.
 - Two result files give the same field of the same metric: refused (exit 5); one source per field.
 - A result field with an interval whose bounds are not numbers or are reversed: refused (exit 5).
 - `--markdown` without `--all`: refused as a usage error (exit 2).
+- A result file that cannot be read: exit 3; one that is not JSON or has the wrong schema: exit 5.
+- A `--results` path that is absolute or leaves the working folder (`..`): refused as a usage error (exit 2), so no
+  personal path reaches a card.
+- A redundancy partner that is not a registered metric (or is the card's own metric), or a correlation outside
+  [-1, 1]: refused (exit 5).
+- A verdict of `untested` inside a result file: refused (exit 5); `untested` means no result.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Every registered metric has exactly one card, available through `studio metrics card <id>|--all [--results <file>]...`; there
+- **FR-001**: Every registered metric has exactly one card, available through `studio metrics card <id>|--all
+  [--results <file>[,<file>...]]` (several files comma-separated in one value); there
   is no second card command and the MCP catalog and tooltip keep showing the same card text.
 - **FR-002**: A card holds the definition fields (formula, unit, scope, direction, unknown conditions, source), the
   validity record (construct, evidence status, reference, known failure modes, "diagnostic, not quality"), the relation
@@ -111,13 +118,15 @@ docs/lab/engineering/rounds/round6/metric-cards/.
 - **FR-003**: Result fields: per declared relation a verdict (`holds`, `fails` or `untested`); known-groups sensitivity
   and monotonicity verdicts (`supported`, `not_supported`, `undetermined` or `untested`) with estimate and interval when
   given; redundancy cluster and closest partners (with their correlation) or `untested`.
-- **FR-004**: A field other than `untested` exists only with a citation: the result file path (relative to the
-  repository), the file's sha256 and the experiment entry hash; a result file without an entry hash, with an unknown
+- **FR-004**: A field other than `untested` exists only with a citation: the result file path (as given, relative to the
+  working folder, which is the repository root; forward slashes), the file's sha256 and the experiment entry hash; a result file without an entry hash, with an unknown
   verdict word, an unregistered metric, a repeated metric or a second source for one field is refused (exit 5).
-- **FR-005**: No card states a quality reading; every card carries "diagnostic, not quality".
+- **FR-005**: No card states a quality reading; every card carries "diagnostic, not quality". A quality reading is
+  any of the whole words or phrases `better`, `worse`, `good`, `bad`, `quality score`, `higher quality`, `lower
+  quality` (any case) left after removing the negations `not a quality score` and `not quality`.
 - **FR-006**: Card output is deterministic: the same registry and result files give byte-identical JSON.
-- **FR-007**: `--markdown <folder>` (with `--all`) writes one page per metric and an index; a missing folder exits 3, an
-  existing page without `--overwrite` exits 7, `--markdown` without `--all` exits 2.
+- **FR-007**: `--markdown <folder>` (with `--all`) writes one page per metric (`<id>.md`) and an index (`index.md`); a missing folder exits 3, an
+  existing page without `--overwrite` exits 7 and writes nothing, `--markdown` without `--all` exits 2.
 - **FR-008**: The committed pages under docs/lab/engineering/rounds/round6/metric-cards/ equal a fresh rendering without
   result files.
 - **FR-009**: Offline only: zero outbound connections, no provider, 0 USD; the card data comes from the registry and
