@@ -246,6 +246,7 @@ exit code, log sha256, revision), the full Release ctest summary and the core-re
   leading-tone verdicts on polyphonic pad tracks before MG-874 item 2 (pop findings in the separate class
   `scope: "convention"`); C3 crossing always named with the D1 onset-count reading (`reading_d1: "onset_count"` in
   crossing evidence). The K2 scope-out is the explicit one the ruling asks for.
+- K9: /speckit-analyze ran 2 rounds: round 1 gave 1 HIGH (oracle disagreement handling undefined against label defects and reference defects) and 4 MEDIUM (privacy check, definitions-reading determinism, US2 scenario 4 scope, polyphonic songs), all remediated; round 2: 0 CRITICAL, 0 HIGH; remaining LOW: K6.
 - K5: Owner rule 2026-12-05: after research red-teams this spec (blind), every finding gets a written disposition in
   `specs/742-mg-742-located-voice-leading-checkers/redteam-dispositions.md` before merge (task T000 placeholder in
   tasks.md; the file is written when the red-team report arrives).
