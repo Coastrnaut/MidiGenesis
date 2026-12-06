@@ -1,113 +1,107 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Requested-form completion check, cap-hit counters and retry alignment
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-674-755-checks-and-bench` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/678-mg-678-requested-form-completion-check-cap-hit-counters/spec.md` (MG-678, R6-045)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Three Qt-free mg_core additions and one regression test. (1) `BudgetLedger` counts cap hits per call class (the
+request's MG-833 `role` label, `unlabelled` when empty) and dimension, with refused/approved, recorded by
+`BudgetedProvider::preflight` for every crossed dimension. (2) `precheckPlanBudget` (pure) and
+`BudgetedProvider::precheckPlan` compare a multi-call plan's worst case with the role's share
+ceil((limit - used) / roles) per limited dimension and refuse with `budget.plan_over_share`; nothing is sent.
+(3) `checkRequestedForm` in analysis (brief_adherence) compares a delivered song with the brief on sections, length and
+tempo through the MG-668 instrument's score rules after a normally ended plan. (4) `core.r6_cap_hits` also pins the
+merged retry rule (dde52f17): `ws::classifyFailure` and the budgeted provider resend only rate limits.
+`src/workspace/retry_policy.cpp` is not changed.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: ai/budget (BudgetedProvider, BudgetLedger, preflightEstimate), analysis/brief_adherence (MG-668 instrument), workspace/retry_policy (read-only for the regression), ai::ScriptedModelProvider (mock)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_cap_hits`, `core.r6_plan_budget_precheck`, `core.r6_requested_form` (mg_core_tests, every preset)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + test tools
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each test under 30 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic; no retry change
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 6 cap dimensions; 3 form fields
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I toolchain PASS; II offline deterministic core: mock providers, no I/O, PASS; III engines untouched PASS;
+  IV locks untouched PASS; V test-first: three named tests registered red first PASS; VI honest claims: counters are
+  counts, the form check reports adherence, not quality PASS; VII provenance/MIT PASS; privacy: labels and numbers only PASS.
+  Post-design re-check: PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+Contract: [contracts/budget-form.md](contracts/budget-form.md).
+
+### Cap-hit counters (`include/midigenesis/ai/budget.h`, `src/ai/budget.cpp`)
+
+- `struct CapHitCount { int hits = 0, refused = 0, approved = 0; }`; `inline constexpr const char* kUnlabelledCallClass = "unlabelled";`
+- `BudgetLedger::recordCapHit(const std::string& callClass, BudgetDimension d, bool approved)`;
+  `const std::map<std::string, std::map<std::string, CapHitCount>>& capHits() const`; `Json capHitsJson() const`.
+- In `BudgetedProvider::preflight`: for each crossed dimension, the approver's answer decides refused/approved; the
+  ledger records one hit per crossed dimension (an attempt refused on the first unapproved dimension still counts every
+  crossed dimension; approved ones count as approved). Pace waits are not cap hits.
+
+### Plan precheck
+
+- `struct PlanShareLine { BudgetDimension dimension; double limit, used, remaining, share, plan; bool over; }`;
+  `struct PlanPrecheck { int roles; int calls; std::vector<PlanShareLine> lines; bool admitted() const; std::string message() const; Json toJson() const; }`.
+- `Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& plan, int rolesSharing, const BudgetLimits&, const BudgetTotals& used, const PriceTable&, const std::string& model)`:
+  `budget.plan_invalid` when rolesSharing < 1; dimensions requests, input_tokens, output_tokens, total_tokens, cost
+  (when limited; cost uses preflightEstimate, an unknown cost on a cost limit is over); share = ceil(remaining / roles)
+  for counts, remaining / roles for cost.
+- `Status planPrecheckGate(const PlanPrecheck&)`: `budget.plan_over_share` naming the dimensions; nothing is sent.
+- `BudgetedProvider::precheckPlan(plan, rolesSharing)` uses its limits, ledger totals, prices and default model.
+
+### Requested form (`include/midigenesis/analysis/brief_adherence.h`, `src/analysis/brief_adherence.cpp`)
+
+- `Result<Json> scoreVsTargets(const AdherenceTargets&, const Composition&)` (the instrument's `score_vs_plan` with the
+  brief targets as plan; also used by the MG-674 re-check, replacing its private copy).
+- `struct FormField { std::string field, status, requested, delivered; }` (status `delivered | missing | not_stated`);
+  `struct RequestedForm { std::string status; std::string stopReason; std::vector<FormField> fields; Json toJson() const; }`
+  (status `complete | incomplete | not_checked`).
+- `Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally, std::string stopReason = {})`.
+
+### Tests (`tests/r6/budget/`)
+
+- `cap_hits_check.cpp`: BudgetedProvider over ScriptedModelProvider (ok replies with reported usage); request limit 2
+  with three `lead_composer` requests (1 hit refused); output limit crossed by `critic` with an allowing approver
+  (1 hit approved); unlabelled; no-cap attempts; JSON sorted keys; retry regression: for 500, 502, 503, 529 (Overloaded),
+  408/504/client timeout the scripted provider is called once and the failure returned; for 429 it is called twice
+  (retry) with the default policy; `ws::classifyFailure` gives ambiguous / paused and `decideRetryAction` ask_person / pause.
+- `plan_budget_precheck_check.cpp`: the five US2 scenarios; the scripted provider's call count stays 0.
+- `requested_form_check.cpp`: compiled 4-section song (32 bars, 100 BPM) and deliveries: complete; first two sections;
+  tempo 120; not ended normally; tempo not stated.
+
+## Assumptions
+
+- Call class = request role label (spec Assumptions); share rule = coordinator fair share per dimension.
+- The retry regression uses the shipped default policies; no retry code changes (FR-006).
+- Evidence: three test logs under `.autonomy/evidence/MG-678/`. Agents build Release only (B6).
+
+## Known issues
+
+- None yet.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/budget.h, src/ai/budget.cpp
+include/midigenesis/analysis/brief_adherence.h, src/analysis/brief_adherence.cpp
+src/orchestration/critique_iteration.cpp (uses scoreVsTargets)
+tests/r6/budget/{cap_hits_check,plan_budget_precheck_check,requested_form_check}.cpp, tests/core/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
