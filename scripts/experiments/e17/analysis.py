@@ -122,9 +122,10 @@ def analyze_args(plan, seed, mode, unhumanised=True):
     return ["analyze", "--all", "--input", plan, "--seed", seed, "--engine-mode", mode] + tail
 
 
-def smf_check_args(out):
-    """Read the snapshot SMF back: its scored-notes sha256 must equal the analysed realisation's."""
-    return ["analyze", "--all", "--input", out]
+def smf_check_args(out, seed):
+    """Read the snapshot SMF back: its scored-notes sha256 must equal the analysed realisation's. --seed is passed on
+    every call (research 85095cce8: an absent --seed means 1), although a recorded SMF input does not use it."""
+    return ["analyze", "--all", "--input", out, "--seed", seed]
 
 
 def realisation_ok(env, seed, need_unhumanised=True):
@@ -191,7 +192,7 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"{song}_{mode}_s{seed}.mid"
     calls = [snapshot_args(plan, seed, mode, str(out)), analyze_args(plan, seed, mode),
-             analyze_args(plan, seed, mode, unhumanised=False), smf_check_args(str(out))]
+             analyze_args(plan, seed, mode, unhumanised=False), smf_check_args(str(out), seed)]
     envs = []
     for args in calls:
         code, env = ctx.studio("release", "midigenesis_ws", args)
