@@ -1,0 +1,197 @@
+{
+  "batch": "MG-866-runs",
+  "mg": "MG-866",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted problem lines (HYGIENE, REGEN, SELFTEST, DIFF and FAIL lines; journey and studio cases through the R6-277 job driver, whose exit equals the check's for 0 and 1); full lines in .autonomy/evidence/MG-866/runs-parity.md; selftest_only: known-answers has no CTest of its own (its fixture checks run in governance.r6_repo_check_helpers, already recorded for self-test by R6-260), so its record sits outside checks[]",
+  "checks": [
+    {
+      "check": "journey-record-hygiene",
+      "tests": [
+        "governance.round5_journey_record_hygiene"
+      ],
+      "replaces": [
+        "tests/r6/hardening/check_journey_record_hygiene.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "planted-iso8601",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7f69488bdb684123"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7f69488bdb684123"
+          }
+        },
+        {
+          "case": "planted-absolute-path",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8f9631eef09e0169"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8f9631eef09e0169"
+          }
+        },
+        {
+          "case": "planted-uuid",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b1c89a0fefe32592"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b1c89a0fefe32592"
+          }
+        },
+        {
+          "case": "planted-oracle-byte-mismatch",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "73f7b0942febf2cb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "73f7b0942febf2cb"
+          }
+        }
+      ]
+    },
+    {
+      "check": "studio-cli",
+      "tests": [
+        "cli.r6_studio_core",
+        "cli.r6_studio_deterministic",
+        "cli.r6_studio_core_host_parity"
+      ],
+      "replaces": [
+        "tests/cli/studio/core/studio_cli_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-deterministic",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-parity",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        }
+      ]
+    }
+  ],
+  "selftest_only": [
+    {
+      "check": "known-answers",
+      "replaces": [
+        "tests/r6/hardening/derive_known_answers.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-groove",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "planted-wrong-expect-expressive",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "820a4d273f43f45f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "820a4d273f43f45f"
+          }
+        },
+        {
+          "case": "planted-wrong-expect-groove",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a14b53257134f43b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a14b53257134f43b"
+          }
+        }
+      ]
+    }
+  ]
+}

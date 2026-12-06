@@ -318,20 +318,8 @@ endif()
 # MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table:
 # mg_repo_check style-band-sources, tests/repo_check/batches/mg-866-claims.cmake (MG-866).
 
-# MG-658 (R6-251): direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
-# SC-005 (two oracle regenerations byte-identical); regenerates into its own temporary directories (no shared files),
-# the process journey only where midigenesis_ws is built. Offline: scripted mock providers only.
-if(Python3_FOUND)
-    set(_mg658_ws "")
-    if(TARGET midigenesis_ws)
-        set(_mg658_ws "$<TARGET_FILE:midigenesis_ws>")
-    endif()
-    add_test(NAME governance.round5_journey_record_hygiene
-        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/hardening/check_journey_record_hygiene.py"
-                --core-tests $<TARGET_FILE:mg_core_tests> --ws "${_mg658_ws}" --qt-bin "${MG_QT_BIN_DIR}")
-    set_tests_properties(governance.round5_journey_record_hygiene PROPERTIES
-        PASS_REGULAR_EXPRESSION "round5 journey record hygiene: OK" TIMEOUT 600)
-endif()
+# MG-658 (R6-251) governance.round5_journey_record_hygiene: mg_repo_check journey-record-hygiene,
+# tests/repo_check/batches/mg-866-runs.cmake (MG-866).
 
 # MG-841 (R6-265): `gate` workflow preset and cmake/gate.cmake (portable gate runner). cmake -P drivers on private
 # temporary repositories under the tests build directory; probe steps only, no product tree is configured or built.
