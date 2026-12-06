@@ -32,8 +32,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Docs: docs/cli/README.md one-line entry for `studio bench run`; evidence under .autonomy/evidence/MG-719/
-- [ ] T010 Run both named tests plus the catalog tests (core.r6_studio_catalog_schema, governance.r6_studio_catalog_docs, governance.r6_studio_catalog_covers_entries, cli.r6_studio_help_json, cli.r6_studio_catalog_sufficiency)
+- [x] T009 Docs: docs/cli/README.md one-line entry for `studio bench run`; evidence under .autonomy/evidence/MG-719/
+- [x] T010 Run both named tests plus the catalog tests (core.r6_studio_catalog_schema, governance.r6_studio_catalog_docs, governance.r6_studio_catalog_covers_entries, cli.r6_studio_help_json, cli.r6_studio_catalog_sufficiency)
 
 ## Dependencies
 

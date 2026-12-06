@@ -28,8 +28,8 @@
 ## Phase 5: Polish & cross-cutting
 
 - [X] T006 Re-run `cmake --preset windows-msvc-ninja`, build agent-ninja-release (build token), test-count check `ctest --preset agent-ninja-release -N -R "^(cli\.r6_ws_album_usage_verbs|core\.r6_metric_catalog_comment)"` = 2, run both tests
-- [ ] T007 Write evidence under .autonomy/evidence/MG-755/ (command, exit code, log sha256, revision) for both test logs
-- [ ] T008 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), full Release ctest after the final main merge (group run), final report (P9)
+- [x] T007 Write evidence under .autonomy/evidence/MG-755/ (command, exit code, log sha256, revision) for both test logs
+- [x] T008 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), full Release ctest after the final main merge (group run), final report (P9)
 
 ## Dependencies
 

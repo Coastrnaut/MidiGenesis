@@ -35,8 +35,8 @@
 ## Phase 6: Polish & cross-cutting
 
 - [X] T009 Build agent-ninja-release (build token), run the named tests plus `core.r6_recheck_gate` (shared helper), confirm 3 tests for the acceptance regex
-- [ ] T010 Write evidence under .autonomy/evidence/MG-678/ (command, exit code, log sha256, revision)
-- [ ] T011 Checklist count 0, full Release ctest after the final main merge (group run), final report (P9)
+- [x] T010 Write evidence under .autonomy/evidence/MG-678/ (command, exit code, log sha256, revision)
+- [x] T011 Checklist count 0, full Release ctest after the final main merge (group run), final report (P9)
 
 ## Dependencies
 

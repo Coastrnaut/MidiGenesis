@@ -36,8 +36,8 @@
 ## Phase 6: Polish & cross-cutting
 
 - [X] T010 Re-run `cmake --preset windows-msvc-ninja`, build agent-ninja-release (build token), test-count check (Total Tests: 3), run the named tests
-- [ ] T011 Write evidence under .autonomy/evidence/MG-674/ (command, exit code, log sha256, revision)
-- [ ] T012 Checklist count 0, full Release ctest after the final main merge (group run), final report (P9)
+- [x] T011 Write evidence under .autonomy/evidence/MG-674/ (command, exit code, log sha256, revision)
+- [x] T012 Checklist count 0, full Release ctest after the final main merge (group run), final report (P9)
 
 ## Dependencies
 
