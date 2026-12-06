@@ -541,3 +541,36 @@ Conditions:
   - Conclusion: no deviation-1 choice can have been informed by MG-760 output. The MG-760 author did know the frozen v1 definitions, which the design allows. Deviation 1 narrows the cadence classes, so it cannot favour MG-760. The closing metrics are by_construction for that arm.
   - Process note for the lead: at 08:50:54Z the slot-2 agent ran a bare `git stash -q` in a worktree. The stash stack is shared, so a tagged stash or a WIP commit should be used instead.
   - Remaining before MG-756 is recorded: the owner approves deviation 1 (with deviation 2 / MG-885), condition C1 (amendment in the same batch), and the gate. Research adds the E17 pre-run note on the post-start change once the owner approves.
+
+## MG-757 dispositions verified (2026-12-06, fix/mg-756-757-redteam head 5403c63e1)
+
+Source: `specs/757-mg-757-studio-theory-cli/redteam-dispositions.md` on that branch. Research read the handler
+(`src/cli/studio_theory.cpp` at 5403c63e1), the studio input path (`src/cli/studio_core.cpp:651-715`) and the tests
+(`tests/r6/theory/cli/theory_check_cli.cmake`, `theory_export_cli.cmake`). It did not rebuild or rerun the tests: the
+slot's full Release run and the batch gate are the evidence for test results.
+
+| id | disposition | verified |
+|---|---|---|
+| B1 | fixed | Export builds voices from `voicedPassageFromComposition` and writes `voice_order` "median_pitch" (`studio_theory.cpp:363-399,502`). The test compares names, order and ranges with the adapter on all 24 songs, requires at least one song whose pitch order differs from track order (`theory_export_cli.cmake:222-230,302`), and has two mutants: reversed order and range [0,127] (`:203-219`). |
+| B2 | fixed | Instrument ranges (`:388-395`), recomputed romans and sevenths, with `roman_unknown:<n>` when blank (`:411-443`). One key, or a `key_change` refusal; dorian/mixolydian give `key_mode_not_major_minor` and a null key (`:400-410`). Phrase ends are the chord-map checker's, filtered to chord onsets, with the remainder counted (`:445-456`). Refusals are `meter_not_4_4`, `ppq_not_480`, `voice_not_monophonic:<v>` and `zero_length_note:<v>`, and each also appears in `not_carried`. The product's off-grid scope appears as `product_out_of_scope:<cause>` (`:458-472`). The test asserts every `refused_because` reason is in `not_carried` (`theory_export_cli.cmake:241-257`). |
+| B3 | fixed | `theory check --notes FILE` goes through `voicedPassageFromNotes` (`studio_theory.cpp:219-225`). The test gives the 12 dev range positives exactly their finding (tick, subtype, voice) and the 12 hard negatives none, against the constructed truth and not the oracle (`theory_check_cli.cmake:262-299`). |
+| M1 | fixed | `songNotesSha256` covers every track's notes, so it does not depend on either side's voice-track choice (`studio_theory.cpp:86-97`); both commands emit it. Research checked the claim that the MGL compiler never humanises: `src/mgl` includes only `generators/math.h` and `engine_limits.h`, and no humanise or groove code is reachable from it. The compile seed is `seed.value_or(1)` (`studio_core.cpp:704`), the same value `realisation.seed` reports. Tested: same hash from check and export, and `--seed 2` gives a different hash (`theory_check_cli.cmake:234-247`); SMF with `--humanize off` exits 7. |
+| M2 | fixed | `family_outcomes`, `rule_outcomes` and an overall precedence of findings > refused > classified > clean > not_applicable (`studio_theory.cpp:144-168,231-309`). Cadence results are `classified`. |
+| M3 | fixed | Five outcome mutants and a baseline (`theory_check_cli.cmake:182-200`). The subset test runs on a song whose voice family evaluates. The `--notes` route is scored against constructed truth. Goldens are compared byte for byte. |
+| m1, m2, m4, m5 | fixed | `not_carried` lists the items. `bars` comes from the time map. Matching is on tick only. `checker_version` is recorded. |
+| m3 | fixed in part, rest rejected with reason | Accepted. Overlapping chords are dropped and named, and zero-length notes cause a refusal. Duplicate names remain visible in the list, and the reference refusing them is its documented behaviour. |
+| m6 | deferred: MG-885, MG-785 | Accepted. These are real ids, and the export reports `product_out_of_scope:<cause>` so the E17 runner can count it. |
+
+Result: no blocker or major is open, so MG-757 can be recorded after its batch gate. The checklists have 0 unchecked
+items.
+
+Notes, none blocking:
+- n1: `realisationOf` recognises an MGL plan only by the `.mgl` extension. An MGL plan given as `.json` is labelled
+  `recorded`, so `--humanize off` is refused for it. The error is conservative, because it never claims an unhumanised
+  realisation falsely. E17 and E51 use `.mgl`.
+- n2: the B1 voice oracle calls the same adapter as the export, so it proves parity and not correctness. The
+  reordered-count requirement and the mutants make it non-vacuous, which is what B1's acceptance test asked for.
+- n3: a passage with more than one key is refused (`key_change`) rather than exported per tick. B2's fix allowed this
+  option.
+- For E51 the export contract is now in place: the analysis counts refused, not-applicable and `product_out_of_scope`
+  cases per song and rule and keeps them out of kappa. That stays research's report, as in the B2 row.
