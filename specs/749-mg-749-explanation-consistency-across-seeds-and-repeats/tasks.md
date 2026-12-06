@@ -42,4 +42,4 @@ MVP = US1 (the measures E48 needs); US2 exposes them through the studio CLI.
 
 ## Phase 6: Convergence
 
-- [ ] T011 Name the core measurement output and the command's `result` member as byte-identical in spec.md FR-006 and SC-003, and say `result` (not stdout) in the cli.r6_critique_consistency comment in tests/cli/CMakeLists.txt (the envelope revision id of the song import is per run; the test already compares `result`) per FR-006 (partial)
+- [X] T011 Name the core measurement output and the command's `result` member as byte-identical in spec.md FR-006 and SC-003, and say `result` (not stdout) in the cli.r6_critique_consistency comment in tests/cli/CMakeLists.txt (the envelope revision id of the song import is per run; the test already compares `result`) per FR-006 (partial)

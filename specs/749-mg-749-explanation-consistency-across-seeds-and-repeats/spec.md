@@ -103,7 +103,8 @@ the 20261203 family), runs the three measures and prints them with an outcome.
   positional words and an input of no studio format are refused earlier by the studio's shared checks,
   `studio.usage.params` and `studio.usage.input_format`, also exit 2 with nothing run); an unreadable song file exits 3 (`studio.io.input`); compile errors exit 4 (`studio.parse.mgl`) or 5
   (`studio.validation.mgl`). Read-only.
-- **FR-006**: Output MUST be byte-identical for the same inputs (no clock, path or machine data).
+- **FR-006**: The core measurement output and the command's `result` member MUST be byte-identical for the same inputs
+  (no clock, path or machine data; the envelope's revision id of the song import is per run).
 - **FR-007**: A flip is reported as a property of the typicality design (song-median normalisation), not as a defect.
 - **FR-008**: Offline only: zero outbound connections, 0 USD; Qt-free core.
 - **FR-009**: Evidence: the two test logs and the constructed fixtures `tests/r6/critique/consistency/fixtures.json`.
@@ -121,7 +122,7 @@ the 20261203 family), runs the three measures and prints them with an outcome.
 
 - **SC-001**: Repeat identity holds on 100% of fixture songs.
 - **SC-002**: The flip and unchanged-slice counts equal the constructed values on 100% of constructed pairs.
-- **SC-003**: Two runs give byte-identical output.
+- **SC-003**: Two runs give a byte-identical core measurement output and command `result`.
 - **SC-004**: Mock results report label `mock` and cost 0 in every run.
 - **SC-005**: `ctest --preset windows-msvc-release -R "^(core\.r6_critique_consistency|cli\.r6_critique_consistency)"`
   passes (2 tests).
