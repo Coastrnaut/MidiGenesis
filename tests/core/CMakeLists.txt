@@ -151,6 +151,20 @@ mg_apply_flags(r6_theory_voice_consistency_check)
 add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
 set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
+# core.r6_theory_voice_checkers: definitions reading on the worked examples, the development-split rule and cadence
+# passages, micro-cases, song adapter, refusals and scope; the MG-728 reference `check` command is the black-box oracle
+# (required: without Python the test prints oracle=skipped and fails).
+find_package(Python3 3.10 COMPONENTS Interpreter)
+mg_test_program(mg_core_tests r6_theory_voice_checkers_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_checkers_check.cpp)
+target_link_libraries(r6_theory_voice_checkers_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_voice_checkers_check)
+set(_mg742_oracle_args)
+if(Python3_EXECUTABLE)
+    set(_mg742_oracle_args --python "${Python3_EXECUTABLE}" --reference "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py")
+endif()
+add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voice_checkers_check
+         "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_mg742_oracle_args})
+set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
