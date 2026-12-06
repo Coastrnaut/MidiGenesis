@@ -256,7 +256,14 @@ Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& c
             return err("ws.consent.store_io", "the consent store cannot be written");
         }
     }
-    fs::rename(tmp, path_, ec);
+    // A reader (or a scanner) may hold the store open for a moment; the replace is retried within the lock wait.
+    const auto deadline = std::chrono::steady_clock::now() + options_.lockWait;
+    for (;;) {
+        ec.clear();
+        fs::rename(tmp, path_, ec);
+        if (!ec || std::chrono::steady_clock::now() >= deadline) break;
+        std::this_thread::sleep_for(options_.lockStep);
+    }
     if (ec) {
         std::error_code ignored;
         fs::remove(tmp, ignored);

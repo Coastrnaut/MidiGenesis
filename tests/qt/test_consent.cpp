@@ -150,6 +150,7 @@ void TestConsent::persistentGrantSurvivesAndRevokes() {
     QFile f(again.storePath());  // MG-896: persistent grants live in the shared consent store beside the settings file
     QVERIFY(f.open(QIODevice::ReadOnly));
     QVERIFY(!f.readAll().contains("test-key-not-real"));  // consent records hold no secrets
+    f.close();  // a reader holding the store open would block the atomic replace on Windows
     again.revoke(cr);
     QCOMPARE(again.grantFor(cr), ConsentScope::None);
     ConsentStore third(d.filePath("s.ini"));
