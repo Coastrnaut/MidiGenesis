@@ -81,8 +81,9 @@ across specifications.
 - A frozen estimate of exactly zero: no sign; the primary is listed with share `not_estimable`.
 - Recorded LLM data: technical failures counted as failures (intention-to-treat) is one level of the exclusions
   dimension, per protocol the other; the data stay as recorded with model and date.
-- A specification whose test cannot be computed on the table (too few units): counted as `not_computable`, excluded
-  from the share's denominator and counted in the result.
+- A specification whose estimate cannot be computed on the table (too few units): counted as `not_estimable` in the
+  result; it stays in the share's denominator and does not agree in sign (the validated specification curve's rule,
+  MG-714), so an incomputable specification can never make a primary look robust.
 
 ## Requirements *(mandatory)*
 
