@@ -1,131 +1,80 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Claims-code alignment: usage text and header comment
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-674-755-checks-and-bench`
 
-**Created**: [DATE]
+**Created**: 2026-12-05
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-755 (R6-248), preamble S1. Claims-code alignment: usage text and header comment. Why: theme T32 (Claims-code alignment); informs paper reasons C18-R1, C13-R1 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: Behaviour: usage text and header comments list what the code implements. Acceptance scenarios: the top-level usage lists every album verb the command implements (compared with albumUsage by a CLI test); the analysis.h comment states the catalogue size that a core test asserts and names the metric registry; tests named here pass. Failure that must be detectable: A usage list omits an implemented verb, or the comment's count differs from the tested size. Any of these means not done."
+
+**Ledger scope**: Two small code statements disagree with the code: the top-level `midigenesis_ws` usage lists album verbs without `metrics`, which the album command implements and the album usage lists (RP-168 N9); the public analysis header comment says the named metric catalogue has at least 30 metrics, while it has 39 and the metric registry holds the rest (RP-168 N10). Fix both and pin them with tests. Acceptance: `ctest --preset windows-msvc-release -R "^(cli\.r6_ws_album_usage_verbs|core\.r6_metric_catalog_comment)"` passes. Predecessors MG-644, MG-651, MG-652 (all pass).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The top-level usage lists every album verb (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person or agent runs `midigenesis_ws` with no arguments (or `--help`) to learn the commands. The album line of that top-level usage must name every album verb the `album` command accepts, so nobody concludes that `album metrics` does not exist.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: The paper (C18-R1) cites the CLI surface; a usage line that hides an implemented verb is a claims-code mismatch (RP-168 N9).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `cli.r6_ws_album_usage_verbs` runs the built `midigenesis_ws`, reads the verbs of the top-level album line and the verbs of `midigenesis_ws album` (the album usage), and compares the two sets.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the built `midigenesis_ws`, **When** the test reads the top-level usage, **Then** its album line lists exactly the verbs of the album usage (show, set, add-track, sequence, check, metrics, history, export), in any order, and the test prints both lists.
+2. **Given** a top-level album line that omits one verb the album usage lists (negative case, checked by the test's own comparison on a doctored copy of the text), **When** the comparison runs, **Then** it reports the missing verb by name and fails.
+3. **Given** the album usage, **When** the test runs each listed verb with `--help`, **Then** every verb is accepted by the command (exit 0), so the album usage itself lists only implemented verbs.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The analysis header comment states the true catalogue size (Priority: P1)
 
-[Describe this user journey in plain language]
+A reader of the public analysis header learns how many named metrics the catalogue holds and where the other metrics live. The comment must state the exact size of the named catalogue and name the metric registry.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The paper (C13-R1) counts metrics; a header that says "at least 30" when there are 39 understates the catalogue and hides the registry (RP-168 N10).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_metric_catalog_comment` reads the header comment, extracts the stated number and the registry name, and compares the number with the catalogue size at run time.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the public analysis header, **When** the test reads the comment on the catalogue declaration, **Then** it finds one stated count equal to the size of the named catalogue (39 today) and the words "metric registry" naming where the other metrics live.
+2. **Given** a comment whose count differs from the catalogue size (negative case, checked on a doctored copy of the comment text), **When** the comparison runs, **Then** it fails naming both numbers.
+3. **Given** a comment without a number or without the registry name (negative case on doctored text), **When** the test runs, **Then** it fails naming what is missing.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The usage lines are free text: the test parses verbs from the album line by the `album verb|verb|...` form of the top-level usage and from the `midigenesis_ws album <verb>` lines of the album usage; a change of either format breaks the test loudly (no silent pass on zero verbs: zero parsed verbs is a failure).
+- The catalogue grows later: the comment and the test move together; the test reads the number from the comment, it does not hard-code 39.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The top-level `midigenesis_ws` usage MUST list every album verb that the album usage lists, including `metrics`.
+- **FR-002**: The test `cli.r6_ws_album_usage_verbs` MUST compare the verb set of the top-level album line with the verb set of the album usage, fail on any difference or on an empty set, and print both sets.
+- **FR-003**: The same test MUST run `midigenesis_ws album <verb> --help` for every verb of the album usage and require exit 0 for each.
+- **FR-004**: The comment on the named metric catalogue declaration in the public analysis header MUST state its exact size as one number and name the metric registry as the home of the other metrics.
+- **FR-005**: The test `core.r6_metric_catalog_comment` MUST read the header text, extract the stated number, compare it with the catalogue size, require the registry name, and fail naming the mismatch; the test checks its own comparison on doctored copies (wrong count, missing number, missing registry name).
+- **FR-006**: No behaviour changes: no command, option, exit code or metric changes; only the usage text, one comment and two tests. The core stays Qt-free; offline only, zero outbound connections.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Top-level usage**: the text `midigenesis_ws` prints with no arguments.
+- **Album usage**: the text `midigenesis_ws album` prints with no verb.
+- **Named metric catalogue**: the public list of named metrics; the **metric registry** holds every registered metric including later families.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The verb sets of the two usage texts are equal (8 verbs today) and every listed verb is accepted by the command.
+- **SC-002**: The header comment's number equals the catalogue size (39 today) and the comment names the metric registry.
+- **SC-003**: Each doctored negative case (missing verb, wrong count, missing number, missing registry name) is reported as a failure by the tests' own self-checks.
+- **SC-004**: Both named tests pass in the Release suite; no other test changes result.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The album usage is the reference list of implemented verbs (each listed verb is also exercised with `--help`).
+- Evidence: the two test logs (command, exit code, log sha256, revision) under `.autonomy/evidence/MG-755/`.
+- Offline only, zero outbound connections, 0 USD.
