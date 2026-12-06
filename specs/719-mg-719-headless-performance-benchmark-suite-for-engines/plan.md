@@ -112,3 +112,6 @@ tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt
 docs/lab/engineering/rounds/round6/bench/{schema.md, bench-report.schema.json}
 docs/lab/reference/cli/command-catalog.md (regenerated)
 ```
+
+- Analyze 2026-12-05: 0 CRITICAL/HIGH; FR-001 T004/T005, FR-002 T005, FR-003 T004, FR-004 T004/T007, FR-005 T007,
+  FR-006 T006, FR-007 T004/T006, FR-008 T002/T008, FR-009 T004/T007; SC-001..SC-005 covered by T003/T008/T010.
