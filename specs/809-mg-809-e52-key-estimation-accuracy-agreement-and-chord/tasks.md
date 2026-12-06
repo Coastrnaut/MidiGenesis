@@ -5,20 +5,20 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Freeze check: `python -I scripts/experiments/freeze.py --check` passes with E52's entry sha256 2d4cbe11...9e06 unchanged (no entry edit)
-- [ ] T002 Allow tests/r6/e52/ in tools/repo_check/checks/no_python_tooling.cpp (Permanent, "tests of the E52 analysis in scripts/experiments/")
+- [X] T001 Freeze check: `python -I scripts/experiments/freeze.py --check` passes with E52's entry sha256 2d4cbe11...9e06 unchanged (no entry edit)
+- [X] T002 Allow tests/r6/e52/ in tools/repo_check/checks/no_python_tooling.cpp (Permanent, "tests of the E52 analysis in scripts/experiments/")
 
 ## Phase 2: Tests first (US1, US2)
 
-- [ ] T003 [US1] Write tests/r6/e52/test_e52.py: simulated studio CLI (`theory key --input`, catalog) over the dev key and contradiction passages; planted outcomes: perfect product (accuracy 1, Wilson from counts, p = exact upper tail at 0.90), low notes_only accuracy (not support, reason names accuracy), missing command (not_estimable); frozen settings; no network/process imports in the analysis
-- [ ] T004 [US2] Add to tests/r6/e52/test_e52.py: chord-following shipped (rate 1 vs notes_only 0, McNemar secondary p < 0.05), chord-following notes_only (contrary), AS refused (coverage lists it, probed once), multi-category kappa on a hand-computed table, raw p only (runner `validate` accepts the result)
-- [ ] T005 [US1] Register CTest research.r6_e52 in tests/r6/experiments.cmake (PASS_REGULAR_EXPRESSION "r6_e52: OK", TIMEOUT 600)
+- [X] T003 [US1] Write tests/r6/e52/test_e52.py: simulated studio CLI (`theory key --input`, catalog) over the dev key and contradiction passages; planted outcomes: perfect product (accuracy 1, Wilson from counts, p = exact upper tail at 0.90), low notes_only accuracy (not support, reason names accuracy), missing command (not_estimable); frozen settings; no network/process imports in the analysis
+- [X] T004 [US2] Add to tests/r6/e52/test_e52.py: chord-following shipped (rate 1 vs notes_only 0, McNemar secondary p < 0.05), chord-following notes_only (contrary), AS refused (coverage lists it, probed once), multi-category kappa on a hand-computed table, raw p only (runner `validate` accepts the result)
+- [X] T005 [US1] Register CTest research.r6_e52 in tests/r6/experiments.cmake (PASS_REGULAR_EXPRESSION "r6_e52: OK", TIMEOUT 600)
 
 ## Phase 3: Implementation (US1, US2)
 
-- [ ] T006 [US1] scripts/experiments/e52/analysis.py: materialisation (SPLIT "test": `validity.make_item` for key and contradiction items + group hash check; "dev" for tests), estimator calls through ctx.studio, correctness (section 12), primary (Wilson, seed-cluster bootstrap, exact binomial raw p, MDE), outcome mapping (spec FR-004)
-- [ ] T007 [US2] scripts/experiments/e52/analysis.py: reference and baseline in-process, accuracy per class x length x estimator (K4 tonic-only), partial credit, chord-following with Wilson, kappa (25 categories, seed-cluster bootstrap), McNemar secondaries with ids E52.secondary.*, per-passage.jsonl
-- [ ] T008 [US1] Dry run of the real entry on a planted root with the slot binaries in tests/r6/e52/test_e52.py (bounded to a few passages per class; never of record), skip line when midigenesis_ws is absent
+- [X] T006 [US1] scripts/experiments/e52/analysis.py: materialisation (SPLIT "test": `validity.make_item` for key and contradiction items + group hash check; "dev" for tests), estimator calls through ctx.studio, correctness (section 12), primary (Wilson, seed-cluster bootstrap, exact binomial raw p, MDE), outcome mapping (spec FR-004)
+- [X] T007 [US2] scripts/experiments/e52/analysis.py: reference and baseline in-process, accuracy per class x length x estimator (K4 tonic-only), partial credit, chord-following with Wilson, kappa (25 categories, seed-cluster bootstrap), McNemar secondaries with ids E52.secondary.*, per-passage.jsonl
+- [X] T008 [US1] Dry run of the real entry on a planted root with the slot binaries in tests/r6/e52/test_e52.py (bounded to a few passages per class; never of record), skip line when midigenesis_ws is absent
 
 ## Phase 4: Verification
 
