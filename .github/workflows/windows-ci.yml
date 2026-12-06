@@ -106,9 +106,11 @@ jobs:
         run: cmake --preset windows-msvc-core-vs2022
       - name: Build Debug core (compile check; core tests run on the Release core in local gates)
         run: cmake --build --preset windows-msvc-core-vs2022-debug -j 4
+  # 180 minutes (lead 2026-12-06): after large merges the sccache-miss Release build alone took 1 h 40 min, and the
+  # 23-minute test step then crossed the old 120-minute limit; every run from 08c1dddc6 to 6fc003613 was cancelled.
   build-test:
     runs-on: windows-2022
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       MIDIGENESIS_SCCACHE: 'ON'
       SCCACHE_GHA_ENABLED: 'true'
