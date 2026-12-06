@@ -74,6 +74,15 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_theory_definitions_frozen PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory definitions frozen: OK" TIMEOUT 300)
     add_test(NAME governance.r6_theory_fixtures_manifest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" theory check --self-test)
     set_tests_properties(governance.r6_theory_fixtures_manifest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory fixtures manifest: OK" TIMEOUT 900)
+    # MG-713 (R6-141): deterministic brief paraphrases (tests/r6/metamorphic/briefs): byte-identical regeneration and
+    # manifest, sidecar targets kept and the mention audit clean, one Bhagat-Hovy class per template with every excluded
+    # class listed in the README; each with planted-defect self-tests. Read-only.
+    add_test(NAME governance.r6_paraphrase_set COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" paraphrase check-set --self-test)
+    set_tests_properties(governance.r6_paraphrase_set PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "paraphrase set: OK" TIMEOUT 300)
+    add_test(NAME governance.r6_paraphrase_targets COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" paraphrase check-targets --self-test)
+    set_tests_properties(governance.r6_paraphrase_targets PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "paraphrase targets: OK" TIMEOUT 300)
+    add_test(NAME governance.r6_paraphrase_typology COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" paraphrase check-typology --self-test)
+    set_tests_properties(governance.r6_paraphrase_typology PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "paraphrase typology: OK" TIMEOUT 300)
     # MG-664 (R6-220): recorded-plan corpus loader (single reader of recorded LLM data): planted duplicate, conflicting
     # duplicate, hash mismatch and unknown source on a fixture tree; frozen prompt attribute sidecars; single-reader scan
     add_test(NAME governance.r6_corpus_loader COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/test_corpus_loader.py")

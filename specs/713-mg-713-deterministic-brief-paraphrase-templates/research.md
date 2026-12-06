@@ -27,7 +27,7 @@
 | fw_key_of | function_word_variation | key | `in C major` -> `in the key of C major` |
 | vn_length | verb_noun_conversion | length | `should last 44 bars` -> `should have a length of 44 bars`; `lasting`, `running`, `run` likewise |
 | syn_bar_numerals | synonym_substitution | length, sections | `8 bars`, `4-bar` -> `eight bars`, `four-bar` |
-| syn_lex_* | synonym_substitution | none | song -> track, piece -> composition, melody -> tune, gentle -> soft, relaxed -> easygoing, calm -> peaceful, hip-hop -> hip hop |
+| syn_lex_* | synonym_substitution | none | song -> track, piece -> composition, melody -> tune, gentle -> soft, relaxed -> laid-back, calm -> peaceful, hip-hop -> hip hop |
 | fw_filler | function_word_variation | none | prefix `Here is my brief. ` |
 | voice_passive | change_of_voice | none | `Write a X.` -> `A X is to be written.`; `Keep it ...` -> `It should be kept ...` |
 

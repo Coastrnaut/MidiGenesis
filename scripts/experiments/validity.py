@@ -6,6 +6,8 @@
     python -I scripts/experiments/validity.py theory check [--self-test]   (CTest governance.r6_theory_fixtures_manifest)
     python -I scripts/experiments/validity.py theory check-definitions [--self-test]
                                                                             (CTest governance.r6_theory_definitions_frozen)
+    python -I scripts/experiments/validity.py paraphrase write | check-set | check-targets | check-typology [--self-test]
+        (MG-713: deterministic brief paraphrases; CTests governance.r6_paraphrase_set|targets|typology)
 
 The rules are defined in docs/lab/engineering/rounds/round6/contracts/theory-definitions.md (frozen; its sha256 is in
 tests/r6/theory/fixtures/manifest.json) and the fixtures in theory-fixtures.md beside it. How a passage is made:
@@ -26,6 +28,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -2038,6 +2041,365 @@ def check_definitions(self_test):
 
 # ---------------------------------------------------------------- command line
 
+# ---------------------------------------------------------------- MG-713 (R6-141): deterministic brief paraphrases
+#
+# Each of the 24 R6-004 briefs gets 10 paraphrases made by 1 to 3 rewrite templates (no model). Every template carries
+# exactly one class of the quasi-paraphrase typology of Bhagat and Hovy 2013 (doi:10.1162/coli_a_00166), limited to
+# classes that keep every explicit target. The templates were written from the typology and the brief sidecar fields
+# only; no parser source was read. The audit below compares canonical mentions (numbers, metres, keys, genre and
+# section words) and never calls a parser. Files: tests/r6/metamorphic/briefs/ (README lists every excluded class).
+
+PARA_DIR = "tests/r6/metamorphic/briefs"
+PARA_BRIEFS = "tests/fixtures/r6/main/briefs"
+PARA_SIDECARS = "tests/fixtures/r6/main/sidecars"
+PARA_VERSION = 1
+PARA_PER_BRIEF = 10
+BH_CLASSES = [
+    "synonym_substitution", "antonym_substitution", "converse_substitution", "change_of_voice", "change_of_person",
+    "pronoun_coreferent_substitution", "repetition_ellipsis", "function_word_variation", "actor_action_substitution",
+    "verb_semantic_role_noun_substitution", "manipulator_device_substitution", "general_specific_substitution",
+    "metaphor_substitution", "part_whole_substitution", "verb_noun_conversion", "verb_adjective_conversion",
+    "verb_adverb_conversion", "noun_adjective_conversion", "verb_preposition_noun_substitution", "change_of_tense",
+    "change_of_aspect", "change_of_modality", "semantic_implication", "approximate_numerical_equivalences",
+    "external_knowledge"]
+USED_CLASSES = ["synonym_substitution", "function_word_variation", "change_of_voice", "verb_noun_conversion"]
+UNTYPED_SCOPE_FORMS = ["clause_and_constraint_reorder"]
+
+_ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+         "seventeen eighteen nineteen").split()
+_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+
+
+def number_words(n):
+    """English words for 0..200 (no 'and'): 124 -> one hundred twenty-four."""
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("-" + _ONES[n % 10] if n % 10 else "")
+    if n == 200:
+        return "two hundred"
+    return "one hundred" + (" " + number_words(n % 100) if n % 100 else "")
+
+
+_WORD_VALUES = {number_words(n): n for n in range(201)}
+_NUM_WORDS_RE = re.compile(r"\b(" + "|".join(sorted(_WORD_VALUES, key=len, reverse=True)) + r")\b", re.I)
+METRE_FORMS = {"4/4": ["4/4", "four-four time", "common time", "four beats to the bar", "four beats per bar"],
+               "3/4": ["3/4", "three-four time", "three beats to the bar", "three beats per bar"],
+               "6/8": ["6/8", "six-eight time"]}
+_METRE_WORDS = {"4/4": "four-four time", "3/4": "three-four time", "6/8": "six-eight time"}
+_KEY_RE = re.compile(r"\b([A-G])(#|b|-sharp| sharp|-flat| flat)?(m\b| (?:major|minor|dorian|mixolydian)\b)")
+_ACC_SWAP = {"#": "-sharp", "-sharp": "#", " sharp": "#", "b": "-flat", "-flat": "b", " flat": "b"}
+GENRE_WORDS = ["pop", "rock", "jazz", "folk", "ambient", "house", "hip-hop", "chamber"]
+SECTION_WORDS = ["intro", "verse", "chorus", "outro", "refrain", "head", "solo", "hook", "break", "drift", "bloom",
+                 "groove", "exposition", "episode", "return", "coda", "bridge"]
+LEXICON = [("song", "track"), ("piece", "composition"), ("melody", "tune"), ("gentle", "soft"),
+           ("relaxed", "laid-back"), ("calm", "peaceful"), ("hip-hop", "hip hop")]
+
+
+def _cap_like(src, rep):
+    return rep[:1].upper() + rep[1:] if src[:1].isupper() else rep
+
+
+def _tempo_unit_re(v):
+    return re.compile(r"(?<!tempo )(?<!of )\b%d ?(BPM|bpm|beats per minute)\b" % v)
+
+
+def t_tempo_words(text, sc):
+    v = sc["tempo_bpm"]["value"]
+    return _tempo_unit_re(v).sub(number_words(v) + " beats per minute", text)
+
+
+def t_tempo_unit(text, sc):
+    v = sc["tempo_bpm"]["value"]
+    text = re.sub(r"\b%d ?(BPM|bpm|beats per minute)\b" % v,
+                  lambda m: "%d BPM" % v if m.group(1) == "beats per minute" else "%d beats per minute" % v, text)
+    return re.sub(r"\b([Tt])empo %d\b(?! ?(BPM|bpm|beats))" % v, "%d BPM" % v, text)
+
+
+def t_tempo_of(text, sc):
+    return _tempo_unit_re(sc["tempo_bpm"]["value"]).sub(lambda m: "a tempo of " + m.group(0), text)
+
+
+def t_metre(text, sc):
+    value = sc["metre"]["value"]
+    for form in sorted(METRE_FORMS.get(value, []), key=len, reverse=True):
+        rep = _METRE_WORDS[value] if form == value else value
+        text = re.sub(r"(?<![\w/])" + re.escape(form) + r"(?![\w/])", lambda m: _cap_like(m.group(0), rep), text, flags=re.I)
+    return text
+
+
+def t_key_of(text, sc):
+    return re.sub(r"\bin (" + _KEY_RE.pattern[2:] + ")", r"in the key of \1", text)
+
+
+def t_key_spelling(text, sc):
+    return _KEY_RE.sub(lambda m: m.group(1) + _ACC_SWAP.get(m.group(2) or "", m.group(2) or "") + m.group(3), text)
+
+
+def t_length_noun(text, sc):
+    text = re.sub(r"\bshould (?:last|run) (\d+) bars\b", r"should have a length of \1 bars", text)
+    return re.sub(r"\b(?:lasting|running) (\d+) bars\b", r"with a length of \1 bars", text)
+
+
+def t_bar_numerals(text, sc):
+    return re.sub(r"\b(\d+)(-bar\b| bars\b)", lambda m: (number_words(int(m.group(1))) if int(m.group(1)) <= 200
+                                                         else m.group(1)) + m.group(2), text)
+
+
+def t_filler(text, sc):
+    return "Here is my brief. " + text
+
+
+_PARTICIPLE = {"Write": "written", "Compose": "composed", "Make": "made"}
+
+
+def t_voice(text, sc):
+    text = re.sub(r"(^|(?<=[.?!] ))(Write|Compose|Make) (a|an) ([^.]*)\.",
+                  lambda m: "%s %s is to be %s." % (m.group(3).capitalize(), m.group(4), _PARTICIPLE[m.group(2)]), text)
+    return re.sub(r"(^|(?<=[.?!] ))Keep (it|the whole thing|dynamics) ",
+                  lambda m: m.group(2)[:1].upper() + m.group(2)[1:] + " should be kept ", text)
+
+
+def _lex(a, b):
+    return lambda text, sc: re.sub(r"\b" + re.escape(a) + r"\b", lambda m: _cap_like(m.group(0), b), text, flags=re.I)
+
+
+# Application order is table order. Field = the target the template touches (none: no target). Group: at most one
+# template of a group per paraphrase (the tempo templates rewrite the same span).
+PARA_TEMPLATES = (
+    [{"id": "fw_filler", "cls": "function_word_variation", "field": "none", "group": None, "fn": t_filler}] +
+    [{"id": "syn_lex_" + a.replace("-", "_"), "cls": "synonym_substitution", "field": "none", "group": None,
+      "fn": _lex(a, b)} for a, b in LEXICON] +
+    [{"id": "syn_tempo_words", "cls": "synonym_substitution", "field": "tempo", "group": "tempo", "fn": t_tempo_words},
+     {"id": "syn_tempo_unit", "cls": "synonym_substitution", "field": "tempo", "group": "tempo", "fn": t_tempo_unit},
+     {"id": "fw_tempo_of", "cls": "function_word_variation", "field": "tempo", "group": "tempo", "fn": t_tempo_of},
+     {"id": "syn_metre", "cls": "synonym_substitution", "field": "metre", "group": None, "fn": t_metre},
+     {"id": "fw_key_of", "cls": "function_word_variation", "field": "key", "group": None, "fn": t_key_of},
+     {"id": "syn_key_spelling", "cls": "synonym_substitution", "field": "key", "group": None, "fn": t_key_spelling},
+     {"id": "vn_length", "cls": "verb_noun_conversion", "field": "length", "group": None, "fn": t_length_noun},
+     {"id": "syn_bar_numerals", "cls": "synonym_substitution", "field": "length, sections", "group": None,
+      "fn": t_bar_numerals},
+     {"id": "voice_passive", "cls": "change_of_voice", "field": "none", "group": None, "fn": t_voice}])
+
+
+def mentions(text):
+    """Canonical explicit mentions of a brief text, as a sorted list of tokens (the audit compares these)."""
+    out, t = [], text
+    for value, forms in METRE_FORMS.items():
+        for form in sorted(forms, key=len, reverse=True):
+            pat = re.compile(r"(?<![\w/])" + re.escape(form) + r"(?![\w/])", re.I)
+            out += ["metre:" + value] * len(pat.findall(t))
+            t = pat.sub(" ", t)
+    for m in _KEY_RE.finditer(t):
+        acc = {"#": "#", "-sharp": "#", " sharp": "#", "b": "b", "-flat": "b", " flat": "b"}.get(m.group(2) or "", "")
+        out.append("key:%s%s %s" % (m.group(1), acc, "minor" if m.group(3) == "m" else m.group(3).strip()))
+    t = _KEY_RE.sub(" ", t)
+    out += ["num:%d" % _WORD_VALUES[m.group(1).lower()] for m in _NUM_WORDS_RE.finditer(t)]
+    out += ["num:" + d for d in re.findall(r"\b\d+\b", t)]
+    low = t.lower().replace("hip hop", "hip-hop")
+    for w in GENRE_WORDS:
+        out += ["genre:" + w] * len(re.findall(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", low))
+    for w in SECTION_WORDS:
+        out += ["section:" + w] * len(re.findall(r"\b" + w + r"\b", low))
+    return sorted(out)
+
+
+def audit_paraphrase(original, text, sidecar, targets):
+    """Problems of one paraphrase: targets changed, or an explicit constraint dropped, added or changed."""
+    probs = []
+    if targets != sidecar:
+        probs.append("targets differ from the sidecar")
+    if text == original:
+        probs.append("text equals the original")
+    a, b = mentions(original), mentions(text)
+    if a != b:
+        lost = sorted(set(a) - set(b)) or ["(counts)"]
+        new = sorted(set(b) - set(a)) or ["(counts)"]
+        probs.append("explicit mentions differ: lost %s, added %s" % (",".join(lost), ",".join(new)))
+    v = sidecar["tempo_bpm"]["value"]
+    tempo = re.compile(r"\b(%d|%s) ?(BPM|bpm|beats per minute)\b|\btempo (of )?%d\b" % (v, re.escape(number_words(v)), v), re.I)
+    if sidecar["tempo_bpm"].get("stated_in_text") and not tempo.search(text):
+        probs.append("tempo %d no longer stated" % v)
+    return probs
+
+
+def read_lf(path):
+    return Path(path).read_bytes().replace(b"\r\n", b"\n")
+
+
+def brief_text(path):
+    lines = read_lf(path).decode("utf-8").split("\n")
+    return "\n".join(lines[1:]).strip()
+
+
+def paraphrase_brief(num):
+    bid = "main-%02d" % num
+    src, side = "%s/%s.md" % (PARA_BRIEFS, bid), "%s/%s.targets.json" % (PARA_SIDECARS, bid)
+    original = brief_text(REPO / src)
+    sidecar = json.loads(read_lf(REPO / side).decode("utf-8"))
+    seed = SEED_FAMILY * 1000 + num
+    rng = RandomStream(seed)
+    usable = [t for t in PARA_TEMPLATES if t["fn"](original, sidecar) != original]
+    out, seen, draw = [], {original}, 0
+    while len(out) < PARA_PER_BRIEF:
+        draw += 1
+        if draw > 2000:
+            raise RuntimeError("%s: only %d distinct paraphrases from %d templates" % (bid, len(out), len(usable)))
+        k = rng.range(1, min(3, len(usable)))
+        chosen = sorted(shuffled(rng, range(len(usable)))[:k])
+        tpls = [usable[i] for i in chosen]
+        groups = [t["group"] for t in tpls if t["group"]]
+        if len(groups) != len(set(groups)):
+            continue
+        text, ok = original, True
+        for t in tpls:
+            new = t["fn"](text, sidecar)
+            ok, text = ok and new != text, new
+        if not ok or text in seen:
+            continue
+        seen.add(text)
+        out.append({"id": "%s-p%02d" % (bid, len(out) + 1), "draw": draw, "text": text, "targets": sidecar,
+                    "templates": [{"id": t["id"], "class": t["cls"]} for t in tpls]})
+    return {"schema": "midigenesis.r6.paraphrase_set.v1", "brief_id": bid, "source": src,
+            "source_sha256": sha256(read_lf(REPO / src)), "sidecar": side, "seed": seed, "original": original,
+            "generator_version": PARA_VERSION, "paraphrases": out}
+
+
+def para_files():
+    """{file name: LF bytes} of the 24 brief files and the manifest (the manifest hashes the committed README)."""
+    files = {}
+    for num in range(1, 25):
+        doc = paraphrase_brief(num)
+        files[doc["brief_id"] + ".json"] = (json.dumps(doc, sort_keys=True, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+    hashes = {n: sha256(b) for n, b in files.items()}
+    hashes["README.md"] = sha256(read_lf(REPO / PARA_DIR / "README.md"))
+    manifest = {"schema": "midigenesis.r6.paraphrase_manifest.v1", "generator": GENERATOR,
+                "generator_version": PARA_VERSION, "count": 24 * PARA_PER_BRIEF, "files": hashes,
+                "set_sha256": sha256("".join("%s %s\n" % kv for kv in sorted(hashes.items())).encode("ascii"))}
+    files["manifest.json"] = (json.dumps(manifest, sort_keys=True, indent=1) + "\n").encode("ascii")
+    return files
+
+
+def para_set_problems(files, root):
+    probs = []
+    for name, data in sorted(files.items()):
+        p = root / name
+        if not p.exists():
+            probs.append("missing " + name)
+        elif read_lf(p) != data:
+            probs.append(name + " differs from the regenerated set")
+    man = json.loads(files["manifest.json"])
+    for name, h in sorted(man["files"].items()):
+        if (root / name).exists() and sha256(read_lf(root / name)) != h:
+            probs.append("manifest hash of %s does not match" % name)
+    return probs
+
+
+def para_target_problems(docs):
+    probs = []
+    for doc in docs:
+        sidecar = json.loads(read_lf(REPO / doc["sidecar"]).decode("utf-8"))
+        original = brief_text(REPO / doc["source"])
+        texts = [p["text"] for p in doc["paraphrases"]]
+        if len(texts) != PARA_PER_BRIEF or len(set(texts)) != len(texts):
+            probs.append("%s: needs %d distinct paraphrases" % (doc["brief_id"], PARA_PER_BRIEF))
+        if doc["original"] != original:
+            probs.append("%s: original text differs from the brief" % doc["brief_id"])
+        for p in doc["paraphrases"]:
+            if not 1 <= len(p["templates"]) <= 3:
+                probs.append(p["id"] + ": 1 to 3 templates")
+            probs += [p["id"] + ": " + m for m in audit_paraphrase(original, p["text"], sidecar, p["targets"])]
+    return probs
+
+
+def para_typology_problems(templates, readme):
+    probs, ids = [], set()
+    for t in templates:
+        cls = t.get("cls")
+        if not isinstance(cls, str) or cls not in USED_CLASSES:
+            probs.append("template %s: needs exactly one class from the used list, has %r" % (t["id"], cls))
+        if t["id"] in ids:
+            probs.append("template %s: duplicate id" % t["id"])
+        ids.add(t["id"])
+        if "`%s`" % t["id"] not in readme:
+            probs.append("template %s: not listed in the README" % t["id"])
+    if not set(USED_CLASSES) <= set(BH_CLASSES):
+        probs.append("used class outside the Bhagat-Hovy list")
+    for cls in [c for c in BH_CLASSES if c not in USED_CLASSES] + UNTYPED_SCOPE_FORMS:
+        if not re.search(r"^- `%s`: \S" % re.escape(cls), readme, re.M):
+            probs.append("README does not list excluded %s with a reason" % cls)
+    for cls in USED_CLASSES:
+        if not re.search(r"^- `%s` \(used\)" % re.escape(cls), readme, re.M):
+            probs.append("README does not list used class %s" % cls)
+    return probs
+
+
+def para_self_test(kind):
+    """Planted defects that each check must report; returns problems of the self-test itself."""
+    probs = []
+    if kind == "targets":
+        sc = json.loads(read_lf(REPO / PARA_SIDECARS / "main-01.targets.json").decode("utf-8"))
+        orig = brief_text(REPO / PARA_BRIEFS / "main-01.md")
+        bad = {"changed tempo": orig.replace("124 BPM", "125 BPM"), "dropped metre": orig.replace(" in 4/4,", ","),
+               "changed key": orig.replace("C major", "D major"), "added bars": orig + " It runs 64 bars."}
+        for what, text in bad.items():
+            if not audit_paraphrase(orig, text, sc, sc):
+                probs.append("self-test: %s not reported" % what)
+        if not audit_paraphrase(orig, t_filler(orig, sc), sc, dict(sc, brief_id="x")):
+            probs.append("self-test: changed targets not reported")
+    elif kind == "typology":
+        readme = read_lf(REPO / PARA_DIR / "README.md").decode("utf-8")
+        for what, cls in (("untagged", None), ("two classes", ["synonym_substitution", "change_of_voice"]),
+                          ("unused class", "metaphor_substitution")):
+            if not para_typology_problems([dict(PARA_TEMPLATES[0], cls=cls)], readme):
+                probs.append("self-test: %s template not reported" % what)
+        if not para_typology_problems(PARA_TEMPLATES, readme.replace("- `antonym_substitution`:", "- antonym:")):
+            probs.append("self-test: README without an excluded class not reported")
+    return probs
+
+
+def paraphrase_main(action, self_test):
+    root = REPO / PARA_DIR
+    if action == "write":
+        files = para_files()
+        for name, data in files.items():
+            (root / name).write_bytes(data)
+        print("wrote %d paraphrase files under %s" % (len(files), PARA_DIR))
+        return 0
+    label = {"check-set": "paraphrase set", "check-targets": "paraphrase targets", "check-typology": "paraphrase typology"}[action]
+    probs = []
+    if action == "check-set":
+        files = para_files()
+        probs += para_set_problems(files, root)
+        if self_test:
+            tampered = dict(files, **{"main-01.json": files["main-01.json"] + b" "})
+            if files["main-01.json"] == tampered["main-01.json"] or not para_set_problems(tampered, root):
+                probs.append("self-test: altered file not reported")
+    elif action == "check-targets":
+        docs = [json.loads(read_lf(root / ("main-%02d.json" % n)).decode("utf-8")) for n in range(1, 25)]
+        probs += para_target_problems(docs)
+        if self_test:
+            probs += para_self_test("targets")
+        used = {}
+        for d in docs:
+            for p in d["paraphrases"]:
+                for t in p["templates"]:
+                    used[t["id"]] = used.get(t["id"], 0) + 1
+        print("paraphrases %d; template uses %s" % (sum(len(d["paraphrases"]) for d in docs),
+                                                    ", ".join("%s %d" % kv for kv in sorted(used.items()))))
+    else:
+        probs += para_typology_problems(PARA_TEMPLATES, read_lf(root / "README.md").decode("utf-8"))
+        if self_test:
+            probs += para_self_test("typology")
+    for p in probs[:200]:
+        print("FAIL " + p)
+    if probs:
+        print("%s: FAIL (%d)" % (label, len(probs)))
+        return 1
+    print(label + ": OK")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="area", required=True)
@@ -2046,7 +2408,12 @@ def main(argv=None):
     th.add_argument("--split", choices=["dev", "test"])
     th.add_argument("--out")
     th.add_argument("--self-test", action="store_true")
+    pa = sub.add_parser("paraphrase")
+    pa.add_argument("action", choices=["write", "check-set", "check-targets", "check-typology"])
+    pa.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
+    if a.area == "paraphrase":
+        return paraphrase_main(a.action, a.self_test)
     if a.action == "check-definitions":
         return check_definitions(a.self_test)
     defs = definitions_sha()
