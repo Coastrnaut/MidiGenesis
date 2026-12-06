@@ -62,6 +62,6 @@ MVP is US1 on the frozen set; US2 adds the real-text recall.
 
 ## Phase 6: Convergence
 
-- [ ] T012 Cut a clause at ", " in src/orchestration/critique_check.cpp when each side carries a metric and its own number, direction or locator (the first such comma), with a planted case in tests/r6/critique/splitter/splitter_check.cpp and the 600 frozen statements still one statement each per FR-002 (partial)
-- [ ] T013 Hash the pointed item with a Python-compatible canonical writer (sorted keys, "," and ":" separators, non-ASCII kept, Python float repr) in tests/r6/critique/splitter/real_recall_check.cpp, with known-answer checks that run even when the sources are absent, per FR-008 (partial)
-- [ ] T014 Record the plan D1 (no lower-case continuation exception) and D5 ("falls/drops in <locator>" is a location; "the median is above <song>" inverts) deviations under Known issues in specs/723-mg-723-critique-statement-splitter-with-a-recall-test-o/plan.md per plan D1/D5 (contradicts)
+- [x] T012 Cut a clause at ", " in src/orchestration/critique_check.cpp when each side carries a metric and its own number, direction or locator (the first such comma), with a planted case in tests/r6/critique/splitter/splitter_check.cpp and the 600 frozen statements still one statement each per FR-002 (partial)
+- [x] T013 Hash the pointed item with a Python-compatible canonical writer (sorted keys, "," and ":" separators, non-ASCII kept, Python float repr) in tests/r6/critique/splitter/real_recall_check.cpp, with known-answer checks that run even when the sources are absent, per FR-008 (partial)
+- [x] T014 Record the plan D1 (no lower-case continuation exception) and D5 ("falls/drops in <locator>" is a location; "the median is above <song>" inverts) deviations under Known issues in specs/723-mg-723-critique-statement-splitter-with-a-recall-test-o/plan.md per plan D1/D5 (contradicts)

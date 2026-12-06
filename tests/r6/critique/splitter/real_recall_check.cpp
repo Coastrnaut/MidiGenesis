@@ -109,16 +109,16 @@ void pyCanonical(const mg::Json& v, std::string& out) {
         for (unsigned char c : v.asString()) {
             switch (c) {
             case '"': out += "\\\""; break;
-            case '\': out += "\\\\"; break;
-            case '\n': out += "\n"; break;
-            case '\r': out += "\r"; break;
-            case '\t': out += "\t"; break;
-            case '\b': out += "\b"; break;
-            case '\f': out += "\f"; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            case '\b': out += "\\b"; break;
+            case '\f': out += "\\f"; break;
             default:
                 if (c < 0x20) {
                     char u[8];
-                    std::snprintf(u, sizeof u, "\u%04x", c);
+                    std::snprintf(u, sizeof u, "\\u%04x", c);
                     out += u;
                 } else {
                     out += static_cast<char>(c);
