@@ -165,3 +165,11 @@ set_tests_properties(research.r6_e35 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e42 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e42/test_e42.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e42 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e42: OK" TIMEOUT 900)
+
+# MG-811 (R6-198): E56 descriptive re-analysis of the MG-286 recorded arms (scripts/experiments/e56/analysis.py) on a
+# simulated studio CLI over a synthetic 30-prompt recorded corpus read through the R6-220 loader (X8-shaped Claude arms,
+# A4 sharing the direct plans, a sha256-mismatched local plan, refused and crashed realisations, a count differing from
+# X8), and a dry run of the real E56 entry on a two-cell corpus with the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e56 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e56/test_e56.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e56 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e56: OK" TIMEOUT 900)

@@ -116,7 +116,8 @@ side and are never pooled or compared.
   `accepted` field is never used.
 - **FR-003**: Each accepted plan is realised with its cell seed (`studio snapshot --input PLAN --seed S --out F.mid`)
   and scored with `studio adherence --plan PLAN --brief B --score F.mid`, where B is the prompt's stated attributes
-  from the R6-220 sidecar written as a brief_targets file (tempo, key with mode where stated, metre where stated).
+  from the R6-220 sidecar written as a brief_targets file (tempo, metre where stated, key when a mode is stated: a
+  bare tonic would read as major, so it is judged by the key rule only).
   A cell passes when every stated attribute is met: tempo and metre as `plan_vs_brief` judges them (the plan declares
   them; by construction for the realisation), key from the notes-only realised key (`realised_key`): tonic equal and,
   where the prompt states a mode, mode family equal (major or minor; a church mode compared by its scale's pitch-class
@@ -134,8 +135,9 @@ side and are never pooled or compared.
   integrity census (plan hash matching, differing, no plan) per arm; Claude and local tables never pooled or compared.
 - **FR-006**: X8 agreement, stated before the run: at seed 2026 claude-direct-mgl has 28 accepted and 2 failed cells
   and claude-tools 30 accepted; tempo, key and metre declared by the plan meet the stated attributes in 100% of the
-  accepted plans of both Claude arms (per protocol, `plan_vs_brief`, every field the prompt states passing). Each is
-  compared with the observed value.
+  accepted plans of both Claude arms (per protocol, every field the prompt states passing: tempo and metre as
+  `plan_vs_brief` judges them, the plan's declared key (`declared_key`) by the FR-003 key rule). Each is compared with
+  the observed value.
 - **FR-007**: Outcome: `support` when every X8 count of FR-006 agrees; `contrary` when any disagrees (each named with
   the X8 and observed values); `not_estimable` when the recorded sources are absent, a cell is excluded for a crash or
   timeout, or no accepted plan is observed; `null` is not used (no predicate on an interval). `not_run` (wrong build,

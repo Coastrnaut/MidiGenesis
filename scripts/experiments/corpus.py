@@ -452,6 +452,43 @@ def prompt_attributes(p: dict) -> dict:
     return out
 
 
+MODE_STEPS = {"major": 0, "ionian": 0, "dorian": 2, "phrygian": 4, "lydian": 5, "mixolydian": 7, "minor": 9,
+              "aeolian": 9, "locrian": 11}  # mode = the major scale started on this degree (semitones)
+
+
+def scale_set(pc, mode):
+    root = (pc - MODE_STEPS[mode]) % 12
+    return frozenset((root + s) % 12 for s in (0, 2, 4, 5, 7, 9, 11))
+
+
+def brief_targets(attrs: dict) -> dict:
+    """A sidecar row as a `studio adherence --brief` file (brief_targets v1): stated tempo, metre and key with mode."""
+    out = {"schema": "midigenesis.r6.brief_targets.v1", "brief_id": attrs["id"]}
+    for field, name in (("tempo", "tempo_bpm"), ("metre", "metre")):
+        if attrs.get(field):
+            out[name] = {"value": attrs[field]["value"], "stated_in_text": attrs[field]["source"] == "text"}
+    mode = (attrs.get("mode") or {}).get("value")
+    if attrs.get("key_tonic") and mode:  # a bare tonic would read as major, so it stays out (key_met judges it)
+        out["key"] = {"value": attrs["key_tonic"]["value"] + " " + mode, "stated_in_text": True}
+    return out
+
+
+def key_met(realised: str, attrs: dict):
+    """A realised key such as 'F# minor' against the stated tonic (and mode where stated), as R6-007 judges a key:
+    tonic and mode family for major/minor, the scale's pitch-class set for a church mode. None when no tonic is
+    stated or the realised key does not parse."""
+    tonic = attrs.get("key_tonic")
+    m = re.fullmatch(r"([A-G])([#b]?)\s+(major|minor)", (realised or "").strip())
+    if not tonic or not m:
+        return None
+    pc = (PITCH_CLASS[m.group(1)] + {"#": 1, "b": -1, "": 0}[m.group(2)]) % 12
+    mode = ((attrs.get("mode") or {}).get("value") or "").lower()
+    if mode in ("", "major", "ionian", "minor", "aeolian"):
+        family = {"": None, "ionian": "major", "aeolian": "minor"}.get(mode, mode)
+        return pc == tonic["pc"] and family in (None, m.group(3))
+    return scale_set(pc, m.group(3)) == scale_set(tonic["pc"], mode)
+
+
 def holdout_hash_ok(root: Path) -> bool:
     return sha256_lf(root / HOLDOUT_PROMPTS) == read_json(root / PREREG).get("holdout_sha256")
 

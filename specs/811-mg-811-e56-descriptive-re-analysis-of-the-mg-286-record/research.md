@@ -18,8 +18,10 @@
   the A4 arm is the direct plan plus the MG-281 refinement. Method note.
 
 ## R4 Brief file
-- Decision: brief_targets v1 (`midigenesis.r6.brief_targets.v1`) with tempo_bpm, key ("D minor", or the tonic alone
-  when no mode is stated), metre; `stated_in_text` = sidecar source is text. Rationale: the format adherence reads.
+- Decision: brief_targets v1 (`midigenesis.r6.brief_targets.v1`) with tempo_bpm, metre, and key only when a mode is
+  stated ("D minor"); `stated_in_text` = sidecar source is text. Rationale: the format adherence reads; adherence
+  reads a bare tonic ("D") as major, so a mode-less key stays out of the brief and both the realised and the declared
+  key are judged by corpus.key_met.
 
 ## R5 Statistics
 - Decision: stats.hodges_lehmann (percentile bootstrap over prompts, 10,000, seed 20261203 = package defaults).
