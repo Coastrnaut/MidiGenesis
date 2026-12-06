@@ -129,7 +129,8 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.merge.semantic"};  // MG-745: held until --accept-semantic
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
-                                                     "ws.bridge.token"};
+                                                     "ws.bridge.token",
+                                                     "key.unknown_option", "key.invalid_option"};  // MG-757: theory key options
     if (refused.count(code)) return kExitRefused;
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
@@ -482,6 +483,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
+            for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
+            if (p.has("passage-id")) params["passage_id"] = p.get("passage-id");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
         }
 
