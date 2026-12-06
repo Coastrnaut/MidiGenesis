@@ -35,7 +35,7 @@ composition time map. MG-759 relations: classified from its report JSON (read wh
 **Constraints**: Qt-free, offline, deterministic, 0 USD, no credentials or transcripts; seam metrics only read (E29
 held-out guards, never optimised; seam files untouched)
 
-**Scale/Scope**: 25 codes; 120 seeded pairs; 9 process scripts plus one unknown probe
+**Scale/Scope**: 24 codes; 120 seeded pairs; 9 process scripts plus one unknown probe
 
 ## Constitution Check
 
@@ -60,7 +60,7 @@ tests/core/CMakeLists.txt
 
 Contract: [contracts/failure-taxonomy.md](contracts/failure-taxonomy.md). Data model: [data-model.md](data-model.md).
 
-1. Table: `failureCodes()` returns the 25 entries {code, family, meaning, location kind, repair target}; `taxonomyHash()`
+1. Table: `failureCodes()` returns the 24 entries {code, family, meaning, location kind, repair target}; `taxonomyHash()`
    = sha256 of the canonical JSON of the table; the test pins it beside `kTaxonomyVersion = "mg-763/1"`.
 2. Check -> code: `brief.tempo` -> tempo, `brief.metre` -> metre, `brief.key` -> key, `brief.length` -> length,
    `brief.sections` -> sections, `chord_fit.<track>` -> chord_fit, `located.NN` -> located, guard flagged -> recurrence,
