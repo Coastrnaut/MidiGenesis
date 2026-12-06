@@ -8,6 +8,21 @@
 
 **Input**: User description: "MG-694 (R6-206) Studio action audit: IA catalogue, legacy commands and experiment instruments. Why: theme T15 (Scriptable studio CLI for experiments); informs paper reasons C20-R2, C11-R1 (inventory.md; moves no claim reason). Who: the engineering lead, feature agents and the research lead. What must be true when done: Behaviour: the coverage of studio actions by the CLI is an enumerated, regenerated record rather than an assertion (C20-R2). Basis: Memon, Banerjee and Nagarajan 2003, doi:10.1109/WCRE.2003.1287256 (enumerate a GUI's actions automatically). Acceptance scenarios: Every IA action and dialog and every legacy command has a row; experiment-used non-studio commands appear as violations (expected 0 once the instrument features are merged); the audit is regenerated, never hand-edited; tests named here pass. Failure that must be detectable: An IA item, legacy command or experiment-used command has no row, or a violation is hidden. Any of these means not done."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Who writes the audit? → A: A generator from the IA catalogue, the catalog and the entries; an action with no
+  studio command yet is listed as `planned: R6-NNN`, never dropped. The prompt named a `python -I` generator; the
+  owner's rule (CLAUDE.md, 2026-12-04/05: tooling is C++ and CMake, Python only in `scripts/experiments/`) makes it a
+  C++ `mg_repo_check` subcommand with a CMake driver (reversible lead decision). (FR-006; US1 sc. 1.)
+- Q: Legacy `midigenesis` commands? → A: Listed with their studio equivalent or `legacy only`; they stay available,
+  but no Round 6 experiment may use one. (FR-002, FR-004; Assumptions.)
+- Q: Native code? → A: None in the product (no `src/` change, nothing links differently); docs plus governance checks
+  only, the checks being tooling C++ and CMake. (FR-009.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD. (FR-009.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read which studio command covers each studio action (Priority: P1)
