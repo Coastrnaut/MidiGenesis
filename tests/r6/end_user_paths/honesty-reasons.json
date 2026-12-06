@@ -46,6 +46,7 @@
     {
       "id": "cmake-scripts",
       "programs": [
+        "auto_album_cli.cmake",
         "auto_cli.cmake",
         "autogen_guard_test.cmake",
         "av_package_test.cmake",

@@ -3,6 +3,8 @@
 //                   [--budget JSON] [--stop JSON] [--arm loop|best-of-n|single|resample|greedy] [--n N] [--seed N]
 //                   [--continue-run N] --json
 //   studio auto status|log|curve|faults|stop --project P --run N --json
+//   studio auto album --project P --album-brief FILE [--scripts FILE] --provider offline|mock [--budget JSON] [--stop JSON]
+//                     [--passes N] [--album-patience N] [--seed N] --json   (MG-768, the autonomous album loop)
 // The handler only parses, calls the public mg_core API (mg::orch::AutonomyLoop with the MG-761 stop rules, the MG-762
 // decision log, the MG-763 taxonomy locator and the MG-764 archive selector) and serialises the result; the dependency
 // points from mg_studio_cli to mg_core only. Each run opens an autonomous session on a new draft branch auto/run-<n>,
@@ -20,6 +22,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/composer/autonomous_album.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
@@ -550,6 +553,89 @@ R cmdAutoStop(Invocation& inv) {
     return j;
 }
 
+// ---------------- auto album (MG-768) ----------------
+
+R cmdAutoAlbum(Invocation& inv) {
+    const Json& p = inv.params;
+    // flags (exit 2), files and JSON (3/4), provider (7), budget (9); nothing is written before the album loop starts.
+    auto passes = intParam(p, "passes", 3, 1, 10, "--passes must be a whole number from 1 to 10");
+    if (!passes.ok()) return R(passes.error());
+    auto patience = intParam(p, "album_patience", 1, 1, 10, "--album-patience must be a whole number from 1 to 10");
+    if (!patience.ok()) return R(patience.error());
+    const std::string provider = strParam(p, "provider");
+    auto budgetJson = jsonText(p, "budget", "budget");
+    if (!budgetJson.ok()) return R(budgetJson.error());
+    auto stopJson = jsonText(p, "stop", "stop");
+    if (!stopJson.ok()) return R(stopJson.error());
+    auto briefText = readInput(strParam(p, "album_brief"), "album_brief");
+    if (!briefText.ok()) return R(briefText.error());
+    auto briefJson = Json::parse(briefText.value());
+    if (!briefJson.ok()) return R::fail("studio.parse.album_brief", "the album brief is not valid JSON: " + briefJson.error().message);
+    auto opts = composer::albumRunOptionsFromBrief(briefJson.value());
+    if (!opts.ok()) return R::fail("studio.parse.album_brief", opts.error().message);
+    composer::AlbumRunOptions o = opts.value();
+    if (p.contains("scripts")) {
+        auto t = readInput(strParam(p, "scripts"), "scripts");
+        if (!t.ok()) return R(t.error());
+        auto j = Json::parse(t.value());
+        if (!j.ok()) return R::fail("studio.parse.scripts", "the album scripts file is not valid JSON: " + j.error().message);
+        auto m = composer::albumScriptsFromJson(j.value());
+        if (!m.ok()) return R::fail("studio.parse.scripts", m.error().message);
+        o.mockScripts = m.value();
+    }
+    if (provider != "offline" && provider != "mock")
+        return R::fail("orch.auto.provider_refused", "provider '" + provider + "' is refused: the auto group runs offline or on the mock only; nothing was sent or written");
+    if ((provider == "mock") != p.contains("scripts"))
+        return R::fail("studio.usage.provider", "--provider mock goes with --scripts, --provider offline without");
+    auto budget = budgetFrom(budgetJson.value());
+    if (!budget.ok()) return R(budget.error());
+    const Json& bj = budgetJson.value();
+    if (bj.contains("evaluations")) o.budget.evaluations = budget.value().evaluations;
+    if (bj.contains("requests")) o.budget.requests = budget.value().requests;
+    if (bj.contains("seconds")) o.budget.seconds = budget.value().seconds;
+    auto rules = stopFrom(stopJson.value());
+    if (!rules.ok()) return R(rules.error());
+    o.stop = rules.value();
+    o.provider = provider;
+    o.maxAlbumPasses = static_cast<int>(passes.value());
+    o.albumPatience = static_cast<int>(patience.value());
+    o.seed = inv.seed.value_or(1);
+    if (auto v = composer::validateAlbumRunOptions(o); !v.ok()) return R(v.error());
+
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    Services& S = sv.value();
+    std::function<ws::UtcTime()> clock = inv.now;
+    orch::DecisionLog trackLog(*inv.store, *inv.ids, clock ? orch::DecisionLog::Clock(clock) : orch::DecisionLog::Clock());
+    const std::string mainBefore = inv.service.snapshot("main").ok() ? inv.service.snapshot("main").value().token.str() : std::string();
+    composer::AutonomousAlbum album(inv.service, *S.sessions, *S.autonomy, *S.loop, S.log.get(), &trackLog);
+    auto run = album.run(o);
+    if (!run.ok()) return R(run.error());
+    Json j = run.value().toJson();
+    j["provider"] = provider;
+    const std::string mainAfter = inv.service.snapshot("main").ok() ? inv.service.snapshot("main").value().token.str() : std::string();
+    j["main_unchanged"] = mainBefore == mainAfter;
+    return j;
+}
+
+const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false, "required": ["album_brief"], "properties": {
+    "album_brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.auto.album_brief/1 file: the mg.album/1 album with tracks, one MGL plan per track, locked tracks"},
+    "scripts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.auto.album_scripts/1 file: mock scripts per track for repairs (provider mock)"},
+    "provider": {"type": "string", "minLength": 1, "maxLength": 64, "description": "offline or mock; any other name is refused (exit 7)"},
+    "budget": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {evaluations, requests, seconds, cost_micros} for the whole album; cost_micros must be 0"},
+    "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations} of each track loop"},
+    "passes": {"type": "integer", "description": "album repair passes 1..10 (default 3)"},
+    "album_patience": {"type": "integer", "description": "passes without album improvement before stopping, 1..10 (default 1)"}}})js";
+
+const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
+    "held", "repairs", "branch", "final_revision", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
+    "schema": {"type": "string", "enum": ["mg.auto.album_run/1"]}, "outcome": {"type": "string"}, "passes": {"type": "integer", "minimum": 0},
+    "track_runs": {"type": "array"}, "track_branches": {"type": "array"}, "budget_split": {"type": "array"}, "checks": {"type": "array"},
+    "held": {"type": "array"}, "repairs": {"type": "array"}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
+    "log_run": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
+    "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
+    "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}}})js";
+
 // ---------------- catalog ----------------
 
 const char* kRunParams = R"js({"type": "object", "additionalProperties": false, "properties": {
@@ -603,6 +689,15 @@ void addAutoCommands(Registry& r) {
                 0, "run the check-repair-select loop on the frozen plan offline"},
                {{"studio", "auto", "run", "--project", "{project}", "--provider", "claude", "--plan", "{song}", "--json"}, 7,
                 "any provider but offline and mock is refused before anything is written"}}));
+    r.add(row("auto album", "autonomous album run on draft branches auto-album/run-N (offline or mock only; verdict in result.outcome)", true,
+              {0, 1, 2, 3, 4, 5, 7, 9}, cmdAutoAlbum, kAlbumParams, kAlbumOutput,
+              {"satisfied", "patience", "max_album_passes", "budget_requests", "budget_seconds", "budget_cost", "budget_evaluations", "cancelled",
+               "no_tracks"},
+              "write",
+              {{{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--provider", "offline", "--seed", "1", "--json"},
+                4, "the album brief must be an mg.auto.album_brief/1 JSON file (a song file is refused before anything is written)"},
+               {{"studio", "auto", "album", "--project", "{project}", "--provider", "offline", "--json"}, 2,
+                "without --album-brief the command is refused"}}));
     r.add(row("auto status", "outcome, counters, branch and state check of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStatus,
               kRunOnlyParams, kRunOutput, runOutcomes(), "read",
               {{{"studio", "auto", "status", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));

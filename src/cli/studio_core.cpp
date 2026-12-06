@@ -644,8 +644,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             // MG-767: studio auto group (--plan, --brief, --budget, --arm, --provider are mapped above).
             if (p.has("mock-script")) params["mock_script"] = p.get("mock-script");
             if (p.has("stop")) params["stop"] = p.get("stop");
+            for (const char* k : {"album-brief", "scripts"})  // MG-768: studio auto album
+                if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
             if (row->name.rfind("auto ", 0) == 0)
-                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}})
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
+                                                                                         {"album-patience", "album_patience"}})
                     if (p.has(opt)) {
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && j.value().isInt() ? j.value() : Json(p.get(opt));

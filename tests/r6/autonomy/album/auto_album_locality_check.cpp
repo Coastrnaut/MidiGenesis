@@ -73,7 +73,7 @@ MG_TEST_MAIN_ARGS(r6_auto_album_locality_check, int argc, char** argv) {
         dumpRepairs("duplicate-2-3", r);
         CHECK(!r.repairs.empty());
         CHECK(r.repairs.front().track == "t3");
-        CHECK(r.repairs.front().code.rfind("album.", 0) == 0);
+        CHECK(r.repairs.front().code == "auto.album.duplicate");
         std::set<std::string> touched;
         for (const auto& x : r.repairs) touched.insert(x.track);
         CHECK(touched == std::set<std::string>{"t3"});
@@ -98,7 +98,8 @@ MG_TEST_MAIN_ARGS(r6_auto_album_locality_check, int argc, char** argv) {
         const AlbumRun& r = run.value();
         dumpRepairs("seam-1-2 scripted", r);
         CHECK(!r.repairs.empty());
-        CHECK(r.repairs.front().track == "t2" && r.repairs.front().accepted && r.repairs.front().reason == "accepted");
+        CHECK(r.repairs.front().track == "t2" && r.repairs.front().code == "auto.album.relation");
+        CHECK(r.repairs.front().accepted && r.repairs.front().reason == "accepted");
         CHECK(r.outcome == "satisfied");
         CHECK(onlyChanged(r, idsOf(*o), {"t2"}));
         CHECK(heldStillHolds(r));
