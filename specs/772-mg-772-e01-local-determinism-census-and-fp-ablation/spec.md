@@ -98,15 +98,23 @@ extra environment variables, another locale setting, a single-processor thread s
 - **FR-002**: Units: every engine fixture plus the 24 R6-004 songs, each with the first three seeds of the 20261203
   family; one realisation per unit and arm.
 - **FR-003**: Primary: SMF sha256 identity rate release vs core-release. Secondaries: identity rate of the release
-  repeat, identity rate release vs /fp:fast, metric-value identity release vs core-release, per-engine mismatch list.
+  repeat, identity rate release vs /fp:fast, metric-value identity release vs core-release, per-engine mismatch list. Metric values are diagnostics compared for
+  identity only; nothing is a quality or listening judgement.
 - **FR-004**: Outcome: `support` when both identity rates (release vs core-release, release vs repeat) are 1.0 (the
   entry's support predicate); `contrary` on any mismatch in either; `not_estimable` when a unit is not observed in
-  those arms. `null` is not used (check). No test, no interval, no p.
-- **FR-005**: Each mismatch is classified by engine (the differing track) and first differing event.
-- **FR-006**: A hash table per build configuration (unit, seed, SMF sha256) is written beside the result.
+  those arms. `null` is not used (check: a census has no null branch). `not_run` (a runner refusal such as
+  `freeze_mismatch` or `wrong_build`) does not complete the feature: it is reported as a blocker. No test, no
+  interval, no p.
+- **FR-005**: Each mismatch is classified by engine (the name of the first SMF track whose events differ) and first
+  differing event (track index, event index and absolute tick of the first event that differs, with both events).
+- **FR-006**: A hash table per build configuration (unit, kind, seed, SMF sha256) is written beside the result as
+  docs/lab/engineering/rounds/round6/results/E-01/hashes-<configuration>.tsv, with the mismatch list as mismatches.json
+  and the outcome in result.md.
 - **FR-007**: RT-C20-1 is evaluated on every census item and reported upheld or not, with every counterexample.
 - **FR-008**: Only pre-declared technical failures are excluded; each is counted and listed.
 - **FR-009**: Offline only: no provider, no network, 0 USD; no GitHub Actions job, artefact download or `gh` call.
+- **FR-011**: Exit codes follow the R6-061 table only (no new codes); the verdict is carried in result.outcome.
+- **FR-012**: Evidence holds no credentials and no home-directory path (files are named relative to the repository).
 - **FR-010**: Every hash table and result row is labelled with its build configuration and the toolchain version
   (compiler full version from `--version --json`); nothing is described as cross-machine.
 
@@ -125,6 +133,10 @@ extra environment variables, another locale setting, a single-processor thread s
 - **SC-004**: `research.r6_e01` passes.
 
 ## Assumptions
+
+- No product change: mg_core stays Qt-free; the core-release arm uses the existing Qt-free studio host.
+- E01 reads no recorded LLM data. The R6-004 songs are LLM-written plans (Claude Code agent session, MG-659) and the
+  result labels them so, as the fixture manifest's authorship statement requires.
 
 - Engine fixtures (lead decision, reversible): the MGL engine-fixture corpus tests/fixtures/mgl/corpus/songs,
   tests/fixtures/mgl/corpus/exercises and tests/fixtures/mgl/genres (26 plans).
