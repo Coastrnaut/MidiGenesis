@@ -560,13 +560,12 @@ void addScriptCommands(Registry& r) {
             "atomic": {"type": "boolean", "description": "all or nothing on the target branch (--atomic)"},
             "continue_on_error": {"type": "boolean", "description": "run the later lines after a failing line (--continue-on-error)"},
             "overwrite": {"type": "boolean", "description": "replace an existing transcript file"}}})js");
+        // Nullable keys (first_failed, draft, commit) are required but carry no type (the bounded subset has no union type).
         c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "lines", "executed", "ok", "failed", "first_failed", "target_branch",
             "atomic", "draft", "commit", "script_sha256", "transcript"], "properties": {
             "outcome": {"type": "string", "enum": ["committed", "unchanged", "completed", "failed"]},
             "lines": {"type": "integer", "minimum": 1}, "executed": {"type": "integer", "minimum": 0}, "ok": {"type": "integer", "minimum": 0},
-            "failed": {"type": "integer", "minimum": 0}, "first_failed": {"type": ["integer", "null"]}, "target_branch": {"type": "string"},
-            "atomic": {"type": "boolean"}, "draft": {"type": ["string", "null"]},
-            "commit": {"type": ["object", "null"], "properties": {"revision": {"type": "string"}, "content_hash": {"type": "string"}}},
+            "failed": {"type": "integer", "minimum": 0}, "target_branch": {"type": "string"}, "atomic": {"type": "boolean"},
             "script_sha256": {"type": "string"},
             "transcript": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {"format": {"type": "string"},
                 "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}, "written": {"type": "boolean"}}}}})js");
