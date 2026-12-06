@@ -54,3 +54,7 @@ MVP is US1 (planted cases). US2 adds the frozen-set score and the one-time repor
 - T010: pins rule (class input: set_sha256 is the provenance of the scored set) plus the generated files entry.
 - SC-005: the 600 statements take about 0.06-0.1 s.
 - T011: full Release ctest on the merged branch: 1562/1562 passed (named tests and governance/docs included).
+
+## Phase 6: Convergence
+
+- [ ] T012 Match a statement naming two metrics to the first registry metric by position (the longest at the same position) and record the others (`otherMetrics`, JSON `other_metrics`) in src/orchestration/critique_check.cpp and include/midigenesis/orchestration/critique_check.h, with a planted two-metric case in tests/r6/critique/matcher/matcher_check.cpp; the committed first-run report must stay byte-identical, per spec Edge Cases (partial)
