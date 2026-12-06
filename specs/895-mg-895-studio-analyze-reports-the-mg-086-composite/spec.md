@@ -24,6 +24,8 @@ Experiment E59 (MG-815) needs a primary score on the studio route. The legacy co
 - Q: With `--seeds`? → A: The composite is of the addressed revision (the same song the report describes); `--seeds` keeps adding its seed block unchanged.
 - Q: Which fixtures? → A: Existing CLI test fixtures and hand-built songs; never the 24 R6-004 songs, E03 output or out/r6-holdout.
 - Q: Provider, network, cost? → A: None. Offline, read-only, 0 USD; no consent or credentials involved.
+- Q: Which shared fixtures does the equality test use, and how do both commands read the same song? → A: Songs made in the test's work folder from existing inputs: (a) `midigenesis generate --preset <a preset with an authored weight profile> --seed 7 --project song.mgproj --out song.mid` (the project records the preset: source `project`); (b) the plan tests/fixtures/mgl/compile/reference.mgl compiled by `midigenesis mgl compile --project` (no preset: source `default`); (c) song (a) with an explicit `--weights` naming another authored profile (source `explicit`). Legacy reads the .mgproj file; the studio command reads the same file with `--input`. The test also records `studio analyze --json` and `studio analyze --all --json` before and after for the byte-identity check, using a pinned output hash taken from the build before this feature.
+- Q: Which studio host runs the test? → A: Both studio hosts (`midigenesis_ws` and `midigenesis_studio_core`) must print the same composite block; the equality with legacy is checked on `midigenesis_ws`.
 
 ## User Scenarios & Testing *(mandatory)*
 
