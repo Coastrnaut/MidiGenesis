@@ -79,6 +79,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_decisions.cmake")
 # Round 3 agent contribution visualization (MG-467..MG-481): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/agentviz.cmake")
+# MG-883: per-run identifiers for pinned studio runs (pinned run ordinal and seed derivation, Qt-free).
+mg_test_program(mg_core_tests ws_event_ids_per_run_check core_standalone/ws_event_ids_per_run_check.cpp)
+target_link_libraries(ws_event_ids_per_run_check PRIVATE mg_core)
+mg_apply_flags(ws_event_ids_per_run_check)
+add_test(NAME core.ws_event_ids_per_run COMMAND mg_core_tests ws_event_ids_per_run_check)
+set_tests_properties(core.ws_event_ids_per_run PROPERTIES PASS_REGULAR_EXPRESSION "ws_event_ids_per_run_check: OK" TIMEOUT 300)
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 

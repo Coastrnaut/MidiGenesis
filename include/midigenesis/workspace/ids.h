@@ -116,6 +116,11 @@ private:
 // Process-wide default generator.
 IdGenerator& processIdGenerator();
 
+// MG-883: the seed of the identifier stream of a pinned studio run (--seed and --clock on a project). Ordinal 0 (no
+// stored event at the pinned clock yet) keeps the seed, so first runs mint what they always minted; every other
+// ordinal gives a distinct, repeatable seed, so a repeated pinned run never re-mints an earlier run's identifiers.
+std::uint64_t pinnedRunSeed(std::uint64_t seed, std::uint64_t ordinal);
+
 // ---------------- project identity ----------------
 inline constexpr const char* kIdentitySchema = "mg.workspace.identity/1";
 inline constexpr std::size_t kMaxTitleBytes = 256;

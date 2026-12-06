@@ -162,6 +162,15 @@ IdGenerator& processIdGenerator() {
     return gen;
 }
 
+std::uint64_t pinnedRunSeed(std::uint64_t seed, std::uint64_t ordinal) {
+    if (ordinal == 0) return seed;
+    std::uint64_t z = seed ^ (ordinal * 0x9E3779B97F4A7C15ull);  // SplitMix64 finalizer of the mixed value
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return z == seed ? z ^ 0x5bd1e995ull : z;
+}
+
 // ---------------- project identity ----------------
 
 Result<ProjectIdentity> newProjectIdentity(IdGenerator& gen, std::string title) {

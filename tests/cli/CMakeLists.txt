@@ -194,6 +194,20 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
         PASS_REGULAR_EXPRESSION "studio_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-883 (followups1206): repeated pinned (--seed and --clock) studio runs on one project and a pinned resumed song flow
+# succeed with unique identifiers; first runs unchanged (cmake -P on midigenesis_ws).
+if(TARGET midigenesis_ws)
+    foreach(_t "cli.r6_studio_pinned_rerun\;pinned_rerun" "cli.r6_song_create_resume_pinned\;song_resume_pinned")
+        list(GET _t 0 _name)
+        list(GET _t 1 _script)
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_${_script}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/pinned/${_script}.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_name}: OK" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
 # MG-729 (R6-182): the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)
