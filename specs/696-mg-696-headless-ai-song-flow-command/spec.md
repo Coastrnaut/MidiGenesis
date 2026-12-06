@@ -119,7 +119,7 @@ the end, compare with a straight run; an uncertain request is refused without `-
 ### Functional Requirements
 
 - **FR-001**: The studio command family MUST offer `studio song create --brief FILE [--provider SPEC] [--until
-  brief|plan|review|generate|approve] [--approve] [--resume] [--abandon-uncertain] [--fallback offline] [--seed N]` and
+  brief|plan|review|generate|approve] [--approve] [--resume] [--abandon-uncertain] [--fallback offline] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl]` and
   `studio song status`, registered in the one command table with catalog records; default `--until` is `approve`.
 - **FR-002**: The brief MUST be validated (R6-004 sidecar fields plus prose) before any step; it is saved in the song
   before any request (the studio's save-for-dispatch rule).
