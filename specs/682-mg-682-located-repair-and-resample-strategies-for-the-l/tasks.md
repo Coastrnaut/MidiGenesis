@@ -25,7 +25,7 @@
 
 ## Phase 5: User Story 3 - the brief re-check gate (P2)
 
-- [ ] T007 [US3] Extend the test: with the sidecar brief (tests/fixtures/r6/main/sidecars/main-NN.targets.json) every accepted round has a re-check with no broken field; a candidateHook that halves every note start (length broken) is refused `recheck_broken`
+- [ ] T007 [US3] Extend the test: with the sidecar brief (tests/fixtures/r6/main/sidecars/main-NN.targets.json) every accepted round has a re-check with no broken field; a candidateHook that cuts every track to its first quarter (length broken) is refused `recheck_broken`
 - [ ] T008 [US3] Implement the MG-674 re-check (recheckBriefConstraints against the initial realisation) inside each round in src/orchestration/revision_arms.cpp
 
 ## Phase 6: Polish

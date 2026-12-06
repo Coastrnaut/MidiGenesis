@@ -87,4 +87,8 @@ Contract: [contracts/revision-arms.md](contracts/revision-arms.md). Data model: 
 
 ## Known issues
 
-- None yet.
+- /speckit-analyze (2026-12-06): 0 critical, 0 high. Low: the span hash excludes the stable note id (a regenerated
+  region may renumber ids; ids carry no music) - stated in the header and here; the brief-break plant cuts notes to the
+  first quarter of each track (length no longer met), recorded in tasks T007 wording. Coverage: FR-001 T003/T004,
+  FR-002 T004, FR-003 T004, FR-004 T003, FR-005 T004/T005/T007, FR-006 T003, FR-007 T005/T006, FR-008 T009/T010;
+  SC-001..SC-004 T003, T005, T007, T003.
