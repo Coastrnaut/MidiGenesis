@@ -105,6 +105,7 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e13/", Kind::Permanent, "", "tests of the E13 analysis in scripts/experiments/"},
             {"tests/r6/e14/", Kind::Permanent, "", "tests of the E14 analysis in scripts/experiments/"},
             {"tests/r6/e15/", Kind::Permanent, "", "tests of the E15 analysis and the runner's endpoint poller"},
+            {"tests/r6/e17/", Kind::Permanent, "", "tests of the E17 analysis in scripts/experiments/"},
             // MG-789/790/791: the journal, self-check and bundle tests sit beside the orchestrator's (resume/,
             // selfcheck/, bundle/), so the whole pipeline test folder is allowed.
             {"tests/r6/pipeline/", Kind::Permanent, "",

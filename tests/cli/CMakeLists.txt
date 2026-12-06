@@ -226,6 +226,26 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
     set_tests_properties(cli.r6_operator_wrapper_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_smoke: OK"
         TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-760 (R6-200): `--engine-mode default|boundary-aware` on `mgl compile` and `studio reproduce` (cmake -P; exit code).
+if(TARGET midigenesis AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_engine_mode_flag
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DSONG=${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/songs/two_sections.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_engine_mode_flag"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/engine_mode_flag.cmake")
+    set_tests_properties(cli.r6_engine_mode_flag PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-766 (R6-201): the same `--engine-mode boundary-aware` selects the transition step (compile and reproduce; cmake -P).
+if(TARGET midigenesis AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_engine_mode_transition
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DSONG=${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/songs/pickup_lead.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_engine_mode_transition"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/engine_mode_transition.cmake")
+    set_tests_properties(cli.r6_engine_mode_transition PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-667 (R6-005): `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
 # `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)

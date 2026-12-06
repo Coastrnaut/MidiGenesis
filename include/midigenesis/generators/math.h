@@ -50,6 +50,19 @@ struct FormCue {
     std::optional<double> tension;  // declared section TENSION (0..1, 0.5 neutral)
     std::vector<CadenceCue> cadences;  // declared cadence points inside the run's span
 };
+// MG-760 (R6-200) engine mode: Default keeps every output as before; BoundaryAware closes each pitched lead ENGINE
+// cell on a closing tone held to the cell end (opt-in until E17 reports). It reads only the FormCue above and the key;
+// it never calls the seam metrics or a cadence classifier (governance.r6_boundary_engine_heldout).
+enum class EngineMode { Default, BoundaryAware };
+std::string engineModeName(EngineMode m);                                // default | boundary-aware
+std::optional<EngineMode> engineModeFromName(const std::string& name);  // nullopt for any other value
+inline constexpr const char* kEngineModeValues = "default|boundary-aware";
+// The boundary step: the last note starting in the cell (greatest start, ties: highest pitch) moves to the nearest pitch
+// in [low, high] whose pitch class is a closing tone (targets of the cadence cue ending at cellEnd, else the key tonic;
+// ties: the lower pitch; a pitch already used by another note with the same start is skipped) and is held to cellEnd.
+// Unplaceable (no notes, no candidate): unchanged. No random numbers; no other note is touched.
+void applyBoundaryClose(std::vector<Note>& notes, const FormCue& form, const Context& ctx, Tick cellEnd, int low, int high);
+
 struct StrategyInput {
     FormCue form;  // MG-673: empty unless the MGL compiler runs the engine
     Context ctx;

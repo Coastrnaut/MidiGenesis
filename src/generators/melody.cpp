@@ -560,4 +560,43 @@ double motifSimilarity(const std::vector<int>& degIntervals, const std::vector<N
     return best;
 }
 
+// ---------------- MG-760 (R6-200) boundary-aware melody mode ----------------
+std::string engineModeName(EngineMode m) { return m == EngineMode::BoundaryAware ? "boundary-aware" : "default"; }
+
+std::optional<EngineMode> engineModeFromName(const std::string& name) {
+    if (name == "default") return EngineMode::Default;
+    if (name == "boundary-aware") return EngineMode::BoundaryAware;
+    return std::nullopt;
+}
+
+void applyBoundaryClose(std::vector<Note>& notes, const FormCue& form, const Context& ctx, Tick cellEnd, int low, int high) {
+    if (notes.empty() || low > high) return;
+    std::size_t last = 0;
+    for (std::size_t i = 1; i < notes.size(); ++i)
+        if (notes[i].start > notes[last].start || (notes[i].start == notes[last].start && notes[i].pitch > notes[last].pitch)) last = i;
+    Note& n = notes[last];
+    if (n.start >= cellEnd) return;
+    std::vector<int> closing;
+    for (const auto& cue : form.cadences)
+        if (cue.end == cellEnd && !cue.targets.empty()) closing = cue.targets;  // the last such cue wins
+    if (closing.empty()) closing = {((ctx.key.tonic % 12) + 12) % 12};
+    auto isClosing = [&](int p) {
+        const int c = ((p % 12) + 12) % 12;
+        return std::find_if(closing.begin(), closing.end(), [&](int t) { return ((t % 12) + 12) % 12 == c; }) != closing.end();
+    };
+    auto taken = [&](int p) {
+        for (std::size_t i = 0; i < notes.size(); ++i)
+            if (i != last && notes[i].start == n.start && notes[i].pitch == p) return true;
+        return false;
+    };
+    int best = -1;
+    for (int p = std::max(0, low); p <= std::min(127, high); ++p) {
+        if (!isClosing(p) || taken(p)) continue;
+        if (best < 0 || std::abs(p - n.pitch) < std::abs(best - n.pitch)) best = p;  // ascending scan: ties keep the lower pitch
+    }
+    if (best < 0) return;
+    n.pitch = best;
+    n.duration = cellEnd - n.start;
+}
+
 }  // namespace mg::gen

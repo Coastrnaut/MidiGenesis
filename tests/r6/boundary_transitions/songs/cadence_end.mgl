@@ -1,0 +1,14 @@
+// MG-766 planted song: LEAD tr_motif_pickup; an AUTHENTIC cadence ends section A (pickup skipped there), none ends B.
+// Written for MidiGenesis tests; original material.
+MGL 1
+COMPOSITION "Transition cadence end"
+KEY C_MAJOR
+TEMPO 96
+METER 4/4
+SECTION A 4 BARS { TYPE VERSE; HARMONY ask }
+SECTION B 4 BARS { TYPE CHORUS; HARMONY answer }
+SECTION C 4 BARS { TYPE OUTRO; HARMONY close }
+HARMONY ask { F | Dm | G | C; CADENCE AUTHENTIC }
+HARMONY answer { Am | F | Dm | Em }
+HARMONY close { F | G | C | C }
+TRACK LEAD { ENGINE tr_motif_pickup; ROLE LEAD; REGISTER C4..C6 }

@@ -401,6 +401,14 @@ string(REGEX REPLACE "\"approved_by\": \"owner[^\"]*\"" "\"approved_by\": \"lead
 selftest("_unapproved STREQUAL _frozen_text" "the self-test could not strip the owner approval from the real record")
 hash_verdict(_w "${_sha}" "${_unapproved}" "2026-12-06T06:25:12Z" "${ROOT}")
 selftest("NOT _w" "the real deviation 1 without owner approval passed against MG-760's start")
+# MG-885 seam deviation 2 (owner approval 2026-12-06, "approve both deviations"): the real record holds the two chained
+# entries (the passing real-record case above covers both), and removing only deviation 2's owner approval must fail
+# against MG-760's start (the M8 rule itself is unchanged).
+string(JSON _ndev ERROR_VARIABLE _e LENGTH "${_frozen_text}" deviations)
+selftest("NOT _ndev EQUAL 2" "the real freeze record does not hold exactly deviations 1 and 2 (${_ndev})")
+string(JSON _only2 ERROR_VARIABLE _e SET "${_frozen_text}" deviations 1 approved_by "\"lead, approval pending\"")
+hash_verdict(_w "${_sha}" "${_only2}" "2026-12-06T06:25:12Z" "${ROOT}")
+selftest("NOT _w" "the real deviation 2 without owner approval passed against MG-760's start")
 # M7: engine start order and malformed times
 start_verdict(_w "MG-760" "2026-12-01T00:00:00+00:00" "2026-12-06T04:36:17Z")
 selftest("NOT _w" "an engine feature started before the freeze was accepted")

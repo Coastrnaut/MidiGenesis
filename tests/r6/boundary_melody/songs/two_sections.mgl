@@ -1,0 +1,12 @@
+// MG-760 planted song: two sections, lead ENGINE, no CADENCE (closing tone = tonic C). Written for MidiGenesis tests.
+MGL 1
+COMPOSITION "Boundary two sections"
+KEY C_MAJOR
+TEMPO 100
+METER 4/4
+SECTION VERSE 4 BARS { TYPE VERSE }
+SECTION CHORUS 4 BARS { TYPE CHORUS }
+HARMONY main { C | F | G | Am }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
+TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER G4..G5 }

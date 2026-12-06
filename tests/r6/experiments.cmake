@@ -281,6 +281,12 @@ add_test(NAME research.r6_e44 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e44 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e44: OK" TIMEOUT 600)
 
+# MG-785 (R6-055): E17 seam baseline (scripts/experiments/e17/analysis.py) on a simulated studio CLI only: planted
+# envelopes and SMF bytes for every pre-run ruling; no product binary runs (no seam or analyze call on MG-760/MG-766
+# output before seam deviation 3); the run of record waits for MG-769, MG-890 and MG-891.
+add_test(NAME research.r6_e17 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e17/test_e17.py")
+set_tests_properties(research.r6_e17 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e17: OK" TIMEOUT 600)
+
 # MG-809 (R6-180): E52 key-estimation accuracy, agreement and chord-map circularity (scripts/experiments/e52/analysis.py)
 # on a simulated studio CLI over the development split (planted low accuracy, chord-following, refused profile, missing
 # command) and a bounded dry run of the real E52 entry on a planted root with the slot binaries; offline only, never of
