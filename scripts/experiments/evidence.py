@@ -55,10 +55,18 @@ family-table.json; claims table writes claim-table.md and .json: every inventory
 (inventory column (e)), the entries that target it and its after status by the frozen claim-table rules, plus the
 round-level count against six. Both refuse (exit 5) when the rules differ from frozen.json. Default folder:
 docs/lab/engineering/rounds/round6/evidence-release/. Contract: specs/820-*/contracts/claims.md.
+
+  python -I scripts/experiments/evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]          (MG-821)
+
+tables renders the Results v2 tables from the result files, the experiments file and family-table.json, one marked
+Markdown fragment per table spec of evidence-release/table-specs/ plus numbers.md (inline numbers), into
+evidence-release/tables/ (never docs/lab/paper/). Rounding half to even at each column's places; p below 0.001 as
+`< 0.001`; missing values as `-`. Contract: specs/821-*/contracts/tables-cli.md.
 """
 import argparse
 import concurrent.futures
 import datetime
+import decimal
 import hashlib
 import io
 import json
@@ -1946,6 +1954,166 @@ def claims_main(args) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------------------------------ tables (MG-821)
+# `tables [--root DIR] [--out DIR] [--family-table FILE]`: the Results v2 tables of the Paper v2 evidence pack (R6-082),
+# rendered only from the result files (through results_build), the experiments file and the claims family table.
+TABLE_SPECS = EVIDENCE_RELEASE + "/table-specs"
+TABLE_SPEC_SCHEMA = "midigenesis.r6.table_spec.v1"
+TABLE_FIELDS = ("id", "title", "weight", "family", "outcome", "n", "estimate", "interval", "mde", "p_raw", "adjusted_p",
+                "reason", "label")
+NUMERIC_FIELDS = ("estimate", "interval", "mde", "p_raw", "adjusted_p")
+NUMBER_FIELDS = ("estimate", "interval", "mde", "p_raw", "adjusted_p", "n", "outcome")
+SAMPLING_WEIGHTS = ("contrast", "reanalysis")  # only entries that sample print an interval
+REANALYSIS_LABEL = "re-analysis of units X8 already examined"
+
+
+def table_specs(root: Path, entries: dict) -> list:
+    """Every table spec of table-specs/ in file-name order, validated (exit 3 no folder, exit 5 any defect)."""
+    folder = root / TABLE_SPECS
+    if not folder.is_dir():
+        raise Fail(EXIT_IO, f"{TABLE_SPECS} missing")
+    specs = []
+    for p in sorted(folder.glob("*.json")):
+        s = read_json(p)
+        where = f"table spec {p.name}"
+        if not isinstance(s, dict) or s.get("schema") != TABLE_SPEC_SCHEMA:
+            raise Fail(EXIT_VALIDATION, f"{where}: not JSON with schema {TABLE_SPEC_SCHEMA}")
+        if s.get("id", p.stem) != p.stem:
+            raise Fail(EXIT_VALIDATION, f"{where}: id {s.get('id')} is not the file name")
+        ids = s.get("entries")
+        if ids != "all" and (not isinstance(ids, list) or not ids or any(i not in entries for i in ids)):
+            raise Fail(EXIT_VALIDATION, f"{where}: entries must be \"all\" or ids of the experiments file ({ids})")
+        cols = s.get("columns")
+        if not isinstance(cols, list) or not cols:
+            raise Fail(EXIT_VALIDATION, f"{where}: no columns")
+        places = {}
+        for c in cols:
+            f = c.get("field") if isinstance(c, dict) else None
+            if f not in TABLE_FIELDS or not isinstance(c.get("heading"), str):
+                raise Fail(EXIT_VALIDATION, f"{where}: column {c} has an unknown field or no heading")
+            if f in NUMERIC_FIELDS and not (isinstance(c.get("places"), int) and 0 <= c["places"] <= 6):
+                raise Fail(EXIT_VALIDATION, f"{where}: numeric column {f} needs places 0..6")
+            places[f] = c.get("places")
+        nums = s.get("numbers") or []
+        for f in nums:
+            if f not in NUMBER_FIELDS or f not in places:
+                raise Fail(EXIT_VALIDATION, f"{where}: published number {f} is not a number field and column")
+        specs.append({"id": p.stem, "title": str(s.get("title") or p.stem), "entries": ids, "columns": cols,
+                      "numbers": list(nums), "places": places})
+    if not specs:
+        raise Fail(EXIT_IO, f"{TABLE_SPECS} holds no table spec")
+    return specs
+
+
+def table_rows(root: Path, entries: dict, family: dict) -> dict:
+    """Registry rows by id plus n, adjusted_p (from the family table), label; intervals only for sampling entries."""
+    reg = results_build(root)
+    if reg["problems"]:
+        raise Fail(EXIT_VALIDATION, "results registry problem: " + "; ".join(reg["problems"]))
+    if not isinstance(family, dict) or family.get("schema") != FAMILY_SCHEMA:
+        raise Fail(EXIT_VALIDATION, f"family table is not {FAMILY_SCHEMA}")
+    adjusted = {m["id"]: m for fam in family.get("families", []) for m in fam.get("members", [])}
+    rows = {}
+    for r in reg["entries"]:
+        e = entries[r["id"]]
+        res = read_json(root / RESULTS / f"E-{e.number}" / "result.json") or {}
+        m = adjusted.get(r["id"])
+        if m is not None and m.get("p_raw") != r["p_raw"]:
+            raise Fail(EXIT_VALIDATION, f"{r['id']}: family table p_raw {m.get('p_raw')} is not the result's "
+                                        f"{r['p_raw']}; run claims holm again")
+        rows[r["id"]] = dict(r, folder=f"E-{e.number}", outcome=r["outcome"] or "not_run",
+                             reason=r["reason"] if r["outcome"] else "not_run",
+                             n=(res.get("primary") or {}).get("n_units"),
+                             adjusted_p=m.get("adjusted_p") if m else None,
+                             interval=r["interval"] if e.weight in SAMPLING_WEIGHTS else None,
+                             label=REANALYSIS_LABEL if e.weight == "reanalysis" else None)
+    return rows
+
+
+def render_value(v, field: str, places) -> str:
+    """Half-even rounding at the declared places; p below 0.001 as `< 0.001`; missing as `-`; text escaped."""
+    if v is None or v == []:
+        return "-"
+    if field == "interval":
+        if not isinstance(v, (list, tuple)) or len(v) != 2:
+            return "-"
+        return "[" + ", ".join(render_value(x, "estimate", places) for x in v) + "]"
+    if field in NUMERIC_FIELDS and isinstance(v, (int, float)) and not isinstance(v, bool):
+        if field in ("p_raw", "adjusted_p") and v < 0.001:
+            return "< 0.001"
+        q = decimal.Decimal(repr(v)).quantize(decimal.Decimal(1).scaleb(-places), rounding=decimal.ROUND_HALF_EVEN)
+        return format(q, "f")
+    return " ".join(str(v).split()).replace("|", "\\|")
+
+
+def table_fragment(spec: dict, rows: dict) -> str:
+    ids = list(rows) if spec["entries"] == "all" else spec["entries"]
+    cols = spec["columns"]
+    lines = [f"**{spec['title']}**", "", "| " + " | ".join(c["heading"] for c in cols) + " |", "|" + "---|" * len(cols)]
+    lines += ["| " + " | ".join(render_value(rows[i][c["field"]], c["field"], c.get("places")) for c in cols) + " |"
+              for i in ids]
+    content = "\n".join(lines) + "\n"
+    digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    return (f"<!-- r6:table {spec['id']} sha256={digest} lineage=r6:table/{spec['id']} -->\n{content}"
+            f"<!-- /r6:table {spec['id']} -->\n")
+
+
+def table_numbers(specs: list, rows: dict) -> list:
+    """[(folder, field, value)] for every published field of every support/null/contrary entry of a spec, sorted, once."""
+    found = {}
+    for spec in specs:
+        ids = list(rows) if spec["entries"] == "all" else spec["entries"]
+        for i in ids:
+            if rows[i]["outcome"] not in RUN_OUTCOMES:
+                continue
+            for f in spec["numbers"]:
+                value = render_value(rows[i][f], f, spec["places"][f])
+                key = (rows[i]["folder"], f)
+                if found.setdefault(key, value) != value:
+                    raise Fail(EXIT_VALIDATION, f"{key[0]}/{f}: two table specs publish it with different places")
+    return sorted((k[0], k[1], v) for k, v in found.items())
+
+
+def tables_main(args) -> int:
+    """`evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]` (MG-821)."""
+    ap = argparse.ArgumentParser(prog="evidence.py tables")
+    for opt in ("--root", "--out", "--family-table"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    out = Path(a.out).resolve() if a.out else root / EVIDENCE_RELEASE / "tables"
+    ft_path = Path(a.family_table).resolve() if a.family_table else root / EVIDENCE_RELEASE / "family-table.json"
+    try:
+        if out == root / "docs/lab/paper" or (root / "docs/lab/paper") in out.parents:
+            raise Fail(EXIT_USAGE, "tables never writes under docs/lab/paper/ (the research lead pastes the fragments)")
+        if not (root / freeze.EXPERIMENTS).is_file():
+            raise Fail(EXIT_IO, f"{freeze.EXPERIMENTS} missing")
+        if not ft_path.is_file():
+            raise Fail(EXIT_IO, f"{ft_path.name} missing; run `evidence.py claims holm` first")
+        entries, _ = freeze.load(root)
+        specs = table_specs(root, entries)
+        rows = table_rows(root, entries, read_json(ft_path))
+        files = {f"{s['id']}.md": table_fragment(s, rows) for s in specs}
+        nums = table_numbers(specs, rows)
+        files["numbers.md"] = "\n".join(
+            ["# Round 6 inline numbers", "",
+             "Rendered by `python -I scripts/experiments/evidence.py tables` from the result files. Do not edit.", ""]
+            + [f"- {d}/{f}: <!-- r6:num {d}/{f} -->{v}" for d, f, v in nums]) + "\n"
+        try:
+            out.mkdir(parents=True, exist_ok=True)
+            for name, text in sorted(files.items()):
+                atomic_write(out / name, text.encode("utf-8"))
+        except OSError as e:
+            raise Fail(EXIT_IO, f"cannot write {out.name}: {e}")
+        print(json.dumps({"numbers": len(nums), "outcome": "tables_written", "tables": len(specs)}, sort_keys=True))
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
 # ------------------------------------------------------------------------------------------------------ main
 # ---------------- MG-754 (R6-244): the evidence pack's generated studio CLI reference ----------------
 # `cli-reference write|check|deterministic --program <midigenesis_ws|none>`. The reference is rendered only from the
@@ -2155,6 +2323,8 @@ def main(argv=None) -> int:
         return lineage_main(argv[1:])
     if argv and argv[0] == "claims":  # MG-820
         return claims_main(argv[1:])
+    if argv and argv[0] == "tables":  # MG-821
+        return tables_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck", "wording"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
