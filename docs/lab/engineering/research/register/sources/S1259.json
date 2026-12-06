@@ -11,7 +11,7 @@
   "verification_level": "full text",
   "verified_via": "Research source check of the full paper on 2026-12-05 (research/paper 13d53346, redteam-verification.md, section 'MG-713 source check')",
   "locator": "section 2 pp. 464-469; Table 1 p. 470",
-  "claim": "Quasi-paraphrases fall into 25 lexical and structural classes, each defined by the change it makes (for example synonym substitution, function word variation, change of voice, verb/noun conversion, change of modality); function word variation changes only function words.",
+  "claim": "Quasi-paraphrases fall into 25 lexical classes, each defined by the change it makes (for example synonym substitution, function word variation, change of voice, verb/noun conversion, change of modality); function word variation changes only function words.",
   "method": "Typology built from manual analysis of paraphrase pairs in existing corpora, with class frequencies.",
   "limitations": "English only; class boundaries are definitional and some rewrites fit more than one class; frequencies come from the authors' samples.",
   "provenance_license": "Cited and paraphrased only; no text copied.",
