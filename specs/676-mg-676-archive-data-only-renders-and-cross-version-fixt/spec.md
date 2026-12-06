@@ -9,6 +9,17 @@
 **Input**: MG-676 (R6-023), theme T6 (Reproducibility); informs paper reason C09-R4 (inventory.md; moves no claim
 reason). Spec Kit prompts: docs/lab/round6/prompts.md#r6-023. Predecessors MG-645, MG-659, MG-651, MG-652 (all pass).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What does adding renders cost in archive size, and can it be turned off? → A: Measured and reported (the archive
+  report states the render bytes); renders are optional with default on (FR-007).
+- Q: Are transcripts now part of the archive? → A: No. Still excluded by default (FR-012); renders carry notes and
+  track names only.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-013).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read the notes of an archive without MidiGenesis (Priority: P1)
