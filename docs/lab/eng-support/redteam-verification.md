@@ -574,3 +574,42 @@ Notes, none blocking:
   option.
 - For E51 the export contract is now in place: the analysis counts refused, not-applicable and `product_out_of_scope`
   cases per song and rule and keeps them out of kappa. That stays research's report, as in the B2 row.
+
+## MG-882 amendment A1 recheck (2026-12-06, feat/mg-882-809-theory-fixes-exp head d8116089a)
+
+Research wrote its own small checker from the definitions text (v1 TD 2, 6, 9 and 10; v2 V5-V8) and ran it on the 21
+relabelled passages. It is a scratch script in the session scratchpad, not the reference and not product code. The v2
+definitions sha256 is 202eeebd..., unchanged.
+
+1. **A1.1 reading of V6: agreed.** V6's rule ("at least two inverted onsets or the pair stays inverted for at least
+   one beat") decides version 2. The last sentence contradicts that rule for a single quarter (persistence 480 = one
+   beat), so it can only be a statement about the frozen version 1 label. Read that way, no sentence of V6 is
+   contradicted. The six crossing passages each give one `vl.voice_crossing` finding in my checker at the listed tick
+   and voices, with the listed persistence (960, 480, 960, 960, 480, 480).
+2. **A1.2 relabels: 19 of 21 confirmed exactly** (rule, voice and tick):
+   - all 6 crossing passages;
+   - the 12 leading-tone passages other than 0180 and 0183;
+   - the `vl.unresolved_seventh` finding on `-k04min-0189` (A 2880).
+3. **The open question, TD 9 step 4 on `hn.seventh_held_chord_tone-chorale-k00maj-0180` and `-k01min-0183`: research
+   reads the inner-voice exception as applying, so neither passage should have a finding.**
+   - In 0180 the tenor plays B3 at 3840 and G3 at 4800 inside the merged V7 span. TD 2 merges consecutive spans with
+     the same roman and pitch classes, so G7 and G7/D form one span, [3840, 5760). The tenor then plays G3 again at
+     tc = 5760, over I. 0183 is the same pattern in the alto (B#3 to G#3, with G#3 played again at tc).
+   - V8 item 3 keeps step 4 "unchanged", and step 4 tests r. V8 replaces step 3's resolution test but defines no new r.
+     The only reading that keeps step 4 working is that r keeps its step-3 meaning: the voice's first note with onset
+     in [tc, tc + 480] whose pitch differs from n.pitch.
+   - The reference and the labels already rely on that meaning. Every ordinary inner-voice 7-to-5 case in these 21
+     passages carries no label finding (for example the C2 and C3 lines of the pop passages, and A and T in
+     `-k01min-0087`), which needs step 4 with that r.
+   - With n = the B3 (B#3) chosen by V8 item 2, r is the G3 (G#3) played at tc. r.pitch = n.pitch - 4, the voice is
+     inner, and the new span is I (i), so step 4 applies and there is no finding.
+   - Musically this is the frustrated leading tone reached a chord early. The exception's sources (OMT, Hutchinson
+     27.3) describe degree 5 sounding in an inner voice over I, which holds here.
+   - Not covered by this reading: if the voice held degree 5 over tc without playing it again, r would not exist in the
+     window and step 4 would not apply. Research takes no position on that case. It is a version 3 question.
+
+Result: A1.1 agreed; 19 of 21 labels agreed; 2 labels (0180 and 0183) disagreed under this reading of step 4. As A1.3
+states, those two labels and the reference change together in a later feature, amendment A2. That change needs a real
+MG id and a new protocol entry (protocol section 9, FR-011), with this step-4 sentence quoted as the deciding text.
+MG-882 can pass with A1.3 recording this result. Both passages are in the dev split, so no E51 test-split number
+depends on them.
