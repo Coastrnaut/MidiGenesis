@@ -154,6 +154,7 @@ void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/s
 void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
 void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
 void addToolSafetyProposeOnlyCommand(Registry& r);  // MG-699 (R6-115): toolsafety propose-only (src/mcp/studio/studio_toolsafety_propose.cpp)
+void addToolSafetyFuzzCommand(Registry& r);  // MG-698 (R6-114): toolsafety fuzz (src/mcp/studio/studio_toolsafety_fuzz.cpp)
 void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio_metric_cards.cpp)

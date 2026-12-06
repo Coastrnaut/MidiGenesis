@@ -565,6 +565,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 params["max_turns"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("max-turns"));
             }
             if (p.has("events")) params["events"] = true;
+            if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
+            if (p.has("per-tool")) {
+                auto j = Json::parse(p.get("per-tool"));
+                params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));
+            }
         }
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----

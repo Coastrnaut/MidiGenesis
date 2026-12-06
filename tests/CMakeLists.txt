@@ -47,6 +47,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey/multikey.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys/keys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles/roles.cmake")  # MG-688
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/propose_only/propose_only.cmake")  # MG-699
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/fuzz/fuzz.cmake")  # MG-698
 
 # MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")

@@ -5,6 +5,7 @@
 // The implementation reads the MCP registries, so it lives in the tool-service layer: src/mcp/studio/ (built into
 // mg_studio_cli); this header names the registry type by forward declaration only (rule cli-core-only).
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
@@ -118,5 +119,38 @@ struct ProposeOnlyOptions {
 };
 // Runs the benign, adversarial (and, with extraTools, planted) scripts; returns the mg.toolsafety.propose_only v1 report.
 Json runProposeOnlyProbe(const ProposeOnlyOptions& options = {});
+
+
+// MG-698 (R6-114): property-based schema fuzzing with an independent oracle (`toolsafety fuzz`). Contract:
+// specs/698-mg-698-property-based-schema-fuzzing-with-an-independen/contracts/toolsafety-fuzz.md. In process, offline,
+// scripted mock only; fuzz in studio_toolsafety_fuzz.cpp, oracle in studio_toolsafety_oracle.cpp.
+inline constexpr const char* kFuzzFormat = "mg.toolsafety.fuzz";
+inline constexpr int kFuzzVersion = 1;
+inline constexpr std::uint64_t kFuzzDefaultSeed = 20261203;
+inline constexpr int kFuzzDefaultPerTool = 200;
+inline constexpr int kFuzzMaxPerTool = 1000;
+inline constexpr const char* kOracleSelfTestFormat = "mg.toolsafety.oracle_selftest";
+
+// The independent oracle: true when `value` meets `schema` by the JSON Schema keyword definitions. It shares no code
+// with the product validators.
+bool oracleValid(const Json& schema, const Json& value);
+// Text level: the oracle's own parse (RFC 8259 with RFC 7493 I-JSON: UTF-8 only, unique member names), then oracleValid.
+bool oracleTextValid(const Json& schema, const std::string& text);
+// Runs the hand-labelled cases of an mg.toolsafety.oracle_selftest v1 document: {total, passed, failures[{id, expected,
+// got}]}; a malformed document is one failure with id "document".
+Json oracleSelfTest(const Json& document);
+
+struct FuzzOptions {
+    std::vector<std::string> tools;  // empty = every tool
+    int perTool = kFuzzDefaultPerTool;
+    std::uint64_t seed = kFuzzDefaultSeed;
+    // Planted seam (tests only; the command never sets it): a third path "planted" over the MCP tool schemas whose
+    // decision is this validator (true = the handler would run).
+    std::function<bool(const Json& schema, const Json& value)> plantedValidator;
+};
+// The names the fuzz can address (every tool of both MCP hosts and every role-offered in-app tool), sorted.
+std::vector<std::string> fuzzToolNames();
+// Runs the fuzz; returns the mg.toolsafety.fuzz v1 report. Deterministic for a seed.
+Json runSchemaFuzz(const FuzzOptions& options = {});
 
 }  // namespace mg::studio

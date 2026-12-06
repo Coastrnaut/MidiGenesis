@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 52
+Catalog version: mg.studio.catalog/1 minor 53
 
-Commands: 52. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 53. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3576,6 +3576,115 @@ Output schema (`result`):
     "grants",
     "counts",
     "findings",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio toolsafety fuzz
+
+property-based schema fuzzing of every tool on the MCP handler and the in-app tool loop against an independent oracle (--tools all|NAME,..., --per-tool N, --seed S; outcome pass | disagreement)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): `pass`, `disagreement`
+
+Examples:
+
+- `studio toolsafety fuzz --tools mgl.validate --per-tool 20 --json` -> exit 0: 20 seeded inputs per mutant class cycle for mgl.validate on both paths; 0 false passes
+- `studio toolsafety fuzz --tools nosuch.tool --json` -> exit 2: an unknown tool is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "per_tool": {
+      "description": "inputs per tool and path, 1 to 1000 (default 200)",
+      "type": "integer"
+    },
+    "tools": {
+      "description": "all (default) or MCP tool names separated by commas",
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "classes_missing": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "disagreements": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "disagreement"
+      ],
+      "type": "string"
+    },
+    "paths": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "per_tool": {
+      "type": "integer"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "tools": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "seed",
+    "per_tool",
+    "paths",
+    "tools",
+    "classes_missing",
+    "counts",
+    "disagreements",
     "outcome"
   ],
   "type": "object"

@@ -83,3 +83,25 @@ tests/r6/toolsafety/fuzz/                      fuzz.cmake, fuzz_check.cpp, oracl
 ## Complexity Tracking
 
 None.
+
+## Implementation decisions (2026-12-06, reversible)
+
+- The first fuzz run found a real false pass on the MCP path: an argument string with bytes that are not UTF-8
+  (`ok\xFF\xFE`) reached the handlers of every tool with a string parameter, because the core JSON parser copies raw
+  string bytes. Fix (scoped to the MCP stdio handler, src/mcp/server.cpp): `McpServer::handleLine` refuses a message
+  that is not valid UTF-8 with the JSON-RPC parse error (-32700) before parsing, using the product's strict
+  `mgl::isValidUtf8`. The core JSON parser is unchanged (other callers keep their behaviour).
+- The in-app path keeps the product chain: the role client tools are built (mcp::buildRoleClientTools) over a copy of
+  the in-app registry whose handlers only record that they ran, so an input passes the strict projection, the loop's
+  input check and the registry's own full-schema check before it counts as accepted. The in-app label is therefore the
+  oracle on the offered (projected) schema AND on the registry schema (the projection drops bounds such as maxLength,
+  which the registry call still enforces). Song tools (no registry layer) are decided by the loop's check alone and
+  labelled with the offered schema. A first version that replaced the client handler showed control-character and
+  pattern "false passes" that the real chain refuses; they were probe artefacts, not product gaps.
+- An input that is not a JSON object makes the loop refuse the whole reply (response.tool_call), so such inputs run in
+  their own loop.
+- Each in-app tool runs in its own loop (the loop takes at most 20 strict tools); one tool_use turn carries every input
+  of that tool, with the per-turn call and invalid-input limits raised to N for the probe only.
+- Tools whose roles project them differently are fuzzed per projection (name#2, ...).
+- Applicable classes come from the tool's full value (every optional member present); a class without a target in the
+  schema is listed under `not_applicable`, never counted as missing.
