@@ -76,9 +76,9 @@ which secondaries the build cannot measure.
 
 1. **Given** two censuses, **When** the analysis runs, **Then** each cell and stage has a repeat ratio of medians and
    the stage shares of total time sum to 1 per census.
-2. **Given** a stage whose slope exceeds 1 in both censuses, **When** the analysis runs, **Then** it is named as a
-   stage that looks superlinear (the entry's contrary branch: a bug is filed, no claim moves) and the outcome is
-   `contrary`.
+2. **Given** a stage whose slope exceeds 1.0 in both censuses, **When** the analysis runs, **Then** it is listed
+   descriptively as a stage whose slope looks superlinear (input for the entry's paper branch: a bug is filed, no claim
+   moves) and the outcome stays `support` (the registered analysis makes no comparison with a threshold).
 3. **Given** a secondary the build cannot measure (per-cell peak memory, 160 bars x 8 tracks, the default metric set vs
    `--all` ablation, the R6-004 realism points), **When** the analysis runs, **Then** it is reported `not_estimable`
    with its reason and never changes the outcome.
@@ -102,11 +102,19 @@ which secondaries the build cannot measure.
 - **FR-003**: Primary: log-log slope of full-pipeline median wall time against note count (least squares over the 35
   cell medians), reported with its range (minimum and maximum) over the two censuses. No test, no interval, no p.
 - **FR-004**: Secondaries: per-stage slopes with ranges; peak working set and its slope where measurable; time and
-  memory at 160 bars x 8 tracks; stage share of total time per census; repeat-census ratio of medians per cell and
-  stage; the default metric set vs `--all` ablation; engine timings.
-- **FR-005**: Outcome: `not_estimable` (void) when a census invocation is not observed, a stage is missing or failed in
-  any cell, or the catalog lacks `bench run`; `contrary` when a stage or the full pipeline has a slope above 1 in both
-  censuses (named as looking superlinear); `support` otherwise (descriptive figures reported). `null` is not used.
+  memory at 160 bars x 8 tracks; stage share of total time per census (each of the five component stages' summed
+  medians over the sum of the five; the pipeline, which contains them, is reported as its own total); repeat-census
+  ratio of medians (census 2 over census 1) per cell and stage, summarised per stage by median, minimum and maximum;
+  the default metric set vs `--all` ablation; engine timings.
+- **FR-003a**: Slope: least squares of ln(median ms) on ln(notes) over the cells of one census; a cell with a median or
+  note count of 0 is left out of that fit and listed.
+- **FR-002a**: Each census invocation has a time limit of 24 hours; a timeout is a pre-declared technical failure.
+- **FR-005**: Outcome: `not_estimable` (void) when a census invocation is not observed (crash or timeout), the report
+  outcome is not `ok` or lists failed stages, any of the 35 frozen cells is absent, any of the six per-cell stages is
+  absent or not ok in a cell, or the catalog lacks `bench run`; `support` otherwise (descriptive: slopes and timings
+  reported for the stated host and build). `contrary` and `null` are not used: the registered analysis makes no
+  comparison with a threshold; stages whose slope exceeds 1.0 in both censuses are only listed (secondary
+  `slope_above_1`). `not_run` (a runner refusal, for example a wrong build) is a blocker.
 - **FR-006**: Every result is labelled as single-process timings taken without load control, with the host CPU,
   logical processor count, RAM, OS and the build label (compiler, preset, fp mode, engine version, source commit). No
   run is refused or repeated because of load; Debug is never timed; the binary sha256 is information only.
@@ -131,8 +139,8 @@ which secondaries the build cannot measure.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: Every one of the 35 cells x 6 per-cell stages appears in both censuses or the run is reported void.
-- **SC-002**: 100% of planted missing stages end `not_estimable`; 100% of planted superlinear stages are named and end
-  `contrary`.
+- **SC-002**: 100% of planted missing stages end `not_estimable`; 100% of planted superlinear stages are listed under
+  `slope_above_1` while the outcome stays `support`.
 - **SC-003**: 0 provider or network contacts in every run.
 - **SC-004**: `research.r6_e46` passes.
 
@@ -146,5 +154,7 @@ which secondaries the build cannot measure.
 - The bench reports peak working set once per invocation, has no 160-bar cell, no default-metric-set stage and takes no
   song, so per-cell peak memory, the 160 x 8 point, the metric-set ablation and the R6-004 realism points are
   `not_estimable` with their reasons (preregistration mismatches).
-- "Looks superlinear" is read as a least-squares slope above 1.0 in both censuses (lead decision, reversible).
+- "Looks superlinear" is read as a least-squares slope above 1.0 in both censuses; it is listed only and never decides
+  the outcome (lead decision, reversible).
+- E46 reads no recorded LLM data; no provider arm exists.
 - No product change: mg_core stays Qt-free.

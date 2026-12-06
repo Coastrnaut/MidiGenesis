@@ -8,4 +8,5 @@
 - Decision: one invocation per census (no cell selection). Alternative: `merge` of earlier reports gives
   invocation-level medians but still no per-cell process (not used; the repeat census is the registered baseline).
 - Decision: slopes by plain least squares on logs, written in the analysis (the stats module has no regression).
-- Decision: "looks superlinear" = slope > 1.0 in both censuses (lead decision, reversible).
+- Decision: "looks superlinear" = slope > 1.0 in both censuses, listed only (the registered analysis plan forbids a
+  threshold comparison, so it never decides the outcome; lead decision, reversible).

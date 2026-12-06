@@ -69,13 +69,13 @@ tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/
    be the frozen 35 (bars x tracks). Any miss -> `not_estimable` naming census, cell and stage.
 4. Slopes: per census and stage, least squares of log(median_ms) on log(notes) over cells with median > 0 and notes > 0
    (others listed as left out). Primary = pipeline slope of census 1, range = [min, max] over the two censuses.
-5. Secondaries: per-stage slopes and ranges; stage share of the summed stage medians per census (pipeline reported
-   apart, since it contains the other stages); repeat ratio census 2 / census 1 per cell and stage (median and range
+5. Secondaries: per-stage slopes and ranges; stage share of the summed medians of the five component stages per census
+   (pipeline reported apart, since it contains the other stages); repeat ratio census 2 / census 1 per cell and stage (median and range
    over cells per stage); engine medians per census; peak working set per invocation (per-cell peak and its slope
    `not_estimable`: the bench reports it once per invocation); 160 x 8 point `not_estimable` (not in the grid); metric-set
    ablation `not_estimable` (no default-set stage); R6-004 realism points `not_estimable` (the bench takes no song).
-6. Outcome: void -> `not_estimable`; any stage (or the pipeline) with slope > 1.0 in both censuses -> `contrary`
-   naming those stages (the entry's contrary branch: a bug is filed, no claim moves); else `support`. Primary carries
+6. Outcome: void -> `not_estimable`; else `support` (descriptive). Stages (or the pipeline) with slope > 1.0 in both
+   censuses are listed under `slope_above_1` only (no threshold decides the outcome). Primary carries
    `estimate` (slope), `range`, `n_units` 35 and `mde` "not_applicable: descriptive census".
 7. Labels: host (cpu, logical_processors, ram_bytes, os), build, load note, "single-process timings taken without load
    control" on the result and on cells.tsv.
