@@ -113,6 +113,8 @@ deviations.md). This task stays open in this pre-build.
 - No provider contact: offline, 0 USD; recorded LLM text only through the R6-220 corpus loader, labelled with its
   model and date; mock text is a pipeline check and never counts as a model.
 - The pre-build never reads out/r6-holdout and never runs on the evidence build.
+- No reply or prompt text of a recorded critique is copied into the run files; items are referenced by id and hash and
+  reported as counts.
 
 ## Requirements *(mandatory)*
 
@@ -128,7 +130,10 @@ deviations.md). This task stays open in this pre-build.
   either threshold fails; `not_estimable` with a reason when the commands are missing or the set does not verify.
 - **FR-004**: Stage 2 (only when stage 1 passes; descriptive, counts and proportions with n, no test): splitter recall
   on real stored text, stored-critique unsupported-or-contradicted count and rate, faithful and planted mock rates,
-  deterministic critic text rate, not-checkable share per arm.
+  deterministic critic text rate, not-checkable share per arm. Arms: stored = each R6-160 item's text against the facts
+  it was given; mock faithful = per song, five measured facts stated with their values; mock planted = the same
+  statements with each value moved by 0.25; critic = the deterministic critic's own findings stated as text and
+  checked against the song.
 - **FR-005**: Consistency secondary: per song over 10 seed pairs the flip-without-local-change count over unchanged
   slices, totals and rate over songs, and the repeat identity count.
 - **FR-006**: `research.r6_e48` MUST test the analysis on a simulated studio CLI, cover the planted outcomes of
