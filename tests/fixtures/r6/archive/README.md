@@ -1,0 +1,20 @@
+# Cross-version archive fixture (MG-676, R6-023)
+
+`v1-main-01.mgarchive` is a portable archive written once by the MG-676 build (commit in `expected.json`) from the
+R6-004 fixture song `../main/songs/main-01.mgl`, through the product CLI:
+
+```text
+midigenesis_ws import tests/fixtures/r6/main/songs/main-01.mgl --into <tmp>/p --json
+midigenesis_ws studio export --project <tmp>/p --format archive --out <tmp>/out --json
+```
+
+The committed bytes are the reference (an archive is never byte-reproducible: its id and time are new each time), so
+the file is never regenerated. `core.r6_archive_cross_version` opens it with every later build: every entry's size and
+SHA-256 against the archive manifest, the data-only renders (`renders/index.json`, `renders/<rev>.mid`,
+`renders/<rev>.notes.json`) read without the project database and checked against `expected.json` and an independent
+MIDI reader, and, in full builds, inspection, import and a re-render of the archived snapshot that must give the same
+render bytes. A build that can no longer read this archive fails the test; a deliberate format change bumps the
+fixture (a new `v2-...` file beside this one), never an edit of this one.
+
+Size: 641 671 bytes, of which the renders are 152 kB (one head: 10 228 bytes of MIDI and 141 909 bytes of note list).
+The renders are readable with any ZIP tool, a MIDI player and a JSON parser.

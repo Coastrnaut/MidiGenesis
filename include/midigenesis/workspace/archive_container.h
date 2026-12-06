@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -48,5 +49,18 @@ Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& pa
 Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target);
 // Reads one small stored entry into memory (at most `limit` bytes), checking CRC-32.
 Result<std::string> readContainerEntry(const std::string& path, const ContainerEntry& entry, std::size_t limit);
+
+// MG-676: the data-only renders of a portable archive (archive_renders.h), read from the archive file alone: no
+// project database is opened. The archive must start with its manifest (mg.archive/1); every renders/ entry must have a
+// valid render name, be listed in the manifest and match its size and SHA-256. An archive without renders gives an
+// empty result. Errors: ws.archive.format, ws.archive.entries, ws.archive.manifest, ws.archive.crc, ws.archive.hash,
+// ws.archive.limit (an entry over 16 MiB).
+struct ArchiveRenders {
+    std::string index;                                    // renders/index.json (empty when there are no renders)
+    std::vector<std::pair<std::string, std::string>> files;  // (entry name, bytes) of every renders/ entry, by name
+    bool empty() const { return files.empty(); }
+    const std::string* find(const std::string& name) const;
+};
+Result<ArchiveRenders> readArchiveRenders(const std::string& archive);
 
 }  // namespace mg::ws

@@ -1,0 +1,15 @@
+{
+  "batch": "MG-727",
+  "mg": "MG-727",
+  "note": "mgl-grammar-diff is a new check (R6-171); it replaces no file, so there are no old/new verdict cases",
+  "checks": [
+    {
+      "check": "mgl-grammar-diff",
+      "tests": [
+        "governance.r6_mgl_grammar_diff"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}
