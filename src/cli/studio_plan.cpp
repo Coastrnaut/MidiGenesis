@@ -49,7 +49,8 @@ Result<PlanFile> readPlanFile(const Json& params) {
     if (!p.isString() || p.asString().empty())
         return Result<PlanFile>::fail("studio.usage.mgl", "name the plan file: --mgl PLAN.mgl");
     auto t = readText(p.asString(), kMaxPlanFileBytes + 1);
-    if (!t.ok()) return Result<PlanFile>::fail("studio.io.mgl", "cannot read the plan file: " + t.error().message);
+    if (!t.ok())  // the file name only, never the path
+        return Result<PlanFile>::fail("studio.io.mgl", "cannot read the plan file " + pathToUtf8(pathFromUtf8(p.asString()).filename()));
     if (t.value().size() > kMaxPlanFileBytes)
         return Result<PlanFile>::fail("studio.usage.mgl", "the plan file is larger than 1 MiB");
     PlanFile f;

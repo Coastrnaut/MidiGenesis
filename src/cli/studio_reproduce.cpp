@@ -135,7 +135,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     if (params["mgl"].isString()) {
         const std::string path = params["mgl"].asString();
         auto t = readText(path, kMaxPlanFileBytes + 1);
-        if (!t.ok()) return Result<Json>::fail("studio.io.mgl", "cannot read the plan file: " + t.error().message);
+        if (!t.ok()) return Result<Json>::fail("studio.io.mgl", "cannot read the plan file " + fileName(path));  // name only (FR-010)
         if (t.value().size() > kMaxPlanFileBytes) return Result<Json>::fail("studio.usage.mgl", "the plan file is larger than 1 MiB");
         source = std::move(t).take();
         out["source"] = std::string("file");
@@ -174,7 +174,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     if (params["recorded"].isString()) {
         const std::string path = params["recorded"].asString();
         auto t = readText(path, kMaxRecordedBytes + 1);
-        if (!t.ok()) return Result<Json>::fail("studio.io.recorded", "cannot read the recorded SMF: " + t.error().message);
+        if (!t.ok()) return Result<Json>::fail("studio.io.recorded", "cannot read the recorded SMF " + fileName(path));
         if (t.value().size() > kMaxRecordedBytes) return Result<Json>::fail("studio.io.recorded", "the recorded SMF is larger than 64 MiB");
         std::vector<std::uint8_t> bytes(t.value().begin(), t.value().end());
         if (mgl::smfTrackHashes(bytes).empty())

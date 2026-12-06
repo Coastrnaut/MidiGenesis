@@ -294,7 +294,8 @@ Result<Json> cmdEditApply(Invocation& inv) {
     const Json& p = inv.params["ops"];
     if (!p.isString() || p.asString().empty()) return Result<Json>::fail("studio.usage.ops", "name the op file: --ops OPS.json");
     auto text = readText(p.asString(), kMaxOpFileBytes + 1);
-    if (!text.ok()) return Result<Json>::fail("studio.io.ops", "cannot read the op file: " + text.error().message);
+    if (!text.ok())  // the file name only, never the path
+        return Result<Json>::fail("studio.io.ops", "cannot read the op file " + pathToUtf8(pathFromUtf8(p.asString()).filename()));
     if (text.value().size() > kMaxOpFileBytes) return Result<Json>::fail("studio.usage.ops", "the op file is larger than 1 MiB");
     const std::string name = pathToUtf8(pathFromUtf8(p.asString()).filename());
     auto parsed = Json::parse(text.value());
