@@ -103,3 +103,5 @@ tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
 
 # MG-791 synthetic run folder: the golden manifest hashes its canonical content; keep the bytes as committed
 tests/r6/pipeline/bundle/fixture-run/** -text
+# MG-796 synthetic run folder: lineage hashes its canonical content; keep the bytes as committed
+tests/r6/paper/lineage/fixtures/** -text

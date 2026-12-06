@@ -77,3 +77,13 @@ foreach(_mg_r6x IN ITEMS compare planted_diff)
     set_tests_properties(governance.r6_cleanroom_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_cleanroom_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
+
+# MG-796 (R6-081): per-table lineage records (evidence.py lineage write|query|check) on a committed synthetic run folder
+# (tests/r6/paper/lineage/fixtures/run) bundled in a temporary folder; offline, never of record. Tests:
+# governance.r6_lineage_chain, governance.r6_lineage_check, governance.r6_lineage_prov_schema.
+foreach(_mg_r6x IN ITEMS chain check prov_schema)
+    add_test(NAME governance.r6_lineage_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/lineage/test_lineage_${_mg_r6x}.py")
+    set_tests_properties(governance.r6_lineage_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_lineage_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()

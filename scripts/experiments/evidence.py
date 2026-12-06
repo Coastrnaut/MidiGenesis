@@ -34,6 +34,16 @@ verdict). With --commit it first checks the commit out into a fresh detached wor
 Release targets with the committed presets (skipped with --dev-bin: development, never of record), runs the pipeline
 there and bundles it; the worktree is always removed and the main checkout is left unchanged (cleanroom_failed names a
 failed step). Report: cleanroom-report.json and .md. Contract: specs/795-*/contracts/cleanroom.md.
+
+  python -I scripts/experiments/evidence.py lineage write BUNDLE --tables LIST [--out DIR]                   (MG-796)
+  python -I scripts/experiments/evidence.py lineage query ID [--lineage DIR]
+  python -I scripts/experiments/evidence.py lineage check BUNDLE [--lineage DIR]
+
+lineage writes one W3C PROV-JSON record per table and inline number of the table list (default folder lineage/ beside
+the bundle): table <- render <- result files <- runner activity <- frozen entry, fixture set, executables (binary hash
+and --version --json fields), seeds and studio CLI command lines, every value read from the bundle. check validates the
+PROV-JSON structure, walks every chain and compares every hash with the bundle (outcome lineage_ok or lineage_broken
+naming each table). Contract: specs/796-*/contracts/lineage.md.
 """
 import argparse
 import concurrent.futures
@@ -1403,6 +1413,308 @@ def cleanroom_main(args) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------------------------------ lineage (MG-796)
+TABLE_LIST_SCHEMA = "midigenesis.r6.table_list.v1"
+LINEAGE_SCHEMA = "midigenesis.r6.lineage.v1"
+LINEAGE_CHECK_SCHEMA = "midigenesis.r6.lineage_check.v1"
+PROV_PREFIX = {"r6": "urn:midigenesis:r6:", "prov": "http://www.w3.org/ns/prov#"}
+PROV_SECTIONS = ("prefix", "entity", "activity", "agent", "used", "wasGeneratedBy", "wasDerivedFrom",
+                 "wasAssociatedWith", "wasAttributedTo", "wasInformedBy", "bundle")
+PROV_ENDPOINTS = {"used": ("prov:activity", "prov:entity"), "wasGeneratedBy": ("prov:entity", "prov:activity"),
+                  "wasDerivedFrom": ("prov:generatedEntity", "prov:usedEntity")}
+
+
+def open_bundle(path: Path) -> dict:
+    """Every entry of a bundle zip (name -> bytes); exit 3 when it is missing or not a zip."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return {n: z.read(n) for n in z.namelist()}
+    except (OSError, zipfile.BadZipFile) as e:
+        raise Fail(EXIT_IO, f"cannot read bundle {path.name}: {e}")
+
+
+def bundle_json(entries: dict, rel: str, raw=False):
+    """A JSON file of the bundle's content part (or its raw environment copy, falling back to content)."""
+    data = entries.get("environment/raw/" + rel) if raw else None
+    data = data if data is not None else entries.get("content/" + rel)
+    return None if data is None else json.loads(data)
+
+
+def run_facts(entries: dict, folder: str):
+    """The chain facts of one entry folder of a bundle, or the missing bundle path."""
+    for rel in (f"{folder}/result.json", f"{folder}/manifest.json"):
+        if "content/" + rel not in entries:
+            return None, rel
+    man, raw = bundle_json(entries, f"{folder}/manifest.json"), bundle_json(entries, f"{folder}/manifest.json", raw=True)
+    exes = {}
+    for cfg, c in sorted(((raw or man).get("configurations") or {}).items()):
+        for prog, info in sorted((c.get("clis") or {}).items()):
+            exes[f"{cfg}/{prog}"] = {"binary_sha256_informational": info.get("binary_sha256_informational"),
+                                     "r6:version_json": info.get("version_json") or {}}
+    att = entries.get(f"environment/raw/{folder}/attempts.jsonl") or entries.get(f"content/{folder}/attempts.jsonl") or b""
+    cmds = [[a.get("program"), *a.get("args", [])] for a in
+            (json.loads(ln) for ln in att.decode("utf-8").splitlines() if ln.strip()) if a.get("kind") == "call"]
+    return {"result_sha256": sha256(entries[f"content/{folder}/result.json"]),
+            "manifest_sha256": sha256(entries[f"content/{folder}/manifest.json"]),
+            "entry": man.get("entry") or folder.replace("E-", "E"), "entry_sha256": man.get("entry_sha256"),
+            "fixture_manifest_sha256": man.get("fixture_manifest_sha256"),
+            "fixture_set_sha256": man.get("fixture_set_sha256"), "seeds": man.get("seeds"), "exes": exes,
+            "commands": cmds}, None
+
+
+def lineage_record(item: dict, facts: dict) -> dict:
+    """The PROV-JSON record of one table or number; `facts` maps each entry folder to run_facts()."""
+    kind = item["kind"]
+    tid, rid = f"r6:{kind}/{item['id']}", f"r6:render/{item['id']}"
+    doc = {"prefix": dict(PROV_PREFIX), "entity": {}, "activity": {}, "used": {}, "wasGeneratedBy": {},
+           "wasDerivedFrom": {}, "bundle": {"r6:record": {"id": item["id"], "kind": kind, "schema": LINEAGE_SCHEMA}}}
+    n = {"g": 0, "u": 0, "d": 0}
+
+    def rel(section, key, a, b):
+        n[key] += 1
+        names = {"g": ("prov:entity", "prov:activity"), "u": ("prov:activity", "prov:entity"),
+                 "d": ("prov:generatedEntity", "prov:usedEntity")}[key]
+        doc[section][f"_:{key}{n[key]}"] = {names[0]: a, names[1]: b}
+
+    doc["entity"][tid] = {"prov:type": "r6:Table" if kind == "table" else "r6:Number"}
+    if item.get("field"):
+        doc["entity"][tid]["r6:field"] = item["field"]
+    doc["activity"][rid] = {"prov:type": "r6:Render"}
+    rel("wasGeneratedBy", "g", tid, rid)
+    for path in item["results"]:
+        folder = path.split("/")[0]
+        x = facts[folder]
+        res, man, run = f"r6:result/{folder}", f"r6:manifest/{folder}", f"r6:run/{folder}"
+        ent, fix, seeds = f"r6:entry/{x['entry']}", f"r6:fixture/{folder}", f"r6:seeds/{folder}"
+        doc["entity"][res] = {"prov:type": "r6:Result", "r6:path": path, "r6:sha256": x["result_sha256"]}
+        doc["entity"][man] = {"prov:type": "r6:RunManifest", "r6:path": f"{folder}/manifest.json",
+                              "r6:sha256": x["manifest_sha256"]}
+        doc["entity"][ent] = {"prov:type": "r6:Entry", "r6:entry_sha256": x["entry_sha256"]}
+        doc["entity"][fix] = {"prov:type": "r6:FixtureSet", "r6:manifest_sha256": x["fixture_manifest_sha256"],
+                              "r6:set_sha256": x["fixture_set_sha256"]}
+        doc["entity"][seeds] = {"prov:type": "r6:Seeds", "r6:values": x["seeds"]}
+        doc["activity"][run] = {"prov:type": "r6:Run", "r6:commands": x["commands"]}
+        rel("used", "u", rid, res)
+        rel("wasDerivedFrom", "d", tid, res)
+        rel("wasGeneratedBy", "g", res, run)
+        rel("wasGeneratedBy", "g", man, run)
+        rel("wasDerivedFrom", "d", res, ent)
+        for e in (ent, fix, seeds):
+            rel("used", "u", run, e)
+        for key, attrs in x["exes"].items():
+            exe = f"r6:exe/{key}"
+            doc["entity"][exe] = dict(attrs, **{"prov:type": "r6:Executable"})
+            rel("used", "u", run, exe)
+    return doc
+
+
+def record_name(rid: str) -> str:
+    return rid.replace("/", "__") + ".prov.json"
+
+
+def table_items(path: Path, entries: dict) -> list:
+    """The tables and numbers of a table list, validated against the bundle (exit 5 on any defect)."""
+    try:
+        lst = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise Fail(EXIT_IO if isinstance(e, OSError) else EXIT_VALIDATION, f"table list {path.name}: {e}")
+    if not isinstance(lst, dict) or lst.get("schema") != TABLE_LIST_SCHEMA:
+        raise Fail(EXIT_VALIDATION, f"table list {path.name}: schema is not {TABLE_LIST_SCHEMA}")
+    items = [{"kind": "table", "id": t.get("id"), "results": t.get("results") or []} for t in lst.get("tables", [])]
+    items += [{"kind": "number", "id": x.get("id"), "results": [x.get("result")], "field": x.get("field")}
+              for x in lst.get("numbers", [])]
+    ids = [i["id"] for i in items]
+    for i in items:
+        if not isinstance(i["id"], str) or not i["id"] or ids.count(i["id"]) > 1 or not i["results"]:
+            raise Fail(EXIT_VALIDATION, f"table list: id {i['id']!r} missing, repeated or without result files")
+        for r in i["results"]:
+            if not isinstance(r, str) or "content/" + r not in entries:
+                raise Fail(EXIT_VALIDATION, f"{i['id']}: result file {r} not in the bundle")
+        if i["kind"] == "number" and i["field"] not in (json.loads(entries["content/" + i["results"][0]]) or {}):
+            raise Fail(EXIT_VALIDATION, f"{i['id']}: field {i['field']} not in {i['results'][0]}")
+    return items
+
+
+def lineage_write(bundle_zip: Path, tables: Path, out: Path) -> dict:
+    entries = open_bundle(bundle_zip)
+    items = table_items(tables, entries)
+    facts = {}
+    for i in items:
+        for r in i["results"]:
+            folder = r.split("/")[0]
+            if folder not in facts:
+                facts[folder], missing = run_facts(entries, folder)
+                if missing:
+                    raise Fail(EXIT_VALIDATION, f"{i['id']}: {missing} not in the bundle")
+    docs = {record_name(i["id"]): lineage_record(i, facts) for i in items}
+    out.mkdir(parents=True, exist_ok=True)
+    for name, doc in sorted(docs.items()):
+        atomic_write(out / name, (json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
+    return {"schema": "midigenesis.r6.lineage_write.v1", "outcome": "written", "records": len(docs)}
+
+
+def prov_structure(doc) -> list:
+    bad = [f"unknown section {k}" for k in doc if k not in PROV_SECTIONS]
+    ents, acts = doc.get("entity") or {}, doc.get("activity") or {}
+    for rel, keys in PROV_ENDPOINTS.items():
+        for rid, r in sorted((doc.get(rel) or {}).items()):
+            for key in keys:
+                ref = r.get(key) if isinstance(r, dict) else None
+                if ref not in (acts if key == "prov:activity" else ents):
+                    bad.append(f"{rel} {rid}: {key} {ref} not defined")
+    return bad
+
+
+def lineage_chain(doc):
+    """Walk a record from its table: (ordered chain of ids, the first missing link or None)."""
+    ents, acts = doc.get("entity") or {}, doc.get("activity") or {}
+    gen = {g.get("prov:entity"): g.get("prov:activity") for g in (doc.get("wasGeneratedBy") or {}).values()}
+    used = {}
+    for u in (doc.get("used") or {}).values():
+        used.setdefault(u.get("prov:activity"), []).append(u.get("prov:entity"))
+    tables = [i for i, a in ents.items() if a.get("prov:type") in ("r6:Table", "r6:Number")]
+    if len(tables) != 1:
+        return [], "no single table or number entity"
+    chain, tid = [tables[0]], tables[0]
+    render = gen.get(tid)
+    if render not in acts:
+        return chain, "table not generated by a render activity"
+    chain.append(render)
+    results = sorted(e for e in used.get(render, []) if ents.get(e, {}).get("prov:type") == "r6:Result")
+    if not results:
+        return chain, "render used no result file"
+    for res in results:
+        chain.append(res)
+        run = gen.get(res)
+        if acts.get(run, {}).get("prov:type") != "r6:Run":
+            return chain, f"{res} not generated by a run"
+        chain.append(run)
+        inputs = sorted(used.get(run, []))
+        types = [ents.get(e, {}).get("prov:type") for e in inputs]
+        for need in ("r6:Entry", "r6:FixtureSet", "r6:Executable", "r6:Seeds"):
+            if need not in types:
+                return chain, f"{run} used no {need[3:]}"
+        if not acts[run].get("r6:commands"):
+            return chain, f"{run} has no command lines"
+        chain += inputs
+        man = next((e for e, a in gen.items() if a == run and ents.get(e, {}).get("prov:type") == "r6:RunManifest"),
+                   None)
+        if man is None:
+            return chain, f"{run} generated no run manifest"
+        chain.append(man)
+    return chain, None
+
+
+def lineage_hashes(doc, entries: dict):
+    """The first recorded value that differs from the bundle, or the first missing bundle path, or None."""
+    ents, acts = doc.get("entity") or {}, doc.get("activity") or {}
+    cache = {}
+    for eid in sorted(ents):
+        a = ents[eid]
+        t, folder = a.get("prov:type"), eid.rsplit("/", 1)[-1]
+        if t in ("r6:Result", "r6:RunManifest"):
+            data = entries.get("content/" + str(a.get("r6:path")))
+            if data is None:
+                return f"missing {a.get('r6:path')}"
+            if sha256(data) != a.get("r6:sha256"):
+                return f"hash: {eid} r6:sha256"
+    for run in sorted(i for i, a in acts.items() if a.get("prov:type") == "r6:Run"):
+        folder = run.rsplit("/", 1)[-1]
+        if folder not in cache:
+            cache[folder], missing = run_facts(entries, folder)
+            if missing:
+                return f"missing {missing}"
+        x = cache[folder]
+        want = {f"r6:entry/{x['entry']}": {"r6:entry_sha256": x["entry_sha256"]},
+                f"r6:fixture/{folder}": {"r6:manifest_sha256": x["fixture_manifest_sha256"],
+                                         "r6:set_sha256": x["fixture_set_sha256"]},
+                f"r6:seeds/{folder}": {"r6:values": x["seeds"]}}
+        want.update({f"r6:exe/{k}": v for k, v in x["exes"].items()})
+        used = {u.get("prov:entity") for u in (doc.get("used") or {}).values() if u.get("prov:activity") == run}
+        for eid in sorted(used):
+            a = ents.get(eid, {})
+            if a.get("prov:type") in ("r6:Entry", "r6:FixtureSet", "r6:Seeds", "r6:Executable"):
+                if eid not in want:
+                    return f"missing {eid} in the bundle"
+                for k, v in want[eid].items():
+                    if a.get(k) != v:
+                        return f"hash: {eid} {k}"
+        if acts[run].get("r6:commands") != x["commands"]:
+            return f"hash: {run} r6:commands"
+    return None
+
+
+def lineage_check(bundle_zip: Path, folder: Path) -> dict:
+    entries = open_bundle(bundle_zip)
+    if not folder.is_dir():
+        raise Fail(EXIT_IO, f"lineage folder {folder.name} missing")
+    broken, n = [], 0
+    for p in sorted(folder.glob("*.prov.json")):
+        n += 1
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            rid = ((doc.get("bundle") or {}).get("r6:record") or {}).get("id") or p.name
+        except ValueError as e:
+            broken.append({"id": p.name, "reason": f"structure: not JSON ({e})"})
+            continue
+        bad = prov_structure(doc)
+        if bad:
+            broken.append({"id": rid, "reason": "structure: " + bad[0]})
+            continue
+        _, missing = lineage_chain(doc)
+        if missing:
+            broken.append({"id": rid, "reason": "incomplete: " + missing})
+            continue
+        diff = lineage_hashes(doc, entries)
+        if diff:
+            broken.append({"id": rid, "reason": diff})
+    return {"schema": LINEAGE_CHECK_SCHEMA, "outcome": "lineage_broken" if broken or not n else "lineage_ok",
+            "records": n, "broken": sorted(broken, key=lambda b: b["id"])}
+
+
+def lineage_query(folder: Path, rid: str) -> dict:
+    p = folder / record_name(rid)
+    if not p.is_file():
+        raise Fail(EXIT_IO, f"no lineage record for {rid}")
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    chain, missing = lineage_chain(doc)
+    pool = dict(doc.get("entity") or {}, **(doc.get("activity") or {}))
+    return {"id": rid, "complete": missing is None, "missing": missing,
+            "chain": [dict(pool.get(i, {}), id=i) for i in chain]}
+
+
+def lineage_main(args) -> int:
+    """`evidence.py lineage write|query|check` (MG-796): per-table PROV-JSON lineage records."""
+    ap = argparse.ArgumentParser(prog="evidence.py lineage")
+    ap.add_argument("action", choices=("write", "query", "check"))
+    ap.add_argument("target", help="bundle zip (write, check) or record id (query)")
+    for opt in ("--tables", "--out", "--lineage"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    try:
+        if a.action == "query":
+            doc = lineage_query(Path(a.lineage or "lineage").resolve(), a.target)
+        else:
+            z = Path(a.target).resolve()
+            default = z.parent / "lineage"
+            if a.action == "write":
+                if not a.tables:
+                    raise Fail(EXIT_USAGE, "lineage write needs --tables")
+                doc = lineage_write(z, Path(a.tables).resolve(), Path(a.out).resolve() if a.out else default)
+            else:
+                if not z.is_file():
+                    raise Fail(EXIT_IO, f"bundle {z.name} missing")
+                doc = lineage_check(z, Path(a.lineage).resolve() if a.lineage else default)
+        print(json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False))
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 # ------------------------------------------------------------------------------------------------------ main
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
@@ -1410,6 +1722,8 @@ def main(argv=None) -> int:
         return results_main(argv[1:])
     if argv and argv[0] == "cleanroom":  # MG-795
         return cleanroom_main(argv[1:])
+    if argv and argv[0] == "lineage":  # MG-796
+        return lineage_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
