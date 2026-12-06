@@ -21,6 +21,18 @@ honours the frozen targets, with planted parser defects, and a planted root hold
 slot's Release binaries on two briefs; dry runs, never of record). The registered run on the R6-230 evidence build
 and its result docs/lab/engineering/rounds/round6/results/E-42/result.md remain the only open task.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answered by the feature agent as reversible lead decisions (autonomous run; recommended option taken each time).
+
+- Q: Which fields does "every field agreement >= 0.90" in the support predicate cover? → A: The five explicit fields of the primary (tempo, metre, key, length, section count); genre and section names are secondaries (genre explains part of the X2 genre misses but is not an explicit target of every brief).
+- Q: Which input song does each plan run use? → A: The MG-716 harness song (tests/fixtures/r6/main/songs/main-01.mgl) for every text, so the measured path equals the R6-142 harness; a prose-only brief restores nothing from the song (the harness asserts it).
+- Q: How is a parse failure scored? → A: As disagreement on every field for that pair (intention to treat), and counted in the parse-failure rate; only crashes and timeouts are excluded.
+- Q: What decides `null` versus `contrary` for a check entry? → A: `contrary` per the falsifier (upper bound below 0.90 or any explicit field below 0.90); `null` when the interval contains 0.90 and every field is at least 0.90 (the entry's "not distinguishable from 0.90").
+- Q: Does this feature contact a provider? → A: No. Offline parser plus the mock pipeline check only; zero outbound connections, 0 USD; a live model arm is an optional extension outside this feature.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Explicit-field agreement under paraphrase (Priority: P1)
