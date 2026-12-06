@@ -294,11 +294,11 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
         const bool ok = ex.exit == kExitOk;
         record["request_sha256"] = hashOf(request);
         record["exit"] = Json(static_cast<std::int64_t>(ex.exit));
-        record["error_code"] = ok ? Json() : ex.envelope["error"]["code"];
+        record["error_code"] = ok ? Json("") : ex.envelope["error"]["code"];
         record["result_sha256"] = hashOf(ex.envelope["result"]);
         record["branch"] = request["params"]["branch"].isString() ? request["params"]["branch"] : Json(atomic ? run.draft : target);
-        record["revision"] = ex.envelope["revision"];
-        record["content_hash"] = ex.envelope["content_hash"];
+        record["revision"] = ex.envelope["revision"].asString();  // "" when the line ran on no song
+        record["content_hash"] = ex.envelope["content_hash"].asString();
         record["providers"] = providerLabels(ex.envelope["result"]);
         run.records.push_back(record);
         run.envelopes.push_back(ok ? std::optional<Json>(ex.envelope) : std::nullopt);
@@ -363,14 +363,14 @@ Json headerJson(const Invocation& inv, const std::string& scriptSha, std::size_t
     h["kind"] = "header";
     h["schema"] = kTranscriptSchema;
     h["build"] = thisBuild().toJson();
-    h["binary_sha256"] = binarySha256();
+    h["binary_sha256"] = binarySha256().asString();  // information only; "" when unreadable
     h["script_sha256"] = scriptSha;
     h["lines"] = Json(static_cast<std::uint64_t>(lines));
     h["atomic"] = atomic;
     h["continue_on_error"] = continueOnError;
     h["target_branch"] = target;
     Json s = Json::object();
-    Json inputSha;
+    std::string inputSha;  // "" with --project
     if (!inv.inputPath.empty()) {
         auto bytes = readText(inv.inputPath, 64u * 1024u * 1024u);
         if (bytes.ok()) inputSha = sha256Hex(bytes.value());
@@ -380,8 +380,8 @@ Json headerJson(const Invocation& inv, const std::string& scriptSha, std::size_t
     s["revision"] = start.revision.id.str();
     s["content_hash"] = start.revision.envelopeHash;
     h["start"] = s;
-    h["seed"] = inv.seed ? Json(std::to_string(*inv.seed)) : Json();
-    h["clock"] = inv.clock ? Json(*inv.clock) : Json();
+    h["seed"] = inv.seed ? std::to_string(*inv.seed) : std::string();  // "" = not given (then not replayable)
+    h["clock"] = inv.clock ? *inv.clock : std::string();
     h["dry_run"] = inv.dryRun;
     return h;
 }
@@ -394,10 +394,12 @@ Json summaryJson(const ScriptRun& r, std::size_t lines) {
     s["executed"] = Json(static_cast<std::uint64_t>(r.records.size()));
     s["ok"] = Json(static_cast<std::int64_t>(r.ok));
     s["failed"] = Json(static_cast<std::int64_t>(r.failed));
-    s["first_failed"] = r.firstFailed ? Json(static_cast<std::int64_t>(*r.firstFailed)) : Json();
-    s["draft"] = r.draft.empty() ? Json() : Json(r.draft);
-    s["commit"] = r.commit ? *r.commit : Json();
-    s["commit_error"] = r.commitError ? Json(r.commitError->code) : Json();
+    // Transcript values are never null (0 / "" = none), so the schema stays strict.
+    s["first_failed"] = Json(static_cast<std::int64_t>(r.firstFailed.value_or(0)));
+    s["draft"] = r.draft;
+    s["commit_revision"] = r.commit ? (*r.commit)["revision"].asString() : std::string();
+    s["commit_content_hash"] = r.commit ? (*r.commit)["content_hash"].asString() : std::string();
+    s["commit_error"] = r.commitError ? r.commitError->code : std::string();
     return s;
 }
 
@@ -480,7 +482,7 @@ Result<Json> cmdReplay(Invocation& inv) {
         }
     }
     if (lines.empty()) return fail("studio.parse.transcript", "the transcript has no line record");
-    if (header["seed"].isNull() || header["clock"].isNull())
+    if (header["seed"].asString().empty() || header["clock"].asString().empty())
         return fail("studio.usage.replay_pins", "the transcript was recorded without --seed and --clock, so it cannot be replayed identically");
     const std::string seedText = inv.seed ? std::to_string(*inv.seed) : std::string();
     if (seedText != header["seed"].asString() || !inv.clock || *inv.clock != header["clock"].asString())
@@ -560,9 +562,10 @@ void addScriptCommands(Registry& r) {
             "atomic": {"type": "boolean", "description": "all or nothing on the target branch (--atomic)"},
             "continue_on_error": {"type": "boolean", "description": "run the later lines after a failing line (--continue-on-error)"},
             "overwrite": {"type": "boolean", "description": "replace an existing transcript file"}}})js");
-        // Nullable keys (first_failed, draft, commit) are required but carry no type (the bounded subset has no union type).
-        c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "lines", "executed", "ok", "failed", "first_failed", "target_branch",
-            "atomic", "draft", "commit", "script_sha256", "transcript"], "properties": {
+        // first_failed, draft and commit are always present but may be null; the bounded subset has no union type, so they
+        // are documented in the contract rather than typed here.
+        c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "lines", "executed", "ok", "failed", "target_branch",
+            "atomic", "script_sha256", "transcript"], "properties": {
             "outcome": {"type": "string", "enum": ["committed", "unchanged", "completed", "failed"]},
             "lines": {"type": "integer", "minimum": 1}, "executed": {"type": "integer", "minimum": 0}, "ok": {"type": "integer", "minimum": 0},
             "failed": {"type": "integer", "minimum": 0}, "target_branch": {"type": "string"}, "atomic": {"type": "boolean"},

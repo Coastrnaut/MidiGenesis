@@ -311,6 +311,31 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     set_tests_properties(cli.r6_studio_branch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_BRANCH_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_branch_transcript.txt")
 endif()
+# MG-697 (R6-070) cli.r6_studio_script, cli.r6_studio_replay and cli.r6_studio_script_kill_census: `midigenesis_ws studio
+# run|replay` on real SQLite project folders and R6-004 fixtures (transcripts validated against
+# docs/cli/schema/studio-script.schema.json, replay identity), and the kill census: 24 authored scripts x seeded
+# TerminateProcess kills at line boundaries and inside the commit transaction x planted failing lines, all-or-nothing on
+# main in every atomic run (helper processes of the same program; report r6_studio_script_kill_census.txt). Qt builds only.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
+    set(_mg_script_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/script")
+    set(_mg_script_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    mg_test_program(mg_qt_tests r6_studio_script_cli cli/studio/script/test_r6_studio_script_cli.cpp)
+    target_link_libraries(r6_studio_script_cli PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(r6_studio_script_cli)
+    foreach(_mg_script_mode script replay)
+        add_test(NAME cli.r6_studio_${_mg_script_mode} COMMAND mg_qt_tests r6_studio_script_cli ${_mg_script_mode} "${PROJECT_SOURCE_DIR}"
+                 "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_${_mg_script_mode}")
+        set_tests_properties(cli.r6_studio_${_mg_script_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_cli: OK" TIMEOUT 600
+            WORKING_DIRECTORY "${_mg_script_dir}/census" ENVIRONMENT "${_mg_script_env}")
+    endforeach()
+    mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
+    target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(r6_studio_script_kill_census)
+    add_test(NAME cli.r6_studio_script_kill_census COMMAND mg_qt_tests r6_studio_script_kill_census "${PROJECT_SOURCE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census")
+    set_tests_properties(cli.r6_studio_script_kill_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" RUN_SERIAL TRUE
+        TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
+endif()
 # MG-686 (R6-066) cli.r6_studio_plan: `midigenesis_ws studio plan apply` on real project directories equals `midigenesis mgl
 # compile --project` plus `midigenesis_ws import` (music hash) for R6-004 songs; invalid plans exit 4/5 through the real
 # executable and leave the project byte-identical; writes the evidence transcript r6_studio_plan_transcript.txt.

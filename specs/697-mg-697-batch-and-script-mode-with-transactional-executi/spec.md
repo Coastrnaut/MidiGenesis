@@ -188,7 +188,7 @@ completion. That is 11 runs plus 7 reruns per song, 432 runs in all, within the 
   unless `--continue-on-error`.
 - **FR-007**: The exit code of a failing run MUST be the exit code of its first failing line (the studio exit table);
   the error object names that line; the result object (per-line summary, draft, commit) is printed beside the error.
-- **FR-008**: The transcript MUST be JSON lines: a header (schema id, build identity: source commit, compiler with full
+- **FR-008**: The transcript MUST be JSON lines (values never null: an empty string or 0 means none): a header (schema id, build identity: source commit, compiler with full
   version, build type, engine version; binary sha256 marked informational; script sha256; song start: input file
   sha256 when `--input`, start branch, revision and content hash; seed; clock; flags), one record per executed line
   (line number, command, request as given, resolved request sha256, exit code, error code or null, result sha256,
