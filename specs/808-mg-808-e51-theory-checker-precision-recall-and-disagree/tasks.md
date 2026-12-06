@@ -5,20 +5,20 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Freeze check: `python -I scripts/experiments/freeze.py --check` passes with E51's entry sha256 231178cf...6cc1 unchanged (no entry edit)
-- [ ] T002 Allow tests/r6/e51/ in tools/repo_check/checks/no_python_tooling.cpp (Permanent, "tests of the E51 analysis in scripts/experiments/")
+- [X] T001 Freeze check: `python -I scripts/experiments/freeze.py --check` passes with E51's entry sha256 231178cf...6cc1 unchanged (no entry edit)
+- [X] T002 Allow tests/r6/e51/ in tools/repo_check/checks/no_python_tooling.cpp (Permanent, "tests of the E51 analysis in scripts/experiments/")
 
 ## Phase 2: Tests first (US1, US2)
 
-- [ ] T003 [US1] Write tests/r6/e51/test_e51.py: simulated studio CLI (`theory check --notes|--input`, `theory export-notes`, catalog) over a dev subset; planted outcomes: perfect product (P=R=1), a missed rule (fails, contrary), permissive control inside the passing range (not_estimable), missing commands (not_estimable); no network/process imports in the analysis
-- [ ] T004 [US2] Add to tests/r6/e51/test_e51.py: a planted product false positive the detector does not find (product_error), a planted reference miss (reference_error), a definition difference; disagreements.json counts; kappa on a hand-computed 2x2 table
-- [ ] T005 [US1] Register CTest research.r6_e51 in tests/r6/experiments.cmake (PASS_REGULAR_EXPRESSION "r6_e51: OK", TIMEOUT 600; honesty-reasons entry if the checker requires it)
+- [X] T003 [US1] Write tests/r6/e51/test_e51.py: simulated studio CLI (`theory check --notes|--input`, `theory export-notes`, catalog) over a dev subset; planted outcomes: perfect product (P=R=1), a missed rule (fails, contrary), permissive control inside the passing range (not_estimable), missing commands (not_estimable); no network/process imports in the analysis
+- [X] T004 [US2] Add to tests/r6/e51/test_e51.py: a planted product false positive the detector does not find (product_error), a planted reference miss (reference_error), a definition difference; disagreements.json counts; kappa on a hand-computed 2x2 table
+- [X] T005 [US1] Register CTest research.r6_e51 in tests/r6/experiments.cmake (PASS_REGULAR_EXPRESSION "r6_e51: OK", TIMEOUT 600; honesty-reasons entry if the checker requires it)
 
 ## Phase 3: Implementation (US1, US2)
 
-- [ ] T006 [US1] scripts/experiments/e51/analysis.py: split materialisation (SPLIT "test": validity.generate + group hash check; "dev" for tests), passage loop, product calls, match-key tallies, Wilson intervals, verdicts, controls, outcome mapping
-- [ ] T007 [US2] scripts/experiments/e51/analysis.py: reference in-process, brute-force detector, candidate sets, kappa with passage-cluster bootstrap, disagreement categories (labelled split and the unlabelled song set), per-rule.json and disagreements.json
-- [ ] T008 [US1] Dry run of the real entry on a planted root with the slot binaries in test_e51.py (bounded to two passages per rule and one song; never of record), skip line when midigenesis_ws is absent
+- [X] T006 [US1] scripts/experiments/e51/analysis.py: split materialisation (SPLIT "test": validity.generate + group hash check; "dev" for tests), passage loop, product calls, match-key tallies, Wilson intervals, verdicts, controls, outcome mapping
+- [X] T007 [US2] scripts/experiments/e51/analysis.py: reference in-process, brute-force detector, candidate sets, kappa with passage-cluster bootstrap, disagreement categories (labelled split and the unlabelled song set), per-rule.json and disagreements.json
+- [X] T008 [US1] Dry run of the real entry on a planted root with the slot binaries in test_e51.py (bounded to two passages per rule and one song; never of record), skip line when midigenesis_ws is absent
 
 ## Phase 4: Verification
 

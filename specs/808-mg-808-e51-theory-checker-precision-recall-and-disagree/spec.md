@@ -84,7 +84,8 @@ docs/lab/engineering/rounds/round6/results/E-51/ with disagreements.json. This t
 ### Edge Cases
 
 - `theory check --notes` reports `cad.type` not applicable (the cadence checker reads songs): cadence passages are
-  checked on their fixture SMF (`--input`), and a passage without an SMF is listed in coverage.
+  checked on their fixture MGL file (`--input`, the chord_map reading; the fixture SMF carries no chord map or phrase
+  end), and a passage without an MGL file is listed in coverage.
 - A crash or timeout of one passage is an excluded technical failure, counted and listed in attempts.jsonl and the
   coverage; tallies use the observed passages only (no exclusion based on a metric value).
 - Definitions version: the primary runs on the version 1 fixtures (the frozen R6-176 definitions); version 2 is a

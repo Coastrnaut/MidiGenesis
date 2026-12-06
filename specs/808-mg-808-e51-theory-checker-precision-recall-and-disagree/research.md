@@ -2,7 +2,9 @@
 
 ## R1 Product calls
 - Decision: voice rules via `studio theory check --notes FILE --rules <voice rules>`; cad.type via
-  `studio theory check --input <passage SMF> --rules cad.type` (notes input reports cadence not applicable).
+  `studio theory check --input <passage MGL> --rules cad.type`, chord_map reading (notes input reports cadence
+  not applicable; the fixture SMF has no chord map or phrase end: measured 2026-12-06 on cd.hc-chorale-k02min-0197,
+  SMF not applicable `no_chord_map`, MGL gives HC at 5760 on S, B).
 - Rationale: the MG-757 contract; measured on the slot build (we-6b: cadence `notes_input` not applicable).
 
 ## R2 Reference and brute force in-process
