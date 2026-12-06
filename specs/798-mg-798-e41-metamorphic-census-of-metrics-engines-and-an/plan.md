@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E41 metamorphic census of metrics, engines and analyzers (MG-798, pre-build)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-797-806-exp-prebuild3` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/e41/analysis.py` implements E41's registered analysis for the R6-002 runner. It runs `studio
+validity metamorphic` over every registered metric and every relation at 1,000 generated cases (seed 20261203,
+counterexample files into the run folder) and the canary negative control, classifies every metric-relation pair
+(held, violated, unchecked), reads the MG-715 engine, analyzer and export verdict tables with their sha256, and
+reports the declared-pair census, per-relation and per-family counts, inapplicable reasons, shrunk counterexample
+sizes, identity cases and the rule-of-three detectable rate. `tests/r6/e41/test_e41.py` (CTest `research.r6_e41`) runs
+it on a simulated studio CLI and dry-runs the real entry bounded to a few cases. The run of record stays open (MG-769).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, `python -I` (experiments pipeline only)
+**Primary Dependencies**: scripts/experiments/stats.py (`rule_of_three`, MG-721), the runner's `ctx.studio`
+**Storage**: run folder (out/r6-dry or results/E-41): pairs.json, counterexamples/
+**Testing**: CTest `research.r6_e41`, simulated studio CLI plus a bounded slot dry run
+**Target Platform**: Windows x64; platform-neutral analysis
+**Project Type**: registered experiment analysis + test
+**Performance Goals**: measured 2026-12-06 on the slot build: 117 metrics x 9 relations = 1,053 pairs, 100 cases in
+13 s, so 1,000 cases about 2-3 min; CTest under 300 s
+**Constraints**: product only through `ctx.studio`; no network, no subprocess; never reads out/r6-holdout; 0 USD
+**Scale/Scope**: analysis about 170 lines, test about 200 lines
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Registered analysis (E41, entry sha256 76e17d3c...8eec8)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- Weight check; no family; method `rule_of_three` (validated) for the detectable rate; fallback descriptive.
+- Unit = metric-relation pair; primary: count and share of declared (`invariant`, `equivariant`) pairs that hold.
+- Negative control: canary must be flagged, else void (not_estimable).
+- Outcome: support when 0 violations (metrics and component verdicts) and the canary flagged; contrary otherwise;
+  not_estimable when incomplete. No interval, no p.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: Python only in scripts/experiments and its tests; allow-list entry |
+| II Offline, deterministic core | pass: no provider; fixed seed; core untouched |
+| III Modular engines | pass: engine verdicts read, engines unchanged |
+| IV Verified MIDI correctness | n/a: counterexample MIDI written by the product |
+| V Test-first, evidence | pass: planted census in research.r6_e41 before the run of record |
+| VI Honest quality claims | pass: check weight, moves no claim; unchecked pairs never passes; mismatches stated |
+| VII Provenance, privacy | pass: declarations sha256 and verdict-file sha256 recorded |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e41/analysis.py
+tests/r6/e41/test_e41.py
+tests/r6/experiments.cmake                       # research.r6_e41
+tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e41/
+tests/r6/end_user_paths/honesty-reasons.json     # test_e41.py under the experiment tests reason
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Divergence note (pre-build)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Open predecessor MG-769. Pass needs the frozen-build run (`run_experiment.py E41 --bin-root <evidence build>`) and its
+committed result under docs/lab/engineering/rounds/round6/results/E-41/ (result.md, manifest.json, pairs.json).
