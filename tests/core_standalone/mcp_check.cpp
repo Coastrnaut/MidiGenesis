@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <random>
 #include <string>
 
@@ -18,6 +19,7 @@
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/quotas.h"
+#include "midigenesis/mcp/schema_pattern.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -478,6 +480,40 @@ int stepMg201() {
     return 0;
 }
 
+// Chore C5: JSON Schema `pattern` anchors ^ and $ at the whole string on every STL (no multiline reading), through the
+// helper and through validate().
+int stepChoreC5() {
+    namespace mcp = mg::mcp;
+    struct Case { const char* pattern; std::string subject; bool finds; };
+    const Case cases[] = {
+        {"^[a-z]+$", "ab\ncd", false}, {"^[a-z]+$", "abc", true},     {"^abc", "x\nabc", false},
+        {"abc$", "abc\nx", false},     {"^abc", "abc\nx", true},      {"abc$", "x\nabc", true},
+        {"^[a-z]+$", "ab\r\ncd", false}, {"^[a-z]+$", "ab\xE2\x80\xA8" "cd", false},
+        {"[^a]", "aaa", false},        {"[^a]", "aab", true},         {"^[^a]+$", "xyz", true},
+        {"^[^a]+$", "x\ny", true} /* [^a] matches a line feed */, {"\\^x\\$", "a^x$b", true},    {"\\^x\\$", "x", false},
+        {"^[A-G](#|b)?$", "F#", true}, {"^[A-G](#|b)?$", "F#\n", false}, {"b", "a\nb", true},
+        {"^$", "", true},              {"^$", "\n", false},           {"(^a|b)", "x\na", false},
+        {"x\\b$", "a x", true},        {"[$]", "a$", true},
+    };
+    for (const auto& c : cases) {
+        if (mcp::schemaPatternFinds(c.pattern, c.subject) != c.finds) {
+            std::fprintf(stderr, "chore C5: pattern %s on a %zu-byte subject: expected %s\n", c.pattern, c.subject.size(),
+                         c.finds ? "a match" : "no match");
+            return 1;
+        }
+    }
+    CHECK(!mcp::schemaPatternFinds("(", "("));
+    std::string err;
+    CHECK(!mcp::schemaPatternCompiles("(", &err) && !err.empty());
+    CHECK(mcp::schemaPatternCompiles("^[a-z]+$"));
+    const auto schema = mg::Json::parse(R"({"type":"string","pattern":"^[a-z]+$"})");
+    CHECK(schema.ok());
+    CHECK(!mcp::validate(schema.value(), mg::Json(std::string("ab\ncd"))).empty());
+    CHECK(mcp::validate(schema.value(), mg::Json(std::string("abcd"))).empty());
+    std::printf("chore C5: %zu pattern anchor cases agree with ECMA-262 without the m flag\n", std::size(cases));
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mcp_core_check) {
@@ -502,6 +538,7 @@ MG_TEST_MAIN(mcp_core_check) {
         if (int rc = stepMg199()) return rc;
         if (int rc = stepMg200()) return rc;
         if (int rc = stepMg201()) return rc;
+        if (int rc = stepChoreC5()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;
