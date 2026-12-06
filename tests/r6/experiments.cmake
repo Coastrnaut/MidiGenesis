@@ -112,6 +112,18 @@ add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
 
+# MG-784 (R6-054): E03 parameter adherence (scripts/experiments/e03/analysis.py) on a simulated studio CLI (planted
+# monotone, flat, reversed and dead-zone responses) and a dry run of the real E03 entry, bounded to two songs and one
+# seed, on a planted root with the slot binaries; offline only, never of record.
+add_test(NAME research.r6_e03 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e03/test_e03.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e03 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e03: OK" TIMEOUT 300)
+# MG-818 (R6-228): E64 null control and graded perturbations (scripts/experiments/e64/analysis.py) on a simulated studio
+# CLI (two songs, planted null movers, writer and crash faults) and a bounded dry run of the real E64 entry on a planted
+# root (two songs, one perturbation cell each); offline only, never of record.
+add_test(NAME research.r6_e64 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e64/test_e64.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e64 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e64: OK" TIMEOUT 300)
 # MG-770/771/773/780 (R6-020/021/026/050): E04 detector calibration, E05 validator error rates, E08 kill and recover and
 # E09 seed variance (scripts/experiments/eNN/analysis.py) on simulated studio CLIs and bounded dry runs of the real
 # entries on planted roots with the slot binaries; offline only, never of record (pre-built before MG-769).
@@ -218,6 +230,12 @@ set_tests_properties(research.r6_e47 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e48 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e48/test_e48.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e48 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e48: OK" TIMEOUT 600)
+# MG-815 (R6-223): E59 trivial-generator controls (scripts/experiments/e59/analysis.py) on a simulated studio CLI
+# (planted support, null, contrary, missing composite, crash, recorded plans per provider) and a bounded dry run of the
+# real E59 entry (two songs, one seed) with the slot binaries. Offline only, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e59 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e59/test_e59.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e59 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e59: OK" TIMEOUT 300)
 # MG-809 (R6-180): E52 key-estimation accuracy, agreement and chord-map circularity (scripts/experiments/e52/analysis.py)
 # on a simulated studio CLI over the development split (planted low accuracy, chord-following, refused profile, missing
 # command) and a bounded dry run of the real E52 entry on a planted root with the slot binaries; offline only, never of
