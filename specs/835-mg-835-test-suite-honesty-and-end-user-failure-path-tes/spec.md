@@ -117,10 +117,12 @@ file. A test without a reason, or a reason that matches no test, fails the check
 - **FR-003**: `governance.r6_test_honesty` MUST read the configured test list, select every test with a pass pattern,
   and require each to match exactly one entry of tests/r6/end_user_paths/honesty-reasons.json (match by test-name
   pattern or by program name; non-empty reason); unmatched tests and stale entries fail; planted cases MUST be detected.
-- **FR-004**: `gui.r6_end_user_failure_paths` MUST cover US4 AS1-AS2 offscreen with a timeout; `cli.r6_end_user_failure_paths`
+- **FR-004**: `gui.r6_end_user_failure_paths` MUST cover US4 AS1-AS2 offscreen (`QT_QPA_PLATFORM=offscreen`) with a
+  300-second test timeout; `cli.r6_end_user_failure_paths`
   MUST cover US4 AS3-AS4.
 - **FR-005**: Every new or changed test MUST be shown to fail on a planted defect once; the runs are recorded in
-  .autonomy/evidence/MG-835/planted-defects.md. Plants are made in the test harness (an environment switch or a script
+  .autonomy/evidence/MG-835/planted-defects.md; the named-test run goes to named-tests.log and the governance/docs
+  run to governance-docs.log in the same folder. Plants are made in the test harness (an environment switch or a script
   option that withholds the step or substitutes the observed value), never in product sources.
 - **FR-006**: No product source changes; offline; 0 USD; no provider.
 
@@ -137,7 +139,8 @@ file. A test without a reason, or a reason that matches no test, fails the check
 - **SC-001**: 9 of 9 converted error-path tests and the 4 named tests pass on the current build.
 - **SC-002**: 100% of new or changed tests fail on their planted defect (recorded).
 - **SC-003**: 100% of pattern-only tests in the configured suite carry a reason; 0 stale reasons.
-- **SC-004**: 0 approval-flow skips remain.
+- **SC-004**: 0 approval-flow skips remain: a search of tests/gui for `QSKIP` with "staged" finds none (recorded in
+  the evidence) and the three studio test programs report 0 skipped.
 
 ## Assumptions
 

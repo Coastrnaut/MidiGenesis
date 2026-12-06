@@ -10,44 +10,44 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all nine converted error-path tests listed by name with their expected exit code and message? [Completeness, Spec §FR-001, Contract tests.md]
-- [ ] CHK002 Are all five skip sites to convert identified by file? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the source of the configured test list (what the honesty check reads) specified? [Completeness, Spec §FR-003, Plan §Design 4]
-- [ ] CHK004 Are the reasons file location and entry fields defined? [Completeness, Spec §FR-003, data-model.md]
-- [ ] CHK005 Are the evidence files of this feature named (planted-defect record and test logs)? [Completeness, Spec §FR-005, Gap]
-- [ ] CHK006 Is how SC-004 (no approval skips) is verified stated, with its evidence? [Completeness, Spec §SC-004, Gap]
+- [x] CHK001 Are all nine converted error-path tests listed by name with their expected exit code and message? [Completeness, Spec §FR-001, Contract tests.md]
+- [x] CHK002 Are all five skip sites to convert identified by file? [Completeness, Spec §FR-002]
+- [x] CHK003 Is the source of the configured test list (what the honesty check reads) specified? [Completeness, Spec §FR-003, Plan §Design 4]
+- [x] CHK004 Are the reasons file location and entry fields defined? [Completeness, Spec §FR-003, data-model.md]
+- [x] CHK005 Are the evidence files of this feature named (planted-defect record and test logs)? [Completeness, Spec §FR-005, Gap]
+- [x] CHK006 Is how SC-004 (no approval skips) is verified stated, with its evidence? [Completeness, Spec §SC-004, Gap]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "pass pattern" (the tests the honesty check selects) defined unambiguously? [Clarity, Spec §FR-003]
-- [ ] CHK008 Is the matching order when a test matches both a name pattern and a program entry defined? [Clarity, data-model.md]
-- [ ] CHK009 Is the GUI test timeout quantified? [Clarity, Spec §FR-004, Gap]
-- [ ] CHK010 Is "planted defect" defined, including where plants may live? [Clarity, Spec §FR-005]
-- [ ] CHK011 Are the pass lines of each named test stated? [Clarity, Contract tests.md]
+- [x] CHK007 Is "pass pattern" (the tests the honesty check selects) defined unambiguously? [Clarity, Spec §FR-003]
+- [x] CHK008 Is the matching order when a test matches both a name pattern and a program entry defined? [Clarity, data-model.md]
+- [x] CHK009 Is the GUI test timeout quantified? [Clarity, Spec §FR-004, Gap]
+- [x] CHK010 Is "planted defect" defined, including where plants may live? [Clarity, Spec §FR-005]
+- [x] CHK011 Are the pass lines of each named test stated? [Clarity, Contract tests.md]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Is the honesty check's form (C++ repository check) consistent between spec Assumptions, plan and research, given the prompt named a Python file? [Consistency, Spec §Assumptions, Plan §Technical Context]
-- [ ] CHK013 Is the midi-export missing-file code (4) consistent between the edge case, the contract and research R2? [Consistency, Spec §Edge Cases]
-- [ ] CHK014 Is US4 AS3 (read-only commands on an empty folder) consistent with the F8-01 edge case and FR-006 (no product change)? [Consistency, Spec §US4, §Edge Cases]
+- [x] CHK012 Is the honesty check's form (C++ repository check) consistent between spec Assumptions, plan and research, given the prompt named a Python file? [Consistency, Spec §Assumptions, Plan §Technical Context]
+- [x] CHK013 Is the midi-export missing-file code (4) consistent between the edge case, the contract and research R2? [Consistency, Spec §Edge Cases]
+- [x] CHK014 Is US4 AS3 (read-only commands on an empty folder) consistent with the F8-01 edge case and FR-006 (no product change)? [Consistency, Spec §US4, §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can SC-001..SC-004 be measured from test output without judgement? [Measurability, Spec §SC]
-- [ ] CHK016 Does every user story name its independent test? [Acceptance Criteria, Spec §US1-US4]
+- [x] CHK015 Can SC-001..SC-004 be measured from test output without judgement? [Measurability, Spec §SC]
+- [x] CHK016 Does every user story name its independent test? [Acceptance Criteria, Spec §US1-US4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK017 Are the honesty check's failure cases (unlisted test, stale entry, empty reason, doubly matched test) all specified? [Coverage, Spec §US3, Plan §Design 4]
-- [ ] CHK018 Are the failure paths already covered elsewhere mapped instead of duplicated? [Coverage, Spec §Edge Cases]
-- [ ] CHK019 Are out-of-scope product defects (F8-01, F3-09) stated with their follow-up route? [Coverage, Spec §Edge Cases]
+- [x] CHK017 Are the honesty check's failure cases (unlisted test, stale entry, empty reason, doubly matched test) all specified? [Coverage, Spec §US3, Plan §Design 4]
+- [x] CHK018 Are the failure paths already covered elsewhere mapped instead of duplicated? [Coverage, Spec §Edge Cases]
+- [x] CHK019 Are out-of-scope product defects (F8-01, F3-09) stated with their follow-up route? [Coverage, Spec §Edge Cases]
 
 ## Non-Functional, Dependencies and Constitution
 
-- [ ] CHK020 Are the offline, 0 USD and no-product-change constraints stated? [NFR, Spec §FR-006]
-- [ ] CHK021 Is the Qt-free constraint for the new repository check and the offscreen rule for GUI tests stated? [Constitution, Plan §Constitution Check, Gap]
-- [ ] CHK022 Are the predecessors (MG-644, MG-651, MG-652) and their status stated? [Dependency, Spec §Input]
-- [ ] CHK023 Is the test-first order (named tests registered before implementation) stated? [Constitution, Plan §Constitution Check]
+- [x] CHK020 Are the offline, 0 USD and no-product-change constraints stated? [NFR, Spec §FR-006]
+- [x] CHK021 Is the Qt-free constraint for the new repository check and the offscreen rule for GUI tests stated? [Constitution, Plan §Constitution Check, Gap]
+- [x] CHK022 Are the predecessors (MG-644, MG-651, MG-652) and their status stated? [Dependency, Spec §Input]
+- [x] CHK023 Is the test-first order (named tests registered before implementation) stated? [Constitution, Plan §Constitution Check]
 
 ## Notes
 
