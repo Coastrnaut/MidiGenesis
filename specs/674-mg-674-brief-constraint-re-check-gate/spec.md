@@ -10,6 +10,15 @@
 
 **Ledger scope**: Before committing a revision re-check every previously satisfied brief constraint (tempo, key, length, sections) with the adherence instrument; when an accepted plan's tempo or metre differs from the brief, record a visible conflict instead of replacing silently. The decision is an explicit, scriptable approval: the API field `acceptPlanValue` (CLI flag `--accept-plan-value <field>` on the studio song commands) accepts the plan value; without it the brief value is kept and the conflict is reported. The decision and its source are recorded in the revision and the run manifest. Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_recheck_gate|core\.r6_plan_brief_conflict|core\.r6_plan_brief_scripted_approval)"` passes. Predecessor MG-668 (adherence instrument, pass).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: How can a plan value override the brief? → A: Only through the explicit `acceptPlanValue` field or `--accept-plan-value` flag, recorded in the revision and manifest; the documented default for experiments is no flag (brief value kept, conflict reported) (FR-006, FR-007).
+- Q: Is there an interactive prompt? → A: None in this feature; the GUI may offer the same choice later through the same field, and tests use a scripted approver (FR-008).
+- Q: Are providers called? → A: None in tests; mock replies (FR-009).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A revision cannot silently undo a satisfied brief constraint (Priority: P1)
