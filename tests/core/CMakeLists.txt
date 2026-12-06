@@ -370,7 +370,8 @@ set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions")
 mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
 target_link_libraries(r6_mgl_versions PRIVATE mg_core)
 mg_apply_flags(r6_mgl_versions)
-add_test(NAME core.r6_mgl_version_corpus COMMAND mg_core_tests r6_mgl_versions corpus "${_mg_r6_mgl_versions}")
+add_test(NAME core.r6_mgl_version_corpus COMMAND mg_core_tests r6_mgl_versions corpus "${_mg_r6_mgl_versions}"
+         "${PROJECT_SOURCE_DIR}/docs/mgl/grammar/versioning.md")
 set_tests_properties(core.r6_mgl_version_corpus PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_version_corpus: OK" TIMEOUT 600)
 add_test(NAME core.r6_mgl_migration_registry COMMAND mg_core_tests r6_mgl_versions registry "${_mg_r6_mgl_versions}"
          "${PROJECT_SOURCE_DIR}/docs/mgl/grammar/versioning.md")
