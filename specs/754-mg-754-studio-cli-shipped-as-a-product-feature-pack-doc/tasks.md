@@ -45,4 +45,4 @@ Test registration first (fails: no command), then the reference (US1, MVP), then
 
 ## Phase 6: Convergence
 
-- [ ] T010 Name the defect kind `nondeterministic` (two generations differ) in specs/754-mg-754-studio-cli-shipped-as-a-product-feature-pack-doc/data-model.md, as scripts/experiments/evidence.py reports it, per FR-004 / data model (partial)
+- [X] T010 Name the defect kind `nondeterministic` (two generations differ) in specs/754-mg-754-studio-cli-shipped-as-a-product-feature-pack-doc/data-model.md, as scripts/experiments/evidence.py reports it, per FR-004 / data model (partial)
