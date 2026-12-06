@@ -119,6 +119,8 @@ A person scripting against the wrapper reads one exit-code table across the stud
 
 ## Assumptions
 
+- `op.py <verb>` in the operator guide (MG-693) and in later plan entries (MG-737, MG-752, MG-810) names this same entry point, `python -I scripts/experiments/studio.py op <verb>`; there is no separate op.py file (owner rule: few readable Python files).
+
 - scripts/experiments/evidence.py does not exist yet; its template is added by the feature that writes it (the table is open for later rows, like `new-experiment`/`freeze` of MG-752).
 - The runner's `--dry-run` executes the analysis with dev binaries; its attempts.jsonl call list is the plan's step list.
 - Replay compares exit codes for runner children and exit code plus stdout sha256 for studio children (studio calls with `--clock` and `--seed` are byte-stable, MG-662); full agent-free replay is MG-740.
