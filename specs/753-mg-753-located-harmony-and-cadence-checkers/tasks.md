@@ -98,3 +98,7 @@ and MG-736 contracts/key-estimate-api.md re-read; any difference fixed in spec/p
 
 MVP: US3 + US1 (labeller and both modes classified on the dev split). Then US2 (independence proof), then polish and
 evidence. Commit WIP after every task phase.
+
+## Phase 7: Convergence
+
+- [X] T029 Add `key_source` (and the key used, already under `key`) to the evidence of every realised finding in src/theory/checkers_harmony.cpp so each finding names the key-module result it used per FR-002 (partial)

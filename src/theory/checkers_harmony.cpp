@@ -870,6 +870,7 @@ CadenceModeReport realisedWith(const Composition& c, const KeySignature* key, co
         ev["spans"] = Json(JsonObject{{"final", Json(JsonArray{Json(fin->start), Json(fin->end)})},
                                       {"penultimate", Json(JsonArray{Json(pen->start), Json(pen->end)})}});
         ev["labels"] = Json(JsonObject{{"final", toJson(fin->label)}, {"penultimate", toJson(pen->label)}});
+        ev["key_source"] = Json(source);
         r.findings.push_back(std::move(f));
     }
     finish(r);
