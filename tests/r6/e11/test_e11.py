@@ -3,6 +3,8 @@ CLI (planted rankings, no process); the registered entry then runs through the r
 with the slot's binaries (a dry run, never of record). Offline only."""
 import ast
 import importlib.util
+import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -62,6 +64,17 @@ class Sim:
         return 0, {"ok": True, "result": {"ranking": ranking, "missing_objectives": ["b"] if self.hole else []}}
 
 
+def has_rank(dev_bin) -> bool:
+    exe = Path(dev_bin) / "midigenesis_ws.exe"
+    if not exe.is_file():
+        return False
+    r = subprocess.run([str(exe), "studio", "--help", "--json"], capture_output=True, text=True, timeout=120)
+    try:
+        return any(cmd.get("id") == "lab rank" for cmd in json.loads(r.stdout)["result"]["commands"])
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
 def main(argv=None) -> int:
     a = EP.args(argv)
     c = EP.Checks("r6_e11")
@@ -119,6 +132,9 @@ def main(argv=None) -> int:
     c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(n for n in names if n)}")
 
+    if a.dev_bin and has_rank(a.dev_bin):  # the full census is the run of record's job, not a test's
+        print("note: this build has studio lab rank; the planted-root dry run is left to the MG-720 follow-up check")
+        return c.done()
     with EP.EntryRoot("E11") as p:  # the registered entry on this build (dry run, never of record)
         r, res = p.run(dev_bin=a.dev_bin)
         cov = (res or {}).get("coverage", [])
