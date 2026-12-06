@@ -157,3 +157,11 @@ set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e35 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e35/test_e35.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e35 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e35: OK" TIMEOUT 900)
+
+# MG-799 (R6-144): E42 brief-paraphrase robustness check (scripts/experiments/e42/analysis.py) on a simulated studio CLI
+# whose parser honours the frozen MG-713 targets, with planted defects (ignored tempo form, dropped section, parse
+# failure, crashed original, changed set), and a dry run of the real E42 entry bounded to two briefs with the slot
+# binaries (mock pipeline check included). Offline only, never of record.
+add_test(NAME research.r6_e42 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e42/test_e42.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e42 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e42: OK" TIMEOUT 900)

@@ -86,6 +86,9 @@ tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/
 - The entry names an "independent Python oracle"; the MG-698 oracle is C++ inside the studio build, written from the
   schema keywords only and self-tested (method note).
 - Typed-error coverage and the MG-199 baseline are not reported by a studio command (`not_estimable`, method notes).
+- Dev dry run on the slot build (2026-12-06): `song.propose_change` (in-app, candidate_write, 13 roles) is in the census
+  but not in the fuzz report, so the census is incomplete and the registered run would end `not_estimable` unless the
+  fuzz command covers it; reported to the lead as a follow-up (product scope, not this feature), never hidden.
 - Tool names differ across paths (`song.notes` / `song_notes`, `#2` second schemas); matched by the normalisation rule.
 
 ## Complexity Tracking
