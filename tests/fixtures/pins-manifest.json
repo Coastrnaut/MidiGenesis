@@ -235,6 +235,20 @@
       }
     },
     {
+      "glob": "tests/journeys/r6/goldens/*.txt",
+      "class": "behaviour",
+      "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review",
+      "property_check": {
+        "test": "cli.r6_journeys",
+        "what": "adherence pass, screen clear, reproduce reproduced, every exit 0, provider calls 0, 4 cross-path equalities (replay MIDI and plan hash, composed draft hash, promoted main hash), the applied promotion changes main to the hash the preview predicted, planted golden change rejected"
+      }
+    },
+    {
+      "glob": "tests/r6/operator/wrapper/wrapper_smoke.cmake",
+      "class": "input",
+      "why": "MG-729: an all-zero SHA-256 written over the recorded version hash to plant a tampered transcript (test input, not an output pin)"
+    },
+    {
       "glob": "tests/fixtures/r6_decompile_overlap/x8/SOURCES.md",
       "class": "input",
       "why": "MG-665: content hashes of the recorded source MGL files (input provenance)"
