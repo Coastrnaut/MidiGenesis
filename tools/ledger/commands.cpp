@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <set>
 #include <system_error>
@@ -610,7 +611,11 @@ int cmdLint(const Paths& P, const LintArgs& a) {
     std::vector<Finding> findings = lintTransitions(before, after, a.from, P.root);
     if (!a.noFrozen) {
         try {
-            auto fz = premergeFrozenFindings(P.root, "HEAD", after, a.from, false);
+            // MG_LEDGER_FROZEN_REV (tests only): read the spec folders at this commit instead of HEAD, so a test on a
+            // pinned ledger does not depend on later commits (MG-870 follow-up).
+            const char* fr = std::getenv("MG_LEDGER_FROZEN_REV");  // NOLINT(concurrency-mt-unsafe): read once
+            const std::string frozenRev = (fr && *fr) ? std::string(fr) : std::string("HEAD");
+            auto fz = premergeFrozenFindings(P.root, frozenRev, after, a.from, false);
             findings.insert(findings.end(), fz.begin(), fz.end());
         } catch (const UsageError& e) {
             std::fprintf(stderr, "lint: ERROR %s\n", e.what());
