@@ -452,6 +452,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 applyCadence(out1.notes, local, at.role, in.low, in.high);
                 if (pitchedRole) cadenceChecks[ci].push_back({at.name, cadenceMet(out1.notes, local, at.role, s1)});  // MG-673
             }
+            // MG-760 (R6-200): the boundary-aware melody mode closes the lead's cell after the cadence step (whose
+            // check above is unchanged); it reads only the position-in-form cue and the key, and draws no random numbers.
+            if (options.engineMode == gen::EngineMode::BoundaryAware && at.role == TrackRole::Lead)
+                gen::applyBoundaryClose(out1.notes, in.form, ctx, s1, in.low, in.high);
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
             // theme is the section override's THEME, else the track's THEME.
