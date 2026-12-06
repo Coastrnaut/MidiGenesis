@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write tests/cli/studio/album_export/r6_studio_analyze_composite.cmake (fixtures a/b/c in WORK, legacy equality of profile/score/coverage/basis/source on midigenesis_ws and midigenesis_studio_core, note = legacy profileNote for source default, interpretation text, excluded array, report unchanged with --composite, refusals, report sha256 pins) and register cli.r6_studio_analyze_composite in tests/cli/CMakeLists.txt
+- [ ] T001 Write tests/cli/studio/album_export/r6_studio_analyze_composite.cmake (fixtures a/b/c in WORK, legacy equality of profile/score/coverage/basis/source on midigenesis_ws and midigenesis_studio_core, note = legacy profileNote for source default, interpretation text, excluded array, report unchanged with --composite, refusals, report sha256 pins, sha256 pins of the whole legacy `midigenesis analyze` output on song a with and without `--weights jazz` for FR-005) and register cli.r6_studio_analyze_composite in tests/cli/CMakeLists.txt
 - [ ] T002 Take the report pins from the pre-feature build (`-DPRINT_PINS=ON`) and write them into the test
 
 ## Phase 2: Foundational
