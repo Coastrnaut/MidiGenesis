@@ -189,6 +189,7 @@
         "test_deviation.py",
         "test_e04.py",
         "test_e05.py",
+        "test_e08.py",
         "test_e09.py",
         "test_e11.py",
         "test_e13.py",

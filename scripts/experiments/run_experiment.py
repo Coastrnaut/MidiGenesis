@@ -496,6 +496,24 @@ class Context:
         self._keep_outputs(config, program, args, request)
         return code, envelope
 
+    def setup_project(self, config, folder, title, timeout=120):
+        """Create a song workspace with the catalog's published `{project}` setup step (`midigenesis_ws create DIR
+        --title T`); no studio command creates one (MG-773, E08). Recorded as an attempt of kind `setup`; returns the
+        exit code (None on timeout)."""
+        bins = self.bin_dirs.get(config)
+        if bins is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(bins, "midigenesis_ws")), "create", str(folder), "--title", str(title), "--json"]
+        # not a studio call: the manifest's studio_calls (D7) counts only kind "call" records
+        try:
+            code = subprocess.run(cmd, capture_output=True, timeout=timeout, env=qt_path_env(bins)).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        self._append({"kind": "setup", "program": "midigenesis_ws", "config": config,
+                      "args": ["create", self.short(str(folder)), "--title", str(title)],
+                      "exit": code if code is not None else "timeout"})
+        return code
+
 
 # ---------------------------------------------------------------------------------------------------------- result
 def is_number(x) -> bool:
