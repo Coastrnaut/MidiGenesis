@@ -1,113 +1,96 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Grammar-based sentence generator and fuzz harness
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-674-755-checks-and-bench` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/726-mg-726-grammar-based-sentence-generator-and-fuzz-harnes/spec.md` (MG-726, R6-167)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A Qt-free mg_core MGL module (`grammar_fuzz`) that parses each right-hand side of the MG-724 production table into a
+small expression tree, derives sentences with Purdom-style coverage guidance (least-visited alternative first, seeded
+ties), honours the table's `once`/`once_per_document` limits, bounds depth and size, and fills token classes from
+plausible per-slot pools. Every case (valid or one of 10 grammar-level mutation classes with an expected code prefix and
+line range) runs through the MG-166 `checkInput` bounded-failure oracle plus a diagnostic pass (parse, semantic
+preview, lint, compile) that checks the labels; valid cases are re-checked for stability under rerun, extra spaces, a
+blank line and a comment line. A test-only hook can throw inside the guarded parse stage. The report is deterministic
+JSON with timings kept apart.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core mgl: grammar_export (MG-724 table), robustness (MG-166 checkInput, FuzzOptions), editor (loadPlanSource), preview (previewCompile), lint (lintPlan), compiler (compile); core/random (RandomStream), core/json
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (the test writes nothing; the sample report is committed by hand from a test run)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_mgl_grammar_fuzz`, `core.r6_mgl_grammar_fuzz_coverage`, `core.r6_mgl_grammar_fuzz_planted` (mg_core_tests, every preset)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + test tools
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each named test well under the default ctest timeout; per-case soft budget 2 s, hard cap 10 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic, single-threaded; the measured time is the only wall-clock use
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 46 productions, about 150 alternative branches, 10 mutation classes, k = 50
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I toolchain PASS; II offline deterministic core (seeded, no I/O, no threads) PASS; III engines untouched PASS;
+  IV locks untouched PASS; V test-first: three named tests registered first PASS; VI honest claims: coverage and label
+  hits are counted, never inferred PASS; VII provenance/MIT: generated text only PASS. Post-design re-check: PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+Contract: [contracts/grammar-fuzz.md](contracts/grammar-fuzz.md). Data model: [data-model.md](data-model.md).
+
+- `include/midigenesis/mgl/grammar_fuzz.h`, `src/mgl/grammar_fuzz.cpp` (mg_core, Qt-free).
+- RHS parser: tokens `"..."`, `'...'`, names, `,` `|` `[ ]` `{ }` `( )` into nodes Seq, Alt, Opt, Rep, Term. Alternative
+  ids: production name + `#` + pre-order index of the branch over every Alt node of the rhs.
+- Expander: depth limit (default 6; past it Opt/Rep take nothing and Alt takes its shortest branch by minimal
+  derivation depth), size limit (4 KiB), Rep count 0..2 below the limit. Alt choice: branches sorted by global visit
+  count, ties by RandomStream; each failure (a blocked `once` keyword) backtracks to the next branch; a Rep or Opt
+  whose element fails emits nothing. Scopes: every production whose rhs has a Rep opens a scope; a production's
+  alternative whose leading keyword is limited `once` or `once_per_document` is blocked when that keyword is already in
+  the nearest scope.
+- Terminal pools keyed by token class, production and last keyword (Integer after PPQ, BAR, CHANNEL, VELOCITY...;
+  names from {A, B, MAIN, LEAD, BASS, HOOK}; chords and pitches of C major and A minor; durations 1/2, 1/4, 1/8, 1/16,
+  1/8.; engines bass_octave, comp_block, arp_up, pad_voice_led). Each value production's alternatives (for example
+  chord: Identifier | Symbol) take pool values of that class.
+- Driver: until every production and alternative has count >= k (or `maxCases`): pick the production with the smallest
+  minimum count (ties by table order), derive it in its context. Uniform mode: random branch choice, same driver.
+- Invalid mode: per class, k cases. Classes 1-4 mutate the token list of a derived statement or item (only tokens that
+  are required: outside any Opt or Rep); classes 5-10 force a value or branch in a host production (pickup duration,
+  harmony chord or nested bars, tempo number, track_item THEME reference, duplicated once keyword). Labels: code prefix
+  and line range [sentence line, sentence line + 1]; the expected code is also checked to be listed in the host
+  production's `codes` or `follow` of the published table.
+- Runner per case: `checkInput` (MG-166 oracle) with a hook-aware guarded parse stage, then the diagnostic pass:
+  `loadPlanSource`, `previewCompile`, `lintPlan`, `compile` (20,000 notes) within try/catch; the codes and locators are
+  recorded. Valid cases: a lex or parse error is a `disagreement` finding; rerun and three perturbations compare codes
+  and line offsets (`stability`). Invalid cases: no diagnostic with the expected prefix on the line range is an
+  `expectation` finding.
+- Fault hook: `std::function<void(const FuzzCase&)> parseFaultHook` in the options, called inside the guarded parse
+  stage of the runner; the planted test throws for cases that contain the chosen alternative.
+- Report `midigenesis.mgl.grammar_fuzz.v1` (contract) and the case list text (one line per case: index, mode, class,
+  production, bytes, sha256); `reportJson(false)` excludes timings; `timingsJson()` has bytes and seconds per case.
+
+## Assumptions
+
+- Lexing and parsing a derived sentence uses spaces between all tokens; the MG-724 conformance test already shows the
+  published sentences parse in their contexts.
+- The rarest alternative for the plant is chosen by the test (the alternative with the smallest count after the run
+  without the hook), so the plant is on a rarely generated branch by construction.
+- Evidence: the three test logs under `.autonomy/evidence/MG-726/`. Agents build Release only (B6).
+
+## Known issues
+
+- None yet.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/mgl/grammar_fuzz.h, src/mgl/grammar_fuzz.cpp, src/CMakeLists.txt (mg_core source list)
+tests/r6/mgl/fuzz/{grammar_fuzz_check,grammar_fuzz_coverage_check,grammar_fuzz_planted_check}.cpp
+tests/r6/mgl/fuzz/report-sample.json, tests/core/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
