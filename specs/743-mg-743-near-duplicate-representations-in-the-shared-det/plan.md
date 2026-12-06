@@ -122,6 +122,10 @@ Post-design re-check: unchanged (Pass).
 - The `re_rhythm` rule needs the changed inter-onset intervals to change at least one rhythm class; the test reports
   any level-4 planting whose classes stay equal instead of hiding it.
 
+- Analyze (LOW U1): only the MG-270 batch diversity gets a new golden; the MG-085/MG-669/MG-687 results are held by
+  their existing tests (core.r6_screen, core.r6_all_voices_fingerprint, core.r6_inner_voice_motif), run in T014.
+- Analyze (LOW A1): "byte-identical in a new process" is proved by the committed golden rather than a second launch.
+
 ## Project Structure
 
 ### Documentation (this feature)
