@@ -46,6 +46,21 @@ experiment runners.
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD (FR-008).
 
+### Session 2026-12-06 (blind red team, research out/mg757-redteam/findings.md)
+
+- Q: Which voice order and ranges does export-notes write? → A: The product adapter's (voicedPassageFromComposition:
+  median pitch, highest first; instrument ranges), recorded as `voice_order` (B1, B2). L2 (full MIDI range) is withdrawn.
+- Q: What does the export do with input the reference cannot take? → A: It names it in `not_carried`, and
+  `reference.outcome` is `refused` with the reasons (non-4/4 metre, a key change, a non-monophonic voice, PPQ other
+  than 480, zero-length notes); a mode other than major or minor gives key null and `key_mode_not_major_minor` (B2).
+- Q: How does a runner check the declared ranges of a fixture? → A: `theory check --notes FILE` reads a
+  mg.theory.notes/1 list (B3); the metric reading and the cadence checker read songs and are not_applicable.
+- Q: How are refusals and inapplicable rules reported? → A: per-family and per-rule outcomes, and the overall outcome
+  findings > refused > classified (cadence) > clean > not_applicable; a cadence classification is not a finding (M2).
+- Q: How do check and export prove they read the same notes? → A: both report `notes_sha256` (same function) and the
+  realisation (seed, humanize, groove); `--humanize off` is accepted only for an MGL plan, which the compiler never
+  humanises, and refused (7) for a recorded song (M1).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run the theory checkers headless (Priority: P1)
@@ -63,7 +78,14 @@ checker's report unchanged, plus an outcome (`findings` or `clean`).
 3. **Given** an unknown rule id, **When** it runs, **Then** exit 2 with `studio.usage.rules` naming the id, and nothing
    is computed.
 4. **Given** a song on which a checker refuses (for example a voice that is not monophonic), **When** it runs, **Then**
-   that family carries the refusal code and message and the other families still report (exit 0).
+   that family carries the refusal code and message, its family outcome is `refused`, and the other families still
+   report (exit 0); the overall outcome is never `clean` when a family refused or every family is not applicable.
+5. **Given** a dev-split note list of a range positive or a range hard negative, **When** `studio theory check --notes
+   FILE --rules vl.range --json` runs, **Then** the positive gives exactly its constructed finding and the hard negative
+   gives none.
+6. **Given** an R6-004 song, **When** check and export-notes run with the same seed, **Then** both report the same
+   `notes_sha256`; another `--seed` gives another hash; `--humanize off` on a recorded SMF exits 7 with
+   `studio.theory.realisation_unknown`.
 
 ### User Story 2 - Estimate the key with a chosen mode and profile (Priority: P1)
 
@@ -95,6 +117,9 @@ reference checkers.
    empty or null by rule and stated in the output.
 2. **Given** the fixture's MGL form, **When** export-notes runs, **Then** the voices equal the fixture's note list and
    the chord map carries the chord symbols, roots and pitch classes of the MGL.
+3. **Given** each R6-004 song, **When** export-notes runs, **Then** the voices (names, order, ranges) equal the product
+   adapter's, the reference either runs or refuses for reasons listed in `not_carried`, every phrase end is a chord
+   onset and the chords carry recomputed romans.
 
 ### Edge Cases
 
@@ -113,16 +138,31 @@ reference checkers.
 - **FR-002**: `theory check` MUST accept `--rules all` (default) or a comma-separated list of rule ids from the three
   families (the eight definitions-reading `vl.*` ids, the six `metric.voice.*` ids, `cad.type`); unknown ids are
   refused with `studio.usage.rules` (exit 2).
-- **FR-003**: Each family report MUST equal, byte for byte as canonical JSON, the product checker's report for the song,
-  filtered to the selected rules; a checker refusal is reported in that family as `{code, message}`.
-- **FR-004**: `theory check` MUST report `outcome` = `findings` when any selected rule has a finding, else `clean`.
+- **FR-003**: Each family report MUST equal the product checker's report for the song as a JSON value (the CLI envelope
+  re-serialises it, so the test compares parsed values), filtered to the selected rules; the committed goldens equal
+  the product's canonical bytes (line endings and trailing whitespace aside); a checker refusal is reported in that
+  family as `{code, message}`.
+- **FR-004**: `theory check` MUST report `family_outcomes` (findings, clean, refused, not_applicable; cadence:
+  classified or not_applicable), `rule_outcomes` per selected rule, and `outcome` = findings if any family has
+  findings, else refused if any family refused, else classified, else clean, else not_applicable; it MUST also accept
+  `--notes FILE` (a mg.theory.notes/1 list, instead of a song; vl.* rules run on its declared voices, ranges, key,
+  chords and phrase ends, metric.voice.* and cad.type are not_applicable; with a song: studio.usage.input; unreadable:
+  studio.io.notes; not JSON: studio.parse.notes).
 - **FR-005**: `theory key` MUST pass `--mode`, `--profile` and `--bass-weight` to the key module unchanged and return
   its canonical result; option errors keep the module's codes (`key.unknown_option`, `key.invalid_option`) and map to
   exit 2; `as` stays refused until MG-876 passes.
-- **FR-006**: `theory export-notes` MUST write `mg.theory.notes/1` from the song: pitched non-drum tracks in track order
-  as voices (rank = order), notes sorted, ppq, meter of bar 1, bar count (last note end divided by the length of bar 1, rounded up), passage id (`--passage-id`, default the song
-  title), chords from the chord map, key from the song when it declares one (else null), phrase ends empty; with
-  `--out FILE` the bytes go to the file through the shared output rules.
+- **FR-006**: `theory export-notes` MUST write `mg.theory.notes/1` from what the product adapter scores
+  (`voicedPassageFromComposition`): its voices in its order (median pitch, highest first; drum and percussion roles
+  excluded) with rank, instrument profile name, range and track index, notes sorted; ppq; meter of bar 1; bar count from
+  the time map; passage id (`--passage-id`, default the song title); the adapter's chord spans (recomputed romans,
+  sevenths) with the chord symbol and bass; the single key (null with `key_change` refused, or
+  `key_mode_not_major_minor`, or `key` when undeclared); phrase ends = the chord-map cadence checker's section-derived
+  phrase ends that are chord onsets; `voice_order`, `not_carried`, `reference` {outcome runs | refused,
+  refused_because}, `product_voice_scope`, `notes_sha256`, `realisation` and `checker_version`; with `--out FILE` the
+  bytes go to the file through the shared output rules.
+- **FR-011**: Both `theory check` (song input) and `theory export-notes` MUST report `notes_sha256` (one shared
+  function over every track's notes) and `realisation` (source, seed, humanize, groove); `--humanize off` is accepted
+  only for an MGL plan input and refused with `studio.theory.realisation_unknown` (exit 7) for a recorded song.
 - **FR-007**: Every outcome maps to an R6-061 exit class; no new exit code.
 - **FR-008**: The commands MUST be read-only (write nothing to the workspace), deterministic and offline (no outbound
   connection, 0 USD).
@@ -139,7 +179,10 @@ reference checkers.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: On the R6-004 songs, 100% of check and key outputs equal the golden product results.
+- **SC-001**: On the R6-004 songs, 100% of check and key outputs equal the golden product results, and 100% of check
+  outcomes equal the independent reading of the family reports; the mutant self-tests are caught.
+- **SC-005**: With `--notes`, 12 of 12 dev range positives give exactly their finding and 12 of 12 range hard
+  negatives give none; on 24 of 24 songs the exported voices equal the adapter's.
 - **SC-002**: The note list exported from a fixture SMF equals the fixture's note-list file on every carried field.
 - **SC-003**: Every documented error case exits with its R6-061 class; 0 new exit codes.
 - **SC-004**: The three named tests pass: `cli.r6_theory_check`, `cli.r6_theory_key`, `cli.r6_theory_export_notes`.
@@ -149,4 +192,4 @@ reference checkers.
 - The R6-004 songs are the 24 songs under tests/fixtures/r6/main/songs.
 - SMF files carry no chord map, key (fixtures write no key signature), phrase ends or range profiles; the export states
   this instead of inventing values (reversible lead decision L1).
-- Range profiles of exported voices are the full MIDI range with profile name `song.track` (reversible, L2).
+- Range profiles of exported voices are the product's instrument ranges (red-team B2; supersedes L2, full MIDI range).

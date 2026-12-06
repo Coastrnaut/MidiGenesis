@@ -1,6 +1,7 @@
 # MG-729 (R6-182) cli.r6_operator_wrapper_smoke: the operator wrapper end to end on the runner's planted root (MG-666)
 # and the built studio hosts. `cmake -P` with -DPYTHON -DREPO -DBIN (folder of midigenesis_ws and
 # midigenesis_studio_core) -DWORK (scratch folder, emptied first). Offline; nothing is written outside WORK.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/op_common.cmake")
 foreach(v PYTHON REPO BIN WORK)
     if(NOT DEFINED ${v})
