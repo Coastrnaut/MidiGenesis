@@ -10,6 +10,18 @@
 Predecessors MG-644, MG-659 (both pass). Paper reasons C17-R2 (a recurrence target should carry an upper bound) and
 C13-R3. Research use: the guarded vs unguarded campaign arm of E10 (RP-169 U5, docs/lab/eng-support/cli-scriptability.md).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Where does the default ceiling come from? → A: From the plan's THEME declaration; none declared means no ceiling
+  and a note. Applied: the campaign's (or job's) `theme.recurrenceCeiling`; absent gives `ceiling: null` and the note
+  "no recurrence ceiling declared" (FR-001, Edge Cases).
+- Q: What happens when a candidate fails a guard? → A: Reject and record; no silent repair. Applied: FR-003, FR-005,
+  FR-006 (rejected candidates are listed in `flagged[]`; a job with no passing candidate fails rather than falling back).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A guarded campaign never selects a candidate over the recurrence ceiling (Priority: P1)
