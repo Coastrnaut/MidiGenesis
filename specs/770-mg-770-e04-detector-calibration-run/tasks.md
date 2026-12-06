@@ -30,7 +30,7 @@ missing MG-286 source -> source c not_estimable; separating scores -> AUC 1.
 ## Phase 5: Polish
 
 - [X] T007 Bounded real run on the slot's binaries (2 songs, 2 transforms, levels 1..2; never of record) and a dry run of the real entry through the runner expecting `not_run: method_not_validated` while scripts/experiments/validated_methods.json is absent, in tests/r6/e04/test_e04.py
-- [ ] T008 Build and run `ctest --preset agent-ninja-release -R "^(research\.r6_e04)$"` plus the governance checks; record findings (fragment matches on unrelated songs, research.md R2) in specs/770-mg-770-e04-detector-calibration-run/research.md
+- [X] T008 Build and run `ctest --preset agent-ninja-release -R "^(research\.r6_e04)$"` plus the governance checks; record findings (fragment matches on unrelated songs, research.md R2) in specs/770-mg-770-e04-detector-calibration-run/research.md
 - [ ] T009 Run of record (OPEN until MG-769 and MG-721): `python -I scripts/experiments/run_experiment.py E04` on the R6-230 evidence build -> docs/lab/engineering/rounds/round6/results/E-04/
 
 ## Dependencies
