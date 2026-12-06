@@ -22,7 +22,7 @@
 ## Phase 4: Polish
 
 - [X] T007 Add the E07 row to scripts/experiments/README.md
-- [ ] T008 Test-count check `ctest -N -R "^(research\.r6_e07)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest pending the final merge of main)
+- [X] T008 Test-count check `ctest -N -R "^(research\.r6_e07)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest 1561/1561 after merging main)
 - [X] T009 Evidence of the dev test run under .autonomy/evidence/MG-774/ (command, exit code, log sha256, revision; local only)
 - [ ] T010 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E07 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, units.json, roundtrip-paths.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-07/
 

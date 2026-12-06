@@ -22,7 +22,7 @@
 
 - [X] T006 Add the E46 row to scripts/experiments/README.md
 - [X] T007 Run `ctest -R "^research\.r6_e46$"` through the build token; fix until green
-- [ ] T008 Test-count check `ctest -N -R "^(research\.r6_e46)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest pending the final merge of main)
+- [X] T008 Test-count check `ctest -N -R "^(research\.r6_e46)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest 1561/1561 after merging main)
 - [X] T009 Evidence of the dev test run under .autonomy/evidence/MG-802/ (command, exit code, log sha256, revision; local only)
 - [ ] T010 RUN OF RECORD (open until MG-769; outside ctest, no other timed work started by the agent): `python -I scripts/experiments/run_experiment.py E46 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, cells.tsv, bench-census-1.json, bench-census-2.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-46/
 

@@ -22,7 +22,7 @@ Independent test: `research.r6_e58` (simulated studio CLI, synthetic recorded co
 
 - [X] T006 Add the E58 row to scripts/experiments/README.md
 - [X] T007 Run `ctest -R "^research\.r6_e58$"` through the build token; fix until green
-- [ ] T008 Test-count check `ctest -N -R "^(research\.r6_e58)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest pending the final merge of main)
+- [X] T008 Test-count check `ctest -N -R "^(research\.r6_e58)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest 1561/1561 after merging main)
 - [X] T009 Evidence of the dev test run under .autonomy/evidence/MG-813/ (command, exit code, log sha256, revision; local only)
 - [ ] T010 RUN OF RECORD (open until MG-769; outside ctest): `python -I scripts/experiments/run_experiment.py E58 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree with the recorded sources present; result.md, drift-causes.json, constructs.json, funnel.json, variance.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-58/
 

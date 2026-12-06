@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T009 Add the E01 row and smf.py to scripts/experiments/README.md
-- [ ] T010 Test-count check `ctest --preset windows-msvc-release -N -R "^(research\.r6_e01)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest pending the final merge of main)
+- [X] T010 Test-count check `ctest --preset windows-msvc-release -N -R "^(research\.r6_e01)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest 1561/1561 after merging main)
 - [X] T011 Evidence of the dev test run under .autonomy/evidence/MG-772/ (command, exit code, log sha256, revision; local only)
 - [ ] T012 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E01 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, hashes-*.tsv, mismatches.json, manifest under docs/lab/engineering/rounds/round6/results/E-01/
 
