@@ -24,7 +24,10 @@ set(_GATE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}")
 set(_GATE_DEFAULT_STEPS configure build-release test-release core-configure core-build-release core-test-release)
 set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release core-configure core-build core-test
     core-build-release core-test-release install stage cpack preflight repro ledger package-check zip-check
-    pass-probe fail-probe)
+    pass-probe fail-probe test-probe)
+# Test steps: ctest reruns a failure once (--repeat until-pass:2) and their logs feed known-flaky.txt. test-probe is the
+# self-test step (governance.r6_gate_known_flaky): a probe that prints planted ctest result lines.
+set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|core-test|core-test-release|test-probe)$")
 set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -242,6 +245,7 @@ endfunction()
 function(_gate_known_flaky run_dir)
     set(flaky "")
     file(GLOB logs "${run_dir}/test-*.log" "${run_dir}/core-test*.log")
+    list(SORT logs)
     foreach(log IN LISTS logs)
         file(STRINGS "${log}" lines)
         set(failed "")
@@ -318,6 +322,9 @@ function(_gate_step_command step repo out_display out_argv)
     elseif(step STREQUAL "pass-probe")
         set(disp cmake -DGATE_ACTION=probe -DGATE_PROBE_EXIT=0 -P cmake/gate.cmake)
         set(argv ${self} -DGATE_ACTION=probe -DGATE_PROBE_EXIT=0 ${selfp})
+    elseif(step STREQUAL "test-probe")
+        set(disp cmake -DGATE_ACTION=probe -DGATE_PROBE_EXIT=0 -DGATE_PROBE_CTEST=ON -P cmake/gate.cmake)
+        set(argv ${self} -DGATE_ACTION=probe -DGATE_PROBE_EXIT=0 -DGATE_PROBE_CTEST=ON ${selfp})
     elseif(step STREQUAL "fail-probe")
         set(disp cmake -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 -P cmake/gate.cmake)
         set(argv ${self} -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 ${selfp})
@@ -366,7 +373,7 @@ function(_gate_step_command step repo out_display out_argv)
     endif()
     # Owner throughput rule 3 (2026-12-04): a failing test is rerun once; one that passes only on the rerun is listed
     # in known-flaky.txt, one that fails twice still fails the step (same as run-gates.ps1).
-    if(step MATCHES "^(test-debug|test-release|core-test|core-test-release)$")
+    if(step MATCHES "${_GATE_TEST_STEPS_RX}" AND NOT step STREQUAL "test-probe")
         list(APPEND disp --repeat until-pass:2)
         list(APPEND argv --repeat until-pass:2)
     endif()
@@ -711,7 +718,9 @@ macro(_gate_do_step _step)
                 set(_gate_rc 1)
             endif()
         endif()
-        if(_step MATCHES "^(test-debug|test-release|core-test|core-test-release)$")
+        # "${_step}", not _step: a macro parameter is not a variable, so `if(_step MATCHES ...)` tested the literal
+        # text "_step" and known-flaky.txt was never written (chore 2026-12-05).
+        if("${_step}" MATCHES "${_GATE_TEST_STEPS_RX}")
             _gate_known_flaky("${GATE_RUN_DIR}")
         endif()
         set(_GS_${_step}_exit_code "${_gate_rc}")
@@ -975,6 +984,22 @@ endif()
 if(GATE_ACTION STREQUAL "probe")
     if(NOT DEFINED GATE_PROBE_EXIT)
         set(GATE_PROBE_EXIT 0)
+    endif()
+    if(GATE_PROBE_CTEST)
+        # Planted ctest --repeat until-pass:2 output (format of CMake 3.31/4.x): demo.flaky fails its counted run with
+        # a wrapped PASS_REGULAR_EXPRESSION message and passes on the rerun (listed); demo.broken fails both (not listed).
+        message("    Start 1: demo.flaky
+1/3 Test #1: demo.flaky .......................***Failed  Required regular expression not found. Regex=[demo: OK
+
+]  0.02 sec
+    Start 1: demo.flaky
+    Test #1: demo.flaky .......................   Passed    0.02 sec
+    Start 2: demo.broken
+2/3 Test #2: demo.broken ......................***Failed    0.01 sec
+    Start 2: demo.broken
+    Test #2: demo.broken ......................***Failed    0.01 sec
+    Start 3: demo.ok
+3/3 Test #3: demo.ok ..........................   Passed    0.01 sec")
     endif()
     _gate_exit(${GATE_PROBE_EXIT})
 elseif(GATE_ACTION STREQUAL "repro")

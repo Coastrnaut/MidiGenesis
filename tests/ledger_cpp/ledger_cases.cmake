@@ -136,9 +136,15 @@ endfunction()
 
 # the change between two ledger texts: `git diff --no-index -U0` lines without file headers and hunk headers
 function(_mg_ledger_change before after out_sha out_lines diff_file)
-    execute_process(COMMAND "${_git}" -c core.autocrlf=false -c core.safecrlf=false diff --no-index --no-color -U0
-            --diff-algorithm=myers "${before}" "${after}"
-        RESULT_VARIABLE rc OUTPUT_VARIABLE d ERROR_VARIABLE e TIMEOUT 300)
+    # The fingerprint must not depend on the machine (CI fix 2026-12-05): ENCODING NONE keeps git's UTF-8 bytes as they
+    # are. Without it CMake decodes the output with the console code page on Windows, so a non-ASCII ledger line (the
+    # pinned ledger has two, e.g. "Rössler") came out as cp437 mojibake on a desktop and as UTF-8 on the CI runner, and
+    # the SHA-256 differed while the line count matched. The git settings that could change the diff text are pinned
+    # to their defaults here as well, so a machine's or runner's git config never changes the fingerprint.
+    execute_process(COMMAND "${_git}" -c core.autocrlf=false -c core.eol=lf -c core.safecrlf=false
+            -c diff.indentHeuristic=true -c diff.interHunkContext=0 -c diff.suppressBlankEmpty=false
+            diff --no-index --no-color --no-ext-diff --no-textconv -U0 --diff-algorithm=myers "${before}" "${after}"
+        RESULT_VARIABLE rc OUTPUT_VARIABLE d ERROR_VARIABLE e ENCODING NONE TIMEOUT 300)
     if(NOT rc EQUAL 1)
         message(FATAL_ERROR "ledger_cases.cmake: git diff --no-index failed (exit ${rc}): ${e}")
     endif()
@@ -238,7 +244,7 @@ function(_mg_run_case case_file)
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${copy}" ${clock_env} ${CASE_ENV}
             "${MG_LEDGER}" --root "${REPO}" ${args}
-        WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 600)
+        WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err ENCODING NONE TIMEOUT 600)
     string(REPLACE "\r\n" "\n" out "${out}")
     set(out_raw "${out}")
     string(REGEX REPLACE "(^|\n)info: local evidence not available[^\n]*\n?" "\\1" out "${out}")

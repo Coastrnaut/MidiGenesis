@@ -1,0 +1,18 @@
+{
+  "title": "Waltz in B flat",
+  "genre": "classical",
+  "tempo": 96.5,
+  "key": {"tonic": 10, "scale": "major"},
+  "meter": [3, 4],
+  "mood": "",
+  "themes": [],
+  "sections": [
+    {"label": "A", "type": "verse", "bars": 16, "energy": 0.5},
+    {"label": "B_part", "type": "bridge", "bars": 8, "energy": 0.6, "harmony": "IV V7/V V"}
+  ],
+  "tracks": [
+    {"role": "drums", "engine": "drums_rock"},
+    {"role": "piano", "engine": "comp_block", "instrument": "acoustic_piano"}
+  ],
+  "provenance": "mock"
+}

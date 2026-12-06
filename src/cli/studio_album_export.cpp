@@ -1,0 +1,869 @@
+// MG-691 (R6-069): album, export, analyze and metrics commands on workspace revisions (studio family mg.studio.cli/1).
+//   studio export --format mid|musicxml|mgproj|archive|package [--revision ID | --branch B] --out DIR
+//   studio analyze [--all] [--seeds LIST] [--mgl FILE]      studio metrics [--seeds LIST] [--mgl FILE]
+//   studio album create|add-track|order|check|export        (persistent project only)
+// Every export calls the mg_core function the studio calls for the same revision (byte-identical outputs) and writes an
+// export manifest (mg.studio.export_manifest/1: revision, content hash, engine version, files; no time, no path).
+// Analyze and metrics read only the one registry report engine (midigenesis/analysis/registry_report.h); every value is
+// "diagnostic, not quality" and an unknown value is null, never 0. Album commands use the workspace album store
+// (ws::AlbumService) as the person. Offline: no provider, no network, no process launch. Contract:
+// docs/lab/engineering/rounds/round6/contracts/album-export-analyze.md. Qt-free.
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <filesystem>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "studio_core.h"
+
+#include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/composer/album.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/album_store.h"
+#include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/legacy_import.h"
+
+namespace mg::studio {
+
+namespace fs = std::filesystem;
+
+namespace {
+
+inline constexpr const char* kExportManifestSchema = "mg.studio.export_manifest/1";
+inline constexpr const char* kAnalyzeSchema = "mg.studio.analyze/1";
+inline constexpr const char* kMetricsSchema = "mg.studio.metrics/1";
+inline constexpr const char* kSongStem = "song";
+constexpr std::size_t kMaxSeeds = 100;
+constexpr std::size_t kMaxAlbumFileBytes = 64u * 1024u;
+constexpr std::size_t kMaxReadBackBytes = 1024u * 1024u * 1024u;
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();  // a literal that does not parse leaves the record incomplete (catalog check)
+}
+
+std::string str(const Json& p, const char* key) { return p[key].isString() ? p[key].asString() : std::string(); }
+
+// ---------------- revision addressing ----------------
+Result<ws::Snapshot> addressed(Invocation& inv) {
+    const Json& rev = inv.params["revision"];
+    if (rev.isString() && inv.params["branch"].isString())
+        return Result<ws::Snapshot>::fail("studio.usage.snapshot", "give either --branch or --revision, not both");
+    auto snap = rev.isString() ? inv.service.snapshotAt(rev.asString()) : inv.service.snapshot(inv.branch());
+    if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)  // a malformed id is a usage error, not I/O
+        return Result<ws::Snapshot>::fail("studio.usage.revision", "--revision is not a revision id: " + snap.error().message);
+    return snap;
+}
+
+Json revisionJson(const ws::Snapshot& s) {
+    Json j = Json::object();
+    j["id"] = s.revision.id.str();
+    j["token"] = s.token.str();
+    j["branch"] = s.branch.name;
+    j["content_hash"] = s.revision.envelopeHash;
+    j["score_hash"] = s.revision.scoreHash;
+    j["plan_state"] = std::string(ws::planStateName(s.envelope.planState));
+    return j;
+}
+
+// ---------------- output helpers ----------------
+bool insideDir(const fs::path& target, const fs::path& dir) {
+    std::error_code ec;
+    const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
+    const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
+    auto ti = t.begin();
+    for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
+        if (di->empty()) continue;
+        if (ti == t.end() || *ti != *di) return false;
+    }
+    return true;
+}
+
+// The --out folder: must exist; never inside the project.
+Result<fs::path> outFolder(Invocation& inv) {
+    const std::string out = str(inv.params, "out");
+    if (out.empty()) return Result<fs::path>::fail("studio.usage.out", "give the output folder: --out DIR");
+    const fs::path dir = pathFromUtf8(out);
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) return Result<fs::path>::fail("studio.io.output", "the output folder does not exist; create it first");
+    if (!inv.projectDir.empty() && insideDir(dir, pathFromUtf8(inv.projectDir)))
+        return Result<fs::path>::fail("studio.output.inside_project",
+                                      "outputs are copies and are never written inside the project directory; choose a folder outside it");
+    return dir;
+}
+
+// Refuses when any planned name exists and --overwrite is not given (nothing is written then).
+Status checkTargets(Invocation& inv, const fs::path& dir, const std::vector<std::string>& names) {
+    if (inv.params["overwrite"].asBool()) return okStatus();
+    std::error_code ec;
+    for (const auto& n : names)
+        if (fs::exists(dir / pathFromUtf8(n), ec))
+            return Status::fail("studio.output.exists", "the output '" + n + "' already exists and was not changed; pass --overwrite to replace it");
+    return okStatus();
+}
+
+Json fileEntry(const std::string& name, std::optional<std::uint64_t> bytes, std::optional<std::string> sha) {
+    Json f = Json::object();
+    f["name"] = name;
+    f["bytes"] = bytes ? Json(*bytes) : Json();
+    f["sha256"] = sha ? Json(*sha) : Json();
+    return f;
+}
+
+Json sortedFiles(std::vector<Json> files) {
+    std::sort(files.begin(), files.end(), [](const Json& a, const Json& b) { return a["name"].asString() < b["name"].asString(); });
+    Json arr = Json::array();
+    for (auto& f : files) arr.push(std::move(f));
+    return arr;
+}
+
+// Writes the manifest (sorted keys, trailing newline) through Invocation::writeOutput; returns its file entry.
+Result<Json> writeManifest(Invocation& inv, const fs::path& dir, const std::string& name, Json manifest) {
+    manifest["schema"] = kExportManifestSchema;
+    manifest["engine_version"] = std::string(ws::kEngineVersion);
+    const std::string bytes = manifest.dump(1) + "\n";
+    auto w = inv.writeOutput(pathToUtf8(dir / pathFromUtf8(name)), bytes, "json");
+    if (!w.ok()) return w;
+    return fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString());
+}
+
+// ---------------- studio export ----------------
+const std::vector<std::string>& exportFormats() {
+    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package"};
+    return f;
+}
+
+Result<Json> cmdExport(Invocation& inv) {
+    const std::string format = str(inv.params, "format");
+    if (std::find(exportFormats().begin(), exportFormats().end(), format) == exportFormats().end())
+        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive or package");
+    auto dir = outFolder(inv);
+    if (!dir.ok()) return Result<Json>(dir.error());
+    auto snap = addressed(inv);
+    if (!snap.ok()) return Result<Json>(snap.error());
+    const Composition& score = snap->envelope.score;
+    const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
+    std::vector<Json> files;
+    bool written = !inv.dryRun;
+
+    if (format == "mid" || format == "musicxml" || format == "mgproj") {
+        std::string bytes;
+        std::string ext;
+        if (format == "mid") {
+            const auto smf = midi::writeSmf(midi::compositionToSmf(score));  // the studio's song MIDI (production song file)
+            bytes.assign(smf.begin(), smf.end());
+            ext = ".mid";
+        } else if (format == "musicxml") {
+            auto mx = exporter::toMusicXml(score);  // score.musicxml of the studio bundle
+            if (!mx.ok()) return Result<Json>::fail("studio.export.musicxml", "[" + mx.error().code + "] " + mx.error().message);
+            bytes = mx->xml;
+            ext = ".musicxml";
+        } else {
+            bytes = projectText(score);  // the studio's project save
+            ext = ".mgproj";
+        }
+        if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");
+        const std::string name = std::string(kSongStem) + ext;
+        if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(name)), bytes, format);
+        if (!w.ok()) return w;
+        files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString()));
+    } else if (format == "package") {
+        const std::string folder = kSongStem;
+        if (auto s = checkTargets(inv, dir.value(), {folder, manifestName}); !s.ok()) return Result<Json>(s.error());
+        if (inv.dryRun) {
+            files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
+        } else {
+            // The studio's production bundle with its default options (MainWindow::exportBundleTo). A workspace revision
+            // stores no compose request, so none is recorded (research R2).
+            auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, exporter::BundleOptions{});
+            if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
+            for (const auto& rel : b->files) {
+                auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
+                if (!bytes.ok()) return Result<Json>::fail("studio.io.output", "cannot read back the written bundle file " + rel);
+                files.push_back(fileEntry(folder + "/" + rel, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
+            }
+        }
+    } else {  // archive
+        if (inv.projectDir.empty() || !inv.store || !inv.host || !inv.host->storeOpener)
+            return Result<Json>::fail("studio.host.no_persistent_store",
+                                      "a portable archive is made from a persistent song workspace: use midigenesis_ws with --project DIR");
+        const std::string name = std::string(kSongStem) + ws::kArchiveExtension;
+        if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
+        const fs::path target = dir.value() / pathFromUtf8(name);
+        if (inv.dryRun) {
+            files.push_back(fileEntry(name, std::nullopt, std::nullopt));
+        } else {
+            std::error_code ec;
+            if (fs::exists(target, ec) && !fs::remove(target, ec))
+                return Result<Json>::fail("studio.io.output", "cannot replace the existing archive; nothing was written");
+            ws::ArchiveRequest request;  // transcripts and local-only drafts excluded (the studio's only policy)
+            request.target = pathToUtf8(target);
+            auto a = ws::exportArchive(*inv.store, request, inv.host->storeOpener);
+            if (!a.ok()) return Result<Json>(a.error());
+            auto bytes = readText(pathToUtf8(target), kMaxReadBackBytes);
+            if (!bytes.ok()) return Result<Json>::fail("studio.io.output", "cannot read back the written archive");
+            files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
+        }
+    }
+
+    Json manifest = Json::object();
+    manifest["format"] = format;
+    manifest["revision"] = revisionJson(snap.value());
+    manifest["files"] = sortedFiles(files);
+    manifest["reproducible"] = format != "archive";
+    auto m = writeManifest(inv, dir.value(), manifestName, manifest);
+    if (!m.ok()) return m;
+
+    Json j = Json::object();
+    j["outcome"] = "exported";
+    j["format"] = format;
+    j["revision"] = revisionJson(snap.value());
+    j["files"] = manifest["files"];
+    j["manifest"] = m.value();
+    j["engine_version"] = std::string(ws::kEngineVersion);
+    j["written"] = written;
+    return j;
+}
+
+// ---------------- analyze and metrics ----------------
+Result<std::vector<std::uint64_t>> parseSeeds(const std::string& text) {
+    using R = Result<std::vector<std::uint64_t>>;
+    const std::string msg = "--seeds must be 1 to 100 unique whole numbers from 1 to 18446744073709551615, comma-separated without spaces";
+    std::vector<std::uint64_t> out;
+    std::set<std::uint64_t> seen;
+    std::size_t start = 0;
+    while (start <= text.size()) {
+        const std::size_t comma = text.find(',', start);
+        const std::string part = text.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+        if (part.empty() || part.size() > 20) return R::fail("studio.usage.seeds", msg);
+        for (char ch : part)
+            if (ch < '0' || ch > '9') return R::fail("studio.usage.seeds", msg);
+        std::uint64_t v = 0;
+        try {
+            v = std::stoull(part);
+        } catch (...) {
+            return R::fail("studio.usage.seeds", msg);
+        }
+        if (v == 0 || !seen.insert(v).second) return R::fail("studio.usage.seeds", msg);
+        out.push_back(v);
+        if (out.size() > kMaxSeeds) return R::fail("studio.usage.seeds", msg);
+        if (comma == std::string::npos) break;
+        start = comma + 1;
+    }
+    if (out.empty()) return R::fail("studio.usage.seeds", msg);
+    return out;
+}
+
+struct Analysed {
+    ws::Snapshot snap;
+    Json source;
+    std::optional<analysis::SeedVariance> seeds;
+};
+
+// The addressed revision, its source identity and (with --seeds) the seed variance of its attached plan.
+Result<Analysed> analysed(Invocation& inv) {
+    using R = Result<Analysed>;
+    auto snap = addressed(inv);
+    if (!snap.ok()) return R(snap.error());
+    Analysed a{std::move(snap).take(), Json::object(), std::nullopt};
+    a.source["revision"] = revisionJson(a.snap);
+    const std::string mglPath = str(inv.params, "mgl");
+    if (!mglPath.empty()) {
+        auto text = readText(mglPath, 16u * 1024u * 1024u);
+        if (!text.ok()) return R::fail("studio.io.mgl", "cannot read the MGL file: " + text.error().message);
+        Json f = Json::object();
+        f["file"] = pathToUtf8(pathFromUtf8(mglPath).filename());  // never a directory
+        f["sha256"] = sha256Hex(text.value());
+        a.source["mgl"] = f;
+    }
+    if (inv.params["seeds"].isString()) {
+        auto list = parseSeeds(inv.params["seeds"].asString());
+        if (!list.ok()) return R(list.error());
+        const auto& env = a.snap.envelope;
+        if (env.planState != ws::PlanState::Attached || !env.plan)
+            return R::fail("studio.validation.no_plan",
+                           "the revision has no attached MGL plan (plan state " + std::string(ws::planStateName(env.planState)) +
+                               "), so there is nothing to realise with other seeds");
+        const mgl::Document& plan = *env.plan;
+        const std::vector<std::uint64_t> seeds = list.value();
+        // seedVariance asks for seeds 1..n; the call index selects the listed seed (one engine, research R5).
+        auto realise = [&](std::uint64_t index) -> Result<analysis::SeedRealisation> {
+            mgl::CompileOptions o;
+            o.seed = seeds[static_cast<std::size_t>(index - 1)];
+            auto compiled = mgl::compile(plan, o);
+            if (!compiled.ok()) {
+                std::string m;
+                for (const auto& d : compiled.diagnostics)
+                    if (d.severity == mgl::Severity::Error && m.empty()) m = d.code + ": " + d.message;
+                return Result<analysis::SeedRealisation>::fail("studio.validation.compile", "seed " + std::to_string(o.seed) + ": " + m);
+            }
+            const Composition& c = *compiled.composition;
+            return analysis::SeedRealisation{c, ws::contentHash(ws::BlobKind::Score, toJson(c).dump())};
+        };
+        auto v = analysis::seedVariance(realise, static_cast<int>(seeds.size()));
+        if (!v.ok()) return R(v.error());
+        a.seeds = std::move(v).take();
+        a.seeds->seeds = seeds;
+    }
+    return a;
+}
+
+bool known(const analysis::MetricValue& v) { return !v.unknown && std::isfinite(v.value); }
+
+Result<Json> cmdAnalyze(Invocation& inv) {
+    auto a = analysed(inv);
+    if (!a.ok()) return Result<Json>(a.error());
+    const Composition& score = a->snap.envelope.score;
+    const bool all = inv.params["all"].asBool();
+    analysis::RegistryReport report = analysis::registryReport(score);  // the one registry-wide engine (MG-667)
+    if (!all) {
+        // Baseline scope: the metric ids of the legacy default analyze set, same entries and order as the registry.
+        std::set<std::string> baseline;
+        for (const auto& m : analysis::computeMetrics(score)) baseline.insert(m.id);
+        analysis::RegistryReport filtered;
+        filtered.registrySize = report.registrySize;
+        for (std::size_t i = 0; i < report.values.size(); ++i)
+            if (baseline.count(report.values[i].id)) {
+                filtered.values.push_back(report.values[i]);
+                if (i < report.entries.size()) filtered.entries.push_back(report.entries[i]);
+            }
+        report = std::move(filtered);
+    }
+    std::size_t unknown = 0;
+    for (const auto& v : report.values) unknown += known(v) ? 0 : 1;
+    Json j = Json::object();
+    j["schema"] = kAnalyzeSchema;
+    j["interpretation"] = analysis::kMetricInterpretation;
+    j["scope"] = all ? "all" : "baseline";
+    j["source"] = a->source;
+    j["report"] = analysis::registryReportToJson(report);
+    j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
+    if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
+    return j;
+}
+
+Result<Json> cmdMetrics(Invocation& inv) {
+    auto a = analysed(inv);
+    if (!a.ok()) return Result<Json>(a.error());
+    Json values = Json::object();
+    Json unknownIds = Json::array();
+    std::vector<std::string> unknown;
+    std::size_t knownCount = 0, registrySize = 0;
+    if (a->seeds) {
+        registrySize = a->seeds->registrySize;
+        for (const auto& m : a->seeds->metrics) {
+            values[m.id] = m.mean ? Json(*m.mean) : Json();
+            if (m.mean) ++knownCount;
+            else unknown.push_back(m.id);
+        }
+    } else {
+        const auto report = analysis::registryReport(a->snap.envelope.score);
+        registrySize = report.registrySize;
+        for (const auto& v : report.values) {
+            values[v.id] = known(v) ? Json(v.value) : Json();
+            if (known(v)) ++knownCount;
+            else unknown.push_back(v.id);
+        }
+    }
+    std::sort(unknown.begin(), unknown.end());
+    for (const auto& id : unknown) unknownIds.push(id);
+    Json j = Json::object();
+    j["schema"] = kMetricsSchema;
+    j["interpretation"] = analysis::kMetricInterpretation;
+    j["source"] = a->source;
+    j["registry_size"] = Json(static_cast<std::uint64_t>(registrySize));
+    j["known"] = Json(static_cast<std::uint64_t>(knownCount));
+    j["values"] = values;
+    j["unknown"] = unknownIds;
+    j["statistic"] = a->seeds ? "mean over seeds" : "value";
+    if (a->seeds) {
+        Json s = analysis::seedVarianceToJson(*a->seeds);
+        j["seeds"] = s["seeds"];
+        j["realisations"] = s["realisations"];
+    }
+    return j;
+}
+
+// ---------------- album ----------------
+ws::Actor person() { return ws::hostActor(ws::Host::Cli); }
+
+Json albumRevisionJson(const ws::AlbumRevision& r) {
+    Json j = Json::object();
+    j["number"] = Json(r.number);
+    j["token"] = r.token();
+    j["hash"] = r.hash;
+    j["author"] = r.author;
+    j["reason"] = r.reason;
+    j["tracks"] = Json(static_cast<std::uint64_t>(r.album.tracks.size()));
+    return j;
+}
+
+Result<ws::AlbumRevision> needAlbum(ws::AlbumService& albums) {
+    auto h = albums.head();
+    if (!h.ok()) return Result<ws::AlbumRevision>(h.error());
+    if (!h.value()) return Result<ws::AlbumRevision>::fail("ws.album.none", "the workspace has no album yet; create one with `studio album create`");
+    return *h.value();
+}
+
+// --album-revision TOKEN (an earlier revision) or the head.
+Result<ws::AlbumRevision> chosenAlbum(Invocation& inv, ws::AlbumService& albums) {
+    const std::string want = str(inv.params, "album_revision");
+    if (want.empty()) return needAlbum(albums);
+    if (auto t = ws::parseAlbumToken(want); !t.ok()) return Result<ws::AlbumRevision>(t.error());
+    auto h = albums.history();
+    if (!h.ok()) return Result<ws::AlbumRevision>(h.error());
+    for (const auto& r : h.value())
+        if (r.token() == want) return r;
+    return Result<ws::AlbumRevision>::fail("ws.album.token", "no album revision " + want + " in this workspace");
+}
+
+std::string baseToken(Invocation& inv, const ws::AlbumRevision& head) {
+    const std::string b = str(inv.params, "album_base");
+    return b.empty() ? head.token() : b;  // default: the head read in this command (the store re-checks it, research R7)
+}
+
+std::string reasonOr(Invocation& inv, std::string fallback) {
+    const std::string r = str(inv.params, "reason");
+    return r.empty() ? fallback : r;
+}
+
+Result<Json> cmdAlbumCreate(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto head = albums.head();
+    if (!head.ok()) return Result<Json>(head.error());
+    if (head.value())
+        return Result<Json>::fail("ws.album.stale", "the workspace already has an album (" + head.value()->token() +
+                                                        "); nothing was changed. Change it with add-track or order");
+    album::Album a;
+    const std::string file = str(inv.params, "file");
+    if (!file.empty()) {
+        auto text = readText(file, kMaxAlbumFileBytes + 1);
+        if (!text.ok()) return Result<Json>::fail("studio.io.album", "cannot read the album file: " + text.error().message);
+        if (text->size() > kMaxAlbumFileBytes) return Result<Json>::fail("studio.io.album", "the album file is larger than 64 KiB");
+        auto parsed = Json::parse(text.value());
+        if (!parsed.ok()) return Result<Json>::fail("studio.parse.album", "the album file is not valid JSON: " + parsed.error().message);
+        auto al = album::albumFromJson(parsed.value());
+        if (!al.ok()) return Result<Json>(al.error());
+        a = std::move(al).take();
+    } else {
+        const std::string title = str(inv.params, "title");
+        const std::string keys = str(inv.params, "keys");
+        if (title.empty() || keys.empty())
+            return Result<Json>::fail("studio.usage.album", "give --file ALBUM.json, or --title TEXT with --keys \"D major,A minor\"");
+        a.title = title;
+        std::size_t start = 0;
+        while (start <= keys.size()) {
+            const std::size_t comma = keys.find(',', start);
+            std::string k = keys.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+            std::replace(k.begin(), k.end(), '_', ' ');  // C_major == "C major" (no quoting needed)
+            while (!k.empty() && k.front() == ' ') k.erase(k.begin());
+            while (!k.empty() && k.back() == ' ') k.pop_back();
+            const auto sp = k.find(' ');
+            if (sp != std::string::npos)
+                for (std::size_t i = sp; i < k.size(); ++i) k[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(k[i])));
+            a.bible.keys.push_back(k);
+            if (comma == std::string::npos) break;
+            start = comma + 1;
+        }
+    }
+    auto r = albums.commit(a, "", reasonOr(inv, "create album"), person());
+    if (!r.ok()) return Result<Json>(r.error());
+    Json j = Json::object();
+    j["outcome"] = "created";
+    j["album"] = albumRevisionJson(r.value());
+    return j;
+}
+
+Result<Json> cmdAlbumAddTrack(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto head = needAlbum(albums);
+    if (!head.ok()) return Result<Json>(head.error());
+    const std::string mglPath = str(inv.params, "mgl");
+    const std::string id = str(inv.params, "id");
+    if (mglPath.empty() || id.empty()) return Result<Json>::fail("studio.usage.album", "give --mgl FILE and --id ID");
+    auto read = ws::readLegacy(mglPath, ws::LegacyFormat::Mgl, 1);
+    if (!read.ok()) return Result<Json>(read.error());
+    const ws::RevisionEnvelope& env = read->envelope;
+    album::Track t;
+    t.id = id;
+    t.title = str(inv.params, "title").empty() ? read->title : str(inv.params, "title");
+    t.slot = str(inv.params, "slot").empty() ? std::string("unassigned") : str(inv.params, "slot");
+    if (!env.plan || !env.plan->key)
+        return Result<Json>::fail("ws.album.key", "the plan has no KEY statement; add one so the album knows the track's key");
+    t.key = album::albumKeyName(*env.plan->key);
+    t.tempo = !env.plan->tempos.empty() ? static_cast<int>(std::lround(env.plan->tempos.front().bpm)) : 120;
+    t.energy = album::planEnergyOf(*env.plan).value_or(0.5);
+    auto added = albums.addTrack(baseToken(inv, head.value()), t, env, reasonOr(inv, "add track " + t.id + " from " + read->fileName), person());
+    if (!added.ok()) return Result<Json>(added.error());
+    Json j = Json::object();
+    j["outcome"] = "added";
+    j["album"] = albumRevisionJson(added->album);
+    j["branch"] = added->branch.name;
+    j["branch_id"] = added->branch.id.str();
+    j["song_revision"] = added->song.revision.str();
+    return j;
+}
+
+Result<Json> cmdAlbumOrder(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto head = needAlbum(albums);
+    if (!head.ok()) return Result<Json>(head.error());
+    const album::Album& al = head->album;
+    auto readings = albums.readings(al);
+    if (!readings.ok()) return Result<Json>(readings.error());
+    const album::SequenceResult s = album::sequenceAlbum(al, readings.value());
+    Json j = Json::object();
+    j["sequence"] = album::sequenceToJson(al, s);
+    j["applied"] = false;
+    j["album"] = albumRevisionJson(head.value());
+    if (inv.params["apply"].asBool()) {
+        auto r = albums.commit(album::applySequence(al, s), baseToken(inv, head.value()), reasonOr(inv, "sequence by " + al.arcTemplate), person());
+        if (!r.ok()) return Result<Json>(r.error());
+        j["applied"] = true;
+        j["album"] = albumRevisionJson(r.value());
+    }
+    j["outcome"] = j["applied"].asBool() ? "applied" : "previewed";
+    return j;
+}
+
+// Palette result (research R6): per album track, the programs of its pitched, non-drum tracks against the bible palette.
+Json paletteJson(const album::Album& al, const std::vector<album::ExportTrackInput>& inputs, bool* failed) {
+    std::set<int> palette;
+    for (const auto& p : al.bible.palette) palette.insert(p.program);
+    Json j = Json::object();
+    Json progs = Json::array();
+    for (int p : palette) progs.push(Json(static_cast<std::int64_t>(p)));
+    j["palette_programs"] = progs;
+    j["status"] = palette.empty() ? "not_applicable" : "checked";
+    std::set<int> used;
+    Json tracks = Json::array();
+    for (std::size_t i = 0; i < al.tracks.size(); ++i) {
+        Json t = Json::object();
+        t["id"] = al.tracks[i].id;
+        const Composition* score = i < inputs.size() && inputs[i].score ? &*inputs[i].score : nullptr;
+        std::set<int> programs;
+        if (score)
+            for (const auto& tr : score->tracks)
+                if (tr.role != TrackRole::Drums && tr.channel != kPercussionChannel && !tr.notes.empty()) programs.insert(tr.program);
+        Json pj = Json::array();
+        Json off = Json::array();
+        for (int p : programs) {
+            pj.push(Json(static_cast<std::int64_t>(p)));
+            used.insert(p);
+            if (!palette.empty() && !palette.count(p)) off.push(Json(static_cast<std::int64_t>(p)));
+        }
+        std::string outcome = "pass";
+        if (palette.empty() || !score) outcome = "not_applicable";
+        else if (off.size() > 0) outcome = "fail";
+        if (outcome == "fail") *failed = true;
+        t["outcome"] = outcome;
+        t["programs"] = pj;
+        t["off_palette"] = off;
+        t["reason"] = !score ? "no song version" : palette.empty() ? "the bible palette is empty" : "";
+        tracks.push(t);
+    }
+    j["tracks"] = tracks;
+    Json unused = Json::array();
+    for (const auto& p : al.bible.palette)
+        if (!used.count(p.program)) unused.push(p.part);
+    j["unused_parts"] = unused;
+    return j;
+}
+
+Result<Json> cmdAlbumCheck(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto rev = chosenAlbum(inv, albums);
+    if (!rev.ok()) return Result<Json>(rev.error());
+    const album::Album& al = rev->album;
+    auto readings = albums.readings(al);
+    if (!readings.ok()) return Result<Json>(readings.error());
+    auto inputs = albums.exportInputs(al);
+    if (!inputs.ok()) return Result<Json>(inputs.error());
+    const album::ArcReport report = album::checkArc(al, readings.value());
+    bool paletteFailed = false;
+    Json palette = paletteJson(al, inputs.value(), &paletteFailed);
+    Json j = Json::object();
+    j["outcome"] = report.pass && !paletteFailed ? "pass" : "fail";
+    j["album"] = albumRevisionJson(rev.value());
+    j["order"] = album::arcReportToJson(report);
+    j["palette"] = palette;
+    j["note"] = "guards and descriptors, not quality judgements";
+    return j;
+}
+
+Result<Json> cmdAlbumExport(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto dir = outFolder(inv);
+    if (!dir.ok()) return Result<Json>(dir.error());
+    auto rev = chosenAlbum(inv, albums);
+    if (!rev.ok()) return Result<Json>(rev.error());
+    const album::Album& al = rev->album;
+    auto readings = albums.readings(al);
+    if (!readings.ok()) return Result<Json>(readings.error());
+    auto inputs = albums.exportInputs(al);
+    if (!inputs.ok()) return Result<Json>(inputs.error());
+    const album::ArcReport report = album::checkArc(al, readings.value());
+    auto bundle = album::exportBundle(al, rev->token(), inputs.value(), report);  // the album store export (midigenesis_ws album export)
+    if (!bundle.ok()) return Result<Json>(bundle.error());
+    const std::string manifestName = "album.export.manifest.json";
+    std::vector<std::string> names{manifestName};
+    for (const auto& f : bundle.value()) names.push_back(f.name);
+    if (auto s = checkTargets(inv, dir.value(), names); !s.ok()) return Result<Json>(s.error());
+    std::vector<Json> files;
+    for (const auto& f : bundle.value()) {
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(f.name)), f.bytes, "album");
+        if (!w.ok()) return w;
+        files.push_back(fileEntry(f.name, static_cast<std::uint64_t>(f.bytes.size()), f.sha256));
+    }
+    Json albumJ = albumRevisionJson(rev.value());
+    Json tracks = Json::array();
+    for (std::size_t i = 0; i < al.tracks.size(); ++i) {
+        Json t = Json::object();
+        t["id"] = al.tracks[i].id;
+        t["branch"] = al.tracks[i].branch ? Json(*al.tracks[i].branch) : Json();
+        t["song_revision"] = i < inputs->size() ? Json(inputs.value()[i].revision) : Json();
+        tracks.push(t);
+    }
+    albumJ["track_sources"] = tracks;
+    Json manifest = Json::object();
+    manifest["format"] = "album";
+    manifest["album"] = albumJ;
+    manifest["files"] = sortedFiles(files);
+    manifest["reproducible"] = true;
+    auto m = writeManifest(inv, dir.value(), manifestName, manifest);
+    if (!m.ok()) return m;
+    Json j = Json::object();
+    j["outcome"] = "exported";
+    j["format"] = "album";
+    j["album"] = albumJ;
+    j["files"] = manifest["files"];
+    j["manifest"] = m.value();
+    j["engine_version"] = std::string(ws::kEngineVersion);
+    j["written"] = !inv.dryRun;
+    return j;
+}
+
+// ---------------- catalog records ----------------
+const char* kAddressProps =
+    R"("branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is addressed, default main"},
+       "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "revision id instead of a branch head"})";
+
+const char* kRevisionSchema =
+    R"({"type": "object", "required": ["id", "token", "branch", "content_hash", "score_hash", "plan_state"], "properties": {
+        "id": {"type": "string"}, "token": {"type": "string"}, "branch": {"type": "string"}, "content_hash": {"type": "string"},
+        "score_hash": {"type": "string"}, "plan_state": {"type": "string"}}})";
+
+const char* kFilesSchema =
+    R"({"type": "array", "items": {"type": "object", "required": ["name"],
+        "description": "also bytes (integer) and sha256 (string), both null in a dry run of a folder or archive output",
+        "properties": {"name": {"type": "string"}}}})";
+
+const char* kAlbumRevSchema =
+    R"({"type": "object", "required": ["number", "token", "hash", "author", "reason", "tracks"], "properties": {
+        "number": {"type": "integer", "minimum": 1}, "token": {"type": "string"}, "hash": {"type": "string"},
+        "author": {"type": "string"}, "reason": {"type": "string"}, "tracks": {"type": "integer", "minimum": 0}}})";
+
+std::string fill(std::string text, const std::map<std::string, std::string>& subs) {
+    for (const auto& [k, v] : subs)
+        for (std::size_t pos; (pos = text.find(k)) != std::string::npos;) text.replace(pos, k.size(), v);
+    return text;
+}
+
+CatalogInfo exportCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(fill(R"js({"type": "object", "additionalProperties": false, "required": ["format", "out"], "properties": {
+        @ADDR@,
+        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package"], "description": "what to export"},
+        "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
+        "overwrite": {"type": "boolean", "description": "replace existing outputs"}}})js",
+                             {{"@ADDR@", kAddressProps}})
+                            .c_str());
+    c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],
+        "properties": {"outcome": {"type": "string", "enum": ["exported"]},
+        "format": {"type": "string"}, "revision": @REV@, "files": @FILES@,
+        "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": {"name": {"type": "string"},
+            "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}}},
+        "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js",
+                             {{"@REV@", kRevisionSchema}, {"@FILES@", kFilesSchema}})
+                            .c_str());
+    c.outcomes = {"exported"};
+    c.sideEffect = "read";  // the song is never changed; outputs go to --out
+    c.examples = {{{"studio", "export", "--input", "{song}", "--format", "mid", "--out", "{outdir}", "--json"}, 0,
+                   "the head as the studio's song MIDI plus song.mid.manifest.json"},
+                  {{"studio", "export", "--project", "{project}", "--format", "archive", "--out", "{outdir}", "--json"}, 0,
+                   "the portable archive of the song workspace (transcripts excluded) plus its manifest"},
+                  {{"studio", "export", "--input", "{song}", "--format", "wav", "--out", "{outdir}", "--json"}, 2,
+                   "an unknown format is refused before anything runs"}};
+    return c;
+}
+
+const char* kAnalyzeParams = R"js({"type": "object", "additionalProperties": false, "properties": {
+        @ADDR@,
+        "all": {"type": "boolean", "description": "every registered metric (default: the baseline set)"},
+        "seeds": {"type": "string", "minLength": 1, "maxLength": 2200, "pattern": "^[0-9]+(,[0-9]+)*$",
+                  "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)"},
+        "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"}}})js";
+
+CatalogInfo analyzeCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(fill(kAnalyzeParams, {{"@ADDR@", kAddressProps}}).c_str());
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "scope", "source", "report", "unknown_count"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.studio.analyze/1"]},
+        "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]},
+        "scope": {"type": "string", "enum": ["all", "baseline"]},
+        "source": {"type": "object", "required": ["revision"], "properties": {"revision": {"type": "object"},
+            "mgl": {"type": "object", "description": "file name and sha256 of an --mgl input"}}},
+        "report": {"type": "object", "required": ["schema", "count", "registry_size", "metrics"], "properties": {
+            "schema": {"type": "string", "enum": ["mg.registry_report.v1"]}, "count": {"type": "integer", "minimum": 0},
+            "registry_size": {"type": "integer", "minimum": 0}, "metrics": {"type": "array", "items": {"type": "object"}}},
+            "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)"},
+        "unknown_count": {"type": "integer", "minimum": 0},
+        "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"}}})js");
+    c.sideEffect = "read";
+    c.examples = {{{"studio", "analyze", "--all", "--input", "{song}", "--json"}, 0,
+                   "every registered metric of the head (diagnostic, not quality; unknown values null)"},
+                  {{"studio", "analyze", "--all", "--input", "{song}", "--seeds", "1,2", "--json"}, 0,
+                   "seed statistics of every metric over seeds 1 and 2 of the attached plan"},
+                  {{"studio", "analyze", "--input", "{song}", "--seeds", "0", "--json"}, 2, "seed 0 is a usage error"}};
+    return c;
+}
+
+CatalogInfo metricsCatalog() {
+    CatalogInfo c;
+    std::string params = fill(kAnalyzeParams, {{"@ADDR@", kAddressProps}});
+    // metrics has no --all (it always covers the whole registry)
+    const auto pos = params.find("\"all\"");
+    const auto end = params.find("\"seeds\"");
+    params.erase(pos, end - pos);
+    c.params = schemaOf(params.c_str());
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "source", "registry_size", "known", "values", "unknown", "statistic"],
+        "properties": {"schema": {"type": "string", "enum": ["mg.studio.metrics/1"]},
+        "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]},
+        "source": {"type": "object"}, "registry_size": {"type": "integer", "minimum": 0}, "known": {"type": "integer", "minimum": 0},
+        "values": {"type": "object", "description": "metric id -> number, or null when unknown (never 0)"},
+        "unknown": {"type": "array", "items": {"type": "string"}}, "statistic": {"type": "string"}}})js");
+    c.sideEffect = "read";
+    c.examples = {{{"studio", "metrics", "--input", "{song}", "--json"}, 0, "metric id -> value (null when unknown) for the head"}};
+    return c;
+}
+
+CatalogInfo albumCatalog(const char* params, const char* output, std::string sideEffect, std::vector<CatalogExample> examples,
+                         std::vector<std::string> outcomes) {
+    CatalogInfo c;
+    c.params = schemaOf(params);
+    c.output = schemaOf(fill(output, {{"@ALBUM@", kAlbumRevSchema}, {"@FILES@", kFilesSchema}}).c_str());
+    c.sideEffect = std::move(sideEffect);
+    c.examples = std::move(examples);
+    c.outcomes = std::move(outcomes);
+    return c;
+}
+
+CommandRow row(std::string name, std::string summary, std::function<bool(const Json&)> writes, bool persistent, std::vector<int> codes,
+               Handler h, CatalogInfo info) {
+    CommandRow r{std::move(name), std::move(summary), std::move(writes), persistent, std::move(codes), std::move(h)};
+    r.catalog = std::move(info);
+    return r;
+}
+
+}  // namespace
+
+void addAlbumExportCommands(Registry& r) {
+    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest",
+              nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));
+    r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE); diagnostic, not quality",
+              nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
+    r.add(row("metrics", "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality", nullptr,
+              false, {0, 1, 2, 3, 4, 5, 7}, cmdMetrics, metricsCatalog()));
+
+    const std::vector<int> albumCodes = {0, 1, 2, 3, 4, 5, 7};
+    r.add(row("album create", "create the workspace album (--file ALBUM.json, or --title T --keys \"C major,A minor\")",
+              [](const Json&) { return true; }, true, albumCodes, cmdAlbumCreate,
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "properties": {
+                  "file": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.album/1 JSON file"},
+                  "title": {"type": "string", "minLength": 1, "maxLength": 128}, "keys": {"type": "string", "minLength": 1, "maxLength": 200,
+                  "description": "album keys, comma-separated, e.g. C_major,A_minor"},
+                  "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
+                           R"js({"type": "object", "required": ["outcome", "album"], "properties": {"outcome": {"type": "string", "enum": ["created"]},
+                  "album": @ALBUM@}})js",
+                           "write",
+                           {{{"studio", "album", "create", "--project", "{project}", "--title", "Demo", "--keys", "C_major", "--json"}, 0,
+                             "create a one-key album in the song workspace"},
+                            {{"studio", "album", "create", "--project", "{project}", "--json"}, 2,
+                             "without --file or --title and --keys the command is refused"}},
+                           {"created"})));
+    r.add(row("album add-track", "add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN])",
+              [](const Json&) { return true; }, true, albumCodes, cmdAlbumAddTrack,
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["mgl", "id"], "properties": {
+                  "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the track's MGL plan (needs KEY)"},
+                  "id": {"type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-z0-9][a-z0-9-]*$"},
+                  "title": {"type": "string", "minLength": 1, "maxLength": 128},
+                  "slot": {"type": "string", "enum": ["opener", "up", "down", "closer", "unassigned"]},
+                  "album_base": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album token the change is prepared against, default the head"},
+                  "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
+                           R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision"], "properties": {
+                  "outcome": {"type": "string", "enum": ["added"]}, "album": @ALBUM@, "branch": {"type": "string"},
+                  "branch_id": {"type": "string"}, "song_revision": {"type": "string"}}})js",
+                           "write",
+                           {{{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--id", "one", "--json"}, 7,
+                             "without an album the track is refused with ws.album.none"}},
+                           {"added"})));
+    r.add(row("album order", "propose the album order by its arc template; --apply stores it as a new album revision",
+              [](const Json& p) { return p["apply"].asBool(); }, true, albumCodes, cmdAlbumOrder,
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "properties": {
+                  "apply": {"type": "boolean", "description": "store the proposed order"},
+                  "album_base": {"type": "string", "minLength": 1, "maxLength": 128},
+                  "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
+                           R"js({"type": "object", "required": ["outcome", "sequence", "applied", "album"], "properties": {
+                  "outcome": {"type": "string", "enum": ["previewed", "applied"]}, "sequence": {"type": "object"},
+                  "applied": {"type": "boolean"}, "album": @ALBUM@}})js",
+                           "write",
+                           {{{"studio", "album", "order", "--project", "{project}", "--json"}, 7, "without an album nothing can be ordered"}},
+                           {"previewed", "applied"})));
+    r.add(row("album check", "palette and order results of the album (outcome pass|fail; guards, not quality)", nullptr, true, albumCodes,
+              cmdAlbumCheck,
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "properties": {
+                  "album_revision": {"type": "string", "minLength": 1, "maxLength": 128, "description": "an earlier album revision token"}}})js",
+                           R"js({"type": "object", "required": ["outcome", "album", "order", "palette", "note"], "properties": {
+                  "outcome": {"type": "string", "enum": ["pass", "fail"]}, "album": @ALBUM@,
+                  "order": {"type": "object", "description": "arc template rules, violations, findings, key flow"},
+                  "palette": {"type": "object", "required": ["status", "palette_programs", "tracks", "unused_parts"], "properties": {
+                      "status": {"type": "string", "enum": ["checked", "not_applicable"]},
+                      "palette_programs": {"type": "array", "items": {"type": "integer"}},
+                      "tracks": {"type": "array", "items": {"type": "object", "required": ["id", "outcome", "programs", "off_palette"], "properties": {
+                          "id": {"type": "string"}, "outcome": {"type": "string", "enum": ["pass", "fail", "not_applicable"]},
+                          "programs": {"type": "array", "items": {"type": "integer"}},
+                          "off_palette": {"type": "array", "items": {"type": "integer"}}}}},
+                      "unused_parts": {"type": "array", "items": {"type": "string"}}}},
+                  "note": {"type": "string"}}})js",
+                           "read",
+                           {{{"studio", "album", "check", "--project", "{project}", "--json"}, 7, "without an album there is nothing to check"}},
+                           {"pass", "fail"})));
+    r.add(row("album export", "the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR)",
+              nullptr, true, {0, 1, 2, 3, 4, 5, 6, 7}, cmdAlbumExport,
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
+                  "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
+                  "album_revision": {"type": "string", "minLength": 1, "maxLength": 128},
+                  "overwrite": {"type": "boolean"}}})js",
+                           R"js({"type": "object", "required": ["outcome", "format", "album", "files", "manifest", "engine_version", "written"], "properties": {
+                  "outcome": {"type": "string", "enum": ["exported"]}, "format": {"type": "string"}, "album": @ALBUM@,
+                  "files": @FILES@, "manifest": {"type": "object"}, "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js",
+                           "read",
+                           {{{"studio", "album", "export", "--project", "{project}", "--out", "{outdir}", "--json"}, 7,
+                             "without an album there is nothing to export"}},
+                           {"exported"})));
+}
+
+}  // namespace mg::studio
