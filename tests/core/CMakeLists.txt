@@ -131,6 +131,18 @@ target_link_libraries(r6_key_shipped_equivalence_check PRIVATE mg_core)
 mg_apply_flags(r6_key_shipped_equivalence_check)
 add_test(NAME core.r6_key_shipped_equivalence COMMAND mg_core_tests r6_key_shipped_equivalence_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_key_shipped_equivalence PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_shipped_equivalence_check: OK" TIMEOUT 300)
+# core.r6_key_notes_only_ignores_chords: notes_only results byte-identical across chord-map variants (shipped differs).
+mg_test_program(mg_core_tests r6_key_notes_only_ignores_chords_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_notes_only_ignores_chords_check.cpp)
+target_link_libraries(r6_key_notes_only_ignores_chords_check PRIVATE mg_core)
+mg_apply_flags(r6_key_notes_only_ignores_chords_check)
+add_test(NAME core.r6_key_notes_only_ignores_chords COMMAND mg_core_tests r6_key_notes_only_ignores_chords_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_notes_only_ignores_chords PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_notes_only_ignores_chords_check: OK" TIMEOUT 300)
+# core.r6_key_modes: profiles, worked examples 12a-12d, D7 key, options/refusals, undefined input, adherence guard, scan.
+mg_test_program(mg_core_tests r6_key_modes_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_modes_check.cpp)
+target_link_libraries(r6_key_modes_check PRIVATE mg_core)
+mg_apply_flags(r6_key_modes_check)
+add_test(NAME core.r6_key_modes COMMAND mg_core_tests r6_key_modes_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_modes PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_modes_check: OK" TIMEOUT 300)
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
