@@ -86,6 +86,9 @@ Contract: [contracts/archive-selection.md](contracts/archive-selection.md). Data
 
 - Repairing from a fallback (rather than the best) when the best stalls is left to a later feature; the archive only
   exposes the fallbacks.
+- Analyze round 1 (2026-12-06): 0 critical, 0 high, 0 medium, 3 low (empty-pool edge case not named in T005: covered
+  there at implement time; FR-010 and FR-011 covered structurally by T010 and the greedy-equality case of T005;
+  "guard-free ordering" in T006 means the ordering step itself, the guard runs first per T009). No spec change.
 
 ## Complexity Tracking
 
