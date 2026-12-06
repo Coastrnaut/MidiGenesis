@@ -31,7 +31,8 @@ python -I scripts/experiments/evidence.py build-check record|after-products|conf
 ```
 
 - Outcomes: `ok`, `pre_freeze` (no record), `build_input_after_freeze`, `history_missing`, `predecessor_open`,
-  `checked_list_differs`, `record_incomplete`, `fp_split_wrong`, `qt_split_wrong`, `compiler_differs`.
+  `checked_list_differs`, `record_incomplete`, `fp_split_wrong`, `qt_split_wrong`, `compiler_differs`,
+  `built_outside_bin_root`, `parser_inputs_undecided`, `runner_check_failed`.
 - Last line `evidence build <check>: OK` only for `ok` and `pre_freeze`.
 
 ## Runner (unchanged, MG-666)

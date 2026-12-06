@@ -11,6 +11,7 @@ Schema `midigenesis.r6.evidence_build.v1`, UTF-8, LF, keys sorted, 2-space inden
 | source_commit | string | full 40-hex freeze commit (the field the runner reads) |
 | recorded_utc | string | ISO-8601 UTC |
 | bin_root | string | `out/r6-evidence/<source_commit>` (relative to the main checkout) |
+| source_worktree | string | `out/r6-evidence/<source_commit>/src` (the detached worktree, removed after the build) |
 | fixture_set | object | `path` tests/fixtures/r6/manifest.json, `sha256` of the file, `set_sha256` from it |
 | holdout_hash_file | object | `path` tests/fixtures/r6/holdout/sealed.sha256, `sha256` of that file only |
 | parser_inputs | object | `prompt_key_parser_fix` {decision: merged, merge_commit, commit_checked}; `prompt_tempo_parser_fix` {decision: merged or excluded, merge_commit or null, commit_checked} |
@@ -36,6 +37,7 @@ Schema `midigenesis.r6.evidence_build.v1`, UTF-8, LF, keys sorted, 2-space inden
 | engine_version | string | `--version --json` engineVersion |
 | clis | array | CLI names present and checked |
 | bin_dir | string | `out/r6-evidence/<source_commit>/<name>` |
+| build_tree | string | `out/r6-evidence/<source_commit>/trees/<name>` |
 | binary_sha256 | object | name -> sha256 (informational) |
 
 ## Freeze-preconditions record (docs/lab/engineering/rounds/round6/evidence-build-preconditions.json)

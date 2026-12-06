@@ -61,9 +61,10 @@ Post-design re-check: unchanged, PASS.
      `predecessors` (full list) plus the ids of evidence-build-preconditions.json: each must exist, have state `pass`
      (or `not_applicable` without a source revision) and a `source_revision` that `git merge-base --is-ancestor` puts
      under the freeze commit. Every open id is listed; outcome `refused_preconditions`.
-   - parser-inputs.json (MG-744): `prompt_key_parser_fix.decision == merged` with a merge commit that is an ancestor
-     of the freeze commit; `prompt_tempo_parser_fix.decision` in {merged, excluded} (merged: merge commit ancestor;
-     excluded: commit_checked present). Otherwise outcome `refused_parser_inputs`.
+   - parser-inputs.json (MG-744): for both `prompt_key_parser_fix` and `prompt_tempo_parser_fix` the decision is in
+     {merged, excluded} (merged: merge commit present and an ancestor of the freeze commit; excluded: commit_checked
+     present), as the ledger acceptance allows; at writing both are `merged`. Otherwise outcome
+     `refused_parser_inputs` naming the branch.
    - `out/r6-evidence/<commit>/` must not already hold a record-complete freeze (outcome `already_frozen`), unless
      `--rebuild` (same commit, for the same-compiler rebuild check).
 2. **Build** (per configuration, in order release, core-release, fp-fast-probe):
@@ -98,12 +99,28 @@ Post-design re-check: unchanged, PASS.
    - `configurations`: no record → `pre_freeze` for the live part. Record → three configurations, every field; fp
      split (fp-fast-probe compile_flags contain `/fp:fast` and fp_mode `fast`; the other two neither and `precise`);
      qt split (release and fp-fast-probe true, core-release false); one compiler string across all three; bin folder
-     `out/r6-evidence/<source_commit>/<cfg>`.
+     `out/r6-evidence/<source_commit>/<cfg>`; top-level `source_worktree` equal to `out/r6-evidence/<source_commit>/src`
+     and each `build_tree` equal to `out/r6-evidence/<source_commit>/trees/<cfg>` (`built_outside_bin_root` otherwise,
+     which is how a slot build is detected).
    - Each test first runs planted self-tests (always), then the live check on the repository.
 5. **Runner integration** (configurations test): a planted bin-root holding a copy of the slot's `midigenesis.exe`
    and `midigenesis_studio_core.exe` and a planted record built from their own `--version --json`: accepted by
    `run_experiment.check_evidence_build` although the recorded sha256 differ; the same record with another
    source_commit is refused with a reason starting `wrong_build`.
+
+## Test mapping
+
+| Acceptance item (ledger) | Test | Evidence |
+|---|---|---|
+| record lists every field for three configurations | governance.r6_evidence_build_configurations | evidence-build-check.json |
+| freeze commit descends from every predecessor's merge, full list | governance.r6_evidence_build_after_products | same |
+| later preconditions MG-890, MG-891, MG-894, MG-895 passed and ancestors | governance.r6_evidence_build_after_products | same |
+| built from a detached worktree at the freeze commit, never in a slot | governance.r6_evidence_build_configurations (source_worktree, build_tree) | same, freeze logs |
+| prompt_key_parser_fix merged or excluded | governance.r6_evidence_build_configurations (parser_inputs) | same |
+| planted manifest from another commit refused as not_run: wrong_build | governance.r6_evidence_build_configurations (runner) | same |
+| same-version rebuild with different sha256 accepted | governance.r6_evidence_build_configurations (runner) | same |
+| fp-fast-probe /fp:fast, other two not | governance.r6_evidence_build_configurations | same |
+| build-input change after the freeze without newer record fails | governance.r6_evidence_build_record | same |
 
 ## Files
 

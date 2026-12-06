@@ -33,9 +33,10 @@ The freeze happens once, after all of the following hold. It is refused while an
    - **MG-894**: fix of the MG-653 Section ENERGY velocity-ramp defect (ENERGY had no effect through `studio export`).
    - **MG-895**: the studio composite equals the legacy MG-086 composite.
    If any of these ids is not yet in the ledger on main, the freeze treats it as open (not passed).
-3. **Prompt-parser inputs** are decided: the prompt key-parser fix is `merged` and the tempo-parser branch is
-   `merged` or `excluded`, as recorded by MG-744 (R6-246).
-4. The freeze commit is a commit of main with a clean source tree.
+3. **Prompt-parser inputs** are decided: each of the two prompt-parser branches is `merged` or `excluded`, as
+   recorded by MG-744 (R6-246) (at writing both are `merged`).
+4. The freeze commit is main or an ancestor of main. It is built from a fresh detached worktree, so uncommitted edits
+   in any checkout cannot enter the evidence binaries.
 
 ## Clarifications
 
@@ -120,6 +121,8 @@ A registered experiment run takes `--bin-root out/r6-evidence/<commit>` and is a
 3. **Given** the record, **When** the configurations are checked, **Then** fp-fast-probe reports /fp:fast in its
    compile flags and `fast` as its /fp mode, and release and core-release do not (`precise`); release reports Qt and
    core-release does not; all three report the same compiler version.
+4. **Given** a planted record whose source worktree or build tree lies outside its bin-root (for example in a slot
+   folder), **When** the configurations check runs, **Then** it fails naming the configuration.
 
 ---
 
@@ -196,6 +199,9 @@ planted git repositories and planted ledgers, then on the real tree.
 - **FR-014**: The freeze MUST be offline: zero outbound connections, no provider, no download.
 - **FR-015**: Committed files MUST NOT contain machine-specific absolute paths; paths are relative to the main
   checkout.
+- **FR-016**: The freeze MUST refuse a commit that is neither main nor an ancestor of main, and the record MUST name
+  the detached worktree the configurations were built from (inside the bin-root, never a slot), so
+  `governance.r6_evidence_build_configurations` can check where the build happened.
 
 ### Key Entities
 
