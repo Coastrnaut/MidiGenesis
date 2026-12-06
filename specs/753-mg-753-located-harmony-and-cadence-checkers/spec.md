@@ -323,6 +323,34 @@ on the planted ambiguous spans.
   the realised report carries `limitations: ["appoggiatura_at_tc"]` and no test treats such a case as settled beyond
   the frozen top reading (`cd.pac_appoggiatura`).
 
+### Reading decisions
+
+Added 2026-12-05 after the research ruling on the RD1-RD15 exposure (docs/lab/eng-support/redteam-verification.md on
+research/paper 5907091a). One row per reading decision MG-753 makes. "Basis" quotes the frozen definitions
+(theory-definitions.md, "§") or names the red-team finding or contract. "MG-728 RD" names the matching row of MG-728's
+table as seen in the exposure. `rd-exposed` marks a decision that matches an RD and has no frozen sentence that settles
+it; both rows marked so were written after the exposure.
+
+| # | MG-753 decision | Basis | MG-728 RD | mark |
+|---|---|---|---|---|
+| R1 | Bass of a span = lowest voice's pitch at the span onset, read from the notes; the chord map's bass field is never read | §2 "The *bass* of a span is the lowest voice's pitch at the span's onset" | RD13 | |
+| R2 | Bass none (the lowest voice rests) is neither root position nor a chord tone, so no PAC, IAC or HC | §2 "(none when that voice rests there)"; §11 "*Root position* of a span: its bass pitch class equals the chord root" | RD1 | |
+| R3 | Minor v -> i: v is outside the minor vocabulary, so the span is `unknown_chord`, not a `cad.type` finding | §2 minor vocabulary has no v and "A span whose roman is outside this vocabulary ... is `unknown`"; but §11 says "a minor v -> i is no cadence", which could also be read as subtype `none`. I picked the RD2 reading after the exposure | RD2 | rd-exposed |
+| R4 | No merged span starting at the phrase end, or none ending there, gives `unknown_chord` | §11 "the final span starts at tf, the penultimate span is the span ending at tf (both known, else not applicable with `unknown_chord`)" | RD3 | |
+| R5 | A gap in the chord map is an unknown span | §2 "and so is a gap in the chord map" | RD4 (gap part) | |
+| R6 | `iac_reason` lists every unmet PAC condition, sorted; viio and viio7 add `leading_tone_chord` | §11 IAC row "`iac_reason` lists every unmet PAC condition"; §15 "`iac_reason` (sorted list)" | RD11 | |
+| R7 | Top on the tf - 1 fallback is the pitch of the held note; none when neither reading applies | §11 "its note sounding at tf - 1 when that note's onset is in the penultimate span; otherwise top is none" | RD12 | |
+| R8 | Key undefined or not declared gives rule-level `no_key`; a key is never invented | §12.3 "a key is never invented"; MG-728 contract "no_key (key null)" | RD10 (key-null part) | |
+| R9 | Not-applicable entries are objects {rule_id, tick, reason} (rule level: tick null) | MG-728 contracts/reference-cli.md result example and "Not applicable" section | RD15 | |
+| R10 | Labeller weights are integer ticks per pitch class, in the fixed order 0..11 | No frozen sentence for the labeller (§12 uses "total duration in beats" for the key vector only). Written in plan.md and data-model.md after the exposure | RD14 | rd-exposed |
+| R11 | Classification by §11 row order; `classifyCadence` gives only the `family` evidence | §11 "Classified in this order ... the first row that matches gives the finding" | none | |
+| R12 | Same-chord merge before the span lookup | §2 "consecutive spans with the same roman and the same pitch classes are merged into one span" | none | |
+| R13 | Realised spans (FR-006), labeller rule (FR-007), phrase ends from section ends (FR-010), voice order by mean pitch (FR-011) | MG-753's own, recorded as plan assumptions A1-A5; plan entry "pitch-class template match ... ties broken by the bass note" | none | |
+| R14 | Polyphonic tracks give diagnostic-only reports; pop results reported separately (FR-018) | research ruling M10 (redteam-verification.md, 55902b36); §16 "until then pop findings are a convention" | none | |
+| R15 | Appoggiatura at a chord change is a listed false-positive class (FR-019) | research ruling M5; §11 "The top reading (last onset in the final span) makes an appoggiatura ... resolve before the top is taken" | none | |
+
+`rd-exposed` rows: 2 (R3, R10).
+
 ### Limitations
 
 - Appoggiaturas and other non-chord tones at a chord change (M5, FR-019) are a known false-positive class until MG-874.

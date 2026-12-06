@@ -64,6 +64,8 @@ work is complete. `/speckit-implement` reads checklist state but does not modify
 - [x] CHK032 Is the M5 appoggiatura-at-tc false-positive class stated as a limitation with its effect on both modes and its end condition (MG-874)? [Constraint, Spec §FR-019, §Limitations]
 - [x] CHK033 Is the M10 rule stated (polyphonic pad findings are diagnostics until MG-874 item 2, pop results separate, explicit pop-texture scope statement) with a testable report field and acceptance scenario? [Constraint, Spec §FR-018, §US1 scenario 10]
 
+- [x] CHK034 Does the spec list every reading decision with its frozen-text basis or red-team finding, the matching MG-728 RD where one exists, and an honest `rd-exposed` mark? [Traceability, Spec §Reading decisions]
+
 ## Notes
 
 - Items are evaluated in the checklist review (preamble S4.1) against spec.md, plan.md and contracts.
