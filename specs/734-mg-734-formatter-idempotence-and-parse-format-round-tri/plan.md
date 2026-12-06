@@ -83,4 +83,6 @@ Contract: [contracts/roundtrip-check.md](contracts/roundtrip-check.md). Data mod
 
 ## Known issues
 
-- None yet.
+- /speckit-analyze (2026-12-05): 0 critical, 0 high; 3 low fixed in tasks.md (entity name PropertyCount as in
+  data-model.md; counterexample JSON fallback text; counterexample sort order). Coverage: FR-001..FR-008 and SC-001..SC-004
+  each map to at least one task (FR-001/2/3/4 T003-T004, FR-005 T007, FR-006 T005, FR-007 T006, FR-008 T010-T011).
