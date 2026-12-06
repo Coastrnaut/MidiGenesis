@@ -63,12 +63,14 @@ Lit loadLit(const fs::path& root) {
     Lit lit;
     for (const char* c : {"C13", "C15", "C16"}) {
         const Value d = loadJson(root / pathFromUtf8(std::string("docs/lab/paper/lit/") + c + ".json"));
-        for (const auto& r : d["reasons"].items())
-            for (const auto& link : r.get("links", Value::array()).items()) {
+        for (const auto& r : d["reasons"].items()) {
+            const Value links = r.get("links", Value::array());
+            for (const auto& link : links.items()) {
                 const std::string key = r["id"].str() + ":" + link["work_key"].str();
                 if (!lit.links.count(key)) lit.order.push_back(key);
                 lit.links[key] = link;
             }
+        }
     }
     return lit;
 }
@@ -216,7 +218,7 @@ std::vector<std::string> problems(const Value& doc, const Lit& lit, const std::v
     const std::string sk = between(body, "kFrozenSourceKeys[] = {", "};", &skFound);
     std::vector<std::string> cppKeys;
     if (skFound) {
-        static const std::regex rxQuoted(R"("([^"]*)")");
+        static const std::regex rxQuoted(R"re("([^"]*)")re");
         for (std::sregex_iterator it(sk.begin(), sk.end(), rxQuoted), end; it != end; ++it) cppKeys.push_back((*it)[1].str());
     }
     bool keysEqual = cppKeys.size() == keys.size();
@@ -228,7 +230,7 @@ std::vector<std::string> problems(const Value& doc, const Lit& lit, const std::v
     const std::string mp = between(body, "kFrozenMapping[] = {", "\n};", &mpFound);
     std::vector<std::array<std::string, 4>> rows;
     if (mpFound) {
-        static const std::regex rxRow(R"(\{"([^"]*)", "([^"]*)", "([^"]*)", (true|false),)");
+        static const std::regex rxRow(R"re(\{"([^"]*)", "([^"]*)", "([^"]*)", (true|false),)re");
         for (std::sregex_iterator it(mp.begin(), mp.end(), rxRow), end; it != end; ++it)
             rows.push_back({(*it)[1].str(), (*it)[2].str(), (*it)[3].str(), (*it)[4].str()});
     }
@@ -251,7 +253,7 @@ std::vector<std::string> problems(const Value& doc, const Lit& lit, const std::v
         const auto second = body.find("kFrozenBands", start);
         bandText = body.substr(start, second == std::string::npos ? std::string::npos : second - start);
     }
-    static const std::regex rxBand(R"(^[ \t\r\f\v]*\{"[^"]*", "[a-z_]+\.[a-z0-9_]+", [0-9.]+, [0-9.]+,)");
+    static const std::regex rxBand(R"re(^[ \t\r\f\v]*\{"[^"]*", "[a-z_]+\.[a-z0-9_]+", [0-9.]+, [0-9.]+,)re");
     std::size_t cppBands = 0;
     for (const auto& line : splitLines(bandText))
         if (std::regex_search(line, rxBand)) ++cppBands;

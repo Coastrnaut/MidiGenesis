@@ -254,8 +254,8 @@ if(Python3_FOUND)
     # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check
     # guide-facts, MG-849).
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
+    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment): mg_repo_check claims-docs,
+    # tests/repo_check/batches/mg-866-claims.cmake (MG-866).
     # MG-663 (R6-086) citation integrity check in the release (offline, read-only; three governance tests).
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/citations/citations.cmake")
 endif()
@@ -324,12 +324,8 @@ endif()
 # MG-651 (R6-249) stable goldens governance.r6_*: structural MCP oracle, one update path, pin classes, re-pin causes and the
 # model reference single source: mg_repo_check goldens|repin-cause|model-ref-single-source, tests/repo_check/batches/r6-284.cmake (MG-859).
 
-# MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table
-# (self-test on mutated copies first). Offline.
-if(Python3_FOUND)
-    add_test(NAME governance.r6_style_band_sources COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/style_bands/check_style_band_sources.py")
-    set_tests_properties(governance.r6_style_band_sources PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "style band sources: OK" TIMEOUT 120)
-endif()
+# MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table:
+# mg_repo_check style-band-sources, tests/repo_check/batches/mg-866-claims.cmake (MG-866).
 
 # MG-658 (R6-251): direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
 # SC-005 (two oracle regenerations byte-identical); regenerates into its own temporary directories (no shared files),
