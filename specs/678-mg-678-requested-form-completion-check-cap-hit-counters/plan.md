@@ -95,7 +95,12 @@ Contract: [contracts/budget-form.md](contracts/budget-form.md).
 
 ## Known issues
 
-- None yet.
+- K1: agents build Release only and never the core preset (B6); the Qt-free rule for the new code is guarded by the
+  configure-time mg_core link check, `governance.qt_free_core` and the batch gate's core build.
+- K2 (analyze A1): duration has no worst case before a plan runs, so the precheck leaves it out (spec FR-003); it is still
+  counted as a cap hit when crossed.
+- K3 (analyze A2): `scoreVsTargets` replaces the private helper of the MG-674 re-check; `core.r6_recheck_gate` is re-run
+  with this feature's tests (T009) to show no change.
 
 ## Project Structure
 
