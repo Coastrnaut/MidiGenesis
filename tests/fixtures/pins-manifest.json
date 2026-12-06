@@ -330,6 +330,16 @@
       "why": "kMglSchemaSha256: content hash of the MGL JSON Schema; bumped with kMglSchemaRevision"
     },
     {
+      "path": "tests/cli/studio/toolsafety/census.golden.json",
+      "class": "behaviour",
+      "count": 186,
+      "property_check": {
+        "test": "governance.r6_role_subset_census",
+        "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
+      },
+      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write"
+    },
+    {
       "path": "tests/cmake/r6_export_report_every_path.cmake",
       "class": "determinism",
       "count": 1,
