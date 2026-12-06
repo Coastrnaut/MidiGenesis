@@ -20,7 +20,7 @@
 
 - [ ] T008 [US1] Write failing checks (mode `cross`) in tests/cli/studio/consent/consent_single_store.cpp: CLI `consent record --scope mock --i-agree` on an in-memory song is seen by the Qt ConsentStore `songGrant`; a window Persistent grant is listed in `consent show --json` `provider_grants`; a Session grant is not listed (SC-001)
 - [ ] T009 [US1] Route `consent record`, `consent show`, `provider send` and `provider show` through the store in src/cli/studio_provider.cpp and src/cli/studio_provider.h: map `ws.consent.store_damaged`/`store_busy` to `studio.consent.store_damaged`/`studio.consent.store_busy` (exit 3), add `provider_grants` (provider, destination, model, actor, recorded_at; sorted) to the consent show result and its result schema, dry run writes nothing (FR-003, FR-004)
-- [ ] T010 [US1] Make the Qt ConsentStore a facade in src/qt/consent.cpp and include/midigenesis/qt/consent.h: session grants in memory, Persistent via `recordProviderGrant`, `grantFor` via `findProviderGrant`, `songGrant(service, scope)` via `findSongConsent`, store path via `resolveConsentStorePath(settingsFile)` (FR-005)
+- [ ] T010 [US1] Make the Qt ConsentStore a facade in src/qt/consent.cpp and include/midigenesis/qt/consent.h: session grants in memory, Persistent via `recordProviderGrant`, `grantFor` via `findProviderGrant`, `songGrant(service, scope)` via `findSongConsent`, store path via `resolveConsentStorePath(settingsFile)` (FR-005, FR-013); add a `path` mode check for the three location rules
 
 ## Phase 4: User Story 2 - migration (P1)
 
@@ -39,7 +39,7 @@
 ## Phase 7: Polish
 
 - [ ] T016 Update the consent section of docs/cli/provider-state.md (one per-user store, location rules, anchor, migration, revocation)
-- [ ] T017 Run the feature tests and the existing consent, provider and parity tests (`cli.r6_consent_single_store`, `qt.*consent*`, `core.r6_studio_consent_flag`, `cli.r6_studio_provider*`, `governance.r6_cli_parity*`, `cli.r6_parity*`) and fix regressions; outputs of other commands byte-identical (FR-017)
+- [ ] T017 Run the feature tests and the existing consent, provider and parity tests (`cli.r6_consent_single_store`, `qt.*consent*`, `core.r6_studio_consent_flag`, `cli.r6_studio_provider*`, `governance.r6_cli_parity*`, `cli.r6_parity*`) and fix regressions; outputs of other commands byte-identical (FR-017); confirm `governance.qt_free_core` passes and the store path never resolves inside a song folder (FR-012, FR-015)
 
 ## Dependencies
 
