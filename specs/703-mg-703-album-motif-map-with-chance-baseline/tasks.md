@@ -20,7 +20,7 @@
 
 ## Phase 4: User Story 2 - chance baseline (P1)
 
-- [ ] T007 [US2] Write the failing test tests/r6/autonomy/album_motif/album_motif_chance_check.cpp: album of frozen songs main-01..main-04 and a motif none of them uses -> songs_with_use <= band_upper_count and verdict within_chance; album of 4 songs with planted uses -> above_chance; chance_rate and chance_mean present per cell and identical on rerun; a hand-built Poisson-binomial case (rates {0.5,0.5}: upper count 2; rates {0.1,0.1,0.1,0.1}: upper 1) checks the band rule; the map of 4 songs x 2 motifs takes < 60 s (SC-005); a song with one pitched note has chance_rate null and is excluded from the band
+- [ ] T007 [US2] Write the failing test tests/r6/autonomy/album_motif/album_motif_chance_check.cpp: album of frozen songs main-01..main-04 and a motif none of them uses -> songs_with_use <= band_upper_count and verdict within_chance; album of 4 songs with planted uses -> above_chance; chance_rate and chance_mean present per cell and identical on rerun; a hand-built Poisson-binomial case (rates {0.5,0.5}: upper count 2; rates {0.1,0.1,0.1,0.1}: upper 2, since P(X<=1) = 0.9477) checks the band rule; the map of 4 songs x 2 motifs takes < 60 s (SC-005); a song with one pitched note has chance_rate null and is excluded from the band
 - [ ] T008 [US2] Implement the interval pool (voiceLines of pitched tracks), seeded draws (RandomStream(seed).substream("motif-map/<song>/<motif>")), chance rate and mean, Poisson-binomial band and verdicts, found_above_chance in src/analysis/album_motif_map.cpp; expose the band helper for the test
 
 ## Phase 5: User Story 3 - studio CLI (P1)

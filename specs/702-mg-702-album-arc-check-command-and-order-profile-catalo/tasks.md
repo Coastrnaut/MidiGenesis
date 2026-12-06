@@ -15,7 +15,7 @@
 ## Phase 3: User Story 1 - score against all orders (P1)
 
 - [ ] T004 [US1] Write the failing CLI test tests/r6/album_arc/r6_studio_album_arc.cmake: rising6 rise-v1 -> score 0, orders 720, method exhaustive, percentile >= 99; falling6 -> score 5, percentile <= 1; nine -> method sampled, orders 10000, seed reported; distribution counts sum to orders; two runs byte-identical; result.arc of rising6 equals golden/rising6-rise-v1.json byte for byte; register `cli.r6_studio_album_arc` in tests/cli/CMakeLists.txt (only when midigenesis_ws exists)
-- [ ] T005 [US1] Implement the `album arc` handler and catalogue row (closed params schema: order_profile enum classic-v1|rise-v1|arch-v1, album token maxLength 128; outcomes scored|no_profile_chosen; side effect read; exit codes {0,1,2,3,4,5,7}) in src/cli/studio_album_arc.cpp, declare `addAlbumArcCommand` in src/cli/studio_core.h and register it in the builtin registry
+- [ ] T005 [US1] Implement the `album arc` handler and catalogue row (closed params schema: order_profile string checked against the catalogue so an unknown profile gives ws.album.order_profile, album token maxLength 128; outcomes scored|no_profile_chosen; side effect read; exit codes {0,1,2,3,4,5,7}) in src/cli/studio_album_arc.cpp, declare `addAlbumArcCommand` in src/cli/studio_core.h and register it in the builtin registry
 - [ ] T006 [US1] Write the golden tests/r6/album_arc/golden/rising6-rise-v1.json from a reviewed first run and add its pins-manifest entry (tests/fixtures/pins-manifest.json)
 
 ## Phase 4: User Story 2 - no profile chosen (P1)

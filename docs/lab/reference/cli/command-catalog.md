@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 66
+Catalog version: mg.studio.catalog/1 minor 68
 
-Commands: 66. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 68. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -9000,6 +9000,215 @@ Output schema (`result`):
     "unknown",
     "skipped",
     "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio album arc
+
+album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `scored`, `no_profile_chosen`
+
+Examples:
+
+- `studio album arc --project {project} --order-profile classic-v1 --json` -> exit 7: without an album there is no order to score
+- `studio album arc --project {project} --json` -> exit 7: without --order-profile nothing is scored (no profile chosen); here the workspace has no album
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "order_profile": {
+      "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "album_order_profile": {
+      "type": "string"
+    },
+    "arc": {
+      "properties": {
+        "best_score": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "distribution": {
+          "type": "object"
+        },
+        "method": {
+          "enum": [
+            "exhaustive",
+            "sampled"
+          ],
+          "type": "string"
+        },
+        "observed_score": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "orders": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "percentile": {
+          "description": "number; null when no order was compared"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "seed": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "worst_score": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "statement"
+      ],
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "scored",
+        "no_profile_chosen"
+      ],
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "required": [
+          "id",
+          "measured"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "tracks",
+    "arc",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album motif-map
+
+where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `mapped`, `no_motifs`
+
+Examples:
+
+- `studio album motif-map --project {project} --json` -> exit 7: without an album there is nothing to map
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "map": {
+      "description": "mg.album.motif_map/1 (null when the bible declares no motif)"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "mapped",
+        "no_motifs"
+      ],
+      "type": "string"
+    },
+    "statement": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "map",
+    "note"
   ],
   "type": "object"
 }
