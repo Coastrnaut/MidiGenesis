@@ -25,6 +25,18 @@ docs/lab/engineering/rounds/round6/results/E-02/result.md remain the only open t
 another slot; this feature uses only the helpers already on main (exact Wilcoxon signed-rank, Hodges-Lehmann with a
 percentile bootstrap, paired TOST, Mann-Whitney AUC, sign test, Holm) and records that divergence.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answered by the feature agent as reversible lead decisions (autonomous run; recommended option taken each time).
+
+- Q: Which registry metric families does each ablated element control, so that the others count as off-target? → A: Only the normalised `baseline.*` families (unit ratio 0..1) are tested; flat controls baseline.longform and baseline.arrangement, THEME controls baseline.melody and baseline.longform, REGISTER controls baseline.arrangement and baseline.melody; every other baseline family is off-target for that element.
+- Q: Which five seeds realise each S3 plan? → A: The first five seeds of the runner's seed list (the 20261203 family listed in the manifest), the same five for every arm.
+- Q: In what unit and at what power is the primary MDE stated? → A: As a standardised paired effect d (mean difference over the SD of the differences) at power 0.8 for the one-sided exact Wilcoxon at alpha 0.05 and the achieved n, by the statistics package's seeded simulation; the preregistered values (d 0.55 at n = 24) sit beside it.
+- Q: On which songs were the segmentation parameters fixed? → A: On the five genre fixtures tests/fixtures/mgl/genres/*.mgl (declared sections as the reference), never on the R6-004 set; the parameters are frozen in the analysis file before the run and the R6-004 dev results seen afterwards changed nothing.
+- Q: Which two sections are swapped for RT-C17-1? → A: The first pair, in plan order, of sections with equal bar counts and different TYPE; only note events move (each note keeps its offset within the section), every other event stays.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Does flattening the form lower brief-level form adherence? (Priority: P1)
@@ -131,20 +143,23 @@ adherence of realisations whose notes were swapped across sections with the sect
   novelty with a two-bar half-kernel; boundaries at novelty peaks at or above the mean novelty, at least two bars apart
   and from either end; segments labelled by recurrence (a segment takes the label of its most similar earlier segment
   when the cosine similarity of their mean vectors is at least 0.95). Parameters are fixed in the analysis file before
-  the run; the plan's SECTION statements and section tags are never read.
-- **FR-004**: Primary (S3): per brief, the mean over five seeds of the share of the two form targets met (segment count
+  the run, chosen on the genre fixtures tests/fixtures/mgl/genres/*.mgl only; the plan's SECTION statements and section
+  tags are never read.
+- **FR-004**: Primary (S3): per brief, the mean over five seeds (the first five of the runner's seed list) of the share of the two form targets met (segment count
   equal to the brief's section count; segment label sequence equal to the brief's section order, both relabelled in
   order of first appearance, brief section names compared without their trailing numbers); paired difference full
   minus flat over the 24 briefs; exact one-sided Wilcoxon signed-rank (full above flat) raw p as `primary.p_raw`;
   Hodges-Lehmann shift with a percentile bootstrap 95% interval (10,000 resamples, seed 20261203, briefs resampled) as
-  `primary.estimate`'s companion and `primary.interval`; MDE (standardised paired effect at power 0.8, one-sided alpha
+  `primary.estimate`'s companion and `primary.interval`; MDE (standardised paired effect d at power 0.8, one-sided alpha
   0.05, at the achieved n) as `primary.mde`. Fallback when the runner activates it: the paired sign test's one-sided p.
 - **FR-005**: Secondaries (S3): THEME and REGISTER ablations on the same form measure, one-sided exact Wilcoxon each
   (`secondaries[i].id`, `secondaries[i].p_raw`), Holm step-down within the entry over the two, reported as a
   rejected/kept flag only; realised-key satisfaction (notes-only realised key against the brief's key, tonic and mode)
   full minus flat with paired TOST at margin 0.05; tempo and metre of the realised song as by-construction checks;
-  per ablation the paired change in each normalised registry metric (unit 0..1) of the families the element does not
-  control, paired TOST at margin 0.05 each; manipulation checks per element (declared section count 1 under flat by
+  per ablation the paired change in each normalised registry metric (unit 0..1, `baseline.*` families) of the families
+  the element does not control (flat controls baseline.longform and baseline.arrangement, THEME baseline.melody and
+  baseline.longform, REGISTER baseline.arrangement and baseline.melody), paired TOST at margin 0.05 each; manipulation
+  checks per element (declared section count 1 under flat by
   construction; form.motif_recurrence under THEME; arrangement.register_collisions under REGISTER) as checks.
 - **FR-006**: S1 and S2: unit = MG-286 prompt (mean over the accepted plans of that prompt containing the element), each
   plan realised with its cell seed and scored against the tuning prompt's sidecar attributes; carries the off-target
@@ -153,7 +168,8 @@ adherence of realisations whose notes were swapped across sections with the sect
 - **FR-007**: Red-team cases: RT-C15-1 separation AUC (the larger of AUC and 1 - AUC) of each repetition metric
   (form.repeated_block_coverage, form.self_similarity_mean, form.motif_recurrence), full against looped, over the S3
   briefs with a percentile bootstrap 95% interval; upheld when every separation is at most 0.6. RT-C17-1: per S3 brief
-  with two equal-length sections of different type, the full realisation's notes of those two sections swapped (all
+  with two equal-length sections of different type, the full realisation's notes of the first such pair (plan order)
+  swapped (each note keeps its offset within its section) (all
   other events, tempo, metre and markers kept), scored by the plan-shaped section check of `studio adherence
   --plan --score`; upheld when the pass rate exceeds 0.1.
 - **FR-008**: Outcome: `support` when the primary raw p < 0.05 and the Hodges-Lehmann shift > 0 (the runner and R6-090
