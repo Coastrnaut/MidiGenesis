@@ -123,7 +123,7 @@ realisations.json, matrix.json). This task stays open here.
 - **FR-005**: Secondaries: the eigenvalue profile, the components reaching 80% and 90% of the eigenvalue sum, the Kaiser
   count, the clusters at |rho| >= 0.8 with membership, the redundancy partners per metric (other metrics with
   |rho| >= 0.8), and the cluster stability across seeds: per seed the matrix over that seed's 24 realisations, its
-  cluster count and its Rand index against the pooled clusters.
+  cluster count and its Rand index against the pooled clusters (cross-referenced to E09, never replacing it).
 - **FR-006**: Recorded-plan stratum: accepted (bindable) cells of the LLM arms through the R6-220 loader, each plan
   realised once at seed 20261203 through the same command; its own matrix, ratio, Kaiser count and clusters, never
   pooled; `not_estimable` with the missing sources listed when a corpus source is absent, which leaves the primary
