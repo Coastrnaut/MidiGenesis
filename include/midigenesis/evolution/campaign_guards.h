@@ -25,8 +25,9 @@ inline constexpr const char* kRecurrenceCeilingCode = "evolve.guard.recurrence_o
 inline constexpr const char* kNoCeilingNote = "no recurrence ceiling declared";
 inline constexpr double kFlaggedScore = -1.0;
 
-// Share of 4-note windows of a line that occur more than once, comparing each note's exact pitch, duration and onset
-// gap to the next note (the last note of a window: gap 0). No transposition. Fewer than 4 notes: unknown.
+// Share of the 4-note windows of a line (one window per start note) whose exact content occurs more than once in the
+// line: the four pitches, the four durations and the three onset gaps inside the window. No transposition. Fewer than
+// 4 notes: unknown.
 struct ExactRecurrence {
     bool known = false;
     double value = 0.0;
