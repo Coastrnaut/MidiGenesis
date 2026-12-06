@@ -136,6 +136,9 @@ def main(argv=None) -> int:
     if a.dev_bin and has_rank(a.dev_bin):  # the full census is the run of record's job, not a test's
         print("note: this build has studio lab rank; the planted-root dry run is left to the MG-720 follow-up check")
         return c.done()
+    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):  # Qt-free core build: no studio CLI
+        print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
+        return c.done()
     with EP.EntryRoot("E11") as p:  # the registered entry on this build (dry run, never of record)
         r, res = p.run(dev_bin=a.dev_bin)
         cov = (res or {}).get("coverage", [])

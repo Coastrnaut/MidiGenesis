@@ -10,6 +10,10 @@
     python -I scripts/experiments/validity.py theory check-v2 [--self-test] (CTest governance.r6_theory_definitions_v2)
     python -I scripts/experiments/validity.py paraphrase write | check-set | check-targets | check-typology [--self-test]
         (MG-713: deterministic brief paraphrases; CTests governance.r6_paraphrase_set|targets|typology)
+    python -I scripts/experiments/validity.py robustness run --ws EXE --out REPORT --work DIR [--briefs main-01,..]
+        [--mock-briefs main-01] | check-report REPORT | self-test
+        (MG-716: brief-perturbation robustness on the plan path; CTests cli.r6_brief_robustness,
+        governance.r6_brief_robustness_selftest)
 
 The rules are defined in docs/lab/engineering/rounds/round6/contracts/theory-definitions.md (frozen; its sha256 is in
 tests/r6/theory/fixtures/manifest.json) and the fixtures in theory-fixtures.md beside it. How a passage is made:
@@ -2825,6 +2829,374 @@ def paraphrase_main(action, self_test):
     return 0
 
 
+# ---------------------------------------------------------------- MG-716 (R6-142): brief-perturbation robustness
+#
+# Each original brief text and its frozen paraphrases (tests/r6/metamorphic/briefs) go through
+# `midigenesis_ws studio song create` as prose-only briefs. `--until plan` prints no field values, so the flow runs to
+# its generation plan (`--plan-out`); review restores nothing for a prose-only brief, which the harness asserts. The
+# plan's tempo, metre, key and sections are read from that MGL and the genre from `result.genre.used`. Per pair
+# (original, paraphrase) each field is `same` or `flip`; per stated field the plan value is checked against the
+# brief's target: match, silent_default (equals the default probe's value, nothing announced) or miss. The offline arm
+# is the measured path; the mock arm (authored replies = the offline plan) is a labelled pipeline check, never a model
+# result. Offline; 0 USD. Contract: specs/716-*/contracts/brief-robustness-report.md.
+
+ROBUST_SCHEMA = "mg.r6.brief_robustness/1"
+ROBUST_SELFTEST = "tests/r6/metamorphic/plan_path/selftest.json"
+ROBUST_SONG = "tests/fixtures/r6/main/songs/main-01.mgl"
+ROBUST_SEED = "20261203"
+ROBUST_PROBE_TEXT = "A song."
+ROBUST_FIELDS = ["tempo", "metre", "key", "length_bars", "section_count", "section_names", "genre"]
+_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+
+
+def key_parts(text):
+    """'F# minor', 'Bb_MAJOR', 'E dorian' -> (pitch class, mode) or None."""
+    m = re.match(r"^\s*([A-Ga-g])([#b]?)[\s_]+([A-Za-z]+)\s*$", text or "")
+    if not m:
+        return None
+    pc = (_PC[m.group(1).upper()] + {"#": 1, "b": -1, "": 0}[m.group(2)]) % 12
+    return [pc, m.group(3).lower()]
+
+
+def section_name(label):
+    """A sidecar label as the studio names it in MGL ('Verse 1' -> VERSE_1)."""
+    n = re.sub(r"[^A-Z0-9]+", "_", label.upper()).strip("_")
+    return n if n and not n[0].isdigit() else "S_" + n
+
+
+def plan_fields(mgl, genre):
+    """Fields of a generation plan MGL text."""
+    f = {"tempo": None, "metre": None, "key": None, "genre": genre}
+    sections = []
+    for line in mgl.splitlines():
+        w = line.split()
+        if len(w) >= 2 and w[0] == "TEMPO":
+            f["tempo"] = int(round(float(w[1])))
+        elif len(w) >= 2 and w[0] == "METER":
+            f["metre"] = w[1]
+        elif len(w) >= 2 and w[0] == "KEY":
+            f["key"] = key_parts(w[1])
+        elif len(w) >= 4 and w[0] == "SECTION" and w[3] == "BARS":
+            sections.append((w[1], int(w[2])))
+    f["section_names"] = [n for n, _ in sections]
+    f["section_count"] = len(sections)
+    f["length_bars"] = sum(b for _, b in sections)
+    return f
+
+
+def target_fields(targets, text):
+    """Target values and whether the brief text states them (sidecar `stated_in_text`)."""
+    def tv(name):
+        t = targets.get(name) or {}
+        return t.get("value"), bool(t.get("stated_in_text"))
+    tempo, st_tempo = tv("tempo_bpm")
+    metre, st_metre = tv("metre")
+    key, st_key = tv("key")
+    length, st_length = tv("length_bars")
+    sections, st_sections = tv("sections")
+    genre = (targets.get("hints") or {}).get("genre")
+    names = [section_name(s["name"]) for s in sections] if sections else None
+    return {
+        "tempo": (tempo, st_tempo), "metre": (metre, st_metre), "key": (key_parts(key) if key else None, st_key),
+        "length_bars": (length, st_length), "section_count": (len(sections) if sections else None, st_sections),
+        "section_names": (names, st_sections),
+        # A genre hint has no stated flag: it counts as stated when the hint word is in the text.
+        "genre": (genre, bool(genre) and genre.lower() in text.lower()),
+    }
+
+
+def same(field, a, b):
+    """Clarifications Q3: exact for tempo, metre and section count; key by pitch class and mode; length within one bar;
+    genre by catalog id."""
+    if a is None or b is None:
+        return a is None and b is None
+    if field == "length_bars":
+        return abs(a - b) <= 1
+    if field == "genre":
+        return str(a).lower().replace(" ", "_") == str(b).lower().replace(" ", "_")
+    return a == b
+
+
+def compare(orig, para, targets, text, defaults, announced=()):
+    """One pair record's field block: verdicts against the original and checks against the targets."""
+    out = {}
+    tf = target_fields(targets, text)
+    for field in ROBUST_FIELDS:
+        target, stated = tf[field]
+        o, p = orig.get(field), para.get(field)
+        if not stated or target is None:
+            check = "not_stated"
+        elif same(field, p, target):
+            check = "match"
+        elif same(field, p, defaults.get(field)) and field not in announced:
+            check = "silent_default"
+        else:
+            check = "miss"
+        out[field] = {"original": o, "paraphrase": p, "target": target, "stated": stated,
+                      "verdict": "same" if same(field, o, p) else "flip", "target_check": check}
+    return out
+
+
+def robust_report(pairs, defaults, arms, set_hash):
+    totals = {f: {"flips": 0, "silent_defaults": 0, "misses": 0} for f in ROBUST_FIELDS}
+    templates = {}
+    for r in pairs:
+        if r["arm"] != "offline" or r["parse_failure"]:
+            continue
+        for f, v in r["fields"].items():
+            totals[f]["flips"] += v["verdict"] == "flip"
+            totals[f]["silent_defaults"] += v["target_check"] == "silent_default"
+            totals[f]["misses"] += v["target_check"] == "miss"
+        for t in r["templates"]:
+            e = templates.setdefault(t, {"pairs": 0, "flips": 0})
+            e["pairs"] += 1
+            e["flips"] += any(v["verdict"] == "flip" for v in r["fields"].values())
+    return {"schema": ROBUST_SCHEMA, "arms": arms, "defaults": defaults, "paraphrase_set_sha256": set_hash,
+            "totals": totals, "templates": templates, "pairs": sorted(pairs, key=lambda r: (r["id"], r["arm"]))}
+
+
+def report_problems(rep):
+    """The report check: every row labelled with its arm, only offline and mock arms, mocks never model results."""
+    probs, seen = [], set()
+    if rep.get("schema") != ROBUST_SCHEMA:
+        probs.append("schema is not " + ROBUST_SCHEMA)
+    for name, arm in (rep.get("arms") or {}).items():
+        if name not in ("offline", "mock") or arm.get("label") != name or arm.get("is_model_result") is not False:
+            probs.append("arm %s: label must equal the arm and is_model_result must be false" % name)
+    for r in rep.get("pairs") or []:
+        rid = "%s/%s" % (r.get("id"), r.get("arm"))
+        if r.get("arm") not in ("offline", "mock"):
+            probs.append(rid + ": provider other than offline or mock")
+        if r.get("label") != r.get("arm"):
+            probs.append(rid + ": row not labelled with its arm (label %r)" % r.get("label"))
+        if r.get("is_model_result") is not False:
+            probs.append(rid + ": is_model_result must be false")
+        if r.get("arm") == "mock" and r.get("provider_is_mock") is not True:
+            probs.append(rid + ": mock row whose provider is not marked is_mock")
+        if rid in seen:
+            probs.append(rid + ": duplicate row")
+        seen.add(rid)
+    return probs
+
+
+def para_docs(briefs=None):
+    docs = [json.loads(read_lf(REPO / PARA_DIR / ("main-%02d.json" % n)).decode("utf-8")) for n in range(1, 25)]
+    return [d for d in docs if not briefs or d["brief_id"] in briefs]
+
+
+def para_set_sha256():
+    h = hashlib.sha256()
+    for n in range(1, 25):
+        h.update(read_lf(REPO / PARA_DIR / ("main-%02d.json" % n)))
+    return h.hexdigest()
+
+
+class Studio:
+    """Runs `midigenesis_ws studio ...` with JSON out; every call gets its own --clock minute (the known duplicate
+    event-id issue under equal --seed and --clock)."""
+
+    def __init__(self, ws, work):
+        self.ws, self.work, self.minute = ws, Path(work), 0
+
+    def clock(self):
+        self.minute += 1
+        return "2026-12-06T%02d:%02d:00Z" % ((self.minute // 60) % 24, self.minute % 60)
+
+    def call(self, args, studio=True):
+        import subprocess
+        argv = [self.ws] + (["studio"] if studio else []) + args + ["--json"]
+        p = subprocess.run(argv, capture_output=True, timeout=300)
+        try:
+            env = json.loads(p.stdout.decode("utf-8"))
+        except ValueError:
+            env = None
+        return p.returncode, env
+
+    def plan(self, name, text, provider=None, project=None):
+        """One flow to the generation plan: (fields or None, envelope result, error code or None)."""
+        cell = self.work / name
+        cell.mkdir(parents=True, exist_ok=True)
+        brief = cell / "brief.json"
+        brief.write_text(json.dumps({"schema": "mg.composer.brief/1", "prompt": text}), encoding="utf-8")
+        args = ["song", "create", "--brief", str(brief), "--until", "generate", "--seed", ROBUST_SEED,
+                "--clock", self.clock(), "--plan-out", str(cell / "plan.mgl"), "--overwrite"]
+        args += ["--project", str(project)] if project else ["--input", str(REPO / ROBUST_SONG)]
+        if provider:
+            args += ["--provider", provider]
+        code, env = self.call(args)
+        res = (env or {}).get("result") or {}
+        if code != 0:
+            return None, res, ((env or {}).get("error") or {}).get("code") or "exit %d" % code
+        if (res.get("review") or {}).get("restored"):
+            raise SystemExit("harness failure: review restored %s for %s (not a prose-only brief?)"
+                             % (res["review"]["restored"], name))
+        mgl = (cell / "plan.mgl").read_text(encoding="utf-8")
+        return plan_fields(mgl, (res.get("genre") or {}).get("used")), res, None
+
+
+def robust_rows(studio, docs, arm, defaults, project=None, mock_dir=None):
+    rows = []
+    for d in docs:
+        orig_name = "%s/%s-orig" % (arm, d["brief_id"])
+        provider = None
+        if arm == "mock":  # the authored reply is the offline plan of the same text
+            provider = mock_provider(studio, mock_dir, d["brief_id"] + "-orig", d["original"])
+        orig, ores, ofail = studio.plan(orig_name, d["original"], provider, project)
+        for p in d["paraphrases"]:
+            if arm == "mock":
+                provider = mock_provider(studio, mock_dir, p["id"], p["text"])
+            para, res, fail = studio.plan("%s/%s" % (arm, p["id"]), p["text"], provider, project)
+            announced = ("genre",) if (res.get("genre") or {}).get("fallback_announced") else ()
+            row = {"id": p["id"], "brief_id": d["brief_id"], "arm": arm, "label": arm, "is_model_result": False,
+                   "templates": sorted(t["id"] for t in p["templates"]), "plan_source": (res.get("plan") or {}).get("source"),
+                   "parse_failure": fail or (("original: " + ofail) if ofail else None), "fields": None}
+            if arm == "mock":
+                row["provider_is_mock"] = (res.get("provider") or {}).get("is_mock") is True
+            if not row["parse_failure"]:
+                row["fields"] = compare(orig, para, p["targets"], p["text"], defaults, announced)
+            rows.append(row)
+    return rows
+
+
+def mock_provider(studio, mock_dir, name, text):
+    _, res, fail = studio.plan("mock-replies/" + name, text)
+    if fail:
+        raise SystemExit("harness failure: no offline plan to author the mock reply for %s (%s)" % (name, fail))
+    reply = (studio.work / "mock-replies" / name / "plan.mgl").read_text(encoding="utf-8")
+    script = {"format": "mg.mock_script", "version": 1, "name": "robustness-" + name,
+              "replies": {"format": "mg.authored_replies", "version": 1, "replies": [{"text": json.dumps({"mgl": reply})}]}}
+    path = Path(mock_dir) / (name + ".mock.json")
+    path.write_text(json.dumps(script, sort_keys=True), encoding="utf-8")
+    return "mock:" + str(path)
+
+
+def robust_run(ws, out, work, briefs, mock_briefs):
+    import shutil
+    work = Path(work)
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    studio = Studio(ws, work)
+    probe, _, fail = studio.plan("probe", ROBUST_PROBE_TEXT)
+    if fail:
+        raise SystemExit("harness failure: the default probe failed (%s)" % fail)
+    defaults = {f: probe[f] for f in ROBUST_FIELDS}
+    docs = para_docs(briefs)
+    rows = robust_rows(studio, docs, "offline", defaults)
+    arms = {"offline": {"label": "offline", "is_model_result": False, "note": "measured path (offline prose parser)",
+                        "texts": len(rows), "parse_failures": sum(1 for r in rows if r["parse_failure"])}}
+    mdocs = para_docs(mock_briefs) if mock_briefs else []
+    if mdocs:
+        project, mock_dir = work / "mock-project", work / "mock-scripts"
+        mock_dir.mkdir()
+        texts = sum(1 + len(d["paraphrases"]) for d in mdocs)
+        for args, studio_cmd in ((["import", str(REPO / ROBUST_SONG), "--into", str(project)], False),
+                                 (["consent", "record", "--project", str(project), "--scope", "mock", "--i-agree"], True),
+                                 (["budget", "set", "--project", str(project), "--session", "studio",
+                                   "--max-requests", str(texts + 2)], True)):
+            code, env = studio.call(args, studio_cmd)
+            if code != 0:
+                raise SystemExit("harness failure: mock arm setup %s exited %d" % (args[0:2], code))
+        mrows = robust_rows(studio, mdocs, "mock", defaults, project, mock_dir)
+        rows += mrows
+        arms["mock"] = {"label": "mock", "is_model_result": False, "texts": len(mrows),
+                        "note": "pipeline check only: authored replies equal to the offline plan; never a model result",
+                        "parse_failures": sum(1 for r in mrows if r["parse_failure"])}
+    rep = robust_report(rows, defaults, arms, para_set_sha256())
+    probs = report_problems(rep)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_bytes(dumps(rep))
+    off = [r for r in rows if r["arm"] == "offline"]
+    mock = [r for r in rows if r["arm"] == "mock"]
+    print("brief robustness: %d pairs, %d flips, %d silent defaults, %d parse failures, mock rows labelled %d/%d"
+          % (len(off), sum(v["flips"] for v in rep["totals"].values()),
+             sum(v["silent_defaults"] for v in rep["totals"].values()),
+             arms["offline"]["parse_failures"], sum(1 for r in mock if r["label"] == "mock"), len(mock)))
+    for f in ROBUST_FIELDS:
+        print("  %-14s %s" % (f, rep["totals"][f]))
+    for p in probs:
+        print("FAIL " + p)
+    return 1 if probs else 0
+
+
+def perfect_extraction(targets):
+    """What a parser that honours every target would put in the plan (self-test input, no binary)."""
+    return {f: v for f, (v, _) in target_fields(targets, "").items()}
+
+
+def selftest_flips(docs, planted, tempo, comparator=compare):
+    """Tempo-flip ids with the planted defect applied (planted=None: control run)."""
+    defaults = {"tempo": tempo, "metre": "4/4", "key": None, "length_bars": None, "section_count": None,
+                "section_names": None, "genre": None}
+    flips = set()
+    for d in docs:
+        orig = perfect_extraction(d["paraphrases"][0]["targets"])
+        for p in d["paraphrases"]:
+            para = perfect_extraction(p["targets"])
+            if planted and planted in [t["id"] for t in p["templates"]]:
+                para["tempo"] = tempo  # the template's tempo form is ignored: the plan falls back to the default
+            if comparator(orig, para, p["targets"], p["text"], defaults)["tempo"]["verdict"] == "flip":
+                flips.add(p["id"])
+    return flips
+
+
+def robust_self_test():
+    fx = json.loads(read_lf(REPO / ROBUST_SELFTEST).decode("utf-8"))
+    planted, tempo, expected = fx["planted_template"], fx["planted_tempo"], set(fx["expected_tempo_flips"])
+    docs = para_docs()
+    probs = []
+    derived = {p["id"] for d in docs for p in d["paraphrases"]
+               if planted in [t["id"] for t in p["templates"]] and p["targets"]["tempo_bpm"]["stated_in_text"]
+               and p["targets"]["tempo_bpm"]["value"] != tempo}
+    if derived != expected:
+        probs.append("fixture expected ids differ from the set: missing %s, extra %s"
+                     % (sorted(derived - expected), sorted(expected - derived)))
+    got = selftest_flips(docs, planted, tempo)
+    if got != expected:
+        probs.append("planted defect: missed %s, extra %s" % (sorted(expected - got), sorted(got - expected)))
+    if selftest_flips(docs, None, tempo):
+        probs.append("control run reports tempo flips without the defect")
+
+    def blind(orig, para, targets, text, defaults):  # planted comparator break: tempo never compared
+        out = compare(orig, para, targets, text, defaults)
+        out["tempo"]["verdict"] = "same"
+        return out
+    if selftest_flips(docs, planted, tempo, blind) == expected:
+        probs.append("self-test cannot fail: a comparator that ignores tempo still matched the expected ids")
+    row = {"id": "x", "arm": "mock", "label": "offline", "is_model_result": False, "provider_is_mock": True}
+    rep = {"schema": ROBUST_SCHEMA, "arms": {"mock": {"label": "mock", "is_model_result": False}}, "pairs": [row]}
+    if not report_problems(rep):
+        probs.append("an unlabelled mock row was not caught")
+    if not report_problems(dict(rep, pairs=[dict(row, label="mock", arm="claude")])):
+        probs.append("a row from another provider was not caught")
+    if report_problems(dict(rep, pairs=[dict(row, label="mock")])):
+        probs.append("a correctly labelled mock row was refused")
+    print("planted template %s: %d expected tempo flips, %d reported" % (planted, len(expected), len(got)))
+    for p in probs:
+        print("FAIL " + p)
+    if probs:
+        print("brief robustness self-test: FAIL (%d)" % len(probs))
+        return 1
+    print("brief robustness self-test: OK")
+    return 0
+
+
+def robustness_main(a):
+    if a.action == "self-test":
+        return robust_self_test()
+    if a.action == "check-report":
+        if not a.report:
+            raise SystemExit("check-report needs the report path")
+        probs = report_problems(json.loads(Path(a.report).read_text(encoding="utf-8")))
+        for p in probs:
+            print("FAIL " + p)
+        print("brief robustness report: " + ("FAIL (%d)" % len(probs) if probs else "OK"))
+        return 1 if probs else 0
+    if not (a.ws and a.out and a.work):
+        raise SystemExit("run needs --ws, --out and --work")
+    split = lambda s: [x for x in (s or "").split(",") if x]  # noqa: E731
+    return robust_run(a.ws, a.out, a.work, split(a.briefs), split(a.mock_briefs))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="area", required=True)
@@ -2837,7 +3209,14 @@ def main(argv=None):
     pa = sub.add_parser("paraphrase")
     pa.add_argument("action", choices=["write", "check-set", "check-targets", "check-typology"])
     pa.add_argument("--self-test", action="store_true")
+    ro = sub.add_parser("robustness")
+    ro.add_argument("action", choices=["run", "check-report", "self-test"])
+    ro.add_argument("report", nargs="?")
+    for opt in ("--ws", "--out", "--work", "--briefs", "--mock-briefs"):
+        ro.add_argument(opt)
     a = ap.parse_args(argv)
+    if a.area == "robustness":
+        return robustness_main(a)
     if a.area == "paraphrase":
         return paraphrase_main(a.action, a.self_test)
     if a.action == "check-definitions":
