@@ -101,6 +101,7 @@ Contract: [contracts/recheck-and-decisions.md](contracts/recheck-and-decisions.m
 ## Known issues
 
 - Analyze (MEDIUM G1): no run-manifest writer exists for song runs yet; this feature records the decisions in the adoption event and provides the manifest list (`planValueDecisionsJson`), which the studio song commands (MG-696) and the experiment runner embed.
+- Implement: the tests and the code landed in one build (stubs were not compiled separately), so no separate red log exists; the first run failed on the length case (the song's end follows its sections), which the test then covered by dropping section B. The iteration test proves a per-round re-check on the MG-219 fixture (4 rounds); the iteration's rejection path is covered by the gate cases, since seeded regenerations do not change the protected fields.
 - Analyze (LOW K1): the preamble asks agents for a core-release build; CLAUDE.md B6 leaves core builds to the lead gate and CI.
 
 ## Project Structure

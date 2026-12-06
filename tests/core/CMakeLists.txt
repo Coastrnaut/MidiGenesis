@@ -309,6 +309,16 @@ mg_apply_flags(r6_development_detector_check)
 add_test(NAME core.r6_development_detector COMMAND mg_core_tests r6_development_detector_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
 set_tests_properties(core.r6_development_detector PROPERTIES PASS_REGULAR_EXPRESSION "r6_development_detector_check: OK")
+# MG-674 (R6-017): brief-constraint re-check gate (a revision that breaks a satisfied brief field is refused naming it;
+# the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
+# default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.
+foreach(_mg674 IN ITEMS recheck_gate plan_brief_conflict plan_brief_scripted_approval)
+    mg_test_program(mg_core_tests r6_${_mg674}_check ${PROJECT_SOURCE_DIR}/tests/r6/recheck/${_mg674}_check.cpp)
+    target_link_libraries(r6_${_mg674}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg674}_check)
+    add_test(NAME core.r6_${_mg674} COMMAND mg_core_tests r6_${_mg674}_check)
+    set_tests_properties(core.r6_${_mg674} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg674}_check: OK")
+endforeach()
 # MG-755 (R6-248): the metricCatalog() comment in analysis.h states the catalogue size (one number, read by the test and
 # compared with metricCatalog().size()) and names the metric registry; self-checked on doctored comments (every preset).
 mg_test_program(mg_core_tests r6_metric_catalog_comment_check ${PROJECT_SOURCE_DIR}/tests/r6/claims_code/metric_catalog_comment_check.cpp)
