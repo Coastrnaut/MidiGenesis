@@ -6,12 +6,17 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <map>
+#include <numeric>
 #include <set>
 #include <utility>
 
+#include "midigenesis/analysis/similarity_representations.h"
+#include "midigenesis/core/random.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/theory/checkers.h"
 
 namespace mg::album {
 
@@ -389,6 +394,320 @@ const std::vector<AlbumMetricSpec>& albumMetricSpecs() {
         {"album.tempo_range", "descriptor", "max - min of the tempo curve", "BPM", "the album spans a wider tempo range"},
     };
     return specs;
+}
+
+// ---------------- MG-695 album checks ----------------
+
+namespace {
+
+std::uint64_t u64(std::size_t v) { return static_cast<std::uint64_t>(v); }
+
+std::string fmtPercent(double v) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%.2f", v);
+    return buf;
+}
+
+bool pitchedPart(const mg::Track& t) {
+    return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != 9;
+}
+
+std::vector<std::string> splitDash(std::string_view s) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : s) {
+        if (c == '-') {
+            if (!cur.empty()) out.push_back(cur);
+            cur.clear();
+        } else if (c != ' ') {
+            cur += c;
+        }
+    }
+    if (!cur.empty()) out.push_back(cur);
+    return out;
+}
+
+}  // namespace
+
+std::vector<std::pair<std::string, Tick>> realisedRomans(const Composition& score) {
+    std::vector<std::pair<std::string, Tick>> out;
+    // The theory song adapter reads each chord's root and quality against the key at its onset (MGL-compiled songs
+    // store chord symbols only); the stored roman is its fallback. Without a usable adapter result: stored romans.
+    if (auto p = theory::voicedPassageFromComposition(score); p.ok()) {
+        for (const auto& ch : p.value().chords) out.emplace_back(ch.roman, ch.tick);
+        return out;
+    }
+    std::vector<const ChordEvent*> chords;
+    for (const auto& ch : score.chords) chords.push_back(&ch);
+    std::stable_sort(chords.begin(), chords.end(), [](const ChordEvent* x, const ChordEvent* y) { return x->start < y->start; });
+    for (const auto* ch : chords) out.emplace_back(ch->roman, ch->start);
+    return out;
+}
+
+std::string romanNumeral(std::string_view roman) {
+    std::size_t i = 0;
+    std::string out;
+    while (i < roman.size() && (roman[i] == 'b' || roman[i] == '#')) out += roman[i++];
+    const std::size_t letters = i;
+    while (i < roman.size() && (roman[i] == 'I' || roman[i] == 'V' || roman[i] == 'i' || roman[i] == 'v')) out += roman[i++];
+    if (i == letters) return {};  // no numeral
+    if (i < roman.size() && (roman[i] == 'o' || roman[i] == '+')) out += roman[i];
+    return out;
+}
+
+Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>& readings, const std::optional<std::string>& orderProfile,
+                                std::uint64_t seed) {
+    if (readings.size() != a.tracks.size()) return err("ws.album.metrics", "readings must be given for every album track");
+    ArcBaseline b;
+    b.seed = seed;
+    const std::optional<std::string> chosen = orderProfile ? orderProfile : a.orderProfile;
+    if (!chosen) return b;  // no profile chosen: no arc test
+    if (!isOrderProfile(*chosen))
+        return err("ws.album.order_profile", "order profile must be one of classic-v1, rise-v1, arch-v1: '" + *chosen + "'");
+    b.scored = true;
+    b.profile = *chosen;
+    for (const auto& p : orderProfiles())
+        if (p.name == b.profile) b.rule = p.rule;
+    b.observedScore = orderProfileScore(b.profile, readings, a.margin).value_or(0);
+    const std::size_t n = readings.size();
+    auto scoreOf = [&](const std::vector<std::size_t>& perm) {
+        std::vector<TrackReadings> ordered;
+        ordered.reserve(n);
+        for (auto i : perm) ordered.push_back(readings[i]);
+        return orderProfileScore(b.profile, ordered, a.margin).value_or(0);
+    };
+    std::vector<std::size_t> perm(n);
+    std::iota(perm.begin(), perm.end(), std::size_t{0});
+    if (n <= kExhaustiveLimit) {
+        b.method = "exhaustive";
+        if (n > 0) do {
+                ++b.distribution[scoreOf(perm)];
+                ++b.orders;
+            } while (std::next_permutation(perm.begin(), perm.end()));
+    } else {
+        b.method = "sampled";
+        RandomStream rng(seed);
+        for (std::size_t k = 0; k < kArcBaselineSamples; ++k) {
+            std::iota(perm.begin(), perm.end(), std::size_t{0});
+            rng.shuffle(perm);
+            ++b.distribution[scoreOf(perm)];
+            ++b.orders;
+        }
+    }
+    if (b.orders > 0) {
+        std::size_t worse = 0, equal = 0;
+        for (const auto& [score, count] : b.distribution) {
+            if (score > b.observedScore) worse += count;
+            if (score == b.observedScore) equal += count;
+        }
+        b.percentile = 100.0 * (double(worse) + double(equal) / 2.0) / double(b.orders);
+        b.bestScore = b.distribution.begin()->first;
+        b.worstScore = b.distribution.rbegin()->first;
+    }
+    return b;
+}
+
+Json arcBaselineToJson(const ArcBaseline& b) {
+    Json j = Json::object();
+    if (!b.scored) {
+        j["outcome"] = "no_profile";
+        j["statement"] = "no profile chosen";
+        j["orders"] = 0;
+        return j;
+    }
+    j["outcome"] = "scored";
+    j["profile"] = b.profile;
+    j["rule"] = b.rule;
+    j["observed_score"] = u64(b.observedScore);
+    j["orders"] = u64(b.orders);
+    j["method"] = b.method;
+    j["seed"] = b.seed;
+    Json dist = Json::object();
+    for (const auto& [score, count] : b.distribution) dist[std::to_string(score)] = u64(count);
+    j["distribution"] = dist;
+    j["percentile"] = b.percentile;
+    j["best_score"] = u64(b.bestScore);
+    j["worst_score"] = u64(b.worstScore);
+    j["statement"] = "observed order of " + b.profile + " at percentile " + fmtPercent(b.percentile) + " of " + std::to_string(b.orders) +
+                     " " + b.method + " orders (lower score is better; a guard, not a quality judgement)";
+    return j;
+}
+
+Result<AlbumChecks> checkAlbumConstraints(const Album& a, const std::vector<const Composition*>& scores) {
+    if (scores.size() != a.tracks.size()) return err("ws.album.metrics", "scores must be given for every album track");
+    AlbumChecks c;
+    std::set<int> programs;
+    for (const auto& p : a.bible.palette) programs.insert(p.program);
+    c.programs.assign(programs.begin(), programs.end());
+    c.signature = a.bible.harmonicSignature;
+    std::vector<std::string> want;
+    for (const auto& t : splitDash(a.bible.harmonicSignature)) want.push_back(romanNumeral(t).empty() ? t : romanNumeral(t));
+
+    auto overall = [](const std::vector<TrackCheck>& tracks) {
+        bool anyMeasured = false;
+        for (const auto& t : tracks) {
+            if (t.outcome == "fail") return std::string("fail");
+            if (t.outcome == "pass") anyMeasured = true;
+        }
+        return std::string(anyMeasured ? "pass" : "not_measured");
+    };
+
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+        const std::string& id = a.tracks[i].id;
+        const Composition* score = scores[i];
+        TrackCheck pal{id, "not_applicable", std::nullopt}, sig{id, "not_applicable", std::nullopt};
+        if (!programs.empty()) {
+            pal.outcome = score ? "pass" : "not_measured";
+            if (score)
+                for (const auto& t : score->tracks)
+                    if (pitchedPart(t) && !programs.count(t.program)) {
+                        c.violations.push_back({id, t.name, t.program});
+                        pal.outcome = "fail";
+                    }
+        }
+        if (!want.empty()) {
+            sig.outcome = score ? "fail" : "not_measured";
+            if (score) {
+                std::vector<std::pair<std::string, Tick>> seq;  // numeral, start of its first chord
+                for (const auto& [roman, start] : realisedRomans(*score)) {
+                    const std::string r = romanNumeral(roman);
+                    if (r.empty()) continue;
+                    if (seq.empty() || seq.back().first != r) seq.emplace_back(r, start);
+                }
+                for (std::size_t s = 0; s + want.size() <= seq.size(); ++s) {
+                    bool match = true;
+                    for (std::size_t k = 0; k < want.size() && match; ++k) match = seq[s + k].first == want[k];
+                    if (match) {
+                        sig.outcome = "pass";
+                        sig.bar = score->timeMap.tickToBar(seq[s].second).bar + 1;
+                        break;
+                    }
+                }
+            }
+        }
+        c.paletteTracks.push_back(pal);
+        c.signatureTracks.push_back(sig);
+    }
+    c.paletteOutcome = programs.empty() ? "not_applicable" : overall(c.paletteTracks);
+    c.signatureOutcome = want.empty() ? "not_applicable" : overall(c.signatureTracks);
+    return c;
+}
+
+Json albumChecksToJson(const AlbumChecks& c) {
+    Json j = Json::object();
+    Json pal = Json::object();
+    pal["outcome"] = c.paletteOutcome;
+    Json progs = Json::array();
+    for (int p : c.programs) progs.push(Json(p));
+    pal["programs"] = progs;
+    Json tracks = Json::array();
+    for (const auto& t : c.paletteTracks) {
+        Json x = Json::object();
+        x["track"] = t.track;
+        x["outcome"] = t.outcome;
+        tracks.push(x);
+    }
+    pal["tracks"] = tracks;
+    Json viol = Json::array();
+    for (const auto& v : c.violations) {
+        Json x = Json::object();
+        x["track"] = v.track;
+        x["part"] = v.part;
+        x["program"] = v.program;
+        viol.push(x);
+    }
+    pal["violations"] = viol;
+    j["palette"] = pal;
+    Json sig = Json::object();
+    sig["outcome"] = c.signatureOutcome;
+    sig["signature"] = c.signature;
+    Json st = Json::array();
+    for (const auto& t : c.signatureTracks) {
+        Json x = Json::object();
+        x["track"] = t.track;
+        x["outcome"] = t.outcome;
+        if (t.bar) x["bar"] = *t.bar;
+        st.push(x);
+    }
+    sig["tracks"] = st;
+    j["signature"] = sig;
+    return j;
+}
+
+Result<DuplicationScreen> duplicationScreen(const Album& a, const std::vector<const Composition*>& scores, std::optional<double> threshold) {
+    if (scores.size() != a.tracks.size()) return err("ws.album.metrics", "scores must be given for every album track");
+    if (threshold && !(std::isfinite(*threshold) && *threshold > 0.0 && *threshold <= 1.0))
+        return err("ws.album.dup_threshold", "the duplication threshold must be in (0, 1]");
+    DuplicationScreen d;
+    d.threshold = threshold.value_or(kDupThresholdDefault);
+    d.thresholdStatus = threshold ? "caller_set" : "provisional";
+    std::vector<std::size_t> produced;
+    std::vector<analysis::ReprSet> sets(a.tracks.size());
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+        if (!scores[i]) {
+            d.notMeasured.push_back(a.tracks[i].id);
+            continue;
+        }
+        auto r = analysis::representation(*scores[i], analysis::SimRepr::Interval);
+        if (!r.ok()) return r.error();
+        sets[i] = std::move(r.value());
+        produced.push_back(i);
+    }
+    bool anyFlagged = false;
+    for (std::size_t x = 0; x < produced.size(); ++x)
+        for (std::size_t y = x + 1; y < produced.size(); ++y) {
+            const std::size_t i = produced[x], k = produced[y];
+            auto cmp = analysis::compareRepresentations(sets[i], sets[k]);
+            if (!cmp.ok()) return cmp.error();
+            DuplicatePair p;
+            p.a = a.tracks[i].id;
+            p.b = a.tracks[k].id;
+            p.known = cmp->known;
+            if (p.known) {
+                p.resemblance = cmp->resemblance;
+                p.containmentAinB = cmp->containmentAinB;
+                p.containmentBinA = cmp->containmentBinA;
+                p.flagged = p.resemblance >= d.threshold;
+            }
+            anyFlagged = anyFlagged || p.flagged;
+            d.pairs.push_back(std::move(p));
+        }
+    d.outcome = produced.size() < 2 ? "not_applicable" : anyFlagged ? "flagged" : "clear";
+    return d;
+}
+
+Json duplicationScreenToJson(const DuplicationScreen& d) {
+    Json j = Json::object();
+    j["outcome"] = d.outcome;
+    j["representation"] = analysis::simReprName(analysis::SimRepr::Interval);
+    j["n"] = analysis::simReprDefaultN(analysis::SimRepr::Interval);
+    j["unit"] = analysis::simReprUnit(analysis::SimRepr::Interval);
+    j["version"] = analysis::kSimilarityReprVersion;
+    Json t = Json::object();
+    t["value"] = d.threshold;
+    t["status"] = d.thresholdStatus;
+    t["note"] = d.thresholdStatus == "provisional" ? "provisional, uncalibrated default; flagged pairs need a listening check"
+                                                    : "set by the caller";
+    j["threshold"] = t;
+    Json pairs = Json::array();
+    for (const auto& p : d.pairs) {
+        Json x = Json::object();
+        x["a"] = p.a;
+        x["b"] = p.b;
+        x["known"] = p.known;
+        if (p.known) {
+            x["resemblance"] = p.resemblance;
+            x["containment_a_in_b"] = p.containmentAinB;
+            x["containment_b_in_a"] = p.containmentBinA;
+        }
+        x["flagged"] = p.flagged;
+        pairs.push(x);
+    }
+    j["pairs"] = pairs;
+    Json nm = Json::array();
+    for (const auto& s : d.notMeasured) nm.push(Json(s));
+    j["not_measured"] = nm;
+    return j;
 }
 
 }  // namespace mg::album

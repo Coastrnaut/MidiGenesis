@@ -61,7 +61,7 @@ Post-design re-check: Pass.
   `orderProfileScore(name, readings in order, margin)`. `isOrderProfile(name)`.
 - **Album record**: `Album::orderProfile` (`std::optional<std::string>`), JSON `order_profile` written only when set,
   validated against the catalogue (`ws.album.order_profile`); `arc_template` accepts any catalogue name
-  (`ws.album.order_profile` for others). `checkArc` uses the classic rules for `classic-v1` and, for another template,
+  (others keep the existing `ws.album.field`, so the MG-629 check keeps its diagnostics). `checkArc` uses the classic rules for `classic-v1` and, for another template,
   one order-dependent rule `<profile>_order` with failures = the profile score; `sequenceAlbum` minimises the template's
   profile score (classic unchanged).
 - **Arc baseline** (`album_metrics.h`): `arcBaseline(album, readings, std::optional<std::string> orderProfile, seed)`:
@@ -72,7 +72,9 @@ Post-design re-check: Pass.
   is not in the palette's programs is a violation {track, part, program}; outcome per track pass/fail/not_measured;
   album outcome not_applicable when the palette is empty.
 - **Signature check**: tokens of `harmonicSignature` split on '-'; realised sequence = the score's chord events in
-  time order, each roman reduced to its numeral (leading accidentals `b`/`#`, then I/V letters in either case, then an
+  time order with romans read by the theory song adapter (`voicedPassageFromComposition`: chord root and quality
+  against the key at the onset, stored roman as fallback; MGL-compiled songs store chord symbols only), each roman
+  reduced to its numeral (leading accidentals `b`/`#`, then I/V letters in either case, then an
   optional `o`/`+` quality mark; figures and extensions dropped), consecutive duplicates merged; pass when the token
   list occurs contiguously, with the 1-based bar of its first chord.
 - **Duplication screen**: `duplicationScreen(album, scores, threshold?)`: every pair of produced tracks, MG-743

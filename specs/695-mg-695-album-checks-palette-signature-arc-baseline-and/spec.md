@@ -88,8 +88,8 @@ observed order's percentile. With no profile chosen, no arc test runs.
    **Then** it reports `no profile chosen`, compares no orders and runs no arc test, and this is not an error.
 4. **Given** an album of 10 tracks, **When** the baseline runs, **Then** it reports method `sampled`, 10,000 orders,
    the seed, and the same numbers on every run with that seed.
-5. **Given** an unknown profile name, **When** it is chosen, **Then** it is refused with `ws.album.order_profile` and
-   no report.
+5. **Given** an unknown profile name, **When** it is chosen as the order profile, **Then** it is refused with
+   `ws.album.order_profile` and no report (as an arc template it is refused with the existing `ws.album.field`).
 6. **Given** a profile chosen and stored in the album, **When** the album is saved and read back, **Then** the stored
    profile is the one used, and the exported album manifest names it.
 
@@ -147,8 +147,9 @@ states the threshold, its status (provisional, uncalibrated) and the representat
   option of the studio album commands passes this parameter; the studio arc command that exposes it is MG-702.
 - **FR-006**: The album record MUST be able to store the chosen order profile; the stored choice survives save and
   reload and is named in the album export manifest. Albums without a stored profile keep their existing bytes.
-- **FR-007**: The album's arc template MUST accept any catalogue profile name (not only `classic-v1`); an unknown name
-  is refused with `ws.album.order_profile`.
+- **FR-007**: The album's arc template MUST accept any catalogue profile name (not only `classic-v1`); an unknown
+  arc template name stays refused with the existing `ws.album.field` (FR-010: the existing album check keeps its
+  diagnostics), and an unknown `order_profile` or `orderProfile` is refused with `ws.album.order_profile`.
 - **FR-008**: The duplication screen MUST compare every pair of produced tracks through the shared detector library
   only (the MG-743 representations built on the MG-687 all-voices fingerprint lines; no fingerprint or n-gram code of
   its own), report resemblance and both containments per

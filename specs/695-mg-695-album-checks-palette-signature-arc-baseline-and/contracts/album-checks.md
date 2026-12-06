@@ -1,8 +1,8 @@
 # Contract: album checks (MG-695, R6-056)
 
 Library (mg_core, Qt-free): `album.h` (order profiles, `Album::orderProfile`), `album_metrics.h` (checks, baseline,
-screen). Diagnostics: `ws.album.order_profile` (unknown profile in `arc_template`, `order_profile` or the
-`orderProfile` argument), `ws.album.dup_threshold` (threshold outside (0, 1]). No CLI command here (MG-702 adds
+screen). Diagnostics: `ws.album.order_profile` (unknown profile in `order_profile` or the `orderProfile`
+argument; an unknown `arc_template` keeps the existing `ws.album.field`), `ws.album.dup_threshold` (threshold outside (0, 1]). No CLI command here (MG-702 adds
 `studio album arc --order-profile`).
 
 ## Order profiles (lower score is better)
