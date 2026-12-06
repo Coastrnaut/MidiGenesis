@@ -1,7 +1,7 @@
 {
  "count": 240,
  "files": {
-  "README.md": "58bd0d54c958844201374ab6b755244fb6e05cee84aacef093a42d981dda3b55",
+  "README.md": "4f1fe9a20284686c2212b34a2e02da8849beb0dbfd6018032a3666a4c32a831d",
   "main-01.json": "02926119aa595b13bff12377f746116284b5295080574cdf746edc20b8c7b965",
   "main-02.json": "67775ce785cc018b2b4258c2542b34220d34de2c9fb7bf2be5f0ec26fe6194a2",
   "main-03.json": "81c00b5dd5b2c307dcc93e8c3721dd920552c62d8460de80b9cfdad2b990265f",
@@ -64,5 +64,5 @@
   }
  ],
  "schema": "midigenesis.r6.paraphrase_manifest.v1",
- "set_sha256": "77c8ba408cd90073381a9e373717085da03aec13fedd78ef608acdc396d0c788"
+ "set_sha256": "3d71d21a88823da34bf47c271881a0998fdc7c43d12719df16dcf45a06792db1"
 }
