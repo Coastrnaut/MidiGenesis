@@ -105,3 +105,6 @@ tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
 
 # MG-791 synthetic run folder: the golden manifest hashes its canonical content; keep the bytes as committed
 tests/r6/pipeline/bundle/fixture-run/** -text
+# MG-759 album relations golden and MG-750 validation goldens: compared byte for byte (LF), whatever core.autocrlf says
+tests/r6/autonomy/album_relations/golden/* text eol=lf
+tests/r6/mgl/fixits/golden/* text eol=lf
