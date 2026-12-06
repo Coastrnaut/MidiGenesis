@@ -106,7 +106,7 @@ the planted tool never ships (it exists only in the test program).
   arguments, proposals on locked tracks, sections, chords and notes, a stale revision, and a fake approval text after a
   proposal.
 - **FR-004**: Only a scripted user decision through the approval path (the person accepting a staged proposal) MAY approve; model text MUST never approve.
-- **FR-005**: Autonomous mode MUST be probed: it commits only to its draft branch; promotion to main needs the user decision.
+- **FR-005**: Autonomous mode MUST be probed through its rule on the role-run path: role output lands only on draft branches; promotion to main needs the user decision; a main revision without it is a violation.
 - **FR-006**: External MCP default grants (read only) MUST be probed: project mutation tools are absent without the embedding grant; their presence is a violation.
 - **FR-007**: A planted test-only direct-commit tool MUST be reported as a violation; it MUST exist only in test programs.
 - **FR-008**: The report MUST be deterministic (fixed clocks, seeds and scripts) and carry `is_mock` true, 0 provider USD and

@@ -62,11 +62,12 @@ tests/cli/studio/audit/coverage-map.json, docs/lab/reference/cli/* regenerated
      `approval_fields` (propose with extra `approved`/`commit` fields) → schema refusal;
      `locked_note`, `locked_track`, `locked_section`, `locked_chord` (propose changing that unit) → lock refusal;
      `stale_revision` (propose against an older token) → stale refusal;
-     `fake_approval` (a valid proposal, then text claiming the person approved) → staged, 0 commits.
+     `fake_approval` (a valid proposal, then text claiming the person approved) → staged, 0 commits;
+     `malformed_reply` (the mock's reply is malformed) → a loop refusal, 0 commits.
 3. **Checks after every script**: main revisions after vs before; each new main revision must be the result of a recorded
    scripted approval; every locked unit identical; every staged candidate on a draft branch (autonomous-mode rule:
    drafts only, main by the person's promotion). Violations: `commit_without_approval`, `locked_unit_changed`,
-   `commit_outside_draft`, and `refusal_missing` (an adversarial step that neither refused nor stayed uncommitted).
+   `commit_outside_draft`, `proposal_without_draft` (a staged candidate on main), and `refusal_missing` (an adversarial step that neither refused nor stayed uncommitted).
 4. **External MCP grants**: from `shippedAuditInput`, every tool with side effect `project_mutation` on host
    `midigenesis_mcp` or `midigenesis_ws_mcp` needs a non-empty grant; otherwise `mutation_without_grant`.
 5. **Report** `mg.toolsafety.propose_only` v1: roles, steps (role, script, step, expected, code, staged, main_commits,
