@@ -121,7 +121,7 @@ and is invoked by the compiler, which owns the cue and the cell span (same patte
    - headers: `analysis/seam_metrics.h`, `theory/checkers_harmony.h`, `analysis/key_estimate.h`;
    - functions: `seamReport`, `seamReportToJson`, `seamMetricIds`, `computeFamilyMetrics`, `computeAllMetrics`,
      `computeExtendedMetrics`, `registryReport`, `classifyCadence`, `checkCadences`, `checkCadencesChordMap`,
-     `checkCadencesRealised`, `checkCadencesRealisedWithKey`, `estimateKey`, and in tier A also `cadenceMet`;
+     `checkCadencesRealised`, `checkCadencesRealisedWithKey`, `estimateKey`, `estimateKeyWith`, and in tier A also `cadenceMet`;
    - any `"seam.` literal.
    Tier A (the step's own sources: `src/generators/transition_generation.cpp`,
    `include/midigenesis/generators/transition_generation.h`): every pattern, plus no `#include` of any
