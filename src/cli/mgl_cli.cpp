@@ -55,6 +55,7 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl validate PLAN\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
+                 "      [--engine-mode default|boundary-aware]\n"
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
@@ -312,6 +313,11 @@ int cmdCompile(const Args& a) {
         auto s = parseSeed(a.get("seed"));
         if (!s) return usage("--seed must be a decimal integer 0..18446744073709551615");
         o.seed = *s;
+    }
+    if (a.has("engine-mode")) {  // MG-760 (R6-200)
+        auto m = gen::engineModeFromName(a.get("engine-mode"));
+        if (!m) return usage(std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
+        o.engineMode = *m;
     }
     int ec = 0;
     std::optional<Composition> base;
@@ -643,7 +649,7 @@ int runMglCommand(int argc, char** argv) {
         if (!g.error.empty()) return usage(g.error);
         return cmdGrammar(g);
     }
-    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds"};
+    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
