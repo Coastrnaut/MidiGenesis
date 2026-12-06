@@ -1,0 +1,106 @@
+#pragma once
+// MG-753 (R6-215) located cadence checker and notes-to-chord labeller. Contract:
+// specs/753-mg-753-located-harmony-and-cadence-checkers/contracts/cadence-checker-api.md (reader copy:
+// docs/lab/engineering/rounds/round6/contracts/cadence-checker.md). Classifies the cadence at every phrase end by
+// section 11 of the frozen theory definitions (PAC, IAC, DC, PC, HC, none) in two separately reported modes:
+//  - realised_notes: harmonic spans cut at label changes over beat windows, labelled by labelSpan in the MG-736
+//    notes_only key (or a supplied key); never reads the chord map or the declared key;
+//  - chord_map: the declared chord map and the declared key, with the bass and top read from the notes.
+// Findings are mg.theory.finding/1 objects (rule cad.type). Pure, Qt-free, no I/O.
+#include <array>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "midigenesis/analysis/key_estimate.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+
+namespace mg::theory {
+
+struct SpanLabelOptions {
+    double coverageFloor = 2.0 / 3.0;
+};
+
+struct SpanLabel {
+    enum class Status { Labelled, Unknown, Unlabelled };
+    Status status = Status::Unlabelled;
+    std::string roman;   // vocabulary roman | "unknown" | ""
+    std::string reason;  // "empty" | "no_template" | "low_coverage" | "tie" | ""
+    int root = -1;
+    std::string quality;
+    std::vector<int> pitchClasses;
+    double coverage = 0;
+    int bass = -1;  // lowest voice's lowest pitch sounding at the span start, -1 = none
+    std::array<long long, 12> weights{};
+    std::vector<std::pair<int, std::string>> tied;
+};
+
+// Labels the notes of the voices in `voiceOrder` (track indexes, highest first; empty = every non-percussion track)
+// sounding in [start, end) in `key`.
+SpanLabel labelSpan(const Composition& c, Tick start, Tick end, const KeySignature& key,
+                    const std::vector<std::size_t>& voiceOrder = {}, const SpanLabelOptions& o = {});
+Json toJson(const SpanLabel& l);
+
+struct CadenceOptions {
+    std::optional<std::vector<Tick>> phraseEnds;
+    std::optional<std::vector<std::size_t>> voiceOrder;  // track indexes, highest first
+    SpanLabelOptions label;
+};
+
+struct CadenceFinding {
+    std::string subtype;  // PAC, IAC, HC, PC, DC, none
+    std::vector<int> tracks;
+    std::vector<std::string> voices;
+    int bar = 1;
+    double beat = 1.0;
+    Tick tick = 0;
+    Json evidence = Json::object();
+};
+
+struct CadenceNotApplicable {
+    std::optional<Tick> tick;  // nullopt: rule level
+    std::string reason;
+    std::string detail;
+};
+
+struct CadenceModeReport {
+    std::string mode;       // realised_notes | chord_map
+    std::optional<KeySignature> key;
+    std::string keySource;  // notes_only | supplied | declared
+    Json keyEstimate;       // realised notes_only: MG-736 toJson
+    std::string keyScope;   // song | phrase_end
+    std::string voiceOrderSource;  // declared | mean_pitch
+    std::vector<std::string> voices;
+    std::string scope;
+    std::vector<std::string> scopeFlags;
+    std::vector<int> polyphonicTracks;
+    std::size_t offGridNotes = 0;
+    std::vector<std::string> limitations;
+    double coverageFloor = 0;
+    Json spans = Json::array();  // realised: [start, end, label] per harmonic span
+    std::vector<Tick> phraseEnds;
+    std::vector<CadenceFinding> findings;
+    std::vector<CadenceNotApplicable> notApplicable;
+};
+
+struct CadenceResult {
+    CadenceModeReport realised;
+    CadenceModeReport chordMap;
+};
+
+CadenceModeReport checkCadencesChordMap(const Composition& c, const CadenceOptions& o = {});
+// Error: cadence.key_not_notes_only (the key result's mode is not NotesOnly).
+Result<CadenceModeReport> checkCadencesRealised(const Composition& c, const analysis::KeyEstimateResult& notesOnlyKey,
+                                                const CadenceOptions& o = {});
+CadenceModeReport checkCadencesRealisedWithKey(const Composition& c, const KeySignature& supplied, const CadenceOptions& o = {});
+// Runs analysis::estimateKeyWith(c, {mode = NotesOnly}) and both modes.
+Result<CadenceResult> checkCadences(const Composition& c, const CadenceOptions& o = {});
+
+Json findingToJson(const CadenceFinding& f);
+Json toJson(const CadenceModeReport& r);  // canonical, sorted keys
+Json toJson(const CadenceResult& r);
+
+}  // namespace mg::theory

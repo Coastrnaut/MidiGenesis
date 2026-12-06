@@ -165,6 +165,16 @@ endif()
 add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voice_checkers_check
          "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_mg742_oracle_args})
 set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
+# MG-753 (R6-217): located cadence checker (realised_notes and chord_map modes) and the notes-to-chord labeller.
+foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord_labeller)
+    string(REPLACE "r6_theory_" "" _mg753_src "${_mg753}")
+    mg_test_program(mg_core_tests ${_mg753}_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/${_mg753_src}_check.cpp)
+    target_link_libraries(${_mg753}_check PRIVATE mg_core)
+    mg_apply_flags(${_mg753}_check)
+    add_test(NAME core.${_mg753} COMMAND mg_core_tests ${_mg753}_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev"
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence")
+    set_tests_properties(core.${_mg753} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg753}_check: OK" TIMEOUT 300)
+endforeach()
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
