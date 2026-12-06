@@ -78,3 +78,6 @@ set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e65/test_e65.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
+
+# MG-754 (R6-244): generated studio CLI reference of the evidence pack
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")
