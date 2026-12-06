@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-WRAPPER_VERSION = "mg.r6.operator/0 (MG-729; transcript/1 MG-737)"
+WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737)"
 OUTPUT_SCHEMA = "mg.r6.operator/0"
 TRANSCRIPT_SCHEMA = "mg.r6.operator.transcript/1"
 TRANSCRIPT_SCHEMA_V0 = "mg.r6.operator.transcript/0"  # MG-729 transcripts: no chain
@@ -541,7 +541,8 @@ def op_verify(tokens):
         first = json.loads(lines[0])
     except ValueError:
         return broken(1, "op.chain.not_json")
-    if not isinstance(first, dict) or first.get("schema") != TRANSCRIPT_SCHEMA:
+    # Chained (version 1) when the first record carries chain fields: a deleted header is then a broken chain.
+    if not isinstance(first, dict) or (first.get("schema") != TRANSCRIPT_SCHEMA and "sha256" not in first):
         if opts.get("chain") or opts.get("schema"):
             return broken(1, "op.chain.unchained")
         return verify_v0(lines)
