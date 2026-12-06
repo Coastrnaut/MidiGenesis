@@ -786,6 +786,12 @@
       "why": "planted placeholder output hashes in performance baseline fixtures"
     },
     {
+      "path": "tests/fixtures/r6/e13/mock-session-audit.json",
+      "class": "input",
+      "count": 17,
+      "why": "MG-778: request and content hashes inside a transcript-free mock session audit, read by studio audit export in the E13 audit arm; data, not pins"
+    },
+    {
       "path": "tests/fixtures/r6/holdout/sealed.sha256",
       "class": "determinism",
       "count": 73,
