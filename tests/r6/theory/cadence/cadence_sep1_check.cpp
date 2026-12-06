@@ -125,6 +125,21 @@ void lineCases() {
         const auto l = sep1Lines(track("Z2", {{0, 480, 72}, {0, 480, 64}, {100, 0, 90}}));
         EXPECT(l.size() == 2 && l[0] == std::vector<std::size_t>{0} && l[1] == std::vector<std::size_t>{1}, "zero-duration notes are in no line");
     }
+    // A rank no note takes: E-flat 5 (75) held from 0 (rank 1), A-flat 5 (80) enters at 480 above it (rank 1), B-flat 4
+    // (70) enters at 960 under both (rank 3); V7 names a line by its rank, so the lines are .1 and .3 in both checkers.
+    {
+        const Track t = track("GAP", {{0, 1920, 75}, {480, 1440, 80}, {960, 480, 70}});
+        std::vector<int> ranks;
+        const auto l = sep1Lines(t, &ranks);
+        const bool gapOk = l.size() == 2 && ranks == std::vector<int>({1, 3}) && l[0] == std::vector<std::size_t>({0, 1}) &&
+                           l[1] == std::vector<std::size_t>({2});
+        EXPECT(gapOk, "rank gap: lines 1 and 3");
+        PassageVoice v;
+        v.name = "GAP";
+        for (const auto& n : t.notes) v.notes.push_back(VoiceNote{n.start, n.duration, n.pitch});
+        const auto sv = separateSep1(v);
+        EXPECT(sv.size() == 2 && sv[0].name == "GAP.1" && sv[1].name == "GAP.3", "rank gap: voice checker lines named GAP.1, GAP.3");
+    }
 }
 
 // Melody, a chord track overlapping by 120 ticks, bass; V7 -> I phrase end at 1920 (C major).

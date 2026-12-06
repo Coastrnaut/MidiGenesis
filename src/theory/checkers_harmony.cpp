@@ -286,7 +286,8 @@ Separated separateVoices(const Composition& c, const CadenceOptions& o) {
     s.v.declared = base.declared;
     s.v.sep1 = true;
     for (auto i : base.order) {
-        const auto lines = sep1Lines(c.tracks[i]);
+        std::vector<int> ranks;
+        const auto lines = sep1Lines(c.tracks[i], &ranks);
         if (lines.empty()) {
             s.v.order.push_back(i);
             s.v.source.push_back(i);
@@ -296,7 +297,7 @@ Separated separateVoices(const Composition& c, const CadenceOptions& o) {
         s.v.separated.push_back(static_cast<int>(i));
         for (std::size_t k = 0; k < lines.size(); ++k) {
             Track t = c.tracks[i];
-            t.name = c.tracks[i].name + "." + std::to_string(k + 1);
+            t.name = c.tracks[i].name + "." + std::to_string(ranks[k]);
             t.notes.clear();
             const auto& idx = lines[k];
             for (std::size_t q = 0; q < idx.size(); ++q) {
@@ -341,7 +342,7 @@ std::optional<Tick> snapOnsetPre1(Tick t, int ppq) {
     return best;
 }
 
-std::vector<std::vector<std::size_t>> sep1Lines(const Track& t) {
+std::vector<std::vector<std::size_t>> sep1Lines(const Track& t, std::vector<int>* ranks) {
     std::vector<std::size_t> pos;  // positive-duration notes, note-list order
     for (std::size_t i = 0; i < t.notes.size(); ++i)
         if (t.notes[i].duration > 0) pos.push_back(i);
@@ -369,6 +370,7 @@ std::vector<std::vector<std::size_t>> sep1Lines(const Track& t) {
     for (auto& [k, idx] : lines) {
         std::stable_sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) { return t.notes[a].start < t.notes[b].start; });
         out.push_back(std::move(idx));
+        if (ranks) ranks->push_back(k);
     }
     return out;
 }

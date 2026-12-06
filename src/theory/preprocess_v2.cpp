@@ -18,28 +18,28 @@ bool hasOverlaps(const std::vector<VoiceNote>& notes) {
     return false;
 }
 
+// One shared sep/1 rule (MG-890 FR-020): the line assignment is sep1Lines of the cadence checker (checkers_harmony.h).
 std::vector<PassageVoice> separateSep1(const PassageVoice& voice) {
     const auto& ns = voice.notes;
     if (!hasOverlaps(ns)) return {voice};
-    std::map<int, std::vector<VoiceNote>> lines;
-    for (std::size_t i = 0; i < ns.size(); ++i) {
-        std::vector<std::size_t> sounding;
-        for (std::size_t j = 0; j < ns.size(); ++j)
-            if (ns[j].onset <= ns[i].onset && ns[i].onset < ns[j].end()) sounding.push_back(j);
-        std::stable_sort(sounding.begin(), sounding.end(),
-                         [&](std::size_t a, std::size_t b) { return ns[a].pitch > ns[b].pitch; });
-        const auto rank = std::find(sounding.begin(), sounding.end(), i) - sounding.begin();
-        lines[static_cast<int>(rank) + 1].push_back(ns[i]);
+    Track t;
+    for (const auto& n : ns) {
+        Note m;
+        m.start = n.onset;
+        m.duration = n.duration;
+        m.pitch = n.pitch;
+        t.notes.push_back(m);
     }
     std::vector<PassageVoice> out;
-    for (auto& [k, line] : lines) {
-        std::stable_sort(line.begin(), line.end(), [](const VoiceNote& a, const VoiceNote& b) {
-            return std::tie(a.onset, a.duration, a.pitch) < std::tie(b.onset, b.duration, b.pitch);
-        });
+    std::vector<int> ranks;
+    const auto lines = sep1Lines(t, &ranks);
+    for (std::size_t k = 0; k < lines.size(); ++k) {
+        std::vector<VoiceNote> line;
+        for (auto i : lines[k]) line.push_back(ns[i]);
         for (std::size_t i = 0; i + 1 < line.size(); ++i)
             line[i].duration = std::min(line[i].duration, line[i + 1].onset - line[i].onset);
         PassageVoice v;
-        v.name = voice.name + "." + std::to_string(k);
+        v.name = voice.name + "." + std::to_string(ranks[k]);
         v.track = voice.track;
         v.low = voice.low;
         v.high = voice.high;

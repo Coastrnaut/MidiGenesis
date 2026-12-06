@@ -68,7 +68,9 @@ inline constexpr const char* kVoiceSeparationSep1 = "sep/1";
 // earlier in the note list). Returns, per line k = 1..K, the note indexes of that line in onset order (ties by note
 // list order); inside a line each note ends at min(its end, the next onset in the line). Empty when no two
 // positive-duration notes of the track overlap (the track is not separated). Zero-duration notes are in no line.
-std::vector<std::vector<std::size_t>> sep1Lines(const Track& t);
+// `ranks`, when given, receives each returned line's pitch rank k (the line's name suffix; a rank no note takes is
+// skipped, so ranks can have gaps, as V7 names a line by its rank).
+std::vector<std::vector<std::size_t>> sep1Lines(const Track& t, std::vector<int>* ranks = nullptr);
 
 struct CadenceOptions {
     std::optional<std::vector<Tick>> phraseEnds;
