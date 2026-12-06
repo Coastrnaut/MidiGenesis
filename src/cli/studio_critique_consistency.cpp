@@ -114,7 +114,7 @@ CatalogInfo consistencyCatalog() {
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
     c.output = schemaOf(R"J({"type": "object", "required": ["schema", "outcome", "seeds", "threshold", "precision", "metrics", "repeat_identity", "pairs", "totals", "mock", "note", "basis"],
         "properties": {"schema": {"type": "string", "enum": ["mg.critique.consistency/1"]}, "outcome": {"type": "string", "enum": ["measured"]},
-        "seeds": {"type": "array"}, "threshold": {"type": "number"}, "precision": {"type": "number"}, "metrics": {"type": "array"},
+        "seeds": {"type": "array", "items": {"type": "integer"}}, "threshold": {"type": "number"}, "precision": {"type": "number"}, "metrics": {"type": "array", "items": {"type": "string"}},
         "repeat_identity": {"type": "object"}, "pairs": {"type": "array", "items": {"type": "object"}}, "totals": {"type": "object"},
         "mock": {"type": "object"}, "note": {"type": "string"}, "basis": {"type": "string"}}})J");
     c.outcomes = {"measured"};

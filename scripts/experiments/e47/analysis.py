@@ -50,7 +50,7 @@ def rate(k, n):
     return {"k": k, "n": n, "rate": k / n if n else None, "ci": [lo, hi]}
 
 
-def mde(diffs):
+def wilcoxon_mde(diffs):
     """Standardised one-sided shift detectable with 80% power at alpha 0.05 (Wilcoxon ARE 3/pi), and in recall points."""
     n = len(diffs)
     if n < 2:
@@ -134,7 +134,7 @@ def scored_result(ctx):
         test, p_raw = "wilcoxon_signed_rank_exact", t["p_greater"]
     hl = stats.hodges_lehmann(diffs, resamples=RESAMPLES, seed=BOOT_SEED)
     shift, (lo, hi) = hl["estimate"], hl["interval"]
-    m, m_unit = mde(diffs)
+    m, m_unit = wilcoxon_mde(diffs)
     if p_raw < ALPHA and shift > 0:
         outcome = "support"
     elif shift < 0 and hi == hi and hi < 0:

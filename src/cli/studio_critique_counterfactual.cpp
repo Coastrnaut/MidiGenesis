@@ -83,7 +83,7 @@ CatalogInfo counterfactualCatalog() {
         "properties": {"schema": {"type": "string", "enum": ["mg.critique.counterfactual/1"]},
         "outcome": {"type": "string", "enum": ["scored", "incomplete"]}, "song": {"type": "string"}, "seed": {"type": "integer"},
         "song_bars": {"type": "integer"}, "fault_list_version": {"type": "integer"}, "mapping_sha256": {"type": "string"},
-        "classes": {"type": "array"}, "sizes": {"type": "array"}, "arms": {"type": "array"},
+        "classes": {"type": "array", "items": {"type": "string"}}, "sizes": {"type": "array", "items": {"type": "integer"}}, "arms": {"type": "array", "items": {"type": "string"}},
         "pairs": {"type": "array", "items": {"type": "object"}}, "summaries": {"type": "array", "items": {"type": "object"}},
         "cost_usd": {"type": "number"}, "basis": {"type": "string"}}})J");
     c.outcomes = {"scored", "incomplete"};
