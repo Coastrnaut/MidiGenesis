@@ -10,6 +10,14 @@
 
 **Ledger scope**: Fingerprint and motif search over all voices, not only the top note; near-duplicate similarity uses the same fingerprints. Acceptance: inner-voice planted motifs are found; top-voice results unchanged; `ctest --preset windows-msvc-release -R "^(core\.r6_all_voices_fingerprint|core\.r6_inner_voice_motif)"` passes. Predecessor MG-680 (R6-016, development detector over the top voice). Paper reasons informed: C18-R2, C14-R3 (moves no claim reason by itself; a shipped instrument backs nothing).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: How are the voices of one track separated? → A: By pitch rank per onset (top1..top8 and bottom1..bottom8, identical lines listed once); no stream-segregation model (FR-001). Lead decision, reversible.
+- Q: Does all-voices mode replace the default top-voice behaviour of fingerprints and batch diversity? → A: No. `top` stays the default and unchanged; `all` is opt-in (FR-006..FR-008).
+- Q: Does this feature add a CLI or MCP command or contact a provider? → A: No command (MG-720 and MG-703 expose it later); offline only, zero outbound connections, 0 USD (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find a motif wherever it sounds, including inner and bass voices (Priority: P1)
