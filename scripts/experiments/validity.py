@@ -6,6 +6,8 @@
     python -I scripts/experiments/validity.py theory check [--self-test]   (CTest governance.r6_theory_fixtures_manifest)
     python -I scripts/experiments/validity.py theory check-definitions [--self-test]
                                                                             (CTest governance.r6_theory_definitions_frozen)
+    python -I scripts/experiments/validity.py theory write-v2              (authoring: version 2 set, MG-874)
+    python -I scripts/experiments/validity.py theory check-v2 [--self-test] (CTest governance.r6_theory_definitions_v2)
     python -I scripts/experiments/validity.py paraphrase write | check-set | check-targets | check-typology [--self-test]
         (MG-713: deterministic brief paraphrases; CTests governance.r6_paraphrase_set|targets|typology)
 
@@ -2039,6 +2041,404 @@ def check_definitions(self_test):
     return 0
 
 
+# ---------------------------------------------------------------- version 2 (MG-874)
+# Definitions version 2 is a delta on the frozen version 1 (theory-definitions-v2.md, change log C1-C13). The version 2
+# fixture set is built from the committed version 1 development files (read only) plus the new passages below.
+
+V2_DEFINITIONS = "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md"
+V2_FIXTURES = "tests/r6/theory/fixtures-v2"
+V1_DEFINITIONS_SHA = "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8"
+V1_MANIFEST_SHA = "970ddce905b75e92d78b0433014241fe49676b4934d6c3542c6f7d80776df1b5"
+DISPOSITIONS = "docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md"
+CHANGES = ["C%d" % i for i in range(1, 14)]
+V2_RULES = RULES + ["vl.dim_to_perfect_fifth"]
+VL_FAMILY = [r for r in RULES if r.startswith("vl.")]
+NA_ORDER = ["no_upper_pair", "no_chord_map", "no_key", "no_phrase_end"]
+# every finding deferred to MG-874 (MG-725 red team numbers, then the feature-level ids) needs a version 2 row
+DEFERRED = ["MG-725 #3", "MG-725 #4", "MG-725 #5", "MG-725 #10", "MG-725 #11", "MG-725 #13", "MG-725 #18",
+            "MG-725 #22", "MG-742 B1", "MG-742 M4", "MG-742 P-RD1", "MG-753 M5", "MG-753 m1", "MG-753 m3a",
+            "MG-728 B4", "MG-728 M2"]
+
+
+def not_applicable(doc, rules):
+    """V1: rule-level not-applicable reasons, the first of NA_ORDER that applies."""
+    out = {}
+    for r in rules:
+        reasons = []
+        if r == "vl.spacing_upper" and len(doc["voices"]) < 3:
+            reasons.append("no_upper_pair")
+        if r in ("vl.unresolved_leading_tone", "vl.unresolved_seventh", "cad.type"):
+            if not doc.get("chords"):
+                reasons.append("no_chord_map")
+            if not doc.get("key"):
+                reasons.append("no_key")
+        if r == "cad.type" and not doc.get("phrase_ends"):
+            reasons.append("no_phrase_end")
+        if reasons:
+            out[r] = sorted(reasons, key=NA_ORDER.index)[0]
+    return out
+
+
+def family(pid):
+    section = int("".join(ch for ch in pid.split("-")[1] if ch.isdigit()))
+    return VL_FAMILY if 3 <= section <= 10 else ["cad.type"] if section == 11 else ["key.estimate"]
+
+
+def v2_label(lab, base_bytes, defs2, changes):
+    out = dict(lab, schema="mg.theory.fixture_label/2", definitions_version=2, definitions_sha256=defs2,
+               base_label_sha256=sha256(base_bytes), changes=changes,
+               files={"notes": lab["files"]["notes"], "mgl": None, "smf": None},
+               base_files={k: (FIXTURES + "/dev/" + v if v else None) for k, v in lab["files"].items()})
+    out["expected"] = [dict(f, definitions_sha256=defs2) for f in lab["expected"]]
+    return out
+
+
+def relabelled(defs2):
+    """C2-C4: the 31 worked examples, the 108 hard negatives and the two cd.pac_appoggiatura passages."""
+    src = REPO / FIXTURES / "dev"
+    files = {}
+    for p in sorted(src.glob("*.label.json")):
+        base = p.read_bytes()
+        lab = json.loads(base)
+        pid = lab["passage_id"]
+        case = lab["kind"] == "rule" and lab["construction"]["plant"]["case"]
+        if not (lab["kind"] == "worked_example" or lab["hard_negative"] or case == "cd.pac_appoggiatura"):
+            continue
+        notes_name = lab["files"]["notes"]
+        notes = (src / notes_name).read_bytes()
+        if lab["kind"] == "worked_example":
+            doc = json.loads(notes)
+            if pid == "we-10c":  # C3: the bass the lowest voice sounds at each span onset
+                low = doc["voices"][-1]["notes"]
+                for ch in doc["chords"]:
+                    ch["bass_pc"] = next(n["pitch"] for n in low if n["tick"] <= ch["tick"] < n["tick"] + n["dur"]) % 12
+                    ch["symbol"] = ch["symbol"].split("/")[0] + "/" + NAMES[ch["bass_pc"]]
+                notes = dumps(doc)
+            out = v2_label(lab, base, defs2, ["C1", "C2"] + (["C3"] if pid == "we-10c" else []))
+            found = {f["rule_id"] for f in lab["expected"]}
+            out["expected_absent"] = [r for r in family(pid) if r not in found]
+            out["rules_not_applicable"] = not_applicable(doc, RULES)
+        elif lab["hard_negative"]:
+            out = v2_label(lab, base, defs2, ["C2"])
+            found = {f["rule_id"] for f in lab["expected"]}
+            out["expected_absent"] = [r for r in lab["expected_absent"] if r not in found]
+        else:
+            out = v2_label(lab, base, defs2, ["C4"])
+            out["case_v2"] = "cd.pac_chord_tone_top"
+        files["dev/" + notes_name] = notes
+        files["dev/" + pid + ".label.json"] = dumps(out)
+    return files
+
+
+C_MAJOR = (0, "major")
+SATB = ["S", "A", "T", "B"]
+
+
+def block_lines(rows, starts):
+    """rows: one (S, A, T, B) tuple per chord onset in `starts` (last row lasts to the end of bar 2); a pitch of None
+    continues the previous note; returns the four note lines."""
+    ends = list(starts[1:]) + [2 * BAR]
+    lines = [[] for _ in rows[0]]
+    for row, t, e in zip(rows, starts, ends):
+        for v, p in enumerate(row):
+            if p is None:
+                n = lines[v][-1]
+                lines[v][-1] = (n[0], e - n[0], n[2])
+            else:
+                lines[v].append((t, e - t, p))
+    return lines
+
+
+# New passages (V4-V12): names, note lines [(tick, dur, pitch)], chord spans (tick, dur, roman[, bass]), phrase ends,
+# scored rules, expected findings (rule, voices, tick, subtype, evidence), hard-negative name, changes, texture.
+NEW_PASSAGES = {
+    "cd.pac_appoggiatura_nct": dict(
+        names=SATB, lines=[[(0, 960, 72), (960, 960, 71), (1920, 240, 74), (2160, 1680, 72)],
+                           [(0, 960, 64), (960, 960, 62), (1920, 1920, 64)],
+                           [(0, 960, 55), (960, 960, 55), (1920, 1920, 55)],
+                           [(0, 960, 48), (960, 960, 43), (1920, 1920, 48)]],
+        chords=[(0, 960, "I"), (960, 960, "V"), (1920, 1920, "I")], ends=[1920],
+        scored=["cad.type", "vl.unresolved_leading_tone"],
+        expected=[("cad.type", ["S", "B"], 1920, "PAC", {"iac_reason": [], "none_reason": None, "top": 72})],
+        hn=None, changes=["C4", "C8"], texture="chorale"),
+    "lt.tied_into_i": dict(
+        names=SATB, lines=block_lines([(71, 64, 55, 52), (None, 62, 55, 43), (67, 64, 55, 48)], [0, 960, 1920]),
+        chords=[(0, 960, "iii"), (960, 960, "V"), (1920, 1920, "I")], ends=[],
+        scored=["vl.unresolved_leading_tone"],
+        expected=[("vl.unresolved_leading_tone", ["S"], 0, None, {"leading_tone": 71, "resolution": 67})],
+        hn=None, changes=["C5"], texture="chorale"),
+    "sv.prepared_unresolved": dict(
+        names=SATB, lines=block_lines([(74, 65, 57, 50), (None, None, 55, 43), (72, 67, 55, 48)], [0, 960, 1920]),
+        chords=[(0, 960, "ii"), (960, 960, "V7"), (1920, 1920, "I")], ends=[],
+        scored=["vl.unresolved_seventh"],
+        expected=[("vl.unresolved_seventh", ["A"], 0, None, {"seventh": 65, "resolution": 67})],
+        hn=None, changes=["C5"], texture="chorale"),
+    "sv.prepared_resolved": dict(
+        names=SATB, lines=block_lines([(74, 65, 57, 50), (None, None, 55, 43), (72, 64, 55, 48)], [0, 960, 1920]),
+        chords=[(0, 960, "ii"), (960, 960, "V7"), (1920, 1920, "I")], ends=[],
+        scored=["vl.unresolved_seventh"], expected=[], hn=None, changes=["C5"], texture="chorale"),
+    "vc.crossed_whole": dict(
+        names=["U", "L"], lines=[[(0, 960, 72), (960, 960, 71), (1920, 1920, 64)],
+                                 [(0, 960, 60), (960, 960, 62), (1920, 1920, 67)]],
+        chords=[], ends=[], scored=["vl.voice_crossing"],
+        expected=[("vl.voice_crossing", ["U", "L"], 1920, None, {"persistence_ticks": 1920})],
+        hn=None, changes=["C6"], texture="two_voice"),
+    "vc.crossed_restruck": dict(
+        names=["U", "L"], lines=[[(0, 960, 72), (960, 960, 71)] + [(1920 + 480 * k, 480, 64) for k in range(4)],
+                                 [(0, 960, 60), (960, 960, 62)] + [(1920 + 480 * k, 480, 67) for k in range(4)]],
+        chords=[], ends=[], scored=["vl.voice_crossing"],
+        expected=[("vl.voice_crossing", ["U", "L"], 1920, None, {"persistence_ticks": 1920})],
+        hn=None, changes=["C6"], texture="two_voice"),
+    "hn.lt_retardation": dict(
+        names=SATB, lines=[[(0, 960, 74), (960, 1200, 71), (2160, 1680, 72)],
+                           [(0, 1920, 67), (1920, 1920, 67)], [(0, 1920, 62), (1920, 1920, 64)],
+                           [(0, 1920, 43), (1920, 1920, 48)]],
+        chords=[(0, 1920, "V"), (1920, 1920, "I")], ends=[], scored=["vl.unresolved_leading_tone"], expected=[],
+        hn="hn.lt_retardation", changes=["C8"], texture="chorale"),
+    "hn.seventh_suspended": dict(
+        names=SATB, lines=[[(0, 1920, 71), (1920, 1920, 72)], [(0, 2160, 65), (2160, 1680, 64)],
+                           [(0, 1920, 62), (1920, 1920, 60)], [(0, 1920, 43), (1920, 1920, 48)]],
+        chords=[(0, 1920, "V7"), (1920, 1920, "I")], ends=[],
+        scored=["vl.unresolved_seventh", "vl.unresolved_leading_tone"], expected=[],
+        hn="hn.seventh_suspended", changes=["C8"], texture="chorale"),
+    "lt.passing_away": dict(
+        names=SATB, lines=[[(0, 960, 71), (960, 960, 69), (1920, 1920, 67)],
+                           [(0, 1920, 62), (1920, 1920, 64)], [(0, 1920, 55), (1920, 1920, 52)],
+                           [(0, 1920, 43), (1920, 1920, 48)]],
+        chords=[(0, 1920, "V"), (1920, 1920, "I")], ends=[], scored=["vl.unresolved_leading_tone"],
+        expected=[("vl.unresolved_leading_tone", ["S"], 0, None, {"leading_tone": 71, "resolution": None})],
+        hn=None, changes=["C8"], texture="chorale"),
+    "cd.top_rest": dict(
+        names=SATB, lines=[[(0, 960, 72), (960, 480, 71)], [(0, 960, 64), (960, 960, 62), (1920, 1920, 64)],
+                           [(0, 960, 55), (960, 960, 55), (1920, 1920, 55)],
+                           [(0, 960, 48), (960, 960, 43), (1920, 1920, 48)]],
+        chords=[(0, 960, "I"), (960, 960, "V"), (1920, 1920, "I")], ends=[1920],
+        scored=["cad.type", "vl.unresolved_leading_tone"],
+        expected=[("cad.type", ["S", "B"], 1920, "IAC", {"iac_reason": ["no_top"], "none_reason": None, "top": None})],
+        hn=None, changes=["C9"], texture="chorale"),
+    "pf.crossed_pop": dict(
+        names=["M", "C1", "C2", "C3", "Bs"],
+        lines=[[(0, 960, 69), (960, 960, 79), (1920, 1920, 76)],
+               [(0, 960, 60), (960, 960, 67), (1920, 1920, 67)],
+               [(0, 960, 53), (960, 240, 74), (1200, 720, 62), (1920, 1920, 64)],
+               [(0, 960, 45), (960, 960, 62), (1920, 1920, 60)],
+               [(0, 960, 41), (960, 960, 43), (1920, 1920, 36)]],
+        chords=[(0, 960, "IV"), (960, 960, "V"), (1920, 1920, "I")], ends=[],
+        scored=["vl.parallel_fifths", "vl.voice_crossing"],
+        expected=[("vl.parallel_fifths", ["C1", "C2"], 960, None, {"intervals_semitones": [7, -7]})],
+        hn=None, changes=["C7", "C10"], texture="pop"),
+    "pf.beat_2_5": dict(
+        names=["U", "L"], lines=[[(0, 480, 72), (480, 240, 74), (720, 240, 76), (960, 960, 77), (1920, 1920, 76)],
+                                 [(0, 480, 60), (480, 240, 67), (720, 240, 69), (960, 960, 62), (1920, 1920, 60)]],
+        chords=[(0, 3840, "I")], ends=[], scored=["vl.parallel_fifths"],
+        expected=[("vl.parallel_fifths", ["U", "L"], 720, None, {"intervals_semitones": [7, 7]})],
+        hn=None, changes=["C10"], texture="two_voice"),
+    "hn.fifths_ornamented": dict(
+        names=["U", "L"], lines=[[(0, 480, 74), (480, 480, 76), (960, 960, 77), (1920, 1920, 76)],
+                                 [(0, 240, 67), (240, 240, 65), (480, 480, 69), (960, 960, 62), (1920, 1920, 60)]],
+        chords=[], ends=[], scored=["vl.parallel_fifths"], expected=[], hn="hn.fifths_ornamented",
+        changes=["C10"], texture="two_voice"),
+    "multi.octaves_and_fifths": dict(
+        names=SATB, lines=block_lines([(72, 67, 60, 48), (74, 72, 65, 50), (71, 67, 62, 43), (72, 64, 60, 48)],
+                                      [0, 960, 1920, 2880]),
+        chords=[(0, 960, "I"), (960, 960, "ii"), (1920, 960, "V"), (2880, 960, "I")], ends=[],
+        scored=["vl.parallel_fifths", "vl.parallel_octaves_unisons"],
+        expected=[("vl.parallel_octaves_unisons", ["S", "B"], 960, None, {"intervals_semitones": [24, 24]}),
+                  ("vl.parallel_fifths", ["A", "T"], 960, None, {"intervals_semitones": [7, 7]})],
+        hn=None, changes=["C10"], texture="chorale"),
+    "dp.similar": dict(
+        names=["U", "L"], lines=[[(0, 960, 77), (960, 960, 79), (1920, 1920, 76)],
+                                 [(0, 960, 71), (960, 960, 72), (1920, 1920, 72)]],
+        chords=[], ends=[], scored=["vl.dim_to_perfect_fifth"],
+        expected=[("vl.dim_to_perfect_fifth", ["U", "L"], 960, None, {"intervals_semitones": [6, 7]})],
+        hn=None, changes=["C11"], texture="two_voice"),
+    "hn.dp_contrary": dict(
+        names=["U", "L"], lines=[[(0, 960, 77), (960, 960, 79), (1920, 1920, 76)],
+                                 [(0, 960, 71), (960, 960, 60), (1920, 1920, 60)]],
+        chords=[], ends=[], scored=["vl.dim_to_perfect_fifth"], expected=[], hn="hn.dp_contrary",
+        changes=["C11"], texture="two_voice"),
+    "sp.rest_in_run": dict(
+        names=SATB, lines=[[(0, 3840, 79)], [(0, 960, 64), (1920, 1920, 64)], [(0, 3840, 55)], [(0, 3840, 48)]],
+        chords=[(0, 3840, "I")], ends=[], scored=["vl.spacing_upper"],
+        expected=[("vl.spacing_upper", ["S", "A"], 0, None, {"run": [0, 1920]})],
+        hn=None, changes=["C12"], texture="chorale"),
+}
+SEVERITY_V2 = {"cad.type": "info"}
+
+
+def new_passage(pid, spec, defs2):
+    voices = [{"name": n, "rank": r, "profile": "example.open", "range": list(PROFILES["example.open"]),
+               "notes": [{"tick": t, "dur": d, "pitch": p} for t, d, p in line]}
+              for r, (n, line) in enumerate(zip(spec["names"], spec["lines"]))]
+    chs = [dict(chord(C_MAJOR, c[2], c[3] if len(c) > 3 else "root"), tick=c[0], dur=c[1]) for c in spec["chords"]]
+    doc = {"schema": "mg.theory.notes/1", "passage_id": pid, "ppq": PPQ, "meter": [4, 4], "bars": 2,
+           "voices": voices, "chords": chs, "phrase_ends": spec["ends"], "key": {"tonic_pc": 0, "mode": "major"}}
+    index = {n: i for i, n in enumerate(spec["names"])}
+    expected = []
+    for rule, vs, tick, sub, ev in spec["expected"]:
+        f = finding(rule, vs, [index[v] for v in vs], tick, sub, dict(ev, key={"tonic_pc": 0, "mode": "major"}),
+                    defs=defs2)
+        f["severity"] = SEVERITY_V2.get(rule, "warning")
+        expected.append(f)
+    found = {f["rule_id"] for f in expected}
+    label = {"schema": "mg.theory.fixture_label/2", "definitions_version": 2, "definitions_sha256": defs2,
+             "passage_id": pid, "kind": "rule", "split": "dev", "texture": spec["texture"], "length_bars": 2,
+             "construction_key": {"tonic_pc": 0, "mode": "major"}, "seed": None, "derived_from_existing_piece": False,
+             "construction": {"source": V2_DEFINITIONS, "changes": spec["changes"]}, "changes": spec["changes"],
+             "hard_negative": spec["hn"], "scored_rules": spec["scored"], "expected": expected,
+             "expected_absent": [r for r in spec["scored"] if r not in found],
+             "rules_not_applicable": not_applicable(doc, V2_RULES),
+             "files": {"notes": pid + ".notes.json", "mgl": None, "smf": None}}
+    return {"dev/%s.notes.json" % pid: dumps(doc), "dev/%s.label.json" % pid: dumps(label)}
+
+
+def build_v2():
+    """Every version 2 fixture file (relative to V2_FIXTURES), the manifest included, from committed inputs only."""
+    defs2 = sha256((REPO / V2_DEFINITIONS).read_bytes())
+    files = relabelled(defs2)
+    for pid, spec in NEW_PASSAGES.items():
+        files.update(new_passage(pid, spec, defs2))
+    hashes = {p: sha256(b) for p, b in sorted(files.items())}
+    labels = [json.loads(b) for p, b in files.items() if p.endswith(".label.json")]
+    manifest = {"schema": "mg.theory.fixture_manifest/2",
+                "definitions": {"v1": {"path": DEFINITIONS, "sha256": V1_DEFINITIONS_SHA},
+                                "v2": {"path": V2_DEFINITIONS, "sha256": defs2}},
+                "base_manifest_sha256": V1_MANIFEST_SHA,
+                "generator": {"path": GENERATOR, "action": "theory write-v2"},
+                "files": hashes, "set_sha256": set_hash(hashes),
+                "counts": {"labels": len(labels), "notes": sum(p.endswith(".notes.json") for p in files),
+                           "relabelled": sum("base_label_sha256" in lab for lab in labels),
+                           "notes_corrected": 1, "new_passages": len(NEW_PASSAGES)}}
+    files["manifest.json"] = (json.dumps(manifest, sort_keys=True, indent=1) + "\n").encode("ascii")
+    return files
+
+
+def write_v2():
+    target = REPO / V2_FIXTURES
+    if target.exists():
+        for p in sorted(target.rglob("*"), reverse=True):
+            p.unlink() if p.is_file() else p.rmdir()
+    files = build_v2()
+    write_files(target, files)
+    print("wrote %d files under %s" % (len(files), V2_FIXTURES))
+
+
+def change_log(text):
+    """{C id: section} from the change-log table of the version 2 definitions."""
+    out = {}
+    for line in text.split("\n"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 5 and cells[0] in CHANGES:
+            out[cells[0]] = cells[2]
+    return out
+
+
+def label_invariants(path, lab):
+    probs = []
+    rules = {f["rule_id"] for f in lab["expected"]}
+    both = rules & set(lab["expected_absent"])
+    if both:
+        probs.append("rule in both expected and expected_absent: %s %s" % (path, sorted(both)))
+    if (lab["kind"] == "worked_example" or lab["hard_negative"]) and not (lab["expected"] or lab["expected_absent"]):
+        probs.append("empty expected and expected_absent: " + path)
+    return probs
+
+
+def v2_problems(text2, defs2_actual, files, committed, dispositions, v1_defs, v1_manifest):
+    probs = []
+    if v1_defs != V1_DEFINITIONS_SHA:
+        probs.append("version 1 definitions changed")
+    if v1_manifest != V1_MANIFEST_SHA:
+        probs.append("version 1 manifest changed")
+    if V1_DEFINITIONS_SHA not in text2:
+        probs.append("version 2 does not record the version 1 sha256 as its base")
+    log = change_log(text2)
+    for c in CHANGES:
+        if c not in log:
+            probs.append("change-log entry missing: " + c)
+        elif "\n## %s." % log[c] not in text2:
+            probs.append("change-log section missing: %s -> %s" % (c, log[c]))
+    if "`no_upper_pair`" not in text2:
+        probs.append("not-applicable reason not named: no_upper_pair")
+    man = json.loads(committed.get("manifest.json", b"{}"))
+    if man.get("definitions", {}).get("v2", {}).get("sha256") != defs2_actual:
+        probs.append("version 2 definitions sha256 differs from the version 2 manifest")
+    for name in sorted(set(files) | set(committed)):
+        if name not in committed:
+            probs.append("missing version 2 file: " + name)
+        elif name not in files:
+            probs.append("unlisted version 2 file: " + name)
+        elif files[name] != committed[name]:
+            probs.append("version 2 file differs from its regeneration: " + name)
+    for name, h in man.get("files", {}).items():
+        if name in committed and sha256(committed[name]) != h:
+            probs.append("version 2 file differs from its manifest sha256: " + name)
+    labels = {p: json.loads(b) for p, b in committed.items() if p.endswith(".label.json")}
+    for p, lab in sorted(labels.items()):
+        probs += label_invariants(p, lab)
+    pids = {lab["passage_id"] for lab in labels.values()}
+    for pid, spec in NEW_PASSAGES.items():
+        if pid not in pids or "dev/%s.notes.json" % pid not in committed:
+            probs.append("change-log fixture missing: " + pid)
+    for line in text2.split("\n"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 5 and cells[0] in CHANGES:
+            for fx in cells[3].split("`")[1::2]:
+                if fx in NEW_PASSAGES and fx not in pids:
+                    probs.append("change-log fixture missing: %s (%s)" % (fx, cells[0]))
+    rows = [ln for ln in dispositions.split("\n") if ln.startswith("| ") and "theory-definitions-v2.md" in ln]
+    for d in DEFERRED:
+        if not any(ln.startswith("| %s |" % d) for ln in rows):
+            probs.append("no version 2 disposition row for " + d)
+    return probs
+
+
+def check_v2(self_test):
+    v2 = REPO / V2_DEFINITIONS
+    if not v2.exists():
+        print("FAIL version 2 definitions missing: " + V2_DEFINITIONS)
+        print("theory definitions v2: FAIL (1)")
+        return 1
+    data2 = v2.read_bytes()
+    text2 = data2.decode("utf-8")
+    root = REPO / V2_FIXTURES
+    committed = {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()} \
+        if root.exists() else {}
+    files = build_v2()
+    disp = (REPO / DISPOSITIONS).read_text(encoding="utf-8")
+    v1d = sha256((REPO / DEFINITIONS).read_bytes())
+    v1m = sha256((REPO / FIXTURES / "manifest.json").read_bytes())
+    probs = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m)
+    if self_test:
+        some_label = next(p for p in sorted(committed) if p.startswith("dev/hn.cadence"))
+
+        def both_lists(c):
+            lab = json.loads(c[some_label])
+            lab["expected_absent"] = sorted(set(lab["expected_absent"]) | {"cad.type"})
+            return dict(c, **{some_label: dumps(lab)})
+        cases = [("one changed byte", data2[:-2] + bytes([data2[-2] ^ 1]) + data2[-1:], committed,
+                  "version 2 definitions sha256 differs"),
+                 ("removed change-log entry", "\n".join(ln for ln in text2.split("\n") if not ln.startswith("| C11 |"))
+                  .encode("utf-8"), committed, "change-log entry missing: C11"),
+                 ("no_upper_pair removed", text2.replace("`no_upper_pair`", "`no_pair`").encode("utf-8"), committed,
+                  "not-applicable reason not named: no_upper_pair"),
+                 ("rule in both lists", data2, both_lists(committed), "rule in both expected and expected_absent")]
+        for name, d2, c2, needle in cases:
+            got = v2_problems(d2.decode("utf-8", "replace"), sha256(d2), files, c2, disp, v1d, v1m)
+            if not any(needle in g for g in got):
+                probs.append("self-test %s: expected '%s', got %s" % (name, needle, got[:3]))
+        got = v2_problems(text2, sha256(data2), files, committed, disp, "0" * 64, v1m)
+        if not any("version 1 definitions changed" in g for g in got):
+            probs.append("self-test version 1 changed: not reported")
+    for p in probs[:200]:
+        print("FAIL " + p)
+    if probs:
+        print("theory definitions v2: FAIL (%d)" % len(probs))
+        return 1
+    print("theory definitions v2: OK (%s)" % sha256(data2))
+    return 0
+
+
 # ---------------------------------------------------------------- command line
 
 # ---------------------------------------------------------------- MG-713 (R6-141): deterministic brief paraphrases
@@ -2429,7 +2829,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="area", required=True)
     th = sub.add_parser("theory")
-    th.add_argument("action", choices=["generate", "write-manifest", "check", "check-definitions"])
+    th.add_argument("action", choices=["generate", "write-manifest", "check", "check-definitions", "write-v2",
+                                       "check-v2"])
     th.add_argument("--split", choices=["dev", "test"])
     th.add_argument("--out")
     th.add_argument("--self-test", action="store_true")
@@ -2441,6 +2842,11 @@ def main(argv=None):
         return paraphrase_main(a.action, a.self_test)
     if a.action == "check-definitions":
         return check_definitions(a.self_test)
+    if a.action == "check-v2":
+        return check_v2(a.self_test)
+    if a.action == "write-v2":
+        write_v2()
+        return 0
     defs = definitions_sha()
     if a.action == "generate":
         if not (a.split and a.out):

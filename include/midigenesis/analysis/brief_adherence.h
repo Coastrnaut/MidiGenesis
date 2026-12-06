@@ -101,4 +101,30 @@ Result<InstrumentPlan> instrumentPlanFromMgl(std::string_view text);
 // Errors: adherence.bad_request (the wrapped structure check refuses the plan's sections).
 Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const InstrumentPlan& plan, const Composition& score);
 
+// The instrument's `score_vs_plan` part with the brief targets standing in for the plan (plan = brief, realised =
+// score): the per-field verdicts of a song against a brief. Used by the MG-674 re-check and the MG-678 form check.
+Result<Json> scoreVsTargets(const AdherenceTargets& brief, const Composition& score);
+
+// ---------------- MG-678 (R6-045) requested-form completion check ----------------
+// After a plan ended normally (stated by the caller, not inferred), the delivered song is compared with the brief on
+// sections (count and bars per section), length (within one bar) and tempo (within 0.5 BPM) through the instrument's
+// rules. Field status: delivered | missing | not_stated (the brief does not state it; never makes the form
+// incomplete). Result status: complete | incomplete | not_checked (the plan did not end normally; carries the stop
+// reason; never complete). Fields in order sections, length, tempo.
+struct FormField {
+    std::string field;
+    std::string status;
+    std::string requested;
+    std::string delivered;
+};
+struct RequestedForm {
+    std::string status;
+    std::string stopReason;
+    std::vector<FormField> fields;
+    std::vector<std::string> missing() const;
+    Json toJson() const;  // {"status", "stop_reason", "fields": [{"field", "status", "requested", "delivered"}]}
+};
+Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally,
+                                         std::string stopReason = {});
+
 }  // namespace mg::analysis
