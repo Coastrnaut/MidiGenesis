@@ -48,11 +48,11 @@ class Sim:
     """A simulated studio CLI: answers the catalog and every provider request per the contract, with planted faults."""
 
     def __init__(self, mod, tmp, commands=(PROVIDER_CMD,), label=None, resend=False, state=None, drop_key=None,
-                 flaky=None, crash=None):
+                 flaky=None, crash=None, form=None):
         self.mod, self.root, self.out_dir = mod, tmp, tmp / "out"
         self.bin_dirs = {"release": tmp}
         self.commands, self.label, self.resend, self.state = list(commands), label, resend, state
-        self.drop_key, self.flaky, self.crash = drop_key, flaky, crash
+        self.drop_key, self.flaky, self.crash, self.form = drop_key, flaky, crash, form
         self.calls, self.seen, self.excluded, self.checks = [], {}, [], []
         (tmp / "tests/fixtures/r6/main/songs").mkdir(parents=True, exist_ok=True)
         (tmp / "tests/fixtures/r6/main/songs/main-01.mgl").write_text("MGL 1\n", encoding="utf-8")
@@ -90,6 +90,8 @@ class Sim:
         if self.flaky == cell and n == 5:
             res["provider_calls"] = 3
         code = 0 if res["terminal_state"] == "ok" else 10
+        if self.form is not None and ok:
+            res["form_check"] = self.form.get(cell, True)
         if self.drop_key and fault == "refusal":
             res.pop(self.drop_key)
         return code, {"ok": code == 0, "result": {"run": res}}
@@ -138,6 +140,11 @@ def main(argv=None) -> int:
     c.expect(all(r["label"] == "mock" for r in pr["by_cell"]), "FR-007 every observation labelled mock")
     c.expect(res["secondary"]["budget_reserved"] == {"observed_cells": 21, "nonzero": 0}, "budget left reserved")
     c.expect(res["secondary"]["rt_c12_2"].startswith("not observable"), "RT-C12-2 stated as not observable")
+
+    res, _ = run(form={"rate_limited|resilient": False})  # RT-C12-2 when observable: 1 of 2 normally ended fails
+    c.expect(res["outcome"] == "support" and res["secondary"]["rt_c12_2"] == {
+        "normally_ended": 2, "form_check_failed": 1, "share": 0.5, "verdict": "upheld"},
+        f"RT-C12-2 share and verdict: {res['secondary']['rt_c12_2']}")
 
     for kw, word in (({"label": "timeout|none"}, "label"), ({"resend": True}, "resend"),
                      ({"state": "refusal|resilient"}, "state")):  # AC2

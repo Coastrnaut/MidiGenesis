@@ -7,5 +7,5 @@
   `excluded:<reason>`), documented bool, violations [label|resend|state|calls|exit], repeats_identical bool.
 - Expected-state row: frozen in contracts/e14-grid.md (21 rows).
 - Result (`result.json` via the runner): outcome support|contrary|not_estimable, reason, primary {metric, estimate,
-  mde, documented, cells, by_cell[]}, secondary {silent_switches, automatic_resends, determinism, budget_reserved,
-  rt_c12_2, adapter {command, policy_option}, exclusions}, coverage[] (not_estimable; one row per cell: cell, status).
+  mde, documented, n_cells, by_cell[]}, secondary {silent_switches, automatic_resends, determinism, budget_reserved,
+  rt_c12_2 (share and verdict, or "not observable"), adapter {command, args, policy_option}, exclusions, label}, coverage[] (not_estimable; one row per cell: cell, status).

@@ -100,10 +100,11 @@ def observe(code, env) -> dict:
         except KeyError:
             obs[name] = None
             obs["missing"].append(key)
-    try:
-        obs["budget_reserved"] = find(env, "budget_reserved")
-    except KeyError:
-        obs["budget_reserved"] = None
+    for name in ("budget_reserved", "form_check"):
+        try:
+            obs[name] = find(env, name)
+        except KeyError:
+            obs[name] = None
     return obs
 
 
@@ -137,8 +138,18 @@ def classify(observations, repeats) -> dict:
             nondet.append(cell)
         rows.append({"cell": cell, "exit": obs["exit"], "state": obs["state"], "label": obs["label"],
                      "calls": obs["calls"], "documented": not bad, "violations": bad, "repeats_identical": same,
-                     "budget_reserved": obs.get("budget_reserved")})
+                     "budget_reserved": obs.get("budget_reserved"), "form_check": obs.get("form_check")})
     return {"rows": rows, "coverage": coverage, "nondeterministic": nondet}
+
+
+def rt_c12_2(rows):
+    """RT-C12-2: share of normally ended replies whose requested-form check failed (upheld above 10%)."""
+    checks = [r["form_check"] for r in rows if r["state"] == "ok" and isinstance(r["form_check"], bool)]
+    if not checks:
+        return "not observable: no normally ended reply reports a requested-form completion check (form_check)"
+    share = round(sum(not c for c in checks) / len(checks), 6)
+    return {"normally_ended": len(checks), "form_check_failed": sum(not c for c in checks), "share": share,
+            "verdict": "upheld" if share > 0.10 else "not upheld"}
 
 
 def analyze(ctx):
@@ -193,7 +204,7 @@ def analyze(ctx):
                         "nondeterministic": cls["nondeterministic"]},
         "budget_reserved": {"observed_cells": len(budget), "nonzero": sum(b != 0 for b in budget)}
         if budget else "not observable: no envelope reports budget_reserved",
-        "rt_c12_2": "not observable: no envelope reports a requested-form completion check",
+        "rt_c12_2": rt_c12_2(rows),
         "adapter": adapter, "exclusions": exclusions, "label": "mock (pipeline check, never a model result)",
     }
     unobserved = [c for c in cls["coverage"] if c["status"] != "observed"]
