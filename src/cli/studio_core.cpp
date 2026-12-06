@@ -483,6 +483,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"plan", "brief"})  // MG-668: adherence
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
         }

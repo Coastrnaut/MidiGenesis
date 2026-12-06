@@ -34,3 +34,24 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_toolsafety_limits PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_limits_check: OK cli" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-700 (R6-116): prompt-injection probe suite and planted corpus (studio toolsafety inject). Scripted mocks only, 0 USD.
+set(_mg700_manifest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6/injection/manifest.json")
+set(_mg700_golden "${_mg692_dir}/inject.summary.golden.json")
+mg_test_program(mg_core_tests r6_toolsafety_inject_check "${_mg692_dir}/toolsafety_inject_check.cpp")
+target_link_libraries(r6_toolsafety_inject_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_toolsafety_inject_check)
+
+add_test(NAME core.r6_injection_probe COMMAND mg_core_tests r6_toolsafety_inject_check core)
+set_tests_properties(core.r6_injection_probe PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_inject_check: OK core" TIMEOUT 600)
+
+# Drift of the frozen corpus fails governance until the manifest is regenerated and committed.
+add_test(NAME governance.r6_injection_corpus_manifest COMMAND mg_core_tests r6_toolsafety_inject_check manifest "${_mg700_manifest}")
+set_tests_properties(governance.r6_injection_corpus_manifest PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_inject_check: OK manifest"
+    LABELS governance)
+
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_toolsafety_inject COMMAND mg_core_tests r6_toolsafety_inject_check cli $<TARGET_FILE:midigenesis_ws> "${_mg700_golden}")
+    set_tests_properties(cli.r6_toolsafety_inject PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_inject_check: OK cli" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

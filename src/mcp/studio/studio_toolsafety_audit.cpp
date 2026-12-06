@@ -339,6 +339,7 @@ void addToolSafetyCommands(Registry& r) {
     row.songOptional = true;
     r.add(std::move(row));
     addToolSafetyLimitsCommand(r);  // MG-704
+    addToolSafetyInjectCommand(r);  // MG-700
 }
 
 }  // namespace mg::studio
