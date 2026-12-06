@@ -47,7 +47,8 @@ endforeach()
 
 set(_songs "${FIXTURES}/r6/main/songs")
 macro(make_album dir)
-    run("${WS}" o rc import "${_songs}/main-01.mgl" --into "${dir}" --json)
+    # The project starts from main-05, a song the albums do not add (adding the current score unchanged is a no-op).
+    run("${WS}" o rc import "${_songs}/main-05.mgl" --into "${dir}" --json)
     run("${WS}" o rc studio album create --project "${dir}" --file "${HERE}/fixtures/album-dup.json" --json)
     if(NOT rc EQUAL 0)
         fail("album create exit ${rc}: ${o}")
