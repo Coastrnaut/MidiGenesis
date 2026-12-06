@@ -34,11 +34,11 @@
     },
     {
       "command": "song create",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E42",
       "program": "studio",
       "span": "studio song create --until plan",
-      "value": "R6-064"
+      "value": "song create"
     },
     {
       "command": "bench run",
@@ -82,19 +82,19 @@
     },
     {
       "command": "theory check",
-      "coverage": "studio",
+      "coverage": "planned",
       "entry": "E51",
       "program": "studio",
       "span": "midigenesis_ws studio theory check",
-      "value": "theory check"
+      "value": "R6-218"
     },
     {
       "command": "theory key",
-      "coverage": "studio",
+      "coverage": "planned",
       "entry": "E52",
       "program": "studio",
       "span": "midigenesis_ws studio theory key",
-      "value": "theory key"
+      "value": "R6-218"
     },
     {
       "command": "analyze",
@@ -204,20 +204,20 @@
       "value": "visual, layout, theme or navigation action of the window; no musical state to script"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionCompose",
       "kind": "action",
       "name": "Compose (all options)",
       "task": "create",
-      "value": "R6-064"
+      "value": "song create"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionComposeWithAi",
       "kind": "action",
       "name": "Compose with AI",
       "task": "create",
-      "value": "R6-064"
+      "value": "song create"
     },
     {
       "coverage": "planned",
@@ -380,20 +380,20 @@
       "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "action:actionNew",
       "kind": "action",
       "name": "New",
       "task": "create",
-      "value": "R6-064"
+      "value": "studio commands open a song with --project DIR or --input FILE"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "action:actionNewSong",
       "kind": "action",
       "name": "New song wizard",
       "task": "create",
-      "value": "R6-064"
+      "value": "studio commands open a song with --project DIR or --input FILE"
     },
     {
       "coverage": "none",
@@ -716,12 +716,12 @@
       "value": "visual, layout, theme or navigation action of the window; no musical state to script"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:CompositionWizard",
       "kind": "dialog",
       "name": "New composition",
       "task": "create",
-      "value": "R6-064"
+      "value": "song create"
     },
     {
       "coverage": "planned",
@@ -892,12 +892,12 @@
       "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "dialog:QFileDialog:Folder for the new song",
       "kind": "dialog",
       "name": "Folder for the new song",
       "task": "create",
-      "value": "R6-064"
+      "value": "studio commands open a song with --project DIR or --input FILE"
     },
     {
       "coverage": "none",
@@ -916,12 +916,12 @@
       "value": "R6-063"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "dialog:QFileDialog:New song workspace folder",
       "kind": "dialog",
       "name": "New song workspace folder",
       "task": "song",
-      "value": "R6-064"
+      "value": "studio commands open a song with --project DIR or --input FILE"
     },
     {
       "coverage": "none",
@@ -1020,12 +1020,12 @@
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "dialog:QMessageBox:Cancel run",
       "kind": "dialog",
       "name": "Cancel run",
       "task": "create",
-      "value": "R6-064"
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "planned",
@@ -1044,12 +1044,12 @@
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "dialog:QMessageBox:Delete this request?",
       "kind": "dialog",
       "name": "Delete this request?",
       "task": "create",
-      "value": "R6-064"
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "none",
@@ -1108,12 +1108,12 @@
       "value": "R6-065"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "dialog:QMessageBox:Replace the brief?",
       "kind": "dialog",
       "name": "Replace the brief?",
       "task": "create",
-      "value": "R6-064"
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "planned",
@@ -1148,12 +1148,12 @@
       "value": "R6-063"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "dialog:QMessageBox:Start a new composer session",
       "kind": "dialog",
       "name": "Start a new composer session",
       "task": "create",
-      "value": "R6-064"
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "none",
@@ -1164,12 +1164,12 @@
       "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QuickStartWizard",
       "kind": "dialog",
       "name": "New song wizard",
       "task": "create",
-      "value": "R6-064"
+      "value": "song create"
     },
     {
       "coverage": "none",
@@ -1239,9 +1239,9 @@
     },
     {
       "command": "batch",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "R6-070"
+      "value": "run"
     },
     {
       "command": "campaign",
@@ -1263,9 +1263,9 @@
     },
     {
       "command": "generate",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "R6-064"
+      "value": "song create"
     },
     {
       "command": "judge flip",
@@ -1341,9 +1341,9 @@
     },
     {
       "command": "pipeline",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "R6-070"
+      "value": "run"
     },
     {
       "command": "presets",
@@ -1437,9 +1437,9 @@
     },
     {
       "command": "compose",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis_ws",
-      "value": "R6-064"
+      "value": "song create"
     },
     {
       "command": "create",
@@ -2000,18 +2000,18 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 6,
-        "studio": 12
+        "planned": 7,
+        "studio": 11
       },
       "ia": {
-        "none": 83,
-        "planned": 35,
-        "studio": 15
+        "none": 91,
+        "planned": 23,
+        "studio": 19
       },
       "legacy": {
         "legacy": 27,
-        "planned": 17,
-        "studio": 8
+        "planned": 13,
+        "studio": 12
       },
       "mcp": {
         "mcp": 63,

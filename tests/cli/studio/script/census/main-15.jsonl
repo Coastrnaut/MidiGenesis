@@ -1,0 +1,5 @@
+{"command":"info"}
+{"command":"lock add","params":{"kind":"region","start_bar":"2","end_bar":"4","reason":"census main-15 first region"},"base_revision":{"$ref":"1.revision"}}
+{"command":"edit apply","params":{"ops":"ops/main-15-a.json"},"base_revision":{"$ref":"2.revision"}}
+{"command":"lock add","params":{"kind":"region","start_bar":"5","end_bar":"7","reason":"census main-15 second region"},"base_revision":{"$ref":"3.revision"}}
+{"command":"edit apply","params":{"ops":"ops/main-15-b.json"},"base_revision":{"$ref":"4.revision"}}

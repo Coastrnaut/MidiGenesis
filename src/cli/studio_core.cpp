@@ -89,7 +89,11 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.output.exists", kExitRefused},
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},
+        {"studio.replay.start", kExitRefused},  // MG-697: the song does not start where the transcript started
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
+        {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
+        {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
+        {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -107,8 +111,10 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
-            code == "studio.provider.unavailable_in_cli")
+            code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
+            code == "studio.song.exists")
             return kExitRefused;
+        if (code == "studio.song.plan") return kExitValidation;  // MG-696
         if (startsWith(code, "studio.usage.")) return kExitUsage;
         if (startsWith(code, "studio.io.")) return kExitIo;
         if (startsWith(code, "studio.parse.")) return kExitParse;
@@ -271,7 +277,9 @@ namespace {
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-691: album order --apply
-                                      "accept-semantic"};                    // MG-745: accept-semantic
+                                      "accept-semantic",                     // MG-745: accept-semantic
+                                      "atomic", "continue-on-error",  // MG-697: studio run
+                                      "approve", "resume", "abandon-uncertain"};  // MG-696: song create
 
 struct Parsed {
     std::vector<std::string> words;
@@ -525,6 +533,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
             if (p.has("passage-id")) params["passage_id"] = p.get("passage-id");
+            for (const char* k : {"script", "transcript"})  // MG-697: studio run / replay
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("atomic")) params["atomic"] = true;
+            if (p.has("continue-on-error")) params["continue_on_error"] = true;
+            if (p.has("fallback")) params["fallback"] = p.get("fallback");  // MG-696: song create
+            if (p.has("plan-out")) params["plan_out"] = p.get("plan-out");
+            if (p.has("approve")) params["approve"] = true;
+            if (p.has("resume")) params["resume"] = true;
+            if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
         }
@@ -633,6 +650,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
         inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
+        inv.registry = &registry;  // MG-697
+        if (p.has("clock")) inv.clock = p.get("clock");
+        if (hasInput) inv.inputPath = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : p.get("input");
         inv.store = hasProject ? access.store.get() : memory.get();  // MG-691
         inv.host = &host;
 
@@ -659,6 +679,84 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         return fail("studio.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written");
     } catch (...) {
         return fail("studio.internal", "unexpected failure; nothing further was written");
+    }
+}
+
+// ---------------- MG-697: one request against an opened song ----------------
+Executed executeRequest(const Registry& registry, WorkspaceService& service, const Json& request, const RequestOptions& options) {
+    Executed ex;
+    Json env = Json::object();
+    env["schema"] = kEnvelopeSchema;
+    env["command"] = Json();
+    std::vector<std::string> warnings;
+    auto finish = [&](std::optional<Error> error, std::optional<Json> result, const std::string& branch) {
+        env["ok"] = !error.has_value();
+        if (error) {
+            Json e = Json::object();
+            e["code"] = error->code;
+            e["message"] = error->message;
+            env["error"] = e;
+            if (result) env["result"] = *result;
+        } else {
+            env["result"] = result ? *result : Json::object();
+        }
+        env["revision"] = Json();
+        env["content_hash"] = Json();
+        if (!branch.empty()) {
+            auto snap = service.snapshot(branch);
+            if (snap.ok()) {
+                env["revision"] = snap->revision.id.str();
+                env["content_hash"] = snap->revision.envelopeHash;
+            }
+        }
+        Json w = Json::array();
+        for (const auto& s : warnings) w.push(s);
+        env["warnings"] = w;
+        env["dry_run"] = options.dryRun;
+        ex.exit = error ? exitCodeFor(error->code) : kExitOk;
+        ex.envelope = env;
+        return ex;
+    };
+    try {
+        if (!request.isObject() || !request["command"].isString())
+            return finish(Error{"studio.parse.request", "the request must be an object with a string 'command'"}, std::nullopt, {});
+        if (request.contains("schema") && request["schema"].asString() != kEnvelopeSchema)
+            return finish(Error{"studio.parse.schema", std::string("the request schema must be ") + kEnvelopeSchema}, std::nullopt, {});
+        if (request.contains("params") && !request["params"].isObject())
+            return finish(Error{"studio.parse.params", "'params' must be a JSON object"}, std::nullopt, {});
+        if (request.contains("base_revision") && !request["base_revision"].isString())
+            return finish(Error{"studio.parse.request", "'base_revision' must be a string"}, std::nullopt, {});
+        const CommandRow* row = registry.find(request["command"].asString());
+        if (!row) return finish(Error{"studio.usage.unknown_command", "unknown studio command '" + request["command"].asString() + "'"}, std::nullopt, {});
+        env["command"] = row->name;
+        const Json params = request.contains("params") ? request["params"] : Json::object();
+        if (auto v = validateParams(*row, params); !v.ok()) return finish(v.error(), std::nullopt, {});
+        if (row->needsPersistentStore && options.projectDir.empty())
+            return finish(Error{"studio.host.no_persistent_store", "'" + row->name + "' needs a persistent project (--project DIR)"}, std::nullopt, {});
+        Invocation inv(service, params);
+        inv.dryRun = options.dryRun;
+        inv.allowLockOverride = options.allowLockOverride;
+        inv.projectDir = options.projectDir;
+        inv.seed = options.seed;
+        inv.clock = options.clock;
+        inv.inputPath = options.inputPath;
+        inv.registry = &registry;
+        if (request.contains("base_revision")) inv.baseRevision = request["base_revision"].asString();
+        const std::string branch = inv.branch();
+        if (inv.baseRevision) {
+            auto snap = service.snapshot(branch);
+            if (!snap.ok()) return finish(snap.error(), std::nullopt, branch);
+            if (snap->revision.id.str() != *inv.baseRevision)
+                return finish(Error{"ws.service.stale", "base_revision " + *inv.baseRevision + " is not the head of '" + branch + "' (head is " +
+                                                            snap->revision.id.str() + "); nothing was changed"},
+                              std::nullopt, branch);
+        }
+        auto result = row->handler(inv);
+        for (auto& w : inv.warnings) warnings.push_back(std::move(w));
+        if (!result.ok()) return finish(result.error(), inv.errorResult, branch);
+        return finish(std::nullopt, std::move(result).take(), branch);
+    } catch (const std::exception& e) {
+        return finish(Error{"studio.internal", std::string("unexpected failure: ") + e.what()}, std::nullopt, {});
     }
 }
 
