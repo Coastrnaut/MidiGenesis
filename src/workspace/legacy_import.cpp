@@ -143,6 +143,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             r.sourceSha256 = sha256Hex(text.value());
             auto score = loadProject(path);  // the legacy loader is the oracle
             if (!score.ok()) return readFail<LegacyRead>(score.error());
+            r.sourceVersion = "formatVersion 1";  // MG-878: loadProject accepts only formatVersion 1
             // Dropped keys: the parsed project body against the reserialized legacy-loaded score.
             const std::string& s = text.value();
             const auto nl = s.find('\n');
@@ -160,6 +161,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             r.sourceSha256 = sha256Hex(bytes.value());
             auto smf = midi::readSmf(bytes.value());
             if (!smf.ok()) return readFail<LegacyRead>(smf.error());
+            r.sourceVersion = "smf format " + std::to_string(smf.value().format);  // MG-878
             midi::ImportReport rep;
             auto score = midi::smfToComposition(smf.value(), rep);
             if (!score.ok()) return readFail<LegacyRead>(score.error());

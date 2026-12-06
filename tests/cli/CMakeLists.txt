@@ -209,6 +209,19 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
+# MG-878 (followups1206): write commands refuse a folder without a workspace and leave it unchanged; every legacy
+# import announces its migration (cmake -P on midigenesis_ws and midigenesis; judged by exit code and an OK line).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_compose_empty_folder
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_compose_empty_folder"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/compose_empty_folder.cmake")
+    add_test(NAME cli.r6_migration_note
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMG=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_migration_note"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/migration_note.cmake")
+    set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-729 (R6-182): the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)

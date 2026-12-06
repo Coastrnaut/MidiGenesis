@@ -67,6 +67,9 @@ Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `da
 drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). Articulation maps
 and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
 
+Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
+for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
+
 ## Adherence
 
 ```text
@@ -119,6 +122,13 @@ midigenesis_ws export out/song1 --branch BRANCH --out song.mid
 
 - Reading never takes the project lock: `info`, `history`, `validate`, `export` and read requests open the database
   read-only, so they work while the studio has the song open.
+- Write commands never start a workspace: run `create` (or `import`) first. `compose`, `album set` and the other write
+  commands on a missing folder (`ws.cli.not_found`) or a folder without a workspace (`ws.cli.not_workspace`) stop with
+  exit 3 and leave the folder exactly as it was (change note MG-878, 2026-12-06: they used to leave `workspace.lock`
+  and `workspace.sqlite` behind, and a following `create` then failed).
+- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 10;
+  nothing dropped` (`--json`: `migration` with `from_format`, `from_version` or null, `to_schema`, `dropped`); items
+  that were not imported are listed after the summary as before.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
   name the holder and write nothing. Close the song there and run again.
 - Requests act as you whatever fields they contain. A request prepared against an older version is refused as stale;
