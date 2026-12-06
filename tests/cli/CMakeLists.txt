@@ -788,6 +788,28 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r6_album_duplicates PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_duplicates: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-767 (R6-096): the studio auto group (run arms and inspection, exit codes, 10-run batch under the offline probe,
+# no promotion); midigenesis_ws, the Qt-free host for its refusal and mg_repo_check for the probe.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET mg_repo_check)
+    foreach(_mg767_mode run exit_codes batch no_promote)
+        add_test(NAME cli.r6_auto_${_mg767_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg767_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                    "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DRC_EXE=$<TARGET_FILE:mg_repo_check>"
+                    "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli" "-DROOT=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_auto_${_mg767_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_cli.cmake")
+        set_tests_properties(cli.r6_auto_${_mg767_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_${_mg767_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-768 (R6-103): `studio auto album` (clean album satisfied twice, scripted seam repair, exit codes, main unchanged).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_auto_album
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_auto_album" -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_cli.cmake")
+    set_tests_properties(cli.r6_auto_album PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-765 (R6-101): `studio album sequence` (stored relation plan, profile, nothing_to_order, refusals, album unchanged,
 # byte-identical rerun); midigenesis_ws only.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)

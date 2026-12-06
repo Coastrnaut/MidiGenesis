@@ -46,6 +46,8 @@
     {
       "id": "cmake-scripts",
       "programs": [
+        "auto_album_cli.cmake",
+        "auto_cli.cmake",
         "autogen_guard_test.cmake",
         "av_package_test.cmake",
         "baseline_negative.cmake",
@@ -211,6 +213,8 @@
         "test_e14.py",
         "test_e15.py",
         "test_e17.py",
+        "test_e29.py",
+        "test_e31.py",
         "test_e34.py",
         "test_e35.py",
         "test_e36.py",

@@ -4,9 +4,15 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
+<<<<<<< HEAD
 Catalog version: mg.studio.catalog/1 minor 96
 
 Commands: 96. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+=======
+Catalog version: mg.studio.catalog/1 minor 100
+
+Commands: 100. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+>>>>>>> 0ea5948eb
 
 ## Exit codes
 
@@ -12533,6 +12539,682 @@ Output schema (`result`):
     "album",
     "sequence",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto run
+
+autonomous loop run on a new draft branch auto/run-N (offline or mock only; verdict in result.outcome)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`
+
+Examples:
+
+- `studio auto run --project {project} --provider offline --plan {song} --arm loop --seed 1 --json` -> exit 0: run the check-repair-select loop on the frozen plan offline
+- `studio auto run --project {project} --provider claude --plan {song} --json` -> exit 7: any provider but offline and mock is refused before anything is written
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "arm": {
+      "enum": [
+        "loop",
+        "best-of-n",
+        "single",
+        "resample",
+        "greedy"
+      ],
+      "type": "string"
+    },
+    "brief": {
+      "description": "brief targets file; default the plan's own declarations",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "budget": {
+      "description": "inline JSON {evaluations, requests, seconds, cost_micros}; cost_micros must be 0",
+      "maxLength": 4096,
+      "minLength": 2,
+      "type": "string"
+    },
+    "continue_run": {
+      "description": "run again on the session of run N (refused after the person's stop)",
+      "type": "integer"
+    },
+    "mock_script": {
+      "description": "mg.auto.mock_script/1 file (provider mock)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "n": {
+      "description": "best-of-n size 1..64 (default 8)",
+      "type": "integer"
+    },
+    "plan": {
+      "description": "frozen MGL plan file (exactly one of plan and mock_script)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "offline or mock; any other name is refused (exit 7)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "stop": {
+      "description": "inline JSON {patience, margin, max_iterations}",
+      "maxLength": 4096,
+      "minLength": 2,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields",
+  "properties": {
+    "arm": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "cost_micros": {
+      "maximum": 0,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "evaluations": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "iterations": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "log_run": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "main_unchanged": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "provider": {
+      "enum": [
+        "offline",
+        "mock"
+      ],
+      "type": "string"
+    },
+    "provider_requests": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "run": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "stopped_by_person": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "run",
+    "arm",
+    "provider",
+    "outcome",
+    "branch",
+    "iterations",
+    "evaluations",
+    "provider_requests",
+    "cost_micros",
+    "log_run"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto album
+
+autonomous album run on draft branches auto-album/run-N (offline or mock only; verdict in result.outcome)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_album_passes`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `no_tracks`
+
+Examples:
+
+- `studio auto album --project {project} --album-brief {song} --provider offline --seed 1 --json` -> exit 4: the album brief must be an mg.auto.album_brief/1 JSON file (a song file is refused before anything is written)
+- `studio auto album --project {project} --provider offline --json` -> exit 2: without --album-brief the command is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_brief": {
+      "description": "mg.auto.album_brief/1 file: the mg.album/1 album with tracks, one MGL plan per track, locked tracks",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "album_patience": {
+      "description": "passes without album improvement before stopping, 1..10 (default 1)",
+      "type": "integer"
+    },
+    "budget": {
+      "description": "inline JSON {evaluations, requests, seconds, cost_micros} for the whole album; cost_micros must be 0",
+      "maxLength": 4096,
+      "minLength": 2,
+      "type": "string"
+    },
+    "passes": {
+      "description": "album repair passes 1..10 (default 3)",
+      "type": "integer"
+    },
+    "provider": {
+      "description": "offline or mock; any other name is refused (exit 7)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "scripts": {
+      "description": "mg.auto.album_scripts/1 file: mock scripts per track for repairs (provider mock)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "stop": {
+      "description": "inline JSON {patience, margin, max_iterations} of each track loop",
+      "maxLength": 4096,
+      "minLength": 2,
+      "type": "string"
+    }
+  },
+  "required": [
+    "album_brief"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "budget_split": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "checks": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "cost_micros": {
+      "maximum": 0,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "evaluations": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "final_revision": {
+      "type": "string"
+    },
+    "held": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "log_run": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "main_unchanged": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "passes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_requests": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "repairs": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.auto.album_run/1"
+      ],
+      "type": "string"
+    },
+    "track_branches": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "track_runs": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "passes",
+    "track_runs",
+    "track_branches",
+    "budget_split",
+    "checks",
+    "held",
+    "repairs",
+    "branch",
+    "final_revision",
+    "log_run",
+    "evaluations",
+    "provider_requests",
+    "cost_micros"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto status
+
+outcome, counters, branch and state check of autonomous run N
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`
+
+Examples:
+
+- `studio auto status --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "run": {
+      "description": "run number (branch auto/run-N)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields",
+  "properties": {
+    "arm": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "cost_micros": {
+      "maximum": 0,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "evaluations": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "iterations": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "log_run": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "main_unchanged": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "provider": {
+      "enum": [
+        "offline",
+        "mock"
+      ],
+      "type": "string"
+    },
+    "provider_requests": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "run": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "stopped_by_person": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "run",
+    "arm",
+    "provider",
+    "outcome",
+    "branch",
+    "iterations",
+    "evaluations",
+    "provider_requests",
+    "cost_micros",
+    "log_run"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto log
+
+decision records of autonomous run N with the hash-chain check
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio auto log --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "run": {
+      "description": "run number (branch auto/run-N)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "chain": {
+      "description": "first_bad (always present): the first bad position, null when intact",
+      "properties": {
+        "checked": {
+          "type": "integer"
+        },
+        "intact": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "intact",
+        "checked"
+      ],
+      "type": "object"
+    },
+    "records": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "run": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run",
+    "records",
+    "chain"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto curve
+
+anytime-quality points of autonomous run N
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio auto curve --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "run": {
+      "description": "run number (branch auto/run-N)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "points": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "run": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run",
+    "points"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto faults
+
+fault counts per taxonomy code (mg-763) of autonomous run N
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio auto faults --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "run": {
+      "description": "run number (branch auto/run-N)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts": {
+      "type": "object"
+    },
+    "run": {
+      "type": "integer"
+    },
+    "taxonomy_version": {
+      "type": "string"
+    },
+    "total": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run",
+    "taxonomy_version",
+    "counts",
+    "total"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto stop
+
+record the person's stop on autonomous run N (later runs on it are refused)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `stopped`
+
+Examples:
+
+- `studio auto stop --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "run": {
+      "description": "run number (branch auto/run-N)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "stopped"
+      ],
+      "type": "string"
+    },
+    "run": {
+      "type": "integer"
+    },
+    "stopped": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "run",
+    "stopped",
+    "outcome"
   ],
   "type": "object"
 }
