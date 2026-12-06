@@ -36,6 +36,7 @@ struct Verdict {
     std::map<std::string, int> inapplicable;
     std::string counterexample;  // first mismatch
     bool failed = false;
+    mg::Json exemption;  // MG-884: declared exemption of an engine suite row; recorded only when set
 
     void inapplicableCase(const std::string& why) {
         ++cases;
@@ -66,6 +67,7 @@ struct Verdict {
         for (const auto& [k, v] : inapplicable) in[k] = v;
         j["inapplicable"] = in;
         if (failed) j["counterexample"] = counterexample;
+        if (!exemption.isNull()) j["exemption"] = exemption;
         if (!declared) j["reason"] = reason;
         else if (applied == 0) j["reason"] = inapplicable.empty() ? std::string("no case") : "every case inapplicable";
         return j;

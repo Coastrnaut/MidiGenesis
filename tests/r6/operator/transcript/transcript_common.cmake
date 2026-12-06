@@ -1,5 +1,6 @@
 # MG-737 (R6-184): helpers shared by the transcript checks (`cmake -P`). Inputs: PYTHON, REPO, BIN, WORK. Builds on the
 # MG-729 helpers (mg_op, mg_op_expect, mg_op_fail, mg_op_report).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/../wrapper/op_common.cmake")
 foreach(v PYTHON REPO BIN WORK)
     if(NOT DEFINED ${v})
