@@ -143,6 +143,10 @@ int exitCodeFor(std::string_view codeView) {
         code == "ws.version.unknown")
         return kExitUsage;
     if (code == "ws.restore.nothing" || code == "ws.switch.archived") return kExitRefused;
+    // MG-686 (R6-066): plan apply/diff (no new exit code).
+    if (code == "ws.plan.replace") return kExitRefused;
+    if (code == "ws.plan.invalid" || code == "ws.plan.compile" || code == "ws.plan.print") return kExitValidation;
+    if (code == "ws.plan.too_large") return kExitUsage;
     if (code.rfind("ws.command.", 0) == 0) return kExitParse;
     if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
     if (code == "ws.cli.export") return kExitExport;
@@ -259,7 +263,8 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
 namespace {
 
 // Options that never take a value.
-const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote"};  // MG-690: promote
+const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
+                                     "replace"};  // MG-690: promote; MG-686: replace
 
 struct Parsed {
     std::vector<std::string> words;
@@ -464,6 +469,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                   "provider", "model", "since", "until", "instrument", "section", "decision"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("promote")) params["promote"] = true;
+            if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
+            if (p.has("replace")) params["replace"] = true;
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
         }
 
@@ -560,6 +567,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         Invocation inv(*svc, params);
         inv.dryRun = o.dryRun;
         inv.baseRevision = baseRevision;
+        inv.seed = seed;  // MG-686
         inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
 

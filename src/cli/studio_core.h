@@ -138,6 +138,8 @@ void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/s
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio_branch.cpp).
 void addBranchCommands(Registry& r);
+// MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio_plan.cpp).
+void addPlanCommands(Registry& r);
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.
@@ -154,6 +156,8 @@ public:
     std::optional<std::string> baseRevision;
     // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
     std::optional<Json> errorResult;
+    // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
+    std::optional<std::uint64_t> seed;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".

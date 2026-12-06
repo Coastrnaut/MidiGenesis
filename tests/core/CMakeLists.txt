@@ -323,6 +323,13 @@ target_link_libraries(r6_studio_branch_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_branch_check)
 add_test(NAME core.r6_studio_branch COMMAND mg_core_tests r6_studio_branch_check)
 set_tests_properties(core.r6_studio_branch PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_branch_check: OK" TIMEOUT 300)
+# MG-686 (R6-066): studio plan show|lint|diff|apply on in-memory fixtures: checks before any commit, located diagnostics,
+# exit 4/5 refusals that write nothing, base revision, compile guard (--replace), locks, dry run (Qt-free; every preset).
+mg_test_program(mg_core_tests r6_studio_plan_apply_check cli/studio/plan/studio_plan_core_check.cpp)
+target_link_libraries(r6_studio_plan_apply_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_plan_apply_check)
+add_test(NAME core.r6_studio_plan_apply COMMAND mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(core.r6_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_plan_apply_check: OK" TIMEOUT 300)
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
 # examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)

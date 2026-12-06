@@ -299,6 +299,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     set_tests_properties(cli.r6_studio_branch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_BRANCH_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_branch_transcript.txt")
 endif()
+# MG-686 (R6-066) cli.r6_studio_plan: `midigenesis_ws studio plan apply` on real project directories equals `midigenesis mgl
+# compile --project` plus `midigenesis_ws import` (music hash) for R6-004 songs; invalid plans exit 4/5 through the real
+# executable and leave the project byte-identical; writes the evidence transcript r6_studio_plan_transcript.txt.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
+    mg_test_program(mg_qt_tests r6_studio_plan cli/studio/plan/test_r6_studio_plan.cpp)
+    target_link_libraries(r6_studio_plan PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_studio_plan PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_EXE="$<TARGET_FILE:midigenesis>"
+        MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(r6_studio_plan PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_studio_plan)
+    add_dependencies(r6_studio_plan midigenesis_ws midigenesis)
+    add_test(NAME cli.r6_studio_plan COMMAND mg_qt_tests r6_studio_plan)
+    set_tests_properties(cli.r6_studio_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_PLAN_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_plan_transcript.txt")
+endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
 if(Python3_EXECUTABLE)
