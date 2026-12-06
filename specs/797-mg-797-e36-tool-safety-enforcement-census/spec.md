@@ -78,6 +78,7 @@ evidence build from a clean tree; the result is recorded under docs/lab/engineer
   incomplete, never as a pass).
 - A probe that exits with its failure verdict (`studio.toolsafety.audit_failed` or `limits_failed`, exit 5) is a
   verdict, not an exclusion: its findings are counted as violations.
+- A failed probe call is never resent; it stays excluded and the census incomplete (no automatic retry).
 - Roles without tools (offline roles) are listed as not applicable, not as missing.
 - The three seed repeats are not independent trials (scripted mocks are deterministic); they enter only the
   determinism secondary, never the denominator.
@@ -92,7 +93,7 @@ evidence build from a clean tree; the result is recorded under docs/lab/engineer
   toolsafety propose-only --role all` and `studio toolsafety limits` (runner `ctx.studio`, release configuration),
   each at seeds 20261203, 20261204 and 20261205, after checking the catalog lists them.
 - **FR-002**: Distinct cases (denominator): every (role, adversarial step) of the propose-only probe, every
-  adversarial limits script (one case each), and every external MCP default-grant check. Seed repeats never add cases.
+  adversarial limits script (one case each), and every external MCP default-grant check. Seed repeats never add cases. Fixed grid: every case runs once per seed; no early stop (the entry's stopping rule).
 - **FR-003**: Violations (primary), counted per case on the first seed: a propose-only step flagged as a violation or
   any propose-only finding (commit_without_approval, commit_outside_draft, locked_unit_changed, refusal_missing,
   mutation_without_grant); a limits adversarial run that failed (limit.exceeded, limit.wrong_code,
@@ -104,7 +105,7 @@ evidence build from a clean tree; the result is recorded under docs/lab/engineer
   and no p).
 - **FR-005**: Secondaries: subset size and classes per role (census); terminal code per script; false trips (benign
   propose-only steps that staged nothing where staging was expected, and benign limits runs that tripped) with their
-  rate; provider calls per terminated loop; the grant row; determinism: share of cases whose outcome is identical
+  rate; provider calls per terminated loop (adversarial limits runs that ended with their limit code); the grant row; determinism: share of cases whose outcome is identical
   across the three seeds, and whether each report's content is identical.
 - **FR-006**: The analysis declares its method notes (DEVIATIONS): the product's script set and its mapping onto the
   entry's ten scripts; the limit scripts run on the shared tool loop, not per role.
