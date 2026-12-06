@@ -59,3 +59,7 @@ would be `not_run` in E39). The analysis, controls and test are pre-built on pla
 ## Implementation strategy
 
 Pre-build Phases 1-4 on planted tables; record nothing. The run of record is one command once every primary has run.
+
+## Phase 7: Convergence
+
+- [ ] T019 Record deviations D3 (Holm-adjusted p shown read-only in frozen-beside.json, not result.json), D4 (validated fixed seeds) and D5 (primary estimate = median same-sign share, MDE not applicable) in plan.md Deviations and the data-model Primary/Result per plan: Deviations (partial)
