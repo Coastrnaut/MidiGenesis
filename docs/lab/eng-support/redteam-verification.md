@@ -822,3 +822,37 @@ Result: **pass on all four points**. Two items remain for the merge.
 - Side note for the E17 runner (slot-7): `realisationJson` states that the MGL compiler never humanises and applies
   no groove. That supports reporting the note-identity check as holding by construction.
 - The same function defaults the seed to 1 when `--seed` is absent, so the runner must always pass `--seed`.
+
+## MG-891 merge check (head e133aefe7, branch feat/mg-775-891-exp-analyze-route, 2026-12-06)
+
+Result: **conditions 1-5 met; research has no objection to the merge.** The final full suite is engineering's.
+
+- **Guard fix (bf69dae0b), which closes the blocker from 548a2e922.** `analyzeSeamsBlock` is now a CLI seam pattern.
+  It is allowed only in `src/cli/studio_analyze_seams.cpp` (x1, definition) and `src/cli/studio_album_export.cpp`
+  (x2, declaration and the one `--all` call). No header declares it. Planted self-tests refuse a call from
+  `studio_commands.cpp` and a second call in the analyze source. There are 58 cases.
+- **Engine-mode wiring.** `--engine-mode` is parsed in `studio_core.cpp` and passed to `readLegacy(..., engineMode)`
+  and to the realisation options. `analyzeSeamsBlock(score)` takes only the realised song. A `.mid` input with
+  `--engine-mode`, `--humanize` or `--groove` exits 2.
+- **Condition 4** (`cli.r6_studio_analyze_seams_block`, `tests/r6/seams/studio_seams_block.cmake`). On all 24 R6-004
+  songs, default mode, seed 1:
+  - the studio `seams` block of the MIDI route is byte-equal to legacy `analyze --all` of the same file;
+  - the `--mgl` plan route is byte-equal to legacy `analyze --all` of the `.mgproj` the same compile writes. A MIDI file
+    drops the track roles the lead-based seam measures read, so the project route is the right reference.
+  - Without `--all` there is no `seams` key.
+- **Condition 5.**
+  - `cli.r6_studio_analyze_engine_mode` uses boundary-aware mode only on one hand-built plan written by the script.
+  - The 24-song test is default mode only.
+  - Research's tool-log scans (f78d630db, and the 17:50-19:22Z gap scan in the deviation 3 check) found no
+    boundary-aware run on the R6-004 songs or E17 variants. Deviation 3 was recorded at 19:21Z.
+- **E17 runner** (`scripts/experiments/e17/analysis.py`).
+  - Every call passes `--seed S`.
+  - `realisation_ok` checks seed S, humanize off and groove 0 on the snapshot and scored calls, and seed S on the default
+    call.
+  - The run is refused as `notes_sha256_mismatch` when analyze's `scored_notes.notes_sha256` differs from the
+    snapshot's `realisation.notes_sha256`.
+  - The step 6 identity check is computed and reported as `holds by construction` only when the default call's
+    realisation is itself unhumanised. Otherwise it is reported as `computed`, never skipped.
+- **Note for the record (not a blocker).** The reference is the in-memory notes, not the SMF bytes, because the SMF
+  writer may shorten same-pitch overlaps (paper-code-mismatches item 25). The `.mid` files kept for E17 songs can
+  therefore differ from the scored notes at same-pitch overlaps. The E17 result should say so, with a count.
