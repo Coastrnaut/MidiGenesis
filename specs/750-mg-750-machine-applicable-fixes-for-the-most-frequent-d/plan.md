@@ -100,8 +100,8 @@ parser, semantic or arrangement stages changes (existing text and codes stay byt
    (pointer = the diagnostic path, value = the suggestion); others get no fix.
 4. **Attach**: `checkPlan` calls `attachFixes(diagnostics, text)` after `boundDiagnostics`; diagnostics after a
    `mgl.too_many_diagnostics` entry get none.
-5. **Apply**: `applyFix(text, fix)` sorts edits, refuses overlaps or offsets beyond the text (`mgl.fix.overlap`,
-   `mgl.fix.range`; library errors only, never emitted as diagnostics), returns the new text; `applyFixJson` for
+5. **Apply**: `applyFix(text, fix)` sorts edits, refuses overlaps or offsets beyond the text (`fix.overlap`,
+   `fix.range`; library errors only, never emitted as diagnostics), returns the new text; `applyFixJson` for
    pointer edits.
 6. **Serialise**: `fixesToJson(d)` = `[{"rationale", "edits": [{"start","end","replacement"} | {"pointer","value"}]}]`;
    each surface writes `fixes` only when non-empty (FR-005).

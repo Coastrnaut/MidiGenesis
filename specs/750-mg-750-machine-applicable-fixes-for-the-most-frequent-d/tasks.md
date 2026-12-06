@@ -10,7 +10,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 `FixEdit` ("text form {start, end, replacement} or JSON form {pointer, value}; exactly one form"), `Fix` ("rationale: one line, edits: at least one") and `Diagnostic::fixes` (default empty) in include/midigenesis/mgl/diagnostic.h
-- [ ] T003 include/midigenesis/mgl/fixits.h and src/mgl/fixits.cpp skeleton: `fixedCodes`, `computeFix`, `attachFixes`, `applyFix` (errors `mgl.fix.overlap`, `mgl.fix.range`, `mgl.fix.form`), `applyFixJson`, `fixesToJson`; reconfigure
+- [ ] T003 include/midigenesis/mgl/fixits.h and src/mgl/fixits.cpp skeleton: `fixedCodes`, `computeFix`, `attachFixes`, `applyFix` (errors `fix.overlap`, `fix.range`, `fix.form`), `applyFixJson`, `fixesToJson`; reconfigure
 
 ## Phase 3: User Story 1 - fixes offered (P1)
 
@@ -31,7 +31,7 @@
 
 **Independent test**: cli.r6_mgl_validate_fix_json
 
-- [ ] T009 [US3] tests/r6/mgl/fixits/validate_fix_json.cmake registered as `cli.r6_mgl_validate_fix_json` in tests/cli/CMakeLists.txt: legacy validate --json carries `fixes` (US3-1); MCP `mgl_validate` through `midigenesis_ws studio` or the MCP stdio host carries the same value (US3-2); studio plan diagnostics carry it (US3-3); the golden plans of T001 are byte-identical (US3-4); prints `skip:` when midigenesis_ws is absent
+- [ ] T009 [US3] tests/r6/mgl/fixits/validate_fix_json.cmake registered as `cli.r6_mgl_validate_fix_json` in tests/cli/CMakeLists.txt: legacy validate --json carries `fixes` (US3-1); MCP `mgl_validate` through the stdio server `midigenesis_mcp` (`tools/call`, as tests/cmake/mcp_stdio_test.cmake) carries the same value (US3-2); studio plan diagnostics carry it (US3-3); the golden plans of T001 are byte-identical (US3-4); prints `skip:` when midigenesis_ws is absent
 - [ ] T010 [US3] Serialise with `fixesToJson` (only when non-empty) in src/cli/mgl_cli.cpp, src/mcp/mgl_tools.cpp (schema: optional `fixes`) and src/cli/studio_plan.cpp
 - [ ] T011 [US3] Regenerate docs/mcp/tool-catalog.md and any MCP schema pins the schema change touches
 
