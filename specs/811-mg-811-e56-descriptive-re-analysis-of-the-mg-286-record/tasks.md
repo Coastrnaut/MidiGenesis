@@ -25,9 +25,9 @@
 ## Phase 5: Polish
 
 - [X] T007 Add the E56 row to scripts/experiments/README.md
-- [ ] T008 Run `ctest -R "^research\.r6_e56$"` through the build token; fix until green
-- [ ] T009 Test-count check `ctest -N -R "^(research\.r6_e56)$"` gives 1; full Release ctest after merging main
-- [ ] T010 Evidence of the dev test run under .autonomy/evidence/MG-811/ (command, exit code, log sha256, revision; local only)
+- [X] T008 Run `ctest -R "^research\.r6_e56$"` through the build token; fix until green
+- [X] T009 Test-count check `ctest -N -R "^(research\.r6_e56)$"` gives 1; full Release ctest after merging main
+- [X] T010 Evidence of the dev test run under .autonomy/evidence/MG-811/ (command, exit code, log sha256, revision; local only)
 - [ ] T011 RUN OF RECORD (open until MG-769; outside ctest): `python -I scripts/experiments/run_experiment.py E56 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree with the recorded sources present; result.md, cells.json, arms.json, x8.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-56/
 
 ## Dependencies
