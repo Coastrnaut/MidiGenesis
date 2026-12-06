@@ -858,6 +858,17 @@ Value sortedList(const Value& v) {
     return o;
 }
 
+// Notes as the plan wrote them: `mg_ledger set --reopen-owner` appends an "owner reopen <time> (pass -> <state>): 
+// <reason>" entry to a passed feature it reopens (MG-882, 2026-12-06); that entry is ledger history, not plan text, so
+// it is left out before notes are compared with the manifest or the id map.
+Value planNotes(const Value& v) {
+    if (v.kind != Value::Kind::Array) return v;
+    Value o{Value::Kind::Array};
+    for (const auto& n : v.arr)
+        if (!(n.isString() && n.text.rfind("owner reopen ", 0) == 0)) o.arr.push_back(n);
+    return o;
+}
+
 void auditRecords(const vector<Value>& records, const PlanMap& plan, const Notes& notes, const string& label, Report& r,
                   const std::map<string, Value>* ref) {
     for (const auto& f : records) {
@@ -868,13 +879,14 @@ void auditRecords(const vector<Value>& records, const PlanMap& plan, const Notes
                 vector<string> keys(std::begin(IDENTITY), std::end(IDENTITY));
                 keys.push_back("notes");
                 for (const auto& k : keys)
-                    if (cj(get(it->second, k)) != cj(get(f, k)))
+                    if (k == "notes" ? cj(planNotes(get(it->second, k))) != cj(planNotes(get(f, k)))
+                                     : cj(get(it->second, k)) != cj(get(f, k)))
                         r.problems.push_back(fid + " " + k + ": ledger value differs from manifest");
             }
         } else {
             auto n = notes.find(fid);
             const Value want = n == notes.end() ? Value{} : strList(n->second);
-            if (cj(get(f, "notes")) != cj(want)) r.problems.push_back(fid + " notes: " + label + " notes differ from the id map");
+            if (cj(planNotes(get(f, "notes"))) != cj(want)) r.problems.push_back(fid + " notes: " + label + " notes differ from the id map");
         }
         auto p = plan.find(fid);
         if (p == plan.end() || !p->second.dep) continue;
@@ -1977,6 +1989,13 @@ void selfTest(Cases& c, const Context& ctx) {
              if (!n.empty()) n.pop_back();
          },
          {"MG-831 notes"}, {}},
+        {"amended_owner_reopen_note_ignored",
+         [&](Inputs& x, const Fixture& f) {
+             amended(x, f);
+             rec(x.ledger, "MG-831").find("notes")->arr.push_back(
+                 S_("owner reopen 2026-12-06T00:00:00+00:00 (pass -> in_progress): planted"));
+         },
+         {}, {}},
         {"amended_missing_block",
          [&](Inputs& x, const Fixture& f) {
              amended(x, f);
