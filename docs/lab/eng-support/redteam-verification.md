@@ -247,3 +247,24 @@ MG-725; MG-742 was dropped, which is fine because MG-753's B1 fix (harmonic-chan
 | MG-874 | MG-725 majors 4, 5, 10, 11, 13 (item 3); minors 3, 18, 22; label content (expected_absent, not-applicable) for MG-742 and MG-753 M5; MG-728 B4 (hn.cadence_* double listing) and M2 (we-10c bass_pc), MG-753 m3a and m1; MG-742 M4 held/prepared tendency tones (item 2) | complete except one item: the definitions-version request of MG-728 row A1 / finding M1 (name the not-applicable reason `no_upper_pair` for a rule with no eligible pair in the definitions text) is not named. It is minor; add it to item 1 or record it in MG-874's spec. Note: the MG-725 ruling's "MG-874 item 2" for pop voice separation is item 3 in the ledger text; the condition is unchanged |
 | MG-875 | reference checkers move to MG-874's definitions version with a version bump and change log; known-fixture notes cleared; any later MG-728 deferral | complete; matches the contract's reference maintenance rule |
 | MG-876 | `as` profile verified against the 2013 source, 12a/12b/12d Euclidean values, verification fixture, first/last-eight-measures caveat, `as` absent or refused everywhere until it passes | complete; matches the MG-736 deferral conditions and the E52 pre-run note (the `as` arm runs only with the MG-876 verification commit) |
+
+## MG-728 post-move recheck (d041e75a, 2026-12-05)
+
+- theory_reference.py at scripts/experiments/theory_reference/ hashes to cba40495... (byte-identical); the blind-v1
+  archive is unchanged (5c445ddc...); tests/r6/theory/reference/ is gone. The protocol table and the frozen list give the
+  new test hash d71300a4... and set a317540b..., which match the files.
+- The diff of test_theory_reference.py (git mv, 96% similarity): ROOT is now parents[2]; the frozen prefix is derived from
+  the file's folder; FORBIDDEN adds stats.py and the `from` import forms; a regex refuses every scripts/experiments path
+  except theory_reference/; two new self-tests. No rule or scoring code changed.
+- On an archive of d041e75a, selftest, dev and frozen all print OK.
+- The protocol corrections are in (02919384): five labels before v1 (we-12c added), the we-3a print, the outcomes seen,
+  the move-time openings of scripts/experiments (section 3), section 11 with old and new hashes, and the dev count worded
+  as an agreement check. FR-005 and the contract header bar product agents from the new folder.
+- PM question (does the own-folder allowance let the reference read more?): no. The reference imports only argparse,
+  json, math and sys, and opens one file, the notes path given on the command line. The frozen check refuses any added
+  file in its folder, so the folder can hold only the two frozen files; under `python -I` the script folder is not on
+  the import path. One gap in the guard, for future edits only (any edit is a new MG id under the maintenance rule): a
+  string like `scripts/experiments/theory_reference/../corpus.py` would pass the regex. Validity.py and stats.py are
+  still caught by name. Recorded for MG-875: refuse `..` in the scan.
+
+Result: MG-728 is verified after the move. Merge allowed from research's side.
