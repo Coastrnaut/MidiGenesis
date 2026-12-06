@@ -28,6 +28,7 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/envelope.h"
@@ -612,6 +613,63 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                              cli.push(j);
                          }
                          EXPECT(direct.size() >= 3, "the fixture has user versions to find");
+                         return std::make_pair(cli.dump(), direct.dump());
+                     }});
+
+    // MG-896: `studio consent record` and the studio window record and read consent through the one per-user store
+    // (ws::recordSongConsent / findSongConsent / ConsentStoreFile provider grants; src/qt/consent.cpp is the window's
+    // facade). The compared value is the grant as read back from the store (project id and anchor differ by song).
+    auto grantText = [](ws::WorkspaceService& svc, const std::string& scope) {
+        ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+        auto g = ws::findSongConsent(store, svc, scope, true, ws::parseUtc(kClock).value());
+        if (!g.ok() || !g.value()) return std::string("none");
+        Json j = Json::object();
+        j["scope"] = g.value()->scope;
+        j["actor"] = g.value()->actor;
+        j["recorded_at"] = g.value()->recordedAt;
+        j["source"] = g.value()->source;
+        return j.dump();
+    };
+    cases.push_back({"consent record", [grantText] {
+                         Fixture a, b;
+                         RunOut r = studio({"studio", "consent", "record", "--scope", "mock", "--i-agree"}, a.store);
+                         EXPECT(r.code == 0, "consent record through the CLI " + describe(r));
+                         auto sa = a.service();
+                         auto sb = b.service();
+                         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+                         EXPECT(ws::recordSongConsent(store, sb, "mock", "cli", ws::parseUtc(kClock).value()).ok(), "the direct song grant");
+                         return std::make_pair(grantText(sa, "mock"), grantText(sb, "mock"));
+                     }});
+    cases.push_back({"consent show", [grantText] {
+                         Fixture a;
+                         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+                         // A persistent grant of the studio window (ConsentStore::grant -> recordProvider).
+                         EXPECT(store.recordProvider("parity@example.invalid", "https://example.invalid:443", "m", "studio", ws::parseUtc(kClock).value()).ok(),
+                                "the window's provider grant");
+                         RunOut r = studio({"studio", "consent", "show"}, a.store);
+                         EXPECT(r.code == 0, "consent show through the CLI " + describe(r));
+                         Json cli = Json::object();
+                         cli["mock"] = r.result()["consents"].asArray()[0]["recorded"];
+                         Json grants = Json::array();
+                         for (const auto& g : r.result()["provider_grants"].asArray())
+                             if (g["provider"].asString() == "parity@example.invalid") grants.push(g);
+                         cli["provider_grants"] = grants;
+                         auto sa = a.service();
+                         Json direct = Json::object();
+                         direct["mock"] = grantText(sa, "mock") != "none";
+                         Json dg = Json::array();
+                         for (const auto& g : store.providerGrants().value()) {
+                             if (g.provider != "parity@example.invalid") continue;
+                             Json e = Json::object();
+                             e["provider"] = g.provider;
+                             e["destination"] = g.destination;
+                             e["model"] = g.model;
+                             e["actor"] = g.actor;
+                             e["recorded_at"] = g.recordedAt;
+                             dg.push(e);
+                         }
+                         direct["provider_grants"] = dg;
+                         EXPECT(dg.size() == 1, "the window's grant is in the store");
                          return std::make_pair(cli.dump(), direct.dump());
                      }});
 

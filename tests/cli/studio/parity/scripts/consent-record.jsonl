@@ -1,0 +1,2 @@
+{"command":"consent record","params":{"scope":"mock","i_agree":true}}
+{"command":"consent show"}

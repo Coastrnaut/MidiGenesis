@@ -8,6 +8,8 @@
     {"command": "revision restore", "script": "revision-restore.jsonl", "exit": 0, "files": []},
     {"command": "history search", "script": "history-search.jsonl", "exit": 0, "files": []},
     {"command": "plan apply", "script": "plan-apply.jsonl", "exit": 0, "files": ["tests/fixtures/r6/main/songs/main-02.mgl"]},
-    {"command": "export", "script": "export.jsonl", "exit": 0, "files": []}
+    {"command": "export", "script": "export.jsonl", "exit": 0, "files": []},
+    {"command": "consent record", "script": "consent-record.jsonl", "exit": 0, "files": []},
+    {"command": "consent show", "script": "consent-show.jsonl", "exit": 0, "files": []}
   ]
 }

@@ -123,32 +123,37 @@
       "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface"
     },
     "consent show": {
-      "kind": "divergent",
+      "kind": "seam",
+      "seam": "ws::recordSongConsent + ws::findSongConsent + ConsentStoreFile provider grants (src/workspace/consent_store.cpp): the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",
       "cli": [
         {
           "file": "src/cli/studio_provider.cpp",
           "calls": [
-            "viewPreference("
+            "ws::findSongConsent(",
+            "store.providerGrants("
           ]
         }
       ],
       "gui": [
         {
-          "file": "src/gui/ai_connection.cpp",
+          "file": "src/qt/consent.cpp",
           "calls": [
-            "consentStore().grant("
+            "shared_->findProvider(",
+            "mg::ws::findSongConsent("
           ]
         }
       ],
-      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+      "golden": true
     },
     "consent record": {
-      "kind": "divergent",
+      "kind": "seam",
+      "seam": "ws::recordSongConsent + ws::findSongConsent + ConsentStoreFile provider grants (src/workspace/consent_store.cpp): the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",
       "cli": [
         {
           "file": "src/cli/studio_provider.cpp",
           "calls": [
-            "setViewPreference("
+            "ws::recordSongConsent(",
+            "ws::findSongConsent("
           ]
         }
       ],
@@ -158,9 +163,16 @@
           "calls": [
             "consentStore().grant("
           ]
+        },
+        {
+          "file": "src/qt/consent.cpp",
+          "calls": [
+            "shared_->recordProvider(",
+            "mg::ws::findSongConsent("
+          ]
         }
       ],
-      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+      "golden": true
     },
     "budget show": {
       "kind": "cli_only",
@@ -1671,17 +1683,8 @@
       "audit_reason": "the audit counts the user task (make a new song headless); the offline wizard generates directly while song create plans then compiles"
     },
     "dialog:ConsentDialog": {
-      "kind": "divergent",
-      "command": "consent record",
-      "gui": [
-        {
-          "file": "src/gui/ai_connection.cpp",
-          "calls": [
-            "consentStore().grant("
-          ]
-        }
-      ],
-      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+      "kind": "seam",
+      "command": "consent record"
     },
     "dialog:ExportAssistantDialog": {
       "kind": "divergent",
@@ -1904,17 +1907,8 @@
       "class": "confirmation"
     },
     "dialog:QMessageBox:Consent needed": {
-      "kind": "divergent",
-      "command": "consent record",
-      "gui": [
-        {
-          "file": "src/gui/ai_connection.cpp",
-          "calls": [
-            "consentStore().grant("
-          ]
-        }
-      ],
-      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+      "kind": "seam",
+      "command": "consent record"
     },
     "dialog:QMessageBox:Delete composition": {
       "kind": "exempt",
