@@ -28,6 +28,23 @@ fractional values, on the 24 frozen R6-004 songs.
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is the grid fixed? → A: Yes, fixed in E03: 11 levels per parameter, 24 songs, 3 seeds; interaction arm 3 x 3.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; no LLM data is used (the songs are the frozen R6-004 MGL plans); no resend, no provider switch.
+- Q: When does a parameter "act against its name" (contrary)? → A: (lead decision, reversible) when its median per-song
+  rho over the 24 songs is below 0; contrary takes precedence over null.
+- Q: What is a dead zone and how does it enter the outcome? → A: (lead decision, reversible) two adjacent grid levels of
+  one parameter whose realised MIDI files are byte-identical for the same song and seed. The falsifier says "any dead
+  zone remains", so any dead zone blocks `support` (outcome `null` unless contrary holds); RT-C16-2 is upheld for a
+  parameter when its dead-zone share exceeds 0.25.
+- Q: How are the secondary permutation tests adjusted, given the preregistration's "Holm within the entry"? → A: The
+  runner records raw p only (MG-709 refuses adjusted values in a result), so each secondary raw p is recorded with an id
+  and Holm over them runs in R6-090 with the rest; this is listed as a preregistration mismatch.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each parameter's adherence is measured and decided (Priority: P1)
