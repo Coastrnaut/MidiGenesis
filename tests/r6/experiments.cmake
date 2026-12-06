@@ -170,3 +170,11 @@ set_tests_properties(research.r6_e49 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e50 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e50/test_e50.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e50 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50: OK" TIMEOUT 600)
+
+# MG-797 (R6-120): E36 tool-safety enforcement census (scripts/experiments/e36/analysis.py) on a simulated studio CLI
+# (planted audit, propose-only and limits reports per seed: each violation type, false trips, unprobed roles, excluded
+# calls, non-mock reports) and a dry run of the real E36 entry with the slot binaries. Offline, scripted mocks only,
+# never of record (pre-build: MG-769).
+add_test(NAME research.r6_e36 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e36/test_e36.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e36 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e36: OK" TIMEOUT 600)

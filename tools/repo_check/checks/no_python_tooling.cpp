@@ -91,6 +91,7 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/holdout/", Kind::Permanent, "", "tests of the holdout unseal in scripts/experiments/corpus.py"},
             {"tests/r6/e01/", Kind::Permanent, "", "tests of the E01 analysis in scripts/experiments/"},
             {"tests/r6/e07/", Kind::Permanent, "", "tests of the E07 analysis in scripts/experiments/"},
+            {"tests/r6/e36/", Kind::Permanent, "", "tests of the E36 analysis in scripts/experiments/"},
             {"tests/r6/e46/", Kind::Permanent, "", "tests of the E46 analysis in scripts/experiments/"},
             {"tests/r6/e49/", Kind::Permanent, "", "tests of the E49 analysis in scripts/experiments/"},
             {"tests/r6/e50/", Kind::Permanent, "", "tests of the E50 analysis in scripts/experiments/"},
