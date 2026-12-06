@@ -1,0 +1,7 @@
+  31/1465 Test  #762: governance.r6_operator_transcript_chain ............   Passed    5.33 sec
+ 120/1465 Test #1024: cli.r6_operator_wrapper_smoke ......................   Passed    7.19 sec
+ 181/1465 Test  #763: governance.r6_operator_transcript_redaction ........   Passed   17.82 sec
+ 220/1465 Test  #760: governance.r6_operator_wrapper_schema ..............   Passed    2.82 sec
+ 226/1465 Test  #761: governance.r6_operator_transcript_schema ...........   Passed    3.80 sec
+ 731/1465 Test  #759: governance.r6_operator_exit_codes ..................   Passed    0.76 sec
+1271/1465 Test  #758: governance.r6_operator_wrapper_table ...............   Passed    0.21 sec
