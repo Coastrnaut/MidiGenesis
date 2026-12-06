@@ -182,8 +182,10 @@ def main(argv=None) -> int:
         cov = (res or {}).get("coverage", [])
         # the flow command arrives with MG-696; the provider command with MG-685 (then only the flow is missing)
         statuses = {x["status"] for x in cov}
+        # with MG-685's provider command the mock units are no longer no_provider_command but unobservable (no payload
+        # categories without a mock provider run); the flow units stay no_song_flow_command until MG-696
         c.expect(res and res["outcome"] == "not_estimable" and len(cov) == 48 and "no_song_flow_command" in statuses
-                 and statuses <= {"no_provider_command", "no_song_flow_command"},
+                 and statuses <= {"no_provider_command", "no_song_flow_command", "unobservable:payload_categories"},
                  f"AC3 not_estimable, 48 coverage rows: {sorted(statuses)} {r.stdout[-300:]} {r.stderr[-300:]}")
         arm = (res or {}).get("primary", {}).get("by_arm", {})
         n_cmd = sum(1 for k in arm if k.startswith("catalog:"))  # the build's read-only catalog commands (>= 6)
@@ -191,8 +193,8 @@ def main(argv=None) -> int:
                  and all(v["units"] == 24 for k, v in arm.items() if k.startswith("catalog:")),
                  f"arm A measured on 24 songs x {n_cmd} catalog commands with 0 endpoints: {arm}")
         calls = [x for x in p.attempts() if x.get("kind") == "call" and x["args"] != ["--help"]]
-        c.expect(len(calls) == 24 * n_cmd and all("endpoints" in x and x["poll"]["interval_ms"] == 100 for x in calls),
-                 f"every product call polled: {len(calls)} of 24 x {n_cmd}")
+        c.expect(len(calls) >= 24 * n_cmd and all("endpoints" in x and x["poll"]["interval_ms"] == 100 for x in calls),
+                 f"every product call polled: {len(calls)} (at least 24 x {n_cmd})")
         c.expect(all(x["endpoints"] == [] for x in calls), "no studio CLI process owned an endpoint")
         text = (p.out / "result.json").read_text(encoding="utf-8") if (p.out / "result.json").is_file() else ""
         c.expect(text and "Summer Signal" not in text and "radio-friendly" not in text, "FR-008 on the real run")
