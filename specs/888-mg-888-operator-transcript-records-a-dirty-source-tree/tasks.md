@@ -26,7 +26,7 @@ contracts/transcript-build.md, quickstart)
 **Independent test**: the four transcript tests on the slot build.
 
 - [X] T007 [US2] tests/r6/operator/replay/replay_identity.cmake plant regex accepts an optional `-dirty` suffix (MG-740 test, one line; note for slot 8)
-- [ ] T008 [US2] Run `ctest -R "^governance\.r6_operator_transcript_(schema|chain|redaction|dirty)$"` and `governance.r6_operator_replay_identity` on the slot Release build; all pass
+- [X] T008 [US2] Run `ctest -R "^governance\.r6_operator_transcript_(schema|chain|redaction|dirty)$"` and `governance.r6_operator_replay_identity` on the slot Release build; all pass
 
 ## Phase 5: Polish
 

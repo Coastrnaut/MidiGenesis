@@ -28,7 +28,7 @@ contracts/lab-arm-key-report.md, quickstart)
 
 ## Phase 5: Polish
 
-- [ ] T009 Run `ctest -R "^(cli\.r6_studio_lab_commands|cli\.r6_lab_arm_key_report)$"` and the governance/docs ctest on the slot build
+- [X] T009 Run `ctest -R "^(cli\.r6_studio_lab_commands|cli\.r6_lab_arm_key_report)$"` and the governance/docs ctest on the slot build
 
 ## Dependencies
 

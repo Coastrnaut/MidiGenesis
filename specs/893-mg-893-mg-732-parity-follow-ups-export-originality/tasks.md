@@ -34,8 +34,8 @@ include/midigenesis/qt/consent.h, and the test cli.r6_consent_single_store. No U
 
 ## Phase 6: Polish
 
-- [ ] T013 Regenerate docs/lab/reference/cli/parity-report.md (`r6_cli_parity_check map <root> --write`), command-catalog.md and cli.md
-- [ ] T014 Build and run the MG-893 tests and the governance/docs suite through the build token; record results in this file
+- [X] T013 Regenerate docs/lab/reference/cli/parity-report.md (`r6_cli_parity_check map <root> --write`), command-catalog.md and cli.md
+- [X] T014 Build and run the MG-893 tests and the governance/docs suite through the build token; record results in this file
 
 ## Dependencies
 

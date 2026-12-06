@@ -23,7 +23,7 @@
 ## Phase 5: Polish
 
 - [X] T007 Protocol docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md: section 9 entry (TD 9 step 4 quoted), 12.1 row reference version 3, change-log row R3-1, 12.4 note, new frozen hashes (`test_theory_reference.py hashes`)
-- [ ] T008 Run governance.r6_theory_reference, _frozen, _selftest, governance.r6_theory_definitions_v2, core.r6_theory_fixtures_v2_load; record results here
+- [X] T008 Run governance.r6_theory_reference, _frozen, _selftest, governance.r6_theory_definitions_v2, core.r6_theory_fixtures_v2_load; record results here
 
 ## Dependencies
 

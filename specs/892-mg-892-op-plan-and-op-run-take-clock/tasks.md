@@ -29,7 +29,7 @@ with `op.usage.unknown_option`).
 ## Phase 5: User Story 3 - Unchanged without the option (P1)
 
 - [X] T008 [US3] Guide: docs/lab/engineering/rounds/round6/operator/op-cli.md Verbs rows for `plan` and `run` show `[--clock T]`, the format, that each verb uses only its own clock, and exit 5; Templates rows show `[--clock T]`
-- [ ] T009 [US3] Run `ctest -R "^(governance\.r6_operator_wrapper_table|governance\.r6_operator_wrapper_schema|cli\.r6_operator_wrapper_smoke|governance\.r6_operator_clock)$"` on the slot Release build; the smoke test passes unchanged (no clock, replay_mismatch on deviations.md still expected)
+- [X] T009 [US3] Run `ctest -R "^(governance\.r6_operator_wrapper_table|governance\.r6_operator_wrapper_schema|cli\.r6_operator_wrapper_smoke|governance\.r6_operator_clock)$"` on the slot Release build; the smoke test passes unchanged (no clock, replay_mismatch on deviations.md still expected)
 
 ## Phase 6: Polish
 
@@ -42,3 +42,7 @@ T001 -> T002 -> T003 (fails) -> T004 -> T005 -> T006/T007 -> T008 -> T009 -> T01
 ## Implementation strategy
 
 MVP is US1 (T003-T005); US2 and US3 are the refusal and no-change proofs in the same test and guide.
+
+## Phase 7: Convergence
+
+- [X] T011 Make governance.r6_operator_clock hold on the merged main: one planted root per session and one for the replay (the runner keeps song folders, so same-clock runs in one root get <utc>-N folders), read started_utc/ended_utc from the runner manifest.json, and expect one rejected op.validation.clock record and no child record for a refused run per SC-001, SC-002, FR-003 (partial)
