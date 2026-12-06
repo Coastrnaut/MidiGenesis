@@ -1,113 +1,98 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Fault locator and failure taxonomy
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-763-768-auto-cli-mglfix` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/763-mg-763-fault-locator-and-failure-taxonomy/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A frozen taxonomy table (`mg-763/1`) and a `TaxonomyLocator` in mg_core orchestration. The locator implements the
+MG-758 `FaultLocator` interface (it stays the loop's extension point) and adds `locateAll`, which maps every failed
+check of a `LoopEvaluation` plus the song (for bar-level localisation) to `LocatedFault`s with a taxonomy code, a
+location and a repair target, in the fixed repair order. `classifyStep` maps each failure step of a `LoopRun` (refusal
+codes of MG-758, stop rules of MG-761) to a process code; `countFaults` returns counts per code. The loop writes the
+code into each `locate` step's fault JSON (MG-762 records carry it). Album codes classify results of MG-695, MG-703,
+MG-746 and MG-759; their inputs are the album reports, located to one track or one seam.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: orchestration (AutonomyLoop, LoopEvaluation, LoopStep, FaultLocator, StopPolicy
+rule names), analysis (melodyChordFitByTrack, harmonic settings, fault_suite.h answer-key types of MG-681,
+evo::exactRecurrence of MG-671, album palette (MG-695), album motif map (MG-703), album duplicates (MG-746)),
+composition time map. MG-759 relations: classified from its report JSON (read when present).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (codes in the loop's step JSON, persisted by MG-762's log)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_auto_fault_locator` (answer key of tests/r6/faults/ and the mock scripts),
+`core.r6_auto_failure_taxonomy` (table vs contract vs frozen hash; planted rename; unknown failure probe)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 | **Project Type**: library + tests
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Performance Goals**: locator test under 300 s in Release (120 faulted songs realised once each)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic, 0 USD, no credentials or transcripts; seam metrics only read (E29
+held-out guards, never optimised; seam files untouched)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 25 codes; 120 seeded pairs; 9 process scripts plus one unknown probe
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+I toolchain PASS; II offline deterministic PASS; III loop interface kept, locator is a plug-in PASS; IV no MIDI change
+PASS; V test-first (both tests written before the locator) PASS; VI honest counts (`unclassified` counted, never
+dropped) PASS; VII no private data PASS. Post-design: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/autonomy_faults.h   (new: FailureCode table, FaultLocation, TaxonomyLocator, classifyStep, countFaults)
+src/orchestration/autonomy_faults.cpp                 (new)
+src/orchestration/autonomy_loop.cpp                   (default locator = TaxonomyLocator; locate step JSON carries code and location)
+docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md (the frozen table, deliverable)
+tests/r6/autonomy/faults/fault_locator_check.cpp      (core.r6_auto_fault_locator)
+tests/r6/autonomy/faults/failure_taxonomy_check.cpp   (core.r6_auto_failure_taxonomy)
+tests/r6/autonomy/faults/process-scripts/*.json       (mg.auto.mock_script/1, one per process fault)
+tests/core/CMakeLists.txt
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Contract: [contracts/failure-taxonomy.md](contracts/failure-taxonomy.md). Data model: [data-model.md](data-model.md).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+1. Table: `failureCodes()` returns the 25 entries {code, family, meaning, location kind, repair target}; `taxonomyHash()`
+   = sha256 of the canonical JSON of the table; the test pins it beside `kTaxonomyVersion = "mg-763/1"`.
+2. Check -> code: `brief.tempo` -> tempo, `brief.metre` -> metre, `brief.key` -> key, `brief.length` -> length,
+   `brief.sections` -> sections, `chord_fit.<track>` -> chord_fit, `located.NN` -> located, guard flagged -> recurrence,
+   register collision (new detector over the bass track, the MG-681 class 2 definition) -> register_collision.
+3. Localisation (bar-level, from the song): chord_fit -> the bar(s) of the track with the lowest chord-tone share
+   (contiguous run of bars below the threshold); register_collision -> the first 2-bar window where at least two notes
+   of a non-bass track sit at or below the bass's highest sounding note; sections -> the section whose bar count
+   differs from the plan or brief; tempo -> the section whose bars carry a steady tempo drift; recurrence -> the run of
+   bars on the top voice whose exact copy raises recurrence. Ties: earliest bar, then track name.
+4. Order (FR-004): hard constraints (brief, chord_fit, located, register_collision, sections, tempo) before guards
+   (recurrence, seam), then first bar, track, code. `locate()` returns the first repairable one (MG-758 interface).
+5. Process: `classifyStep(step)`: `plan_refused:timeout` -> timeout, `plan_refused:*` -> provider_refusal,
+   `plan_malformed:lint.*` -> lint_failure, `plan_malformed:*` -> malformed_reply, `lock`/`excluded`/`span_leak` ->
+   lock_refusal, `repair_refused:ws.*stale*` -> stale_revision, `orch.recheck.broken` -> recheck_refusal,
+   `orch.auto.loop.recurrence` -> recurrence (music), outcome `no_candidate` -> no_candidate, stop rule `budget_*` ->
+   budget_stop; anything else with a refusal code -> `unclassified` (raw code kept).
+6. Album: `classifyAlbum(report)` maps palette fails (MG-695) -> palette (album_track), duplicate flags (MG-746) ->
+   duplicate (the later track of the pair), motif map coverage below chance (MG-703) -> motif_coverage (the track
+   missing the motif), relation/seam band misses (MG-759) -> relation (album_seam, the adjacent pair).
+7. `countFaults(run, located)` -> {code: count}; sum equals located faults plus classified failure steps.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Assumptions
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+- The seeded-fault answer key gives track (when the class has one), bar and bar_last (1-based), and section for
+  section-level classes; exact match compares these fields.
+- Implementation of the album part waits for MG-703 and MG-746 on main (pipelined rule); the music and process parts
+  do not depend on them.
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+## Known issues
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- None yet.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
