@@ -105,8 +105,8 @@ is reported as diagnostic, not verdicts.
 
 ### User Story 4 - Reference checkers agree (Priority: P2)
 
-The MG-728 reference checkers implement the same version 2 changes under a bumped reference version with a change-log
-entry, and agree with the product checkers on every version 2 label.
+The MG-728 reference checkers (reference version 2 since MG-875) and the product checkers agree on every version 2
+label; a reference defect found on the way is fixed under a reference version bump with a change-log entry.
 
 **Why this priority**: independent agreement is the validity evidence; reference maintainers never edit product
 sources.
@@ -141,8 +141,9 @@ sources.
 - **FR-004**: V13: an input the caller declares performed MUST be refused without a declared preprocessing step (named
   reason); with `pre/1` the report records it and off-grid residue is diagnostic only. No heuristic detects performed
   input.
-- **FR-005**: The reference checkers MUST implement the same changes under a reference version bump with a change-log
-  entry; reference maintainers do not edit product checker sources.
+- **FR-005**: The reference checkers already implement version 2 (reference version 2, MG-875). MG-877 compares the
+  product checkers against them; a disagreement traced to the reference is fixed only under a reference version bump
+  with a change-log entry (MG-875 process), and reference maintainers do not edit product checker sources.
 - **FR-006**: Every one of the 7 MG-874 version 2 disposition rows (MG-725 #3, #4, #5, #10, #18, MG-742 M4, MG-742
   P-RD1) MUST name MG-877 and carry a fixed disposition.
 - **FR-007**: The product checkers stay in the Qt-free core; no I/O, deterministic.

@@ -1,113 +1,82 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Located checkers on theory definitions version 2 (V5-V8, V11, V13)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-752-877-client-runbooks` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a definitions-version option (default 1) to the located voice-leading checkers (MG-742) and the cadence checker
+(MG-753). Version 2 applies theory-definitions-v2.md V5 (tendency tone = the voice's note sounding at tc - 1), V6
+(crossing persistence: two inverted onsets or one beat, evidence `persistence_ticks`), V7 (`sep/1` separation of
+polyphonic tracks, pop scope with the melody pair at severity info in a `melody_pair` section), V8 (ornamented
+resolution within [tc, tc + 480] through at most one non-chord tone; a tendency tone left inside the ending span), V11
+(new rule `vl.dim_to_perfect_fifth`) and V13 (`pre/1` for input the caller declares performed; refused without it).
+Version 1 output stays byte-identical. A new core test compares the product checkers with the fixtures-v2 labels and
+the reference checkers (already version 2 since MG-875). The cadence part touches files of the frozen seam code map
+and waits for an owner-approved seam deviation.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC), Qt-free mg_core; Python 3.12 standard library for the reference comparison
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: include/midigenesis/theory/checkers.h (VoiceCheckOptions, checkVoiceLeading),
+include/midigenesis/theory/checkers_harmony.h (CadenceOptions, checkCadences*), scripts/experiments/theory_reference/
+theory_reference.py (`--definitions 2`, `--performed`), tests/r6/theory/fixtures-v2/ (MG-874)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (pure functions)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: core.r6_theory_voice_checkers, core.r6_theory_cadence_checker (version 1 byte identity),
+core.r6_theory_v2_checkers (new: fixtures-v2 labels and reference agreement), governance.r6_theory_reference,
+governance.r6_theory_definitions_v2, governance.r6_seam_contract_frozen, core.r6_seam_metrics
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64; Qt-free core
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: core library feature
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: fixtures-v2 checked in under 10 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: version 1 byte identity; no I/O in the checkers; seam code map changes need an owner-approved
+deviation (FR-008)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 6 definition changes, 1 new rule, 12 labelled fixtures, 1 new test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: PASS (src/theory only; configure-time link check and governance.qt_free_core).
+- Preserve historical fixture hashes: PASS (version 1 fixtures and results unchanged; version 2 is opt-in).
+- Offline default: PASS.
+- Frozen contracts: CONDITIONAL. checkers_harmony.cpp/.h are in the seam code map: implement only with an
+  owner-approved seam deviation entry (new code hashes, fixture_reports_sha256). Held in this group.
+- No AI attribution: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/theory/checkers.h          # VoiceCheckOptions.definitionsVersion, inputKind, preprocessing
+src/theory/checkers_voice.cpp                  # V5, V6, V7 sep/1, V8, V11 behind version 2
+src/theory/checkers_preprocess.cpp (new)       # pre/1 (shared by voice and cadence checkers)
+include/midigenesis/theory/checkers_harmony.h  # CadenceOptions.definitionsVersion   (seam code map)
+src/theory/checkers_harmony.cpp                # V8 appoggiatura resolution          (seam code map)
+tests/r6/theory/v2/v2_checkers_check.cpp (new) # core.r6_theory_v2_checkers
+tests/core/CMakeLists.txt                      # registration
+docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md  # 7 rows: pending -> fixed (MG-877)
+docs/lab/engineering/rounds/round6/contracts/seam-metrics.md        # deviation entry (owner-approved)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design decisions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. `definitionsVersion` (1|2) on VoiceCheckOptions and CadenceOptions, default 1; findings record the matching
+   `definitions_sha256` (v2 file 202eeebd...).
+2. V7 results on the melody pair go to a separate `melody_pair` list of the report (severity info), never into the
+   verdict list.
+3. V13: `inputKind` = score (default) | performed; performed without `preprocessing = "pre/1"` returns a validation
+   error naming the missing step; with it the report records `preprocessing: "pre/1"` and off-grid residue as
+   diagnostics.
+4. Reference comparison: the new test runs `python -I theory_reference.py check --definitions 2` per fixture when
+   Python is present and compares match keys; a disagreement fails and names both findings.
+5. Order: voice-checker part first (files outside the seam map), cadence part only after the owner-approved deviation.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Seam deviation for checkers_harmony.cpp | V8 changes the cadence checker | Copying the cadence checker for v2 would fork the measure and still need review |
