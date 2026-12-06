@@ -12,4 +12,4 @@
   The command set of a reference is the set of `### studio <id>` headings.
 - **Used command**: {command id, source} where source is `registry:<entry id>` or `<script path>:<line>`.
 - **Check result** (stdout JSON, schema `midigenesis.r6.cli_reference.v1`): outcome (`complete` | `defects`), commands,
-  used, catalog_driven, help_only, defects [{kind: undocumented|unknown|not_in_table|stale|plant_missed, detail}].
+  used, catalog_driven, help_only, defects [{kind: undocumented|unknown|not_in_table|missing|stale|plant_missed, detail}].
