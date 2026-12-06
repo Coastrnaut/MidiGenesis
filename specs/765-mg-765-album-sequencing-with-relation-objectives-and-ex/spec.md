@@ -109,7 +109,15 @@ A person or agent runs `midigenesis_ws studio album sequence --project P [--orde
 
 ### Session 2026-12-06
 
-(recorded by `/speckit-clarify`)
+- Q: How does this feature relate to the arc check and order profiles of R6-056? → A: R6-056 owns the order profiles
+  and the shuffle baseline for the arc check; this feature adds relation and seam objectives, the exact enumeration and
+  multi-feature curves, and calls R6-056 profiles.
+- Q: How are ties between orders broken? → A: Lexicographic on violations, then seam objective, then input order;
+  deterministic.
+- Q: What happens for large albums? → A: Above 8 tracks a seeded sample (seed 20261203) is used and labelled as
+  sampled.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
 
 ## Requirements *(mandatory)*
 
