@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 55
+Catalog version: mg.studio.catalog/1 minor 58
 
-Commands: 55. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 58. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -7513,6 +7513,610 @@ Output schema (`result`):
     "flow_step",
     "brief_saved",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity metamorphic
+
+metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
+
+Examples:
+
+- `studio validity metamorphic --component canary --out {outdir} --json` -> exit 0: harness self-check: the planted bug is found (outcome violations) and its counterexample written
+- `studio validity metamorphic --metrics harmony.scale_alignment --relation transpose --cases 20 --json` -> exit 0: one registered metric under transposition, 20 generated cases
+- `studio validity metamorphic --relation rotate --json` -> exit 2: an unknown relation is refused with studio.usage.relation
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "branch": {
+      "description": "branch whose head is read, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "cases": {
+      "description": "generated cases per metric and relation, 1..10000, default 100",
+      "maxLength": 6,
+      "minLength": 1,
+      "type": "string"
+    },
+    "component": {
+      "description": "metric (registered metrics, default) or canary (the harness self-check)",
+      "enum": [
+        "metric",
+        "canary"
+      ],
+      "type": "string"
+    },
+    "metrics": {
+      "description": "comma-separated metric ids or all (default all non-audio metrics)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing folder for counterexample files",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing counterexample files",
+      "type": "boolean"
+    },
+    "relation": {
+      "description": "comma-separated relation keys or all (default all; canary: transpose)",
+      "maxLength": 1024,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cases": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "component": {
+      "enum": [
+        "metric",
+        "canary"
+      ],
+      "type": "string"
+    },
+    "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "seed",
+        "relation_declarations_sha256",
+        "metric_registry_size"
+      ],
+      "type": "object"
+    },
+    "metrics": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "violations",
+        "incomplete"
+      ],
+      "type": "string"
+    },
+    "relations": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "runs": {
+      "items": {
+        "properties": {
+          "cases": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "counterexample_files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "violations": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema",
+          "metric",
+          "relation",
+          "cases",
+          "violations",
+          "counterexample_files"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.validity_metamorphic.v1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "relation",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "totals": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "component",
+    "outcome",
+    "seed",
+    "cases",
+    "metrics",
+    "relations",
+    "runs",
+    "skipped",
+    "totals",
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity levels
+
+construct planting levels 0..5 of the song with metric values per piece and per song
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
+
+Examples:
+
+- `studio validity levels --input {song} --construct repetition --json` -> exit 0: the six repetition levels of the song with every non-audio metric value per piece
+- `studio validity levels --input {song} --levels 6 --json` -> exit 2: a level outside 0..5 is refused with studio.usage.level
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "branch": {
+      "description": "branch whose head is read, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "construct": {
+      "description": "comma-separated construct names or all (default all)",
+      "maxLength": 1024,
+      "minLength": 1,
+      "type": "string"
+    },
+    "levels": {
+      "description": "comma-separated levels 0..5 (default all)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "metrics": {
+      "description": "comma-separated metric ids or all (default all non-audio metrics)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "input_sha256": {
+      "type": "string"
+    },
+    "levels": {
+      "items": {
+        "maximum": 5,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "seed",
+        "relation_declarations_sha256",
+        "metric_registry_size"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "violations",
+        "incomplete"
+      ],
+      "type": "string"
+    },
+    "pieces": {
+      "items": {
+        "properties": {
+          "construct": {
+            "type": "string"
+          },
+          "label": {
+            "type": "object"
+          },
+          "level": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "piece_sha256": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "inconsistent",
+              "inapplicable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "construct",
+          "level",
+          "status",
+          "label",
+          "piece_sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.validity_levels.v1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "song": {
+      "type": "object"
+    },
+    "song_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "seed",
+    "song_id",
+    "input_sha256",
+    "columns",
+    "levels",
+    "pieces",
+    "song",
+    "skipped",
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity matrix
+
+registered metric values of the song head (per piece and per song)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `pass`, `incomplete`
+
+Examples:
+
+- `studio validity matrix --input {song} --json` -> exit 0: every non-audio registered metric value of the song head
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "branch": {
+      "description": "branch whose head is read, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "metrics": {
+      "description": "comma-separated metric ids or all (default all non-audio metrics)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "seed",
+        "relation_declarations_sha256",
+        "metric_registry_size"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "incomplete"
+      ],
+      "type": "string"
+    },
+    "pieces": {
+      "items": {
+        "properties": {
+          "piece": {
+            "type": "string"
+          },
+          "piece_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "piece",
+          "piece_sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.validity_matrix.v1"
+      ],
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "song": {
+      "type": "object"
+    },
+    "song_id": {
+      "type": "string"
+    },
+    "unknown": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "song_id",
+    "columns",
+    "pieces",
+    "song",
+    "unknown",
+    "skipped",
+    "manifest"
   ],
   "type": "object"
 }

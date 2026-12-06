@@ -217,6 +217,7 @@ void addBuiltinCommands(Registry& r) {
     addTheoryCommands(r);    // MG-757
     addScriptCommands(r);    // MG-697
     addSongCommands(r);      // MG-696
+    addValidityCommands(r);  // MG-722
 }
 
 }  // namespace mg::studio

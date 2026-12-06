@@ -1,0 +1,117 @@
+{
+  "inputs": {
+    "songs": [
+      "main-01",
+      "main-02",
+      "main-03",
+      "main-04",
+      "main-05",
+      "main-06",
+      "main-07",
+      "main-08",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-13",
+      "main-14",
+      "main-15",
+      "main-16",
+      "main-17",
+      "main-18",
+      "main-19",
+      "main-20",
+      "main-21",
+      "main-22",
+      "main-23",
+      "main-24",
+      "in_test_empty_lead"
+    ],
+    "time_shift": "bars +1, +4",
+    "transpose": "+3, -5"
+  },
+  "schema": "midigenesis.r6.metamorphic_verdicts.v1",
+  "suite": "analyzers",
+  "verdicts": [
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "chord_labels",
+      "inapplicable": {},
+      "relation": "time_shift",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "chord_labels",
+      "inapplicable": {},
+      "relation": "transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "key_estimate.notes_only",
+      "inapplicable": {},
+      "relation": "time_shift",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "key_estimate.notes_only",
+      "inapplicable": {},
+      "relation": "transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "key_estimate.shipped",
+      "inapplicable": {},
+      "relation": "time_shift",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "key_estimate.shipped",
+      "inapplicable": {},
+      "relation": "transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "motif_finder",
+      "inapplicable": {},
+      "relation": "time_shift",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "motif_finder",
+      "inapplicable": {},
+      "relation": "transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "section_boundaries",
+      "inapplicable": {},
+      "relation": "time_shift",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "section_boundaries",
+      "inapplicable": {},
+      "relation": "transpose",
+      "verdict": "holds"
+    }
+  ]
+}

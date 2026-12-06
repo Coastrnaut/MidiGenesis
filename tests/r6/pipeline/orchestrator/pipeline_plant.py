@@ -92,3 +92,15 @@ class Pipeline:
 
 def dev_bin(bins) -> str:
     return str(Path(bins["midigenesis_studio_core"]).resolve().parent)
+
+
+# MG-789/790/791 helpers (the bundle, resume and selfcheck tests import this module from ../orchestrator)
+def content_root(out: Path):
+    """The content root recorded beside a run folder's bundle, or None."""
+    m = out / "bundle-manifest.json"
+    return json.loads(m.read_text(encoding="utf-8"))["content_root"] if m.is_file() else None
+
+
+def three(bins, **kw):
+    """A planted root with E81, E82 and E83 (after E81 and E82)."""
+    return Pipeline(["E81", "E82", "E83"], deps={"E83": ["E81", "E82"]}, bins=bins, **kw)

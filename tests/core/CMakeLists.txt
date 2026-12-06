@@ -757,6 +757,23 @@ target_link_libraries(r6_property_planted_bug_check PRIVATE mg_core)
 mg_apply_flags(r6_property_planted_bug_check)
 add_test(NAME core.r6_property_planted_bug COMMAND mg_core_tests r6_property_planted_bug_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/harness/counterexamples")
 set_tests_properties(core.r6_property_planted_bug PROPERTIES PASS_REGULAR_EXPRESSION "r6_property_planted_bug_check: OK" TIMEOUT 600)
+# MG-715 (R6-140): component metamorphic suites; each compares its verdict table (holds / fails with counterexample /
+# not_declared / not_checkable) with the recorded verdicts.json next to its check (`--write` regenerates it).
+mg_test_program(mg_core_tests r6_mt_engines_check r6/metamorphic/engines/engines_check.cpp)
+target_link_libraries(r6_mt_engines_check PRIVATE mg_core)
+mg_apply_flags(r6_mt_engines_check)
+add_test(NAME core.r6_mt_engines COMMAND mg_core_tests r6_mt_engines_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/engines/verdicts.json")
+set_tests_properties(core.r6_mt_engines PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_engines_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_mt_analyzers_check r6/metamorphic/analyzers/analyzers_check.cpp)
+target_link_libraries(r6_mt_analyzers_check PRIVATE mg_core)
+mg_apply_flags(r6_mt_analyzers_check)
+add_test(NAME core.r6_mt_analyzers COMMAND mg_core_tests r6_mt_analyzers_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/analyzers/verdicts.json")
+set_tests_properties(core.r6_mt_analyzers PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_analyzers_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_mt_export_check r6/metamorphic/export/export_check.cpp)
+target_link_libraries(r6_mt_export_check PRIVATE mg_core)
+mg_apply_flags(r6_mt_export_check)
+add_test(NAME core.r6_mt_export COMMAND mg_core_tests r6_mt_export_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/export/verdicts.json")
+set_tests_properties(core.r6_mt_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_export_check: OK" TIMEOUT 600)
 # MG-717 (R6-145): graded construct planting classes of the one planting library (level set reproducible, level 0
 # byte-identical, regenerated manifest equals tests/r6/metamorphic/levels/manifest.json; labels equal an independent
 # recount; MG-287 degradation is the pitch_order level-5 preset).
