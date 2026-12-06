@@ -143,9 +143,9 @@ Composition chordTrackSong(bool chordOnTop) {
     };
     if (!chordOnTop) add("MELODY", 0, {{0, 960, 74}, {960, 960, 71}, {1920, 1920, 72}});
     // Chords G7 (0-1920; the first voicing held 120 ticks into the re-voiced one at 960) and C (1920-3840).
-    add("CHORDS", 1, {{0, 1080, chordOnTop ? 83 : 65}, {0, 1080, 62}, {0, 1080, 59},
+    add("CHORDS", 1, {{0, 1080, chordOnTop ? 77 : 65}, {0, 1080, 62}, {0, 1080, 59},
                       {960, 960, chordOnTop ? 79 : 65}, {960, 960, 62}, {960, 960, 59},
-                      {1920, 1920, chordOnTop ? 84 : 64}, {1920, 1920, 60}, {1920, 1920, 55}});
+                      {1920, 1920, chordOnTop ? 84 : 64}, {1920, 1920, chordOnTop ? 64 : 60}, {1920, 1920, 55}});
     add("BASS", 2, {{0, 1920, 43}, {1920, 1920, 36}});
     add("DRUMS", 9, {{0, 960, 36}, {0, 960, 42}, {960, 960, 38}});
     ChordEvent g;
@@ -188,7 +188,7 @@ void fixtureCases() {
                        std::find(r->voices.begin(), r->voices.end(), "CHORDS.3") != r->voices.end() &&
                        std::find(r->voices.begin(), r->voices.end(), "DRUMS") == r->voices.end(),
                    tag + " " + r->mode + ": line names in voices, percussion never a voice");
-            EXPECT(r->findings.size() == 1, tag + " " + r->mode + ": one finding at the phrase end");
+            EXPECT(r->findings.size() == 1, tag + " " + r->mode + ": one finding at the phrase end, got " + toJson(*r).dump());
             if (r->findings.size() == 1) {
                 const auto& ev = r->findings[0].evidence;
                 if (top) {
@@ -241,6 +241,16 @@ bool overlapsAnyVoice(const Composition& c) {
 }
 
 // Findings and not-applicable entries (JSON) of a report.
+// The sep/1 report with its two additive fields (voice_separation, separated_tracks) taken out, as JSON bytes: equal to
+// the default report's bytes when sep/1 separated nothing (dev-fixture identity, monophonic songs unchanged).
+std::string withoutSep1Fields(CadenceResult r) {
+    for (auto* m : {&r.realised, &r.chordMap}) {
+        m->voiceSeparation = VoiceSeparation::None;
+        m->separatedTracks.clear();
+    }
+    return toJson(r).dump();
+}
+
 std::string verdicts(const CadenceModeReport& r) {
     const Json j = toJson(r);
     return j["findings"].dump() + j["not_applicable"].dump();
@@ -260,6 +270,7 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_sep1_check, int argc, char** argv) {
     std::vector<std::string> errors;
     const auto passages = cadencePassages(argv[1], errors);
     for (const auto& e : errors) fail(e);
+    std::size_t devIdentical = 0, monoIdentical = 0;
     for (const auto& p : passages) {
         CadenceOptions o;
         o.phraseEnds = p.phraseEnds;
@@ -279,6 +290,8 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_sep1_check, int argc, char** argv) {
         EXPECT(verdicts(a.value().realised) == verdicts(c.value().realised) && verdicts(a.value().chordMap) == verdicts(c.value().chordMap),
                p.id + ": sep/1 changed findings of a passage without overlap");
         EXPECT(c.value().realised.separatedTracks.empty(), p.id + ": a dev passage has a separated track");
+        EXPECT(withoutSep1Fields(c.value()) == ja, p.id + ": sep/1 report differs from the default beyond its two fields");
+        ++devIdentical;
     }
 
     // I5 census + I1/I3 on the 24 R6-004 songs (default engine mode only).
@@ -318,6 +331,9 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_sep1_check, int argc, char** argv) {
             EXPECT(!overlapsAnyVoice(s.comp), s.name + ": overlap outside the census");
             EXPECT(verdicts(rn) == verdicts(rs) && verdicts(none.value().chordMap) == verdicts(sep.value().chordMap),
                    s.name + ": sep/1 changed a song without overlap");
+            EXPECT(withoutSep1Fields(sep.value()) == toJson(none.value()).dump(),
+                   s.name + ": sep/1 report of a monophonic song differs from the default beyond its two fields");
+            ++monoIdentical;
         }
         const std::string jd = toJson(none.value()).dump();
         CadenceOptions en = o;
@@ -328,12 +344,15 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_sep1_check, int argc, char** argv) {
     }
     EXPECT(songs.size() == 24 && separatedSongs == 14, "census: 14 songs expected in the separated list");
     EXPECT(polyAfter == 0, "census: a song is still diagnostic_polyphonic");
+    EXPECT(devIdentical == passages.size() && !passages.empty(), "every dev passage byte-identical under sep/1");
+    EXPECT(monoIdentical == 10, "the 10 monophonic songs byte-identical under sep/1");
 
     if (failures) {
         std::printf("r6_theory_cadence_sep1_check: %d failure(s)\n", failures);
         return 1;
     }
-    std::printf("r6_theory_cadence_sep1_check: OK passages=%zu songs=%zu polyphonic_before=%zu polyphonic_after=%zu separated_songs=%zu\n",
-                passages.size(), songs.size(), polyBefore, polyAfter, separatedSongs);
+    std::printf("r6_theory_cadence_sep1_check: OK passages=%zu dev_byte_identical=%zu songs=%zu polyphonic_before=%zu "
+                "polyphonic_after=%zu separated_songs=%zu monophonic_byte_identical=%zu\n",
+                passages.size(), devIdentical, songs.size(), polyBefore, polyAfter, separatedSongs, monoIdentical);
     return 0;
 }
