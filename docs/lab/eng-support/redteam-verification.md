@@ -758,3 +758,31 @@ by the conditions at the end.
 3. MG-891 condition 5 still applies.
 4. The deviation 3 entry cites this audit (research/paper commit) and its cut-off.
 5. If deviation 3 is recorded more than a day later, research repeats the scan for the interval in between.
+
+## MG-891 allow-list review (dfd0f18d0, slot-7 branch feat/mg-775-891-exp-analyze-route, 2026-12-06)
+
+Ruling: **accepted with one fix**, which must land before merge.
+
+- **Condition 1: two entries instead of one line. Accepted.**
+  - The guard counts per pattern, so one file needs one entry per pattern. The existing FR-007 allowance for
+    `src/cli/main.cpp` is written the same way (`seam_metrics\.h|1`, `seamReport|2`).
+  - Condition 1 is reworded: one file, an exact count per pattern, and a reason that names MG-891 and "analysis only".
+  - `src/cli/studio_analyze_seams.cpp` matches this. `seamReport` counts 2 (`seamReportToJson` and `seamReport`) and the
+    header counts 1.
+  - `analyzeSeamsBlock(score)` takes only the realised song. No engine mode can reach it.
+- **Conditions 2 and 3: met.** A seam header planted in `studio_commands.cpp` (snapshot) is refused, and a planted
+  extra `seamReport` in the new file is refused. There are 56 self-test cases.
+- **Fix required: the wrapper is not guarded.**
+  - `analyzeSeamsBlock` matches none of the `_cli_patterns` (`seamReport` is case-sensitive and does not match "Seams";
+    `"seam"` does not match `"seams"`).
+  - Any CLI source could therefore declare and call it, snapshot or a generation command included, and the guard would
+    not notice. That would defeat the guard's purpose.
+  - Fix: add `analyzeSeamsBlock` to `_cli_patterns`. Allow it in `src/cli/studio_analyze_seams.cpp` (count 1, the
+    definition) and in `src/cli/studio_album_export.cpp`, home of `cmdAnalyze` (count 2: declaration and the one call
+    under `--all`), each with the MG-891 analysis-only reason.
+  - Add a planted self-test: a call to `analyzeSeamsBlock` from `studio_commands.cpp` is refused.
+  - The function must not be declared in a shared header.
+- **Still to check:**
+  - The `--engine-mode` wiring goes to the realisation only, never to `analyzeSeamsBlock`.
+  - Condition 4: the 24-song byte equality with `midigenesis analyze --all` in default mode.
+  - Condition 5 (no peek) holds for this commit: it adds no boundary-mode run.
