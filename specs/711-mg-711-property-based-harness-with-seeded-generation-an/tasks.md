@@ -14,7 +14,7 @@
 ## Phase 3: User Story 1 - seeded search finds a violation (P1)
 
 - [ ] T003 [P] [US1] Write tests/r6/metamorphic/harness/planted_bug_check.cpp: absolute-pitch metric declared invariant under transpose is found below case index 200 (US1-1); the report names case index, case seed, parameters, before/after
-- [ ] T004 [P] [US1] Write tests/r6/metamorphic/harness/harness_check.cpp part 1: interval-only metric passes 1,000 cases with 0 violations and bound 3/applied (US1-2); out-of-range transpose counted inapplicable with its reason (US1-3); known-change/undeclared declarations counted not checkable (US1-4); tempo equivariance `x 1/f` judged; a registry metric via registryMetric runs
+- [ ] T004 [P] [US1] Write tests/r6/metamorphic/harness/harness_check.cpp part 1: interval-only metric passes 1,000 cases with 0 violations and bound 3/applied (US1-2); out-of-range transpose counted inapplicable with its reason (US1-3); known-change/undeclared declarations counted not checkable (US1-4); a metric returning unknown on one side is counted unknown (edge case); tempo equivariance `x 1/f` judged; a registry metric via registryMetric runs
 - [ ] T005 [US1] Implement generator, case seeds, drawCase, applyCase, judge, registryMetric and runProperty in src/analysis/metamorphic_harness.cpp
 
 ## Phase 4: User Story 2 - shrinking and counterexamples (P1)

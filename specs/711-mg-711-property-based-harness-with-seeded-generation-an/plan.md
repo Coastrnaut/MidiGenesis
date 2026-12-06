@@ -133,4 +133,5 @@ tests/core/CMakeLists.txt
 
 ## Known issues
 
-- None yet.
+- Analyze round 1 (0 CRITICAL/HIGH): E1 MEDIUM fixed (unknown-value case added to T004); E2 LOW the 60 s
+  performance goal is observed in the test log, not asserted; C1 LOW core-release build in the lead gate (B6).
