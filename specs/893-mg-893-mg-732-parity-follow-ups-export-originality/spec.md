@@ -11,6 +11,10 @@
 stored twice (CLI in the song's view preferences, GUI in the Qt ConsentStore); (3) the 11 rows of "Studio action audit
 rows the parity map disagrees with". Dependencies MG-732, MG-694, MG-651, MG-652.
 
+**Scope note (lead decision 2026-12-06, reversible, cycle-time rule 7)**: MG-893 covers US1 and US3 only. US2 (one
+consent store, FR-004, SC-004) is split into MG-893b, to be added in the next amendment window; its text stays below
+for reference and is out of scope here.
+
 ## Clarifications
 
 ### Session 2026-12-06
@@ -53,7 +57,7 @@ headless cannot produce the studio's bundle.
 
 ---
 
-### User Story 2 - One consent store for both routes (Priority: P2)
+### User Story 2 - One consent store for both routes (Priority: P2) - out of scope: split into MG-893b
 
 Consent recorded through the CLI or the studio window is read by both, none is lost on migration and none is granted
 silently.
@@ -109,8 +113,8 @@ misleads.
 - **FR-003**: `cli.r6_parity_golden` MUST compare every bundle file, originality_screen.json included, with the option
   on; the parity map's export divergence becomes a seam or is removed with its reason.
 - **FR-004**: Consent recorded through either route MUST be read by both, with no consent lost on migration and none
-  granted silently (one store the source of truth, or a documented single reader). Parked in this branch (see
-  Clarifications): delivered under the proposed split id MG-893b.
+  granted silently (one store the source of truth, or a documented single reader). Out of scope for MG-893: split
+  into MG-893b (lead decision 2026-12-06).
 - **FR-005**: Every audit disagreement row MUST be resolved by correcting the audit map or the parity map, or kept with
   a recorded reason (`audit_reason` on the parity map IA entry); the report section MUST list only rows with a reason, and the parity check MUST fail on a row
   without one and on a reason that no longer matches a disagreement.
@@ -131,7 +135,7 @@ misleads.
 - **SC-002**: 0 bytes change in existing export outputs without the option.
 - **SC-003**: 0 unexplained audit disagreement rows (of the 11 listed before this feature: 1 corrected in the audit
   map, 10 kept with a reason) and 0 stale reasons.
-- **SC-004**: Consent recorded through either route is read by both (2 of 2 directions).
+- **SC-004**: Consent recorded through either route is read by both (2 of 2 directions). Out of scope: MG-893b.
 
 ## Assumptions
 

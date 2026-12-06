@@ -26,10 +26,11 @@
 - [X] T009 [US3] Add `audit_reason` to the 10 kept rows in docs/lab/reference/cli/parity-map.json (research R4)
 - [ ] T010 [US3] Correct dialog:TakeReviewDialog in tests/cli/studio/audit/coverage-map.json to none:playback and regenerate docs/lab/reference/cli/studio-action-audit.json and .md (studio_action_audit.cmake MODE=write)
 
-## Phase 5: User Story 2 - single consent store (P2) PARKED (lead decision, split id MG-893b)
+## Phase 5: User Story 2 - single consent store (P2): moved to MG-893b
 
-- [ ] T011 [US2] Design the single consent store or single reader across src/cli/studio_provider.cpp and include/midigenesis/qt/consent.h (parked)
-- [ ] T012 [US2] cli.r6_consent_single_store test in tests/cli/CMakeLists.txt (parked)
+Lead decision 2026-12-06 (cycle-time rule 7): US2 is split into MG-893b (next amendment window). Its two tasks move
+there: the single consent store or single reader across src/cli/studio_provider.cpp and
+include/midigenesis/qt/consent.h, and the test cli.r6_consent_single_store. No US2 task remains in MG-893.
 
 ## Phase 6: Polish
 
