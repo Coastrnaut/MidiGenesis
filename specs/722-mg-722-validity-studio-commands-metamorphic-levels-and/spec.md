@@ -16,6 +16,21 @@ statistics. Acceptance: each subcommand runs headless with fixed seeds and gives
 planted-bug build of R6-137 exits 0 with `outcome: violations` and the counterexample path; usage errors exit 2; no
 outbound connection is opened; `cli.r6_validity_metamorphic`, `cli.r6_validity_outcomes`, `cli.r6_validity_batch` pass."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which metrics run when `--metrics` is not given? → A: Every registered metric except the audio family (it renders
+  the whole piece and cannot run under the harness or per piece); the audio ids are listed under `skipped` only when
+  they are requested by name, so a default run is not made `incomplete` by them.
+- Q: What is the default case count? → A: 100 per (metric, relation) pair (E41 states its own count with `--cases`);
+  the bound 1..10000 keeps one call finite.
+- Q: Does any output carry a path, a user name or a time? → A: No. Counterexample files are named relative to `--out`
+  and the output-file record is {format, bytes, sha256, written}; the manifest names the build, never the machine.
+- Q: How are rows of a batch ordered? → A: Metrics in registry order (not the order typed), relations in the declared
+  relation-key order, constructs in the planting library's order, levels ascending; duplicates are removed.
+- Q: Does the feature contact a provider or the network? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run the metamorphic census from the studio CLI (Priority: P1)
@@ -85,8 +100,8 @@ request envelopes; verdicts must never be confused with failures.
 
 **Acceptance Scenarios**:
 
-1. **Given** `--metrics a,b --relation transpose,velocity_scale`, **Then** `result.runs` holds four rows in metric
-   order, then relation order.
+1. **Given** `--metrics a,b --relation transpose,velocity_scale`, **Then** `result.runs` holds four rows: metrics in
+   registry order, then relations in declared key order.
 2. **Given** the same parameters as a request file (`--request FILE` with `{"command": "validity metamorphic",
    "params": {...}}`), **Then** the JSON equals the word-form JSON byte for byte.
 3. **Given** an unknown relation, metric, component or construct, a case count or level out of range, or `--metrics`
@@ -119,7 +134,7 @@ request envelopes; verdicts must never be confused with failures.
   tolerance, seed, cases, applied, identity, unknown, not checkable, passed, violations, inapplicable reasons, first
   violation, the rule-of-three bound and the counterexample record when one is found (the harness report schema
   `midigenesis.r6.property_run.v1`, unchanged).
-- **FR-003**: Options: `--metrics` (comma-separated registry ids or `all`, default `all`), `--relation`
+- **FR-003**: Options: `--metrics` (comma-separated registry ids or `all`, default `all` = every non-audio registered metric), `--relation`
   (comma-separated relation keys or `all`, default `all`), `--component` (`metric`, default, or `canary`), `--cases`
   (1..10000, default 100), `--seed` (default 20261203), `--out DIR` (counterexample files) and `--overwrite`.
 - **FR-004**: `--component canary` MUST run the harness self-check, the R6-137 planted bug (mean absolute pitch of the
