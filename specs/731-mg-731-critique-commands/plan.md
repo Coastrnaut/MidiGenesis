@@ -54,7 +54,7 @@ cli-core-only satisfied; reversible).
 ## Design
 
 1. **critique run [--critic independent|role] [--revision ID] [--branch B] [--role R] [--provider P]**: snapshot =
-   `snapshotAt(revision)` or `snapshot(branch)`; malformed id → `ws.service.revision` (2). Independent with `--role` or
+   `snapshotAt(revision)` or `snapshot(branch)`; a malformed or unknown id → `ws.service.revision` (2). Independent with `--role` or
    `--provider` → `studio.usage.critic` (2). Role: role id must be one of the 20 (`studio.usage.role`, default
    `independent_critic`); provider absent/`offline` → `studio.critique.provider_required` (7); `resolveProvider` errors
    keep their codes. `CriticInput{score}`; `orch::critique(input, {}, ctx)`; role ctx: provider pointer, model
