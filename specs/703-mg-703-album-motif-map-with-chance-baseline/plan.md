@@ -1,113 +1,117 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Album motif map with chance baseline
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-702-765-album-arc` (MG-703, R6-099) | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/703-mg-703-album-motif-map-with-chance-baseline/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`mg::analysis::albumMotifMap` (new `include/midigenesis/analysis/album_motif_map.h`, `src/analysis/album_motif_map.cpp`,
+mg_core analysis, Qt-free) takes the album's songs (compositions, nullptr = no song version) and the bible motifs as
+note lists and queries the one detector library: `searchMotifAllVoices` (MG-687, R6-019) runs the MG-680 (R6-016)
+development detector on every voice line. Inverted and retrograde uses are found by querying the same function with the
+inverted or retrograde motif. A chance baseline per song and motif draws 1,000 interval patterns from the song's own
+interval distribution and searches them the same way. A thin studio handler (`src/cli/studio_album_motifs.cpp`,
+mg_studio_cli) resolves the album's bible motifs (composer `motifShape`) into notes and prints the map.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_core analysis; mg_studio_cli)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `analysis/motif_search.h`, `analysis/development_detector.h`, `core/random.h`
+(`RandomStream`, portable), `core/score.h`; CLI: `composer/album_metrics.h` (`motifShape`), `workspace/album_store.h`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (read-only)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r6_album_motif_map`, `core.r6_album_motif_chance` (C++ programs in the `mg_core_tests` runner, every
+preset incl. core-only; sources `tests/r6/autonomy/album_motif/`), `cli.r6_album_motif_map` (cmake -P over
+`midigenesis_ws`, registered only when it exists)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 Release and the Qt-free core build
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library function + CLI command
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: an album of 4 R6-004 songs and 2 motifs maps in under 60 s in Release (1,000 chance draws x 3
+forms per song and motif); tests stay within their 600 s ctest timeout
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic (seeded RandomStream), no new detector, no new error code
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: albums of at most 16 tracks; motifs of 3..64 notes (the detector's limits)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native toolchain | Pass |
+| II Offline deterministic core | Pass: pure functions, seeded portable RNG, no I/O |
+| III Modular | Pass: a query of the one detector library; analysis takes songs and note lists, not composer types |
+| IV MIDI correctness | N/A |
+| V Test-first | Pass: the three named tests are written before the implementation |
+| VI Honest measurement | Pass: every coverage figure beside a chance band and a verdict; fragments never counted as uses |
+| VII Provenance | Pass: fixtures are the frozen R6-004 songs with planted uses built in the test |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
+
+## Design (contract: [contracts/album-motif-map.md](contracts/album-motif-map.md))
+
+- **API**: `struct AlbumMotifInput { std::string name; std::vector<Note> notes; }` (pitched notes in time order, ticks
+  at the songs' ppq); `struct AlbumSongInput { std::string id; const Composition* song; }`; `struct AlbumMotifOptions {
+  int chanceDraws = 1000; std::uint64_t seed = 20261203; double band = 0.95; double songChance = 0.05; }`;
+  `Result<AlbumMotifMap> albumMotifMap(songs, motifs, options)`; `Json albumMotifMapJson(const AlbumMotifMap&)`.
+- **Query placement**: the motif notes are shifted to start one bar after the song's end tick, so the detector's
+  "source" rule (an exact occurrence at the motif's own onset) can never claim a song note.
+- **Forms**: prime = the motif; inverted = pitches mirrored around the first pitch (2*p0 - p), same rhythm; retrograde
+  = notes reversed in time (onset' = end - (onset + duration)), same durations. Each form is one
+  `searchMotifAllVoices` call. Finds of a later form that repeat (same track, start, end) a find of an earlier form are
+  dropped (prime > inverted > retrograde).
+- **Place**: bar, beat, last bar from the detector occurrence; section = the song section whose bar range
+  (`startBar` 0-based, `bars`) contains bar - 1, else absent; voice label from the voice line (top1.., bottom1..).
+- **Counting**: whole use = type != `fragmented`. Per song-motif cell: whole, fragments, by form, by type.
+- **Chance**: interval pool of the song = consecutive pitch differences within every voice line (`voiceLines`) of every
+  pitched track (drum and percussion excluded), in deterministic order. Per draw: k-1 intervals by
+  `RandomStream::below(pool.size())`, starting pitch 60, the motif's onsets and durations; search in the three forms;
+  `hit` when at least one whole use. Stream: `RandomStream(seed).substream("motif-map/" + songId + "/" + motifName)`.
+  Pool with fewer than 1 interval: chance null, song excluded from the band.
+- **Band**: Poisson-binomial distribution of the number of songs with a use (independent per-song rates), computed
+  exactly by dynamic programming; upper = smallest c with P(X <= c) >= 0.95; expected = sum of rates; verdict
+  `above_chance` iff observed > upper.
+- **CLI** `album motif-map` (persistent store; exit codes {0,1,2,3,4,5,7}; params `album`; outcomes `mapped`,
+  `no_motifs`): album revision via the shared `studio_album_common.h`; songs from `AlbumService::trackSources`
+  (snapshot envelope score, nullptr when no song version); each bible motif through composer `motifShape` (pitches and
+  whole-note onsets) to notes at the song ppq (durations = onset gaps, last note a quarter... the motif's own rhythm
+  lengths); a motif body that does not resolve fails with `ws.album.bible`.
+
+### Files
+
+- `include/midigenesis/analysis/album_motif_map.h`, `src/analysis/album_motif_map.cpp`
+- `src/cli/studio_album_motifs.cpp`, `src/cli/studio_core.h` + `src/cli/studio_commands.cpp` (registration)
+- `tests/r6/autonomy/album_motif/album_motif_map_check.cpp`, `album_motif_chance_check.cpp`,
+  `r6_album_motif_map.cmake`, `fixtures/`, `golden/`, `README.md`; `tests/core/CMakeLists.txt`,
+  `tests/cli/CMakeLists.txt`
+- regenerated command catalogue and action audit; pins-manifest and honesty-reasons entries if required
+
+## Assumptions
+
+- Planted uses are built by the core test from frozen R6-004 songs (main-01..main-04) by adding a track with the
+  planted notes at known bars, so the expected place is exact.
+- The chance pool uses all voice lines, matching the observed search (all voices).
+- The CLI fixture project uses `album add-track` with MGL plans that carry the motif in a MOTIF/THEME use.
+- Motif notes for the CLI come from the composer's motif resolution; motif durations are the MGL rhythm lengths.
+
+## Known issues
+
+- Voice lines follow pitch rank, not musical lines, where voices cross (MG-687 known limit).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/703-mg-703-album-motif-map-with-chance-baseline/{plan,research,data-model,quickstart}.md, contracts/
+include/midigenesis/analysis/album_motif_map.h
+src/analysis/album_motif_map.cpp
+src/cli/studio_album_motifs.cpp
+tests/r6/autonomy/album_motif/
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
