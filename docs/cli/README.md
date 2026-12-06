@@ -26,7 +26,7 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs |
-| `campaign CAMPAIGN.json --dir DIR [--max-jobs N]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
+| `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
 | `catalog [ID]` | The catalogue |
 | `presets` | Genre profiles accepted by `generate --preset`; the last line is the total |
@@ -143,10 +143,24 @@ in memory. Request: `{"command": "<words>", "params": {...}, "base_revision": "<
 exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `revision`, `content_hash`, `dry_run`,
 `warnings`), described by [studio-envelope.schema.json](schema/studio-envelope.schema.json).
 
-The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds` and `audit export`, plus
-`export` (the studio's export of one revision with a manifest), `analyze [--all]` and `metrics` (every registered
-metric, unknown values null, `diagnostic, not quality`) and `album create|add-track|order|check|export` (persistent
-project only). Useful
+The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
+`branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
+`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list` and `reproduce`, plus `export` (the studio's export
+of one revision with a manifest), `analyze [--all]` and `metrics` (every registered metric, unknown values null,
+`diagnostic, not quality`) and `album create|add-track|order|check|export` (persistent project only). Promotion is the
+person's explicit action (`branch promote --branch NAME --promote ...`); `branch merge` and `branch promote` need
+`--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
+the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
+plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
+path and commits it against `--base-revision`; music that did not come from the current plan is replaced only with
+`--replace` (`ws.plan.replace`, exit 7). `plan lint` needs no song; `plan diff` prints the change by track and section
+without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
+transpose by note id; [edit-ops.schema.json](schema/edit-ops.schema.json)) with the piano roll's rules as one version and
+lists the changed note ids; `lock add|remove --kind track|section|region|note|chord` locks or unlocks one unit as a
+`lock_change` version, and a command line clears a lock only with `--allow-lock-override`. `reproduce --mgl FILE --seed N`
+re-realises a recorded plan as `midigenesis mgl compile --out` does and compares the SMF with `--recorded FILE.mid` (per
+track) and/or `--expect-sha256 H` (`result.outcome` reproduced, not_reproduced or not_compared); without `--mgl` it
+replays the song's attached plan with its stored seed against the stored music and labels the recording build. Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
@@ -165,6 +179,10 @@ A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs
 supervision. It writes a checkpoint after every finished job, so you can stop it (`--max-jobs N`, or by ending the
 process) and continue with `midigenesis campaign --resume DIR`; each job is deterministic, so a resumed campaign gives
 the same results as an uninterrupted one. File format and outputs: [campaigns](../lab/reference/guides/campaigns.md).
+Every candidate passes the campaign guard by default (MG-671): a candidate whose exact melodic recurrence is above the
+ceiling the campaign file declares, or that breaks a hard melody guard, is rejected and listed in the job's
+`result.json`. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
+still lists what would have been flagged.
 
 ## Exit codes
 

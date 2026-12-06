@@ -1,0 +1,933 @@
+{
+  "entries": [
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "206e81e7d4cad3c4402fff8c6dfc4d6e92a607a6c1cac594f8ce65ee77ceedba",
+      "feature": "MG-772",
+      "id": "E01",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-01/"
+      ],
+      "r6": "R6-022",
+      "runner": [
+        "E01"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "92c294e4a4a315a945af0263a934d880081d0be526d8a8aaef236d8f3061bb28",
+      "feature": "MG-783",
+      "id": "E02",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-02/"
+      ],
+      "r6": "R6-053",
+      "runner": [
+        "E02"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "af5c7f5c92d806ceb0d8f7f033147dfd9f18c5c483f91d9f88ad538deec1a14b",
+      "feature": "MG-784",
+      "id": "E03",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-03/"
+      ],
+      "r6": "R6-054",
+      "runner": [
+        "E03"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "3fb19d7d05c2368910b839c700b7c6219e3db636d5f58e5d13735352bae992bf",
+      "feature": "MG-770",
+      "id": "E04",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-04/"
+      ],
+      "r6": "R6-020",
+      "runner": [
+        "E04"
+      ],
+      "studio_steps": [
+        "studio lab plant",
+        "studio lab detect"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "3f5b21d23a2753400a729cef5b13a080b3b16cfa0539f7111d9c97166df6a635",
+      "feature": "MG-771",
+      "id": "E05",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-05/"
+      ],
+      "r6": "R6-021",
+      "runner": [
+        "E05"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "9b8c123b92e36b4a12467b3ec386331d75d9d3d803c5b22bcdc99189f4eee6dd",
+      "feature": "MG-775",
+      "id": "E06",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-06/"
+      ],
+      "r6": "R6-031",
+      "runner": [
+        "E06"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "79f8a9bcdb244cf50994b76673fa46ff25a92b0ec714c857e210e5d329d54c2c",
+      "feature": "MG-774",
+      "id": "E07",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-07/"
+      ],
+      "r6": "R6-028",
+      "runner": [
+        "E07"
+      ],
+      "studio_steps": [
+        "studio reproduce"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "814c6f180149bd2c8a03ac08ab9554a6b046739c16edf0fb2b44075173520fa5",
+      "feature": "MG-773",
+      "id": "E08",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-08/"
+      ],
+      "r6": "R6-026",
+      "runner": [
+        "E08"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "d570c5044c8182fb4dee4d935a769d1d780f9537d475fa36eda2a5743a07aa82",
+      "feature": "MG-780",
+      "id": "E09",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-09/"
+      ],
+      "r6": "R6-050",
+      "runner": [
+        "E09"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "9baaa7dc11fe9128dccc7cab460d31f33987b1b8b1e8f2d56f7e0b8b6e7169c0",
+      "feature": "MG-781",
+      "id": "E10",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-10/"
+      ],
+      "r6": "R6-051",
+      "runner": [
+        "E10"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "ca4a2b6a352d64786d34e374a5a828f469bc14db79b690309072245927b86fb1",
+      "feature": "MG-782",
+      "id": "E11",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-11/"
+      ],
+      "r6": "R6-052",
+      "runner": [
+        "E11"
+      ],
+      "studio_steps": [
+        "studio lab rank"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "bf89e44d966dcafaa32fd6660456628da0fd5e62c173f64f791d7c962201a429",
+      "feature": "MG-778",
+      "id": "E13",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-13/"
+      ],
+      "r6": "R6-046",
+      "runner": [
+        "E13"
+      ],
+      "studio_steps": [
+        "studio audit export"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "9ad7d14224284cc3c17d9e2eb6251ba1e38dd8ecafd96193ecb145697ee3f7f8",
+      "feature": "MG-777",
+      "id": "E14",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-14/"
+      ],
+      "r6": "R6-033",
+      "runner": [
+        "E14"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "0826680d652a8129d1eb414de362ee265be6210cb0644a491280d7d746e8feb2",
+      "feature": "MG-779",
+      "id": "E15",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-15/"
+      ],
+      "r6": "R6-048",
+      "runner": [
+        "E15"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "56d70b3f8b4687b705cd7b378c022fe98610fafa09795a990c6000eee2326795",
+      "feature": "MG-785",
+      "id": "E17",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-17/"
+      ],
+      "r6": "R6-055",
+      "runner": [
+        "E17"
+      ],
+      "studio_steps": [
+        "studio reproduce --engine-mode boundary-aware",
+        "studio analyze"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E13",
+        "E14",
+        "E15",
+        "E17",
+        "E29",
+        "E31",
+        "E32",
+        "E34",
+        "E35",
+        "E36",
+        "E39",
+        "E41",
+        "E42",
+        "E43",
+        "E44",
+        "E46",
+        "E47",
+        "E48",
+        "E49",
+        "E50",
+        "E51",
+        "E52",
+        "E56",
+        "E57",
+        "E58",
+        "E59",
+        "E60",
+        "E63",
+        "E64",
+        "E65"
+      ],
+      "depends_reason": "end-to-end rerun after every other registered entry",
+      "entry_sha256": "9e9e56eb0d65f73c322eda77ef2df08c8e96ea84e948507c00f06af0b8b68ea3",
+      "feature": "MG-825",
+      "id": "E26",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-26/"
+      ],
+      "r6": "R6-087",
+      "runner": [
+        "E26"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "3a60bc9f0ae8c756741c2d6dc92eb3fe2f0980c4d759dfbdcbbeea6c19980893",
+      "feature": "MG-787",
+      "id": "E29",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-29/"
+      ],
+      "r6": "R6-097",
+      "runner": [
+        "E29"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "ceabaae62953378e1e32555bdf5544555000259620484253369319365bf52d03",
+      "feature": "MG-788",
+      "id": "E31",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-31/"
+      ],
+      "r6": "R6-104",
+      "runner": [
+        "E31"
+      ],
+      "studio_steps": [
+        "studio lab detect"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "f6124d8e94f0c3a6060eba1d1850085d1fdfbb2033e629604cbca6957b239119",
+      "feature": "MG-792",
+      "id": "E32",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-32/"
+      ],
+      "r6": "R6-105",
+      "runner": [
+        "E32"
+      ],
+      "studio_steps": [
+        "studio lab plant"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "3d5fa4a964e726a65af9a1acce13aec310aa400ee0fb2c4e73320592e95636af",
+      "feature": "MG-793",
+      "id": "E34",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-34/"
+      ],
+      "r6": "R6-118",
+      "runner": [
+        "E34"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54",
+      "feature": "MG-794",
+      "id": "E35",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-35/"
+      ],
+      "r6": "R6-119",
+      "runner": [
+        "E35"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "bc36c00feb614cf4114cff28d21cc1b3f01e3a9fcd77b88b7b60cacfc9a61e8a",
+      "feature": "MG-797",
+      "id": "E36",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-36/"
+      ],
+      "r6": "R6-120",
+      "runner": [
+        "E36"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E08",
+        "E10",
+        "E17",
+        "E29",
+        "E31",
+        "E32",
+        "E43",
+        "E47",
+        "E50",
+        "E52",
+        "E59",
+        "E63"
+      ],
+      "depends_reason": "specification curve over the final confirmatory primaries",
+      "entry_sha256": "f0dd08789f28f9350955dab5a405007ccb6503eadbed53e0bbffad6fbb1b38be",
+      "feature": "MG-822",
+      "id": "E39",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-39/"
+      ],
+      "r6": "R6-128",
+      "runner": [
+        "E39"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "76e17d3c3a62fb27c4e65bab44d6b86d5207406a3237e63e5a274dbf7288eec8",
+      "feature": "MG-798",
+      "id": "E41",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-41/"
+      ],
+      "r6": "R6-143",
+      "runner": [
+        "E41"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "0d8db23f325031ccc532440779596767c807b8d7b30eee97828a2a0933acf883",
+      "feature": "MG-799",
+      "id": "E42",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-42/"
+      ],
+      "r6": "R6-144",
+      "runner": [
+        "E42"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "d6e6958e9c4b0340c00969a105bfa196ef1aa85649ab03a8ef1b147c917307a5",
+      "feature": "MG-800",
+      "id": "E43",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json",
+        "tests/fixtures/r6/holdout/"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-43/"
+      ],
+      "r6": "R6-148",
+      "runner": [
+        "E43"
+      ],
+      "studio_steps": [
+        "studio lab plant"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "e89739eec0c29c8833523dfaabb0cd588923fda22d122ae59562558c3571091e",
+      "feature": "MG-801",
+      "id": "E44",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-44/"
+      ],
+      "r6": "R6-149",
+      "runner": [
+        "E44"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "4d83efef7191cf173b5f47f859ebd60df4c38e339799936569cbe622f86c013b",
+      "feature": "MG-802",
+      "id": "E46",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-46/"
+      ],
+      "r6": "R6-157",
+      "runner": [
+        "E46"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "d7283f3534b4b0d0fcb8fb331be942f662257df15e81d0d590ad8fc5b21f98c6",
+      "feature": "MG-803",
+      "id": "E47",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-47/"
+      ],
+      "r6": "R6-163",
+      "runner": [
+        "E47"
+      ],
+      "studio_steps": [
+        "studio lab plant"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "e418ede11842bc714625fd99802838059ef0d8699dc885362f242f7e4130bd8c",
+      "feature": "MG-804",
+      "id": "E48",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-48/"
+      ],
+      "r6": "R6-164",
+      "runner": [
+        "E48"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "04b59980f10feeab4d35992469942364c5c1879104d74e6b49e56436ec54348d",
+      "feature": "MG-805",
+      "id": "E49",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-49/"
+      ],
+      "r6": "R6-174",
+      "runner": [
+        "E49"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "ebefe73b7709a2573f7a56e48994086de963e4a819e0f117957398ff5b628d35",
+      "feature": "MG-806",
+      "id": "E50",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-50/"
+      ],
+      "r6": "R6-175",
+      "runner": [
+        "E50"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "231178cfb98354ca4ef53f1d87a3940b5c63500fe7e79ac2657d17b044a36cc1",
+      "feature": "MG-808",
+      "id": "E51",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-51/"
+      ],
+      "r6": "R6-179",
+      "runner": [
+        "E51"
+      ],
+      "studio_steps": [
+        "studio lab plant"
+      ]
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "2d4cbe11db220c1c5cee10e9f00ad66f2f063bc549bc3237ca20c8dcea969e06",
+      "feature": "MG-809",
+      "id": "E52",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-52/"
+      ],
+      "r6": "R6-180",
+      "runner": [
+        "E52"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "b15a0d986f2479b4681a268d8272d3c0137b8934ad95110760df81fd4fd54680",
+      "feature": "MG-811",
+      "id": "E56",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-56/"
+      ],
+      "r6": "R6-198",
+      "runner": [
+        "E56"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "c75912caa8b034fe5da8d568b44cd2d93767028ceb5bef944867209751f74a0d",
+      "feature": "MG-812",
+      "id": "E57",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-57/"
+      ],
+      "r6": "R6-221",
+      "runner": [
+        "E57"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "7e8132c4719d63fd41ad1f0639f4954f2f63ec2811d5e5ebe0258d8682aa5259",
+      "feature": "MG-813",
+      "id": "E58",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-58/"
+      ],
+      "r6": "R6-222",
+      "runner": [
+        "E58"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "f6f839ce2afdd5ba7ab4709a3afddda5f4966452e6fcfd29c6bc2bebf2d6de40",
+      "feature": "MG-815",
+      "id": "E59",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-59/"
+      ],
+      "r6": "R6-223",
+      "runner": [
+        "E59"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "3d9fbb96770576e838b1fc485990d355a0d1f3389dd299a727f272ad8866d15f",
+      "feature": "MG-816",
+      "id": "E60",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-60/"
+      ],
+      "r6": "R6-225",
+      "runner": [
+        "E60"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [
+        "E57"
+      ],
+      "depends_reason": "comparator is the E57b tuning rate",
+      "entry_sha256": "85ea91ddefbab8fcf81196705743220b8a7e09a78036ec8bf4a79922ba54f0d9",
+      "feature": "MG-817",
+      "id": "E63",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json",
+        "tests/fixtures/r6/holdout/"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-63/"
+      ],
+      "r6": "R6-226",
+      "runner": [
+        "E63"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "a357893fba1419b38e7794d5d982624a73a8d5eb8768f68361f22fc0e38ae926",
+      "feature": "MG-818",
+      "id": "E64",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-64/"
+      ],
+      "r6": "R6-228",
+      "runner": [
+        "E64"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "8ff4caa5e4fb9b31d2ed21990d5d4f897aa9bfdc9c256c40cf9e8b131d5d6351",
+      "feature": "MG-819",
+      "id": "E65",
+      "inputs": [
+        "docs/lab/round6/experiments-r6.md",
+        "tests/fixtures/r6/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/engineering/rounds/round6/results/E-65/"
+      ],
+      "r6": "R6-229",
+      "runner": [
+        "E65"
+      ],
+      "studio_steps": []
+    }
+  ],
+  "experiments_sha256": "b3db5f17d84824be26fb6cdd1b824f7cf0fc09011171c3f13ffe5dcf1023deba",
+  "note": "MG-786: generated by `python -I scripts/experiments/evidence.py registry --write`; every entry of docs/lab/round6/experiments-r6.md exactly once; optional-extension arms (paid or live-local) are never registry content.",
+  "schema": "midigenesis.r6.evidence_registry.v1"
+}

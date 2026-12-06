@@ -1,6 +1,6 @@
 # Round 6 results registry
 
-Rendered by `python -I scripts/experiments/evidence.py write` from the result files only (42 entries of docs/lab/round6/experiments-r6.md; raw p only, Holm runs in R6-090). Do not edit.
+Rendered by `python -I scripts/experiments/evidence.py results write` from the result files only (42 entries of docs/lab/round6/experiments-r6.md; raw p only, Holm runs in R6-090). Do not edit.
 
 | id | title | weight | family | claims | status | outcome | estimate | interval | p_raw | mde | reason |
 |---|---|---|---|---|---|---|---|---|---|---|---|

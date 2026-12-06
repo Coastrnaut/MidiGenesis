@@ -15,7 +15,7 @@ supporting ones; nothing is selected and no value is typed by hand.
 | `registry.md` | the paper table rendered from the registry (the research lead copies from it; the paper is edited only by the research lead) |
 | `corpus-census.json` | the recorded-plan corpus census of MG-664 (not an experiment result; not read by the registry) |
 
-After every recorded run: `python -I scripts/experiments/evidence.py write` and commit both files.
-`python -I scripts/experiments/evidence.py check` (CTest `governance.r6_results_registry`) fails when an entry is
+After every recorded run: `python -I scripts/experiments/evidence.py results write` and commit both files.
+`python -I scripts/experiments/evidence.py results check` (CTest `governance.r6_results_registry`) fails when an entry is
 missing, an outcome differs from its result file, a result file names another entry hash, weight or family, a result
 lacks its manifest, or a folder belongs to no entry.

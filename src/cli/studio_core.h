@@ -11,6 +11,7 @@
 #include <functional>
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -140,6 +141,15 @@ void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/s
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
 // MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
 void addAlbumExportCommands(Registry& r);
+void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio_screen.cpp)
+// MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
+// (src/cli/studio_branch.cpp).
+void addBranchCommands(Registry& r);
+// MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio_plan.cpp).
+void addPlanCommands(Registry& r);
+void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
+void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
+const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.
@@ -151,6 +161,13 @@ public:
     bool allowLockOverride = false;  // RP-179 C07-R3: --allow-lock-override (a workspace command may clear a lock)
     std::string projectDir;  // empty in --input mode
     std::vector<std::string> warnings;
+    // MG-690: the --base-revision (request base_revision) that run() already checked against the head of branch(); a
+    // command that needs the reviewed base (merge, promote) reads it here.
+    std::optional<std::string> baseRevision;
+    // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
+    std::optional<Json> errorResult;
+    // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
+    std::optional<std::uint64_t> seed;
     // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
     ws::WorkspaceStore* store = nullptr;
     const Host* host = nullptr;

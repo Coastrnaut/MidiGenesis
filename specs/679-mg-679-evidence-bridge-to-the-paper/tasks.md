@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Register `governance.r6_results_registry` in tests/governance/CMakeLists.txt (`${Python3_EXECUTABLE} -I scripts/experiments/evidence.py test`, PASS_REGULAR_EXPRESSION `r6_results_registry: OK`, LABELS governance); configure and run it red (evidence.py missing)
+- [X] T001 Register `governance.r6_results_registry` in tests/governance/CMakeLists.txt (`${Python3_EXECUTABLE} -I scripts/experiments/evidence.py results test`, PASS_REGULAR_EXPRESSION `r6_results_registry: OK`, LABELS governance); configure and run it red (evidence.py missing)
 
 ## Phase 2: User Story 1 - One registry of every result (P1)
 
@@ -21,7 +21,7 @@
 
 ## Phase 4: Polish
 
-- [X] T006 Write docs/lab/engineering/rounds/round6/results/README.md; add the evidence.py row to scripts/experiments/README.md; run `evidence.py write` and commit registry.json and registry.md
+- [X] T006 Write docs/lab/engineering/rounds/round6/results/README.md; add the evidence.py row to scripts/experiments/README.md; run `evidence.py results write` and commit registry.json and registry.md
 - [X] T007 Count check `ctest -N -R "^(governance\.r6_results_registry)"` = 1; run it and `ctest -R "^(governance|docs)\."`; write the evidence under .autonomy/evidence/MG-679/ (command, exit code, log sha256, revision); checklists 0 unchecked
 
 ## Dependencies

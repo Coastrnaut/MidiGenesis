@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/harmony_view.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -425,6 +426,47 @@ Json pageOut(const char* itemSchema, std::initializer_list<std::pair<const char*
     return pageOutputSchema(parse(itemSchema), extra);
 }
 
+// ---------------- score.screen (MG-669, R6-008) ----------------
+// The near-literal screen (MG-085 screenOriginality through analysis::originalityScreenJson) of an opened project or
+// candidate against reference melodies given inline with their label and declared provenance. Read only.
+
+ToolOutcome screen(const Json& a, ToolContext& ctx) {
+    auto t = resolveTarget(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const Composition& c = t.value().project->score;
+    std::vector<analysis::ScreenSource> sources;
+    for (const auto& e : a["references"].asArray()) {
+        analysis::ScreenSource s;
+        s.label = e["label"].asString();
+        s.provenance = e["provenance"].asString();
+        std::vector<Note> notes;
+        for (const auto& n : e["notes"].asArray()) {
+            Note x;
+            x.pitch = static_cast<int>(n["pitch"].asInt());
+            x.start = static_cast<Tick>(n["start"].asInt());
+            x.duration = static_cast<Tick>(n["duration"].asInt());
+            notes.push_back(x);
+        }
+        Track tr;
+        tr.name = "melody";
+        tr.role = TrackRole::Lead;
+        tr.notes = std::move(notes);
+        Composition ref;
+        ref.tracks.push_back(std::move(tr));
+        s.lines = analysis::screenLinesOf(ref);
+        sources.push_back(std::move(s));
+    }
+    if (sources.empty()) return fail("mcp.screen.references", "give 1 to 64 reference sources");
+    const bool callerThreshold = a.contains("threshold");
+    auto rep = analysis::originalityScreenJson(c, sources, callerThreshold ? a["threshold"].asDouble() : analysis::kScreenDefaultThreshold,
+                                               callerThreshold);
+    if (!rep.ok()) return fail(rep.error());
+    Json r = Json::object();
+    r["revision"] = Json(t.value().revision);
+    r["screen"] = std::move(rep).take();
+    return ok(std::move(r));
+}
+
 }  // namespace
 
 void registerInspectionTools(ToolRegistry& r) {
@@ -517,6 +559,43 @@ void registerInspectionTools(ToolRegistry& r) {
               "target_low":{"type":"number"},"target_high":{"type":"number"}}})",
                     {{"schema_version", parse(R"({"type":"string"})")}}),
             {"catalog.read"}, SideEffect::ReadOnly, metrics);
+    // MG-669 (R6-008): the near-literal originality screen as a read-only tool.
+    {
+        Json note = objectSchema({{"pitch", intSchema(0, 127, "MIDI pitch")}, {"start", intSchema(0, 1000000000, "onset in ticks")},
+                                  {"duration", intSchema(1, 1000000000, "length in ticks")}},
+                                 {"pitch", "start", "duration"});
+        Json notesArr = Json::object();
+        notesArr["type"] = Json("array");
+        notesArr["minItems"] = Json(1);
+        notesArr["maxItems"] = Json(10000);
+        notesArr["items"] = std::move(note);
+        Json ref = objectSchema({{"label", stringSchema(1, analysis::kMaxScreenLabelBytes, "source label, unique, kept in the report")},
+                                 {"provenance", stringSchema(1, 256, "declared provenance: original or approved:<note> (others are refused)")},
+                                 {"notes", std::move(notesArr)}},
+                                {"label", "provenance", "notes"});
+        Json refs = Json::object();
+        refs["type"] = Json("array");
+        refs["minItems"] = Json(1);
+        refs["maxItems"] = Json(static_cast<std::int64_t>(analysis::kMaxScreenSources));
+        refs["items"] = std::move(ref);
+        Json thr = numberSchema(0.000001, 1, "hit threshold in (0, 1]; default 0.35, uncalibrated until E04");
+        addTool(r, "score.screen", "Near-literal originality screen",
+                "Screens an opened project or candidate against reference melodies given inline (label, declared provenance "
+                "original or approved:<note>, notes) with the shipped near-literal n-gram detector (top line of each pitched "
+                "track, intervals and duration ratios, so transposition-invariant). Reports the detector name and version, the "
+                "threshold with its status (0.35 uncalibrated, or caller_set), every source with its label and provenance, every "
+                "match with its overlap, and outcome hit or clear. A near-literal screen, not a judgement of overlap risk or "
+                "merit. Read only.",
+                targetSchema({{"references", std::move(refs)}, {"threshold", std::move(thr)}}, {"references"}),
+                parse(R"({"type":"object","required":["revision","screen"],"properties":{"revision":{"type":"string"},
+                  "screen":{"type":"object","required":["schema","kind","statement","disclaimer","detector","threshold","outcome","max_overlap","song_lines","sources","matches"],"properties":{
+                    "schema":{"type":"string"},"kind":{"type":"string"},"statement":{"type":"string"},"disclaimer":{"type":"string"},
+                    "detector":{"type":"object","required":["name","version"],"properties":{"name":{"type":"string"},"version":{"type":"string"}}},
+                    "threshold":{"type":"object","required":["value","status"],"properties":{"value":{"type":"number"},"status":{"type":"string"}}},
+                    "outcome":{"type":"string","enum":["hit","clear"]},"max_overlap":{"type":"number"},
+                    "song_lines":{"type":"array","items":{"type":"object"}},"sources":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}}}}}})"),
+                scoreCaps(), SideEffect::ReadOnly, screen);
+    }
 }
 
 }  // namespace mg::mcp

@@ -36,7 +36,7 @@ product change; the Qt-free core is untouched.
 - `self_test()`: temporary root with a small experiments file (6 entries) and synthetic results: support, null,
   contrary, not_estimable, not_run, and one without a folder; then plants: removed row, changed outcome, wrong entry
   hash, unknown entry folder, missing manifest (FR-007).
-- CLI: `python -I scripts/experiments/evidence.py write|check|self-test|test`.
+- CLI: `python -I scripts/experiments/evidence.py results write|check|self-test|test`.
 - docs/lab/engineering/rounds/round6/results/README.md: what the folder holds and the commands.
 
 ## Constitution Check
