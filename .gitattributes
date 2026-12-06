@@ -100,3 +100,6 @@ tests/journeys/r6/goldens/*.txt text eol=lf
 docs/mgl/grammar/diagnostics.json text eol=lf
 docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf
 tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
+
+# MG-791 synthetic run folder: the golden manifest hashes its canonical content; keep the bytes as committed
+tests/r6/pipeline/bundle/fixture-run/** -text

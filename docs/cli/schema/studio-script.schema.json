@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MidiGenesis studio script and transcript (mg.studio.script.transcript/1)",
+  "description": "MG-697 (R6-070). A script for `studio run --script FILE` is JSON lines, each line valid against $defs/line (one mg.studio.cli/1 request envelope; no comments, no blank lines). A transcript written by `studio run --transcript FILE` is JSON lines: one $defs/header, one $defs/record per executed line, one $defs/summary. Transcript values are never null: an empty string or 0 means none (error_code of a successful line, revision and content_hash of a line that ran on no song, binary_sha256 when unreadable, seed and clock when not given, input_sha256 with --project, draft and commit_* when nothing was committed, first_failed 0 when no line failed). Each $defs entry uses only the bounded subset of the MCP schema validator (src/mcp/schema_validator.cpp).",
+  "oneOf": [
+    {"$ref": "#/$defs/header"},
+    {"$ref": "#/$defs/record"},
+    {"$ref": "#/$defs/summary"}
+  ],
+  "$defs": {
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "schema": {"type": "string", "enum": ["mg.studio.cli/1"]},
+        "command": {"type": "string", "minLength": 1, "maxLength": 64, "description": "a studio command other than run and replay"},
+        "params": {"type": "object", "description": "the command's params; any value may be a reference {\"$ref\": \"N.path\"} to line N's response envelope (N from 1, an earlier successful line; dot-separated keys, a decimal key indexes an array)"},
+        "base_revision": {"description": "a revision id string, or a {\"$ref\": \"N.path\"} reference"}
+      }
+    },
+    "header": {
+      "type": "object",
+      "required": ["kind", "schema", "build", "binary_sha256", "script_sha256", "lines", "atomic", "continue_on_error", "target_branch", "start", "seed", "clock", "dry_run"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["header"]},
+        "schema": {"type": "string", "enum": ["mg.studio.script.transcript/1"]},
+        "build": {"type": "object", "required": ["buildType", "compiler", "engineVersion", "fpMode", "qt", "sourceCommit"],
+                  "description": "build identity (MG-645): source commit, compiler with full version, build type, engine version; the CMake preset is recorded by the experiment manifest",
+                  "properties": {"buildType": {"type": "string"}, "compiler": {"type": "string"}, "engineVersion": {"type": "string"},
+                                 "fpMode": {"type": "string"}, "qt": {"type": "boolean"}, "sourceCommit": {"type": "string"}}},
+        "binary_sha256": {"type": "string", "description": "information only, never compared; empty when unreadable"},
+        "script_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "lines": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "atomic": {"type": "boolean"},
+        "continue_on_error": {"type": "boolean"},
+        "target_branch": {"type": "string", "minLength": 1},
+        "start": {"type": "object", "required": ["input_sha256", "branch", "revision", "content_hash"],
+                  "properties": {"input_sha256": {"type": "string", "description": "sha256 of the --input file; empty with --project"},
+                                 "branch": {"type": "string"}, "revision": {"type": "string"}, "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+        "seed": {"type": "string", "pattern": "^[0-9]{0,20}$", "description": "the --seed as a decimal string; empty when not given (not replayable)"},
+        "clock": {"type": "string", "maxLength": 64, "description": "the --clock text; empty when not given (not replayable)"},
+        "dry_run": {"type": "boolean"}
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["kind", "line", "command", "request", "request_sha256", "exit", "error_code", "result_sha256", "branch", "revision", "content_hash", "providers"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["line"]},
+        "line": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "command": {"type": "string"},
+        "request": {"type": "object", "description": "the script line as written (references unresolved)"},
+        "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the resolved request (canonical JSON)"},
+        "exit": {"type": "integer", "minimum": 0, "maximum": 10},
+        "error_code": {"type": "string", "description": "the line's error code; empty when it succeeded"},
+        "result_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the response envelope's result (canonical JSON)"},
+        "branch": {"type": "string"},
+        "revision": {"type": "string", "description": "head of the line's branch after the line; empty when it ran on no song"},
+        "content_hash": {"type": "string", "description": "content hash of that head; empty when it ran on no song"},
+        "providers": {"type": "array", "items": {"type": "string"}, "description": "provider labels the line's result reports (empty when none)"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["kind", "outcome", "lines", "executed", "ok", "failed", "first_failed", "draft", "commit_revision", "commit_content_hash", "commit_error"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["summary"]},
+        "outcome": {"type": "string", "enum": ["committed", "unchanged", "completed", "failed"]},
+        "lines": {"type": "integer", "minimum": 1},
+        "executed": {"type": "integer", "minimum": 0},
+        "ok": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "first_failed": {"type": "integer", "minimum": 0, "description": "first failing line; 0 when none failed"},
+        "draft": {"type": "string", "description": "the draft branch of an atomic run; empty otherwise"},
+        "commit_revision": {"type": "string", "description": "the version committed to the target; empty when none"},
+        "commit_content_hash": {"type": "string"},
+        "commit_error": {"type": "string", "description": "why the final commit was refused (ws.service.stale ...); empty otherwise"}
+      }
+    }
+  }
+}

@@ -145,7 +145,7 @@ exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `re
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
-`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce` and
+`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce`, `run`, `replay`, `song create|status` and
 `bench run` (headless timings of engines, analysis, exports and the song pipeline; report format in
 [docs/lab/engineering/rounds/round6/bench/schema.md](../lab/engineering/rounds/round6/bench/schema.md)), plus `export`
 (the studio's export of one revision with a manifest), `analyze [--all]` and `metrics` (every registered metric,
@@ -171,6 +171,33 @@ compliant|ignorant [--ablation marker-screen-off]` (planted prompt-injection cor
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
+
+`run --script FILE.jsonl --transcript OUT.jsonl [--atomic] [--continue-on-error]` runs one studio request per line in
+order (at most 10000 lines and 4 MiB). A parameter value `{"$ref": "N.path"}` takes a value from the result of an
+earlier, successful line (for example `{"$ref": "2.revision"}`). With `--atomic` every line runs on a draft branch
+`script-<sha12>` and the target branch gets exactly one version (a restore of the draft head) only when every line
+passed; a failing line leaves the target unchanged and keeps the draft. The transcript records the header (build,
+script hash, start revision and content hash, seed, clock), one record per line (request and result sha256, exit,
+error code, revision, content hash) and a summary
+([studio-script.schema.json](schema/studio-script.schema.json)). `replay --transcript FILE` re-runs a transcript with the
+same `--seed` and `--clock` from the same start (on a project only with `--dry-run`) and reports `result.outcome`
+identical or differs with the differing lines and fields. Provider-backed lines need a mock or replay provider.
+
+`song create --brief FILE [--until brief|plan|review|generate|approve] [--approve] [--provider mock:FILE|replay:FILE]
+[--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl]` runs the
+studio's AI song flow without the window: it saves the brief (an `mg.composer.brief/1` object or an R6-004
+`midigenesis.r6.brief_targets.v1` sidecar) before anything is asked, plans it, reviews the plan with the brief's tempo,
+metre, key and sections, generates (adopts the plan as a guided session and compiles it with `--seed`) and stops at
+approve. Every write goes to the draft branch `song-<brief sha12>`; main never changes (promote the draft with
+`branch promote`). Step 5 needs the person's `--approve`; without it the outcome is `awaiting_approval`. Offline is
+the default (the built-in planner, `fallback.used` false, no provider call). With `--provider` the plan request goes
+through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
+A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the
+built-in planner, and the result, a warning and the plan's provenance say so. A second `song create` of the same brief
+needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
+refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
+`result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
+`song status [--brief FILE | --branch song-...]` shows the step a flow reached, its plan and draft head (read-only).
 
 `studio --help --json` lists every command and its contract in machine form; `studio <group> --help --json` lists one
 group. The full generated list is the [command catalog](../lab/reference/cli/command-catalog.md).
@@ -230,7 +257,11 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
+| studio.replay.start | 7 |
 | studio.provider.unavailable_in_cli | 7 |
+| studio.song.plan | 5 |
+| studio.song.uncertain | 7 |
+| studio.song.exists | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |
