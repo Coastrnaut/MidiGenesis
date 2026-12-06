@@ -30,6 +30,38 @@ still there and unchanged.
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What does one scripted history do, and which operations can be stopped? → A: (lead decision, reversible) history h
+  (seed 20261203 + h) creates a fresh workspace, commits song main-NN (NN = (h mod 24) + 1) with `studio plan apply`,
+  then runs 4 further steps drawn from the seeded generator: commit another frozen song on main, create a draft branch
+  and commit a song on it, or merge that draft branch into main (merge only once a draft branch has a commit). One of
+  the 4 steps, drawn uniformly, is stopped. The entry names commit, autosave, promote and merge; the studio command
+  family reaches commit and merge (and branch creation), but autosave (a GUI timer) and promote (needs an assistant
+  candidate) are not reachable from the command line: they are a logged deviation, reported to the lead, never invented.
+- Q: How is the stop moment drawn "uniformly in time"? → A: before the 1,000 histories, 20 calibration histories (seeds
+  20262203 + k, not counted) run every operation type to completion and record its duration; the stop moment of a
+  history is uniform in [0, d] where d is the median duration of the stopped operation's type. When the operation ends
+  before its stop moment, the history is a missed kill: still checked, listed, and its share reported.
+- Q: When is an accepted revision lost? → A: an accepted revision is one whose call ended with exit 0 and returned a
+  revision id and content hash. After the stop, the workspace is reopened (`studio info`, up to 3 tries 1 s apart) and
+  every accepted revision is read with `studio revision show`; it is lost when it cannot be read or its content hash or
+  score hash differs from the recorded one. When the workspace never reopens, every accepted revision of that history
+  counts as lost (conservative) and the refusal is listed.
+- Q: What is partial-write detection? → A: after a real stop, the state is consistent when the head is the pre-stop
+  head (the stopped write is absent) or a new revision whose parent is the pre-stop head and reads correctly (fully
+  present); a reopen refused with a located error code is a detected partial write; any other state is an undetected
+  partial write, listed. The rate is (consistent + detected) / real stops.
+- Q: In which order are the outcome rules applied? → A: not_estimable (a command missing or no history observed);
+  support when the raw p of the exact binomial test against 0.01 is below 0.05 and no loss occurred (R6-090 re-evaluates
+  on the Holm-adjusted p); contrary when any accepted revision is lost (the falsifier); null otherwise (possible only
+  for a bounded run with too few histories).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD, no product change; the runner gains one recorded setup call (`midigenesis_ws create`, the
+  catalog's published `{project}` setup step) because no studio command creates a workspace.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Accepted-revision loss count over 1,000 kills (Priority: P1)
