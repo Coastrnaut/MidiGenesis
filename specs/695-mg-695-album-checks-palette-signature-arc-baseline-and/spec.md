@@ -23,6 +23,18 @@ every declared album constraint on the realised tracks, makes the order profile 
 the observed order against the distribution of all (or sampled) orders, and screens track pairs for near-duplication
 with a stated threshold. All results are guards and descriptions, never quality judgements.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Default arc? → A: None preselected: the profile is an explicit parameter (`orderProfile` in the API,
+  `--order-profile <name>` on the studio album commands), recorded in the album and the manifest; with no profile the
+  arc check reports `no profile chosen` and runs no arc test. Experiments name the profile in their entry; tests use a
+  scripted choice.
+- Q: Duplication screen? → A: Queries the all-voices fingerprints of R6-019; no separate fingerprint code.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Palette and harmonic signature are checked on the realised tracks (Priority: P1)
@@ -130,14 +142,16 @@ states the threshold, its status (provisional, uncalibrated) and the representat
   orders compared, method (`exhaustive` up to 8 tracks, `sampled` with 10,000 seeded orders above), seed, the score
   distribution (score -> count) and the observed percentile = 100 x (orders scoring worse + half the orders scoring
   equal, the observed order included) / orders compared.
-- **FR-005**: No profile is preselected: the profile is an explicit parameter or the album's stored choice; with
-  neither the arc baseline reports `no profile chosen` and runs no arc test.
+- **FR-005**: No profile is preselected: the profile is an explicit parameter (`orderProfile`) or the album's stored
+  choice; with neither the arc baseline reports `no profile chosen` and runs no arc test. The `--order-profile <name>`
+  option of the studio album commands passes this parameter; the studio arc command that exposes it is MG-702.
 - **FR-006**: The album record MUST be able to store the chosen order profile; the stored choice survives save and
   reload and is named in the album export manifest. Albums without a stored profile keep their existing bytes.
 - **FR-007**: The album's arc template MUST accept any catalogue profile name (not only `classic-v1`); an unknown name
   is refused with `ws.album.order_profile`.
-- **FR-008**: The duplication screen MUST compare every pair of produced tracks with the shared near-duplicate
-  representations (MG-743, built on the MG-687 all-voices fingerprints), report resemblance and both containments per
+- **FR-008**: The duplication screen MUST compare every pair of produced tracks through the shared detector library
+  only (the MG-743 representations built on the MG-687 all-voices fingerprint lines; no fingerprint or n-gram code of
+  its own), report resemblance and both containments per
   pair, flag pairs at or above the threshold and state threshold value and status (`provisional`, default 0.5, or
   `caller_set`) and the representation name and version.
 - **FR-009**: All checks are deterministic, offline and part of the Qt-free core: zero outbound connections, no
