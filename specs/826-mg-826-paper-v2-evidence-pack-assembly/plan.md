@@ -77,6 +77,14 @@ out/r6-release/ (gitignored); evidence `.autonomy/evidence/MG-826/release-selfch
   `claim_status_mismatch`, `holm_mismatch`, `reproduce_differs` (differs or wrong_build; not_run only when the release
   is of record); outcome `verified` with none.
 
+- **D8 Lineage table list and planted families**: the lineage table list is derived from the table specs (one table per
+  spec over the entries with a result in the bundle) and numbers.md (a number attributed to its result's `primary` block
+  when the field is not top-level). The planted MG-786 root freezes add-only and refuses contrast entries without a
+  powered design, so the p = 1 rule is exercised by MG-820's tests; the release test checks that the family and
+  round-level adjusted p (including a not_run member at p = 1) are copied into the rows.
+- **D9 Bundles outside the root**: the manifest stores the bundle path relative to the root; a run folder outside the
+  root (tests only) is named `<external>/bundle.zip` and the check takes `--bundle`.
+
 ## Project Structure
 
 ```text
