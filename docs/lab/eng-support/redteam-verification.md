@@ -714,3 +714,47 @@ Conditions (research reviews the actual line on the MG-891 branch):
    `--engine-mode boundary-aware` only on hand-built fixtures or planted songs, never on the R6-004 songs or the E17
    transition variants. Its default-mode checks may use the R6-004 songs. Research includes MG-891's slot in the
    tool-log check that comes before deviation 3.
+
+## Seam deviation 3 (MG-890) no-peek audit (2026-12-06, PM request)
+
+Result: **pass**. Nobody has run the seam metrics on MG-760 or MG-766 output, and no realisation of the R6-004 songs or
+the E17 transition variants in boundary-aware mode was analysed. The cut-off is about 17:50Z; later work is covered
+by the conditions at the end.
+
+**What was read.** Every tool call from 06:25Z (MG-760 start) to the cut-off:
+- 50 local Claude transcripts with 10,554 shell calls: the lead, the PM, research, and every subagent.
+- For each call: the command, plus the result text on the four agents named below.
+- The test sources on the slot branches.
+- The scanner is research's own and is kept outside the repository.
+
+**Agents and slots.**
+- slot-8, a6def14b9e53899f4 (feat/mg-885-785-seam-chain: MG-885, MG-760 merge, MG-766, MG-785 runner):
+  - Boundary-aware realisation of the R6-004 songs occurs only inside `core.r6_boundary_melody` and
+    `core.r6_boundary_transitions`.
+  - Both tests compare bytes only: default identity, determinism, unchanged non-lead tracks, and equality with the
+    MG-760 rule output.
+  - Neither test includes an analysis, seam, theory or key-estimate header. `governance.r6_boundary_engine_heldout` and
+    `governance.r6_boundary_transition_heldout` enforce this.
+  - The closing checks run on planted songs with the step's own rule.
+  - `research.r6_e17` runs on a simulated studio CLI with planted envelopes, and no product binary runs.
+  - The remaining matches were spec, plan, contract and freeze-record text edits.
+- slot-7, a98b358d6794aa5a4 (feat/mg-775-891-exp-analyze-route):
+  - MG-891 has not started (it waits for Part A).
+  - The only real-binary run on an R6-004 song was a default-mode `import` plus `studio snapshot` of main-01 for MG-775.
+  - The branch diff contains no `--engine-mode` or boundary-aware line.
+- slot-4, aec8540d531ef2f80 (feat/mg-894-895-energy-composite):
+  - MG-894 and MG-895 have not started (70 tool calls, no hit).
+  - The R6-004 references in the branch diff come from the merged previous slot-4 branch (E44 and E50 pre-builds,
+    default mode).
+  - The ENERGY condition (tests on non-R6-004 fixtures) is checked at its merge.
+- MG-890 spec agent a67efb4003f6c5086 (spec/mg-890-sep1): 17 tool calls, no run of any binary.
+- Earlier agents on the MG-760/MG-766 path were also scanned and none produced a hit: afeebf7b351c8f67b,
+  a48221657610c2e3d, a0450c42a03ca1a7a, a858d58467c683865, a00180fb1c822bfd9 and a91fc0787e1fd2175.
+- Research itself has run no boundary-mode realisation. The MG-885 census used default-mode output.
+
+**Conditions until deviation 3 is recorded, and for MG-890 implement:**
+1. The sep/1 rule and its parameters come from the theory v2 V7 text and the R6-004 plans only.
+2. No seam, cadence or key-estimate measure runs on boundary-aware output of the R6-004 songs or the E17 variants.
+3. MG-891 condition 5 still applies.
+4. The deviation 3 entry cites this audit (research/paper commit) and its cut-off.
+5. If deviation 3 is recorded more than a day later, research repeats the scan for the interval in between.
