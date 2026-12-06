@@ -1,0 +1,3 @@
+# Keep the plan bytes exact so manifest.sha256 holds on every checkout (as tests/fixtures/r6).
+*.mgl -text
+manifest.sha256 -text

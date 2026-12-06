@@ -208,6 +208,9 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     default still applies the 1.25 final-chord weight), and `section.key_estimate` uses only the section's own chords
     with NotesOnly; manuscript Section 7.1 now states the pinned-build behaviour and the fix. Estimator accuracy
     [R6-180, E52] remains open.
+    Note 2026-12-06: amendment window 2026-12-06b deferred MG-876 (key-estimate `as` profile with verified values)
+    past Round 6 (owner: "Defer past Round 6"), so E52 measures estimator accuracy without the `as` arm (deviation
+    log row "E52 `as` arm not run"). The paper's key wording is unaffected.
 23. **MGL grammar contract coverage** (no paper sentence depends on it): the lexer accepts 53 keywords
     (`src/mgl/lexer.cpp:16-22`). The MG-149 EBNF contract (`specs/149-mg-149-parser-and-ast/contracts/text-grammar.md`)
     names 32 of them; the other 21 (ARTICULATION, BEND, CADENCE, CC, CLEAR, DENSITY, IN, INSTRUMENT, INTERVALS, LENGTH,
@@ -276,6 +279,12 @@ MG-869 (main 157ad8dc, 2026-12-05) deleted `run-gates.ps1`, `agent_slot.ps1`, `p
 of these scripts as instructions; research-owned notes that still name them are listed for cleanup (proposed RP-181).
 RP-181 (research/paper 08606a4f, 2026-12-05) classified all 1086 listed research-owned lines: 845 history, 241 protected,
 none a run-instruction, so no document was edited (`docs/lab/process/stale-script-refs-rp181.md`).
+
+Amendment window 2026-12-06b (engineering) added MG-887..MG-893 as pending Round 6 items (theory-checker label and
+reference fixes, the cadence checker's separation rule and its seam allow-list among them) and deferred MG-876 past
+Round 6. None changes behaviour the paper describes: the pinned build has no Round 6 theory checker, so Table A1 gets no
+row. A row is added only if one of them lands and changes a pinned statement; E17 and E52 effects are in the paper v2
+deviation log.
 
 ## Already known to you (no action from this note)
 - argument-map.md lines 27 and 32-33 lack the one-machine scope (review-round4-C20).

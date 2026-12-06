@@ -188,3 +188,6 @@ These were applied by the research lead on 2026-12-02 (see strategy section 7).
 - No listening: the blind A/B (S7) and the "same album or not" test need the owner. The WAVs are ready.
 - No Claude or Qwen calls (that is P1).
 - No comparison against engine-written leads (that is P2).
+
+> 2026-12-05: `out/ep-pilot-2026-12-02/` was deleted by owner decision (disk cleanup); the committed `midi/` files and
+> this report stand, and `build.py` rebuilds the renders.

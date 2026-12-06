@@ -1,0 +1,16 @@
+// main-15: written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04, MG-659 (R6-004).
+// Realises brief main-15. Made by hand in MGL: original themes plus the product's offline engines; no copied music, no artist imitation.
+MGL 1
+COMPOSITION "Slow Bloom"
+KEY Eb_MAJOR
+TEMPO 79
+METER 4/4
+SECTION DRIFT_1 16 BARS { TYPE VERSE; ENERGY 0.5 }
+SECTION BLOOM 16 BARS { TYPE CHORUS; ENERGY 0.8 }
+SECTION DRIFT_2 8 BARS { TYPE VERSE; ENERGY 0.5 }
+HARMONY main { Eb | Ab | Eb | Bb }
+THEME PETAL { MOTIF G4 Bb4 Ab4 R; RHYTHM 1/2 1/2 1/2. 1/4 }
+TRACK PAD { ENGINE pad_evolving_sparse; ROLE PAD }
+TRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; DENSITY 0.6; SECTIONS BLOOM }
+TRACK MELODY { ROLE LEAD; PROGRAM 11; REGISTER G4..Bb4; THEME PETAL; FOLLOW HARMONY; SECTIONS BLOOM }
+TRACK TRANSITION { ENGINE riser_build; ROLE LEAD; REGISTER Bb3..Bb4 }

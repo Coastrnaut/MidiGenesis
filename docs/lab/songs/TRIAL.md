@@ -46,3 +46,7 @@ otherwise), a lab prototype of a melody-chord fit metric.
   Folk H at 0.89 stepwise may be too smooth.
 - The owner's first ratings (pairs 01-04) agreed with the metrics in only 1 of 3 decisive pairs; the AI should treat
   metrics as guards (gate, collisions, chord fit), not as the goal.
+
+> 2026-12-05: the listening set (`out/listening-songs-2026-12-02/`, its answer key) and the build output
+> (`out/songs-2026-12-02/`) were deleted by owner decision (disk cleanup). The committed text and numbers here stand;
+> the songs can be rebuilt with `build.py` (new runs keep every song under `out/experiments/`, RP-185).

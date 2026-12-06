@@ -11316,7 +11316,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_key_modes|co
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C13-R1, C15-R4, C20-R2.
 - **Rules**: preamble (sha256 `a1dc4c7c722cbee86a181e2360113b7e786b02b2fa098f0ed910ed68c9aacb78`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-176, R6-249, R6-250
+- **Predecessors**: R6-176
 - **Tests (3)**: `governance.r6_theory_reference`, `governance.r6_theory_reference_selftest`, `governance.r6_theory_reference_frozen`
 
 ### Spec Kit prompts

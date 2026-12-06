@@ -179,3 +179,7 @@ This is not a controlled comparison:
 - Repeat Q1-Q4 on the fixed build (0 USD, LM Studio) so that both providers face the same brief text.
 - P1b, after EP-23 (prompt kit) and EP-24 (lint), would measure whether a hook THEME and REGISTER on every melodic
   track become standard. Any new Claude spend needs a new owner cap; 0.29 USD of the P1 approval remains unused.
+
+> 2026-12-05: `out/p1-2026-12-03/` (the exported MIDI and renders of this paid pilot) was deleted by owner decision
+> (disk cleanup). The committed results, hashes and run records stand; re-exporting needs the recorded workspaces, and
+> no new paid run is made to replace them.
