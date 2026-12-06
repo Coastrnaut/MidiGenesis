@@ -25,7 +25,7 @@
 
 **Independent test**: governance.r6_mgl_mine_diagnostics_redaction
 
-- [ ] T008 [US2] Write tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py (fails before T009): canary in a stage reason, a cell error and a P1 row each refuse with exit 2, name record and field, write no file and keep the canary out of stdout/stderr (US2-1); free message text of a planted line absent from the outputs (US2-2); the committed docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md and results JSON hold no canary, no line starting with an MGL keyword (`MGL`, `TRACK`, `SECTION`, `THEME`, `HARMONY`) and no message text (US2-3)
+- [ ] T008 [US2] Write tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py (fails before T009): canary in a stage reason, a cell error and a P1 row each refuse with exit 2, name record and field, write no file and keep the canary out of stdout/stderr (US2-1); free message text of a planted line absent from the outputs (US2-2); the committed docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md and results JSON hold no canary, no line starting with an MGL keyword (`MGL`, `TRACK`, `SECTION`, `THEME`, `HARMONY`) and no message text (US2-3); corpus.py imports no network module (socket, urllib, http, ssl) (SC-005)
 - [ ] T009 [US2] Canary guard (`CANARIES`) over every string read, refusal before any output is written, in scripts/experiments/corpus.py
 
 ## Phase 5: Polish & evidence

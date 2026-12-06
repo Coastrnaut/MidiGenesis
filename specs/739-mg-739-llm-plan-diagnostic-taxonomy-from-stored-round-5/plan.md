@@ -134,5 +134,7 @@ Each evidence entry records command, exit code, log sha256 and revision.
 
 ## Known issues
 
+- Analyze (round 1, LOW): the 30 s performance goal has no dedicated test (the real-data run is timed in the evidence log); FR-007 leaves the real-data JSON path to this plan (`docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json`).
+
 - Cells store only the final error of an attempt; earlier-turn diagnostics of MG-286 cells are not recorded, so their
   first-turn counts are a lower bound (stated in the report).
