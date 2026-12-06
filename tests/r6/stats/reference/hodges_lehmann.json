@@ -1,0 +1,55 @@
+{
+ "cases": [
+  {
+   "args": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1
+    ]
+   },
+   "expect": {
+    "estimate": 1.2000000000000002
+   },
+   "name": "diffs_0"
+  },
+  {
+   "args": {
+    "diffs": [
+     0,
+     2,
+     2,
+     -1,
+     3,
+     0,
+     5
+    ]
+   },
+   "expect": {
+    "estimate": 1.5
+   },
+   "name": "diffs_1"
+  },
+  {
+   "args": {
+    "diffs": [
+     4.0
+    ]
+   },
+   "expect": {
+    "estimate": 4.0
+   },
+   "name": "diffs_2"
+  }
+ ],
+ "function": "hodges_lehmann",
+ "id": "hodges_lehmann",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}
