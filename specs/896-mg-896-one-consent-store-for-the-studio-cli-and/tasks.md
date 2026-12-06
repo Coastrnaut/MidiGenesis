@@ -53,4 +53,4 @@ MVP = Phase 2 + US1 (one store, both routes). Then US2 (migration), US3 (narrowi
 
 ## Phase 8: Convergence
 
-- [ ] T018 Add two concurrent song-grant recorders (recordSongConsent on two in-memory songs, 10 records each) to the `concurrent` mode in tests/cli/studio/consent/consent_single_store.cpp so SC-005 is measured on song grants, not only provider grants, per SC-005 (partial)
+- [X] T018 Add two concurrent song-grant recorders (recordSongConsent on two in-memory songs, 10 records each) to the `concurrent` mode in tests/cli/studio/consent/consent_single_store.cpp so SC-005 is measured on song grants, not only provider grants, per SC-005 (partial)

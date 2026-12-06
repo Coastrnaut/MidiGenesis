@@ -192,6 +192,26 @@ int modeConcurrent(const fs::path&, const fs::path& scratch) {
     CHECK(failures[0] == 0 && failures[1] == 0);
     ws::ConsentStoreFile store(path);
     CHECK_MSG(store.providerGrants().value().size() == 40, std::to_string(store.providerGrants().value().size()));
+    // Two recorders of song grants on two songs at once (SC-005): both grants stay.
+    {
+        ws::MemoryWorkspaceStore s1, s2;
+        auto song1 = ws::WorkspaceService::create(s1, "one").take();
+        auto song2 = ws::WorkspaceService::create(s2, "two").take();
+        std::vector<int> songFailures(2, 0);
+        std::vector<std::thread> recorders;
+        ws::WorkspaceService* songs[2] = {&song1, &song2};
+        for (int t = 0; t < 2; ++t)
+            recorders.emplace_back([&, t] {
+                ws::ConsentStoreFile store(path, ws::ConsentStoreOptions{std::chrono::milliseconds(20000)});
+                for (int i = 0; i < 10; ++i)
+                    if (!ws::recordSongConsent(store, *songs[t], i % 2 ? "replay" : "mock", "cli", ws::utcNow()).ok()) ++songFailures[t];
+            });
+        for (auto& th : recorders) th.join();
+        CHECK(songFailures[0] == 0 && songFailures[1] == 0);
+        ws::ConsentStoreFile check(path);
+        for (auto* sg : songs)
+            for (const char* sc : {"mock", "replay"}) CHECK(ws::findSongConsent(check, *sg, sc, false, ws::utcNow()).value().has_value());
+    }
     // A busy lock: bounded wait, nothing written.
     fs::path lock = path;
     lock += ".lock";
