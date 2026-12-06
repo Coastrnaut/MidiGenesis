@@ -7,9 +7,9 @@
 Run E06 through the R6-002 runner (`python -I scripts/experiments/run_experiment.py E06`): a new registered analysis
 scripts/experiments/e06/analysis.py runs the 990 frozen pairs of cases.json (made by `make_cases()`, seed 20261203).
 Each pair imports one R6-004 song into a fresh workspace (`ctx.workspace_import`, as E60), lets the person lock a
-two-bar region of one track (`studio lock add`, locks on), applies a disjoint concurrent change by the other principal,
+two-bar region of one track (`studio lock add`; locks off: added, then removed), applies a disjoint concurrent change by the other principal,
 then the case's proposal by its principal: the CLI principal through `studio edit apply --base-revision`, the MCP
-principal through `midigenesis_ws_mcp` (`song.read` -> `song.propose` -> `song.read` -> `song.promote apply`) via a new
+principal through `midigenesis_ws_mcp` (`song.read` -> `song.propose` -> one batch [`song.promote` preview, `song.promote` apply]) via a new
 runner method `Context.mcp`. The final snapshot is read back to check every accepted change and the locked material.
 The analysis reports the adjacent false-refusal rate (primary: one-sided exact binomial against 0.10, Wilson interval,
 MDE), the secondaries, and the outcome by the entry's falsifier. Pre-built before MG-769: the test drives the analysis
@@ -73,20 +73,24 @@ specs/775-mg-775-e06-x4b-edit-contract-experiment/contracts/e06-experiment.md
    seeded order; edit kind drawn from the condition's kinds; `rank` a seeded integer that picks the lock window and the
    edited note at run time. cases.json must equal `make_cases()`, else `not_estimable`.
 2. Per pair: import; read head (`studio info`) and snapshot; choose the lock window (track = rank-chosen track with a
-   note before and after a two-bar window starting at bar >= 1; frozen fallback: next window, then next track); with
-   locks on `studio lock add --kind region --start-bar A --end-bar A+2 --tracks T --reason "E06 <case>"`.
+   note before and after a two-bar window starting at bar >= 1; frozen fallback: next window, then next track); the
+   person always runs `studio lock add --kind region --start-bar A --end-bar A+2 --tracks T --reason "E06 <case>"`
+   (this also detaches the imported song's plan); with locks off the person then removes it again
+   (`studio lock remove --kind region --lock rlN --allow-lock-override`, spec Clarifications).
 3. Concurrent change: velocity edit of a note on another track at least two bars from the window, by the other
    principal (RT-C07-2: the +2 transposition of the harmony track in the window).
 4. Case proposal by its principal against the current head: adjacent kinds `before_velocity`, `after_velocity`,
    `before_touch` (neighbour's duration set so it ends exactly at the window start), `after_pitch` (+1 semitone);
    disjoint: velocity of a third note far from window and concurrent note; overlapping: velocity of a locked note;
-   RT-C07-2: a lead note in the window set to an old-chord pitch class.
+   RT-C07-2: a lead note in the window set to an old-chord pitch class. MCP principal: `song.read` (include_score),
+   `song.propose` (base revision, score, reason), then one host batch of `song.promote` with apply false (the preview,
+   whose conflict list gives the reasons a merge conflict omits from its error text) and apply true.
 5. Read back the final snapshot: concurrent note values present; own change present when committed; locked notes
    unchanged (locks on).
 6. Classify refusals by the frozen code sets; compute primary and secondaries; outcome per spec FR-009.
 7. `Context.mcp(config, workspace, calls, grants)`: one host process per call batch (initialize, initialized, tools/call
    lines), returns the tool results (structuredContent or error text) and appends one attempt line per tools/call
-   (kind `mcp`, tool name, isError, error code, sha256 of the result).
+   (kind `mcp`, tool name, grants, exit, ok, error code, `answer_sha256`).
 
 ## Complexity Tracking
 
