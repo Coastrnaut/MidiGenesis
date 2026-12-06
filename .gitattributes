@@ -96,6 +96,8 @@ specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/** -te
 docs/lab/engineering/rounds/round6/contracts/seam-metrics.md -text
 # MG-683 journey goldens: compared line by line, LF in every checkout
 tests/journeys/r6/goldens/*.txt text eol=lf
+# MG-743 similarity-representation goldens: compared byte-exactly with the LF report
+tests/r6/autonomy/similarity_repr/golden/*.json -text
 # MG-735 generated diagnostic registry and census table, MG-734 counterexample sample: the checkers compare exact LF bytes
 docs/mgl/grammar/diagnostics.json text eol=lf
 docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf

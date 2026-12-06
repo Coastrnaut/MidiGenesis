@@ -143,6 +143,11 @@
       }
     },
     {
+      "glob": "tests/cli/studio/lab/fixtures/mg286-report-template.json",
+      "class": "input",
+      "why": "MG-720 replay fixture shaped like an MG-286 report: one A0 cell sha256 is a placeholder filled by cli.r6_studio_lab_commands with the realised A0 hash (match) and the other cells carry stand-in values (64 zeros for the drift cell); inputs to the replay comparison, not pins"
+    },
+    {
       "glob": "tests/fixtures/mcp/registry_cases.json",
       "class": "input",
       "why": "a 64-character tool name used as an over-long input, not a hash"
@@ -426,6 +431,12 @@
       "class": "input",
       "count": 1,
       "why": "MG-742 located voice-leading checkers: the frozen theory-definitions.md sha256 each finding reports (provenance of the definitions read), not an output pin"
+    },
+    {
+      "path": "tests/cli/studio/lab/fixtures/mg286-report-template.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-720 replay fixture shaped like an MG-286 report: one A0 cell sha256 is a placeholder filled by cli.r6_studio_lab_commands with the realised A0 hash (match) and the other cells carry stand-in values (64 zeros for the drift cell); inputs to the replay comparison, not pins"
     },
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",

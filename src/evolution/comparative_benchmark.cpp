@@ -141,6 +141,10 @@ void refine(Composition& c, std::uint64_t seed, int budget, Cell* cell) {
 
 }  // namespace
 
+// MG-720 (R6-011): the benchmark's own prompt compilation and fitness, unchanged, for `studio lab`.
+ai::ConstraintSet constraintsForPrompt(const Prompt& p) { return constraintsFor(p); }
+double offlineFitness(const Composition& c) { return fitnessOf(c); }
+
 std::string promptSetSha256(std::string_view text) {
     std::string norm;
     norm.reserve(text.size());
