@@ -1,113 +1,43 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Warnings for implausible SMF values on import
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-740-886-replay-cli-fixes` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`midi::smfToComposition` (Qt-free core) gains four plausibility checks that only append `ImportWarning`s (with a new
+`value` field) and never change the imported song. A core helper `describeImportWarning` gives the one-line form of the
+Clarifications. `midigenesis validate`, `ws::readLegacy` (used by `midigenesis_ws import` and the studio command family)
+print the new codes one per value; every other warning keeps its current text.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC)
+**Primary Dependencies**: none new
+**Testing**: `core.r6_smf_plausibility` (mg_core_tests program: in-memory SMF files at and beyond each threshold, plus
+every tracked `.mid` in the repository except the planted set); `cli.r6_smf_plausibility_warnings` (cmake -P on the
+planted files through `midigenesis validate`, `midigenesis_ws import` text and `--json`)
+**Constraints**: mg_core Qt-free; no change to imported content; other warning lines byte-identical
+**Scale/Scope**: smf.h/.cpp, legacy_import.cpp, main.cpp (validate), 4 planted fixtures, 2 tests, docs
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: checks live in src/midi (mg_core); PASS.
+- Offline, no provider: PASS.
+- Preserve historical fixture hashes: imports unchanged (FR-003), checked on all repository MIDI files; PASS.
+- Product-facing codes documented (docs/cli/README.md thresholds table); PASS.
 
-[Gates determined based on constitution file]
+## Design
 
-## Project Structure
+| Piece | File | Change |
+|---|---|---|
+| Warning value | include/midigenesis/midi/smf.h | `ImportWarning::value` (string, empty for older codes); `kPlausibleMinBpm=10`, `kPlausibleMaxBpm=1000`, `kPlausibleMaxDenominatorExponent=6`, `kPlausibleMaxBars=1024`; `bool isPlausibilityWarning(code)`; `std::string describeImportWarning(const ImportWarning&)` |
+| Checks | src/midi/smf.cpp | tempo (us != 0 and outside 60000..6000000), meter numerator 0, denominator exponent > 6 (both read before the existing clamping), after the song is built: bar of the last event > 1024 -> `import.too_long` |
+| Import lines | src/workspace/legacy_import.cpp | plausibility codes appended one per value (`describeImportWarning`), the rest aggregated as today |
+| validate | src/cli/main.cpp | plausibility codes print `warning <describe>`; others unchanged |
+| Fixtures | tests/fixtures/r6/smf_plausibility/{tempo_1us,meter_num0,meter_den9,too_long}.mid | committed bytes, written once by `mg_core_tests r6_smf_plausibility_check write DIR` (the test also re-creates them in memory and checks the committed bytes match) |
+| Docs | docs/cli/README.md | thresholds and codes |
 
-### Documentation (this feature)
+## Known issues
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- No MCP tool imports MIDI (spec Assumptions); nothing to change there.
+- The studio command family prints `LegacyRead.warnings`, so it gets the lines without a change of its own.
