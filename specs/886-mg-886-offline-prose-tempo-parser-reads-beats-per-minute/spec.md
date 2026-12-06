@@ -77,6 +77,8 @@ A person (or an agent) writes the tempo in the brief's prose in any common form 
 - Several tempo phrases: the first usable one is taken (as today); unusable ones before it are not announced when a
   usable one exists.
 - A structured tempo in the brief always wins; then the prose is not read and nothing is announced.
+- Decimal values (`124.5 bpm`) are read as today (up to 4 integer digits) and rounded by the plan; a number glued to
+  letters or a period before it (`v2bpm`, `.5 bpm`) is not a number.
 
 ## Requirements *(mandatory)*
 
