@@ -1,5 +1,6 @@
 # governance.build_token: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05).
 # Inputs: ROOT (source dir), WORK (scratch dir). Uses its own TOKEN_DIR so it never touches the real tokens.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 set(_wrap "${ROOT}/cmake/build_token.cmake")
 set(_dir "${WORK}/tokens")
 file(REMOVE_RECURSE "${WORK}")

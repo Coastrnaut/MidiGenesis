@@ -4,6 +4,7 @@
 #   1. fail on a tracked file containing a real-looking key,
 #   2. fail when claude-api.txt (or *.keys.txt / *-api-keys.txt) is tracked,
 #   3. pass on clearly fake fixtures (containing FAKE) and on untracked key files.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(NOT WORK_DIR)
     message(FATAL_ERROR "WORK_DIR is required")
 endif()

@@ -5,6 +5,7 @@
 #    give byte-identical JSON to the word form;
 #  - duplicates in a list run once.
 # Inputs: -DWS=<midigenesis_ws> -DWORK=<dir>.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/validity_common.cmake")
 
 run_ws(_w _rc validity metamorphic --metrics melody.stepwise_ratio,harmony.scale_alignment --relation velocity_scale,transpose --cases 10 --seed 11 --json)

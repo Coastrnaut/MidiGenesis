@@ -1,4 +1,5 @@
 # MG-550 smoke driver: startup_resume_bench on song160 with 2 runs into OUT, then the checker (--smoke).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} --out "${OUT}" --cases song160 --runs 2 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}${err}")

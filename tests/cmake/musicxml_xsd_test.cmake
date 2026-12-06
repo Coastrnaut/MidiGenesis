@@ -3,6 +3,7 @@
 # the offending element named (a copy of the first export with a planted element, and the committed planted fixture).
 # Inputs: -DEXE=<midigenesis> -DXSD=<xsd dir> -DVALIDATOR=<mg_musicxml_xsd> -DWORK=<scratch dir>
 #     or: -DSKIP_REASON=<why libxml2 is unavailable>: prints the reason and exits 77 (CTest SKIP_RETURN_CODE), never a pass.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(DEFINED SKIP_REASON)
   message("musicxml_xsd: SKIPPED: ${SKIP_REASON}")
   cmake_language(EXIT 77)

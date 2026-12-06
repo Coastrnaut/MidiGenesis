@@ -1,5 +1,6 @@
 # governance.r6_gate_redact_home: cmake/gate.cmake replaces the home folder in step logs with %USERPROFILE% before it
 # hashes them (evidence logs are committed). Uses a fake home folder; inputs ROOT (source dir), WORK (scratch dir).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(log "${WORK}/configure.log")

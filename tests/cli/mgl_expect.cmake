@@ -1,5 +1,6 @@
 # MG-161: runs one command and checks its exact exit code and (optionally) an output pattern and absent files.
 # cmake -DEXE=<exe> -DARGS=<arg|arg|...> -DEXPECT=<code> [-DREGEX=<regex>] [-DNOTREGEX=<regex>] [-DABSENT=<file|file>] -P mgl_expect.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 string(REPLACE "|" ";" _args "${ARGS}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} ${_args} RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
 if(NOT "${_rc}" STREQUAL "${EXPECT}")

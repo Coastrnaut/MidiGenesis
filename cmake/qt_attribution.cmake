@@ -10,6 +10,7 @@
 # Writes <MG_QT_PACKAGE>/share/midigenesis/licenses/Qt-third-party-attributions.html. Any failure (unmapped Qt file,
 # a documentation page without its license text, missing documentation) stops the install with FATAL_ERROR so that a
 # new Qt module always gets a license review; a missing page also fails the package check (check-package). Offline.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(_mg_var MG_QT_ATTRIBUTION_TOOL MG_QT_DOCS MG_QT_PACKAGE)
     if(NOT DEFINED ${_mg_var} OR "${${_mg_var}}" STREQUAL "")
         message(FATAL_ERROR "qt_attribution.cmake: ${_mg_var} is not set (OD-3)")
