@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: reproduce: rebuild every reported number on the evidence build
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-800-824-paper-pipeline` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A `reproduce` subcommand in scripts/experiments/evidence.py: check the given build against the evidence-build record
+(the runner's `check_evidence_build`, every configuration of the record), run `evidence.py run-all --rerun-all
+--bin-root <build>` into a fresh run folder, render `claims holm`, `claims table` and `tables` from the re-run results
+in a shadow root (the committed experiments file, frozen.json, claim-table rules, inventory and table specs plus the
+re-run results), and compare result.json, manifest.json, claim-table.md and tables/*.md with the committed ones under
+three frozen tolerance classes. Tests in tests/r6/reproduce/ use the MG-786 planted pipeline (entries E81 and E82, the
+slot binaries recorded as the planted evidence build) with results and renders committed in the planted root.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I`
+**Primary Dependencies**: evidence.py (`run-all`, `claims`, `tables`, `strip_volatile`/`VOLATILE_KEYS`, `Fail`,
+`atomic_write`), run_experiment.py (`check_evidence_build`), the evidence-build record (MG-769)
+**Storage**: run folder `<root>/out/reproduce/<commit>-<n>` (or `--out`) with run-all's files, `shadow/` and
+`reproduce-report.json`
+**Testing**: governance.r6_reproduce_rebuilds, _planted_difference, _timing_tolerated, _wrong_build (one test file
+`tests/r6/reproduce/test_reproduce.py <case>` with the slot binaries, registered in tests/r6/experiments.cmake)
+**Target Platform**: Windows x64
+**Project Type**: script tooling for the evidence pack
+**Performance Goals**: the planted cases finish in under 5 minutes each; the real reproduction takes as long as one
+pipeline run
+**Constraints**: no src/ change; offline; never writes a committed file; never reuses a committed result
+**Scale/Scope**: about 150 lines in evidence.py, one test file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core untouched, no C++ change: PASS. Python only in scripts/experiments and tests: PASS. Offline, 0 USD,
+  recorded data only: PASS. Binaries never committed; never compared on binary sha256: PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+1. `reproduce_main(args)`: `--build-dir` (required, exit 2 without), `--root`, `--out`. Record missing or build folder
+   missing: exit 3.
+2. Build check: `RX.check_evidence_build(record, build_dir, sorted(record["configurations"]))`; not ok -> report with
+   outcome `wrong_build`, exit 5, before any run.
+3. Re-run: subprocess `evidence.py run-all --rerun-all --bin-root <build> --out <run>/pipeline --root <root>`; its
+   summary is kept in the report (run-all's own exit 0/non-zero: non-zero -> exit 3, tool failure).
+4. Shadow root `<run>/shadow`: copies of the experiments file, scripts/experiments/frozen.json, the claim-table rules,
+   the inventory and the table specs (those present), and `results/E-NN/{result.json,manifest.json}` from the re-run;
+   then in-process `family_table`, `claim_table`/`claim_table_md` and the tables renderer write to
+   `<run>/shadow/evidence-release/`.
+5. `compare_json(committed, rebuilt, path, timing_all)`: dict keys in sorted union; a key in TIMING_KEYS (or any value
+   when the entry is E46, or a key ending `_s`/`_ms` under `stages`) -> timing; a key in VOLATILE_KEYS or a
+   volatile string (ISO time, absolute path) -> volatile count; lists by length then element; scalars exact.
+6. `compare_text(name, committed, rebuilt)`: LF-normalised lines; first differing line -> difference; a line naming
+   only E46 (a row `| E46 |` or `r6:num E-46/`) -> timing.
+7. Order: entries in experiments order (result.json, manifest.json), then claim-table.md, then tables/*.md sorted;
+   `first_difference` is the first exact one. Committed rendered files that do not exist -> `not_committed` list.
+8. Report `reproduce-report.json` (schema `midigenesis.r6.reproduce.v1`) and the same JSON on stdout.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/evidence.py          reproduce subcommand (MG-823)
+tests/r6/reproduce/test_reproduce.py     the four named cases
+tests/r6/experiments.cmake               registration (with the slot binaries)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
