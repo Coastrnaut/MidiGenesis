@@ -447,7 +447,7 @@ void printHelp(const std::string& sub) {
                   "                                 [--ledger LEDGER] [--from FRM]");
     else
         printLine(std::string(kUsage) +
-                  "\nMG-652 (R6-250, RP-167 P1/P4/P5): lead-side pre-merge checks (port of scripts/premerge_check.py).\n\n"
+                  "\nMG-652 (R6-250, RP-167 P1/P4/P5): lead-side pre-merge checks (MG-840 C++ port; the Python script was retired by MG-873).\n\n"
                   "positional arguments:\n  {check,order,frozen}\n\noptions:\n  -h, --help            show this help message and exit");
     std::fflush(stdout);
 }

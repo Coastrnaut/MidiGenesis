@@ -242,6 +242,40 @@ def endpoint_rows():
     return out
 
 
+BOUND_TIMEOUT_S = 120  # per PowerShell start; a full parallel test run delayed starts past 30 s
+BOUND_INTERVAL_MS = 1000  # research review of MG-779 (lead option i): the slower Bound sweep
+BOUND_METHOD = ("Get-NetTCPConnection -State Bound -OwningProcess <pid>, once a second while the process runs and once "
+                "at its end: bound-only TCP sockets, which the owner-pid tables above do not list")
+BOUND_PS = ("@(Get-NetTCPConnection -State Bound -OwningProcess {pid} -ErrorAction SilentlyContinue | "
+            "ForEach-Object {{ \"$($_.LocalAddress)|$($_.LocalPort)\" }}) -join \"`n\"")
+
+
+def bound_rows(pid):
+    """[endpoint] for every bound-only TCP socket of `pid` (Get-NetTCPConnection -State Bound; no administrator
+    rights). Raises OSError when the cmdlet cannot run twice in a row (one retry: PowerShell can start slowly when the
+    machine is loaded; each try may take BOUND_TIMEOUT_S)."""
+    for attempt in (1, 2):
+        try:
+            r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                                BOUND_PS.format(pid=pid)], capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            if attempt == 2:
+                raise OSError(f"bound sweep: {e}") from e
+            continue
+        if r.returncode == 0:
+            break
+        if attempt == 2:
+            raise OSError(f"bound sweep: exit {r.returncode}: {r.stderr.strip()[:200]}")
+    out = []
+    for line in r.stdout.splitlines():
+        addr, _, port = line.strip().rpartition("|")
+        if addr:
+            local = f"[{addr}]:{port}" if ":" in addr else f"{addr}:{port}"
+            out.append({"local": local, "remote": "", "proto": "tcp", "family": 6 if ":" in addr else 4,
+                        "state": "bound"})
+    return out
+
+
 def poll_process(cmd, data, timeout, env, on_start=None):
     """Run `cmd` and sample the endpoint tables for its process id at start and every POLL_INTERVAL_MS until it ends
     (out of process). Returns (exit code or None on timeout, stdout bytes, poll block with every endpoint seen).
@@ -268,8 +302,25 @@ def poll_process(cmd, data, timeout, env, on_start=None):
                     seen[json.dumps(ep, sort_keys=True)] = ep
             if stop.wait(POLL_INTERVAL_MS / 1000):
                 return
+    sweeps = []
+
+    def sweep():  # the Bound sweep, once a second while the process runs (and once at its end, below)
+        try:
+            for ep in bound_rows(proc.pid):
+                seen[json.dumps(ep, sort_keys=True)] = ep
+            sweeps.append(1)
+        except OSError as e:
+            error.append(str(e))
+
+    def bound_loop():
+        while proc.poll() is None and not error:
+            sweep()
+            if stop.wait(BOUND_INTERVAL_MS / 1000):
+                return
     thread = threading.Thread(target=loop, daemon=True)
     thread.start()
+    bound = threading.Thread(target=bound_loop, daemon=True)
+    bound.start()
     if on_start:
         on_start(proc.pid)
     try:
@@ -281,9 +332,14 @@ def poll_process(cmd, data, timeout, env, on_start=None):
         code, stdout = None, b""
     stop.set()
     thread.join()
+    bound.join()
+    if not error:
+        sweep()  # unit end
     gaps = [round((b - a) * 1000) for a, b in zip(stamps, stamps[1:])]
     poll = {"method": POLL_METHOD, "interval_ms": POLL_INTERVAL_MS, "samples": len(stamps),
-            "achieved_interval_ms": max(gaps) if gaps else None, "endpoints": [seen[k] for k in sorted(seen)]}
+            "achieved_interval_ms": max(gaps) if gaps else None, "bound_method": BOUND_METHOD,
+            "bound_interval_ms": BOUND_INTERVAL_MS, "bound_sweeps": len(sweeps),
+            "endpoints": [seen[k] for k in sorted(seen)]}
     if error:
         poll["error"] = error[0]
     return code, stdout, poll
@@ -435,7 +491,7 @@ class Context:
                "envelope_sha256": sha256(stdout) if stdout else None}
         if polled is not None:
             rec["endpoints"] = polled["endpoints"]
-            rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method")}
+            rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method", "bound_method")}
         self._append(rec)
         self._keep_outputs(config, program, args, request)
         return code, envelope
@@ -998,6 +1054,12 @@ class Run:
         getattr(sys.modules.get("stats"), "CALLS", []).clear()
         try:
             spec.loader.exec_module(mod)
+            # method notes an analysis declares (DEVIATIONS) are written to deviations.md before it runs
+            self.deviations += [d for d in getattr(mod, "DEVIATIONS", ()) if d not in self.deviations]
+            if self.deviations:
+                dev = [f"# Deviations {self.entry.id}", ""] + [f"- {d}" for d in self.deviations]
+                self.out_dir.mkdir(parents=True, exist_ok=True)
+                (self.out_dir / "deviations.md").write_bytes(("\n".join(dev) + "\n").encode("utf-8"))
             return mod.analyze(self.ctx)
         finally:
             sys.path.remove(str(self.analysis.parent))

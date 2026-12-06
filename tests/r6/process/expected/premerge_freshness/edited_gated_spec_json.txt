@@ -1,0 +1,14 @@
+exit 1
+{
+  "tool": "check",
+  "ok": false,
+  "summary": "1 features in scope, x.x s",
+  "findings": [
+    {
+      "code": "STALE",
+      "id": "MG-700",
+      "path": "specs/700-mg-700-planted/spec.md",
+      "detail": "changed after gated revision @REV@"
+    }
+  ]
+}

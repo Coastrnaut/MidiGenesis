@@ -1,0 +1,22 @@
+{
+  "schema": "midigenesis.r6.evidence_summary.v1",
+  "run_id": "fixture-run",
+  "outcome": "complete",
+  "entries": [
+    {
+      "id": "E81",
+      "status": "ran",
+      "folder": "E-81",
+      "runner_exit": 0,
+      "manifest_sha256": "f00d",
+      "result_outcome": "support"
+    }
+  ],
+  "probe": [
+    {
+      "pid": 4242,
+      "local": "127.0.0.1:5000",
+      "state": "listen"
+    }
+  ]
+}

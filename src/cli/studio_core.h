@@ -156,6 +156,8 @@ void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
+void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
+void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
@@ -179,6 +181,11 @@ public:
     std::optional<Json> errorResult;
     // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
     std::optional<std::uint64_t> seed;
+    // MG-697: what the script commands record and need: the command table run() used, the --clock text as given, and
+    // the --input/--score/--spec file the song was read from (empty with --project or without a song).
+    const Registry* registry = nullptr;
+    std::optional<std::string> clock;
+    std::string inputPath;
     // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
     ws::WorkspaceStore* store = nullptr;
     const Host* host = nullptr;
@@ -191,6 +198,29 @@ public:
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
     Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format);
 };
+
+// MG-697 (R6-070): executes ONE request envelope {command, params?, base_revision?} against an already opened song,
+// exactly as run() does after opening it: catalog parameter check, base-revision check against the head of the
+// addressed branch, handler, head. No song is opened and nothing is printed. Returns the response envelope (the keys
+// run() prints with --json) and its exit code.
+struct RequestOptions {
+    bool dryRun = false;
+    bool allowLockOverride = false;
+    std::string projectDir;
+    std::optional<std::uint64_t> seed;
+    std::optional<std::string> clock;
+    std::string inputPath;
+    const Registry* registry = nullptr;
+};
+struct Executed {
+    Json envelope;
+    int exit = 0;
+};
+Executed executeRequest(const Registry& registry, ws::WorkspaceService& service, const Json& request, const RequestOptions& options);
+
+// MG-697 test only (cli.r6_studio_script_kill_census): called by `studio run` after each executed line ("line", its
+// number) and right before the atomic commit ("commit", 0). Pass an empty function to remove.
+void setScriptProbeForTest(std::function<void(std::string_view point, int line)> probe);
 
 // Runs `studio <command words> [options]` (args[0] must be "studio"). One envelope on `out` with --json; diagnostics
 // on `err`; `in` is read only by `--request -`. Returns the exit code.

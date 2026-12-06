@@ -1,0 +1,10 @@
+{
+ "genre": "jazz",
+ "meter": {
+  "denominator": 4,
+  "numerator": 3
+ },
+ "prompt": "A lighter jazz piece in waltz time, please, F major at 154 BPM, running 52 bars. Elegant rather than showy: a melodic head played warmly, room for an improvised-sounding middle, and a gentle landing.",
+ "schema": "mg.composer.brief/1",
+ "tempo": 154
+}
