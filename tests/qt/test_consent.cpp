@@ -147,7 +147,7 @@ void TestConsent::persistentGrantSurvivesAndRevokes() {
     }
     ConsentStore again(d.filePath("s.ini"));
     QCOMPARE(again.grantFor(cr), ConsentScope::Persistent);
-    QFile f(d.filePath("s.ini"));
+    QFile f(again.storePath());  // MG-896: persistent grants live in the shared consent store beside the settings file
     QVERIFY(f.open(QIODevice::ReadOnly));
     QVERIFY(!f.readAll().contains("test-key-not-real"));  // consent records hold no secrets
     again.revoke(cr);

@@ -1684,7 +1684,8 @@
     },
     "dialog:ConsentDialog": {
       "kind": "seam",
-      "command": "consent record"
+      "command": "consent record",
+      "audit_reason": "the audit counts the remote-provider consent of R6-063 (cloud and local hosts), which the CLI cannot record (studio.provider.unavailable_in_cli); the CLI records mock and replay song grants through the same store and entry points"
     },
     "dialog:ExportAssistantDialog": {
       "kind": "divergent",
@@ -1908,7 +1909,8 @@
     },
     "dialog:QMessageBox:Consent needed": {
       "kind": "seam",
-      "command": "consent record"
+      "command": "consent record",
+      "audit_reason": "the audit counts the remote-provider consent of R6-063 (cloud and local hosts), which the CLI cannot record (studio.provider.unavailable_in_cli); the CLI records mock and replay song grants through the same store and entry points"
     },
     "dialog:QMessageBox:Delete composition": {
       "kind": "exempt",

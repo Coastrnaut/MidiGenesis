@@ -621,7 +621,7 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
     // facade). The compared value is the grant as read back from the store (project id and anchor differ by song).
     auto grantText = [](ws::WorkspaceService& svc, const std::string& scope) {
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-        auto g = ws::findSongConsent(store, svc, scope, true, ws::parseUtc(kClock).value());
+        auto g = ws::findSongConsent(store, svc, scope, true, ws::parseUtc("2026-01-01T00:00:00.000Z").value());
         if (!g.ok() || !g.value()) return std::string("none");
         Json j = Json::object();
         j["scope"] = g.value()->scope;
@@ -637,14 +637,14 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          auto sa = a.service();
                          auto sb = b.service();
                          ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-                         EXPECT(ws::recordSongConsent(store, sb, "mock", "cli", ws::parseUtc(kClock).value()).ok(), "the direct song grant");
+                         EXPECT(ws::recordSongConsent(store, sb, "mock", "cli", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(), "the direct song grant");
                          return std::make_pair(grantText(sa, "mock"), grantText(sb, "mock"));
                      }});
     cases.push_back({"consent show", [grantText] {
                          Fixture a;
                          ws::ConsentStoreFile store(ws::resolveConsentStorePath());
                          // A persistent grant of the studio window (ConsentStore::grant -> recordProvider).
-                         EXPECT(store.recordProvider("parity@example.invalid", "https://example.invalid:443", "m", "studio", ws::parseUtc(kClock).value()).ok(),
+                         EXPECT(store.recordProvider("parity@example.invalid", "https://example.invalid:443", "m", "studio", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(),
                                 "the window's provider grant");
                          RunOut r = studio({"studio", "consent", "show"}, a.store);
                          EXPECT(r.code == 0, "consent show through the CLI " + describe(r));

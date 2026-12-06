@@ -138,8 +138,8 @@ int modeStore(const fs::path&, const fs::path& scratch) {
     const fs::path d = freshDir(scratch, "store");
     ws::ConsentStoreFile store(d / "consent-store.json");
     CHECK(store.load().ok() && store.load().value().grants.empty());  // missing file: empty store, no grant
-    CHECK(store.recordProvider("p", "https://h:443", "m1", "studio", at("2026-12-06T10:00:00Z")).ok());
-    CHECK(store.recordProvider("a", "https://h:443", "m1", "studio", at("2026-12-06T10:00:01Z")).ok());
+    CHECK(store.recordProvider("p", "https://h:443", "m1", "studio", at("2026-12-06T10:00:00.000Z")).ok());
+    CHECK(store.recordProvider("a", "https://h:443", "m1", "studio", at("2026-12-06T10:00:01.000Z")).ok());
     auto pg = store.providerGrants();
     CHECK(pg.ok() && pg.value().size() == 2 && pg.value()[0].provider == "a");  // sorted
     // Only data-model fields: no secret, prompt or path.
@@ -158,7 +158,7 @@ int modeStore(const fs::path&, const fs::path& scratch) {
     g["destination"] = "https://x:443";
     g["model"] = "m";
     g["actor"] = "somebody";
-    g["recorded_at"] = "2026-12-06T10:00:00Z";
+    g["recorded_at"] = "2026-12-06T10:00:00.000Z";
     g["source"] = "recorded";
     bad["grants"].push(g);
     writeFile(store.path(), bad.dump());
@@ -166,7 +166,7 @@ int modeStore(const fs::path&, const fs::path& scratch) {
     // A damaged store: no grant, record refused, file untouched.
     writeFile(store.path(), "{not json");
     CHECK(!store.findProvider("p", "https://h:443", "m1").ok());
-    auto rec = store.recordProvider("q", "https://h:443", "m", "studio", at("2026-12-06T10:00:02Z"));
+    auto rec = store.recordProvider("q", "https://h:443", "m", "studio", at("2026-12-06T10:00:02.000Z"));
     CHECK(!rec.ok() && rec.error().code == "ws.consent.store_damaged");
     CHECK(readFile(store.path()) == "{not json");
     writeFile(store.path(), R"({"schema":"mg.consent.store/0","grants":[],"imports":[]})");
@@ -282,7 +282,7 @@ int modeMigrate(const fs::path&, const fs::path& scratch) {
     row["scope"] = "replay";
     row["flag"] = "--i-agree";
     row["actor"] = "cli";
-    row["recorded_at"] = "2026-12-01T08:00:00Z";
+    row["recorded_at"] = "2026-12-01T08:00:00.000Z";
     CHECK(song.setViewPreference(ws::kSongConsentScope, "replay", row.dump()).ok());
     // A damaged mock row (no --i-agree) of the same song.
     Json damaged = row;
@@ -293,7 +293,7 @@ int modeMigrate(const fs::path&, const fs::path& scratch) {
     auto show = runStudio({"studio", "consent", "show", "--project", "legacy"}, host);
     CHECK_MSG(show.code == 0 && recorded(show, "replay") && !recorded(show, "mock"), describe(show));
     for (const auto& c : show.result()["consents"].asArray())
-        if (c["scope"].asString() == "replay") CHECK(c["recorded_at"].asString() == "2026-12-01T08:00:00Z" && c["actor"].asString() == "cli");
+        if (c["scope"].asString() == "replay") CHECK(c["recorded_at"].asString() == "2026-12-01T08:00:00.000Z" && c["actor"].asString() == "cli");
     CHECK(song.viewPreference(ws::kSongConsentScope, "replay").value().has_value());  // the row stays
     ws::ConsentStoreFile store(ws::resolveConsentStorePath());
     auto snap = store.load().value();

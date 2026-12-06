@@ -1220,7 +1220,7 @@ Output schema (`result`):
 
 ## studio consent show
 
-the consent records of the song for the provider scopes mock and replay
+the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -1263,10 +1263,41 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "provider_grants": {
+      "items": {
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "destination",
+          "model",
+          "actor",
+          "recorded_at"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
-    "consents"
+    "consents",
+    "provider_grants"
   ],
   "type": "object"
 }
@@ -1274,7 +1305,7 @@ Output schema (`result`):
 
 ## studio consent record
 
-record consent for one provider scope; only with --i-agree (non-interactive, stored in the song)
+record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project yes
