@@ -120,3 +120,6 @@ tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt      (registrations)
   so it cannot raise recall above the baseline (by construction, documented).
 - Guard facts are computed on per-section copies; register_overlap of a section copy compares only with ranges of
   other tracks inside the same section (the intended local view).
+- Analyze round 1 (0 critical, 0 high): E1 (medium) offline is asserted by running every arm without a provider and
+  reporting cost 0 per arm; C1 (low) the key scale for `off_key_notes` comes from the theory scale of `key.scale`
+  (falling back to major when the name is unknown); F1 (low) the baseline deviation from E47 is recorded (D9, FR-005).
