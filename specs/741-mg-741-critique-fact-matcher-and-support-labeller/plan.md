@@ -81,7 +81,16 @@ tests/fixtures/pins-manifest.json                           (class of the new re
 
 ## Known issues
 
-(filled by analyze)
+- Analyze HIGH H1 (fixed in FR-005): the hard SC-001 failure and the no-tuning freeze could conflict on the first
+  scored run; the spec now says the first run counts after the planted cases pass, its report is kept, and a SC-001
+  failure fails the feature and goes to a new MG id rather than tuning.
+- Analyze MEDIUM M1: implement is blocked until MG-701 (slot-8) and this branch's MG-723 implement land; T001 gates it.
+- Analyze MEDIUM M2: alias recognition (FR-004) lives in the MG-723 splitter; the matcher treats an unrecognised
+  phrase as `unknown_metric`, so an alias gap in MG-723 surfaces here as unsupported (conservative, never supported).
+- Analyze LOW L1: FR-007 is a constraint with no own task; covered by the Qt-free guard and the absence of network
+  code (T005).
+- Analyze LOW L2: SC-005 timing (< 1 s) is measured in T007; 600 statements take milliseconds, so load is not a risk.
+- Coverage: FR-001..008 and SC-001..005 each map to at least one of T003..T011 (100%).
 
 ## Complexity Tracking
 

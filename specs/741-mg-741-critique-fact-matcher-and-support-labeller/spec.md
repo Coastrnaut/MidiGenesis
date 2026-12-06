@@ -114,7 +114,9 @@ run's report is kept; the matcher is not tuned against the set afterwards.
   report with the committed first-run report `tests/r6/critique/matcher/validation-report.json` (written only by an
   explicit `--write` run, once; `--write` refuses when the committed report already exists). In the validation run
   the statements are produced by the MG-723 splitter from each item's text; the construction fields are read only to
-  score.
+  score. The first scored run counts only after the planted cases pass; if that run labels a constructed
+  contradicted or unsupported statement `supported`, the report is still kept, the test fails, the feature is reported
+  failed, and the correction goes to a new MG id instead of tuning against the set.
 - **FR-006**: Output MUST be byte-identical across runs (canonical JSON).
 - **FR-007**: Offline only, zero outbound connections, 0 USD; no provider is contacted, so there is no fallback or
   provider switch to announce. The Qt-free rule is guarded by the configure-time mg_core link check and CTest
