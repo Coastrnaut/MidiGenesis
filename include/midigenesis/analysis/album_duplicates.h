@@ -29,7 +29,8 @@ inline constexpr int kDupSpanBars = 8;            // span length when a song dec
 struct DupThreshold {
     SimRepr repr = SimRepr::Interval;
     double whole = 1.0;  // whole-song resemblance threshold (inclusive)
-    double span = 1.0;   // track-span containment threshold (inclusive)
+    std::optional<double> span;  // track-span containment threshold (inclusive); none: spans measured, never flagged
+    std::string spanNote;        // why a representation raises no span flag (empty when it does)
 };
 
 // The provisional thresholds (status "provisional", version kAlbumDupVersion), interval, contour, onset in that order.
@@ -57,6 +58,7 @@ struct DupFlag {
     double threshold = 0.0;
     double value = 0.0;
     std::string direction;  // a_in_b | b_in_a (span only)
+    std::size_t sizeA = 0, sizeB = 0, shared = 0;  // distinct elements of each side and in common
     std::optional<DupSpanRef> spanA, spanB;
 };
 

@@ -1,12 +1,12 @@
 # Data model: Album near-duplicate guard (MG-746)
 
-- **AlbumDupThreshold**: representation (interval|contour|onset), n, unit, whole (0..1), span (0..1), status
+- **AlbumDupThreshold**: representation (interval|contour|onset), n, unit, whole (0..1), span (0..1, or null with a span_note: onset), status
   `provisional`, version `mg-746/1`.
 - **MaskedSpan**: song (album track id), motif, track, voice, bar, barLast (1-based), notes (removed, >= 1).
 - **ReprPairComparison**: representation, n, known, sizeA, sizeB, shared, resemblance, containment a in b, b in a
   (ratios absent when not known).
 - **SpanRef**: track (name), label (section label, else type, else `bars A-B`), bar, barLast.
-- **DupFlag**: kind (`whole`|`span`), representation, n, threshold, value, direction (`a_in_b`|`b_in_a`, span only),
+- **DupFlag**: kind (`whole`|`span`), representation, n, threshold, value, size_a, size_b, shared, direction (`a_in_b`|`b_in_a`, span only),
   spanA, spanB (span only).
 - **ReferenceScreen**: detector name, version, threshold, per direction outcome (`hit`|`clear`) and max overlap.
 - **PairResult**: a, b (song ids, album order a < b), whole comparisons (3), spans compared, spans too small, flags,

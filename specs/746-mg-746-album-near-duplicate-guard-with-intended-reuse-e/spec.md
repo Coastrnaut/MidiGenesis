@@ -131,6 +131,13 @@ workspace album.
 - One pair flagged by several representations or several section pairs lists every flag; the pair verdict is
   `flagged` once.
 - A song paired with itself is never compared; each unordered pair is compared once, in album order.
+- The frozen songs hold one pre-existing near-copy, measured at implementation: main-02's TUNE and main-03's VERSE_LINE
+  share the interval sequence +3 +2 -2 -3 -2 -2 in quarters, so pair (main-02, main-03) is flagged on LEAD verse spans
+  by interval and contour. It is reported as found, not hidden; declaring TUNE does not mask it, because under
+  FOLLOW HARMONY the motif map finds only fragmented uses, which are not uses (FR-002).
+- Onset (rhythm-only) spans of unrelated frozen songs reach containment 1.0 on generic accompaniment rhythms (BASS,
+  KEYS), while a re-rhythmed copy reaches 0.79, so onset spans are measured and reported but raise no flag; onset
+  still has a whole-song threshold.
 
 ## Requirements *(mandatory)*
 
@@ -152,7 +159,8 @@ workspace album.
   (`whole` or `span`), representation, n, unit, threshold, threshold status, measured value and, for span flags, the
   span of each song (track name plus section label or bar range).
 - **FR-005**: The thresholds MUST be provisional defaults fixed in code, one whole-song and one span threshold per
-  representation, reported in every report with status `provisional`; the frozen values come from the E32 calibration
+  representation (onset: no span threshold, with the reason in the report, see Edge Cases), reported in every report
+  with status `provisional`; the frozen values come from the E32 calibration
   split and are recorded later as a versioned change. The guard MUST NOT accept caller-supplied thresholds in this
   feature.
 - **FR-006**: Span comparisons MUST require both span sets to hold at least 8 distinct elements (a provisional default
@@ -196,8 +204,9 @@ workspace album.
 
 - **SC-001**: 4 of 4 planted near-copy kinds (transposed, re-rhythmed, re-voiced, section-transplanted) are flagged on
   the planted pair, with a span flag whose spans contain the planted bars.
-- **SC-002**: 0 flags on the unplanted album of frozen songs and 0 flags on the pair sharing only declared bible
-  motifs.
+- **SC-002**: 0 flags on the unplanted album of frozen songs main-01, main-02 and main-04, and on the album
+  main-01..main-04 0 flags on every pair except the one pre-existing near-copy (main-02, main-03), which is flagged on
+  LEAD verse spans only; 0 flags on the pair sharing only declared bible motifs.
 - **SC-003**: The re-voiced plant is flagged by the guard and not reported by the top-line reference screen.
 - **SC-004**: 100% of reports (flagged or clear) name the detector library version, each representation and each
   threshold with its status.

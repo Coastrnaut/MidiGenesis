@@ -1959,6 +1959,12 @@
       "why": "MG-702 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
     },
     {
+      "path": "tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-746 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
       "path": "tests/r6/autonomy/album_motif/r6_album_motif_map.cmake",
       "class": "input",
       "count": 1,

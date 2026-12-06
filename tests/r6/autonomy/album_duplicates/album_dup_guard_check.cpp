@@ -1,7 +1,8 @@
 // MG-746 (R6-102) core.r6_album_dup_guard: planted near-copies are flagged on the right pair and span, unplanted
-// frozen songs are not. Album: frozen R6-004 songs main-01..main-04 (album ids one..four). Unplanted: verdict clear, 0
-// flags; the largest whole and span values per representation are printed (the record behind the provisional
-// thresholds). Planted: the LEAD of main-01 bars 13-20 (CHORUS_1) copied into main-03 at bar 21 (VERSE_2) as a
+// frozen songs are not. Album: frozen R6-004 songs main-01..main-04 (album ids one..four). Unplanted: only the one
+// pre-existing near-copy (main-02 TUNE, main-03 VERSE_LINE: the same interval sequence) is flagged, on LEAD verse spans
+// by interval and contour; without main-03 the album is clear with 0 flags; per-pair whole and span maxima are printed
+// and stay below the thresholds (the record behind the provisional thresholds). Planted: the LEAD of main-01 bars 13-20 (CHORUS_1) copied into main-03 at bar 21 (VERSE_2) as a
 // transposed (+3), re-rhythmed or re-voiced copy, or every pitched track of those bars transplanted unchanged: the pair
 // (one, three) is flagged with a span flag whose span in main-01 is a LEAD chorus span and whose span in main-03 is a
 // copy track span overlapping bars 21-28; transpose by interval or contour, re-rhythm by contour; the re-voiced copy
@@ -15,6 +16,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -77,34 +79,82 @@ MG_TEST_MAIN_ARGS(album_dup_guard_check, int argc, char** argv) {
     CHECK(albumDupThresholds().size() == 3);
 
     // ---- unplanted album ----
+    // The frozen songs hold one pre-existing near-copy: main-02's TUNE (F#4 A4 B4 A4 F#4 E4 D4) and main-03's VERSE_LINE
+    // (B3 D4 E4 D4 B3 A3 G3) share the interval sequence +3 +2 -2 -3 -2 -2 in quarters. Pair (two, three) is flagged on
+    // LEAD verse spans by interval and contour; every other pair is clear. Declaring TUNE does not mask it: under
+    // FOLLOW HARMONY the motif map finds only fragmented uses of TUNE, and fragments are not uses (FR-002).
     double secs = 0.0;
     auto clean = run(base, &secs);
     CHECK_MSG(clean.ok(), clean.ok() ? "" : clean.error().message);
-    std::printf("unplanted album: %.1f s, %zu pairs\n", secs, clean->pairs.size());
+    std::printf("unplanted album: %.1f s, %zu pairs, verdict %s\n", secs, clean->pairs.size(), clean->verdict.c_str());
     CHECK(secs < 60.0);
     CHECK(clean->pairs.size() == 6);
+    const auto isPreExisting = [](const DupPair& p) { return p.a == "two" && p.b == "three"; };
     {
+        // The record behind the provisional thresholds: per-representation maxima on the unplanted pairs other than the
+        // pre-existing near-copy.
         std::map<SimRepr, double> wholeMax, spanMax;
-        for (const auto& p : clean->pairs)
+        const Json j = albumDuplicatesJson(clean.value());
+        for (std::size_t i = 0; i < clean->pairs.size(); ++i) {
+            const auto& p = clean->pairs[i];
+            const Json& pj = j["pairs"].asArray()[i];
+            std::printf("  pair %s-%s whole", p.a.c_str(), p.b.c_str());
+            for (const auto& w : p.whole) std::printf(" %s %.6f", simReprName(w.repr), w.resemblance);
+            std::printf(" span_max %s\n", pj["span_max"].dump().c_str());
+            if (isPreExisting(p)) continue;
             for (const auto& w : p.whole)
                 if (w.known) wholeMax[w.repr] = std::max(wholeMax[w.repr], w.resemblance);
-        const Json j = albumDuplicatesJson(clean.value());
-        for (const auto& p : j["pairs"].asArray())
-            if (p.contains("span_max"))
-                for (const auto& [k, v] : p["span_max"].asObject())
-                    if (v.isNumber()) spanMax[*simReprFromName(k)] = std::max(spanMax[*simReprFromName(k)], v.asDouble());
-        for (const auto& t : albumDupThresholds())
-            std::printf("unplanted max %s: whole %.6f (threshold %.2f), span %.6f (threshold %.2f)\n", simReprName(t.repr),
-                        wholeMax[t.repr], t.whole, spanMax[t.repr], t.span);
+            for (const auto& [k, v] : pj["span_max"].asObject())
+                if (v.isNumber()) spanMax[*simReprFromName(k)] = std::max(spanMax[*simReprFromName(k)], v.asDouble());
+        }
+        for (const auto& t : albumDupThresholds()) {
+            std::printf("unplanted max %s: whole %.6f (threshold %.2f), span %.6f (threshold %s)\n", simReprName(t.repr),
+                        wholeMax[t.repr], t.whole, spanMax[t.repr], t.span ? std::to_string(*t.span).c_str() : "none");
+            CHECK(wholeMax[t.repr] < t.whole);
+            if (t.span) CHECK(spanMax[t.repr] < *t.span);
+            else CHECK(!t.spanNote.empty());
+        }
     }
     for (const auto& p : clean->pairs) {
+        if (isPreExisting(p)) {
+            std::set<SimRepr> reprs;
+            for (const auto& f : p.flags) {
+                CHECK(f.kind == "span" && f.spanA && f.spanB);
+                CHECK(f.spanA->track == "LEAD" && f.spanB->track == "LEAD");
+                CHECK_MSG(f.spanB->label == "VERSE_1" || f.spanB->label == "VERSE_2", f.spanB->label);
+                reprs.insert(f.repr);
+            }
+            std::printf("pre-existing near-copy two-three: %zu span flags (interval %d, contour %d)\n", p.flags.size(),
+                        static_cast<int>(reprs.count(SimRepr::Interval)), static_cast<int>(reprs.count(SimRepr::Contour)));
+            CHECK(p.verdict == "flagged" && reprs.count(SimRepr::Interval) == 1 && reprs.count(SimRepr::Contour) == 1);
+            continue;
+        }
         for (const auto& f : p.flags)
-            std::fprintf(stderr, "unexpected flag %s-%s %s %s %.4f %s|%s\n", p.a.c_str(), p.b.c_str(), f.kind.c_str(),
-                         simReprName(f.repr), f.value, f.spanA ? (f.spanA->track + " " + f.spanA->label).c_str() : "",
+            std::fprintf(stderr, "unexpected flag %s-%s %s %s %.4f (%zu/%zu/%zu) %s|%s\n", p.a.c_str(), p.b.c_str(),
+                         f.kind.c_str(), simReprName(f.repr), f.value, f.shared, f.sizeA, f.sizeB,
+                         f.spanA ? (f.spanA->track + " " + f.spanA->label).c_str() : "",
                          f.spanB ? (f.spanB->track + " " + f.spanB->label).c_str() : "");
-        CHECK(p.flags.empty() && p.verdict == "clear");
+        CHECK_MSG(p.flags.empty() && p.verdict == "clear", p.a + "-" + p.b);
     }
-    CHECK(clean->verdict == "clear");
+    CHECK(clean->verdict == "flagged");
+    {
+        // Declaring TUNE masks nothing (fragmented uses only) and leaves the pre-existing flag.
+        std::vector<AlbumSongInput> in;
+        for (std::size_t i = 0; i < base.size(); ++i) in.push_back({ids[i], &base[i]});
+        const AlbumMotifInput tune{"TUNE", motiffix::motifNotes(base[0].timeMap.ppq(), {66, 69, 71, 69, 66, 64, 62}, {2, 2, 2, 2, 2, 2, 4})};
+        auto t = albumDuplicates(in, {tune});
+        CHECK(t.ok());
+        std::printf("TUNE declared: verdict %s, masked %zu\n", t->verdict.c_str(), t->masked.size());
+        CHECK(t->masked.empty() && t->verdict == "flagged");
+        // Without main-03 the unplanted album is clear with 0 flags (SC-002).
+        std::vector<AlbumSongInput> three = {{"one", &base[0]}, {"two", &base[1]}, {"four", &base[3]}};
+        auto c3 = albumDuplicates(three, {});
+        CHECK(c3.ok());
+        std::size_t n = 0;
+        for (const auto& p : c3->pairs) n += p.flags.size();
+        std::printf("unplanted album without main-03: verdict %s, flags %zu\n", c3->verdict.c_str(), n);
+        CHECK(c3->verdict == "clear" && n == 0);
+    }
     {
         const Json j = albumDuplicatesJson(clean.value());
         CHECK(j["schema"].asString() == kAlbumDupSchema);
@@ -112,6 +162,7 @@ MG_TEST_MAIN_ARGS(album_dup_guard_check, int argc, char** argv) {
         CHECK(j["detector"]["representations_version"].asString() == kSimilarityReprVersion);
         CHECK(j["thresholds"].asArray().size() == 3);
         for (const auto& t : j["thresholds"].asArray()) CHECK(t["status"].asString() == "provisional");
+        CHECK(j["thresholds"].asArray()[2]["span"].isNull() && j["thresholds"].asArray()[2].contains("span_note"));
         CHECK(j["pairs"].asArray()[0]["reference"]["detector"].isString());
         CHECK(j.dump() == albumDuplicatesJson(run(base, nullptr).value()).dump());
     }
@@ -138,9 +189,9 @@ MG_TEST_MAIN_ARGS(album_dup_guard_check, int argc, char** argv) {
         CHECK_MSG(f != nullptr, std::string("no planted flag for ") + dupfix::copyKindName(cs.kind));
         CHECK(r->verdict == "flagged");
         CHECK(f->value >= f->threshold);
-        // No other pair is flagged.
+        // No other pair is flagged, apart from the pre-existing near-copy (two, three).
         for (const auto& p : r->pairs)
-            if (!(p.a == "one" && p.b == "three")) CHECK_MSG(p.flags.empty(), p.a + "-" + p.b);
+            if (!(p.a == "one" && p.b == "three") && !isPreExisting(p)) CHECK_MSG(p.flags.empty(), p.a + "-" + p.b);
         if (cs.kind == dupfix::CopyKind::InnerVoice) {
             for (const auto& p : r->pairs)
                 if (p.a == "one" && p.b == "three")

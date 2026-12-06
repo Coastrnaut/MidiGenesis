@@ -124,12 +124,17 @@ Result<DupScreenSide> screenSide(const Composition& candidate, const Composition
 }  // namespace
 
 const std::vector<DupThreshold>& albumDupThresholds() {
-    // Provisional (mg-746/1): the lowest 0.05-grid values strictly above the largest values on every unplanted pair of
-    // the frozen songs main-01..main-04, not above the planted copies of core.r6_album_dup_guard (contract table).
+    // Provisional (mg-746/1), measured on the frozen songs main-01..main-04 (core.r6_album_dup_guard; contract table):
+    // each value is the 0.05-grid value nearest the midpoint between the largest unplanted value and the planted value
+    // (span: the planted copies, all 1.0; whole: 1.0, the same song twice). Unplanted maxima, without the one
+    // pre-existing near-copy (main-02 TUNE and main-03 VERSE_LINE share their interval sequence): whole interval
+    // 0.075581, contour 0.116279, onset 0.324324; span interval 0.545455, contour 0.125. Onset spans raise no flag: the
+    // generic accompaniment rhythms of unrelated songs reach 1.0 while a re-rhythmed copy reaches 0.79.
     static const std::vector<DupThreshold> t = {
-        {SimRepr::Interval, 0.50, 0.80},
-        {SimRepr::Contour, 0.80, 0.90},
-        {SimRepr::Onset, 0.90, 0.95},
+        {SimRepr::Interval, 0.55, 0.75, ""},
+        {SimRepr::Contour, 0.55, 0.55, ""},
+        {SimRepr::Onset, 0.65, std::nullopt,
+         "onset spans are measured, never flagged: accompaniment rhythms of unrelated frozen songs reach 1.0"},
     };
     return t;
 }
@@ -225,6 +230,9 @@ Result<AlbumDupReport> albumDuplicates(const std::vector<AlbumSongInput>& songs,
                     f.n = cmp->n;
                     f.threshold = th[r].whole;
                     f.value = cmp->resemblance;
+                    f.sizeA = cmp->sizeA;
+                    f.sizeB = cmp->sizeB;
+                    f.shared = cmp->shared;
                     p.flags.push_back(f);
                 }
             }
@@ -244,14 +252,17 @@ Result<AlbumDupReport> albumDuplicates(const std::vector<AlbumSongInput>& songs,
                         const double v = aInB ? cmp->containmentAinB : cmp->containmentBinA;
                         auto& mx = p.spanMax[r];
                         if (!mx || v > *mx) mx = v;
-                        if (v >= th[r].span) {
+                        if (th[r].span && v >= *th[r].span) {
                             DupFlag f;
                             f.kind = "span";
                             f.repr = kReprs[r];
                             f.n = cmp->n;
-                            f.threshold = th[r].span;
+                            f.threshold = *th[r].span;
                             f.value = v;
                             f.direction = aInB ? "a_in_b" : "b_in_a";
+                            f.sizeA = cmp->sizeA;
+                            f.sizeB = cmp->sizeB;
+                            f.shared = cmp->shared;
                             f.spanA = spanRef(sa);
                             f.spanB = spanRef(sb);
                             p.flags.push_back(f);
@@ -291,7 +302,8 @@ Json albumDuplicatesJson(const AlbumDupReport& rep) {
         e["n"] = simReprDefaultN(t.repr);
         e["unit"] = simReprUnit(t.repr);
         e["whole"] = t.whole;
-        e["span"] = t.span;
+        e["span"] = t.span ? Json(*t.span) : Json();
+        if (!t.spanNote.empty()) e["span_note"] = t.spanNote;
         e["status"] = "provisional";
         e["rule"] = "flag when a whole-song resemblance or a track-span containment is at least the threshold";
         ths.push(std::move(e));
@@ -366,6 +378,9 @@ Json albumDuplicatesJson(const AlbumDupReport& rep) {
             fe["threshold"] = f.threshold;
             fe["threshold_status"] = "provisional";
             fe["value"] = round6(f.value);
+            fe["size_a"] = static_cast<std::int64_t>(f.sizeA);
+            fe["size_b"] = static_cast<std::int64_t>(f.sizeB);
+            fe["shared"] = static_cast<std::int64_t>(f.shared);
             if (!f.direction.empty()) fe["direction"] = f.direction;
             if (f.spanA) fe["span_a"] = spanJson(*f.spanA);
             if (f.spanB) fe["span_b"] = spanJson(*f.spanB);

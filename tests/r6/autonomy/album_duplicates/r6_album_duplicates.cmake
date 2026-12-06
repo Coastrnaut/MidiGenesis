@@ -1,8 +1,8 @@
 # MG-746 (R6-102) cli.r6_album_duplicates: `studio album duplicates` through the real executables (cmake -P, offline,
-# 0 USD). Projects from frozen R6-004 songs; album fixtures/album-dup.json (bible motif TUNE from main-02):
-#  - tracks main-02, main-03 and main-02 again: outcome flagged on the pair of the two main-02 copies only, report
-#    mg.album.duplicates/1 with versions, three provisional thresholds and the reference screen; TUNE uses masked;
-#  - tracks main-02 and main-03: outcome clear, TUNE uses listed as masked;
+# 0 USD). Projects from frozen R6-004 songs; album fixtures/album-dup.json (bible motif RIFF from main-04):
+#  - tracks main-01, main-04 and main-01 again: outcome flagged on the pair of the two main-01 copies only, report
+#    mg.album.duplicates/1 with versions, three provisional thresholds and the reference screen;
+#  - tracks main-01 and main-04: outcome clear, RIFF uses in main-04 listed as masked;
 #  - one track: too_few_songs; rerun byte-identical;
 #  - no album -> ws.album.none (exit 7); unknown --album token -> ws.album.token (exit 2); the Qt-free host refuses;
 #  - source check: the guard files name no near-literal detector mechanism outside comments (FR-012).
@@ -62,9 +62,9 @@ macro(make_album dir)
     endforeach()
 endmacro()
 
-# ---- flagged: main-02 twice ----
+# ---- flagged: main-01 twice ----
 set(_p "${WORK}/flagged")
-make_album("${_p}" main-02 main-03 main-02)
+make_album("${_p}" main-01 main-04 main-01)
 run("${WS}" d1 rc studio album duplicates --project "${_p}" --json)
 if(NOT rc EQUAL 0)
     fail("duplicates exit ${rc}: ${d1}")
@@ -105,26 +105,26 @@ if(NOT d1 STREQUAL d2)
     fail("rerun differs")
 endif()
 
-# ---- clear, with TUNE masked ----
+# ---- clear, with RIFF masked ----
 set(_c "${WORK}/clear")
-make_album("${_c}" main-02 main-03)
+make_album("${_c}" main-01 main-04)
 run("${WS}" c1 rc studio album duplicates --project "${_c}" --json)
 expect_json("${c1}" "clear" "clear outcome" result outcome)
 if(NOT rc EQUAL 0)
     fail("clear exit ${rc}")
 endif()
-expect_json("${c1}" "searched" "TUNE status" result report motifs 0 status)
+expect_json("${c1}" "searched" "RIFF status" result report motifs 0 status)
 string(JSON _nm ERROR_VARIABLE _e LENGTH "${c1}" result report masked)
 if(_e OR _nm LESS 1)
-    fail("no masked TUNE use listed (${_nm})")
+    fail("no masked RIFF use listed (${_nm})")
 else()
-    expect_json("${c1}" "TUNE" "masked motif" result report masked 0 motif)
-    expect_json("${c1}" "t1" "masked song" result report masked 0 song)
+    expect_json("${c1}" "RIFF" "masked motif" result report masked 0 motif)
+    expect_json("${c1}" "t2" "masked song" result report masked 0 song)
 endif()
 
 # ---- too few songs ----
 set(_o "${WORK}/one")
-make_album("${_o}" main-02)
+make_album("${_o}" main-01)
 run("${WS}" o1 rc studio album duplicates --project "${_o}" --json)
 expect_json("${o1}" "too_few_songs" "one-track outcome" result outcome)
 if(NOT rc EQUAL 0)

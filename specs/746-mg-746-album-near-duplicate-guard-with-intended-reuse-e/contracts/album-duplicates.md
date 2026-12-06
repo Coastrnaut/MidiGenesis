@@ -13,7 +13,7 @@
  "detector": {"library": "shared detector library", "representations_version": "mg-743/1",
               "guard_version": "mg-746/1", "voices": "all", "mask": "mg.album.motif_map/1 whole uses"},
  "thresholds": [{"representation": "interval", "n": 6, "unit": "steps", "whole": 0.0, "span": 0.0,
-                 "status": "provisional"}],
+                 "status": "provisional"}, {"representation": "onset", "span": null, "span_note": "..."}],
  "min_span_set": 8,
  "motifs": [{"name": "HOOK", "status": "searched|not_searchable", "reason": "..."}],
  "masked": [{"song": "t1", "motif": "HOOK", "track": "lead", "voice": "top1", "bar": 5, "bar_last": 6, "notes": 5}],
@@ -33,11 +33,16 @@
 
 ## Provisional thresholds (version mg-746/1)
 
-| representation | whole | span | measured max on unplanted main-01..04 pairs (whole / span) |
+| representation | whole | span | measured max on unplanted main-01..04 pairs except (main-02, main-03) (whole / span) |
 |---|---|---|---|
-| interval | set at implementation | set at implementation | recorded at implementation |
-| contour | set at implementation | set at implementation | recorded at implementation |
-| onset | set at implementation | set at implementation | recorded at implementation |
+| interval | 0.55 | 0.75 | 0.075581 / 0.545455 |
+| contour | 0.55 | 0.55 | 0.116279 / 0.125 |
+| onset | 0.65 | none (`span_note`) | 0.324324 / 1.0 (BASS, KEYS accompaniment rhythms) |
+
+Rule: the 0.05-grid value nearest the midpoint between the unplanted maximum and the planted value (span: the four
+planted copies, all 1.0 on their representation; whole: 1.0, a song twice). Planted re-rhythmed copy on onset: 0.789474,
+below the unplanted onset maximum, so onset spans raise no flag. Pair (main-02, main-03) is a pre-existing near-copy
+(interval and contour 1.0 on LEAD verse spans, 14 of 14 elements) and is flagged as found.
 
 ## CLI
 

@@ -29,11 +29,18 @@
 ## R4 Thresholds
 
 - **Decision**: provisional per-representation whole and span thresholds fixed in code, version `mg-746/1`, status
-  `provisional`, set as the lowest 0.05-grid value strictly above the maximum on all unplanted frozen-song pairs
-  (main-01..main-04) and not above the planted copies; frozen later from the E32 calibration split.
+  `provisional`, set as the 0.05-grid value nearest the midpoint between the maximum on the unplanted frozen-song pairs
+  (main-01..main-04, without the pre-existing near-copy main-02/main-03) and the planted value (span: the planted
+  copies; whole: 1.0, a song twice); onset spans carry no threshold; frozen later from the E32 calibration split.
+  Changed at implementation from "lowest grid value strictly above the unplanted maximum", which sat one grid step
+  above the data (interval span 0.55, contour 0.15) and left no margin for other albums (reversible lead decision).
 - **Rationale**: a reporting default that is honest about its origin; E32 owns calibration.
 - **Alternatives**: caller thresholds now (out of scope, invites tuning per album).
-- **Measured** (filled at implementation): see the contract's threshold table.
+- **Measured**: unplanted maxima (without main-02/main-03) whole interval 0.075581, contour 0.116279, onset
+  0.324324; span interval 0.545455, contour 0.125, onset 1.0 (16 of 16 elements on BASS and KEYS: generic
+  accompaniment rhythms). Planted span values 1.0 on interval and contour for every kind; re-rhythmed onset 0.789474.
+  Pair main-02/main-03: whole interval 0.077348, contour 0.333333; interval and contour span 1.0 on LEAD verse spans (TUNE and VERSE_LINE share
+  +3 +2 -2 -3 -2 -2). Thresholds: see the contract's table.
 
 ## R5 Minimum span set
 
