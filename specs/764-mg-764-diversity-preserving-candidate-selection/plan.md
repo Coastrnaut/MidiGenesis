@@ -1,113 +1,92 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Diversity-preserving candidate selection
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-758-764-auto-loop` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/764-mg-764-diversity-preserving-candidate-selection/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`ArchiveSelector` (orchestration, Qt-free) implements the MG-758 `CandidateSelector` interface (name `archive`). It
+keeps an archive (default 4) of candidates that are feasible-first and musically distinct: after a recurrence guard,
+candidates are ordered by the loop's R6-010 objective (MG-761 `loopObjective`: satisfied hard checks, guard
+violations, Chebyshev score), the best is kept first, and further songs are admitted tier by tier by maximal marginal
+relevance with similarity from the one detector library (MG-687 all-voices invariant fingerprints, `compareFingerprints`
+Jaccard). The loop stages the archive's best when it beats the current song; the rest are fallbacks. A pure function
+`buildArchive` does the work so tests can call it on constructed pools; a greedy flag reduces the archive to one.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: orchestration (CandidateSelector, LoopCandidate, LoopEvaluation, loopObjective),
+analysis (`invariantFingerprint`, `compareFingerprints`, FingerprintVoices::All), evo (`exactRecurrence`, for tests)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none; the archive lives in the selector object for one run
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_auto_select_archive`, `core.r6_auto_select_guard` (mg_core_tests programs; every preset)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 | **Project Type**: library + tests
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Performance Goals**: each test under 120 s in Release; fingerprints are computed once per candidate and cached by
+revision
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic (pool order never matters), no new fingerprint code
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: archive 1..16, pools of up to a few dozen candidates
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+I toolchain (MSVC, CMake, mg_core Qt-free) PASS; II offline deterministic, 0 USD PASS; III loop default (greedy) and
+the GUI variant ranking unchanged PASS; IV n/a (no MIDI change) PASS; V test-first (two named tests) PASS; VI honest
+records (every rejection named with a code, greedy ablation labelled) PASS; VII no private data PASS. Post-design: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/autonomy_select.h    (new: ArchiveSettings, ArchiveEntry, ArchiveReport, buildArchive, ArchiveSelector)
+src/orchestration/autonomy_select.cpp                  (new)
+tests/r6/autonomy/select/select_common.h               (pool builders: frozen songs, transposed copy, looping exploit)
+tests/r6/autonomy/select/select_archive_check.cpp      (core.r6_auto_select_archive)
+tests/r6/autonomy/select/select_guard_check.cpp        (core.r6_auto_select_guard)
+tests/core/CMakeLists.txt
+docs/lab/engineering/rounds/round6/contracts/autonomy-archive-selection.md   (copy of the contract)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Contract: [contracts/archive-selection.md](contracts/archive-selection.md). Data model: [data-model.md](data-model.md).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+1. `ArchiveSettings{size=4, lambda=0.7, threshold=0.6, optional recurrenceCeiling, greedy=false}`;
+   `validateArchiveSettings` gives a reason (size 1..16, lambda/threshold/ceiling 0..1); `ArchiveSelector::invalid()`
+   is not part of the selector interface, so the selector refuses at construction time through `validateArchiveSettings`
+   and the test checks the reasons; a selector built with invalid settings returns -1 with reason `invalid_settings`.
+2. Guard: reject when `evaluation.guardFlagged`, or a ceiling is set and recurrence is unknown or above it -> code
+   `orch.auto.select.recurrence`.
+3. Order: `loopObjective` (satisfied desc, guard violations asc, chebyshev asc), then revision asc. Duplicate
+   revisions are merged (the first in order is kept).
+4. Admission: archive = [best]. Remaining candidates are taken tier by tier (same satisfied count, descending). In a
+   tier, repeat: for each remaining candidate compute similarity to every kept song (Jaccard of all-voices
+   fingerprints, unit 4 steps); unknown -> `similarity_unknown`, >= threshold -> `near_duplicate` (both rejected); the
+   admitted one has the highest MMR score lambda x relevance - (1 - lambda) x maxSim, relevance =
+   (satisfied + (1 - chebyshev)) / (hardTotal + 1), ties by revision. Stop at `size` (`archive_full` for the rest).
+   Greedy: size 1, no admission step.
+5. `ArchiveSelector::select(current, pool, reason)`: merge pool into the held archive candidates (archive songs are
+   kept as `LoopCandidate` copies), rebuild; if every pool candidate was rejected by the guard -> -1, `guard`; if the
+   archive's best is a pool candidate and `betterLexicographic(best, current)` -> its index, `better`; else -1,
+   `not_better`. `fallbacks()` lists the archive's revisions after the first; `lastReport()` gives the report.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Assumptions
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+- The loop offers one repair candidate per iteration, so a loop run with `archive` stages the same songs as `greedy`
+  (both pick the candidate when it is lexicographically better); the archive's value shows on multi-candidate pools
+  and in the fallbacks. The test checks this equality on a frozen run.
+- Fingerprints use 4-step units and all voices (MG-687), the same settings as the diversity report.
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+## Known issues
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Repairing from a fallback (rather than the best) when the best stalls is left to a later feature; the archive only
+  exposes the fallbacks.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
