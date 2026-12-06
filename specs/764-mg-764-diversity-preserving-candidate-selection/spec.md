@@ -94,7 +94,8 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
 - A song with no pitched notes has an unknown fingerprint: its similarity to others is unknown, so it is not admitted
   as a distinct alternative (never imputed as similarity 0); it can still be kept when it is the best feasible one.
 - Ties in the feasibility order are broken by the Chebyshev score, then by revision text, so results never depend on
-  pool order.
+  pool order; inside the loop's selector the current song goes first among candidates with an equal objective (before
+  the revision tie-break), so a tie never displaces it.
 - Invalid settings (archive size outside 1..16, lambda outside 0..1, threshold outside 0..1, ceiling outside 0..1) are
   refused by the loop with `orch.auto.loop.options` before any step.
 
@@ -122,7 +123,7 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
 - **FR-007**: The greedy flag MUST reduce the archive to the single best candidate (archive size 1, no diversity step).
 - **FR-008**: Used as the loop's selector (`archive`), the selection MUST merge the current song and the iteration's
   pool into the archive, pick the archive's best when it is a pool candidate strictly better than the current song
-  under the FR-001 order (a tie is no improvement) (else keep the current song with reason
+  under the FR-001 order (a tie is no improvement; the current song goes first among equal objectives) (else keep the current song with reason
   `not_better`, or `guard` when every pool candidate was rejected), and report the remaining archive songs as fallbacks.
 - **FR-009**: Results MUST be deterministic: the same pool in any order gives the same archive.
 - **FR-010**: The feature MUST work offline: no provider call, no network, 0 USD; it is part of the Qt-free core.

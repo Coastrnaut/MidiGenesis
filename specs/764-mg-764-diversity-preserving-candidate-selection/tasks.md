@@ -52,4 +52,4 @@ single Release run.
 
 ## Phase 6: Convergence
 
-- [ ] T013 State in spec FR-001/FR-008 and the Edge Cases that, inside the loop's selector, the current song goes first among candidates with an equal objective (before the revision tie-break), so a tie never displaces it, as src/orchestration/autonomy_select.cpp and the contract do per FR-008 (partial)
+- [X] T013 State in spec FR-001/FR-008 and the Edge Cases that, inside the loop's selector, the current song goes first among candidates with an equal objective (before the revision tie-break), so a tie never displaces it, as src/orchestration/autonomy_select.cpp and the contract do per FR-008 (partial)
