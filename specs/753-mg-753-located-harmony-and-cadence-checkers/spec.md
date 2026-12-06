@@ -137,7 +137,15 @@ compares the findings with the passage labels by the frozen matching rule (rule 
 10. **Given** a song with a polyphonic track (two of its notes overlap, for example a pad playing chords), **When**
     either mode runs, **Then** each report carries `scope: diagnostic_polyphonic` and the evidence lists the
     polyphonic tracks; **and Given** a dev passage, **Then** the scope is `declared_voices` and the test output reports
-    the counts per texture (chorale, pop, worked example) separately (FR-018).
+    the counts per texture (chorale, pop, worked example) separately (FR-018); **and Given** a song with an onset off
+    the grid, **Then** the scope is `diagnostic_unquantised` with the off-grid count (M6).
+11. **Given** the constructed classifier table (FR-021), **When** both modes run (realised with the supplied key),
+    **Then** every row gives its expected subtype, `iac_reason` and `none_reason`.
+12. **Given** the harmonic-change fixtures (FR-024), **When** the realised mode runs, **Then** its spans and findings
+    equal the expected ones (driving bass: PAC, not I -> I; held-bass six-four: penultimate V and PAC; shifted onsets:
+    same spans and findings; humanised next-section attack: no 5-tick final span).
+13. **Given** each dev passage, **When** it is scored, **Then** the shared exact-multiset scoring rule applies
+    (FR-020): for the 12 hard negatives the `cad.type` findings equal `expected` (one `none`) exactly.
 
 ### User Story 2 - The realised mode reads only the notes (Priority: P1)
 
@@ -195,20 +203,24 @@ on the planted ambiguous spans.
 4. **Given** a span whose best chord is outside the frozen roman vocabulary (for example an applied dominant),
    **When** the labeller runs, **Then** the roman is reported as `unknown` (not `unlabelled`) and the realised mode
    reports that phrase end `unknown_chord`, as the chord-map mode does.
-5. **Given** a non-chord tone shorter than the chord tones in a span (the appoggiatura of `cd.pac_appoggiatura`),
-   **When** the labeller runs, **Then** it still names the planted chord.
+5. **Given** a non-chord tone shorter than the chord tones in a span (worked example we-11f: D5 for one beat over I;
+   the `cd.pac_appoggiatura` passages plant chord tones only, a fixture-name issue sent to MG-874), **When** the
+   labeller runs on the final span, **Then** it still names I.
+6. **Given** a passing tone (off the beat, at most half the span) that would complete a seventh chord (I + passing A,
+   IV + passing D, V + passing F), **When** the labeller runs, **Then** it names the triad (I, IV, V), never Am7, ii7 or
+   V7 (FR-007 seventh-superset rule).
 
 ### Edge Cases
 
 - A phrase end at tick 0 (no penultimate span): location-level not-applicable `unknown_chord` in the chord-map mode and
   `no_penultimate` in the realised mode.
-- The lowest voice rests at the penultimate span's last tick or at the phrase end: bass none; the penultimate-bass
-  condition is not met (no PAC/IAC), per frozen section 11.
+- The lowest voice rests at a span's onset: that span's bass is none (frozen §2 "none when that voice rests there"),
+  so it is neither root position nor a chord tone (no PAC, IAC or HC; reading decision R2).
 - The highest voice has no note in the final span and none ending into it: top none (`iac_reason` `no_top`).
 - The `notes_only` key is undefined (empty or flat passage): the realised mode reports rule-level not-applicable
   `no_key` and no finding; a key is never invented.
-- The `notes_only` key is reported tied: the realised mode uses the reported key and records `tied: true` and the tied
-  keys in the report.
+- The `notes_only` key is tied for first place: the realised mode reports rule-level `no_key` with detail `tied` and the
+  tied keys; it never classifies with one of them (red-team m5).
 - Two phrase ends closer than one span apart: each is checked on its own spans; the final span of the earlier one ends
   at the later phrase end.
 - Percussion tracks (GM channel 10) are never voices and never sound in a span.
@@ -245,17 +257,28 @@ on the planted ambiguous spans.
   key; it MUST NOT read the chord map or the declared key. Its key is by default the MG-736 key module's `notes_only`
   result (default options of that mode); a caller may instead supply an explicit key, which is then reported with key
   source `supplied`. A key result that is not from the `notes_only` mode is refused (error `cadence.key_not_notes_only`).
-- **FR-006** (realised spans): For a phrase end tf, the realised *final span* is [tf, te) with te the smallest of: the
-  next phrase-end tick, the end of the section containing tf (when sections are declared), tf plus one bar, and the
-  song's last note end. The realised *penultimate span* is [tp, tf) with tp the onset of the lowest voice's note
-  sounding at tf - 1, but not earlier than one bar before tf and not earlier than the previous phrase end; when the
-  lowest voice rests at tf - 1, tp is tf minus two beats (clamped the same way). Phrase end at tick 0: no penultimate
-  span (`no_penultimate`).
+- **FR-006** (realised spans cut at harmonic change; red-team B1, lead decision 2026-12-05, reversible): the realised
+  mode MUST segment the notes by harmonic change, never by bass-note onsets. The time axis is cut into beat windows
+  (beat length from the time map), with extra cuts at every phrase-end tick and section boundary; each window is
+  labelled by the labeller (FR-007). A *harmonic span* is a maximal run of consecutive windows with the same label
+  (same status, roman, root and quality; `unlabelled` windows merge only with windows of the same reason) that crosses
+  no phrase end and no section boundary. For a phrase end tf, the realised *final span* is the harmonic span starting at
+  tf (it ends at the next label change, the next phrase end, the section end or the song's last note end, whichever is
+  first; there is no fixed one-bar cap), and the realised *penultimate span* is the harmonic span ending at tf (it
+  starts at the previous label change, not earlier than the previous phrase end). Each span takes its windows' common
+  label. A bass note held across a label change (a cadential six-four over a held dominant bass) and a bass that
+  re-strikes every eighth note under one chord MUST NOT split or merge spans; onsets 5 to 30 ticks off the grid MUST
+  NOT create extra spans when the harmony does not change. Phrase end at tick 0: no penultimate span
+  (`no_penultimate`). This rule is MG-753 scope: the feature does not pass without it and its fixtures (FR-024).
 - **FR-007** (chord labeller): The labeller MUST name one span as follows: the duration (in ticks, clipped to the span)
   of every sounding pitch class of every non-percussion voice is summed; a candidate chord is any root (12) with a
   quality among major, minor, diminished and augmented triads and dominant, major, minor, half-diminished and fully
   diminished seventh chords; a candidate is eligible when its root and third sound in the span (and, for a seventh
-  chord, its seventh too); its coverage is the summed duration of its pitch classes over the span's total; the best
+  chord, its seventh too). A seventh chord that contains an eligible triad candidate (a seventh superset, for
+  example Am7 over C-E-G) is eligible only when the pitch class it adds to that triad is a chord tone by duration (it
+  sounds for more than half of the span) or by metrical weight (it sounds at the span onset and lasts at least one
+  beat); otherwise only the triad competes, so a passing tone never turns a triad into a seventh chord (red-team M3,
+  lead decision 2026-12-05, reversible). Its coverage is the summed duration of its pitch classes over the span's total; the best
   candidate has the highest coverage (ties within 1e-9). Ties between different candidates are broken in two steps:
   first by the key (when exactly one tied candidate has a roman in the frozen vocabulary, it wins; this names an
   inverted leading-tone seventh as viio7), then by the bass (the candidate whose root is the span's bass pitch class
@@ -267,23 +290,30 @@ on the planted ambiguous spans.
 - **FR-008** (planted ambiguous spans): The feature MUST ship a planted set of ambiguous spans for the labeller test,
   at least one per `unlabelled` reason (`empty`, `no_template`, `tie`, `low_coverage`), including an open fifth, a
   fully diminished seventh with no root in the key's vocabulary over a bass outside the chord, an augmented triad over
-  a bass outside the chord and a chromatic cluster, each with its expected reason; and at least one span whose best chord is outside the vocabulary
-  (expected `unknown`).
+  a bass outside the chord and a chromatic cluster, each with its expected reason; at least one span whose best chord is outside the vocabulary
+  (expected `unknown`); and the passing-tone controls I + passing A, IV + passing D and V + passing F (expected I, IV,
+  V; red-team M3).
 - **FR-009** (realised classification): In the realised mode the labeller's romans take the place of the chord map's:
   a penultimate or final span that is `unlabelled` gives the location-level not-applicable entry `unlabelled_span`
   (with the labeller reason), a span labelled `unknown` gives `unknown_chord`; otherwise the frozen section 11 table
   applies with the realised bass and top. The realised mode never falls back to the chord map.
 - **FR-010** (phrase ends): Phrase ends MUST come from the caller's declared phrase boundaries when given (the fixture
-  `phrase_ends`, or plan boundaries), else from the song's section ends. For a section end E, the phrase-end tick is,
-  in the chord-map mode, the onset of the merged chord span sounding at E - 1, and in the realised mode the onset of
-  the lowest voice's note sounding at E - 1; when it cannot be found (no span, the lowest voice rests) the end is
-  reported `unknown_phrase_end` at E. No phrase ends at all gives rule-level `no_phrase_end`.
+  `phrase_ends`, or plan boundaries; a declared empty list is used as is and gives rule-level `no_phrase_end`, with no
+  fallback to sections), else from the song's section ends. For a section end E, the phrase-end tick is, in the
+  chord-map mode, the onset of the merged chord span sounding at E - 1, and in the realised mode the onset of the
+  harmonic span (FR-006) containing E - 1; when it cannot be found (no span, nothing sounds at E - 1) the end is
+  reported `unknown_phrase_end` at E. Section-derived entries are keyed by section end: when two section ends give the
+  same phrase-end tick, the later one is `unknown_phrase_end` at its E with detail `shared_phrase_end`, so every
+  section end keeps exactly one entry (red-team m6). No phrase ends at all gives rule-level `no_phrase_end`.
 - **FR-011** (voices): Voice order follows the frozen convention: when the song declares role order (fixture passages:
   track order), it is used as is; otherwise (product songs) the non-percussion tracks are ordered by their mean pitch,
   highest first, ties by track index, and the report records `voice_order: declared|mean_pitch`. Finding `voices` are
-  the names of the highest and lowest voice and `tracks` their indexes.
-- **FR-011a** (not-applicable vocabulary): Rule level: `no_chord_map` (chord-map mode), `no_key` (key undefined or no
-  declared key), `no_phrase_end`. Location level: `unknown_chord`, `unlabelled_span` (realised only),
+  the names of the highest and lowest voice and `tracks` their 0-based indexes in the voice order used (frozen §15
+  "0-based voice indexes in role order"); the evidence adds `composition_tracks`, the Composition's own track indexes,
+  when the order is not declared.
+- **FR-011a** (not-applicable vocabulary): Rule level: `no_chord_map` (chord-map mode), `no_key` (key undefined, no
+  declared key, or a `notes_only` key tied for first place, detail `tied`; a tied key is never used to classify,
+  red-team m5), `no_phrase_end`. Entries may carry a `detail` word (labeller reason, `tied`, `shared_phrase_end`). Location level: `unknown_chord`, `unlabelled_span` (realised only),
   `no_penultimate` (realised only), `unknown_phrase_end`. No other reason words.
 - **FR-012** (determinism): The same song and options MUST give byte-identical canonical JSON reports (sorted keys) on
   repeated runs; no clock, randomness or locale enters a report.
@@ -309,8 +339,13 @@ on the planted ambiguous spans.
   until MG-874 item 2 (a declared, versioned voice-separation step for polyphonic pad tracks) lands, cadence findings
   on songs where any voice track is polyphonic (two notes of one track overlap in time) are diagnostics, not product
   verdicts: such a report carries `scope: diagnostic_polyphonic` (else `scope: declared_voices` for fixture passages
-  with a declared voice order, or `scope: monophonic_tracks`), and the bass and top of a polyphonic track are its
-  lowest and highest sounding pitch. Findings based on the leading tone or the upper voices are never applied to
+  with a declared voice order, or `scope: monophonic_tracks`). Bass and top on a polyphonic track follow frozen §11
+  with one stated reading (red-team M2 e): the bass is the lowest pitch of the lowest track sounding at the span onset;
+  the top is taken by the §11 last-onset rule on the highest track, and among that track's notes with that last onset
+  the highest pitch (the same for the tf - 1 fallback). Humanised timing (red-team M6): a song with any non-percussion
+  note onset or end off the grid (not a multiple of PPQ/4 or PPQ/6) gets `scope: diagnostic_unquantised` with the
+  count `off_grid_notes`; it takes precedence over `diagnostic_polyphonic`, and `scope_flags` lists every flag that
+  applies. Quantising performed MIDI is out of scope (frozen §2 "Input scope"; MG-742/MG-874). Findings based on the leading tone or the upper voices are never applied to
   polyphonic pad tracks as verdicts. Pop-texture results are kept separate: every test and evidence count is reported
   per texture (chorale, pop, worked example, product song), never pooled into one figure. Explicit scope of cadence
   detection on pop textures: it is defined only for the MG-725 pop fixtures (monophonic voices M, C1-C3, Bs in declared
@@ -318,10 +353,40 @@ on the planted ambiguous spans.
   definitions (frozen definitions section 16: pop findings are a convention).
 - **FR-019** (research ruling M5, binding limitation): an appoggiatura or other non-chord tone sounding at a chord
   change (tc) is a known false-positive class until MG-874 lands. In the realised mode it can change the labelled chord
-  of a span (or make it `unlabelled`) and so the cadence finding; in both modes it can change the top reading when it
-  is the highest voice's last onset in the final span. The feature lists this limitation in its contract and reports;
+  of a span (or make it `unlabelled`) and so the cadence finding. In the chord-map mode the frozen top reading already
+  resolves an appoggiatura that resolves inside the final span (we-11f); only a non-chord tone that is itself the
+  highest voice's last onset in the final span changes the top (red-team m7). In the realised mode a non-chord tone
+  that fills a whole beat at a span onset counts as a chord tone by metrical weight (FR-007) and is part of this
+  limitation. The feature lists this limitation in its contract and reports;
   the realised report carries `limitations: ["appoggiatura_at_tc"]` and no test treats such a case as settled beyond
-  the frozen top reading (`cd.pac_appoggiatura`).
+  the frozen top reading (we-11f).
+
+- **FR-020** (scoring, red-team M5): dev passages are scored by the "Shared exact-multiset scoring rule" of MG-728's
+  contracts/reference-cli.md (commit 481d4333 on feat/mg-728-theory-checkers): per scored rule the multiset of
+  findings equals the `expected` entries exactly (nothing missing, nothing extra, duplicates counted); an
+  `expected_absent` rule without `expected` entries has no finding; a rule listed in both (the 12 `hn.cadence_*`
+  labels) is scored by `expected` only. Label content (filling `expected_absent` and not-applicable entries on the
+  MG-725 labels, the `cd.pac_appoggiatura` fixture name, the we-10c chord-map bass) goes to MG-874.
+- **FR-021** (classifier table coverage, red-team M4): every row and every reason of the frozen §11 table MUST have at
+  least one constructed passage with its expected finding, run in both modes (realised with the supplied key): PAC;
+  IAC for each `iac_reason` alone and a multi-reason case (`inversion` + `soprano_not_tonic`), `no_top` through the
+  tf - 1 fallback and with no top at all, `leading_tone_chord` for viio -> I and viio7 -> I; V7 -> I; DC for V -> vi
+  and V7 -> vi (minor V -> VI); PC for IV -> I and iv -> i; HC; none for `v7_final`, `inverted_v_final`, an inverted
+  V7 final (`v7_final`, first reason in table order), `v_to_iv` (V -> IV and V -> iv) and `other` (tonic pedal under V
+  -> I, viih7 -> I); a final I6 (IAC `inversion`); bass none at a span onset; minor v -> i (`unknown_chord`); a merged
+  penultimate span whose bass changes inside it; voice crossing at the phrase end (voices by role order).
+- **FR-022** (rule scope, red-team m9): this feature checks `cad.type` only. The leading-tone and seventh rules
+  (`vl.unresolved_leading_tone`, `vl.unresolved_seventh`) and every other voice-leading rule belong to MG-742.
+- **FR-023** (consumer rule, binding for MG-756 seam metrics and E17/MG-785, red-team B1 and M6): until MG-753 has
+  passed with the FR-024 fixtures, song-level realised results are diagnostic only. After that, consumers MUST exclude
+  boundaries whose report scope is `diagnostic_polyphonic` or `diagnostic_unquantised` from any primary, or report them
+  separately with their counts; they never pool them silently. The contract states this rule.
+- **FR-024** (harmonic-change fixtures, red-team B1): the feature MUST ship constructed realised-span fixtures with
+  expected spans and findings: a driving eighth-note bass under V -> I (one span per chord, PAC at the planted phrase
+  end, never I -> I); a cadential six-four over a held dominant bass (I64 -> V -> I with the bass G held under I64 and
+  V: penultimate V, PAC, as in the chord-map mode); the same passages with every onset shifted by +-5, +-15 and +-30
+  ticks (same spans and findings, scope `diagnostic_unquantised`); a humanised next-section attack 5 ticks before the
+  section end (no 5-tick final span).
 
 ### Reading decisions
 
@@ -349,7 +414,20 @@ it; both rows marked so were written after the exposure.
 | R14 | Polyphonic tracks give diagnostic-only reports; pop results reported separately (FR-018) | research ruling M10 (redteam-verification.md, 55902b36); §16 "until then pop findings are a convention" | none | |
 | R15 | Appoggiatura at a chord change is a listed false-positive class (FR-019) | research ruling M5; §11 "The top reading (last onset in the final span) makes an appoggiatura ... resolve before the top is taken" | none | |
 
-`rd-exposed` rows: 2 (R3, R10).
+| R16 | (M2 a) A phrase end that is no longer a span onset after the same-chord merge gives `unknown_chord` | §11 "the final span starts at tf ... (both known, else not applicable with `unknown_chord`)" applied after §2 "Before any check, consecutive spans ... are merged" | RD3 | |
+| R17 | (M2 b) `none_reason` precedence: the first reason in the §11 listing order that applies (`v7_final`, `inverted_v_final`, `v_to_iv`, `other`); an inverted final V7 is `v7_final`; a final V whose bass rests is `inverted_v_final` (not root position, R2) | §11 none row lists "`v7_final` (final V7), `inverted_v_final` (final V not in root position), `v_to_iv` ..., `other`"; reading the listing order as precedence is MG-753's own (no frozen sentence states precedence) | none | |
+| R18 | (M2 c) minor v -> i | see R3 | RD2 | rd-exposed (same as R3) |
+| R19 | (M2 d) viih7 -> I is `none` `other`, not IAC | §11 IAC row: penultimate "V, V7, viio, viio7" (viih7 not listed) | none | |
+| R20 | (M2 e) Top on a polyphonic highest track: the §11 last-onset rule on that track, highest pitch among notes with that onset | §11 "*Top*: the pitch of the highest voice's last note with onset in the final span"; the choice among simultaneous onsets is MG-753's own (FR-018) | none | |
+| R21 | (M2 f) A declared empty `phrase_ends` list gives `no_phrase_end`, no fallback to section ends | §2 "Phrase ends ... supplied by construction in the fixtures"; MG-728 contract `no_phrase_end` for cad.type | none | |
+| R22 | (M2 g) Finding `tracks` are 0-based indexes in the voice order used; Composition track indexes go to `composition_tracks` | §15 "`tracks` ... 0-based voice indexes in role order (the index in the plain note list)" | none | |
+| R23 | Realised spans cut at harmonic change (FR-006) | red-team B1, lead decision 2026-12-05 | none | |
+| R24 | Seventh-superset rule (FR-007) | red-team M3, lead decision 2026-12-05 | none | |
+| R25 | A tied `notes_only` key gives `no_key` detail `tied` | red-team m5; §12.3 "a key is never invented" | none (RD8/RD9 rank keys; neither covers using a tied key) | |
+| R26 | Section-end entries keyed by section end (`shared_phrase_end`) | red-team m6 | none | |
+| R27 | Off-grid onsets give `diagnostic_unquantised` | red-team M6; §2 "Input scope (convention). The input is quantised and legato" | none | |
+
+`rd-exposed` decisions: 2 (R3, R10; R18 restates R3).
 
 ### Limitations
 
@@ -357,6 +435,9 @@ it; both rows marked so were written after the exposure.
 - Polyphonic pad tracks (M10, FR-018): findings are diagnostics only until MG-874 item 2; pop results are reported
   separately and are a convention of the frozen definitions.
 - One `notes_only` key per song (no modulation tracking) in the realised mode.
+- Humanised timing (M6): flagged `diagnostic_unquantised`, not quantised; until MG-753 passes with the FR-024 fixtures,
+  song-level realised results are diagnostic only (FR-023).
+- A non-chord tone that fills a whole beat at a span onset is taken as a chord tone by metrical weight (FR-007, FR-019).
 
 ### Key Entities
 
@@ -372,7 +453,10 @@ it; both rows marked so were written after the exposure.
 
 - **SC-001**: On all development-split cadence passages (12 positives, 12 hard negatives) and worked examples
   11a-11g, the chord-map mode matches every expected finding (31 of 31 passages) and the realised mode with the
-  construction key matches every expected finding (31 of 31).
+  construction key matches every expected finding (31 of 31), both scored by the shared exact-multiset rule (FR-020).
+  Evidence note (red-team m8): on fixtures the realised mode receives the passage's declared `phrase_ends`, which were
+  constructed with the chord map (a soft leak); product runs derive phrase ends from sections (FR-010) and the
+  harmonic-change fixtures (FR-024) test that path.
 - **SC-002**: No planted cadence is missed in both modes: 0 positive passages without a matching finding in either mode.
 - **SC-003**: Chord-map-only perturbations leave 100% of realised reports byte-identical, and change the chord-map
   report on 100% of perturbed phrase ends.

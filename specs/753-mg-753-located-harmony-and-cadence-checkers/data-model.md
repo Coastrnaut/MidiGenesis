@@ -31,7 +31,8 @@ adds `spans` {penultimate [start, end], final [start, end]} and `labels` {penult
 
 ## NotApplicable
 
-`{rule_id: "cad.type", tick: int|null, reason, detail}`; rule level (tick null): `no_chord_map`, `no_key`,
+`{rule_id: "cad.type", tick: int|null, reason, detail}` (detail: labeller reason, `tied`, `shared_phrase_end`, or
+empty); rule level (tick null): `no_chord_map`, `no_key`,
 `no_phrase_end`; location level: `unknown_chord`, `unlabelled_span` (detail = labeller reason), `no_penultimate`,
 `unknown_phrase_end`.
 
@@ -48,6 +49,8 @@ adds `spans` {penultimate [start, end], final [start, end]} and `labels` {penult
 | coverage_floor | realised only |
 | scope | `declared_voices`, `monophonic_tracks` or `diagnostic_polyphonic` (FR-018); `polyphonic_tracks` lists indexes |
 | limitations | realised: `["appoggiatura_at_tc"]` (FR-019) |
+| scope_flags, off_grid_notes | every scope flag that applies; count of off-grid notes (FR-018) |
+| spans | realised: harmonic spans [start, end, label] of the whole song (FR-006) |
 | phrase_ends | ticks checked |
 | findings | CadenceFinding list sorted by tick |
 | not_applicable | NotApplicable list sorted by (tick, reason), rule level first |

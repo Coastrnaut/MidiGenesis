@@ -85,14 +85,16 @@ The realised functions take the composition by const reference and read only `tr
 
 `CadenceOptions::phraseEnds` (optional list of ticks) wins; otherwise each section end E = (startBar + bars) bars in
 the time map gives a phrase end per mode: chord-map mode = onset of the merged chord span sounding at E - 1; realised
-mode = onset of the lowest voice's note sounding at E - 1. Not found -> location-level `unknown_phrase_end` at E. Empty
--> rule-level `no_phrase_end`. Duplicates removed, ticks sorted.
+mode = onset of the harmonic span containing E - 1 (FR-006). Not found -> location-level `unknown_phrase_end` at E.
+A declared empty list -> rule-level `no_phrase_end` (no section fallback). Section-derived entries are keyed by section
+end; a later section end with the same tick -> `unknown_phrase_end` detail `shared_phrase_end` (red-team m6).
 
 ### Voices (FR-011)
 
 `CadenceOptions::voiceOrder` (track indexes, highest first) when declared; the fixture loader declares track order.
 Otherwise non-percussion tracks (channel != 9, at least one note) sorted by mean pitch descending, ties by index;
-`voice_order` recorded. Voice names are track names.
+`voice_order` recorded. Voice names are track names. Finding `tracks` = positions in the voice order used (frozen
+§15); `composition_tracks` added when the order is not declared (red-team M2 g).
 
 ### Chord-map mode (FR-004, FR-003)
 
@@ -104,16 +106,23 @@ declared key in effect at tf (last `keyChanges` entry with bar <= bar(tf), else 
 
 ### Realised mode (FR-005, FR-006, FR-009)
 
-Spans per FR-006 (bar and beat lengths from the time map; 1920 and 480 in the fixtures). Labeller per FR-007 over all
+Harmonic segmentation per FR-006 (red-team B1): beat windows from the time map (480 ticks in the fixtures), extra cuts
+at phrase ends and section boundaries, each window labelled by labelSpan, consecutive windows with the same label
+merged into harmonic spans; bass-note onsets never cut. Final span = harmonic span starting at tf; penultimate =
+harmonic span ending at tf (not earlier than the previous phrase end). Labeller per FR-007 over all
 non-percussion voices. Bass = lowest voice's pitch at the span onset; top as in section 11 (highest voice). Root and
 pitch classes from the labelled chord. `unlabelled` -> `unlabelled_span` (labeller reason in the entry), `unknown` ->
-`unknown_chord`, phrase end at 0 -> `no_penultimate`. Undefined key -> `no_key`.
+`unknown_chord`, phrase end at 0 -> `no_penultimate`. Undefined key -> `no_key`; a `notes_only` key tied for first place -> `no_key` detail `tied` (red-team m5). Scope:
+`declared_voices`, `monophonic_tracks`, `diagnostic_polyphonic` or `diagnostic_unquantised` (any onset or end off the
+PPQ/4 and PPQ/6 grids; precedence over polyphonic), `scope_flags` and `off_grid_notes` (FR-018, red-team M6).
 
 ### Labeller (FR-007)
 
 Candidates: 12 roots x {maj [0,4,7], min [0,3,7], dim [0,3,6], aug [0,4,8], dom7 [0,4,7,10], maj7 [0,4,7,11],
 min7 [0,3,7,10], hdim7 [0,3,6,10], dim7 [0,3,6,9]}. Weights: integer ticks per pitch class (clipped to the span),
-fixed order 0..11. Eligibility: root and third weight > 0 (seventh chords also the seventh). Coverage = in-template
+fixed order 0..11. Eligibility: root and third weight > 0 (seventh chords also the seventh). Seventh-superset rule
+(FR-007, red-team M3): a seventh chord containing an eligible triad is eligible only when its added pitch class sounds
+for more than half the span or sounds at the span onset for at least one beat. Coverage = in-template
 weight / total. Reason order: `empty`, `no_template`, `low_coverage` (best < floor, default 2/3), `tie`. Ties within
 1e-9: vocabulary step, then bass step (FR-007). Naming table (key mode -> (root offset, quality) -> roman):
 major: (0,maj) I, (2,min) ii, (2,min7) ii7, (4,min) iii, (5,maj) IV, (7,maj) V, (7,dom7) V7, (9,min) vi, (11,dim) viio,
@@ -142,7 +151,12 @@ inverted V, V7 -> V, minor v -> i); the subtype always follows the frozen table.
 - New tests: tests/r6/theory/cadence/cadence_support.h (notes.json -> Composition loader with chord map, key, phrase
   ends and declared voice order; written from the MG-725 notes format, not from any reference file),
   tests/r6/theory/cadence/cadence_checker_check.cpp, cadence_modes_check.cpp, chord_labeller_check.cpp,
-  tests/r6/theory/cadence/ambiguous-spans.json (planted ambiguous and out-of-vocabulary spans with expected answers).
+  tests/r6/theory/cadence/ambiguous-spans.json (planted ambiguous and out-of-vocabulary spans with expected answers,
+  plus the passing-tone controls I + passing A, IV + passing D, V + passing F),
+  tests/r6/theory/cadence/classifier-table.json (FR-021: one constructed passage per §11 row and reason, with the
+  expected finding), tests/r6/theory/cadence/realised-spans.json (FR-024: driving eighth bass, held-bass cadential
+  six-four, the same with onsets shifted +-5/+-15/+-30 ticks, humanised next-section attack; expected spans and
+  findings).
 - Edited: tests/core/CMakeLists.txt (three `mg_test_program` + `add_test` blocks: `core.r6_theory_cadence_checker`,
   `core.r6_theory_cadence_modes`, `core.r6_theory_chord_labeller`, pass regex `<program>: OK`).
 - New contract for readers: docs/lab/engineering/rounds/round6/contracts/cadence-checker.md (copied from
@@ -194,7 +208,10 @@ summary and the checklist count.
 
 - A1 (reversible lead decision): coverage floor 2/3 for the labeller (`low_coverage` below it); a parameter in
   `SpanLabelOptions`, recorded in every realised report.
-- A2 (reversible): realised span bounds of FR-006 (one bar cap, two beats when the bass rests at tf - 1).
+- A2 (reversible lead decision 2026-12-05, red-team B1): realised spans cut at harmonic change over beat windows
+  (FR-006); the earlier bass-onset bounds with a one-bar cap are withdrawn.
+- A10 (reversible, red-team M3): seventh-superset rule with the more-than-half duration and one-beat onset thresholds.
+- A11 (reversible, red-team M6): grid for `diagnostic_unquantised` = multiples of PPQ/4 or PPQ/6.
 - A3 (reversible): undeclared voice order = mean pitch, highest first (product songs carry no voice identity).
 - A4 (reversible): labeller candidate set of nine qualities; augmented and major seventh are candidates so that they can
   win and be reported `unknown` instead of being forced into a vocabulary chord.

@@ -61,5 +61,12 @@ Family vs subtype (the frozen table decides the subtype; `family` = `cadenceName
 | final V not in root position | half | none, `inverted_v_final` |
 | V7 -> V (root position) | none | HC |
 | minor v -> i | authentic | not checked: v is outside the minor vocabulary (`unknown_chord`) |
+| viih7 -> I, iih7 -> V (any span with an `h` roman) | none (`parseRoman` has no `h` suffix, so classifyCadence returns none) | by the frozen table (viih7 -> I is none, `other`) |
+
+Consumer rule (binding for MG-756 and E17/MG-785, spec FR-023): until MG-753 has passed with its harmonic-change
+fixtures, song-level realised results are diagnostic only; afterwards, boundaries with scope `diagnostic_polyphonic` or
+`diagnostic_unquantised` are excluded from primaries or reported separately with counts, never pooled silently.
+
+Scoring of dev passages: MG-728 contracts/reference-cli.md "Shared exact-multiset scoring rule" (commit 481d4333).
 
 No command line and no exit code (MG-757 adds `studio theory check` within the R6-061 classes).
