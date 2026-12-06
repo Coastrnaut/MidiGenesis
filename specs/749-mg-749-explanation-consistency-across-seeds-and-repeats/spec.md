@@ -82,7 +82,8 @@ the 20261203 family), runs the three measures and prints them with an outcome.
 ### Functional Requirements
 
 - **FR-001**: Repeat identity MUST be measured: the critic's findings and the statement map of its mock commentary for
-  the same song and options, computed twice, are compared for identity (true/false, with the first difference named).
+  the same song and options, computed twice, are compared for identity (true/false, with the first difference named). In the studio command,
+  repeat identity and mock map stability are measured on the score of the first seed.
 - **FR-002**: For two scores of the same plan, a slice is unchanged when it has the same kind, bars and track in both,
   is known in both and its local metric value differs by at most the stated precision (0.005 on the normalised scale);
   a flip is an unchanged slice flagged in one score and not the other at the critic threshold (0.15, the shipped
@@ -95,8 +96,10 @@ the 20261203 family), runs the three measures and prints them with an outcome.
   reported. The mock is labelled `mock`, costs 0 USD and is never a model result.
 - **FR-005**: `studio critique consistency --input <song.mgl> [--seeds a,b,...]` MUST compile the song at each seed
   (default the five seeds 20261203..20261207), compare every seed pair (10 pairs for five seeds) and print the measures;
-  exit 0 with `result.outcome` `measured`; usage errors exit 2 (`studio.usage.critique_consistency`); compile errors
-  keep their codes. Read-only.
+  exit 0 with `result.outcome` `measured`; usage errors exit 2 (`studio.usage.critique_consistency`: fewer than two
+  seeds, a seed that is not a non-negative integer, a duplicate seed, positional words, no `--input`, an input that is
+  not MGL text); an unreadable song file exits 3 (`studio.io.input`); compile errors exit 4 (`studio.parse.mgl`) or 5
+  (`studio.validation.mgl`). Read-only.
 - **FR-006**: Output MUST be byte-identical for the same inputs (no clock, path or machine data).
 - **FR-007**: A flip is reported as a property of the typicality design (song-median normalisation), not as a defect.
 - **FR-008**: Offline only: zero outbound connections, 0 USD; Qt-free core.
