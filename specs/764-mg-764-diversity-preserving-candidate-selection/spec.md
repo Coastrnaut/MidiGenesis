@@ -120,8 +120,9 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
   set, whose exact recurrence (MG-671) is above the ceiling or unknown; rejected candidates are listed with the code
   `orch.auto.select.recurrence` and never kept or selected.
 - **FR-007**: The greedy flag MUST reduce the archive to the single best candidate (archive size 1, no diversity step).
-- **FR-008**: Used as the loop's selector (`archive`), the selection MUST merge the iteration's pool into the archive,
-  pick the archive's best when it is strictly better than the current song (else keep the current song with reason
+- **FR-008**: Used as the loop's selector (`archive`), the selection MUST merge the current song and the iteration's
+  pool into the archive, pick the archive's best when it is a pool candidate strictly better than the current song
+  under the FR-001 order (a tie is no improvement) (else keep the current song with reason
   `not_better`, or `guard` when every pool candidate was rejected), and report the remaining archive songs as fallbacks.
 - **FR-009**: Results MUST be deterministic: the same pool in any order gives the same archive.
 - **FR-010**: The feature MUST work offline: no provider call, no network, 0 USD; it is part of the Qt-free core.

@@ -18,9 +18,9 @@
 
 **Goal**: archive of up to 4 distinct songs, best feasible first. **Independent test**: `core.r6_auto_select_archive`.
 
-- [ ] T005 [US1] Write tests/r6/autonomy/select/select_archive_check.cpp (core.r6_auto_select_archive): pools with near-identical and transposed copies (SC-002), best also most similar (US1/2), tiers (US1/3), shuffled pools (SC-005), greedy flag (SC-004), unknown-similarity song not admitted, invalid settings reasons and loop refusal, a frozen loop run with `archive` staging the same songs as `greedy` with fallbacks reported (US1/6); register in tests/core/CMakeLists.txt
+- [ ] T005 [US1] Write tests/r6/autonomy/select/select_archive_check.cpp (core.r6_auto_select_archive): pools with near-identical and transposed copies (SC-002), best also most similar (US1/2), tiers (US1/3), shuffled pools (SC-005), greedy flag (SC-004), unknown-similarity song not admitted, invalid settings reasons and loop refusal, empty pool, a frozen loop run with `archive` whose staged objective never gets worse, archive best = last staged, fallbacks reported (US1/6); register in tests/core/CMakeLists.txt
 - [ ] T006 [US1] Implement guard-free ordering (loopObjective, then revision), duplicate-revision merge, tiered MMR admission with all-voices fingerprints (cached per revision), threshold and size, greedy, `toJson` in src/orchestration/autonomy_select.cpp
-- [ ] T007 [US1] Implement `ArchiveSelector::select` (merge pool into held archive, pick best when `betterLexicographic` over current, reasons `better`/`not_better`/`guard`), `fallbacks()`, `lastReport()`, `invalid()` in src/orchestration/autonomy_select.cpp
+- [ ] T007 [US1] Implement `ArchiveSelector::select` (merge held archive, current and pool, pick the best when it is a pool candidate strictly better than current under the same order, reasons `better`/`not_better`/`guard`), `fallbacks()`, `lastReport()`, `invalid()` in src/orchestration/autonomy_select.cpp
 
 ## Phase 4: User Story 2 - The recurrence guard rejects looping exploits (P1)
 

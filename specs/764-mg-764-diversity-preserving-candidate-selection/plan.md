@@ -70,16 +70,18 @@ Contract: [contracts/archive-selection.md](contracts/archive-selection.md). Data
    admitted one has the highest MMR score lambda x relevance - (1 - lambda) x maxSim, relevance =
    (satisfied + (1 - chebyshev)) / (hardTotal + 1), ties by revision. Stop at `size` (`archive_full` for the rest).
    Greedy: size 1, no admission step.
-5. `ArchiveSelector::select(current, pool, reason)`: merge pool into the held archive candidates (archive songs are
-   kept as `LoopCandidate` copies), rebuild; if every pool candidate was rejected by the guard -> -1, `guard`; if the
-   archive's best is a pool candidate and `betterLexicographic(best, current)` -> its index, `better`; else -1,
-   `not_better`. `fallbacks()` lists the archive's revisions after the first; `lastReport()` gives the report.
+5. `ArchiveSelector::select(current, pool, reason)`: the held archive, the current song and the pool are merged
+   (archive songs are kept as `LoopCandidate` copies) and the archive is rebuilt; if the archive's best is a pool
+   candidate strictly better than the current song under the same order (a tie is no improvement) -> its index,
+   `better`; else -1 with `guard` when every pool candidate was rejected by the guard, or `not_better`.
+   `fallbacks()` lists the archive's revisions after the first; `lastReport()` gives the report.
 
 ## Assumptions
 
-- The loop offers one repair candidate per iteration, so a loop run with `archive` stages the same songs as `greedy`
-  (both pick the candidate when it is lexicographically better); the archive's value shows on multi-candidate pools
-  and in the fallbacks. The test checks this equality on a frozen run.
+- The loop offers one repair candidate per iteration, so the archive accumulates across iterations; its value shows on
+  multi-candidate pools and in the fallbacks. Because the selector compares by the R6-010 order (Chebyshev) and the
+  greedy selector by failed distance, the two may stage different songs on ties of the satisfied count; the loop test
+  therefore checks that the staged objective never gets worse and that the archive's best is the last staged song.
 - Fingerprints use 4-step units and all voices (MG-687), the same settings as the diversity report.
 
 ## Known issues

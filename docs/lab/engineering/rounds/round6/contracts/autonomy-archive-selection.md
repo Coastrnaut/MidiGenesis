@@ -16,9 +16,9 @@ Selector name `archive` (MG-758 `CandidateSelector`). Pure function:
    `size` songs (`archive_full` for the rest).
 6. Similarity: Jaccard of all-voices invariant fingerprints (MG-687), 4-step units.
 
-Selection in the loop: pool merged into the archive; if all pool candidates are guard-rejected: keep current, reason
-`guard`; if the archive's best is from the pool and lexicographically better than current: stage it, `better`; else
-keep current, `not_better`. Fallbacks: archive revisions after the first.
+Selection in the loop: the held archive, the current song and the pool are merged; if the archive's best is from the
+pool and strictly better than the current song under the same order: stage it, `better`; else keep current, with
+`guard` when every pool candidate was guard-rejected, or `not_better`. Fallbacks: archive revisions after the first.
 
 Invalid settings (size outside 1..16; lambda, threshold or ceiling outside 0..1): `validateArchiveSettings` gives the
 reason; the loop refuses a run whose selector reports it, with `orch.auto.loop.options`, before any step.
