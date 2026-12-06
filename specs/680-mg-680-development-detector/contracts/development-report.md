@@ -8,7 +8,7 @@ not change the id; a breaking change needs `...v2`. Ticks are absolute at the so
 | `schema` | string | `midigenesis.r6.development_report.v1` |
 | `track`, `track_id` | string, int | the top-voice track scanned |
 | `motif` | object | `notes` (count after highest-per-onset), `start_tick`, `end_tick` |
-| `options` | object | `min_fragment_notes`, `onset_tolerance_ticks`, `max_added_per_note`, `min_stretch`, `max_stretch` (fraction strings), `stretch_tick_tolerance` |
+| `options` | object | `min_fragment_notes`, `onset_tolerance_ticks`, `max_added_per_note`, `stretch_max_den`, `min_stretch`, `max_stretch` (fraction strings), `stretch_tick_tolerance` |
 | `occurrences` | array | ordered by `start_tick` |
 
 Occurrence:

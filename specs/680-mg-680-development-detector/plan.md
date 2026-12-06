@@ -58,7 +58,7 @@ Post-design re-check: unchanged, PASS.
 
 - `kDevelopmentReportSchema = "midigenesis.r6.development_report.v1"`.
 - `struct DevelopmentOptions` (FR-004 defaults): `minFragmentNotes = 2`, `onsetToleranceDiv = 4` (tolerance = ppq /
-  4, a sixteenth), `maxAddedPerNote = 1`, `minStretch = {1,4}`, `maxStretch = {4,1}`, `stretchTickTolerance = 1`.
+  4, a sixteenth), `maxAddedPerNote = 1`, `stretchMaxDen = 4`, `minStretch = {1,4}`, `maxStretch = {4,1}`, `stretchTickTolerance = 2`.
 - `struct DevelopmentOccurrence` with the FR-002 fields.
 - `struct DevelopmentReport { int trackIndex; std::string track; std::int64_t trackId; int motifNotes; std::vector<DevelopmentOccurrence> occurrences; }`.
 - `Result<DevelopmentReport> detectDevelopments(const Composition&, const std::vector<Note>& motif, const DevelopmentOptions& = {})`.
@@ -75,9 +75,10 @@ Post-design re-check: unchanged, PASS.
    - Full-length (n notes S[i..i+n-1]): intervals equal to the motif's. `semitones` = S[i].pitch - M[0].pitch.
      Relative onset offsets r_k = S[i+k].start - S[i].start, motif q_k likewise. Rhythm equal = all r_k = q_k and all
      durations equal -> exact/reharmonised (semitones 0; chord at each matched onset compared with the chord at the
-     motif onset) or transposed. Else stretch: ratio a/b = r_{n-1}/q_{n-1} reduced; accept when |r_k*q_{n-1} -
-     q_k*r_{n-1}| <= tol*q_{n-1} for every k, the last duration scaled the same within tolerance, ratio != 1 and
-     inside [minStretch, maxStretch] -> augmented (> 1) / diminished (< 1). Else re_rhythmed.
+     motif onset) or transposed. Else stretch: the first reduced fraction num/den (den = 1..stretchMaxDen, then num
+     ascending; != 1; inside [minStretch, maxStretch]) with |r_k*den - q_k*num| <= tol*den for every k and the same for
+     the end of the last note (tol = stretchTickTolerance, covering integer rounding of planted stretches) ->
+     augmented (> 1) / diminished (< 1). Else re_rhythmed.
    - Varied: greedy alignment from S[i] (= M[0] + s for each s fixed by the anchor): for each next motif note k, accept
      S[j] or, when maxAddedPerNote allows, skip up to one added note; matched pitch must equal M[k] + s and the onset
      offset from the anchor within tolerance of q_k; also the added notes count; added >= 1 required. A grace note
@@ -107,7 +108,7 @@ Files: `include/midigenesis/analysis/development_detector.h` (new), `src/analysi
 
 - The motif is supplied by the caller; automatic motif discovery is out of scope (spec Assumptions).
 - Thresholds are the FR-004 defaults, not tuned to the planted set; E04 calibrates.
-- Precedence order of types: exact, reharmonised, transposed, augmented, diminished, re_rhythmed, varied, fragmented.
+- Precedence order of types: exact, reharmonised, transposed, augmented, diminished, varied, re_rhythmed, fragmented (varied before re_rhythmed: an embellished occurrence of equal matched length explains shifted onsets better).
 - A chord "differs" when the chord symbol sounding at a matched onset differs from the one at the corresponding motif
   onset (no chord at either = equal only if both have none).
 - The evidence is the core test log under `.autonomy/evidence/MG-680/`.
