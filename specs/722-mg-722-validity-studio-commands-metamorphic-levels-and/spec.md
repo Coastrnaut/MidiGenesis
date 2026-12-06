@@ -106,7 +106,9 @@ request envelopes; verdicts must never be confused with failures.
    "params": {...}}`), **Then** the JSON equals the word-form JSON byte for byte.
 3. **Given** an unknown relation, metric, component or construct, a case count or level out of range, or `--metrics`
    with `--component canary`, **Then** the command exits 2 with a `studio.usage.*` code and runs nothing.
-4. **Given** a missing input file, **Then** exit 3; **given** an input file that does not parse, **then** exit 4.
+4. **Given** a missing input file, **Then** exit 3; **given** a request envelope that does not parse, **then** exit 4;
+   **given** a song file whose MGL plan does not parse, **then** exit 5 (`ws.import.plan`, the import's existing R6-061
+   mapping, unchanged by this feature).
 
 ### Edge Cases
 
@@ -155,8 +157,8 @@ request envelopes; verdicts must never be confused with failures.
   head: piece name, sha256, values in column order, null for unknown) and `song` (the per-song values: the mean over the
   song's pieces of each column, null when every piece is unknown).
 - **FR-008**: Every completed check MUST exit 0 with `result.outcome` one of `pass`, `violations`, `incomplete` (rules
-  in Edge Cases and FR-006); usage errors exit 2 (`studio.usage.*`), unreadable input 3, unparsable input 4, refused
-  output 7, through the one R6-061 exit table, with no command-specific exit code.
+  in Edge Cases and FR-006); usage errors exit 2 (`studio.usage.*`), unreadable input 3, an unparsable request 4, a song
+  plan with errors 5 (the existing `ws.import.plan` mapping), refused output 7, through the one R6-061 exit table, with no command-specific exit code.
 - **FR-009**: Every result MUST carry a `manifest`: schema `midigenesis.r6.validity_manifest.v1`, command, the build
   identity of the running binary (source commit, compiler full version, build type, engine version, fp mode), `preset`
   null with the note that the experiment runner records it from the evidence-build record, `binary_sha256` null
@@ -182,7 +184,8 @@ request envelopes; verdicts must never be confused with failures.
 - **SC-001**: Each of the three subcommands gives byte-identical JSON on two runs with the same seed (3 of 3).
 - **SC-002**: The harness self-check exits 0 with outcome `violations` and writes 3 counterexample files whose names
   appear in the result.
-- **SC-003**: 100% of the listed usage errors exit 2, a missing input exits 3 and an unparsable input exits 4.
+- **SC-003**: 100% of the listed usage errors exit 2, a missing input exits 3, an unparsable request exits 4 and a song
+  plan with errors exits 5.
 - **SC-004**: The request-file form equals the word form byte for byte, and a 2 x 2 batch gives 4 rows in the declared
   order.
 - **SC-006**: Each named test writes its transcript (commands, exit codes, JSON) to

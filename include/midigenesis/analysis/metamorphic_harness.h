@@ -70,6 +70,11 @@ struct MetricUnderTest {
     MetricFn fn;
     MetricRelation decl;  // the declaration judged (its tolerance unless overridden)
 };
+// MG-722 (R6-139): the harness self-check used by `studio validity metamorphic --component canary`: the R6-137 planted
+// bug, id "canary.mean_pitch" (mean absolute pitch of the pitched notes, nullopt without one), declared invariant under
+// transpose (tolerance 1e-9). It reads absolute pitch, so a working harness must report a violation. Never registered.
+inline constexpr const char* kCanaryMetricId = "canary.mean_pitch";
+MetricUnderTest canaryMetric();
 // A registered metric (raw value, unknown -> nullopt) with its MG-712 declaration for `relation`; nullopt for unknown
 // ids, unknown relations and the audio family (it renders the whole piece).
 std::optional<MetricUnderTest> registryMetric(const std::string& id, const std::string& relation);

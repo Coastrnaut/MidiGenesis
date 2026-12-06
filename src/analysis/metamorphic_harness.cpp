@@ -600,4 +600,26 @@ Result<CounterexampleFiles> counterexampleFiles(const RunReport& r) {
     return f;
 }
 
+MetricUnderTest canaryMetric() {
+    MetricUnderTest m;
+    m.id = kCanaryMetricId;
+    m.decl.relation = "transpose";
+    m.decl.kind = "invariant";
+    m.decl.tolerance = 1e-9;
+    m.decl.reason = "harness self-check: the value reads absolute pitch, so transposition must break the declared invariance";
+    m.fn = [](const Composition& c) -> std::optional<double> {
+        double sum = 0;
+        int n = 0;
+        for (const auto& t : c.tracks)
+            if (!isDrumTrack(t))
+                for (const auto& x : t.notes) {
+                    sum += x.pitch;
+                    ++n;
+                }
+        if (n == 0) return std::nullopt;
+        return sum / n;
+    };
+    return m;
+}
+
 }  // namespace mg::analysis::pbt

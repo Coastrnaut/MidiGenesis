@@ -9,11 +9,11 @@ midigenesis_ws studio validity matrix  (--input FILE|--project DIR) [--metrics I
 ```
 
 Request form: `{"command": "validity metamorphic", "params": {"metrics": "a,b", "relation": "transpose", "cases": "20"}}`
-(param values are the option strings; `cases` and `levels` may also be given as JSON numbers / arrays of numbers).
+(param values are the option strings, as the word form passes them).
 
 Exit codes (R6-061 table): 0 completed (`result.outcome` pass|violations|incomplete), 2 `studio.usage.*`
 (metric, relation, component, construct, level, cases, song, option), 3 unreadable input or missing `--out` folder,
-4 unparsable input, 7 output file exists without `--overwrite` or inside the project.
+4 unparsable request envelope, 5 a song plan with errors (`ws.import.plan`, existing mapping), 7 output file exists without `--overwrite` or inside the project.
 
 Counterexample files: `<metric>__<relation>.{mgl,mid,json}` with `:` in the relation written `_`.
 Defaults: metrics all non-audio, relation all keys (canary: transpose), component metric, cases 100, seed 20261203.
