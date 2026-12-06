@@ -72,10 +72,12 @@ Post-design re-check: Pass.
     `compositionToSmf(V3)`; constraint set = `ai::compilePrompt(prompt)` (current grammars). P-hint = P-text plus
     `--tempo` = tempo hint and, when the genre hint names a preset (`gen::findPreset`), `--preset` = genre hint with
     the generate path's preset handling (sections, roles, strategy cleared; genre-profile metre). Result: constraint
-    set, `midi_sha256`, `defaulted` (constraint fields the compiler left unset) and the SMF bytes.
+    set, `midi_sha256`, `defaulted` (constraint fields the compiler left unset), the manifest with
+    `engine_version` = `ws::kEngineVersion` (`midigenesis <MIDIGENESIS_VERSION>`) and the SMF bytes.
   - `replayA0(reportJson, promptSet, budget)`: every `A0` cell with status ok of an MG-286 report is regenerated
     with its prompt and seed; per cell `match` / `drift` (both sha256 named) / `prompt_missing`; outcome `match`
     when all match, else `drift`. A missing report file is decided in the CLI: outcome `not_available`, exit 0.
+    The prompt set is loaded with `bench::loadPromptSet` in development mode, so a holdout set is refused (exit 5).
   - `plant(song, PlantRequest)`: `analysis::plantTransform`; result = simplified labels
     `[{type, track, bar, beat}]` from the label's occurrences plus the full label document.
   - `detect(song, detector, motif)`: motif = the `source.notes` of a planted-label document, or the top-voice notes

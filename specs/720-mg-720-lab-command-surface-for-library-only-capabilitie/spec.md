@@ -94,8 +94,8 @@ CLI, offline, with fixed seeds.
 
 ### Edge Cases
 
-- A prompt that compiles to no usable constraints: the arm still realises (the engine defaults) and the manifest says
-  which fields were defaulted by the compiler.
+- A prompt that compiles to no usable constraints: the arm still realises (the engine defaults) and the result's
+  `defaulted` list names the fields the compiler left unset.
 - A song file that does not parse or compile: exit 5 (validation) with the diagnostic code.
 - A pool directory with no candidate songs: exit 5; candidates missing an objective are listed in `missing_objectives`,
   never silently scored.
@@ -109,28 +109,58 @@ CLI, offline, with fixed seeds.
 - **FR-001**: The studio CLI MUST offer `studio lab <capability>` for: `arm`, `plant`, `detect`, `rank`,
   `critic-ablation`, `critique-loop`, `qd`, `retry`, each with the studio JSON envelope and the studio exit codes
   (0 ok, 2 usage, 3 io, 5 validation; verdicts in `result.outcome`).
-- **FR-002**: `lab arm --arm A0|A1|A2|A3|P-text|P-hint --prompt TEXT --seed N` MUST print the compiled constraint set
-  (including the parsed genre), the realised MIDI sha256 and a manifest (arm, prompt, seed, engine version), and may
-  write the MIDI file with `--out`.
-- **FR-003**: P-text and P-hint MUST produce the same MIDI bytes as the matching `midigenesis generate` call.
-- **FR-004**: `lab arm --replay REPORT` MUST compare every recorded A0 cell of an MG-286 comparative report with the
-  realised A0 output and report `match` or `drift` per cell; a missing report is `not_available`.
-- **FR-005**: `lab plant --transform T --level L --seed N --song F --out O` MUST plant through the one planted-transform
-  generator (R6-018) and print the output path and labels {type, track, bar, beat}.
-- **FR-006**: `lab detect --detector motif|development --song F` MUST run the within-song all-voices motif finder
-  (R6-019) or the development detector (R6-016) and print matches {track, bar, span, score} and the threshold.
-- **FR-007**: `lab rank --pool DIR --ranker pareto|composite|chebyshev|sweep` MUST rank the candidate songs of the
-  directory with the existing rankers (R6-010) and print `ranking` and `missing_objectives`.
-- **FR-008**: `lab critic-ablation`, `lab critique-loop` (with its ablation settings including the MG-281 A1
-  refinement), `lab qd` and `lab retry` MUST run the existing library capabilities with a fixed seed and print their
-  results.
-- **FR-009**: Every lab command is deterministic: the same arguments give byte-identical JSON on every run.
+- **FR-002**: `lab arm --arm A0|A1|A2|A3|P-text|P-hint --prompt TEXT --seed N [--prompt-id ID] [--tempo-hint BPM]
+  [--genre-hint NAME] [--budget N] [--out FILE]` MUST print the compiled constraint set (including the parsed genre),
+  the constraint fields the compiler left unset (`defaulted`), the realised MIDI sha256 and a manifest (arm, prompt,
+  prompt id, seed, hints, critique budget, prompt grammar, engine version = the workspace engine version string
+  `midigenesis <product version>`), and may write the MIDI file with `--out`. A0-A3 compile the prompt as the MG-286
+  benchmark does (Round 1 key and tempo grammars, hints applied as in its cells; A1 and A3 refine with the critique
+  budget, default 24); P-text and P-hint use the current prompt grammar of `midigenesis generate`.
+- **FR-003**: P-text and P-hint MUST produce the same MIDI bytes as the matching `midigenesis generate` call:
+  P-text = `generate --prompt TEXT --seed N`; P-hint = the same plus `--tempo <tempo hint>` when a tempo hint is given
+  and `--preset <genre hint>` when the genre hint names a preset (otherwise no preset option).
+- **FR-004**: `lab arm --replay REPORT --prompts SET` MUST compare every recorded A0 cell (status ok) of an MG-286
+  comparative report with the A0 output realised for that cell's prompt (looked up by prompt id in the prompt set file
+  SET) and seed, and report per cell `match`, `drift` (recorded and realised sha256 both named) or `prompt_missing`;
+  the outcome is `match` only when every cell matches. A report file that does not exist gives outcome
+  `not_available` with exit 0 (never a pass); an unreadable prompt set exits 3; a malformed report or prompt set, or a
+  sealed (holdout) prompt set, exits 5.
+- **FR-005**: `lab plant --transform T --level L --seed N --song F [--out O] [--labels-out L]` MUST plant through the
+  one planted-transform generator (R6-018) and print the output file name, the output song sha256, the labels {type,
+  track, bar, beat} of every planted occurrence and the full label document; `--labels-out` writes the label document.
+  Songs are MGL files compiled with the frozen R6-004 compile seed 20261203 unless `--compile-seed` is given.
+- **FR-006**: `lab detect --detector motif|development --song F (--labels L | --motif-track N --motif-bar B
+  --motif-bars K)` MUST run the within-song all-voices motif finder (R6-019) or the top-voice development detector
+  (R6-016) for the motif given by a planted-label document (its source notes) or by the top-voice notes of a track
+  window, and print matches {track, voice, type, bar, beat, bar_last, span_ticks, score} with score = matched motif
+  notes / motif notes, and the threshold (the detector's fixed matching options, printed as given to the library).
+  No motif source exits 2.
+- **FR-007**: `lab rank --pool DIR --ranker pareto|composite|chebyshev|sweep [--objectives LIST]` MUST rank the
+  candidate songs of the directory (every `.mgl` file directly in DIR, in name order) with the existing rankers
+  (R6-010) on the objectives (default: the conformance metrics of the default offline critic set, sense `more`,
+  weight 1; `--objectives id[:more|less][:weight],...` overrides) and print the objectives, `ranking` and
+  `missing_objectives` (each candidate with any unknown objective, and which).
+- **FR-008**: `lab critic-ablation --song F --seed N [--budget N] [--seeds K]` (guided vs random search report),
+  `lab critique-loop --song F --seed N [--mode loop|a1] [--rounds N] [--budget N]` (`loop` = the critique iteration
+  with its stop reason and per-round measures; `a1` = the MG-281 A1 critique-guided refinement with its search
+  summary), `lab qd --song F --seed N [--method quality_diversity|novelty|crowding] [--evaluations N]` (archive,
+  coverage and duplicate report) and `lab retry --script F [--automatic N] [--max N]` (per step attempt number,
+  failure class and action; requests sent; outcome) MUST run the existing library capabilities with the given seed.
+  An unknown mode or method or a bad number exits 2; an invalid mock script exits 5.
+- **FR-009**: Every lab command is deterministic: the same arguments give byte-identical JSON output (the whole
+  stdout with `--json`) on every run; results carry no wall time, generated ids or absolute paths (files are named by
+  their file name).
 - **FR-010**: Lab commands are marked experimental (research commands) in their help text and are not part of the user
   guide (not a stable interface); they have no `midigenesis` alias in Round 6.
 - **FR-011**: Lab commands are offline: zero outbound connections, no provider call of any kind (the retry runner's
-  provider is the scripted offline fault-injection provider), 0 USD; offline behaviour of the product is unchanged.
+  provider is the scripted offline fault-injection provider, labelled mock; it never resends an uncertain request and
+  cannot be replaced by any other provider), 0 USD; offline behaviour of the product is unchanged.
 - **FR-012**: Each lab command is registered in the studio command catalog, the action audit and the coverage map like
   every studio command.
+- **FR-013**: The shared logic of the lab commands is part of the Qt-free, network-free core; the studio rows only read
+  files, check option values and map errors to exit codes.
+- **FR-014**: Evidence is the ctest logs of the two named tests under `.autonomy/evidence/MG-720/` (command, exit code,
+  log sha256, revision); no credentials, provider data or personal paths appear in evidence or results.
 
 ### Key Entities
 
@@ -146,9 +176,11 @@ CLI, offline, with fixed seeds.
 - **SC-001**: 8 of 8 lab capabilities run from the CLI with no test binary, each byte-identical across two runs
   (`cli.r6_studio_lab_commands`).
 - **SC-002**: P-text and P-hint give the same MIDI bytes as the matching generate call for every tested prompt.
-- **SC-003**: A planted transform is found by `lab detect` at its labelled track and bar; plant, detect and rank are
+- **SC-003**: A planted transform is found by `lab detect` at its labelled position (a match on the labelled track
+  whose bar equals the labelled occurrence's bar, any voice); plant, detect and rank are
   byte-identical twice; an unknown transform, detector or ranker exits 2 (`cli.r6_studio_lab_plant_detect_rank`).
-- **SC-004**: 0 outbound connections in every lab test.
+- **SC-004**: 0 outbound connections in every lab test: the lab code path contains no network code (core is
+  network-free, FR-013) and the retry result reports `is_mock` true and `cost_usd` 0.
 
 ## Assumptions
 
@@ -156,3 +188,6 @@ CLI, offline, with fixed seeds.
   `--replay`, and the replay against the real report runs on the build that recorded it.
 - Detection works on a song file (MGL) rather than a workspace revision id; a revision is exported to a file first.
 - The retry runner uses the existing scripted fault-injection provider; no real provider is ever used.
+- The wrapped capabilities (R6-010 rankers, R6-016 detector, R6-018 planting, R6-019 motif search, MG-281 critic
+  search, MG-286 arms, the critique iteration, QD search and the retry policy) keep their behaviour; this feature adds
+  no engine, metric or ranker change.
