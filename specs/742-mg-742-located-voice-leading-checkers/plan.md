@@ -13,9 +13,10 @@ the eight `vl.*` rules, in two readings kept apart by a `reading` field in every
   (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md, sha256 `c89e75d8...a9a8`) applied to a voiced
   passage (voices in declared role order). Checked against the MG-725 development-split labels and the hand-worked
   examples, and against the MG-728 reference as a black-box oracle.
-- **metric reading** (`metric.voice/1`): the located findings and observation counts of the version-1 formulas of
-  the four voice.* rate metrics, computed over a `Composition` with the same helpers `computeVoiceMetrics` uses, so
-  findings / observations equals each metric's raw value exactly.
+- **metric reading** (`metric.voice/1`): located metric findings under their own rule ids (`metric.voice.*`, schema
+  `mg.theory.metric_finding/1`, `scope: "metric"`) and the observation counts of the version-1 formulas of the four
+  voice.* rate metrics, computed over a `Composition` with the same helpers `computeVoiceMetrics` uses, so findings /
+  observations equals each metric's raw value exactly (a descriptive rate, not construct validity).
 
 Reuse: the metric reading shares the sonority stream, skyline and sounding helpers of `src/analysis/metric_voice.cpp`;
 the definitions reading calls `theory::checkFirstSpecies` for the parallel-perfect test of each pair transition and
@@ -122,134 +123,175 @@ includes a private analysis header). Both are declared in the one public header 
 
 - `Result<VoiceCheckReport> checkVoiceLeading(const VoicedPassage&, const VoiceCheckOptions&)`: definitions reading;
   `options.rules` selects rules (default all eight). Refuses a non-monophonic voice with
-  `theory.voice_not_monophonic` (FR-010). Rule-level not-applicable reasons: `no_chord_map`, `no_key` (leading tone,
-  seventh) and `no_upper_pair` (spacing with fewer than three voices); location level `unknown_chord`.
-- `VoiceCheckReport checkVoiceLeadingMetric(const Composition&)`: metric reading; findings plus `observations` per
-  rate metric id.
-- `Result<VoicedPassage> voicedPassageFromNotes(const Json&)`: reads `mg.theory.notes/1` (already parsed; no file I/O);
-  validation failures are `theory.notes_invalid` naming the field, with the same field list the MG-728 contract gives
-  for its exit 5 (FR-010).
-- `Result<VoicedPassage> voicedPassageFromComposition(const Composition&, std::vector<int> trackOrder = {})`: one voice
-  per pitched track in the given order (default track order), voice name = track name, profile = the instrument
-  profile `theory::instrumentForTrack(role, program)` resolves; key from `Composition::key` (`major` -> major; `minor`,
-  `natural_minor`, `harmonic_minor`, `melodic_minor`, `aeolian` -> minor; anything else -> no key); chord map from
-  `Composition::chords` (a span is known only when its `roman` is in the definitions vocabulary; seventh pitch class
-  root + 10 for V7, ii7, viih7, iih7 and root + 9 for viio7).
-- `Json findingToJson(const Finding&)`: the section 15 object.
+  `theory.voice_not_monophonic` (FR-010). Rule-level not-applicable reasons: `no_chord_map` (takes precedence), `no_key`
+  (leading tone, seventh), `no_upper_pair` (spacing with fewer than three voices), `input_out_of_scope` with cause
+  `meter`, `ppq`, `off_grid` or `short_gap` (every rule but range, FR-016); location level `unknown_chord` (one per rule
+  and boundary tick) and `key_change` (song adapter).
+- `MetricReport checkVoiceLeadingMetric(const Composition&)`: metric reading; `mg.theory.metric_finding/1` findings
+  with `metric.voice.*` rule ids plus `observations` per rate metric id (FR-006).
+- `Result<VoicedPassage> voicedPassageFromNotes(const Json&, std::string texture = {})`: reads `mg.theory.notes/1`
+  (already parsed; no file I/O); validation failures are `theory.notes_invalid` naming the field, with the MG-728
+  exit-5 field list plus `rank` == array position (FR-010, FR-003).
+- `Result<VoicedPassage> voicedPassageFromComposition(const Composition&, std::vector<int> trackOrder = {})` (FR-017):
+  - role order: given `trackOrder` (a subset is allowed; an unknown or drum index is `theory.notes_invalid`), else
+    pitched tracks sorted by median pitch, highest first, ties by track index; drums excluded; declared once, never
+    recomputed per onset;
+  - names: track name, made unique as `<name>#<track>` when duplicated; `tracks` = composition track indexes;
+  - profile: `theory::instrumentForTrack(role, program)`;
+  - key per tick: `Composition::key` then each `KeyChange` from its bar; `major` -> major; `minor`, `natural_minor`,
+    `harmonic_minor`, `melodic_minor`, `aeolian` -> minor; another scale or a key that is only the default (`Composition::keyDeclared`
+    false) -> no key;
+  - chord map: each `ChordEvent`'s roman derived from `root` and `pitchClasses` relative to the key at its onset by the
+    quality table below (the stored `roman` is used only when it is already in the vocabulary); a span whose quality or
+    degree has no entry is `unknown`; a boundary between spans in different keys is `key_change`;
+  - timing scope: meter from `TimeMap`, PPQ from the composition (FR-016).
+- `Json findingToJson(const Finding&)`, `Json reportToJson(...)`: sorted keys.
+
+Quality table (pitch classes relative to the root): major triad {0, 4, 7}, minor {0, 3, 7}, diminished {0, 3, 6},
+dominant seventh {0, 4, 7, 10}, minor seventh {0, 3, 7, 10}, diminished seventh {0, 3, 6, 9}, half-diminished
+{0, 3, 6, 10}. Degree = (root - tonic) mod 12 mapped to the scale degree of the key (major: 0 I, 2 ii, 4 iii, 5 IV,
+7 V, 9 vi, 11 vii; minor: 0 i, 2 ii, 3 III, 5 iv, 7 V, 8 VI, 11 vii); the (degree, quality) pair gives the roman of the
+definitions vocabulary (for example major key degree 7 dominant seventh -> V7; minor key degree 2 half-diminished ->
+iih7); any other pair -> unknown. Seventh pitch class = root + 10 (V7, ii7, viih7, iih7) or root + 9 (viio7).
 
 ### Definitions reading (rules from the frozen definitions only)
 
 - Pair onsets E(i, j), transitions with D5, motion classes and |h| classes as definitions section 2.
 - Parallel rules: for each D5-valid transition of every pair, `checkFirstSpecies({l1, l2}, {u1, u2},
-  {strict = true, above = 0, lowLimit = 0, highLimit = 127})` gives `parallel-perfect` at index 1 exactly when both
-  move in the same direction between equal perfect classes (0 or 7, by |h|); the checker then splits by class (7 ->
-  `vl.parallel_fifths`, 0 -> `vl.parallel_octaves_unisons`) and drops octave shifts (both motions multiples of 12).
-- Hidden outer, crossing (D1 onset-count reading: runs >= 2 over E(i, j); evidence `reading_d1: "onset_count"`), spacing (adjacent pairs without the lowest voice, |h| > 12, runs),
-  leading tone and seventh (boundary procedure with merged spans, one-beat window, line ends, inner-voice and
-  V4/3 -> I6 exceptions) are implemented directly from sections 5-7 and 9-10.
-- Range: each voice's notes are put in a temporary `Track` and checked with `checkInstrument` against an
-  `InstrumentProfile` holding the voice's [low, high] (all articulations allowed, polyphony 1); `range` issues become
-  findings with subtype `above`/`below`.
-- Location: `tick`; `bar`/`beat` from the composition's `TimeMap::tickToBar` for songs and from the section 2 formula
-  for 4/4 480-PPQ note lists (the same numbers there). `beat` is a number (2.5 = eighth after beat 2).
-- Order: tick, rule id, voices, subtype (FR-009). Evidence fields per the MG-728 contract table (same names), plus
-  `reading`, `preprocess` (`none`) and, when `VoicedPassage.texture` is `pop`, `scope` (`convention` for spacing and
-  crossing on a pair with the melody voice M and for leading tones in pad voices C1..C3; else `sourced`). The test
-  passes the label's `texture` to the adapter; songs get texture `song` (no scope field).
+  {strict = true, above = 0, lowLimit = 0, highLimit = 127})`; the transition is parallel-perfect when the result holds a
+  violation whose `rule` is `parallel-perfect` (filtered by rule, not by index); the checker splits by class (7 ->
+  `vl.parallel_fifths`, 0 -> `vl.parallel_octaves_unisons`) and drops octave shifts (both motions non-zero multiples of
+  12 in the same direction). Unit cases 3a-3d, 4a-4b and the crossed pair pin this use.
+- Hidden outer, crossing (D1 onset-count reading: runs >= 2 over E(i, j), not over a global grid; evidence
+  `reading_d1: "onset_count"`), spacing (adjacent pairs without the lowest voice, |h| > 12, runs), leading tone and
+  seventh (merged spans, bass at span onset, change of function, closed window [tc, tc + 480], line ends, inner-voice
+  exception for inner voices only, V4/3 -> I6 exception) are implemented directly from sections 5-7 and 9-10, with the
+  product reading decisions below.
+- Range: each voice's notes are put in a temporary `Track` with note ids = index + 1 (asserted unique) and checked with
+  `checkInstrument` against an `InstrumentProfile` holding the voice's [low, high] (all articulations allowed,
+  polyphony 1); `range` issues become findings with subtype `above`/`below`.
+- Input scope (FR-016): before the timing-dependent rules run, the checker tests meter 4/4 throughout, PPQ 480, every
+  onset and end on the 40-tick grid, and no rest shorter than 120 ticks between two notes of a voice; the first failing
+  cause gives `input_out_of_scope` for every rule but range.
+- Location: `tick`; for songs `bar = tickToBar(tick).bar + 1` and `beat = 1 + offset / ticksPerBeat` (TimeMap counts
+  from 0); for 4/4 480-PPQ note lists the section 2 formula (the same numbers there). `beat` is a number.
+- Evidence: the MG-728 contract table fields plus `reading` (`definitions`), `preprocess` (`none`), `scope` and `kind`:
+  in a passage with texture `pop` every `vl.spacing_upper`, `vl.voice_crossing` and `vl.unresolved_leading_tone`
+  finding is `scope: "convention"`, `kind: "observation"`; all other definitions findings `scope: "sourced"`,
+  `kind: "verdict"`. Leading-tone and seventh findings add `possible_appoggiatura: true` when the resolution pitch is
+  not a pitch class of the starting span (C1).
+- Order: tick, rule id, voices, subtype (FR-009). No rate is computed from definitions findings (FR-018).
 
-### Metric reading (version-1 formulas, unchanged)
+### Product reading decisions (recorded; reversible)
 
-| metric | rules of its findings | observation | finding | voices / tracks |
+| id | open point | product reading | deciding sentence (definitions) | status |
 |---|---|---|---|---|
-| `voice.parallel_perfect_rate` | `vl.parallel_fifths` (class 7), `vl.parallel_octaves_unisons` (class 0) | each register-rank voice pair of an equal-size (n >= 2) transition where both voices move | same direction, same class 0 or 7 at both sonorities | `r<j>`,`r<i>` (rank from the bottom, upper first); tracks sounding those pitches at t2 |
-| `voice.crossing_rate` | `vl.voice_crossing` | each part pair (lower median < higher median) at each pitched onset where both sound | lower part's highest pitch above the higher part's lowest | track names (higher part first); track indexes |
-| `voice.spacing_wide_rate` | `vl.spacing_upper` | each sonority with >= 3 pitches | the first gap above the lowest pitch wider than 12 (one per sonority) | `r<i>`,`r<i-1>`; tracks sounding them |
-| `voice.unresolved_tendency` | `vl.unresolved_leading_tone`, `vl.unresolved_seventh` | each tendency tone of a track's skyline line followed by another note | LT not followed by +1; seventh of a dominant-seventh chord not followed by -1/-2 | track name; track index |
+| P-RD1 | held or prepared tendency tones (red-team M4): a leading tone or seventh whose note began before the ending span [ta, tc) | Literal reading: only a note with onset in [ta, tc) is checked; a note held from before ta (a prepared seventh IV -> ii7 -> V with the alto tied, or a leading tone tied across V -> V7 into I) is not checked at tc and gives no finding; the voice that "holds it at the change" (section 10) is read as the voice whose last note with onset in [ta, tc) has the seventh's pitch class. | Section 9 step 1: "n is the voice's last note with onset in [ta, tc)"; section 10 applies "steps 2 and 3 of section 9". | Recorded now; ambiguity sent to research for MG-874; micro-cases pin this reading; an oracle disagreement on such a case is triaged as reading-dependent. |
 
-Derived rate = findings / observations (findings of both rules where two are listed). The metric reading uses the
+### Metric reading (version-1 formulas, unchanged; own rule ids)
+
+| metric | rule ids of its findings | observation | finding | voices / tracks | witness |
+|---|---|---|---|---|---|
+| `voice.parallel_perfect_rate` | `metric.voice.parallel_fifths` (class 7), `metric.voice.parallel_octaves_unisons` (class 0) | each register-rank voice pair of an equal-size (n >= 2) transition where both voices move | same direction, same class 0 or 7 at both sonorities | `r<j>`,`r<i>` (rank from the bottom, upper first); tracks sounding those pitches at t2 | the two sonorities (ticks, pitch lists) |
+| `voice.crossing_rate` | `metric.voice.crossing` | each part pair (lower median < higher median) at each pitched onset where both sound | lower part's highest pitch above the higher part's lowest | track names (higher part first); track indexes | tick, both parts' sounding pitches |
+| `voice.spacing_wide_rate` | `metric.voice.spacing_wide` | each sonority with >= 3 pitches | the first gap above the lowest pitch wider than 12 (one per sonority) | `r<i>`,`r<i-1>`; tracks sounding them | tick, sonority pitches |
+| `voice.unresolved_tendency` | `metric.voice.unresolved_leading_tone`, `metric.voice.unresolved_seventh` | each tendency tone of a track's skyline line followed by another note | LT not followed by +1; seventh of a dominant-seventh chord not followed by -1/-2 | track name; track index | tick, pitch, next pitch, chord (seventh) |
+
+Every metric finding has schema `mg.theory.metric_finding/1`, `scope: "metric"`, `kind: "observation"`,
+`reading: "metric.voice/1"`. Derived rate = findings / observations (both rule ids where two are listed): a
+descriptive share of located instances, never a construct-validity claim (C15-R1, C03-R1). The metric reading uses the
 same helpers as `computeVoiceMetrics` (moved to `detail::` without change), so its counts are the metric's counts.
 
 ### Test approach
 
 - **Test-first**: T-tasks write both test programs and the baseline before the checker exists (they fail to link or
   fail on missing findings).
-- `core.r6_theory_voice_checkers` (args: dev fixture dir; optional `--python <exe> --reference <script>` passed by
-  CMake only when `Python3_EXECUTABLE` is set):
-  1. worked examples (passages `we-*` of the dev split, voice-leading rules): findings equal `expected`;
-  2. development-split rule passages of the eight `vl.*` rules: positives exactly the planted finding; hard negatives
-     no voice-leading finding; scoring as the MG-728 contract states (a rule in `expected` is scored by `expected`
-     only, `expected_absent` covers the other rules); the rule-level not-applicable dict `{rule: reason}` equals
-     `rules_not_applicable` restricted to `vl.*`; mismatches allowed only for passages on the test's own
-     known-label-defects list (passage id + deciding definitions sentence, FR-004a), printed as `label_defects=<n>`;
-  3. schema check of every finding (section 15 types, frozen hash, `label_source`, tick formula);
-  4. refusal: a constructed overlapping voice gives `theory.voice_not_monophonic`;
-  5. oracle (black box): for every passage of steps 1-2 run the reference `check` command (`python -I`), parse its
-     `mg.theory.reference_result/1` and compare `vl.*` findings as multisets under the matching key and the rule-level
-     not-applicable dicts; any disagreement fails with passage, rule and both lists; a non-zero exit of `check`
-     (1 internal, 2 usage, 3 io, 5 validation) is an oracle failure that fails the test and is never counted as
-     agreement; prints `oracle=ran passages=<n>` or `oracle=skipped` (no interpreter configured);
-  6. independence scan (B5): the product sources (`src/theory/checkers_voice.cpp`, `src/analysis/metric_voice_findings.cpp`,
-     `include/midigenesis/theory/checkers.h`) and the two test sources contain no `theory/reference` path fragment.
-  OK line: `r6_theory_voice_checkers_check: OK passages=<n> findings=<m> oracle=<ran|skipped>`.
+- **Scoring**: the shared exact-multiset scoring rule of the MG-728 contract (`contracts/reference-cli.md`, section
+  "Shared exact-multiset scoring rule", commit `481d4333`), FR-015.
+- `core.r6_theory_voice_checkers` (args: dev fixture dir, product source root, `--python <exe> --reference <script>`
+  whenever CMake found `Python3_EXECUTABLE`; the test fails when they are missing):
+  1. worked examples (`we-*`, sections 3-10): the `vl.*` findings multiset equals `expected` exactly; the
+     not-applicable dict is not compared (labels carry none; MG-874);
+  2. development-split rule passages of the eight `vl.*` rules: per scored rule the findings multiset equals `expected`
+     exactly; `expected_absent` rules without `expected` entries have no finding; the rule-level not-applicable dict
+     equals `rules_not_applicable` restricted to `vl.*`; the 24 cadence passages: no finding of their `vl.*`
+     `expected_absent` rules; mismatches allowed only for passages on the test's own known-label-defects list (FR-004a),
+     printed as `label_defects=<n>`;
+  3. schema check of every finding (section 15 types, frozen hash, `label_source`, tick formula, `reading`,
+     `preprocess`, `scope`, `kind`, `reading_d1` on crossing; no other evidence keys than the contract table and these);
+     pop passages: spacing, crossing and leading-tone findings are `convention`/`observation`;
+  4. refusals and scope: overlapping voice -> `theory.voice_not_monophonic`; each MG-728 exit-5 field and rank !=
+     position -> `theory.notes_invalid`; meter, PPQ, off-grid onset and a 10-tick gap -> `input_out_of_scope`;
+  5. product-side micro-cases (FR-017), each built in the test from the definitions text: closed window at tc + 480;
+     bass at span onset with merged V7 -> V4/3; span merge V|V|I; chord-map gap -> `unknown_chord`; crossing runs over
+     E(i, j); inner-voice exception not for the bass; octave shift in a chorale inner pair and +12/+24;
+     `no_chord_map` over `no_key`; P-RD1 prepared seventh and tied leading tone; an appoggiatura sets
+     `possible_appoggiatura`; checkFirstSpecies unit cases 3a-3d, 4a-4b, crossed pair; song adapter cases (register
+     order on a track list in DRUMS, BASS, KEYS, LEAD order; chord symbols -> romans; a key change -> `key_change`; a
+     default-only key -> `no_key`; duplicate names; trackOrder subset);
+  6. oracle (black box): for every passage of steps 1-2 run the reference `check` command (`python -I`, at most 4 at
+     once), parse `mg.theory.reference_result/1`, compare by the shared rule; a non-zero exit is an oracle failure; a
+     disagreement fails unless the passage is on the known-label-defects list; triage as spec US3 scenario 2;
+  7. independence scan (a proxy, B5): product and test sources contain no `theory/reference` path fragment;
+  8. determinism: each dev passage checked twice gives identical `reportToJson` bytes.
+  OK line: `r6_theory_voice_checkers_check: OK passages=<n> findings=<m> label_defects=<k> oracle=ran passages=<n>`;
+  PASS_REGULAR_EXPRESSION requires `oracle=ran` (a skipped oracle fails, red-team M7).
 - `core.r6_theory_voice_consistency` (args: songs dir, baseline file):
   1. compile each R6-004 song (MGL, seed 20261203), compute voice.* metrics and the metric reading;
   2. for the four rate metrics: unknown iff observations 0; else derived rate == raw value (exact);
-  3. all six voice.* values equal the committed baseline (written from main before any change; values printed with
-     17 significant digits), and `voice.assignment_cost` / `voice.outer_contrary_motion` are reported as not derived
-     from findings;
-  4. perturbations: removing one finding, adding one observation, and flipping one finding's rule make the comparator
-     report a disagreement (each must fail the comparison);
-  5. determinism: the metric reading and the definitions reading of each song run twice give identical JSON.
-  OK line: `r6_theory_voice_consistency_check: OK songs=24 comparisons=96 perturbations=<k>`.
+  3. witness check: every metric finding's witness re-derived from the song at its tick; a one-tick shift of one
+     finding must fail the witness check;
+  4. coverage floor: each of the four metrics has at least one finding over the 24 songs and
+     `metric.voice.unresolved_seventh` at least one; counts printed per metric;
+  5. all six voice.* values equal the committed baseline (17 significant digits); `voice.assignment_cost` and
+     `voice.outer_contrary_motion` reported as not derived from findings;
+  6. perturbations: remove one finding, add one observation, relabel one finding to another metric's rule id, shift
+     one finding by one tick: each must be detected;
+  7. determinism: the metric reading of each song run twice gives identical JSON.
+  OK line: `r6_theory_voice_consistency_check: OK songs=24 comparisons=96 witnesses=<n> perturbations=4`.
 - Existing suites stay green (prefixes `core.`, `evaluation.`, `governance.`, the goldens tests): no metric value or
   golden changes (FR-008).
 
 ### Evidence
 
-`.autonomy/evidence/MG-742/`: count-check output, the two tests' logs from `tests/r6/theory/voice/` runs (command,
-exit code, log sha256, revision), the full Release ctest summary and the core-release ctest summary.
+`.autonomy/evidence/MG-742/`: count-check output, the two tests' logs (command, exit code, log sha256, revision, the
+`oracle=ran` line), the full Release ctest summary; `specs/742-mg-742-located-voice-leading-checkers/oracle-changes.md`
+(every oracle-prompted product change with passage and deciding sentence; "none" when empty).
 
 ## Assumptions
 
-- A1: The MG-728 `check` command, result object, exit codes and matching rules are as at `695fa545`; a later change is
-  re-read before implement (divergence note in spec).
+- A1: The MG-728 `check` command, result object, exit codes and matching rules are as at `695fa545`, and the shared
+  exact-multiset scoring rule as at `481d4333`; a later change is re-read before implement (divergence note in spec).
 - A2: The reference returns findings only for passages in `mg.theory.notes/1`; the oracle therefore covers the
   development split, not the songs (songs are compared with the metrics).
 - A3: The metric reading's voice names for sonority ranks (`r0` = lowest) are product names only; the definitions
   reading uses declared voice names.
-- A4: Python 3 is available wherever the gate runs; a build without it still runs every label check (oracle skipped,
-  printed).
-- A5: Performed-MIDI preprocessing is not part of this feature (Clarifications Q5).
-- A6: Bar/beat for songs follow the song's meter map; for fixtures they equal definitions section 2.
+- A4: Python 3 is found by CMake in every preset that runs `core.r6_theory_voice_checkers` (Release and the gate's
+  core-release); without it the test fails by design (M7).
+- A5: Performed-MIDI preprocessing is not part of this feature (Clarifications Q5, FR-016).
+- A6: Bar/beat count from 1 (TimeMap's 0-based bar plus 1).
+- A7: Development-split agreement with the reference is a development check; E51 (MG-808) counts agreement on the test
+  split only.
 
 ## Known issues
 
-- K1: Pop-texture spacing, crossing and pad leading-tone findings are a convention only (definitions section 16); this
-  feature reports them with `scope: "convention"` in evidence (spec table "Performed MIDI and pop texture", FR-014) and
-  does not separate pad voices.
-- K2: Performed-MIDI preprocessing (definitions section 16, finding 3, assigned to MG-742 there; MG-725 red-team M10)
-  is scoped out with the reason in the spec table: exact ticks, `preprocess: "none"` recorded per finding; quantisation
-  and voice separation go to MG-874 with a new definitions file and fixtures (research ruling `55902b36`).
-- K3: `voicedPassageFromComposition` treats each pitched track as one voice; a polyphonic track is refused
-  (`theory.voice_not_monophonic`) in the definitions reading. Songs are therefore checked in the metric reading; voice
-  separation for polyphonic tracks is a follow-up (definitions section 16).
+- K1: Pop-texture spacing, crossing and leading-tone findings are observations (`scope: "convention"`); this feature
+  does not separate pad voices (MG-874 item 2).
+- K2: Performed-MIDI preprocessing (definitions section 16; MG-725 red-team M10) is scoped out with an explicit signal
+  (`input_out_of_scope`); quantisation and voice separation go to MG-874 (research ruling `55902b36`).
+- K3: A polyphonic song track is refused by the definitions reading; songs are covered by the metric reading.
 - K4: The oracle step depends on MG-728 being merged; if the reference script is absent at implement time, the lead is
   told and implement does not start (schedule rule).
-
-- K6: Preamble S5/S7 ask feature agents for the core-release build and tests; CLAUDE.md B6 (owner 2026-12-03) forbids
-  agents to build `windows-msvc-core*`, so T021 leaves the core-release build and tests to the batch gate (the
-  Qt-free rule stays guarded by `governance.qt_free_core` and the configure-time link check). Analyze LOW finding.
-- K7: Analyze MEDIUM finding (accepted): the definitions reading on songs refuses polyphonic tracks, so its song-level
-  use waits for voice separation (K3); songs are covered by the metric reading only.
-- K8: Research ruling on MG-725's deferred majors (research/paper `55902b36`) binds this feature: C1 appoggiatura at
-  tc is a known false-positive class of the leading-tone and seventh rules until MG-874; C2 no spacing, crossing or
-  leading-tone verdicts on polyphonic pad tracks before MG-874 item 2 (pop findings in the separate class
-  `scope: "convention"`); C3 crossing always named with the D1 onset-count reading (`reading_d1: "onset_count"` in
-  crossing evidence). The K2 scope-out is the explicit one the ruling asks for.
-- K9: /speckit-analyze ran 2 rounds: round 1 gave 1 HIGH (oracle disagreement handling undefined against label defects and reference defects) and 4 MEDIUM (privacy check, definitions-reading determinism, US2 scenario 4 scope, polyphonic songs), all remediated; round 2: 0 CRITICAL, 0 HIGH; remaining LOW: K6.
-- K5: Owner rule 2026-12-05: after research red-teams this spec (blind), every finding gets a written disposition in
-  `specs/742-mg-742-located-voice-leading-checkers/redteam-dispositions.md` before merge (task T000 placeholder in
-  tasks.md; the file is written when the red-team report arrives).
+- K5: Owner rule 2026-12-05: every red-team finding has a written disposition in `redteam-dispositions.md` before merge
+  (done for the MG-742 blind red team, 19 findings).
+- K6: Preamble S5/S7 ask feature agents for the core-release build and tests; CLAUDE.md B6 forbids agents to build
+  `windows-msvc-core*`, so T021 leaves them to the batch gate. Analyze LOW finding.
+- K8: Research ruling `55902b36` binds this feature (spec C1-C3).
+- K9: /speckit-analyze ran 2 rounds before the red team (0 CRITICAL, 0 HIGH); round 3 after the red-team fold-in is
+  recorded in K10.
+- K11: Deferred to other features (spec Assumptions): worked-example label content and the P-RD1 ambiguity -> MG-874;
+  reference maintainers barred from `src/theory/checkers_voice.cpp` and versioned reference fixes -> MG-728;
+  test-split-only agreement -> MG-808.
 
 ## Complexity Tracking
 

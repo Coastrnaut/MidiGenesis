@@ -8,8 +8,9 @@ Sources: the frozen definitions (docs/lab/engineering/rounds/round6/contracts/th
 ## R1. How can a voice.* metric equal a rate of located findings when its formula differs from the definitions?
 
 - **Decision**: two readings in one API. The metric reading reproduces the version-1 formulas exactly (sonority stream,
-  register-rank pairs, part medians, skyline lines) and reports located findings plus observation counts; the
-  definitions reading follows the frozen definitions on declared voices.
+  register-rank pairs, part medians, skyline lines) and reports located findings under its own rule ids
+  (`metric.voice.*`, red-team M2) plus observation counts, a descriptive rate rather than a construct-validity claim;
+  the definitions reading follows the frozen definitions on declared voices.
 - **Rationale**: Q1 forbids changing the metrics; the definitions differ (role-order voices, D1 runs, D5 rests,
   octave-shift exception), so a single reading cannot satisfy both acceptance items.
 - **Alternatives**: (a) re-define the metrics as rates of definitions findings: changes metric values, rejected (FR-008);
@@ -58,8 +59,10 @@ Sources: the frozen definitions (docs/lab/engineering/rounds/round6/contracts/th
 - **Decision**: `TimeMap::tickToBar` of the composition; tick stays primary. For 4/4 480-PPQ note lists the values
   equal definitions section 2.
 
-## R8. Key and chord map from a song
+## R8. Key, chord map and role order from a song (red-team M1)
 
-- **Decision**: key from `Composition::key` (major; minor family -> minor; other scales -> no key, `no_key`); chord map
-  from `ChordEvent::roman` in the definitions vocabulary, else `unknown`. Sevenths: root + 10 (V7, ii7, viih7, iih7),
-  root + 9 (viio7).
+- **Decision**: role order by pitch register (median pitch, highest first; drums excluded) unless an explicit track
+  order is given; key per tick from `Composition::key` and `keyChanges` (`keyDeclared` false or a non-major/minor scale
+  -> no key); romans derived from chord root and pitch classes by a declared quality table, because the R6-004 songs
+  write chord symbols and the MGL harmony compiler sets `roman` only for roman input; a boundary across a key change is
+  `key_change`.
