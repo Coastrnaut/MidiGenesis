@@ -9,6 +9,7 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
@@ -20,6 +21,8 @@
 #include <vector>
 
 #include "midigenesis/analysis/development_detector.h"
+#include "midigenesis/analysis/diversity.h"
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/motif_search.h"
 #include "midigenesis/analysis/transform_suite.h"
 #include "midigenesis/core/json.h"
@@ -203,6 +206,9 @@ MG_TEST_MAIN_ARGS(r6_inner_voice_motif_check, int argc, char** argv) {
     std::sort(files.begin(), files.end());
     CHECK(files.size() == 24);
     int inner = 0, innerFound = 0, negatives = 0, equalReports = 0;
+    double currentSeconds = 0.0, allVoicesSeconds = 0.0;  // FR-011 budget
+    using Clock = std::chrono::steady_clock;
+    auto seconds = [](Clock::time_point a, Clock::time_point b) { return std::chrono::duration<double>(b - a).count(); };
     for (const auto& f : files) {
         const auto set = Json::parse(readFile(f));
         CHECK_MSG(set.ok(), f.string());
@@ -211,6 +217,23 @@ MG_TEST_MAIN_ARGS(r6_inner_voice_motif_check, int argc, char** argv) {
         const auto input = compileSong(fixtures.parent_path().parent_path() / S["song_file"].asString());
         CHECK_MSG(input.has_value(), songId);
         CHECK_MSG(compositionSha256(*input) == S["input_sha256"].asString(), songId);
+        {  // FR-011: all-voices analysis vs the current analysis (full metric registry run) of the input song
+            std::vector<Note> m0;
+            for (const auto& L : S["plantings"].asArray())
+                if (!L.contains("status") && m0.empty())
+                    for (const auto& n : L["source"]["notes"].asArray())
+                        m0.push_back(mk(n["start"].asInt(), n["duration"].asInt(), static_cast<int>(n["pitch"].asInt())));
+            CHECK_MSG(!m0.empty(), songId);
+            const auto t0 = Clock::now();
+            const auto metrics = computeAllMetrics(*input);
+            const auto t1 = Clock::now();
+            const auto fpAll = invariantFingerprint(*input, 4, FingerprintVoices::All);
+            const auto searched = searchMotifAllVoices(*input, m0);
+            const auto t2 = Clock::now();
+            CHECK_MSG(!metrics.empty() && searched.ok(), songId);
+            currentSeconds += seconds(t0, t1);
+            allVoicesSeconds += seconds(t1, t2);
+        }
         for (const auto& L : S["plantings"].asArray()) {
             if (L.contains("status")) continue;  // refused plantings
             const std::string tname = L["transform"].asString();
@@ -266,6 +289,11 @@ MG_TEST_MAIN_ARGS(r6_inner_voice_motif_check, int argc, char** argv) {
     std::printf("inner_voice plantings found: %d/%d\n", innerFound, inner);
     std::printf("negative control: 0 occurrences in %d deleted windows\n", negatives);
     std::printf("top1 of the MG-680 track equal to the MG-680 report: %d/%d plantings\n", equalReports, equalReports);
+    const double ratio = currentSeconds > 0 ? allVoicesSeconds / currentSeconds : 0.0;
+    std::printf("time on 24 songs: current analysis %.3f s, all-voices analysis %.3f s, ratio %.3f (budget 2.0)
+", currentSeconds,
+                allVoicesSeconds, ratio);
+    CHECK_MSG(ratio <= 2.0, "all-voices analysis exceeds 2x the current analysis time");
     CHECK(inner > 0);
     CHECK_MSG(innerFound == inner, std::to_string(inner - innerFound) + " inner-voice plantings missed");
     std::printf("r6_inner_voice_motif_check: OK\n");

@@ -31,6 +31,10 @@
 - [ ] T010 [US3] Implement the voice mode in src/analysis/diversity.cpp using `voiceLines` (top mode keeps the existing skyline path) and pass `options.voices` to every fingerprint in `analyzeBatchDiversity`
 - [ ] T011 [US3] In tests/core_standalone/r6_all_voices_fingerprint_check.cpp: voice split rules (duplicate pitch, varying counts, cap 8+8, monophonic single line), all mode superset of top mode, monophonic equality, shared-pad top < all similarity, batch similarity equals pairwise comparison in both modes, determinism
 
+## Phase 5b: Performance budget (FR-011)
+
+- [ ] T014 [US1] In tests/core_standalone/r6_inner_voice_motif_check.cpp time the full metric registry run and the all-voices analysis (all-voices fingerprint + search) on the 24 golden input songs; print the ratio; fail above 2.0
+
 ## Phase 6: Polish
 
 - [ ] T012 Build Release (Ninja agent preset), run the two checks plus `core.r6_development_detector` and the diversity/variant-ranking tests

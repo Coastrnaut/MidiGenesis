@@ -13,7 +13,7 @@ merges and de-duplicates the occurrences and writes the report `midigenesis.r6.m
 ([contracts/motif-search-report.md](contracts/motif-search-report.md)). The MG-270 fingerprint
 (`src/analysis/diversity.cpp`) gains a voice mode (`top` default, unchanged; `all` uses the same voice-split rule), and
 batch diversity takes the same mode, so near-duplicate similarity is computed from exactly those fingerprints. Two
-Qt-free CTest checks: `core.r6_inner_voice_motif` and `core.r6_all_voices_fingerprint`. No CLI, MCP or Qt change.
+Qt-free CTest checks: `core.r6_inner_voice_motif` and `core.r6_all_voices_fingerprint`. No CLI, MCP or Qt change. Default (R6-019 Q2 "all voices on; top-only selectable"): the search always covers all voices and new consumers pass `all`; existing pinned fingerprint consumers keep `top`, the signature default (spec Clarifications).
 
 ## Technical Context
 
@@ -29,7 +29,7 @@ Qt-free CTest checks: `core.r6_inner_voice_motif` and `core.r6_all_voices_finger
 
 **Project Type**: library (mg_core analysis) plus two test programs
 
-**Performance Goals**: each check under 120 s in Release (about 670 plantings; the search runs the detector once per voice line)
+**Performance Goals**: each check under 120 s in Release (about 670 plantings; the search runs the detector once per voice line); FR-011 budget: all-voices analysis of a song (all-voices fingerprint + search) at most 2x its full metric registry run, summed over the 24 golden songs, measured and asserted in `core.r6_inner_voice_motif`
 
 **Constraints**: Qt-free, offline, deterministic (integer tick arithmetic for matching and locations; the fingerprint keeps its existing log2 rhythm class)
 

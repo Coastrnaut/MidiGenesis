@@ -15,7 +15,8 @@
 ### Session 2026-12-05
 
 - Q: How are the voices of one track separated? → A: By pitch rank per onset (top1..top8 and bottom1..bottom8, identical lines listed once); no stream-segregation model (FR-001). Lead decision, reversible.
-- Q: Does all-voices mode replace the default top-voice behaviour of fingerprints and batch diversity? → A: No. `top` stays the default and unchanged; `all` is opt-in (FR-006..FR-008).
+- Q: Which mode is the default? → A: The R6-019 answer is "all voices on; top-only selectable". The new motif search always covers all voices, and the new consumers of the one detector library (MG-703, MG-743, MG-746, MG-764) call the fingerprint with `all`. The existing pinned consumers (variant ranking diversity, diversity search, the MG-270 metric tool) keep top-only, because the R6-019 plan allows existing values to change only where documented and versioned; the fingerprint function's signature default therefore stays `top` and `all` is passed explicitly (FR-006..FR-008). Switching an existing consumer is a later, versioned change. Lead decision, reversible.
+- Q: What is the performance budget? → A: The R6-019 answer: at most 2x the current analysis time on fixtures, measured. Measured on the 24 golden input songs as the all-voices analysis of a song (all-voices fingerprint plus all-voices motif search) against the song's current analysis (the full metric registry run); the check prints the ratio and fails above 2.0 (FR-011).
 - Q: Does this feature add a CLI or MCP command or contact a provider? → A: No command (MG-720 and MG-703 expose it later); offline only, zero outbound connections, 0 USD (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -91,6 +92,7 @@ A person measuring near-duplicates in a batch (MG-270 batch diversity, later the
 - **FR-007**: In `top` mode the fingerprint MUST be identical (units, occurrences, note ids) to the pre-feature rule for every song.
 - **FR-008**: Batch diversity (near-duplicate similarity, duplicate rate, nearest neighbour, coverage) MUST accept the same voice mode (default `top`, unchanged) and compute every comparison from the fingerprints the fingerprint function returns in that mode; no second fingerprint rule exists.
 - **FR-009**: The motif search and the fingerprints MUST stay Qt-free, offline and deterministic, use integer tick arithmetic for locations and contact no provider.
+- **FR-011**: On the 24 golden input songs, the summed time of the all-voices analysis (all-voices fingerprint plus all-voices motif search with the song's first planted source motif) MUST be at most 2.0 times the summed time of the full metric registry run on the same songs; the check `core.r6_inner_voice_motif` prints the measured ratio.
 - **FR-010**: The Qt-free check `core.r6_inner_voice_motif` MUST cover User Stories 1 and 2 (hand-built inner and bottom voice plantings, every inner-voice planting of the golden planted set, negative controls, top-voice equality on every planting, determinism, refusals); the Qt-free check `core.r6_all_voices_fingerprint` MUST cover FR-001, FR-006..FR-008 (voice split, top mode equal to a frozen copy of the pre-feature rule on the 24 planted-set input songs, all mode superset of top mode, monophonic equality, shared-accompaniment similarity, batch equality, determinism).
 
 ### Key Entities
@@ -107,6 +109,7 @@ A person measuring near-duplicates in a batch (MG-270 batch diversity, later the
 - **SC-002**: The hand-built middle-voice and bottom-voice plantings are found with the right type and voice in 2 of 2 cases, while the top-voice detector finds 0 of 2.
 - **SC-003**: On 100% of golden plantings the `top1` occurrences of the detector's track equal the MG-680 report; on 100% of the 24 input songs the default fingerprint equals the pre-feature rule.
 - **SC-004**: Two runs of the same search or fingerprint give byte-identical reports.
+- **SC-006**: The measured all-voices analysis time ratio is at most 2.0 (FR-011).
 - **SC-005**: Both named checks pass in the Release suite and in the Qt-free core build.
 
 ## Assumptions
