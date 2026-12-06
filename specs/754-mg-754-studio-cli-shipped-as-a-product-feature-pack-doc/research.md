@@ -30,7 +30,9 @@
 
 - Decision: the rendering uses only catalog content in table order; no timestamps, paths, timings or host values
   beyond the catalog's own `host.program`; LF line endings; written in binary.
-- Deterministic check: two help calls, two renders, byte-equal, and equal to the committed file (else `stale`).
+- Deterministic check: two help calls, two renders, byte-equal, and equal to the committed file (else `stale`). The
+  committed file is compared after turning CRLF into LF, since checkouts with core.autocrlf write CRLF (the repository
+  stores LF).
 
 ## R5. Without the program
 
