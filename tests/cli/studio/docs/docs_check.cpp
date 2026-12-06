@@ -350,14 +350,16 @@ const Json* atPath(const Json& root, const std::string& path) {
     return cur;
 }
 
-int modeCookbook(const std::string& wsExe, const fs::path& root, const fs::path& work, const fs::path& transcriptFile) {
+int modeCookbook(const std::string& wsArg, const fs::path& root, const fs::path& work, const fs::path& transcriptFile) {
     std::error_code ec;
-    if (wsExe == "none" || !fs::exists(wsExe, ec)) {
+    if (wsArg == "none" || !fs::exists(mg::pathFromUtf8(wsArg), ec)) {
         std::printf("skip: midigenesis_ws is not built in this configuration (Qt-free core build)\n");
         std::printf("r6_cli_docs_check: OK cookbook\n");
         return 0;
     }
     const auto recipes = parseCookbook(readFile(root / kCookbook));
+    // Each line runs with its recipe's folder as the working directory, so the program path must not be relative.
+    const std::string wsExe = mg::pathToUtf8(fs::absolute(mg::pathFromUtf8(wsArg), ec));
     const std::string songs = mg::pathToUtf8(fs::absolute(root / "tests/fixtures/r6/main/songs"));
     const std::string mocks = mg::pathToUtf8(fs::absolute(root / "tests/cli/studio/provider/fixtures"));
     std::ostringstream t;
