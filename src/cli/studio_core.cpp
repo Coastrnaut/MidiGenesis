@@ -97,6 +97,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.role.provider_required", kExitRefused},      // MG-688
         {"studio.role.tool_refused", kExitRefused},           // MG-688
         {"studio.proposals.not_staged", kExitRefused},        // MG-688
+        {"studio.critique.provider_required", kExitRefused},  // MG-731
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
@@ -120,7 +121,8 @@ int exitCodeFor(std::string_view codeView) {
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
             code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
             code == "studio.song.exists" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
-            code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged")
+            code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged" ||
+            code == "studio.critique.provider_required")
             return kExitRefused;
         if (code == "studio.song.plan") return kExitValidation;  // MG-696
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
@@ -607,6 +609,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 params["max_turns"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("max-turns"));
             }
             if (p.has("events")) params["events"] = true;
+            if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));

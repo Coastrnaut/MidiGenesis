@@ -264,6 +264,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.role.provider_required | 7 |
 | studio.role.tool_refused | 7 |
 | studio.proposals.not_staged | 7 |
+| studio.critique.provider_required | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |

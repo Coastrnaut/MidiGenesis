@@ -1,0 +1,289 @@
+// Critique commands (MG-731, R6-209): studio critique run|list|show. Contract:
+// specs/731-mg-731-critique-commands/contracts/studio-critique.md.
+// `critique run` runs the existing MG-216 independent critic on the score of the addressed revision with the studio's
+// input (score only: the input of the reviewer dashboard and the MG-374 citation check) and the critic's default
+// options, so its report equals the studio's critique of that revision and is byte-identical across runs. With
+// `--critic role` the in-process mock or replay provider selected with --provider (MG-685) is passed as the role
+// context: the critic's existing commentary request adds a short commentary (dropped when it claims listening); the
+// findings stay the offline measured ones. Offline is the default: a role critic without a provider is refused
+// (studio.critique.provider_required, 7), never silently. A provider failure exits 10 and is never resent or switched.
+// Nothing is committed: every non-dry-run critique is one workspace event `studio.critique.recorded` (payload schema
+// mg.studio.critique/1; a role critique has state `staged`). Records hold ids, hashes, labels, thresholds and the
+// report; never transcripts, prompts or credentials. Later verbs of the group (check, counterfactual, consistency)
+// are registered by other features in their own files. Qt-free, network-free.
+#include <string>
+#include <vector>
+
+#include "studio_core.h"
+#include "studio_provider.h"
+
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/role.h"
+#include "midigenesis/workspace/utc_time.h"
+
+namespace mg::studio {
+
+namespace {
+
+using R = Result<Json>;
+
+constexpr const char* kCritiqueSchema = "mg.studio.critique/1";
+constexpr const char* kCritiqueEvent = "studio.critique.recorded";
+constexpr const char* kBasis = "diagnostic, not quality";
+constexpr std::size_t kMaxEventsScanned = 100000;
+
+std::string str(const Json& j, const char* k) { return j[k].isString() ? j[k].asString() : std::string(); }
+
+std::string argWord(const Json& params, std::size_t i) {
+    const Json& a = params["args"];
+    if (!a.isArray() || a.size() <= i || !a.asArray()[i].isString()) return {};
+    return a.asArray()[i].asString();
+}
+
+Json thresholdsJson(const orch::CriticOptions& o, const orch::CriticReport& r) {
+    Json t = Json::object();
+    t["flag_threshold"] = Json(o.flagThreshold);
+    t["max_findings"] = Json(static_cast<std::uint64_t>(o.maxFindings));
+    Json m = Json::array();
+    for (const auto& id : r.metrics) m.push(id);
+    t["metrics"] = m;
+    return t;
+}
+
+// The provider-failure code of a commentary the critic could not get (askProvider's reason text), or empty when the
+// commentary was simply not used (an answer-content reason such as a listening claim).
+std::string providerFailureCode(const orch::Provenance& p) {
+    const std::string& why = p.fallbackReason;
+    const std::string prefix = "provider failed: ";
+    if (why.rfind(prefix, 0) == 0) {
+        std::string kind = why.substr(prefix.size());
+        kind = kind.substr(0, kind.find(' '));
+        return "studio.provider." + (kind.empty() ? std::string("failed") : kind);
+    }
+    if (why.rfind("cancelled in flight", 0) == 0) return "studio.provider.cancelled";
+    return {};
+}
+
+Result<std::vector<Json>> loadCritiques(ws::WorkspaceService& service) {
+    using RV = Result<std::vector<Json>>;
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    auto evs = rd.value()->events(kMaxEventsScanned);  // newest first
+    if (!evs.ok()) return evs.error();
+    std::vector<Json> out;
+    for (auto it = evs.value().rbegin(); it != evs.value().rend(); ++it) {  // oldest first
+        if (it->kind != kCritiqueEvent) continue;
+        auto j = Json::parse(it->payload);
+        if (!j.ok() || !j.value().isObject() || str(j.value(), "schema") != kCritiqueSchema || str(j.value(), "id").empty()) continue;
+        out.push_back(j.value());
+    }
+    return RV(std::move(out));
+}
+
+// ---------------- run ----------------
+R cmdCritiqueRun(Invocation& inv) {
+    const std::string critic = inv.params["critic"].isString() ? inv.params["critic"].asString() : std::string("independent");
+    if (critic != "independent" && critic != "role")
+        return R::fail("studio.usage.critic", "--critic must be independent or role (got '" + critic + "')");
+    const std::string providerSpec = str(inv.params, "provider");
+    const bool roleGiven = inv.params["role"].isString();
+    if (critic == "independent" && (!providerSpec.empty() || roleGiven))
+        return R::fail("studio.usage.critic", "the independent critic never consults a provider or a role; use --critic role with --provider and --role");
+    std::string role = orch::kIndependentCriticRole;
+    if (critic == "role" && roleGiven) {
+        role = inv.params["role"].asString();
+        if (!orch::findRoleProfile(role))
+            return R::fail("studio.usage.role", "unknown role '" + role + "'; list the 20 roles with: studio role list");
+    }
+
+    // The addressed revision: --revision, else the head of --branch (default main).
+    auto snap = inv.params["revision"].isString() ? inv.service.snapshotAt(inv.params["revision"].asString()) : inv.service.snapshot(inv.branch());
+    if (!snap.ok()) {
+        if (inv.params["revision"].isString() && (snap.error().code.rfind("ws.id.", 0) == 0 || snap.error().code == "ws.service.revision"))
+            return R::fail("ws.service.revision", "no revision '" + inv.params["revision"].asString() + "' in this song (" + snap.error().message + ")");
+        return snap.error();
+    }
+
+    ResolvedProvider provider;
+    if (critic == "role") {
+        if (providerSpec.empty() || providerSpec == "offline")
+            return R::fail("studio.critique.provider_required",
+                           "a role critic needs a provider and offline is the default: name the in-process mock or a recorded replay with --provider "
+                           "mock:<script> or --provider replay:<audit>; nothing was sent or recorded");
+        auto resolved = resolveProvider(providerSpec);
+        if (!resolved.ok()) return resolved.error();
+        provider = std::move(resolved).take();
+        if (!provider.provider)
+            return R::fail("studio.critique.provider_required", "the offline provider cannot run a role critic; nothing was sent or recorded");
+    }
+
+    const auto headBefore = inv.service.snapshot("main");
+    orch::CriticInput input;
+    input.score = snap->envelope.score;  // the studio's input: score only, no constraints, no context
+    const orch::CriticOptions options;   // the critic's defaults (flag threshold 0.15, at most 64 findings)
+    orch::RoleContext ctx;
+    if (critic == "role" && !inv.dryRun) {
+        ctx.provider = provider.provider.get();
+        ctx.model = kDefaultRequestModel;
+    }
+    const orch::CriticReport report = orch::critique(input, options, ctx);  // at most one commentary call (budget maxCalls 1)
+
+    Json prov = Json::object();
+    prov["source"] = critic == "role" ? (inv.dryRun ? std::string("offline") : provider.providerClass) : std::string("offline");
+    prov["provider_class"] = critic == "role" ? provider.providerClass : std::string("offline");
+    prov["is_mock"] = critic == "role";
+    prov["live"] = false;
+    prov["cost_usd"] = Json(0);
+    prov["calls"] = Json(static_cast<std::int64_t>(report.provenance.calls));
+    prov["fallback_reason"] = report.provenance.fallbackReason;
+
+    Json out = Json::object();
+    out["id"] = "";
+    out["critic"] = critic;
+    out["role"] = role;
+    out["revision"] = snap->revision.id.str();
+    out["content_hash"] = snap->revision.envelopeHash;
+    out["state"] = critic == "role" ? "staged" : "recorded";
+    out["basis"] = kBasis;
+    out["thresholds"] = thresholdsJson(options, report);
+    out["findings"] = Json(static_cast<std::uint64_t>(report.findings.size()));
+    out["report"] = orch::criticReportToJson(report);
+    out["provenance"] = prov;
+
+    if (critic == "role" && !inv.dryRun) {
+        if (const std::string code = providerFailureCode(report.provenance); !code.empty()) {
+            out["recorded"] = false;
+            inv.errorResult = out;
+            return R::fail(code, "the provider call failed (" + report.provenance.fallbackReason +
+                                     "); it is not retried, resent or sent to another provider; nothing was recorded");
+        }
+    }
+
+    if (!inv.dryRun) {
+        const ws::UtcTime at = inv.now ? inv.now() : ws::utcNow();
+        ws::IdGenerator fallback;
+        ws::IdGenerator& ids = inv.ids ? *inv.ids : fallback;
+        auto eid = ids.next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        out["id"] = eid.value().str();
+        Json payload = out;
+        payload["schema"] = kCritiqueSchema;
+        payload["at"] = ws::formatUtc(at);
+        auto tx = inv.service.store().write();
+        if (!tx.ok()) return tx.error();
+        auto& w = *tx.value();
+        if (auto s = w.appendEvent(ws::EventRecord{eid.value(), kCritiqueEvent, snap->revision.id.str(), payload.dump(), at}); !s.ok()) return s.error();
+        if (auto s = w.commit(); !s.ok()) return s.error();
+        out["at"] = payload["at"];
+    }
+    out["recorded"] = !inv.dryRun;
+    const auto headAfter = inv.service.snapshot("main");
+    if (headAfter.ok()) out["main_head"] = headAfter->revision.id.str();
+    out["main_unchanged"] = headBefore.ok() && headAfter.ok() && headBefore->revision.id == headAfter->revision.id;
+    return out;
+}
+
+// ---------------- list / show ----------------
+R cmdCritiqueList(Invocation& inv) {
+    const std::string critic = str(inv.params, "critic");
+    if (!critic.empty() && critic != "independent" && critic != "role")
+        return R::fail("studio.usage.critic", "--critic must be independent or role (got '" + critic + "')");
+    auto all = loadCritiques(inv.service);
+    if (!all.ok()) return all.error();
+    Json list = Json::array();
+    for (const auto& c : all.value()) {
+        if (!critic.empty() && str(c, "critic") != critic) continue;
+        Json o = Json::object();
+        for (const char* k : {"id", "critic", "role", "revision", "state", "findings", "at"}) o[k] = c[k];
+        list.push(o);
+    }
+    Json out = Json::object();
+    out["count"] = Json(static_cast<std::uint64_t>(list.size()));
+    out["critiques"] = list;
+    return out;
+}
+
+R cmdCritiqueShow(Invocation& inv) {
+    const std::string id = argWord(inv.params, 0);
+    auto all = loadCritiques(inv.service);
+    if (!all.ok()) return all.error();
+    for (const auto& c : all.value())
+        if (str(c, "id") == id) return c;
+    return R::fail("studio.usage.critique", "no critique '" + id + "' in this song; list them with: studio critique list");
+}
+
+Json schemaOf(const std::string& text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+std::string closed(const std::string& props, const char* required = nullptr) {
+    std::string s = R"J({"type": "object", "additionalProperties": false, )J";
+    if (required) s += std::string(R"J("required": [)J") + required + "], ";
+    return s + R"J("properties": {)J" + props + "}}";
+}
+
+CommandRow row(std::string name, std::string summary, std::vector<int> codes, Handler h, const std::string& params, const std::string& output,
+               std::vector<std::string> outcomes, std::vector<CatalogExample> examples) {
+    CommandRow r;
+    r.name = std::move(name);
+    r.summary = std::move(summary);
+    r.exitCodes = std::move(codes);
+    r.handler = std::move(h);
+    r.catalog.params = schemaOf(params);
+    r.catalog.output = schemaOf(output);
+    r.catalog.sideEffect = "read";
+    r.catalog.outcomes = std::move(outcomes);
+    r.catalog.baseRevision = "none";
+    r.catalog.examples = std::move(examples);
+    return r;
+}
+
+constexpr const char* kCriticProp =
+    R"J("critic": {"type": "string", "enum": ["independent", "role"], "description": "independent (default, offline) or role (mock or replay provider)"})J";
+
+constexpr const char* kRecord =
+    R"J({"type": "object", "required": ["id", "critic", "role", "revision", "content_hash", "state", "basis", "thresholds", "findings", "report", "provenance"],
+        "properties": {"id": {"type": "string"}, "critic": {"type": "string", "enum": ["independent", "role"]}, "role": {"type": "string"},
+        "revision": {"type": "string"}, "content_hash": {"type": "string"}, "state": {"type": "string", "enum": ["recorded", "staged"]},
+        "basis": {"type": "string"}, "thresholds": {"type": "object", "required": ["flag_threshold", "max_findings", "metrics"],
+        "properties": {"flag_threshold": {"type": "number"}, "max_findings": {"type": "integer"}, "metrics": {"type": "array", "items": {"type": "string"}}}},
+        "findings": {"type": "integer"}, "report": {"type": "object"}, "provenance": {"type": "object"}, "at": {"type": "string"},
+        "schema": {"type": "string"}, "recorded": {"type": "boolean"}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"}}})J";
+
+}  // namespace
+
+void addCritiqueCommands(Registry& r) {
+    auto run = row(
+        "critique run",
+        "the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay "
+        "provider (a staged critique); diagnostic, not quality; never commits",
+        {0, 1, 2, 3, 4, 5, 7, 10}, cmdCritiqueRun,
+        closed(std::string(kCriticProp) +
+               R"J(, "branch": {"type": "string", "minLength": 1, "maxLength": 128}, "revision": {"type": "string", "minLength": 1, "maxLength": 256},
+               "role": {"type": "string", "minLength": 1, "maxLength": 64, "description": "role critic: one of the 20 role ids (default independent_critic)"},
+               "provider": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "role critic: mock:<mock script> or replay:<session audit>"})J"),
+        kRecord, {},
+        {{{"studio", "critique", "run", "--input", "{song}", "--json"}, 0, "the independent critic's report of the head of main"},
+         {{"studio", "critique", "run", "--critic", "role", "--input", "{song}", "--json"}, 7,
+          "a role critic without --provider is refused (offline default, studio.critique.provider_required)"}});
+    run.catalog.sideEffect = "write";            // one critique record event (never a revision)
+    run.writes = [](const Json&) { return true; };
+    r.add(std::move(run));
+    auto list = row("critique list", "the critiques recorded in the song, oldest first (--critic independent|role filters)", {0, 1, 2, 3, 4}, cmdCritiqueList,
+                    closed(kCriticProp),
+                    R"J({"type": "object", "required": ["count", "critiques"], "properties": {"count": {"type": "integer"}, "critiques": {"type": "array",
+                        "items": {"type": "object", "required": ["id", "critic", "role", "revision", "state", "findings"], "properties": {"id": {"type": "string"},
+                        "critic": {"type": "string"}, "role": {"type": "string"}, "revision": {"type": "string"}, "state": {"type": "string"},
+                        "findings": {"type": "integer"}, "at": {"type": "string"}}}}}})J",
+                    {}, {{{"studio", "critique", "list", "--input", "{song}", "--json"}, 0, "no critiques in a fresh song"}});
+    r.add(std::move(list));
+    auto show = row("critique show", "one recorded critique by id, with its report", {0, 1, 2, 3, 4}, cmdCritiqueShow,
+                    closed(R"J("args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 64},
+                           "description": "the critique id (studio critique list)"})J",
+                           "\"args\""),
+                    kRecord, {}, {{{"studio", "critique", "show", "evt_unknown", "--input", "{song}", "--json"}, 2, "an unknown id is a usage error (studio.usage.critique)"}});
+    r.add(std::move(show));
+}
+
+}  // namespace mg::studio

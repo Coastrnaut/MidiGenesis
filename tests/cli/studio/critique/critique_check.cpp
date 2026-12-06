@@ -1,0 +1,423 @@
+// MG-731 (R6-209): critique commands. Qt-free checks; the independent critic offline and the in-process mock provider
+// only for the role critic (labelled mock, never a real model), 0 outbound connections, 0 USD.
+//   r6_studio_critique_check run <scratch dir>                                    core.r6_studio_critique_run
+//   r6_studio_critique_check cli <midigenesis_ws|none> <work dir> <transcript>    cli.r6_studio_critique
+// Prints "r6_studio_critique_check: OK <mode>" on success; mode cli prints "skip: ..." first when midigenesis_ws is absent.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+#include "studio_core.h"
+
+namespace fs = std::filesystem;
+using mg::Json;
+namespace st = mg::studio;
+namespace ws = mg::ws;
+
+namespace {
+
+int g_failures = 0;
+#define EXPECT(cond, what)                                                                    \
+    do {                                                                                      \
+        if (!(cond)) {                                                                        \
+            ++g_failures;                                                                     \
+            std::printf("FAIL %s (%s:%d)\n", std::string(what).c_str(), __FILE__, __LINE__); \
+        }                                                                                     \
+    } while (0)
+
+void writeFile(const fs::path& p, const std::string& s) {
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+// Eight bars of melody and bass with a few deliberate outliers, so the critic has something to localize.
+mg::Composition seed(int variant = 0) {
+    mg::Composition c;
+    c.title = "Critique check";
+    mg::Track mel;
+    mel.id = c.allocateId();
+    mel.name = "Melody";
+    mel.role = mg::TrackRole::Melody;
+    mg::Track bass;
+    bass.id = c.allocateId();
+    bass.name = "Bass";
+    bass.role = mg::TrackRole::Bass;
+    for (int bar = 0; bar < 8; ++bar) {
+        for (int i = 0; i < 4; ++i) {
+            mg::Note n;
+            n.id = c.allocateId();
+            n.start = bar * 1920 + i * 480;
+            n.duration = 480;
+            n.pitch = 64 + ((bar * 3 + i * 2) % 7) + (bar == 5 ? 14 : 0) + variant;
+            n.velocity = bar == 6 ? 120 : 80;
+            mel.notes.push_back(n);
+        }
+        mg::Note b;
+        b.id = c.allocateId();
+        b.start = bar * 1920;
+        b.duration = 1920;
+        b.pitch = 40 + (bar % 4) * 2;
+        bass.notes.push_back(b);
+    }
+    c.tracks.push_back(mel);
+    c.tracks.push_back(bass);
+    return c;
+}
+
+// An mg.mock_script v1 file with one authored reply (a JSON commentary) and an optional fault on call 1.
+fs::path mockScript(const fs::path& file, const std::string& commentary, const std::string& faultOnFirstCall = {}) {
+    Json reply = Json::object();
+    Json body = Json::object();
+    body["commentary"] = commentary;
+    reply["text"] = body.dump();
+    reply["stop_reason"] = "end_turn";
+    Json rs = Json::array();
+    rs.push(reply);
+    Json authored = Json::object();
+    authored["format"] = "mg.authored_replies";
+    authored["version"] = 1;
+    authored["replies"] = rs;
+    Json d = Json::object();
+    d["format"] = "mg.mock_script";
+    d["version"] = 1;
+    d["name"] = "critique-check";
+    d["replies"] = authored;
+    if (!faultOnFirstCall.empty()) {
+        Json f = Json::object();
+        f["call"] = 1;
+        f["fault"] = faultOnFirstCall;
+        Json fs_ = Json::array();
+        fs_.push(f);
+        Json sched = Json::object();
+        sched["format"] = "mg.fault_schedule";
+        sched["version"] = 1;
+        sched["id"] = "critique-check-fault";
+        sched["faults"] = fs_;
+        d["faults"] = sched;
+    }
+    writeFile(file, d.dump());
+    return file;
+}
+
+// ---------------- in-process host ----------------
+struct Projects {
+    std::map<std::string, std::shared_ptr<ws::MemoryWorkspaceStore>> stores;
+};
+
+st::Host testHost(const std::shared_ptr<Projects>& projects) {
+    st::Host h;
+    h.program = "r6_studio_critique_check";
+    h.openProject = [projects](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
+        auto it = projects->stores.find(dir);
+        if (it == projects->stores.end()) return mg::Result<st::ProjectAccess>::fail("ws.cli.not_found", "no such test project");
+        st::ProjectAccess a;
+        a.store = it->second;
+        return a;
+    };
+    return h;
+}
+
+struct RunOut {
+    int code = -1;
+    std::string out, err;
+    Json env;
+    bool parsed = false;
+    std::string errCode() const { return env["error"]["code"].asString(); }
+    const Json& result() const { return env["result"]; }
+};
+
+RunOut runStudio(std::vector<std::string> args, const st::Host& host) {
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    args.push_back("--json");
+    r.code = st::run(args, host, out, err, in);
+    r.out = out.str();
+    r.err = err.str();
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+std::string describe(const RunOut& r) { return "exit " + std::to_string(r.code) + " " + r.out.substr(0, 700) + " " + r.err.substr(0, 300); }
+
+struct Song {
+    std::shared_ptr<Projects> projects = std::make_shared<Projects>();
+    std::shared_ptr<ws::MemoryWorkspaceStore> store = std::make_shared<ws::MemoryWorkspaceStore>();
+    st::Host host;
+    Song() {
+        auto svc = ws::WorkspaceService::create(*store, "Critique check").value();
+        commit(seed(0), "seed");
+        projects->stores["p"] = store;
+        host = testHost(projects);
+    }
+    ws::WorkspaceService service() { return ws::WorkspaceService::open(*store).value(); }
+    ws::Snapshot head() { return service().snapshot("main").value(); }
+    void commit(const mg::Composition& c, const std::string& why) {
+        auto svc = service();
+        auto snap = svc.snapshot("main").value();
+        ws::ChangeRequest req{"main", snap.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::ManualEdit, why, "song", {}};
+        if (!svc.commit(req, ws::Actor::user()).ok()) std::printf("FAIL commit %s\n", why.c_str());
+    }
+};
+
+// The studio's critique of a score: the independent critic on the score only, default options.
+std::string studioReport(const mg::Composition& score) {
+    mg::orch::CriticInput in;
+    in.score = score;
+    return mg::orch::criticReportToJson(mg::orch::critique(in)).dump();
+}
+
+// ---------------- mode run ----------------
+int modeRun(const fs::path& dir) {
+    Song song;
+    const auto first = song.head();
+    song.commit(seed(1), "second version");
+    const auto second = song.head();
+
+    // US1: the independent critic on the head.
+    RunOut a = runStudio({"studio", "critique", "run", "--project", "p", "--seed", "7"}, song.host);
+    EXPECT(a.code == 0, "critique run exits 0 " + describe(a));
+    const Json& ra = a.result();
+    EXPECT(ra["critic"].asString() == "independent" && ra["state"].asString() == "recorded" && ra["recorded"].asBool(), "independent, recorded");
+    EXPECT(ra["basis"].asString() == "diagnostic, not quality", "basis");
+    EXPECT(ra["revision"].asString() == second.revision.id.str() && ra["content_hash"].asString() == second.revision.envelopeHash, "the head's revision");
+    EXPECT(ra["thresholds"]["flag_threshold"].asDouble() == 0.15 && ra["thresholds"]["max_findings"].asInt() == 64 &&
+               ra["thresholds"]["metrics"].size() > 0,
+           "thresholds reported");
+    EXPECT(ra["provenance"]["source"].asString() == "offline" && ra["provenance"]["calls"].asInt() == 0, "offline, no provider call");
+    EXPECT(ra["report"].dump() == studioReport(second.envelope.score), "the report equals the studio's critique of the revision");
+    EXPECT(ra["findings"].asInt() == static_cast<std::int64_t>(ra["report"]["findings"].size()), "finding count");
+    EXPECT(ra["main_unchanged"].asBool() && song.head().revision.id == second.revision.id, "nothing committed");
+    RunOut b = runStudio({"studio", "critique", "run", "--project", "p"}, song.host);
+    EXPECT(b.code == 0 && b.result()["report"].dump() == ra["report"].dump(), "two runs give byte-identical reports");
+    EXPECT(b.result()["id"].asString() != ra["id"].asString(), "two records with distinct ids");
+
+    // --revision of an older revision.
+    RunOut old = runStudio({"studio", "critique", "run", "--revision", first.revision.id.str(), "--project", "p", "--dry-run"}, song.host);
+    EXPECT(old.code == 0 && old.result()["revision"].asString() == first.revision.id.str() &&
+               old.result()["report"].dump() == studioReport(first.envelope.score) && !old.result()["recorded"].asBool(),
+           "the older revision's critique, dry run not recorded " + describe(old));
+    EXPECT(old.result()["report"].dump() != ra["report"].dump(), "the two revisions' reports differ");
+    RunOut bad = runStudio({"studio", "critique", "run", "--revision", "nonsense", "--project", "p"}, song.host);
+    EXPECT(bad.code == 2 && bad.errCode() == "ws.service.revision", "malformed revision exits 2 " + describe(bad));
+    bad = runStudio({"studio", "critique", "run", "--revision", "rev_00000000-0000-0000-0000-000000000000", "--project", "p"}, song.host);
+    EXPECT(bad.code == 2 && bad.errCode() == "ws.service.revision", "unknown revision exits 2 " + describe(bad));
+    bad = runStudio({"studio", "critique", "run", "--critic", "loud", "--project", "p"}, song.host);
+    EXPECT(bad.code == 2 && bad.errCode() == "studio.usage.critic", "unknown critic exits 2 " + describe(bad));
+    bad = runStudio({"studio", "critique", "run", "--provider", "mock:x.json", "--project", "p"}, song.host);
+    EXPECT(bad.code == 2 && bad.errCode() == "studio.usage.critic", "independent with --provider exits 2 " + describe(bad));
+    bad = runStudio({"studio", "critique", "run", "--role", "bass_specialist", "--project", "p"}, song.host);
+    EXPECT(bad.code == 2 && bad.errCode() == "studio.usage.critic", "independent with --role exits 2 " + describe(bad));
+
+    // An empty song: a check that ran (exit 0) with the critic's error in the report.
+    {
+        Song empty;
+        empty.commit(mg::Composition{}, "empty");
+        RunOut e = runStudio({"studio", "critique", "run", "--project", "p"}, empty.host);
+        EXPECT(e.code == 0 && e.result()["findings"].asInt() == 0, "an empty song exits 0 with 0 findings " + describe(e));
+        EXPECT(e.result()["report"].dump() == studioReport(empty.head().envelope.score), "empty-song report equals the studio's");
+    }
+
+    // US2: the role critic on the mock provider.
+    const auto before = song.head();
+    RunOut r = runStudio({"studio", "critique", "run", "--critic", "role", "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.critique.provider_required", "role critic without --provider exits 7 " + describe(r));
+    r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "offline", "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.critique.provider_required", "--provider offline exits 7 " + describe(r));
+    r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "local:qwen", "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.provider.unavailable_in_cli", "a local provider exits 7 " + describe(r));
+    r = runStudio({"studio", "critique", "run", "--critic", "role", "--role", "nosuch", "--provider", "offline", "--project", "p"}, song.host);
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.role", "an unknown role exits 2 " + describe(r));
+
+    auto script = mockScript(dir / "commentary.mock.json", "Bar 6 carries the loudest notes; the melody jumps up in bar 6.");
+    RunOut role = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "mock:" + script.generic_string(), "--project", "p"}, song.host);
+    EXPECT(role.code == 0, "mock role critic exits 0 " + describe(role));
+    const Json& rr = role.result();
+    EXPECT(rr["state"].asString() == "staged" && rr["critic"].asString() == "role" && rr["role"].asString() == "independent_critic", "staged role critique");
+    EXPECT(rr["provenance"]["provider_class"].asString() == "mock" && rr["provenance"]["is_mock"].asBool() && !rr["provenance"]["live"].asBool() &&
+               rr["provenance"]["cost_usd"].asDouble() == 0.0 && rr["provenance"]["calls"].asInt() == 1,
+           "labelled mock, 0 USD, one call");
+    EXPECT(rr["report"]["commentary"].asString().find("loudest") != std::string::npos, "the commentary is added");
+    {
+        Json withoutCommentary = rr["report"];
+        withoutCommentary["commentary"] = "";
+        EXPECT(withoutCommentary["findings"].dump() == ra["report"]["findings"].dump(), "the findings stay the offline measured ones");
+    }
+    EXPECT(rr["main_unchanged"].asBool() && song.head().revision.id == before.revision.id, "main unchanged by the role critic");
+
+    script = mockScript(dir / "listened.mock.json", "I listened to it and it sounds great by ear.");
+    RunOut heard = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "mock:" + script.generic_string(), "--project", "p"}, song.host);
+    EXPECT(heard.code == 0 && heard.result()["report"]["commentary"].asString().empty() &&
+               heard.result()["provenance"]["fallback_reason"].asString().find("listening") != std::string::npos,
+           "a listening claim drops the commentary with the reason " + describe(heard));
+
+    RunOut listed = runStudio({"studio", "critique", "list", "--project", "p"}, song.host);
+    const std::int64_t recordsBefore = listed.result()["count"].asInt();
+    script = mockScript(dir / "timeout.mock.json", "never delivered", "timeout");
+    RunOut failed = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "mock:" + script.generic_string(), "--project", "p"}, song.host);
+    EXPECT(failed.code == 10 && failed.errCode().rfind("studio.provider.", 0) == 0, "a provider failure exits 10 " + describe(failed));
+    EXPECT(failed.result()["provenance"]["calls"].asInt() == 1 && !failed.result()["recorded"].asBool(), "one call, not resent, nothing recorded");
+    listed = runStudio({"studio", "critique", "list", "--project", "p"}, song.host);
+    EXPECT(listed.result()["count"].asInt() == recordsBefore, "no record after the failure");
+
+    // US3: list and show.
+    listed = runStudio({"studio", "critique", "list", "--project", "p"}, song.host);
+    EXPECT(listed.code == 0 && listed.result()["count"].asInt() == 4, "four records (two independent, two role) " + describe(listed));
+    if (listed.result()["count"].asInt() == 4) {
+        EXPECT(listed.result()["critiques"].asArray()[0]["id"].asString() == ra["id"].asString(), "recording order");
+        EXPECT(listed.result()["critiques"].asArray()[2]["state"].asString() == "staged", "the role record is staged");
+    }
+    RunOut onlyRole = runStudio({"studio", "critique", "list", "--critic", "role", "--project", "p"}, song.host);
+    EXPECT(onlyRole.result()["count"].asInt() == 2, "--critic role filters");
+    RunOut shown = runStudio({"studio", "critique", "show", ra["id"].asString(), "--project", "p"}, song.host);
+    EXPECT(shown.code == 0 && shown.result()["report"].dump() == ra["report"].dump() && shown.result()["schema"].asString() == "mg.studio.critique/1",
+           "show returns the stored record " + describe(shown));
+    RunOut missing = runStudio({"studio", "critique", "show", "evt_nosuch", "--project", "p"}, song.host);
+    EXPECT(missing.code == 2 && missing.errCode() == "studio.usage.critique", "an unknown id exits 2 " + describe(missing));
+    if (g_failures) return 1;
+    std::printf("r6_studio_critique_check: OK run\n");
+    return 0;
+}
+
+// ---------------- mode cli (midigenesis_ws) ----------------
+std::string quoteArg(const std::string& s) {
+    std::string o = "\"";
+    for (char ch : s) {
+        if (ch == '"') o += "\\\"";
+        else o += ch;
+    }
+    return o + "\"";
+}
+
+struct Proc {
+    int exit = -1;
+    std::string out, err;
+    Json env;
+    bool parsed = false;
+};
+
+Proc runProc(const std::string& exe, const std::vector<std::string>& args, const fs::path& errFile) {
+    std::string cmd = quoteArg(exe);
+    for (const auto& a : args) cmd += " " + quoteArg(a);
+    Proc r;
+#ifdef _WIN32
+    FILE* p = _popen(("\"" + cmd + " 2>" + quoteArg(errFile.string()) + "\"").c_str(), "rb");
+#else
+    FILE* p = popen((cmd + " 2>" + quoteArg(errFile.string())).c_str(), "r");
+#endif
+    if (!p) return r;
+    char buf[8192];
+    std::size_t n;
+    while ((n = std::fread(buf, 1, sizeof buf, p)) > 0) r.out.append(buf, n);
+#ifdef _WIN32
+    r.exit = _pclose(p);
+#else
+    const int s = pclose(p);
+    r.exit = WIFEXITED(s) ? WEXITSTATUS(s) : -1;
+#endif
+    r.err = readFile(errFile);
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+int modeCli(const std::string& wsExe, const fs::path& work, const fs::path& transcriptFile) {
+    if (wsExe == "none" || !fs::exists(wsExe)) {
+        std::printf("skip: midigenesis_ws is not built in this configuration (Qt-free core build)\n");
+        std::printf("r6_studio_critique_check: OK cli\n");
+        return 0;
+    }
+    const fs::path project = work / "song";
+    const fs::path errFile = work / "stderr.txt";
+    std::ostringstream transcript;
+    transcript << "# cli.r6_studio_critique transcript (MG-731): command -> exit, ok, error code / critic, state, findings\n";
+    auto step = [&](const std::string& label, std::vector<std::string> args, int want, const std::string& wantCode = {}) {
+        args.push_back("--json");
+        const Proc r = runProc(wsExe, args, errFile);
+        const std::string code = r.env["error"]["code"].asString();
+        const Json& res = r.env["result"];
+        transcript << label << " -> exit " << r.exit << ", ok " << (r.env["ok"].asBool() ? "true" : "false") << ", "
+                   << (code.empty() ? res["critic"].asString() + " " + res["state"].asString() + " findings " + std::to_string(res["findings"].asInt()) : code)
+                   << "\n";
+        EXPECT(r.parsed && r.exit == want, label + ": exit " + std::to_string(r.exit) + " want " + std::to_string(want) + " " + r.out.substr(0, 400));
+        if (!wantCode.empty()) EXPECT(code == wantCode, label + ": code " + code + " want " + wantCode);
+        return r;
+    };
+    EXPECT(runProc(wsExe, {"create", project.generic_string(), "--title", "critique cli"}, errFile).exit == 0, "create the project");
+    const std::string pj = project.generic_string();
+    auto snap = step("snapshot", {"studio", "snapshot", "--project", pj}, 0);
+    const std::string head = snap.env["result"]["revision"].asString();
+    auto a = step("critique run", {"studio", "critique", "run", "--project", pj}, 0);
+    auto b = step("critique run again", {"studio", "critique", "run", "--project", pj}, 0);
+    EXPECT(a.env["result"]["report"].dump() == b.env["result"]["report"].dump(), "byte-identical reports across processes");
+    EXPECT(a.env["result"]["basis"].asString() == "diagnostic, not quality", "basis");
+    step("critique run --critic role without --provider", {"studio", "critique", "run", "--critic", "role", "--project", pj}, 7,
+         "studio.critique.provider_required");
+    const auto script = mockScript(work / "commentary.mock.json", "The song is empty; nothing is measured.");
+    auto role = step("critique run --critic role --provider mock",
+                     {"studio", "critique", "run", "--critic", "role", "--provider", "mock:" + script.generic_string(), "--project", pj}, 0);
+    EXPECT(role.env["result"]["state"].asString() == "staged" && role.env["result"]["provenance"]["provider_class"].asString() == "mock", "staged, mock");
+    auto list = step("critique list", {"studio", "critique", "list", "--project", pj}, 0);
+    EXPECT(list.env["result"]["count"].asInt() == 3, "three durable records");
+    auto shown = step("critique show", {"studio", "critique", "show", a.env["result"]["id"].asString(), "--project", pj}, 0);
+    EXPECT(shown.env["result"]["report"].dump() == a.env["result"]["report"].dump(), "the stored report equals the printed one");
+    step("critique show unknown", {"studio", "critique", "show", "evt_nosuch", "--project", pj}, 2, "studio.usage.critique");
+    auto after = step("snapshot after", {"studio", "snapshot", "--project", pj}, 0);
+    EXPECT(after.env["result"]["revision"].asString() == head, "main unchanged");
+    writeFile(transcriptFile, transcript.str());
+    if (g_failures) return 1;
+    std::printf("r6_studio_critique_check: OK cli\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_studio_critique_check, int argc, char** argv) {
+    const std::string mode = argc > 1 ? argv[1] : "";
+    std::error_code ec;
+    try {
+        if (mode == "run" && argc == 3) {
+            const fs::path dir = fs::path(argv[2]) / mode;
+            fs::remove_all(dir, ec);
+            fs::create_directories(dir, ec);
+            return modeRun(dir);
+        }
+        if (mode == "cli" && argc == 5) {
+            const fs::path work = argv[3];
+            fs::remove_all(work, ec);
+            fs::create_directories(work, ec);
+            return modeCli(argv[2], work, argv[4]);
+        }
+    } catch (const std::exception& e) {
+        std::printf("FAIL exception: %s\n", e.what());
+        return 1;
+    }
+    std::printf("usage: r6_studio_critique_check run <scratch> | cli <midigenesis_ws|none> <work> <transcript>\n");
+    return 2;
+}
