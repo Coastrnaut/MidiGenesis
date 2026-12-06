@@ -11316,7 +11316,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_key_modes|co
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C13-R1, C15-R4, C20-R2.
 - **Rules**: preamble (sha256 `a1dc4c7c722cbee86a181e2360113b7e786b02b2fa098f0ed910ed68c9aacb78`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-176, R6-249, R6-250
+- **Predecessors**: R6-176
 - **Tests (3)**: `governance.r6_theory_reference`, `governance.r6_theory_reference_selftest`, `governance.r6_theory_reference_frozen`
 
 ### Spec Kit prompts
@@ -11346,10 +11346,10 @@ Q5: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-178), preamble S3. Design: A separate implementation of every rule and the key procedure in Python (standard library only, no third-party package), written only from the frozen definitions spec (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) and its cited sources. It is built before any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its author cannot see that code; the protocol also forbids reading src/theory, src/analysis/metric_voice.cpp, src/analysis/analysis.cpp and tests/oracles/metric_family_oracle.py and records author, sources read and date. Input is the plain JSON note list of the R6-176 fixtures; output is the located-finding JSON schema of the spec. The reference ships with its own tests and is frozen when this feature closes: the sha256 of every file under tests/r6/theory/reference/ goes into the protocol and a governance check fails if a later feature changes it. Governance-only: Python under tests/r6/theory/reference with `python -I`, standard library only; no C++ or CMake, so the Qt-free core is untouched. The reference is written from the frozen definitions spec before any product checker exists and its hash is frozen. Self-tests run it on hand-constructed cases from the definitions spec.
-Files: tests/r6/theory/reference/, docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md. Boundary (P2): no src/ code (scripts, tests and docs only).
+/speckit-plan {mg_id} (R6-178), preamble S3. Design: A separate implementation of every rule and the key procedure in Python (standard library only, no third-party package), written only from the frozen definitions spec (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) and its cited sources. It is built before any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its author cannot see that code; the protocol also forbids reading src/theory, src/analysis/metric_voice.cpp, src/analysis/analysis.cpp and tests/oracles/metric_family_oracle.py and records author, sources read and date. Input is the plain JSON note list of the R6-176 fixtures; output is the located-finding JSON schema of the spec. The reference ships with its own tests and is frozen when this feature closes: the sha256 of every file under scripts/experiments/theory_reference/ goes into the protocol and a governance check fails if a later feature changes it. Governance-only: Python under scripts/experiments/theory_reference with `python -I`, standard library only; no C++ or CMake, so the Qt-free core is untouched. The reference is written from the frozen definitions spec before any product checker exists and its hash is frozen. Self-tests run it on hand-constructed cases from the definitions spec.
+Files: scripts/experiments/theory_reference/, docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: Hand-worked examples in the definitions spec; R6-176 development split.
-Deliverables: tests/r6/theory/reference/, docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md. Evidence: test logs.
+Deliverables: scripts/experiments/theory_reference/, docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md. Evidence: test logs.
 ```
 
 #### 4. /speckit-checklist
