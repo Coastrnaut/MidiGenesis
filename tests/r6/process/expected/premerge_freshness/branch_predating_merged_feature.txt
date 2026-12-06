@@ -1,0 +1,2 @@
+exit 0
+premerge_check check: OK (2 features in scope, x.x s)

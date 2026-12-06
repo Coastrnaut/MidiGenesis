@@ -1,0 +1,2 @@
+exit 0
+premerge_check frozen: OK (MG-644+ pass features, x.x s)

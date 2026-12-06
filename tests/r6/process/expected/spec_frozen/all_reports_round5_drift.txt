@@ -1,0 +1,3 @@
+exit 1
+FROZEN-DRIFT MG-600 specs/600-mg-600-planted/spec.md (changed after gated revision @REV@)
+premerge_check frozen: FAIL (all pass features, x.x s)

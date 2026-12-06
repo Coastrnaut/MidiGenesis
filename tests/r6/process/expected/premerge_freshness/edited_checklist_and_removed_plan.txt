@@ -1,0 +1,4 @@
+exit 1
+STALE MG-700 specs/700-mg-700-planted/checklists/build.md (missing at gated revision after gated revision @REV@)
+STALE MG-700 specs/700-mg-700-planted/plan.md (removed on branch after gated revision @REV@)
+premerge_check check: FAIL (1 features in scope, x.x s)

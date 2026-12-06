@@ -1,0 +1,7 @@
+exit 0
+1 feat/plain-1
+2 feat/plain-2
+3 feat/inventory regenerate: docs/lab/engineering/rounds/round3/ux/inventory.md
+4 feat/golden-fixture golden: tests/fixtures/mcp/interop/legacy.expected.jsonl
+5 feat/expected golden: tests/cli/out.expected.txt
+6 feat/golden-name golden: tests/oracles/song_golden.json
