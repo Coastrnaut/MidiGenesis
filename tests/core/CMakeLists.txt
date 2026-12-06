@@ -143,6 +143,14 @@ target_link_libraries(r6_key_modes_check PRIVATE mg_core)
 mg_apply_flags(r6_key_modes_check)
 add_test(NAME core.r6_key_modes COMMAND mg_core_tests r6_key_modes_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_key_modes PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_modes_check: OK" TIMEOUT 300)
+# MG-742 (R6-216): located voice-leading checkers. core.r6_theory_voice_consistency: the metric reading of the four voice.*
+# rate metrics equals each metric on the 24 R6-004 songs (counts, witnesses, coverage, baseline, perturbations).
+mg_test_program(mg_core_tests r6_theory_voice_consistency_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_consistency_check.cpp)
+target_link_libraries(r6_theory_voice_consistency_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_voice_consistency_check)
+add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
+set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
