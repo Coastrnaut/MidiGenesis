@@ -162,7 +162,7 @@ Result<AutonomyUsage> AutonomousMode::usage(const ws::SessionId& session) {
     return u;
 }
 
-Result<AutonomyUsage> AutonomousMode::admit(const ws::SessionId& session, std::int64_t reserveMicros) {
+Result<AutonomyUsage> AutonomousMode::admit(const ws::SessionId& session, std::int64_t reserveMicros, std::int64_t pendingRequests) {
     auto view = autonomous(session);
     if (!view.ok()) return view.error();
     const ws::SessionStatus status = view.value().record.status;
@@ -185,7 +185,7 @@ Result<AutonomyUsage> AutonomousMode::admit(const ws::SessionId& session, std::i
         return fail("orch.auto.limit", "the " + std::string(autonomyStopName(usage.stopped)) + " limit was reached; start again with new limits");
     const AutonomyLimits& l = st.start->limits;
     AutonomyStop reason = AutonomyStop::None;
-    if (usage.requests + 1 > l.maxRequests)
+    if (pendingRequests < 0 || usage.requests + pendingRequests + 1 > l.maxRequests)
         reason = AutonomyStop::Calls;
     else if (usage.elapsedSeconds >= l.maxSeconds)
         reason = AutonomyStop::Time;
@@ -198,7 +198,7 @@ Result<AutonomyUsage> AutonomousMode::admit(const ws::SessionId& session, std::i
     j["schema"] = Json(kAutoStoppedSchema);
     j["version"] = Json(static_cast<std::int64_t>(st.start->version));
     j["reason"] = Json(autonomyStopName(reason));
-    j["requests"] = Json(usage.requests);
+    j["requests"] = Json(usage.requests + std::max<std::int64_t>(0, pendingRequests));
     j["countedMicros"] = Json(usage.countedMicros);
     j["elapsedSeconds"] = Json(usage.elapsedSeconds);
     auto eid = ids_->next<ws::IdKind::Event>();
