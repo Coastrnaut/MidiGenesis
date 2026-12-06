@@ -1,113 +1,88 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Operator transcript as hash-chained evidence
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-701-amend1206` (group branch) | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/737-mg-737-operator-transcript-as-hash-chained-evidence/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Raise the MG-729 operator wrapper transcript (`python -I scripts/experiments/studio.py op ...`, the `op.py` of the
+R6-184 prompt) from `mg.r6.operator.transcript/0` to `/1`:
+
+1. **Chain**: `Session.append` gives every record `prev_sha256` (the previous record's `sha256`; 64 zeros for the
+   header) and `sha256` = sha256 of the record's canonical JSON without the `sha256` field, and rewrites
+   `<session>/chain-head.txt` (the last `sha256`) after every append.
+2. **Provenance**: the header gains `operator_guide_sha256` (operator-contract.md), `skills` (sha256 of each
+   `.claude/skills/r6-*/SKILL.md`, sorted, empty now) and per program `build` fields `source_commit`, `build_type`,
+   `compiler`, `preset` (configure preset whose binaryDir contains the binary folder, else null) and
+   `binary_sha256_info`; child records gain `env_sha256`, `files` (files new or changed below the child's working
+   folder: relative path, sha256, bytes), `envelope_revision`, `envelope_content_hash` and `runner_result_sha256`.
+3. **Rejected requests**: an `OpError` raised while a session exists appends `{"kind":"rejected","verb","code"}`
+   (plus `arg_index` for secret-like arguments).
+4. **Redaction**: before parsing, every argument is screened by fixed secret patterns; a match exits 5 with
+   `op.validation.secret_like` and records nothing but the code and the argument position.
+5. **Verification**: `op verify [--chain] [--schema]` checks canonical form, structure, schema
+   (docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json, validated by a small standard-library
+   JSON Schema subset validator), record hashes, links and the head; outcomes `verified`, `chain_broken`,
+   `schema_invalid` with the first failing record and a fixed reason code. Version 0 transcripts keep the MG-729 check
+   without flags and are `chain_broken` (`op.chain.unchained`) with `--chain`.
+6. **Tests** (`cmake -P`, tests/r6/operator/transcript/, registered by transcript.cmake included from
+   tests/governance/CMakeLists.txt): `governance.r6_operator_transcript_schema`, `_chain`, `_redaction`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I` (scripts/experiments, owner rule 2026-12-05); CMake script
+tests
+**Primary Dependencies**: none new; the built studio hosts `midigenesis_ws` / `midigenesis_studio_core` as child
+processes only
+**Storage**: out/r6-operator/<session>/transcript.jsonl and chain-head.txt (gitignored out/); the schema file committed
+**Testing**: three governance CTests (cmake -P drivers on scratch sessions under the build tree), MG-729 tests unchanged
+**Target Platform**: Windows x64 (the wrapper is portable)
+**Project Type**: experiment pipeline tooling
+**Performance Goals**: hashing adds well under 1 s per step for the fixture sessions
+**Constraints**: offline, 0 USD, no model text, no product source change, no new Python file
+**Scale/Scope**: sessions of tens to a few hundred records
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: no toolchain change. PASS
+- II Local-first, offline, deterministic core: offline only; mg_core untouched and Qt-free. PASS
+- III Safe optional integrations: no provider contact, consent or budget path touched. PASS
+- V Test-first: the three named tests are written before the wrapper changes (tasks order). PASS
+- VI Honest claims: the chain is documented as integrity evidence, not a signature (Q3). PASS
+- VII Provenance, privacy: no credentials, prompts or model text recorded; home paths anchored as before. PASS
+- CLAUDE.md: Python only in scripts/experiments and in the existing studio.py; tests via CMake. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: same result; no violations, Complexity Tracking empty.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/737-mg-737-operator-transcript-as-hash-chained-evidence/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/transcript-v1.md
+└── tasks.md (speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+scripts/experiments/studio.py                                   # chain, provenance, redaction, verify, schema check
+docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json   # deliverable
+docs/lab/engineering/rounds/round6/operator/op-cli.md           # transcript section v1, outcomes, redaction
+tests/r6/operator/transcript/transcript.cmake                   # registration (included by tests/governance)
+tests/r6/operator/transcript/transcript_schema.cmake
+tests/r6/operator/transcript/transcript_chain.cmake
+tests/r6/operator/transcript/transcript_redaction.cmake
+tests/governance/CMakeLists.txt                                 # one include line
+.autonomy/evidence/MG-737/                                      # chain-tamper test log
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: everything lives in the existing wrapper file and the operator test folder; the tests reuse
+tests/r6/operator/wrapper/op_common.cmake.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
