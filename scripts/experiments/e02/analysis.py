@@ -328,7 +328,7 @@ def one_sided(ctx, d):
 MDE_BOUND = 5.0  # largest standardised effect searched
 
 
-def mde(n):
+def mde_at(n):
     """(MDE in d units at power 0.8, note); the search bound with a note when n is too small to reach the power."""
     if n not in _MDE:
         _MDE[n] = stats.mde(lambda e: stats.power_wilcoxon(n, e)["power"], hi=MDE_BOUND)
@@ -601,7 +601,7 @@ def summarise(ctx, done, families, records, excluded, absent, red, rows):
     primary = {"metric": "S3 brief-level form adherence (notes-only segmentation), full minus flat",
                "stratum": "S3", "estimate": sh["estimate"], "interval": sh["interval"], "p_raw": p,
                "method": method, "interval_method": sh["method"], "mean_difference": stats.mean(d),
-               "n_units": len(d), "zeros": sh["zeros"], "mde": mde(len(d))[0], "mde_note": mde(len(d))[1],
+               "n_units": len(d), "zeros": sh["zeros"], "mde": mde_at(len(d))[0], "mde_note": mde_at(len(d))[1],
                "mde_preregistered": {"family": 0.55, "round": 0.83}, "mde_unit": "standardised paired effect d"}
     if p < 0.05 and sh["estimate"] > 0:
         outcome, reason = "support", None

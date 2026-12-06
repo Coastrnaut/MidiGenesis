@@ -87,7 +87,7 @@ def snapshot(ctx, plan, seed, out):
     return "ok" if code == 0 and out.is_file() else "refused"
 
 
-def wilson(k, n):
+def interval(k, n):
     lo, hi = stats.wilson(k, n)
     return [round(lo, 6), round(hi, 6)] if n else None
 
@@ -102,9 +102,9 @@ def compare(llm, other, prompts):
         n = len(units)
         a, s = [met(llm.get(p)) for p in units], [met(other.get(p)) for p in units]
         b, c = sum(x and not y for x, y in zip(a, s)), sum(y and not x for x, y in zip(a, s))
-        out[name] = {"n": n, "arm_met": sum(a), "against_met": sum(s), "arm_interval": wilson(sum(a), n),
-                     "against_interval": wilson(sum(s), n), "b": b, "c": c, "b_interval": wilson(b, n),
-                     "c_interval": wilson(c, n)}
+        out[name] = {"n": n, "arm_met": sum(a), "against_met": sum(s), "arm_interval": interval(sum(a), n),
+                     "against_interval": interval(sum(s), n), "b": b, "c": c, "b_interval": interval(b, n),
+                     "c_interval": interval(c, n)}
     return out
 
 
