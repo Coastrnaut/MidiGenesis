@@ -1944,6 +1944,12 @@
     {
       "coverage": "mcp",
       "matched": "score.*",
+      "tool": "score.screen",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
       "tool": "score.sections",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
@@ -2002,7 +2008,7 @@
         "studio": 8
       },
       "mcp": {
-        "mcp": 62,
+        "mcp": 63,
         "planned": 9,
         "studio": 6
       }
@@ -2010,7 +2016,7 @@
     "experiments": 18,
     "ia": 133,
     "legacy": 51,
-    "mcp": 77,
+    "mcp": 78,
     "unmapped": 0,
     "violations": 0
   }
