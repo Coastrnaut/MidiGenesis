@@ -232,6 +232,16 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     set_tests_properties(cli.r6_studio_lab_plant_detect_rank PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_plant_detect_rank: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-747 (R6-159): `studio critique check` through midigenesis_ws (cmake -P, offline): outcomes, golden, JSON input,
+# song mode, error exits, byte identity and one `studio run --script` line.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_critique_check
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_critique_check"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/r6_critique_check.cmake")
+    set_tests_properties(cli.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-756 (R6-014): the six seam metric ids in `midigenesis analyze --all` (with the per-boundary `seams` object) and in
 # `studio analyze seeds`; no new command (cmake -P, offline).
 if(TARGET midigenesis_ws AND TARGET midigenesis)
