@@ -101,4 +101,4 @@ The lead verifying evidence needs the miner's report to contain only codes, loca
 - Recorded evidence is local only (owner 2026-12-05); the committed real-data report is generated from a local copy of the listed sources whose loader census equals the committed corpus census, and its source hashes are recorded so the lead can reproduce it.
 - The P1 refusal rows are committed text in `docs/lab/p1/RESULTS.md`; the scope names them explicitly, so they are read as one additional named source with its sha256 (a reversible decision).
 - Wire logs and the MG-201 session transcript carry no diagnostic lines; they are counted as records without diagnostics.
-- The canary string is a fixed marker defined in the plan and shared with the fixture.
+- The canary strings are a fixed marker defined in the plan and shared with the fixture, plus the Claude API key prefix; either one in a read field means the record is not redacted.
