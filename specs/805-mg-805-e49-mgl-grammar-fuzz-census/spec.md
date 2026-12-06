@@ -131,7 +131,8 @@ its manifest under docs/lab/engineering/rounds/round6/results/E-49/ with counter
   kind, written to counterexamples.json); `not_estimable` with a reason when a command is missing or any call was
   excluded (incomplete). `null` is not used for a census (the entry's null branch is the support case with its bound).
 - **FR-006**: Secondaries: per arm cases, valid and invalid split, coverage, findings by kind and stage, distinct
-  findings (kind, stage); invalid-mutant expectation misses; round-trip property rates P1..P5; the uniform arm
+  findings (kind, stage); invalid-mutant expectation misses and the expected-code match rate over all invalid
+  mutants ((invalid - expectation misses) / invalid, pooled over classes); round-trip property rates P1..P5; the uniform arm
   compared descriptively. Secondaries not measurable through the studio CLI on this build are reported
   `not_estimable` with a reason: per-class expected-code match (no class in the CLI output), diagnostic stability
   (the CLI runs the campaign without the stability pass), p99 time vs input size (no per-case time in the CLI
