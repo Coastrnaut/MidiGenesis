@@ -31,8 +31,8 @@
 ## Phase 6: Polish
 
 - [X] T011 Honesty reasons for metric_cards_check.cpp and r6_metric_cards_results.cmake in tests/r6/end_user_paths/honesty-reasons.json; regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and count markers; MCP catalog if changed
-- [ ] T012 Count check `ctest -N -R "^(core\.r6_metric_cards|cli\.r6_metric_cards_results)$"` = 2; run both plus cli.r6_studio_metric_card, governance.* and docs.*
-- [ ] T013 Evidence under .autonomy/evidence/MG-733/ (command, exit code, log sha256, revision); checklists 0 unchecked
+- [X] T012 Count check `ctest -N -R "^(core\.r6_metric_cards|cli\.r6_metric_cards_results)$"` = 2; run both plus cli.r6_studio_metric_card, governance.* and docs.*
+- [X] T013 Evidence under .autonomy/evidence/MG-733/ (command, exit code, log sha256, revision); checklists 0 unchecked
 
 ## Dependencies
 

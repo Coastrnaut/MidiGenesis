@@ -33,8 +33,8 @@
 ## Phase 7: Polish
 
 - [X] T010 README paragraph in scripts/experiments/README.md; `cmake -DCHECK_PINS=ON -P cmake/goldens_update.cmake` OK
-- [ ] T011 Count check `ctest -N -R "^(governance\.r6_construct_stats|governance\.r6_mtmm_stats)"` = 2; run both and governance.r6_stats_* green
-- [ ] T012 Evidence under .autonomy/evidence/MG-718/; `grep -c "\- \[ \]" specs/718-*/checklists/*.md` prints 0
+- [X] T011 Count check `ctest -N -R "^(governance\.r6_construct_stats|governance\.r6_mtmm_stats)"` = 2; run both and governance.r6_stats_* green
+- [X] T012 Evidence under .autonomy/evidence/MG-718/; `grep -c "\- \[ \]" specs/718-*/checklists/*.md` prints 0
 
 ## Dependencies
 

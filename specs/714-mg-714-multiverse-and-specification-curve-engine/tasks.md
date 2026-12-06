@@ -32,8 +32,8 @@
 ## Phase 6: Polish
 
 - [X] T010 Multiverse paragraph in scripts/experiments/README.md; pins classes for the new files (no new hash literal: `cmake -DCHECK_PINS=ON -P cmake/goldens_update.cmake` prints pins: OK)
-- [ ] T011 Test-count check `ctest --preset agent-ninja-release -N -R "^(governance\.r6_multiverse)"` gives Total Tests: 1; run it and governance.r6_stats_* (parity, effects, power, tost) green
-- [ ] T012 Evidence under .autonomy/evidence/MG-714/ (command, exit code, log sha256, revision); `grep -c "\- \[ \]" specs/714-*/checklists/*.md` prints 0
+- [X] T011 Test-count check `ctest --preset agent-ninja-release -N -R "^(governance\.r6_multiverse)"` gives Total Tests: 1; run it and governance.r6_stats_* (parity, effects, power, tost) green
+- [X] T012 Evidence under .autonomy/evidence/MG-714/ (command, exit code, log sha256, revision); `grep -c "\- \[ \]" specs/714-*/checklists/*.md` prints 0
 
 ## Dependencies
 
