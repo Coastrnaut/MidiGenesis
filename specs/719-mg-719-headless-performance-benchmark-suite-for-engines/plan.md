@@ -19,10 +19,9 @@ doctored defects; a CLI test runs the smoke grid three times and merges. No timi
 
 **Primary Dependencies**: mg_core: mgl (compileMgl / plan compile), analysis (registryReport), orchestration
 (independent critic), midi (compositionToSmf, writeSmf), export (toMusicXml), generators (GeneratorRegistry, composeSong),
-shell (simpleRequest), core (build provenance, json, sha256); Windows API in the handler only: K32GetProcessMemoryInfo,
-GlobalMemoryStatusEx, GetLogicalProcessorInformation-free `GetActiveProcessorCount`, `RtlGetVersion`-free
-`GetVersionEx`-free OS read via the registry-free `__cpuid` brand string and the kernel32 build number
-(see research R3).
+shell (simpleRequest), core (build provenance, json, sha256); Windows API in the handler only (research R3):
+`__cpuid` brand string, `GetActiveProcessorCount`, `GlobalMemoryStatusEx`, `RtlGetVersion` (ntdll via
+GetProcAddress) and `K32GetProcessMemoryInfo`.
 
 **Storage**: report JSON written only with `--out` (Invocation::writeOutput: refuses inside a project and existing files)
 
