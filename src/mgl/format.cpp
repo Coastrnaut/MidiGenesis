@@ -248,7 +248,7 @@ private:
             const std::string op = p + "/overrides/" + std::to_string(k);
             std::vector<std::string> ov;
             if (o.engine) ov.push_back("ENGINE " + nameOnly(*o.engine, op + "/engine"));
-            if (o.theme) ov.push_back("THEME " + nameOnly(*o.theme, op + "/theme"));  // MG-617
+            if (o.theme) ov.push_back("THEME " + *o.theme);  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
             if (o.density) ov.push_back("DENSITY " + number(*o.density, op + "/density"));
             for (const auto& [pk, pv] : o.params) ov.push_back("PARAM " + nameOnly(pk, op + "/params/" + pk) + " = " + number(pv, op + "/params/" + pk));
             if (o.variation) ov.push_back("VARIATION " + number(*o.variation, op + "/variation"));

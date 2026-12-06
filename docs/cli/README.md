@@ -322,6 +322,9 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-export) |
 | `studio album relations` | song-to-song key, tempo and seam relations of the album tracks against the relation plan (--plan FILE, the album's plan or the default; outcome pass/fail/measured) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-relations) |
+| `studio album arc` | album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-arc) |
+| `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../lab/reference/cli/command-catalog.md#studio-album-motif-map) |
+| `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../lab/reference/cli/command-catalog.md#studio-album-duplicates) |
 | `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-bench-run) |
 | `studio metrics card` | the validity card of a registered metric (<id> or --all; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-metrics-card) |
 | `studio screen` | near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-screen) |

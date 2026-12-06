@@ -33,7 +33,7 @@
 
 - [X] T011 Run quickstart steps 2-4 and the anchored ctest line of SC-004; logs to .autonomy/evidence/MG-882/
 - [X] T012 Compare against T001: every version 1 file, the version 2 definitions and all 158 notes files byte-identical (SC-002)
-- [ ] T013 Research recheck of the corrected labels, the V6 reading and the inner-voice question (FR-008): OPEN, owned by the research session; the lead forwards the request in amendment A1; record the outcome in the amendment status line
+- [x] T013 Research recheck of the corrected labels, the V6 reading and the inner-voice question (FR-008): DONE by research (research/paper ea165f0f7, redteam-verification.md "MG-882 amendment A1 recheck"): A1.1 agreed; 19 of 21 labels exact; A1.3 the two seventh_held labels (-k00maj-0180, -k01min-0183) move with the reference to amendment A2 (MG-887)
 
 ## Dependencies
 
