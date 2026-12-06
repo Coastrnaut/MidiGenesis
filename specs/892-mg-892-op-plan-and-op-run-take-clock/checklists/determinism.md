@@ -36,3 +36,7 @@ unchanged default behaviour)
 - [ ] CHK013 Is the offline, no-budget nature of the test stated? [Assumption]
 - [ ] CHK014 Is the reliance on anchored paths for cross-folder identity stated as an assumption? [Assumption]
 - [ ] CHK015 Is the clock's status as a non-secret argument (recorded in argv) stated? [Security]
+
+## Traceability
+
+- [ ] CHK016 Are the acceptance's terms "drafts" and "records" mapped to named artifacts (plan draft, runner records, transcript child records)? [Clarity, Gap, Spec §Key Entities]
