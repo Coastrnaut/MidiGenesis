@@ -236,3 +236,14 @@ After the move to scripts/experiments/theory_reference/ research rechecks:
 
 Result: MG-728 has 0 open blockers or majors. Merge is allowed from research's side once conditions 1 and 2 are in and
 the post-move recheck passes.
+
+## Follow-up ids in the ledger (amendment window, main 232ce6f9, checked 2026-12-05)
+
+MG-871..876 are in `.autonomy/ledger.json`, all `pending`. MG-753's predecessors are MG-736, MG-651, MG-652 and
+MG-725; MG-742 was dropped, which is fine because MG-753's B1 fix (harmonic-change spans) does not use MG-742.
+
+| id | carries | research check |
+|---|---|---|
+| MG-874 | MG-725 majors 4, 5, 10, 11, 13 (item 3); minors 3, 18, 22; label content (expected_absent, not-applicable) for MG-742 and MG-753 M5; MG-728 B4 (hn.cadence_* double listing) and M2 (we-10c bass_pc), MG-753 m3a and m1; MG-742 M4 held/prepared tendency tones (item 2) | complete except one item: the definitions-version request of MG-728 row A1 / finding M1 (name the not-applicable reason `no_upper_pair` for a rule with no eligible pair in the definitions text) is not named. It is minor; add it to item 1 or record it in MG-874's spec. Note: the MG-725 ruling's "MG-874 item 2" for pop voice separation is item 3 in the ledger text; the condition is unchanged |
+| MG-875 | reference checkers move to MG-874's definitions version with a version bump and change log; known-fixture notes cleared; any later MG-728 deferral | complete; matches the contract's reference maintenance rule |
+| MG-876 | `as` profile verified against the 2013 source, 12a/12b/12d Euclidean values, verification fixture, first/last-eight-measures caveat, `as` absent or refused everywhere until it passes | complete; matches the MG-736 deferral conditions and the E52 pre-run note (the `as` arm runs only with the MG-876 verification commit) |
