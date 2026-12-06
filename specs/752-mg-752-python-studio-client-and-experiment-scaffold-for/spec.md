@@ -38,6 +38,7 @@ Reversible lead decisions taken at implement (coordinator notes and live-catalog
 - Q: The wrapper refused several catalog examples before they ran (global `--dry-run`, positional words of `do` and `bench run`). → A: `--dry-run` becomes a host option and positional words fill `args`, else the first unset required property, else the property whose enum holds the word; this aligns `op studio` and the client with the catalog (finding reported to engineering).
 - Q: How is the authored-replay set sized? → A: Per R6-004 song one authored script built from the cookbook families that take a single song (inspect: info and analyze; calibration: lab plant; persistence: a `studio run --script` step), deduplicated by the song's content hash, plus 3 planted hazard scripts; an unrecorded call is a program start the client counted (child log `children.log`) with no matching transcript record.
 - Q: Which catalog examples does parity skip? → A: None; examples the client refuses by its offline rules (a non-offline provider) are compared on the error class only (both `refused`).
+- Q: What if the product itself is not reproducible for an example? → A: Parity runs each differing example a second time directly through the CLI; when the two direct runs already differ (found: `studio export --format archive`), the example is classified `product_nondeterministic`, named in the summary and left out of the identity count (finding reported to engineering).
 
 ### Session 2026-12-06 (specify)
 
@@ -149,6 +150,7 @@ direct `midigenesis_ws studio` call.
 - A script that reads its own fixture by a path not listed in `fixtures.json`: lint finding, not a refusal.
 - An experiment name that is not `[a-z0-9-]+` or already exists: refused, nothing written.
 - These are verification checks (weight by_construction); they never support a paper claim.
+- A catalog example whose two direct CLI runs differ (`studio export --format archive`): `product_nondeterministic`, named, not counted as a parity difference.
 - Live catalog unavailable (no `midigenesis_ws`): the wrapper check prints its skip line plus its OK line (no committed catalog snapshot exists).
 
 ## Requirements *(mandatory)*
@@ -196,7 +198,8 @@ direct `midigenesis_ws studio` call.
 - **SC-002**: 100% of planted invalid requests are refused before any program starts, naming the field.
 - **SC-003**: Freeze refuses 3 of 3 planted integrity defects and records 5 of 5 planted lint hazards.
 - **SC-004**: Authored replay: 100% per-call identity for lint-clean scripts, 0 unrecorded calls, every hazard flagged.
-- **SC-005**: Client/CLI parity: 100% identical envelopes, revision hashes and error classes.
+- **SC-005**: Client/CLI parity: 100% identical envelopes, revision hashes and error classes, except examples classified
+  `product_nondeterministic` (named in the summary).
 - **SC-006**: `ctest --preset windows-msvc-release -R "^(governance\.r6_studio_client_catalog|governance\.r6_studio_client_schema|governance\.r6_experiment_scaffold|governance\.r6_experiment_freeze|governance\.r6_experiment_script_lint|cli\.r6_studio_client_smoke|cli\.r6_operator_authored_replay|cli\.r6_studio_client_cli_parity)$"` passes.
 
 ## Assumptions

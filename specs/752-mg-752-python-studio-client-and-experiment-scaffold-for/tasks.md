@@ -47,3 +47,7 @@ T001 -> T002/T003 -> US1 (T004-T006) -> US2 (T007-T011) -> US3 (T012, needs MG-7
 ## Strategy
 
 MVP: US1 (client + catalog/schema/smoke tests). Then US2, then the two acceptance tests.
+
+## Phase 8: Convergence
+
+- [X] T017 Record in specs/752-*/spec.md (Clarifications, Edge Cases, SC-005) that a catalog example whose two direct CLI runs already differ (studio export --format archive) is classified product_nondeterministic, listed by name and excluded from the identity count, per SC-005 (partial)
