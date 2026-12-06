@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 25
+Catalog version: mg.studio.catalog/1 minor 28
 
-Commands: 25. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 28. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -903,6 +903,137 @@ Output schema (`result`):
     "chord_fit",
     "inputs",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio screen
+
+near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `hit`, `clear`
+
+Examples:
+
+- `studio screen --references {song} --score {song} --json` -> exit 4: a song file is not a references manifest (studio.parse.references)
+- `studio screen --score {song} --json` -> exit 2: without --references the command is refused with studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is screened (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "references": {
+      "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "threshold": {
+      "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)",
+      "maxLength": 16,
+      "minLength": 1,
+      "pattern": "^[0-9.]+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "references"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "detector": {
+      "description": "name, version, n, unit, symbols, transposition, transposition_rule",
+      "type": "object"
+    },
+    "disclaimer": {
+      "type": "string"
+    },
+    "inputs": {
+      "description": "references: {file, sha256}",
+      "type": "object"
+    },
+    "kind": {
+      "enum": [
+        "near_literal_screen"
+      ],
+      "type": "string"
+    },
+    "matches": {
+      "items": {
+        "description": "source, provenance, reference_track, track, overlap, hit",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "max_overlap": {
+      "type": "number"
+    },
+    "outcome": {
+      "enum": [
+        "hit",
+        "clear"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.originality_screen/1"
+      ],
+      "type": "string"
+    },
+    "song_lines": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "description": "label, provenance, file, sha256, lines",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "statement": {
+      "type": "string"
+    },
+    "threshold": {
+      "description": "value, status (uncalibrated | caller_set), rule, note",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "statement",
+    "disclaimer",
+    "detector",
+    "threshold",
+    "outcome",
+    "max_overlap",
+    "song_lines",
+    "sources",
+    "matches",
+    "inputs"
   ],
   "type": "object"
 }
@@ -3515,6 +3646,247 @@ Output schema (`result`):
     "expected",
     "outcome",
     "mismatches"
+  ],
+  "type": "object"
+}
+```
+
+## studio run
+
+run a JSON-lines script of studio requests (--script FILE --transcript FILE); --atomic: on a draft branch, one commit to --branch only when every line succeeds
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused) 8 (consent_required) 9 (budget) 10 (provider_failure)
+- Outcomes (`result.outcome`): `committed`, `unchanged`, `completed`, `failed`
+
+Examples:
+
+- `studio run --script {outdir}/missing.jsonl --transcript {outdir}/t.jsonl --atomic --input {song} --json` -> exit 3: a missing script file is an I/O error (studio.io.input); nothing runs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "atomic": {
+      "description": "all or nothing on the target branch (--atomic)",
+      "type": "boolean"
+    },
+    "branch": {
+      "description": "target branch, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "continue_on_error": {
+      "description": "run the later lines after a failing line (--continue-on-error)",
+      "type": "boolean"
+    },
+    "overwrite": {
+      "description": "replace an existing transcript file",
+      "type": "boolean"
+    },
+    "script": {
+      "description": "the script (JSON lines, docs/cli/schema/studio-script.schema.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "transcript": {
+      "description": "the transcript output file (JSON lines)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "script",
+    "transcript"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "atomic": {
+      "type": "boolean"
+    },
+    "executed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "failed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "lines": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "ok": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "committed",
+        "unchanged",
+        "completed",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "script_sha256": {
+      "type": "string"
+    },
+    "target_branch": {
+      "type": "string"
+    },
+    "transcript": {
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "format": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "written": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "format",
+        "bytes",
+        "sha256",
+        "written"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "lines",
+    "executed",
+    "ok",
+    "failed",
+    "target_branch",
+    "atomic",
+    "script_sha256",
+    "transcript"
+  ],
+  "type": "object"
+}
+```
+
+## studio replay
+
+re-execute a script transcript (--transcript FILE) from its recorded start with its recorded --seed and --clock and report per-line identity (exit code, result hash, content hash); writes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `identical`, `differs`
+
+Examples:
+
+- `studio replay --transcript {outdir}/missing.jsonl --input {song} --json` -> exit 3: a missing transcript is an I/O error (studio.io.input)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "unused: the target branch is the recorded one",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "transcript": {
+      "description": "a transcript written by studio run",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "transcript"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "build_match": {
+      "type": "boolean"
+    },
+    "differing": {
+      "items": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "line": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "identical": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "identity_rate": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "lines": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "identical",
+        "differs"
+      ],
+      "type": "string"
+    },
+    "replay_outcome": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "lines",
+    "identical",
+    "identity_rate",
+    "differing",
+    "build_match"
   ],
   "type": "object"
 }

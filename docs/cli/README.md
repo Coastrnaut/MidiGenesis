@@ -145,7 +145,7 @@ exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `re
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
-`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list` and `reproduce`. Promotion is the
+`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce`, `run` and `replay`. Promotion is the
 person's explicit action (`branch promote --branch NAME --promote ...`); `branch merge` and `branch promote` need
 `--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
@@ -162,6 +162,17 @@ replays the song's attached plan with its stored seed against the stored music a
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
+
+`run --script FILE.jsonl --transcript OUT.jsonl [--atomic] [--continue-on-error]` runs one studio request per line in
+order (at most 10000 lines and 4 MiB). A parameter value `{"$ref": "N.path"}` takes a value from the result of an
+earlier, successful line (for example `{"$ref": "2.revision"}`). With `--atomic` every line runs on a draft branch
+`script-<sha12>` and the target branch gets exactly one version (a restore of the draft head) only when every line
+passed; a failing line leaves the target unchanged and keeps the draft. The transcript records the header (build,
+script hash, start revision and content hash, seed, clock), one record per line (request and result sha256, exit,
+error code, revision, content hash) and a summary
+([studio-script.schema.json](schema/studio-script.schema.json)). `replay --transcript FILE` re-runs a transcript with the
+same `--seed` and `--clock` from the same start (on a project only with `--dry-run`) and reports `result.outcome`
+identical or differs with the differing lines and fields. Provider-backed lines need a mock or replay provider.
 
 `studio --help --json` lists every command and its contract in machine form; `studio <group> --help --json` lists one
 group. The full generated list is the [command catalog](../lab/reference/cli/command-catalog.md).
