@@ -393,6 +393,11 @@
         "test": "governance.r6_theory_definitions_v2",
         "what": "regenerates the version 2 set from the committed version 1 files and the version 2 definitions and requires every file and manifest hash to match"
       }
+    },
+    {
+      "glob": "tests/r6/mgl/roundtrip/counterexamples/*.json",
+      "class": "input",
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     }
   ],
   "files": [
@@ -2807,6 +2812,18 @@
       "class": "input",
       "count": 187,
       "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/roundtrip/counterexamples/planted-dropped-register.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/roundtrip/counterexamples/recorded-product.json",
+      "class": "input",
+      "count": 21,
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     },
     {
       "path": "tests/r6/mgl/versions/grammar/mgl-1.r1.grammar.json",

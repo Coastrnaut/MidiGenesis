@@ -97,3 +97,7 @@ tests/journeys/r6/goldens/*.txt text eol=lf
 # MG-701 (R6-211) critique validation set: manifest.json pins the sha256 of the exact LF bytes (checker features verify them)
 tests/r6/critique/validation_set/** text eol=lf
 scripts/experiments/critique_templates.json text eol=lf
+# MG-735 generated diagnostic registry and census table, MG-734 counterexample sample: the checkers compare exact LF bytes
+docs/mgl/grammar/diagnostics.json text eol=lf
+docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf
+tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
