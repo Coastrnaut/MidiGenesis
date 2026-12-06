@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 43
+Catalog version: mg.studio.catalog/1 minor 51
 
-Commands: 43. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 51. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2383,6 +2383,1039 @@ Output schema (`result`):
     "is_mock",
     "cost_usd",
     "pass"
+  ],
+  "type": "object"
+}
+```
+
+## studio export
+
+the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio export --input {song} --format mid --out {outdir} --json` -> exit 0: the head as the studio's song MIDI plus song.mid.manifest.json
+- `studio export --project {project} --format archive --out {outdir} --json` -> exit 0: the portable archive of the song workspace (transcripts excluded) plus its manifest
+- `studio export --input {song} --format wav --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is addressed, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "format": {
+      "description": "what to export",
+      "enum": [
+        "mid",
+        "musicxml",
+        "mgproj",
+        "archive",
+        "package"
+      ],
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder outside the project",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing outputs",
+      "type": "boolean"
+    },
+    "revision": {
+      "description": "revision id instead of a branch head",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "engine_version": {
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "description": "also bytes (integer) and sha256 (string), both null in a dry run of a folder or archive output",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "manifest": {
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "revision": {
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "content_hash": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "plan_state": {
+          "type": "string"
+        },
+        "score_hash": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "token",
+        "branch",
+        "content_hash",
+        "score_hash",
+        "plan_state"
+      ],
+      "type": "object"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "format",
+    "revision",
+    "files",
+    "manifest",
+    "engine_version",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio analyze
+
+registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE); diagnostic, not quality
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze --all --input {song} --json` -> exit 0: every registered metric of the head (diagnostic, not quality; unknown values null)
+- `studio analyze --all --input {song} --seeds 1,2 --json` -> exit 0: seed statistics of every metric over seeds 1 and 2 of the attached plan
+- `studio analyze --input {song} --seeds 0 --json` -> exit 2: seed 0 is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "all": {
+      "description": "every registered metric (default: the baseline set)",
+      "type": "boolean"
+    },
+    "branch": {
+      "description": "branch whose head is addressed, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "an MGL plan outside any workspace (opens like --input)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id instead of a branch head",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "seeds": {
+      "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)",
+      "maxLength": 2200,
+      "minLength": 1,
+      "pattern": "^[0-9]+(,[0-9]+)*$",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "interpretation": {
+      "enum": [
+        "diagnostic, not quality"
+      ],
+      "type": "string"
+    },
+    "report": {
+      "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "schema": {
+          "enum": [
+            "mg.registry_report.v1"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "count",
+        "registry_size",
+        "metrics"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.analyze/1"
+      ],
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "all",
+        "baseline"
+      ],
+      "type": "string"
+    },
+    "seeds": {
+      "description": "mg.analyze_seeds.v1 over the listed seeds",
+      "type": "object"
+    },
+    "source": {
+      "properties": {
+        "mgl": {
+          "description": "file name and sha256 of an --mgl input",
+          "type": "object"
+        },
+        "revision": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    },
+    "unknown_count": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "interpretation",
+    "scope",
+    "source",
+    "report",
+    "unknown_count"
+  ],
+  "type": "object"
+}
+```
+
+## studio metrics
+
+metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio metrics --input {song} --json` -> exit 0: metric id -> value (null when unknown) for the head
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is addressed, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "an MGL plan outside any workspace (opens like --input)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id instead of a branch head",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "seeds": {
+      "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)",
+      "maxLength": 2200,
+      "minLength": 1,
+      "pattern": "^[0-9]+(,[0-9]+)*$",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "interpretation": {
+      "enum": [
+        "diagnostic, not quality"
+      ],
+      "type": "string"
+    },
+    "known": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "registry_size": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.metrics/1"
+      ],
+      "type": "string"
+    },
+    "source": {
+      "type": "object"
+    },
+    "statistic": {
+      "type": "string"
+    },
+    "unknown": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "values": {
+      "description": "metric id -> number, or null when unknown (never 0)",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "interpretation",
+    "source",
+    "registry_size",
+    "known",
+    "values",
+    "unknown",
+    "statistic"
+  ],
+  "type": "object"
+}
+```
+
+## studio album create
+
+create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor")
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `created`
+
+Examples:
+
+- `studio album create --project {project} --title Demo --keys C_major --json` -> exit 0: create a one-key album in the song workspace
+- `studio album create --project {project} --json` -> exit 2: without --file or --title and --keys the command is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "file": {
+      "description": "mg.album/1 JSON file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "keys": {
+      "description": "album keys, comma-separated, e.g. C_major,A_minor",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tracks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "number",
+        "token",
+        "hash",
+        "author",
+        "reason",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "created"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album"
+  ],
+  "type": "object"
+}
+```
+
+## studio album add-track
+
+add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN])
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `added`
+
+Examples:
+
+- `studio album add-track --project {project} --mgl {song} --id one --json` -> exit 7: without an album the track is refused with ws.album.none
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_base": {
+      "description": "album token the change is prepared against, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the track's MGL plan (needs KEY)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "slot": {
+      "enum": [
+        "opener",
+        "up",
+        "down",
+        "closer",
+        "unassigned"
+      ],
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "mgl",
+    "id"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tracks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "number",
+        "token",
+        "hash",
+        "author",
+        "reason",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "branch_id": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "added"
+      ],
+      "type": "string"
+    },
+    "song_revision": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "branch",
+    "branch_id",
+    "song_revision"
+  ],
+  "type": "object"
+}
+```
+
+## studio album order
+
+propose the album order by its arc template; --apply stores it as a new album revision
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `previewed`, `applied`
+
+Examples:
+
+- `studio album order --project {project} --json` -> exit 7: without an album nothing can be ordered
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_base": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "apply": {
+      "description": "store the proposed order",
+      "type": "boolean"
+    },
+    "reason": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tracks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "number",
+        "token",
+        "hash",
+        "author",
+        "reason",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "previewed",
+        "applied"
+      ],
+      "type": "string"
+    },
+    "sequence": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "sequence",
+    "applied",
+    "album"
+  ],
+  "type": "object"
+}
+```
+
+## studio album check
+
+palette and order results of the album (outcome pass|fail; guards, not quality)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `fail`
+
+Examples:
+
+- `studio album check --project {project} --json` -> exit 7: without an album there is nothing to check
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_revision": {
+      "description": "an earlier album revision token",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tracks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "number",
+        "token",
+        "hash",
+        "author",
+        "reason",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "description": "arc template rules, violations, findings, key flow",
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail"
+      ],
+      "type": "string"
+    },
+    "palette": {
+      "properties": {
+        "palette_programs": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "checked",
+            "not_applicable"
+          ],
+          "type": "string"
+        },
+        "tracks": {
+          "items": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "off_palette": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "outcome": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_applicable"
+                ],
+                "type": "string"
+              },
+              "programs": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "outcome",
+              "programs",
+              "off_palette"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unused_parts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "palette_programs",
+        "tracks",
+        "unused_parts"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "palette",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album export
+
+the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio album export --project {project} --out {outdir} --json` -> exit 7: without an album there is nothing to export
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_revision": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder outside the project",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tracks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "number",
+        "token",
+        "hash",
+        "author",
+        "reason",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "description": "also bytes (integer) and sha256 (string), both null in a dry run of a folder or archive output",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "format",
+    "album",
+    "files",
+    "manifest",
+    "engine_version",
+    "written"
   ],
   "type": "object"
 }
