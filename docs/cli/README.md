@@ -26,7 +26,7 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs |
-| `campaign CAMPAIGN.json --dir DIR [--max-jobs N]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
+| `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
 | `catalog [ID]` | The catalogue |
 | `presets` | Genre profiles accepted by `generate --preset`; the last line is the total |
@@ -167,6 +167,10 @@ A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs
 supervision. It writes a checkpoint after every finished job, so you can stop it (`--max-jobs N`, or by ending the
 process) and continue with `midigenesis campaign --resume DIR`; each job is deterministic, so a resumed campaign gives
 the same results as an uninterrupted one. File format and outputs: [campaigns](../lab/reference/guides/campaigns.md).
+Every candidate passes the campaign guard by default (MG-671): a candidate whose exact melodic recurrence is above the
+ceiling the campaign file declares, or that breaks a hard melody guard, is rejected and listed in the job's
+`result.json`. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
+still lists what would have been flagged.
 
 ## Exit codes
 

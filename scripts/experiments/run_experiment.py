@@ -184,6 +184,111 @@ def check_evidence_build(record, bin_root: Path, configurations):
     return True, "ok", prov
 
 
+# --------------------------------------------------------------------------------------------- endpoint poller (E15)
+POLL_INTERVAL_MS = 100  # frozen in E15
+POLL_METHOD = ("iphlpapi GetExtendedTcpTable/GetExtendedUdpTable (owner pid): the tables Get-NetTCPConnection and "
+               "Get-NetUDPEndpoint -OwningProcess report, read directly because the cmdlets take longer than the interval")
+TCP_STATES = ("", "closed", "listen", "syn_sent", "syn_received", "established", "fin_wait1", "fin_wait2", "close_wait",
+              "closing", "last_ack", "time_wait", "delete_tcb")
+
+
+def endpoint_rows():
+    """[(pid, endpoint)] for every TCP and UDP endpoint of the machine, IPv4 and IPv6 (no administrator rights).
+    Raises OSError when a table cannot be read."""
+    import ctypes
+    import socket
+    import struct
+    api = ctypes.WinDLL("iphlpapi")
+    out = []
+    # (proto, function, table class, family, row size): TCP_TABLE_OWNER_PID_ALL = 5, UDP_TABLE_OWNER_PID = 1
+    for proto, fn, cls, fam, size in (("tcp", api.GetExtendedTcpTable, 5, socket.AF_INET, 24),
+                                      ("tcp", api.GetExtendedTcpTable, 5, socket.AF_INET6, 56),
+                                      ("udp", api.GetExtendedUdpTable, 1, socket.AF_INET, 12),
+                                      ("udp", api.GetExtendedUdpTable, 1, socket.AF_INET6, 28)):
+        need = ctypes.c_ulong(0)
+        fn(None, ctypes.byref(need), False, fam, cls, 0)
+        for _ in range(5):  # the table can grow between the two calls
+            buf = ctypes.create_string_buffer(need.value + 4096)
+            need = ctypes.c_ulong(len(buf))
+            err = fn(buf, ctypes.byref(need), False, fam, cls, 0)
+            if err == 0:
+                break
+            if err != 122:  # ERROR_INSUFFICIENT_BUFFER
+                raise OSError(f"{proto} table: error {err}")
+        else:
+            raise OSError(f"{proto} table: kept growing")
+        raw, v6 = buf.raw, fam == socket.AF_INET6
+        for i in range(struct.unpack_from("<I", raw, 0)[0]):
+            o = 4 + i * size
+
+            def addr(at):
+                return socket.inet_ntop(fam, raw[at:at + (16 if v6 else 4)])
+
+            def port(at):
+                return struct.unpack_from(">H", raw, at)[0]
+            if proto == "tcp" and not v6:
+                state, pid = struct.unpack_from("<I", raw, o)[0], struct.unpack_from("<I", raw, o + 20)[0]
+                ep = {"local": f"{addr(o + 4)}:{port(o + 8)}", "remote": f"{addr(o + 12)}:{port(o + 16)}"}
+            elif proto == "tcp":
+                state, pid = struct.unpack_from("<I", raw, o + 48)[0], struct.unpack_from("<I", raw, o + 52)[0]
+                ep = {"local": f"[{addr(o)}]:{port(o + 20)}", "remote": f"[{addr(o + 24)}]:{port(o + 44)}"}
+            else:
+                state, pid = None, struct.unpack_from("<I", raw, o + (8 if not v6 else 24))[0]
+                ep = {"local": f"{addr(o)}:{port(o + 4)}" if not v6 else f"[{addr(o)}]:{port(o + 20)}"}
+            ep = dict(ep, proto=proto, family=6 if v6 else 4)
+            if state is not None:
+                ep["state"] = TCP_STATES[state] if state < len(TCP_STATES) else str(state)
+            out.append((pid, ep))
+    return out
+
+
+def poll_process(cmd, data, timeout, env, on_start=None):
+    """Run `cmd` and sample the endpoint tables for its process id at start and every POLL_INTERVAL_MS until it ends
+    (out of process). Returns (exit code or None on timeout, stdout bytes, poll block with every endpoint seen).
+    Connections shorter than the interval can be missed; a process that ends before the first sample is unsampled."""
+    import threading
+    import time
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE if data is not None else None, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, env=env)
+    seen, stamps, error, stop = {}, [], [], threading.Event()
+
+    def loop():
+        while True:
+            alive, t = proc.poll() is None, time.monotonic()
+            if not alive:
+                return
+            try:
+                rows = endpoint_rows()
+            except OSError as e:
+                error.append(str(e))
+                return
+            stamps.append(t)
+            for pid, ep in rows:
+                if pid == proc.pid:
+                    seen[json.dumps(ep, sort_keys=True)] = ep
+            if stop.wait(POLL_INTERVAL_MS / 1000):
+                return
+    thread = threading.Thread(target=loop, daemon=True)
+    thread.start()
+    if on_start:
+        on_start(proc.pid)
+    try:
+        stdout, _ = proc.communicate(data, timeout=timeout)
+        code = proc.returncode
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.communicate()
+        code, stdout = None, b""
+    stop.set()
+    thread.join()
+    gaps = [round((b - a) * 1000) for a, b in zip(stamps, stamps[1:])]
+    poll = {"method": POLL_METHOD, "interval_ms": POLL_INTERVAL_MS, "samples": len(stamps),
+            "achieved_interval_ms": max(gaps) if gaps else None, "endpoints": [seen[k] for k in sorted(seen)]}
+    if error:
+        poll["error"] = error[0]
+    return code, stdout, poll
+
+
 # ---------------------------------------------------------------------------------------------------------- context
 class Context:
     """What an analysis gets: the entry, mode, seeds, the studio CLI caller and the attempt log."""
@@ -197,6 +302,7 @@ class Context:
         self.attempts.write_bytes(b"")
         self.seq = self.calls = self.exclusions = 0
         self.notes = []
+        self.last_poll = None  # the poll block of the last studio(..., poll=True) call (E15)
 
     def _append(self, rec):
         self.seq += 1
@@ -291,8 +397,10 @@ class Context:
         return {"folder": self.rel(str(self.songs_dir)), "index_sha256": sha256(index.read_bytes()),
                 "count": self.song_count}
 
-    def studio(self, config, program, args, request=None, timeout=300):
-        """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope)."""
+    def studio(self, config, program, args, request=None, timeout=300, poll=False):
+        """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope).
+        poll=True samples the process's TCP/UDP endpoints while it runs (poll_process); the attempt record then holds
+        `endpoints` and `poll`, and ctx.last_poll the whole poll block."""
         if program not in STUDIO_PROGRAMS:
             raise ValueError(f"program {program!r} is not a studio CLI program")
         folder = self.bin_dirs.get(config)
@@ -307,19 +415,28 @@ class Context:
                 cmd += ["--request", "-"]
             data = json.dumps(request, sort_keys=True).encode("utf-8")
         self.calls += 1
-        try:
-            proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
-            code, stdout = proc.returncode, proc.stdout
-        except subprocess.TimeoutExpired:
-            code, stdout = None, b""
+        polled = None
+        if poll:
+            code, stdout, polled = poll_process(cmd, data, timeout, qt_path_env(folder))
+            self.last_poll = polled
+        else:
+            try:
+                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+                code, stdout = proc.returncode, proc.stdout
+            except subprocess.TimeoutExpired:
+                code, stdout = None, b""
         try:
             envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
         except (ValueError, UnicodeDecodeError):
             envelope = None
-        self._append({"kind": "call", "program": program, "config": config, "args": [self.short(str(a)) for a in args],
-                      "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
-                      "error_code": ((envelope or {}).get("error") or {}).get("code"),
-                      "envelope_sha256": sha256(stdout) if stdout else None})
+        rec = {"kind": "call", "program": program, "config": config, "args": [self.short(str(a)) for a in args],
+               "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
+               "error_code": ((envelope or {}).get("error") or {}).get("code"),
+               "envelope_sha256": sha256(stdout) if stdout else None}
+        if polled is not None:
+            rec["endpoints"] = polled["endpoints"]
+            rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method")}
+        self._append(rec)
         self._keep_outputs(config, program, args, request)
         return code, envelope
 
@@ -947,6 +1064,13 @@ class Run:
         return self.finish(res, EXIT_REFUSED if res["outcome"] == "not_run" else EXIT_OK)
 
 
+def ctx_rel(root: Path, p: Path) -> str:
+    try:
+        return p.relative_to(root).as_posix()
+    except ValueError:
+        return p.name
+
+
 def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -997,9 +1121,10 @@ def main(argv) -> int:
     tree = (head.strip() if head else None, status is not None and status.strip() == "",
             "not a git tree" if status is None else ("uncommitted changes" if status.strip() else "clean"))
     if mode == "registered":
-        out_dir = root / RESULTS / f"E-{nn}"
+        # MG-786: a pipeline re-run names its own --out folder, so a committed result is never overwritten
+        out_dir = Path(a.out).resolve() if a.out else root / RESULTS / f"E-{nn}"
         if (out_dir / "result.json").is_file():
-            print(f"error: a recorded result exists in {RESULTS}/E-{nn}; a recorded outcome is never re-run",
+            print(f"error: a recorded result exists in {ctx_rel(root, out_dir)}; a recorded outcome is never re-run",
                   file=sys.stderr)
             return EXIT_REFUSED
     else:

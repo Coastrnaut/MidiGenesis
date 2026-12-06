@@ -206,6 +206,7 @@ void addBuiltinCommands(Registry& r) {
     addProviderCommands(r);  // MG-685
     addAdherenceCommand(r);  // MG-668
     addToolSafetyCommands(r);  // MG-692
+    addScreenCommand(r);  // MG-669
 }
 
 }  // namespace mg::studio

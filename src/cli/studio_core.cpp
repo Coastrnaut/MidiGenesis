@@ -481,6 +481,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("overwrite")) params["overwrite"] = true;
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"references", "threshold"})  // MG-669: screen
+                if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"plan", "brief"})  // MG-668: adherence
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject

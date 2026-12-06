@@ -163,6 +163,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_metric_validity.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_mock_provider.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_registry_report.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_adherence.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 
 # Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;

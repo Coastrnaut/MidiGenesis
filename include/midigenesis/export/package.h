@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
@@ -86,7 +87,12 @@ std::vector<std::string> checkMusicXmlStructure(const std::string& xml);
 struct BundleOptions { bool renderAudio = true; bool includeVariations = true; bool includeMusicXml = true; audio::RenderOptions audio; std::uint64_t variationSeed = 99;
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file
                        analysis::WeightProfile weights;
-                       const SynthBackend* audioBackend = nullptr; };  // MG-294: nullptr = original oscillator
+                       const SynthBackend* audioBackend = nullptr;  // MG-294: nullptr = original oscillator
+                       // MG-669: opt-in near-literal screen report originality_screen.json (the GUI export sets it); the
+                       // sources are the reference melodies to compare (none: outcome not_screened). Default off: other
+                       // bundle callers are unchanged.
+                       bool originalityScreen = false;
+                       std::vector<analysis::ScreenSource> screenSources; };
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
 // of full_composition.mid, one line per same-key overlap the SMF v2 writer rewrote (research mismatch item 10, never
