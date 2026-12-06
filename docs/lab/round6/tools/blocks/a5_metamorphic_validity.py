@@ -464,7 +464,7 @@ F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + 
   "the registry rather than a separate metadata layer (review finding N11: the result fields are added to the "
   "R6-006 MetricCard struct in metric_registry.h, no metric_cards.h); there is one card surface: this feature "
   "renders cards through R6-199's `midigenesis_ws studio metrics card <id>|--all` (adding the result fields to its "
-  "JSON and a `--markdown <dir>` writer for docs/lab/engineering/rounds/round6/metric-cards/), and adds no `studio validity cards` command",
+  "JSON and a `--markdown <dir>` writer for docs/lab/engineering/rounds/round6/metric-cards/), and adds no separate validity-cards command",
   ["core.r6_metric_cards", "cli.r6_metric_cards_results"],
   "100% of registered metrics have a card; every non-`untested` verdict cites a result file and its entry hash; a "
   "card never states a quality reading; card JSON is byte-identical across two runs",

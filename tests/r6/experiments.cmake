@@ -124,3 +124,37 @@ endforeach()
 
 # MG-754 (R6-244): generated studio CLI reference of the evidence pack
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")
+# MG-772 (R6-022): E01 determinism census (scripts/experiments/e01/analysis.py, scripts/experiments/smf.py) on a simulated
+# studio CLI (planted mismatches, crash and perturbation) and a bounded dry run of the real E01 entry on a planted root
+# with the slot binaries in every arm; offline only, never of record.
+add_test(NAME research.r6_e01 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e01/test_e01.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e01 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e01: OK" TIMEOUT 600)
+
+# MG-774 (R6-028): E07 MIDI export roundtrip census. analyze() on a simulated studio CLI (package export, re-import,
+# planted reported and unreported differences, crash, RT-C08-2) and a synthetic recorded corpus through the R6-220
+# loader, then a bounded dry run of the real E07 entry with the slot binaries; offline only, never of record.
+add_test(NAME research.r6_e07 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e07/test_e07.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e07 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e07: OK" TIMEOUT 600)
+
+# MG-802 (R6-157): E46 performance scaling census. analyze() on a simulated studio CLI (planted mg.bench.v1 reports:
+# slopes, void cases, repeat ratios, shares) and a dry run of the real E46 entry bounded to the smoke grid with the
+# slot binaries; the registered (timed) run is started outside ctest. Offline only, never of record.
+add_test(NAME research.r6_e46 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e46/test_e46.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e46 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e46: OK" TIMEOUT 600)
+
+# MG-813 (R6-222): E58 recorded-plan re-analysis (scripts/experiments/e58/analysis.py) on a simulated studio CLI with a
+# synthetic recorded corpus (drift causes, constructs, funnel, variance split, absent sources) and a dry run of the real
+# E58 entry with one engine seed and the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e58 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e58/test_e58.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e58: OK" TIMEOUT 600)
+
+# MG-816 (R6-225): E60 stale-base refusal census (scripts/experiments/e60/analysis.py) on a simulated workspace CLI with
+# planted defects (stale commit, refused control, crash, failed import, too few notes) and a dry run of the real E60
+# entry bounded to one workspace and one case per class with the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e60 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e60/test_e60.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e60: OK" TIMEOUT 600)
