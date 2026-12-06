@@ -12,6 +12,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "midigenesis/analysis/originality_screen.h"
@@ -153,8 +154,8 @@ int run(const fs::path& work) {
     CHECK(analysis::originalityScreenJson(c, sources).value().dump(1) == j.dump(1));
 
     // Bundle export: originality_screen.json only when asked.
-    fs::remove_all(work);
-    fs::create_directories(work);
+    { std::error_code ec; fs::remove_all(work, ec); }
+    { std::error_code ec; fs::create_directories(work, ec); }
     exporter::BundleOptions opt;
     opt.renderAudio = false;
     opt.includeVariations = false;
@@ -168,6 +169,7 @@ int run(const fs::path& work) {
     std::ifstream f(work / "gui" / "originality_screen.json", std::ios::binary);
     std::ostringstream s;
     s << f.rdbuf();
+    f.close();
     auto doc = Json::parse(s.str());
     CHECK(doc.ok() && doc.value()["outcome"].asString() == "not_screened" && alwaysPresent(doc.value()));
     opt.screenSources = {source("self", "original", c)};
@@ -176,9 +178,10 @@ int run(const fs::path& work) {
     std::ifstream f2(work / "refs" / "originality_screen.json", std::ios::binary);
     std::ostringstream s2;
     s2 << f2.rdbuf();
+    f2.close();
     auto doc2 = Json::parse(s2.str());
     CHECK(doc2.ok() && doc2.value()["outcome"].asString() == "hit");
-    fs::remove_all(work);
+    { std::error_code ec; fs::remove_all(work, ec); }
     return 0;
 }
 

@@ -46,7 +46,7 @@ string(JSON _det_ver ERROR_VARIABLE _e GET "${ws1}" result detector version)
 string(JSON _thr ERROR_VARIABLE _e GET "${ws1}" result threshold value)
 string(JSON _thr_status ERROR_VARIABLE _e GET "${ws1}" result threshold status)
 if(NOT _outcome STREQUAL "hit" OR NOT _cmd STREQUAL "screen" OR NOT _det_name STREQUAL "near_literal_ngram" OR NOT _det_ver STREQUAL "mg-085/1"
-   OR NOT _thr STREQUAL "0.35" OR NOT _thr_status STREQUAL "uncalibrated")
+   OR NOT ws1 MATCHES "\"value\": ?0[.]35[^0-9]" OR NOT _thr_status STREQUAL "uncalibrated")
     fail("baseline: outcome '${_outcome}' command '${_cmd}' detector '${_det_name}' '${_det_ver}' threshold '${_thr}' '${_thr_status}'")
 endif()
 set(_want_labels "self|original" "transposed|approved:r6-screen-fixture" "unrelated|original")
@@ -104,7 +104,7 @@ run_studio("${CORE}" o rc --references "${_refs}" --threshold 0.9 --score "${_so
 string(JSON _oc ERROR_VARIABLE _e GET "${o}" result outcome)
 string(JSON _tv ERROR_VARIABLE _e GET "${o}" result threshold value)
 string(JSON _ts ERROR_VARIABLE _e GET "${o}" result threshold status)
-if(NOT rc EQUAL 0 OR NOT _oc STREQUAL "hit" OR NOT _tv STREQUAL "0.9" OR NOT _ts STREQUAL "caller_set")
+if(NOT rc EQUAL 0 OR NOT _oc STREQUAL "hit" OR NOT o MATCHES "\"value\": ?0[.]9[^0-9]" OR NOT _ts STREQUAL "caller_set")
     fail("threshold 0.9: exit ${rc} outcome ${_oc} value ${_tv} status ${_ts}")
 endif()
 

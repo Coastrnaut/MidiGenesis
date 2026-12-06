@@ -16,6 +16,7 @@
 
 #include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/legacy_import.h"
 
 namespace mg::studio {
