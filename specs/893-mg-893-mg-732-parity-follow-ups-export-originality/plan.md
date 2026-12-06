@@ -11,7 +11,7 @@ fixture param, IA items actionExportBundle and "QFileDialog:Export production bu
 map gains an optional `audit_reason` per IA entry; the map check fails on a disagreement row without one and on a stale
 one, the report section shows the reason, and two planted maps prove both failures. The TakeReviewDialog row is wrong in
 the audit map (the dialog keeps a recorded MIDI take, it stages no proposal) and is corrected to `none:playback`, as
-actionRecord. US2 (single consent store) is parked: lead decision, proposed split id MG-893b.
+actionRecord. US2 (single consent store) is parked: lead decision, proposed split id MG-896 (first named MG-893b).
 
 ## Technical Context
 

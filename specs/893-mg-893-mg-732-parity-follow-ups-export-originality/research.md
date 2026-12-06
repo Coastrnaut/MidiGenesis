@@ -32,4 +32,4 @@
 - The CLI keeps mock/replay consent scopes in the song workspace view preferences (`studio.consent`,
   src/cli/studio_provider.cpp); the window keeps remote provider consent in the Qt ConsentStore
   (include/midigenesis/qt/consent.h). The scopes are disjoint today. A single store changes a security store across Qt
-  and the workspace (migration, fail-closed reads). Conservative reversible lead decision: parked to split id MG-893b.
+  and the workspace (migration, fail-closed reads). Conservative reversible lead decision: parked to split id MG-896 (first named MG-893b).

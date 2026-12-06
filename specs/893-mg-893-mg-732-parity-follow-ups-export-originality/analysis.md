@@ -2,7 +2,7 @@
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| C1 | Coverage | MEDIUM | spec FR-004, SC-004 | Consent single store split into MG-893b by lead decision 2026-12-06; out of scope here | resolved: scope note in the spec, tasks moved |
+| C1 | Coverage | MEDIUM | spec FR-004, SC-004 | Consent single store split into MG-896 (first named MG-893b) by lead decision 2026-12-06; out of scope here | resolved: scope note in the spec, tasks moved |
 | C2 | Coverage | LOW | spec FR-002, SC-002; T002 | Byte identity without the option relies on the existing export tests (cli.r6_studio_export goldens) plus T002's "no originality_screen.json" | Run the existing export tests in T014 |
 | I1 | Inconsistency | LOW | spec FR-003 "becomes a seam or is removed"; plan R2 | Plan picks seam | none (FR allows both) |
 

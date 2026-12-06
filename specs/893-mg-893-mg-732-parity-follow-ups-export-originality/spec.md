@@ -12,7 +12,7 @@ stored twice (CLI in the song's view preferences, GUI in the Qt ConsentStore); (
 rows the parity map disagrees with". Dependencies MG-732, MG-694, MG-651, MG-652.
 
 **Scope note (lead decision 2026-12-06, reversible, cycle-time rule 7)**: MG-893 covers US1 and US3 only. US2 (one
-consent store, FR-004, SC-004) is split into MG-893b, to be added in the next amendment window; its text stays below
+consent store, FR-004, SC-004) is split into MG-896 (first named MG-893b), added in amendment followups1206b; its text stays below
 for reference and is out of scope here.
 
 ## Clarifications
@@ -31,7 +31,7 @@ for reference and is out of scope here.
 - Q: Is the single consent store (US2, FR-004) built in MG-893? → A: No. It changes the studio window's consent security
   store (Qt ConsentStore) and the song workspace's consent preferences, which today hold disjoint scopes (CLI mock and
   replay, GUI remote providers). Conservative reversible lead decision: US2/FR-004/SC-004 are parked with their tasks
-  open and proposed to the lead as a split id (MG-893b); MG-893 delivers US1 and US3 here and cannot be marked pass
+  open and proposed to the lead as a split id (MG-896 (first named MG-893b)); MG-893 delivers US1 and US3 here and cannot be marked pass
   until FR-004 is delivered or re-scoped by the lead.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -57,7 +57,7 @@ headless cannot produce the studio's bundle.
 
 ---
 
-### User Story 2 - One consent store for both routes (Priority: P2) - out of scope: split into MG-893b
+### User Story 2 - One consent store for both routes (Priority: P2) - out of scope: split into MG-896 (first named MG-893b)
 
 Consent recorded through the CLI or the studio window is read by both, none is lost on migration and none is granted
 silently.
@@ -114,7 +114,7 @@ misleads.
   on; the parity map's export divergence becomes a seam or is removed with its reason.
 - **FR-004**: Consent recorded through either route MUST be read by both, with no consent lost on migration and none
   granted silently (one store the source of truth, or a documented single reader). Out of scope for MG-893: split
-  into MG-893b (lead decision 2026-12-06).
+  into MG-896 (first named MG-893b) (lead decision 2026-12-06).
 - **FR-005**: Every audit disagreement row MUST be resolved by correcting the audit map or the parity map, or kept with
   a recorded reason (`audit_reason` on the parity map IA entry); the report section MUST list only rows with a reason, and the parity check MUST fail on a row
   without one and on a reason that no longer matches a disagreement.
@@ -135,7 +135,7 @@ misleads.
 - **SC-002**: 0 bytes change in existing export outputs without the option.
 - **SC-003**: 0 unexplained audit disagreement rows (of the 11 listed before this feature: 1 corrected in the audit
   map, 10 kept with a reason) and 0 stale reasons.
-- **SC-004**: Consent recorded through either route is read by both (2 of 2 directions). Out of scope: MG-893b.
+- **SC-004**: Consent recorded through either route is read by both (2 of 2 directions). Out of scope: MG-896 (first named MG-893b).
 
 ## Assumptions
 
@@ -143,4 +143,4 @@ misleads.
   request; a workspace revision stores no compose request, so none is recorded headless (MG-732 research R2).
 - Offline: no provider is contacted; consent tests use mock and replay scopes.
 - The consent part (US2, FR-004) touches the consent security store of the studio window (Qt) and the song workspace;
-  it is parked for a lead decision on the single store (proposed split id MG-893b), see Clarifications.
+  it is parked for a lead decision on the single store (proposed split id MG-896 (first named MG-893b)), see Clarifications.
