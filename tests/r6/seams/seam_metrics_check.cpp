@@ -367,12 +367,13 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         EXPECT(j.contains("cadence_scope") && j["cadence_scope"].isString() && !j["cadence_scope"].asString().empty(), "cadence_scope present");
         EXPECT(j["cadence_scope_flags"].isArray(), "cadence_scope_flags present");
         EXPECT(j["consumer_rule"].asString().find("never pooled") != std::string::npos, "consumer rule stated");
+        EXPECT(j["cadence_quantisation_guard"].asString() == "v2_onset_pre1", "seam report records the MG-885 guard");
     }
     // (g) R6-004 songs
     std::vector<std::string> errors;
     const auto songs = cadtest::loadSongs(argv[1], errors);
     for (const auto& e : errors) fail(e);
-    std::size_t total = 0;
+    std::size_t total = 0, v1Unquantised = 0;
     for (const auto& s : songs) {
         // Expected count from the declared start bars alone (bar ticks are strictly increasing, so distinct start
         // bars after bar 0 are the distinct start ticks after tick 0; independent of the code's barToTick use).
@@ -384,6 +385,10 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         EXPECT(!starts.empty(), s.name + ": has boundaries");
         checkComplete(rep, s.name);
         total += rep.boundaries.size();
+        // (n) MG-885 (seam deviation 2): onset-only guard after the pre/1 snap; off-grid note ends alone never put a
+        // song out of scope. The version 1 guard (onsets and ends) is counted for the record only.
+        EXPECT(rep.cadenceScope != "diagnostic_unquantised", s.name + ": diagnostic_unquantised under the v2 guard");
+        if (auto v1 = theory::checkCadences(s.comp); v1.ok() && v1->realised.scope == "diagnostic_unquantised") ++v1Unquantised;
         // (h) determinism
         EXPECT(seamReportToJson(rep).dump() == seamReportToJson(seamReport(s.comp)).dump(), s.name + ": deterministic");
     }
@@ -529,6 +534,9 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         std::printf("r6_seam_metrics_check: %d failure(s)\n", failures);
         return 1;
     }
+    std::printf("MG-885: %zu of %zu songs diagnostic_unquantised under the v1 guard, 0 under the v2 guard
+", v1Unquantised,
+                songs.size());
     std::printf("r6_seam_metrics_check: OK (%zu songs, %zu boundaries)\n", songs.size(), total);
     return 0;
 }
