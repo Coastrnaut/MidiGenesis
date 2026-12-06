@@ -110,13 +110,14 @@ A person reading docs/mgl/grammar.md learns exactly how ENERGY changes velocity,
 - A track `PARAM energy` overrides the engine's pattern energy only; the section velocity factor still follows the section ENERGY.
 - A track `PARAM energy_velocity = 1` (MG-653 opt-in) keeps the engine's own continuous response; the section factor applies on top.
 - The legacy full-song engine (`midigenesis generate`) is not changed: it already scales velocities by section energy (0.75 + 0.35 e) and its outputs keep their hashes.
+- An existing committed test whose input is one of the R6-004 songs and whose pinned value changes because of the factor: only the pinned value is updated from the test's own output (the song is not read, rendered or measured by this feature), the change is listed in the hash change table and reported to the lead.
 - Lint `mgl.compile.no_effect` for `ENERGY a TO a` stays (a ramp from a value to the same value is written more simply as ENERGY a).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Compiling an MGL plan MUST multiply the velocity of every note in a section that declares `ENERGY a` (optionally `TO b`) by g(e(t)) / g(0.5), where g(e) = 0.6 + 0.4 e (e clamped to 0..1), e(t) = a + (b - a) t, b = a when no `TO` is given, and t is the note's onset position in the section from 0 to 1.
+- **FR-001**: Compiling an MGL plan MUST multiply the velocity of every note in a section that declares `ENERGY a` (optionally `TO b`) by g(e(t)) / g(0.5), where g(e) = 0.6 + 0.4 e (e clamped to 0..1), e(t) = a + (b - a) t, b = a when no `TO` is given, and t = (note onset - section start) / (section length), clamped to 0..1 (t = 0 for a note at the section start).
 - **FR-002**: The factor MUST act after TENSION dynamics; the result MUST be rounded to the nearest whole number and kept within 1..127.
 - **FR-003**: A plan with no section ENERGY, and a section whose ENERGY starts at 0.5, MUST compile to byte-identical output to the build before this feature.
 - **FR-004**: On the hand-built fixtures, the mean note velocity of the section MUST be strictly increasing over the ENERGY grid 0.0, 0.1, ..., 1.0 (every adjacent pair) for the whole section and per track, through the core realisation and through `studio export --format mid`.
