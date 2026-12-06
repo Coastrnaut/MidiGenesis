@@ -1,7 +1,0 @@
-MG-703 evidence 2026-12-06T05:49:45-05:00, slot-7 branch feat/mg-702-765-album-arc, revision 5332e490961a7f85a58a1e5a394f91e0fdbb8831
-Command: ctest --preset agent-ninja-release --timeout 900 -j 8 -E governance.r6_holdout_sealed (through cmake/build_token.cmake, below-normal)
-Exit code: 0; 100% tests passed out of 1552 (4 skipped by design); full log sha256 532807743fad03bdd747436f4c7ffa314961e7aef0a2e285ce0448163984f8b0
-Named tests (3 passed): named-tests.log sha256 6f71d9e2ac6e071d7536a2a7d88ac690c00c8984cc54504fb96ed410da21b510
-Golden tests/r6/autonomy/album_motif/golden/planted-map.json sha256 f3f9b3e7a8b6bfbcabff759bfbbdbe85e3b114cde5c0c70086bc9bb9d259eef7
-converge: converged (no tasks appended)
-Offline, 0 USD; checklists 0 unchecked.

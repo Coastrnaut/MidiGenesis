@@ -1,3 +1,0 @@
- 592/1552 Test  #140: core.r6_album_dup_guard ............................   Passed    0.31 sec
- 923/1552 Test  #141: core.r6_album_dup_mask .............................   Passed    0.09 sec
-1384/1552 Test #1122: cli.r6_album_duplicates ............................   Passed    2.38 sec
