@@ -17,6 +17,8 @@
 #   [-DRECORD=ON] (write the fixtures instead of comparing; for a deliberate behaviour change only, reviewed in the
 #   diff and listed in the parity record)
 #
+# With LEDGER_REV every case also runs with MG_LEDGER_FROZEN_REV=<rev> (lint's frozen-spec part reads that commit,
+# not HEAD) and lint case 02 uses it as --base, so no case depends on commits after the pin (MG-870 follow-up).
 # Run options follow the case's set folder: record, set, commands and extend run on a platform-newline copy, may write
 # the ledger and use the fixed clock FIXED_TIME (MG_LEDGER_NOW); lint uses the fixed clock only; validate and reports
 # use neither. -DNATIVE_EOL=ON, -DWRITES=ON and -DFIXED_NOW=<time> add an option to every set.
@@ -173,6 +175,11 @@ function(_mg_run_case case_file)
     set(clock_env "")
     if(NOT now STREQUAL "")
         set(clock_env "MG_LEDGER_NOW=${now}")
+    endif()
+    # pinned runs: lint's frozen-spec part reads the spec folders at the pinned commit, not HEAD (later commits on main
+    # never change a fixture)
+    if(DEFINED LEDGER_REV AND NOT LEDGER_REV STREQUAL "")
+        list(APPEND clock_env "MG_LEDGER_FROZEN_REV=${LEDGER_REV}")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${copy}" ${clock_env} ${CASE_ENV}
             "${MG_LEDGER}" --root "${REPO}" ${args}

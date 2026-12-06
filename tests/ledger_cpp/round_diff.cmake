@@ -12,6 +12,10 @@
 # and counts, plan grammar refusals, plan-section, dry-run (validates, repository untouched), amendment mode (frozen
 # ids kept, amended ids fixed, deferred predecessors, later-predecessor and gap refusals, second-apply refusal, apply
 # on pre-amendment copies). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# Re-render robustness (chore/plan-render-robust-checks, 2026-12-05): no case compares a committed plan or ledger with
+# a fresh render; each case checks exit codes and key lines. The historical inputs follow the current ledger's
+# source_revision and plan-derived identity (a fixture record missing from the current ledger is fatal), and
+# amend_apply_rerendered_pre_cpptools shows a whitespace-only re-render of the plans amends like the original.
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DREPORT=<markdown file>]
 cmake_minimum_required(VERSION 3.28)
@@ -94,6 +98,15 @@ foreach(_pair "pre-cpptools=${REV_PRE_CPPTOOLS}" "pre-rp178=${REV_PRE_RP178}")
     _mg_show("${_rev}" "${_act_rel}" "${IN}/autocreator-${_tag}.md")
 endforeach()
 _mg_show("${REV_PROP_PRE_CPPTOOLS}" "${_prop_rel}" "${IN}/proposal-pre-cpptools.json")
+# a pure re-render of the pre-cpptools plans (whitespace-only lines, trailing blanks): amending them must work exactly
+# like amending the originals (chore/plan-render-robust-checks)
+foreach(_f round6-plan autocreator)
+    file(READ "${IN}/${_f}-pre-cpptools.md" _t)
+    string(REPLACE "\n\n" "\n  \n\n" _t "${_t}")
+    string(REPLACE "(R6 ids resolve through the Round 6 id map).\n" "(R6 ids resolve through the Round 6 id map).   \n"
+        _t "${_t}")
+    file(WRITE "${IN}/${_f}-pre-cpptools-rerender.md" "${_t}")
+endforeach()
 _mg_show("${REV_LEDGER_PRE_R6}" ".autonomy/ledger.json" "${IN}/ledger-pre-r6-raw.lf")
 _mg_show("${REV_LEDGER_PRE_CPPTOOLS}" ".autonomy/ledger.json" "${IN}/ledger-pre-cpptools-raw.lf")
 
@@ -427,6 +440,8 @@ set(CUR ${REAL} "id-map-current.json=id-map.json" "round6-plan-current.md=round6
     "autocreator-current.md=autocreator.md")
 set(PRE_CPP ${REAL} "id-map-pre-cpptools.json=id-map.json" "round6-plan-pre-cpptools.md=round6-plan.md"
     "autocreator-pre-cpptools.md=autocreator.md")
+set(PRE_CPP_RERENDER ${REAL} "id-map-pre-cpptools.json=id-map.json"
+    "round6-plan-pre-cpptools-rerender.md=round6-plan.md" "autocreator-pre-cpptools-rerender.md=autocreator.md")
 set(PRE_RP "id-map-pre-rp178.json=id-map.json" "round6-plan-pre-rp178.md=round6-plan.md"
     "autocreator-pre-rp178.md=autocreator.md")
 _mg_case(NAME amend_map_real TOOL bootstrap SETUP ${CUR} STEPS "amend-map^${PI}" EXITS 0
@@ -436,6 +451,8 @@ _mg_case(NAME amend_section_real TOOL bootstrap SETUP ${CUR} STEPS "amend-sectio
 _mg_case(NAME amend_apply_current_refused TOOL bootstrap SETUP ${CUR} STEPS "${APPLY}" EXITS 1
     EXPECT "amendment rp178 already applied (MG-828 already in the id map)")
 _mg_case(NAME amend_apply_pre_cpptools_then_second_refused TOOL bootstrap SETUP ${PRE_CPP} STEPS "${APPLY}" "${APPLY}"
+    EXITS 0 1 EXPECT "amendment cpptools already applied")
+_mg_case(NAME amend_apply_rerendered_pre_cpptools TOOL bootstrap SETUP ${PRE_CPP_RERENDER} STEPS "${APPLY}" "${APPLY}"
     EXITS 0 1 EXPECT "amendment cpptools already applied")
 _mg_case(NAME amend_apply_pre_rp178_named TOOL bootstrap SETUP "proposal-pre-cpptools.json=proposal.json" ${PRE_RP}
     STEPS "${APPLY}^--amendment^rp178" "${APPLY}" EXITS 0 1 EXPECT "amendment cpptools has no R6 ids in the proposal yet")
