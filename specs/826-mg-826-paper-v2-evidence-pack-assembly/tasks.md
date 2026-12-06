@@ -39,8 +39,8 @@ tests/r6/pipeline/orchestrator/pipeline_plant.py, never of record).
 ## Phase 6: Polish
 
 - [x] T011 [P] Add the release command to the evidence.py docstring and one row to scripts/experiments/README.md
-- [ ] T012 Build and run the three named tests through the build token; count check gives Total Tests: 3
-- [ ] T013 Full Release ctest after the final merge of main (group branch)
+- [X] T012 Build and run the three named tests through the build token; count check gives Total Tests: 3
+- [X] T013 Full Release ctest after the final merge of main (group branch)
 
 ## Phase 7: Release of record (HELD: MG-769 and every predecessor, E26 last)
 
@@ -66,5 +66,5 @@ held step.
 
 ## Phase 8: Convergence
 
-- [ ] T016 Assert in the reuse case of tests/r6/release/test_release.py that a --bin-root assembly on the planted evidence build is `of_record` true and that the re-run E82 result files in results/ equal the run folder's per FR-011 (partial)
-- [ ] T017 Replace the root path with `<root>` in the step error lines recorded in release-manifest.json (scripts/experiments/evidence.py) per FR-008 (partial)
+- [X] T016 Assert in the reuse case of tests/r6/release/test_release.py that a --bin-root assembly on the planted evidence build is `of_record` true and that the re-run E82 result files in results/ equal the run folder's per FR-011 (partial)
+- [X] T017 Replace the root path with `<root>` in the step error lines recorded in release-manifest.json (scripts/experiments/evidence.py) per FR-008 (partial)

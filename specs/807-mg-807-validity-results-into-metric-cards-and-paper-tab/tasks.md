@@ -12,7 +12,7 @@ part of T013) wait for MG-800's result contract on main. No result of record is 
 
 ## Phase 1: Setup
 
-- [ ] T001 Register CTest governance.r6_validity_cards_cite_results (`python -I scripts/experiments/evidence.py validity test --studio $<TARGET_FILE:midigenesis_ws>`, label governance, PASS_REGULAR_EXPRESSION `r6_validity_cards_cite_results: OK`, TIMEOUT 600) and docs.r6_validity_summary (`... validity summary-check`, label docs, `r6_validity_summary: OK`) in tests/governance/CMakeLists.txt inside an `if(Python3_FOUND AND TARGET midigenesis_ws)` block (summary-check needs no binary and sits beside governance.r6_results_registry); re-run `cmake --preset windows-msvc-ninja`; `ctest -N -R` gives Total Tests: 2
+- [X] T001 Register CTest governance.r6_validity_cards_cite_results (`python -I scripts/experiments/evidence.py validity test --studio $<TARGET_FILE:midigenesis_ws>`, label governance, PASS_REGULAR_EXPRESSION `r6_validity_cards_cite_results: OK`, TIMEOUT 600) and docs.r6_validity_summary (`... validity summary-check`, label docs, `r6_validity_summary: OK`) in tests/governance/CMakeLists.txt inside an `if(Python3_FOUND AND TARGET midigenesis_ws)` block (summary-check needs no binary and sits beside governance.r6_results_registry); re-run `cmake --preset windows-msvc-ninja`; `ctest -N -R` gives Total Tests: 2
 - [X] T002 Add the `validity` dispatch (`write`, `check`, `summary-check`, `test`) to main() in scripts/experiments/evidence.py with exit codes 0/2/3/5 only and a JSON summary `mg.r6.validity/1` on stdout (contract)
 
 ## Phase 2: Foundational
@@ -30,7 +30,7 @@ part of T013) wait for MG-800's result contract on main. No result of record is 
 - [X] T008 [US1] Write the card-results files docs/lab/engineering/rounds/round6/results/validity/E-NN.json (`schema` "midigenesis.r6.metric_card_results.v1", `entry`, `entry_hash` 64 lowercase hex) and index.json (`mg.r6.validity_index/1`: file, sha256, entry, source_result, source_result_sha256; refused; not_run) (FR-002, data-model)
 - [X] T009 [US1] Re-render the cards with one call `midigenesis_ws studio metrics card --all --results <relative files> --markdown docs/lab/engineering/rounds/round6/metric-cards --overwrite`; implement `validity check` (chain check link by link, then a fresh rendering to a temporary folder compared byte for byte) (FR-004, FR-007)
 - [X] T010 [US1] Implement the E43 mapping (known_groups and monotonicity: supported / not_supported / undetermined with estimate and interval) per MG-800's result contract - HELD until that contract is on main
-- [ ] T011 [US1] Update tests/r6/metric_cards/metric_cards_check.cpp so the committed-pages freshness check renders with the card-results files the fold index lists (none before any result of record) (FR-010); run core.r6_metric_cards through the build token
+- [X] T011 [US1] Update tests/r6/metric_cards/metric_cards_check.cpp so the committed-pages freshness check renders with the card-results files the fold index lists (none before any result of record) (FR-010); run core.r6_metric_cards through the build token
 
 ## Phase 4: User Story 2 - Summary page (P1)
 
@@ -48,7 +48,7 @@ part of T013) wait for MG-800's result contract on main. No result of record is 
 
 - [X] T016 Commit the no-result state: index.json with no files and E-41, E-43, E-44 under not_run, cards unchanged (all `untested`), summary `not run` (plan decision 7)
 - [X] T017 [P] Add the validity command row to scripts/experiments/README.md
-- [ ] T018 Run both CTests, `ctest --preset agent-ninja-release -R "^(governance|docs)\."` and core.r6_metric_cards through the build token; confirm docs/lab/paper/ is unchanged (FR-008) and no network or provider is used (FR-009)
+- [X] T018 Run both CTests, `ctest --preset agent-ninja-release -R "^(governance|docs)\."` and core.r6_metric_cards through the build token; confirm docs/lab/paper/ is unchanged (FR-008) and no network or provider is used (FR-009)
 
 ## Dependencies
 
