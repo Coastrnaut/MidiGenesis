@@ -1,0 +1,53 @@
+#pragma once
+// Stop rules and anytime-quality curve (MG-761, R6-092). Contract:
+// specs/761-mg-761-stop-rules-and-anytime-quality-curve/contracts/stop-rules.md.
+// A pure stop policy for the MG-758 loop: the rules are checked before every repair iteration in the fixed order
+// satisfied, budget_requests, budget_seconds, budget_cost, budget_evaluations, patience, max_iterations, cancelled; the
+// first rule that holds names the stop. Budgets read the session usage the loop passes in LoopProgress (the session's
+// injected clock; no clock read here). Patience uses the lexicographic LoopObjective (more satisfied hard checks, then
+// fewer guard violations, then a Chebyshev worst-shortfall score lower by at least the margin; a tie is no
+// improvement). The loop's anytime records and final state check are declared in autonomy_loop.h; checkLoopState can
+// be repeated after a run. Offline, deterministic, part of mg_core: no Qt, no network.
+#include <atomic>
+#include <optional>
+#include <string>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/autonomy_loop.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+struct StopRules {
+    int patience = 2;        // >= 1
+    double margin = 0.01;    // finite, >= 0
+    int maxIterations = kDefaultLoopIterations;  // 1..64
+    std::optional<int> evaluationBudget;         // >= 1 when set
+    bool sessionBudget = true;                   // the session's request, time and cost limits
+    const std::atomic<bool>* cancel = nullptr;   // read between iterations only
+};
+std::optional<std::string> validateStopRules(const StopRules& r);  // reason, or nullopt
+
+// The rule names in check order.
+inline constexpr const char* kStopRuleNames[] = {"satisfied",          "budget_requests", "budget_seconds", "budget_cost",
+                                                 "budget_evaluations", "patience",        "max_iterations", "cancelled"};
+
+class RuleStopPolicy : public StopPolicy {
+public:
+    explicit RuleStopPolicy(StopRules rules) : rules_(rules) {}
+    std::string name() const override { return "rules"; }
+    std::optional<std::string> stop(const LoopProgress& p) override;
+    std::optional<std::string> invalid() const override { return validateStopRules(rules_); }
+    int lastImprovement() const { return lastImprovement_; }
+
+private:
+    StopRules rules_;
+    std::optional<LoopObjective> best_;
+    int lastImprovement_ = 0;
+};
+
+// Re-reads the draft head of `branch`, re-evaluates it with the run's criteria and compares it with the run's selected
+// revision and satisfied count. not_applicable when the run staged nothing. Errors: ws.* reading the head.
+Result<StateCheck> checkLoopState(ws::WorkspaceService& song, std::string_view branch, const LoopRun& run);
+
+}  // namespace mg::orch

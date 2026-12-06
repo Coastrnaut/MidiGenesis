@@ -13,6 +13,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/orchestration/autonomy_stop.h"
 #include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/workspace/envelope.h"
 
@@ -259,6 +260,7 @@ int GreedySelector::select(const LoopCandidate& current, const std::vector<LoopC
 }
 
 std::optional<std::string> FixedIterationsStop::stop(const LoopProgress& p) {
+    if (p.best && p.best->satisfiedHard == p.best->hardTotal) return std::string("satisfied");
     if (p.iteration > max_) return std::string("max_iterations");
     return std::nullopt;
 }
@@ -268,6 +270,8 @@ std::optional<std::string> validateLoopOptions(const LoopOptions& o) {
     if (o.recurrenceCeiling && (!(*o.recurrenceCeiling >= 0.0) || *o.recurrenceCeiling > 1.0)) return "the recurrence ceiling must be 0..1";
     if (o.provider && !o.provider->isMock()) return "only the mock provider may be used by the loop; no other provider is called";
     if (o.planText.empty() && !o.provider) return "give a plan source: a frozen plan text or the mock provider";
+    if (o.stop)
+        if (auto bad = o.stop->invalid()) return "stop rules: " + *bad;
     if (!o.planText.empty() && o.provider && !o.providerRepairs)
         return "with a frozen plan the mock provider is used only for repairs (provider repairs)";
     if (o.providerRepairs && !o.provider) return "provider repairs need the mock provider";
@@ -287,6 +291,44 @@ Json LoopStep::toJson() const {
     o["seed"] = Json(static_cast<std::int64_t>(seed));
     if (!reason.empty()) o["reason"] = Json(reason);
     if (!code.empty()) o["code"] = Json(code);
+    return Json(std::move(o));
+}
+
+Json LoopObjective::toJson() const {
+    JsonObject o;
+    o["satisfied"] = Json(satisfied);
+    o["guard_violations"] = Json(guardViolations);
+    o["chebyshev"] = Json(chebyshev);
+    return Json(std::move(o));
+}
+
+Json AnytimeRecord::toJson() const {
+    JsonObject o;
+    o["iteration"] = Json(iteration);
+    o["evaluations"] = Json(evaluations);
+    o["provider_calls"] = Json(providerCalls);
+    o["input_tokens"] = Json(inputTokens);
+    o["output_tokens"] = Json(outputTokens);
+    o["cost_micros"] = Json(costMicros);
+    o["cost_label"] = Json(costLabel);
+    o["elapsed_seconds"] = Json(elapsedSeconds);
+    o["best_satisfied"] = Json(bestSatisfied);
+    o["hard_total"] = Json(hardTotal);
+    JsonObject f;
+    for (const auto& [k, v] : families) f[k] = Json(JsonArray{Json(v.first), Json(v.second)});
+    o["families"] = Json(std::move(f));
+    o["best_revision"] = Json(bestRevision);
+    o["objective"] = objective.toJson();
+    return Json(std::move(o));
+}
+
+Json StateCheck::toJson() const {
+    JsonObject o;
+    o["status"] = Json(status);
+    o["selected"] = Json(selected);
+    o["stored"] = Json(stored);
+    o["recorded_satisfied"] = Json(recordedSatisfied);
+    o["rechecked_satisfied"] = Json(recheckedSatisfied);
     return Json(std::move(o));
 }
 
@@ -316,6 +358,10 @@ Json LoopRun::toJson() const {
     o["staged"] = Json(std::move(sg));
     o["final_revision"] = Json(finalRevision);
     o["final"] = final.toJson();
+    JsonArray at;
+    for (const auto& a : anytime) at.push_back(a.toJson());
+    o["anytime"] = Json(std::move(at));
+    if (stateCheck) o["state_check"] = stateCheck->toJson();
     return Json(std::move(o));
 }
 
@@ -359,6 +405,37 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     run.stopPolicy = stopPolicy.name();
     std::string baseToken = head.value().token.str();
     const std::string source = o.provider ? "mock" : "offline";
+    const AutonomyLimits limits = status.value().start->limits;
+    const LoopCandidate* best = nullptr;  // the current draft song once iteration 0 is staged
+    std::int64_t inputTokens = 0, outputTokens = 0;
+    std::optional<AutonomyUsage> lastUsage;
+    // MG-761: one anytime record per iteration (0 included), best-so-far = the current draft song
+    auto record = [&](int iteration) -> Status {
+        if (!best || (!run.anytime.empty() && run.anytime.back().iteration >= iteration)) return okStatus();
+        auto u = autonomy_->usage(session);
+        if (!u.ok()) return u.error();
+        lastUsage = u.value();
+        AnytimeRecord a;
+        a.iteration = iteration;
+        a.evaluations = run.evaluations;
+        a.providerCalls = run.providerRequests;
+        a.inputTokens = inputTokens;
+        a.outputTokens = outputTokens;
+        a.costMicros = 0;
+        a.costLabel = source;
+        a.elapsedSeconds = u.value().elapsedSeconds;
+        a.bestSatisfied = best->evaluation.satisfiedHard;
+        a.hardTotal = best->evaluation.hardTotal;
+        for (const auto& c : best->evaluation.checks) {
+            auto& f = a.families[c.family];
+            f.first += c.satisfied ? 1 : 0;
+            ++f.second;
+        }
+        a.bestRevision = best->evaluation.revision;
+        a.objective = loopObjective(best->evaluation);
+        run.anytime.push_back(std::move(a));
+        return okStatus();
+    };
 
     auto addStep = [&](int iteration, std::string kind) -> LoopStep& {
         LoopStep s;
@@ -373,6 +450,14 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         s.reason = outcome;
         s.code = std::move(code);
         run.outcome = std::move(outcome);
+        if (best) {
+            run.final = best->evaluation;
+            run.finalRevision = best->evaluation.revision;
+        }
+        if (auto st = record(iteration); !st.ok()) return st.error();
+        auto sc = checkLoopState(*song_, branch, run);
+        if (!sc.ok()) return sc.error();
+        run.stateCheck = sc.value();
         auto m = song_->snapshot("main");
         if (!m.ok()) return m.error();
         run.mainAfter = m.value().token.str();
@@ -393,6 +478,10 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         req.role = kLoopActorRole;
         const ai::StructuredResponse r = o.provider->send(req);
         ++run.providerRequests;
+        if (r.usage.reported) {
+            inputTokens += r.usage.inputTokens;
+            outputTokens += r.usage.outputTokens;
+        }
         if (!r.ok || r.stopReason == ai::StopReason::Refusal) {
             code = r.ok ? std::string("refusal") : ai::failureKindName(r.failure.kind);
             return 2;
@@ -455,6 +544,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         if (!ip.ok()) return fail("orch.auto.loop.brief", "the plan's declarations do not form a brief: " + ip.error().code);
         brief = ip.value().targets;
     }
+    run.criteria = LoopCriteria{brief, o.located, o.recurrenceCeiling};
     auto e0 = evaluateLoopSong(*first.project, brief, o.located, o.recurrenceCeiling);
     if (!e0.ok()) return e0.error();
     ++run.evaluations;
@@ -466,11 +556,13 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         if (current.evaluation.guardFlagged) s.code = kLoopRecurrenceCode;  // recorded; the starting point is staged
     }
     if (auto st = stage(0, current); !st.ok()) return st.error();
+    best = &current;
 
     // ---- iterations ----
     for (int i = 1;; ++i) {
         run.final = current.evaluation;
         run.finalRevision = current.evaluation.revision;
+        if (auto st = record(i - 1); !st.ok()) return st.error();
         auto v = sessions_->load(session);
         if (!v.ok()) return v.error();
         if (v.value().record.status != ws::SessionStatus::Active) {
@@ -478,9 +570,9 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             const bool closed = st == ws::SessionStatus::Cancelled || st == ws::SessionStatus::Completed;
             return finish(i - 1, "not_admitted", closed ? "orch.session.closed" : "orch.session.paused");
         }
-        if (current.evaluation.satisfiedHard == current.evaluation.hardTotal) return finish(i - 1, "satisfied");
-        LoopProgress p{i, run.evaluations, run.providerRequests, &current.evaluation};
+        LoopProgress p{i, run.evaluations, run.providerRequests, &current.evaluation, o.providerRepairs, lastUsage, limits};
         if (auto rule = stopPolicy.stop(p)) return finish(i - 1, *rule);
+        if (current.evaluation.satisfiedHard == current.evaluation.hardTotal) return finish(i - 1, "satisfied");  // any policy
         auto fault = locator.locate(current.evaluation);
         if (!fault) return finish(i - 1, "plan_faults_only");
         run.iterations = i;

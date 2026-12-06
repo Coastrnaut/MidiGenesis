@@ -13,6 +13,7 @@
 // id in the step record), part of mg_core: no Qt, no network.
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -87,6 +88,55 @@ struct LoopProgress {
     int evaluations = 0;        // songs evaluated so far (iteration 0 included)
     int providerRequests = 0;
     const LoopEvaluation* best = nullptr;  // the current draft song
+    bool providerRepairs = false;          // MG-761: the run still asks the provider for repairs
+    std::optional<AutonomyUsage> usage;    // MG-761: the session usage read for this iteration's anytime record
+    AutonomyLimits limits;                 // MG-761: the session's limits
+};
+
+// MG-761 (R6-092): the lexicographic objective of a song for patience: more satisfied hard checks, then fewer guard
+// violations, then a lower Chebyshev worst-shortfall score (R6-010 chebyshevScore over per-check values: satisfied 1,
+// else 1/(1+distance), equal weights; no check -> 0).
+struct LoopObjective {
+    int satisfied = 0;
+    int guardViolations = 0;
+    double chebyshev = 0;
+    Json toJson() const;
+    bool operator==(const LoopObjective&) const = default;
+};
+LoopObjective loopObjective(const LoopEvaluation& e);
+// candidate improves on best: more satisfied, or equal and fewer guard violations, or both equal and a Chebyshev score
+// lower by at least `margin` (and strictly lower); a tie is no improvement.
+bool improves(const LoopObjective& candidate, const LoopObjective& best, double margin);
+
+// MG-761: one point of the anytime-quality curve, appended after every iteration (0 included).
+struct AnytimeRecord {
+    int iteration = 0;
+    int evaluations = 0;
+    int providerCalls = 0;
+    std::int64_t inputTokens = 0, outputTokens = 0;  // as the provider reports them (mock: as scripted)
+    std::int64_t costMicros = 0;                     // 0 for offline and mock
+    std::string costLabel;                           // offline | mock
+    std::int64_t elapsedSeconds = 0;                 // the session clock (AutonomousMode usage)
+    int bestSatisfied = 0, hardTotal = 0;
+    std::map<std::string, std::pair<int, int>> families;  // brief | chord_fit | located -> satisfied, total
+    std::string bestRevision;
+    LoopObjective objective;
+    Json toJson() const;
+};
+
+// MG-761: the completed run checked against state (the draft head re-read and re-checked).
+struct StateCheck {
+    std::string status;  // ok | mismatch | not_applicable
+    std::string selected, stored;
+    int recordedSatisfied = 0, recheckedSatisfied = 0;
+    Json toJson() const;
+};
+
+// The criteria a run checked against (kept for the state check; not serialised).
+struct LoopCriteria {
+    analysis::AdherenceTargets brief;
+    std::vector<LocatedConstraint> located;
+    std::optional<double> recurrenceCeiling;
 };
 
 class FaultLocator {
@@ -108,6 +158,8 @@ public:
     virtual std::string name() const = 0;
     // A rule name ends the run with that outcome; nullopt lets the iteration run.
     virtual std::optional<std::string> stop(const LoopProgress& p) = 0;
+    // MG-761: a reason when the policy's settings are invalid; the loop then refuses with orch.auto.loop.options.
+    virtual std::optional<std::string> invalid() const { return std::nullopt; }
 };
 
 // a strictly better than b: more satisfied hard checks, then a smaller failed distance.
@@ -178,6 +230,9 @@ struct LoopRun {
     std::string providerLabel;          // offline | mock
     std::string locator, selector, stopPolicy;
     LoopEvaluation final;
+    std::vector<AnytimeRecord> anytime;    // MG-761: one per iteration (0 included); none when nothing was realised
+    std::optional<StateCheck> stateCheck;  // MG-761: set when the run completes
+    LoopCriteria criteria;
     std::vector<std::string> sequence() const;  // step kinds in order
     Json toJson() const;                        // schema mg.auto.loop/1, no times or ids
 };
