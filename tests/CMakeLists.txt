@@ -91,6 +91,13 @@ target_link_libraries(r6_smf_plausibility_check PRIVATE mg_core)
 mg_apply_flags(r6_smf_plausibility_check)
 add_test(NAME core.r6_smf_plausibility COMMAND mg_core_tests r6_smf_plausibility_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_smf_plausibility PROPERTIES PASS_REGULAR_EXPRESSION "r6_smf_plausibility_check: OK" TIMEOUT 600)
+# MG-886 (MG-716 finding): the brief prose tempo reader reads "beats per minute", "tempo N" and the other common forms
+# and names unusable tempo phrases (Qt-free).
+mg_test_program(mg_core_tests r6_prose_tempo_units_check core_standalone/r6_prose_tempo_units_check.cpp)
+target_link_libraries(r6_prose_tempo_units_check PRIVATE mg_core)
+mg_apply_flags(r6_prose_tempo_units_check)
+add_test(NAME core.r6_prose_tempo_units COMMAND mg_core_tests r6_prose_tempo_units_check)
+set_tests_properties(core.r6_prose_tempo_units PROPERTIES PASS_REGULAR_EXPRESSION "r6_prose_tempo_units_check: OK" TIMEOUT 300)
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
