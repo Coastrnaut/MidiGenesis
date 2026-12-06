@@ -178,8 +178,9 @@ checks revisions, palette and order results and the byte identity of the album e
   and unknown counts, mean, SD and bootstrap interval (null when not computable), the seeds and each realisation's
   score hash. A revision without an attached plan MUST be refused with `studio.validation.no_plan` (exit 5).
 - **FR-011**: `--mgl FILE` MUST analyze an MGL plan outside any workspace (realised with seed 1 unless `--seeds` is
-  given), naming the file by last path component and SHA-256 only. `--mgl` opens the song like `--input`, so it is a
-  usage error together with `--project` or `--input` (`studio.usage.song`, exit 2).
+  given), naming the file by last path component and SHA-256 only. On analyze and metrics `--mgl` opens the song like `--input`, so
+  there it is a usage error together with `--project` or `--input` (`studio.usage.song`, exit 2); `album add-track`
+  reads its `--mgl` plan with `--project`.
 - **FR-012**: The album commands MUST use the album store of the workspace (one album per workspace, revisions as
   album events), act as the person, need a persistent project and refuse on hosts without one with
   `studio.host.no_persistent_store` (exit 7). `create` takes `--file ALBUM.json` or `--title` with `--keys`; `add-track`

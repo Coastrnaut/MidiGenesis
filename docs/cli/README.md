@@ -143,7 +143,10 @@ in memory. Request: `{"command": "<words>", "params": {...}, "base_revision": "<
 exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `revision`, `content_hash`, `dry_run`,
 `warnings`), described by [studio-envelope.schema.json](schema/studio-envelope.schema.json).
 
-The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds` and `audit export`. Useful
+The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds` and `audit export`, plus
+`export` (the studio's export of one revision with a manifest), `analyze [--all]` and `metrics` (every registered
+metric, unknown values null, `diagnostic, not quality`) and `album create|add-track|order|check|export` (persistent
+project only). Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
