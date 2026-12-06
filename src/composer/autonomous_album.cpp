@@ -1,0 +1,589 @@
+// MG-768 (R6-103): the autonomous album loop. See include/midigenesis/composer/autonomous_album.h and
+// specs/768-mg-768-autonomous-album-production-loop/contracts/auto-album.md.
+#include "midigenesis/composer/autonomous_album.h"
+
+#include <algorithm>
+#include <memory>
+#include <utility>
+
+#include "midigenesis/analysis/album_duplicates.h"
+#include "midigenesis/analysis/album_motif_map.h"
+#include "midigenesis/analysis/album_relations.h"
+#include "midigenesis/analysis/album_sequence.h"
+#include "midigenesis/composer/album_metrics.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/autonomy_faults.h"
+#include "midigenesis/orchestration/autonomy_stop.h"
+#include "midigenesis/orchestration/task_dag.h"
+
+namespace mg::composer {
+
+namespace {
+
+Status optionsError(const std::string& m) { return Status::fail("orch.auto.album.options", m); }
+
+// A bible motif as notes at `ppq` (the conversion of the album analysis commands: onsets from the resolved motif, each
+// note lasting until the next onset, the last one a quarter).
+Result<analysis::AlbumMotifInput> motifNotes(const album::Motif& m, int ppq) {
+    auto shape = album::motifShape(m);
+    if (!shape.ok()) return Result<analysis::AlbumMotifInput>(shape.error());
+    analysis::AlbumMotifInput in;
+    in.name = m.name;
+    const auto toTick = [ppq](const Rational& whole) { return static_cast<Tick>(whole.num * 4 * ppq / whole.den); };
+    for (std::size_t i = 0; i < shape->pitches.size(); ++i) {
+        Note n;
+        n.start = toTick(shape->onsets[i]);
+        n.duration = i + 1 < shape->pitches.size() ? toTick(shape->onsets[i + 1]) - n.start : static_cast<Tick>(ppq);
+        if (n.duration <= 0) n.duration = 1;
+        n.pitch = shape->pitches[i];
+        in.notes.push_back(n);
+    }
+    return in;
+}
+
+void putItem(Json& items, const std::string& id, bool ok) { items[id] = ok; }
+
+// Pass/fail items of the album checks (sequencing is measured only, not an item).
+Json checkItems(const Json& r) {
+    Json items = Json::object();
+    for (const char* part : {"palette", "signature"}) {
+        const Json& p = r["constraints"][std::string_view(part)];
+        if (p["tracks"].isArray())
+            for (const auto& t : p["tracks"].asArray()) {
+                const std::string o = t["outcome"].asString();
+                if (o == "pass" || o == "fail") putItem(items, std::string(part) + ":" + t["track"].asString(), o == "pass");
+            }
+    }
+    if (r["duplicates"]["pairs"].isArray())
+        for (const auto& p : r["duplicates"]["pairs"].asArray())
+            putItem(items, "duplicate:" + p["a"].asString() + ":" + p["b"].asString(), p["verdict"].asString() != "flagged");
+    if (r["motif_map"]["motifs"].isArray())
+        for (const auto& m : r["motif_map"]["motifs"].asArray())
+            if (m["status"].asString() == "searched")
+                putItem(items, "motif:" + m["name"].asString(), m["coverage"]["verdict"].asString() != "within_chance");
+    const Json& rel = r["relations"];
+    if (rel["pairs"].isArray())
+        for (const auto& p : rel["pairs"].asArray()) {
+            const std::string pair = p["tracks"].asArray().size() == 2
+                                         ? p["tracks"].asArray()[0].asString() + ":" + p["tracks"].asArray()[1].asString()
+                                         : std::string("?");
+            for (const char* f : {"key", "tempo"}) {
+                const std::string o = p[std::string_view(f)]["outcome"].asString();
+                if (o == "pass" || o == "fail") putItem(items, std::string("relation.") + f + ":" + pair, o == "pass");
+            }
+        }
+    if (rel["seams"].isArray())
+        for (const auto& s : rel["seams"].asArray()) {
+            if (!s["metrics"].isObject() || s["tracks"].asArray().size() != 2) continue;
+            const std::string pair = s["tracks"].asArray()[0].asString() + ":" + s["tracks"].asArray()[1].asString();
+            for (const auto& [id, m] : s["metrics"].asObject()) {
+                const std::string o = m["outcome"].asString();
+                if (o == "pass" || o == "fail") putItem(items, "seam." + id + ":" + pair, o == "pass");
+            }
+        }
+    return items;
+}
+
+int satisfiedCount(const Json& items) {
+    int n = 0;
+    for (const auto& [k, v] : items.asObject())
+        if (v.asBool(false)) ++n;
+    return n;
+}
+
+// Album score: more checks satisfied is better; ties: fewer located faults.
+bool betterScore(int satA, std::size_t faultsA, int satB, std::size_t faultsB) {
+    if (satA != satB) return satA > satB;
+    return faultsA < faultsB;
+}
+
+bool sameFault(const orch::TaxonomyFault& a, const orch::TaxonomyFault& b) {
+    return a.code == b.code && a.rawCode == b.rawCode && a.where.toJson().dump() == b.where.toJson().dump();
+}
+
+// Seam metric bands are held-out guards: reported and re-checked, never a repair target.
+bool repairable(const orch::TaxonomyFault& f) { return f.rawCode.rfind("album.seam.", 0) != 0; }
+
+}  // namespace
+
+Status validateAlbumRunOptions(const AlbumRunOptions& o) {
+    if (o.maxAlbumPasses < 1 || o.maxAlbumPasses > 10) return optionsError("album passes must be 1..10");
+    if (o.albumPatience < 1) return optionsError("album patience must be at least 1");
+    if (o.trackPlans.size() != o.album.tracks.size())
+        return optionsError("one plan per album track is needed (" + std::to_string(o.album.tracks.size()) + " tracks, " +
+                            std::to_string(o.trackPlans.size()) + " plans)");
+    if (o.provider != "offline" && o.provider != "mock") return Status::fail("orch.auto.provider_refused", "the album loop runs offline or on the mock only");
+    auto known = [&](const std::string& id) {
+        return std::any_of(o.album.tracks.begin(), o.album.tracks.end(), [&](const album::Track& t) { return t.id == id; });
+    };
+    for (const auto& id : o.lockedTracks)
+        if (!known(id)) return optionsError("locked track '" + id + "' is not an album track");
+    for (const auto& [id, s] : o.mockScripts)
+        if (!known(id)) return optionsError("mock script for unknown track '" + id + "'");
+    if (!o.mockScripts.empty() && o.provider != "mock") return optionsError("mock scripts need --provider mock");
+    if (auto bad = orch::validateStopRules(o.stop)) return optionsError("stop rules: " + *bad);
+    const auto& b = o.budget;
+    const std::int64_t n = std::max<std::int64_t>(1, static_cast<std::int64_t>(o.album.tracks.size()));
+    if (b.costMicros != 0 || b.requests < 0 || b.requests > 10000 || b.seconds < n || b.seconds > 604800 || b.evaluations < n)
+        return Status::fail("orch.auto.budget_cap",
+                            "the album budget must keep cost_micros = 0, requests 0..10,000, seconds tracks..604,800 and evaluations >= "
+                            "the track count (offline and mock runs spend nothing)");
+    return okStatus();
+}
+
+Json AlbumRepair::toJson() const {
+    Json j = Json::object();
+    j["pass"] = pass;
+    j["track"] = track;
+    j["code"] = code;
+    j["accepted"] = accepted;
+    j["reason"] = reason;
+    j["branch"] = branch;
+    return j;
+}
+
+Json AlbumRun::toJson() const {
+    Json j = Json::object();
+    j["schema"] = kAlbumRunSchema;
+    j["outcome"] = outcome;
+    j["passes"] = passes;
+    Json tr = Json::array();
+    for (int r : trackRuns) tr.push(r);
+    j["track_runs"] = tr;
+    Json tb = Json::array();
+    for (const auto& b : trackBranches) tb.push(b);
+    j["track_branches"] = tb;
+    j["budget_split"] = budgetSplit;
+    j["checks"] = checks;
+    Json h = Json::array();
+    for (const auto& s : held) h.push(s);
+    j["held"] = h;
+    Json rp = Json::array();
+    for (const auto& r : repairs) rp.push(r.toJson());
+    j["repairs"] = rp;
+    j["branch"] = branch;
+    j["final_revision"] = finalRevision;
+    j["log_run"] = logRun;
+    j["evaluations"] = evaluations;
+    j["provider_requests"] = providerRequests;
+    j["cost_micros"] = 0;
+    return j;
+}
+
+Result<AlbumRunOptions> albumRunOptionsFromBrief(const Json& brief) {
+    auto bad = [](const std::string& m) { return Result<AlbumRunOptions>::fail("orch.auto.album.brief", m); };
+    if (!brief.isObject() || brief["schema"].asString() != kAlbumBriefSchema)
+        return bad(std::string("the album brief must be an object with schema ") + kAlbumBriefSchema);
+    for (const auto& [k, v] : brief.asObject())
+        if (k != "schema" && k != "album" && k != "plans" && k != "locked" && k != "description")
+            return bad("unknown album brief field '" + k + "' (album, plans, locked, description)");
+    auto al = album::albumFromJson(brief["album"]);
+    if (!al.ok()) return bad("album: " + al.error().code + " " + al.error().message);
+    AlbumRunOptions o;
+    o.album = al.value();
+    const Json& plans = brief["plans"];
+    if (!plans.isObject()) return bad("plans must be an object {track id: MGL plan text}");
+    for (const auto& [k, v] : plans.asObject()) {
+        if (!v.isString() || v.asString().empty()) return bad("plan of track '" + k + "' must be a non-empty MGL text");
+        if (std::none_of(o.album.tracks.begin(), o.album.tracks.end(), [&](const album::Track& t) { return t.id == k; }))
+            return bad("plan for unknown track '" + k + "'");
+    }
+    for (const auto& t : o.album.tracks) {
+        if (!plans[t.id].isString()) return bad("track '" + t.id + "' has no plan");
+        o.trackPlans.push_back(plans[t.id].asString());
+    }
+    if (brief.contains("locked")) {
+        if (!brief["locked"].isArray()) return bad("locked must be an array of track ids");
+        for (const auto& l : brief["locked"].asArray()) o.lockedTracks.insert(l.asString());
+    }
+    return o;
+}
+
+Result<std::map<std::string, orch::MockScript>> albumScriptsFromJson(const Json& j) {
+    using R = Result<std::map<std::string, orch::MockScript>>;
+    if (!j.isObject() || j["schema"].asString() != kAlbumScriptsSchema || !j["tracks"].isObject())
+        return R::fail("orch.auto.album.scripts", std::string("the scripts file must be {\"schema\": \"") + kAlbumScriptsSchema + "\", \"tracks\": {...}}");
+    std::map<std::string, orch::MockScript> out;
+    for (const auto& [id, s] : j["tracks"].asObject()) {
+        auto m = orch::mockScriptFromJson(s);
+        if (!m.ok()) return R::fail("orch.auto.album.scripts", "track '" + id + "': " + m.error().message);
+        out.emplace(id, std::move(m).take());
+    }
+    return out;
+}
+
+Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Composition*>& scores, std::uint64_t seed) {
+    Json r = Json::object();
+    auto cons = album::checkAlbumConstraints(a, scores);
+    if (!cons.ok()) return Result<Json>(cons.error());
+    r["constraints"] = album::albumChecksToJson(cons.value());
+    int ppq = 480;
+    for (const auto* c : scores)
+        if (c) {
+            ppq = c->timeMap.ppq();
+            break;
+        }
+    std::vector<analysis::AlbumSongInput> songs;
+    std::vector<analysis::SongInput> relSongs;
+    std::vector<analysis::SeqTrack> seq;
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+        songs.push_back({a.tracks[i].id, scores[i]});
+        relSongs.push_back({a.tracks[i].id, scores[i]});
+        seq.push_back({a.tracks[i].id, scores[i], a.tracks[i].energy});
+    }
+    std::vector<analysis::AlbumMotifInput> motifs;
+    for (const auto& m : a.bible.motifs) {
+        auto in = motifNotes(m, ppq);
+        if (!in.ok()) return Result<Json>(in.error());
+        motifs.push_back(std::move(in).take());
+    }
+    auto dup = analysis::albumDuplicates(songs, motifs);
+    if (!dup.ok()) return Result<Json>(dup.error());
+    r["duplicates"] = analysis::albumDuplicatesJson(dup.value());
+    auto map = analysis::albumMotifMap(songs, motifs);
+    if (!map.ok()) return Result<Json>(map.error());
+    r["motif_map"] = analysis::albumMotifMapJson(map.value());
+    const album::RelationPlan plan = a.relations ? *a.relations : album::defaultRelationPlan(a.tracks.size());
+    const std::string source = a.relations ? "album" : "default";
+    auto rel = analysis::relationsReport(plan, source, relSongs);
+    if (!rel.ok()) return Result<Json>(rel.error());
+    r["relations"] = analysis::relationsReportToJson(rel.value());
+    analysis::SeqOptions so;
+    so.seed = seed;
+    so.planSource = source;
+    auto sq = analysis::albumSequence(seq, plan, nullptr, so);
+    if (!sq.ok()) return Result<Json>(sq.error());
+    r["sequence"] = analysis::albumSequenceJson(sq.value());
+    r["items"] = checkItems(r);
+    return r;
+}
+
+AutonomousAlbum::AutonomousAlbum(ws::WorkspaceService& song, orch::SessionService& sessions, orch::AutonomousMode& autonomy,
+                                 orch::AutonomyLoop& loop, orch::DecisionLog* log, orch::DecisionLog* trackLog)
+    : song_(&song), sessions_(&sessions), autonomy_(&autonomy), loop_(&loop), log_(log), trackLog_(trackLog) {}
+
+Result<int> AutonomousAlbum::nextRunNumber() {
+    auto b = song_->branches();
+    if (!b.ok()) return Result<int>(b.error());
+    int last = 0;
+    const std::string prefix = kAlbumBranchPrefix;
+    for (const auto& r : b.value()) {
+        if (r.name.rfind(prefix, 0) != 0) continue;
+        const std::string tail = r.name.substr(prefix.size());
+        std::size_t k = 0;
+        while (k < tail.size() && k < 6 && tail[k] >= '0' && tail[k] <= '9') ++k;
+        if (k > 0 && (k == tail.size() || tail[k] == '/')) last = std::max(last, std::stoi(tail.substr(0, k)));
+    }
+    return last + 1;
+}
+
+Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
+    using R = Result<AlbumRun>;
+    if (auto v = validateAlbumRunOptions(o); !v.ok()) return R(v.error());
+    auto nr = nextRunNumber();
+    if (!nr.ok()) return R(nr.error());
+    const int runNo = nr.value();
+    const std::string base = kAlbumBranchPrefix + std::to_string(runNo);
+    const std::size_t n = o.album.tracks.size();
+
+    auto openSession = [&](const std::string& branch, const std::string& brief, std::uint64_t seed,
+                           const orch::AutonomyLimits& limits) -> Result<ws::SessionId> {
+        auto b = song_->createBranch(branch, ws::BranchKind::Draft, "main", ws::Actor::user());
+        if (!b.ok()) return Result<ws::SessionId>(b.error());
+        orch::DurableSessionConfig cfg;
+        cfg.mode = ws::SessionMode::Autonomous;
+        cfg.branch = branch;
+        cfg.brief = brief;
+        cfg.seed = seed;
+        auto dag = orch::planSongDag({{"song", 1, 1}});
+        if (!dag.ok()) return Result<ws::SessionId>(dag.error());
+        auto created = sessions_->create(cfg, dag.value(), orch::TaskActor::user());
+        if (!created.ok()) return Result<ws::SessionId>(created.error());
+        const ws::SessionId id = created.value().record.id;
+        auto started = autonomy_->start(id, limits, orch::AcceptancePolicy::StageValid, orch::TaskActor::user(), brief);
+        if (!started.ok()) return Result<ws::SessionId>(started.error());
+        return id;
+    };
+
+    AlbumRun run;
+    run.branch = base;
+    const orch::AutonomyLimits albumLimits{o.budget.requests, o.budget.seconds, 0};
+    auto albumSession = openSession(base, "studio auto album run " + std::to_string(runNo), o.seed, albumLimits);
+    if (!albumSession.ok()) return R(albumSession.error());
+    const ws::SessionId session = albumSession.value();
+    if (log_) {
+        auto b = log_->beginRun(session);
+        if (!b.ok()) return R(b.error());
+        run.logRun = b.value();
+    }
+    int seq = 0;
+    auto record = [&](const std::string& kind, int iteration, Json evaluation, std::string reason = {}, std::string code = {},
+                      std::string revisionOut = {}) -> Status {
+        if (!log_) return okStatus();
+        orch::LoopStep s;
+        s.index = seq++;
+        s.iteration = iteration;
+        s.kind = kind;
+        s.evaluation = std::move(evaluation);
+        s.reason = std::move(reason);
+        s.code = std::move(code);
+        s.revisionOut = std::move(revisionOut);
+        s.seed = o.seed;
+        Json budget = Json::object();
+        budget["evaluations"] = run.evaluations;
+        budget["provider_requests"] = run.providerRequests;
+        budget["cost_micros"] = 0;
+        return log_->append(session, run.logRun, s, o.provider, budget);
+    };
+
+    // ---- 1. budget split ----
+    struct Share {
+        std::int64_t evaluations = 0, requests = 0, seconds = 0;
+    };
+    std::vector<Share> shares(n);
+    Json split = Json::array();
+    for (std::size_t i = 0; i < n; ++i) {
+        const auto part = [&](std::int64_t total) {
+            const std::int64_t each = total / static_cast<std::int64_t>(n);
+            return i + 1 == n ? total - each * static_cast<std::int64_t>(n - 1) : each;
+        };
+        shares[i] = {part(o.budget.evaluations), part(o.budget.requests), part(o.budget.seconds)};
+        Json s = Json::object();
+        s["track"] = o.album.tracks[i].id;
+        s["evaluations"] = shares[i].evaluations;
+        s["requests"] = shares[i].requests;
+        s["seconds"] = shares[i].seconds;
+        s["cost_micros"] = 0;
+        split.push(s);
+    }
+    run.budgetSplit = split;
+    {
+        Json ev = Json::object();
+        ev["split"] = split;
+        ev["tracks"] = static_cast<std::int64_t>(n);
+        ev["album_budget"] = Json(JsonObject{{"evaluations", Json(o.budget.evaluations)}, {"requests", Json(o.budget.requests)},
+                                             {"seconds", Json(o.budget.seconds)}, {"cost_micros", Json(0)}});
+        if (auto a = record("album_budget", 0, ev); !a.ok()) return R(a.error());
+    }
+    Json checks = Json::array();
+    auto finish = [&](const std::string& outcome) -> R {
+        run.outcome = outcome;
+        run.checks = checks;
+        std::string all;
+        for (const auto& b : run.trackBranches) {
+            auto snap = song_->snapshot(b);
+            all += (snap.ok() ? snap.value().revision.envelopeHash : std::string("-")) + "\n";
+        }
+        run.finalRevision = n == 0 ? std::string() : sha256Hex(all);
+        Json ev = run.toJson();
+        ev.mutObject().erase("checks");
+        if (auto a = record("album_stop", run.passes, ev, outcome, {}, run.finalRevision); !a.ok()) return R(a.error());
+        return run;
+    };
+    if (n == 0) return finish("no_tracks");
+
+    // ---- 2. pass 0: the song loop per track ----
+    std::vector<std::optional<Composition>> scores(n);
+    std::vector<bool> produced(n, false);
+    auto trackLoop = [&](std::size_t i, const std::string& branch, std::uint64_t seed, int pass, const Share& share,
+                         orch::LoopRun& out) -> Status {
+        const orch::AutonomyLimits limits{share.requests, std::max<std::int64_t>(1, share.seconds), 0};
+        auto sid = openSession(branch, "album run " + std::to_string(runNo) + " track " + o.album.tracks[i].id, seed, limits);
+        if (!sid.ok()) return Status(sid.error());
+        orch::LoopOptions lo;
+        std::unique_ptr<ai::ScriptedModelProvider> mock;
+        const auto script = o.mockScripts.find(o.album.tracks[i].id);
+        if (pass > 0 && script != o.mockScripts.end()) {
+            mock = script->second.provider();
+            lo = script->second.options(mock.get());
+        } else {
+            lo.planText = o.trackPlans[i];
+        }
+        lo.seed = seed;
+        orch::StopRules sr = o.stop;
+        sr.evaluationBudget = static_cast<int>(std::max<std::int64_t>(1, share.evaluations));
+        orch::RuleStopPolicy policy(sr);
+        lo.stop = &policy;
+        lo.maxIterations = sr.maxIterations;
+        orch::TaxonomyLocator locator;
+        lo.locator = &locator;
+        lo.log = trackLog_;
+        auto r = loop_->run(sid.value(), lo);
+        if (!r.ok()) return Status(r.error());
+        out = std::move(r).take();
+        return okStatus();
+    };
+    auto scoreOf = [&](const std::string& branch, const orch::LoopRun& lr) -> std::optional<Composition> {
+        if (lr.staged.empty()) return std::nullopt;
+        auto snap = song_->snapshot(branch);
+        if (!snap.ok()) return std::nullopt;
+        return snap.value().envelope.score;
+    };
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::string branch = base + "/" + o.album.tracks[i].id;
+        orch::LoopRun lr;
+        if (auto s = trackLoop(i, branch, o.seed, 0, shares[i], lr); !s.ok()) return R(s.error());
+        run.evaluations += lr.evaluations;
+        run.providerRequests += lr.providerRequests;
+        run.trackRuns.push_back(lr.logRun);
+        run.trackBranches.push_back(branch);
+        scores[i] = scoreOf(branch, lr);
+        Json ev = Json::object();
+        ev["track"] = o.album.tracks[i].id;
+        ev["branch"] = branch;
+        ev["outcome"] = lr.outcome;
+        ev["evaluations"] = lr.evaluations;
+        ev["provider_requests"] = lr.providerRequests;
+        ev["produced"] = scores[i].has_value();
+        if (auto a = record("album_track", 0, ev, lr.outcome, {}, lr.finalRevision); !a.ok()) return R(a.error());
+    }
+
+    // ---- 3. album check ----
+    auto ptrs = [&](const std::vector<std::optional<Composition>>& sc) {
+        std::vector<const Composition*> v;
+        for (const auto& c : sc) v.push_back(c ? &*c : nullptr);
+        return v;
+    };
+    struct CheckState {
+        Json report;
+        std::vector<orch::TaxonomyFault> faults;
+        int satisfied = 0;
+    };
+    auto check = [&](const std::vector<std::optional<Composition>>& sc) -> Result<CheckState> {
+        auto rep = albumCheckReport(o.album, ptrs(sc), o.seed);
+        if (!rep.ok()) return Result<CheckState>(rep.error());
+        CheckState st;
+        st.report = rep.value();
+        st.faults = orch::classifyAlbum(st.report);
+        st.satisfied = satisfiedCount(st.report["items"]);
+        return st;
+    };
+    auto checkRecord = [&](int round, const CheckState& st) -> Status {
+        Json ev = Json::object();
+        ev["round"] = round;
+        ev["items"] = st.report["items"];
+        ev["satisfied"] = st.satisfied;
+        Json fj = Json::array();
+        for (const auto& f : st.faults) fj.push(f.toJson());
+        ev["faults"] = fj;
+        ev["sequence_percentile"] = st.report["sequence"]["percentile"];
+        Json c = Json::object();
+        c["round"] = round;
+        c["items"] = st.report["items"];
+        c["satisfied"] = st.satisfied;
+        c["faults"] = fj;
+        checks.push(c);
+        return record("album_check", round, ev);
+    };
+    auto first = check(scores);
+    if (!first.ok()) return R(first.error());
+    CheckState current = first.value();
+    if (auto a = checkRecord(0, current); !a.ok()) return R(a.error());
+    std::set<std::string> held;
+    for (const auto& [id, ok] : current.report["items"].asObject())
+        if (ok.asBool(false)) held.insert(id);
+    run.held.assign(held.begin(), held.end());
+
+    // ---- 4. passes ----
+    int sinceImprovement = 0;
+    for (int pass = 1;; ++pass) {
+        // stop rules in order
+        if (current.faults.empty()) return finish("satisfied");
+        if (run.evaluations >= o.budget.evaluations) return finish("budget_evaluations");
+        if (!o.mockScripts.empty() && run.providerRequests >= o.budget.requests) return finish("budget_requests");
+        if (sinceImprovement >= o.albumPatience) return finish("patience");
+        if (pass > o.maxAlbumPasses) return finish("max_album_passes");
+        {
+            auto v = sessions_->load(session);
+            if (!v.ok()) return R(v.error());
+            if (v.value().record.status != ws::SessionStatus::Active) return finish("cancelled");
+        }
+        run.passes = pass;
+        // locate
+        const orch::TaxonomyFault* target = nullptr;
+        for (const auto& f : current.faults)
+            if (repairable(f)) {
+                target = &f;
+                break;
+            }
+        AlbumRepair rep;
+        rep.pass = pass;
+        std::optional<std::size_t> idx;
+        auto indexOf = [&](const std::string& id) -> std::optional<std::size_t> {
+            for (std::size_t i = 0; i < n; ++i)
+                if (o.album.tracks[i].id == id) return i;
+            return std::nullopt;
+        };
+        if (target) {
+            rep.code = target->code;
+            if (target->where.kind == "album_seam") {
+                if (!o.lockedTracks.count(target->where.seamB)) idx = indexOf(target->where.seamB);
+                else if (!o.lockedTracks.count(target->where.seamA)) idx = indexOf(target->where.seamA);
+                rep.track = idx ? o.album.tracks[*idx].id : target->where.seamB;
+            } else {
+                rep.track = target->where.track;
+                if (!o.lockedTracks.count(target->where.track)) idx = indexOf(target->where.track);
+            }
+            Json lev = Json::object();
+            lev["pass"] = pass;
+            lev["fault"] = target->toJson();
+            lev["track"] = rep.track;
+            if (auto a = record("album_locate", pass, lev, {}, target->code); !a.ok()) return R(a.error());
+        }
+        if (!target || !idx) {
+            // nothing repairable (only seam metric guards) or the target is locked
+            rep.reason = "lock";
+            if (!target) rep.reason = "not_better";
+            run.repairs.push_back(rep);
+            if (auto a = record("album_repair", pass, rep.toJson(), rep.reason, rep.code); !a.ok()) return R(a.error());
+            ++sinceImprovement;
+            continue;
+        }
+        // repair only the located track on a new branch; every other track keeps its branch and content
+        const std::size_t i = *idx;
+        rep.branch = base + "/" + o.album.tracks[i].id + "/p" + std::to_string(pass);
+        const std::uint64_t seed = o.seed + 1000ULL * static_cast<std::uint64_t>(pass) + static_cast<std::uint64_t>(i);
+        // the split governs pass 0; a repair may use what is left of the album budget
+        Share share = shares[i];
+        share.evaluations = o.budget.evaluations - run.evaluations;
+        share.requests = std::max<std::int64_t>(0, o.budget.requests - run.providerRequests);
+        orch::LoopRun lr;
+        if (auto s = trackLoop(i, rep.branch, seed, pass, share, lr); !s.ok()) return R(s.error());
+        run.evaluations += lr.evaluations;
+        run.providerRequests += lr.providerRequests;
+        auto candidate = scores;
+        candidate[i] = scoreOf(rep.branch, lr);
+        auto after = check(candidate);
+        if (!after.ok()) return R(after.error());
+        bool broken = false;
+        for (const auto& h : held)
+            if (!after.value().report["items"][h].asBool(false)) broken = true;
+        const bool cleared = std::none_of(after.value().faults.begin(), after.value().faults.end(),
+                                          [&](const orch::TaxonomyFault& f) { return sameFault(f, *target); });
+        const bool improved = betterScore(after.value().satisfied, after.value().faults.size(), current.satisfied, current.faults.size());
+        if (!candidate[i]) rep.reason = "not_better";
+        else if (broken) rep.reason = "held_broken";
+        else if (cleared || improved) rep.reason = "accepted";
+        else rep.reason = "not_better";
+        rep.accepted = rep.reason == "accepted";
+        Json rev = rep.toJson();
+        rev["outcome"] = lr.outcome;
+        rev["seed"] = static_cast<std::int64_t>(seed);
+        rev["satisfied_before"] = current.satisfied;
+        rev["satisfied_after"] = after.value().satisfied;
+        rev["located_cleared"] = cleared;
+        if (auto a = record("album_repair", pass, rev, rep.reason, rep.code, lr.finalRevision); !a.ok()) return R(a.error());
+        run.repairs.push_back(rep);
+        if (rep.accepted) {
+            scores = std::move(candidate);
+            run.trackBranches[i] = rep.branch;
+            sinceImprovement = improved ? 0 : sinceImprovement + 1;
+            current = after.value();
+            if (auto a = checkRecord(pass, current); !a.ok()) return R(a.error());
+        } else {
+            ++sinceImprovement;
+        }
+    }
+}
+
+}  // namespace mg::composer

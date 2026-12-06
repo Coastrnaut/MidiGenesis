@@ -958,6 +958,17 @@ target_link_libraries(r6_auto_failure_taxonomy_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_failure_taxonomy_check)
 add_test(NAME core.r6_auto_failure_taxonomy COMMAND mg_core_tests r6_auto_failure_taxonomy_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_failure_taxonomy PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_failure_taxonomy: OK" TIMEOUT 120)
+# MG-768 (R6-103): the autonomous album loop (flow, stop rules, determinism; repair locality, held checks, locks).
+mg_test_program(mg_core_tests r6_auto_album_loop_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_loop_check.cpp)
+target_link_libraries(r6_auto_album_loop_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_album_loop_check)
+add_test(NAME core.r6_auto_album_loop COMMAND mg_core_tests r6_auto_album_loop_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_album_loop PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_loop: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests r6_auto_album_locality_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_locality_check.cpp)
+target_link_libraries(r6_auto_album_locality_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_album_locality_check)
+add_test(NAME core.r6_auto_album_locality COMMAND mg_core_tests r6_auto_album_locality_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_album_locality PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_locality: OK" TIMEOUT 300)
 # MG-767 (R6-096): the studio CLI depends on mg_core, never the reverse (include scan over every MG_CORE_MODULES folder,
 # planted include detected).
 get_directory_property(_mg767_core_modules DIRECTORY "${PROJECT_SOURCE_DIR}/src" DEFINITION MG_CORE_MODULES)
