@@ -86,7 +86,9 @@ public:
     Result<AutonomyUsage> usage(const ws::SessionId& session);
     // Before each provider request (before the MG-340 intent). Errors: orch.auto.not_started, orch.session.paused|closed,
     // orch.auto.limit (message names calls, time or cost; recorded once per start version and reason).
-    Result<AutonomyUsage> admit(const ws::SessionId& session, std::int64_t reserveMicros);
+    // MG-758: `pendingRequests` counts requests the caller already sent outside the journal in this run (the loop's
+    // mock fixture requests); they count against the request limit like journal attempts.
+    Result<AutonomyUsage> admit(const ws::SessionId& session, std::int64_t reserveMicros, std::int64_t pendingRequests = 0);
     // Autonomous sessions: starts need a start record and no stop on the current version. Other modes pass.
     Status checkTransition(const ws::TaskId& task, TaskState to);
     Result<TaskTransition> transition(const ws::TaskId& task, TaskState expectedFrom, std::uint32_t expectedCount, TaskState to,
