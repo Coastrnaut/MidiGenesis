@@ -71,7 +71,7 @@ PATH (as for the other `midigenesis_ws` tests).
 ### `core.r6_metric_catalog_comment` (tests/r6/claims_code/metric_catalog_comment_check.cpp)
 
 Args: `<include/midigenesis/analysis/analysis.h>`. Finds the line declaring `metricCatalog()`, takes its `//`
-comment, extracts the first integer, requires the text `metric registry`, compares the integer with
+comment, requires exactly one integer in it, requires the text `metric registry`, compares the integer with
 `metricCatalog().size()`. Self-checks on doctored comments (`>= 30`-style wrong count, no number, no registry name)
 must each fail. Prints `r6_metric_catalog_comment_check: OK`.
 
@@ -84,7 +84,8 @@ must each fail. Prints `r6_metric_catalog_comment_check: OK`.
 
 ## Known issues
 
-- None yet.
+- Analyze (LOW K1): the preamble asks agents for a core-release build; CLAUDE.md B6 leaves core builds to the lead gate and CI.
+- Analyze (MEDIUM F1, fixed): plan now says the comment holds exactly one integer, as FR-004.
 
 ## Project Structure
 
