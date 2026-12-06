@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-686 (R6-066) Plan edit and MGL apply commands. Why: theme T15 (Scriptable studio CLI for experiments); informs paper reasons C01-R2, C02-R4, C05-R3 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: Behaviour: a written plan enters the workspace headless with parse and lint checks before any commit (C01-R2, C02-R4, C05-R3). Basis: Wilson et al. 2014, doi:10.1371/journal.pbio.1001745 (make incremental, checked changes). Acceptance scenarios: Applying an R6-004 song gives the same revision content hash as `midigenesis mgl compile` plus `midigenesis_ws import` of the result; an invalid MGL file exits 4 or 5 with located diagnostics and leaves the project unchanged; tests named here pass. Failure that must be detectable: An invalid plan changes the project, or CLI and compile-plus-import results differ. Any of these means not done."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Where does the command live? → A: `midigenesis_ws studio <group> <verb>`; logic in the Qt-free studio command library, persistent store injected by the `midigenesis_ws` studio host; `midigenesis` itself stays core-only. (FR-001.)
+- Q: Dry run? → A: `--dry-run` runs the command against a copy of the song (in memory, or the R6-061 scratch copy of the project on the persistent host) and prints the proposed result and content hash; nothing is persisted and the exit code is the one the real run would give. (FR-010; US1 sc. 4.)
+- Q: Locked regions? → A: A plan apply touching a locked unit is refused with exit 7 and the lock named. (FR-006; US1 sc. 7.)
+- Q: Lint severity? → A: Errors refuse; warnings are returned and do not block, as in the studio. (FR-002; Edge Cases.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD. (FR-012.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Apply a written MGL plan to a song workspace headless (Priority: P1)
