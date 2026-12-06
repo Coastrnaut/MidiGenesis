@@ -5,7 +5,7 @@
 //    workspace gives byte-identical result JSON and record steps.
 //  - empty: no_tracks with only the budget and stop records; a 1-track album has no pair checks (duplicates,
 //    relations, seams not applicable).
-//  - seam-1-2 offline (the repair cannot fix the tempo): album patience 1 ends `patience` after one pass; patience 3
+//  - seam-1-2 offline (the repair cannot fix the tempo): album patience 1 ends `patience` after one pass; patience 4
 //    with 3 passes ends `max_album_passes`; held-break with a 1-request budget ends `budget_requests`.
 #include "mg_test_main.h"
 
@@ -118,12 +118,12 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
     {
         auto o = loadAlbum(root, "seam-1-2", false);
         CHECK(o.has_value());
-        o->albumPatience = 3;
+        o->albumPatience = 4;  // patience is checked before the pass cap (spec order), so it must exceed the cap
         o->maxAlbumPasses = 3;
         AlbumWorld aw;
         auto run = aw.album->run(*o);
         CHECK(run.ok());
-        std::printf("seam-1-2 offline, patience 3: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
+        std::printf("seam-1-2 offline, patience 4, 3 passes: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
         CHECK(run.value().outcome == "max_album_passes" && run.value().passes == 3);
         CHECK(heldStillHolds(run.value()));
     }
