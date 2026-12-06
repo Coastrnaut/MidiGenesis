@@ -14,6 +14,15 @@ and a shifted song median produces the expected flip count; output deterministic
 consistency measure disagrees with the constructed flip counts. Tests: core.r6_critique_consistency,
 cli.r6_critique_consistency."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which seeds are compared? → A: Five per song from the 20261203 family (default 20261203..20261207; an experiment passes its manifest seeds with --seeds).
+- Q: Is a flip a bug? → A: Not by itself; it is reported as a property of the typicality design (C06-R4).
+- Q: What is an unchanged slice? → A: Same bars and track (and kind) with the local metric value equal at its stated precision (0.005 on the normalised scale).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Measure whether findings change only when their facts change (Priority: P1)
