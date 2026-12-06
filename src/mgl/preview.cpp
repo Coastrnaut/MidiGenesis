@@ -230,6 +230,7 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
 // MG-166: preview results carry bounded, sanitized diagnostics (stages concatenate their own bounded lists).
 PreviewReport previewCompile(const Document& doc, const PreviewOptions& options) {
     PreviewReport r = previewCompileImpl(doc, options);
+    locateAtTokens(doc, r.diagnostics);  // MG-881
     boundDiagnostics(r.diagnostics);
     return r;
 }

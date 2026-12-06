@@ -79,14 +79,21 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/experiments/"},
             {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/experiments/"},
             {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/experiments/"},
+            {"tests/r6/mgl/taxonomy/", Kind::Permanent, "",
+             "tests of the MG-739 diagnostic taxonomy command in scripts/experiments/corpus.py"},
             {"tests/r6/stats/", Kind::Permanent, "", "tests of the power calculator in scripts/experiments/stats.py (MG-705)"},
             // MG-776/777/778/779/786 (2026-12-05): tests of the experiment pipeline in scripts/experiments/ (holdout
             // unseal in corpus.py, the E13/E14/E15 analyses and the evidence orchestrator; their shared planted root
             // is tests/r6/runner/entry_plant.py).
             {"tests/r6/holdout/", Kind::Permanent, "", "tests of the holdout unseal in scripts/experiments/corpus.py"},
             {"tests/r6/e01/", Kind::Permanent, "", "tests of the E01 analysis in scripts/experiments/"},
+            {"tests/r6/e02/", Kind::Permanent, "", "tests of the E02 analysis in scripts/experiments/"},
             {"tests/r6/e07/", Kind::Permanent, "", "tests of the E07 analysis in scripts/experiments/"},
             {"tests/r6/e46/", Kind::Permanent, "", "tests of the E46 analysis in scripts/experiments/"},
+            {"tests/r6/e35/", Kind::Permanent, "", "tests of the E35 analysis in scripts/experiments/"},
+            {"tests/r6/e42/", Kind::Permanent, "", "tests of the E42 analysis in scripts/experiments/"},
+            {"tests/r6/e56/", Kind::Permanent, "", "tests of the E56 analysis in scripts/experiments/"},
+            {"tests/r6/e57/", Kind::Permanent, "", "tests of the E57 analysis in scripts/experiments/"},
             {"tests/r6/e58/", Kind::Permanent, "", "tests of the E58 analysis in scripts/experiments/"},
             {"tests/r6/e60/", Kind::Permanent, "", "tests of the E60 analysis in scripts/experiments/"},
             {"tests/r6/e11/", Kind::Permanent, "", "tests of the E11 analysis in scripts/experiments/"},

@@ -153,6 +153,11 @@
       }
     },
     {
+      "glob": "tests/r6/operator/replay/*.cmake",
+      "class": "input",
+      "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
+    },
+    {
       "glob": "tests/r6/operator/transcript/*.cmake",
       "class": "input",
       "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
@@ -176,6 +181,11 @@
       "glob": "tests/r6/mgl/fuzz/report-sample.json",
       "class": "input",
       "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
+    },
+    {
+      "glob": "tests/r6/mgl/taxonomy/*.json",
+      "class": "input",
+      "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
     },
     {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
@@ -829,7 +839,7 @@
     {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 78,
+      "count": 79,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
@@ -2010,6 +2020,24 @@
       "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
     },
     {
+      "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-702 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-746 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_motif/r6_album_motif_map.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-703 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,
@@ -3038,6 +3066,12 @@
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     },
     {
+      "path": "tests/r6/mgl/taxonomy/taxonomy.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
+    },
+    {
       "path": "tests/r6/mgl/versions/grammar/mgl-1.r1.grammar.json",
       "class": "determinism",
       "count": 1,
@@ -3094,6 +3128,12 @@
       "class": "input",
       "count": 60,
       "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
+    },
+    {
+      "path": "tests/r6/operator/replay/replay_common.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
     },
     {
       "path": "tests/r6/operator/transcript/transcript_chain.cmake",

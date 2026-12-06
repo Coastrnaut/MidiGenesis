@@ -288,6 +288,8 @@ Status validateAlbum(const Album& a) {
         return err("ws.album.field", "arc_template must be an order profile (classic-v1, rise-v1, arch-v1): '" + a.arcTemplate + "'");
     if (a.orderProfile && !isOrderProfile(*a.orderProfile))
         return err("ws.album.order_profile", "order_profile must be one of classic-v1, rise-v1, arch-v1: '" + *a.orderProfile + "'");
+    if (a.relations)
+        if (auto s = validateRelationPlan(*a.relations); !s.ok()) return s;  // MG-759 (pair count checked when measured)
     if (!std::isfinite(a.margin) || a.margin < 0.0 || a.margin > kMaxMargin) return err("ws.album.field", "margin must be 0..0.25");
     if (a.tracks.size() > kMaxTracks) return err("ws.album.size", "an album has at most 16 tracks");
 
@@ -354,6 +356,7 @@ Json albumToJson(const Album& a) {
     j["arc_template"] = a.arcTemplate;
     j["margin"] = a.margin;
     if (a.orderProfile) j["order_profile"] = *a.orderProfile;  // MG-695: only when chosen
+    if (a.relations) j["relations"] = relationPlanToJson(*a.relations);  // MG-759: only when set
     Json b = Json::object();
     Json motifs = Json::array();
     for (const auto& m : a.bible.motifs) {
@@ -403,7 +406,8 @@ Result<Album> albumFromJson(const Json& j) {
     if (!j.isObject()) return err("ws.album.field", "an album is a JSON object");
     if (!j.contains("schema") || !j["schema"].isString() || j["schema"].asString() != kAlbumSchema)
         return err("ws.album.schema", "schema must be \"mg.album/1\"");
-    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "bible", "tracks"}); !s.ok())
+    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "relations", "bible", "tracks"});
+        !s.ok())
         return s.error();
     Album a;
     MG_TRY(title, str(j, "title", "album", true));
@@ -417,6 +421,11 @@ Result<Album> albumFromJson(const Json& j) {
     if (j.contains("order_profile")) {
         MG_TRY(profile, str(j, "order_profile", "album", true));
         a.orderProfile = profile;
+    }
+    if (j.contains("relations")) {  // MG-759
+        auto rel = parseRelationPlan(j["relations"]);
+        if (!rel.ok()) return rel.error();
+        a.relations = std::move(rel).take();
     }
 
     if (!j.contains("bible")) return err("ws.album.field", "album: missing 'bible'");

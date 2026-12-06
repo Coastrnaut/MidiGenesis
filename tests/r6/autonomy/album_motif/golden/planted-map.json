@@ -1,0 +1,526 @@
+{
+  "band": 0.95,
+  "counting": "whole-motif uses: every occurrence type except fragmented, in the forms prime, inverted, retrograde",
+  "draws": 50,
+  "interpretation": "measurements against chance, not quality judgements",
+  "motifs": [
+    {
+      "cells": [
+        {
+          "by_form": {
+            "inverted": 1,
+            "prime": 5,
+            "retrograde": 1
+          },
+          "by_type": {
+            "augmented": 1,
+            "re_rhythmed": 1,
+            "reharmonised": 4,
+            "transposed": 1
+          },
+          "chance_mean": 0.8,
+          "chance_rate": 0.06,
+          "found": true,
+          "found_above_chance": false,
+          "fragments": 16,
+          "occurrences": [
+            {
+              "bar": 2,
+              "bar_last": 3,
+              "beat": 1,
+              "end_tick": 4320,
+              "form": "prime",
+              "section": "INTRO",
+              "semitones": 0,
+              "start_tick": 1920,
+              "track": "plant",
+              "type": "reharmonised",
+              "voice": "top1"
+            },
+            {
+              "bar": 5,
+              "bar_last": 5,
+              "beat": 2,
+              "end_tick": 8640,
+              "form": "inverted",
+              "section": "VERSE_1",
+              "semitones": 6,
+              "start_tick": 8160,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 6,
+              "bar_last": 7,
+              "beat": 1,
+              "end_tick": 12000,
+              "form": "prime",
+              "section": "VERSE_1",
+              "semitones": 5,
+              "start_tick": 9600,
+              "track": "plant",
+              "type": "transposed",
+              "voice": "top1"
+            },
+            {
+              "bar": 9,
+              "bar_last": 9,
+              "beat": 2,
+              "end_tick": 16320,
+              "form": "inverted",
+              "section": "VERSE_1",
+              "semitones": 6,
+              "start_tick": 15840,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 10,
+              "bar_last": 11,
+              "beat": 1,
+              "end_tick": 19680,
+              "form": "inverted",
+              "section": "VERSE_1",
+              "semitones": 0,
+              "start_tick": 17280,
+              "track": "plant",
+              "type": "reharmonised",
+              "voice": "top1"
+            },
+            {
+              "bar": 10,
+              "bar_last": 10,
+              "beat": 2,
+              "end_tick": 18240,
+              "form": "retrograde",
+              "section": "VERSE_1",
+              "semitones": -6,
+              "start_tick": 17760,
+              "track": "plant",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 14,
+              "bar_last": 15,
+              "beat": 1,
+              "end_tick": 27360,
+              "form": "retrograde",
+              "section": "CHORUS_1",
+              "semitones": 0,
+              "start_tick": 24960,
+              "track": "plant",
+              "type": "reharmonised",
+              "voice": "top1"
+            },
+            {
+              "bar": 14,
+              "bar_last": 15,
+              "beat": 4,
+              "end_tick": 27120,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": 12,
+              "start_tick": 26400,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 14,
+              "bar_last": 14,
+              "beat": 4,
+              "end_tick": 26880,
+              "form": "inverted",
+              "section": "CHORUS_1",
+              "semitones": 6,
+              "start_tick": 26400,
+              "track": "plant",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 15,
+              "bar_last": 15,
+              "beat": 3,
+              "end_tick": 28320,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": 17,
+              "start_tick": 27840,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 16,
+              "bar_last": 17,
+              "beat": 4,
+              "end_tick": 30960,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": 12,
+              "start_tick": 30240,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 18,
+              "bar_last": 19,
+              "beat": 1,
+              "end_tick": 35040,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": 0,
+              "start_tick": 32640,
+              "track": "plant",
+              "type": "re_rhythmed",
+              "voice": "top1"
+            },
+            {
+              "bar": 18,
+              "bar_last": 19,
+              "beat": 4,
+              "end_tick": 34800,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": 12,
+              "start_tick": 34080,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 19,
+              "bar_last": 19,
+              "beat": 3,
+              "end_tick": 36000,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": 17,
+              "start_tick": 35520,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 21,
+              "bar_last": 21,
+              "beat": 2,
+              "end_tick": 39360,
+              "form": "inverted",
+              "section": "VERSE_2",
+              "semitones": 6,
+              "start_tick": 38880,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 22,
+              "bar_last": 24,
+              "beat": 1,
+              "end_tick": 45120,
+              "form": "prime",
+              "section": "VERSE_2",
+              "semitones": 0,
+              "start_tick": 40320,
+              "track": "plant",
+              "type": "augmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 25,
+              "bar_last": 25,
+              "beat": 2,
+              "end_tick": 47040,
+              "form": "inverted",
+              "section": "VERSE_2",
+              "semitones": 6,
+              "start_tick": 46560,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 26,
+              "bar_last": 27,
+              "beat": 1,
+              "end_tick": 50400,
+              "form": "prime",
+              "section": "VERSE_2",
+              "semitones": 0,
+              "start_tick": 48000,
+              "track": "inner",
+              "type": "reharmonised",
+              "voice": "top2"
+            },
+            {
+              "bar": 30,
+              "bar_last": 31,
+              "beat": 4,
+              "end_tick": 57840,
+              "form": "prime",
+              "section": "CHORUS_2",
+              "semitones": 12,
+              "start_tick": 57120,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 31,
+              "bar_last": 31,
+              "beat": 3,
+              "end_tick": 59040,
+              "form": "prime",
+              "section": "CHORUS_2",
+              "semitones": 17,
+              "start_tick": 58560,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 32,
+              "bar_last": 33,
+              "beat": 4,
+              "end_tick": 61680,
+              "form": "prime",
+              "section": "CHORUS_2",
+              "semitones": 12,
+              "start_tick": 60960,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 34,
+              "bar_last": 35,
+              "beat": 4,
+              "end_tick": 65520,
+              "form": "prime",
+              "section": "CHORUS_2",
+              "semitones": 12,
+              "start_tick": 64800,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 35,
+              "bar_last": 35,
+              "beat": 3,
+              "end_tick": 66720,
+              "form": "prime",
+              "section": "CHORUS_2",
+              "semitones": 17,
+              "start_tick": 66240,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            }
+          ],
+          "song": "one",
+          "status": "searched",
+          "whole_uses": 7
+        },
+        {
+          "by_form": {
+            "inverted": 0,
+            "prime": 0,
+            "retrograde": 0
+          },
+          "by_type": {},
+          "chance_mean": 0.0,
+          "chance_rate": 0.0,
+          "found": false,
+          "found_above_chance": false,
+          "fragments": 9,
+          "occurrences": [
+            {
+              "bar": 6,
+              "bar_last": 6,
+              "beat": 2,
+              "end_tick": 11520,
+              "form": "prime",
+              "section": "VERSE_1",
+              "semitones": -3,
+              "start_tick": 10080,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 10,
+              "bar_last": 10,
+              "beat": 2,
+              "end_tick": 19200,
+              "form": "prime",
+              "section": "VERSE_1",
+              "semitones": -3,
+              "start_tick": 17760,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 14,
+              "bar_last": 14,
+              "beat": 2,
+              "end_tick": 26880,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": -3,
+              "start_tick": 25440,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 18,
+              "bar_last": 18,
+              "beat": 2,
+              "end_tick": 34560,
+              "form": "prime",
+              "section": "CHORUS_1",
+              "semitones": -3,
+              "start_tick": 33120,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 22,
+              "bar_last": 22,
+              "beat": 2,
+              "end_tick": 42240,
+              "form": "prime",
+              "section": "VERSE_2",
+              "semitones": -3,
+              "start_tick": 40800,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 26,
+              "bar_last": 26,
+              "beat": 2,
+              "end_tick": 49920,
+              "form": "prime",
+              "section": "VERSE_2",
+              "semitones": -3,
+              "start_tick": 48480,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 30,
+              "bar_last": 30,
+              "beat": 2,
+              "end_tick": 57600,
+              "form": "prime",
+              "section": "CHORUS_2",
+              "semitones": 9,
+              "start_tick": 56160,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 34,
+              "bar_last": 34,
+              "beat": 2,
+              "end_tick": 65280,
+              "form": "prime",
+              "section": "CHORUS_2",
+              "semitones": 9,
+              "start_tick": 63840,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            },
+            {
+              "bar": 38,
+              "bar_last": 38,
+              "beat": 2,
+              "end_tick": 72960,
+              "form": "prime",
+              "section": "OUTRO",
+              "semitones": 9,
+              "start_tick": 71520,
+              "track": "LEAD",
+              "type": "fragmented",
+              "voice": "top1"
+            }
+          ],
+          "song": "two",
+          "status": "searched",
+          "whole_uses": 0
+        },
+        {
+          "song": "planned",
+          "status": "not_measured"
+        }
+      ],
+      "coverage": {
+        "band_upper": 0.5,
+        "band_upper_count": 1,
+        "expected_count": 0.06,
+        "observed": 0.5,
+        "songs_searched": 2,
+        "songs_with_use": 1,
+        "statement": "1 of 2 songs use HOOK; chance expects 0.0600, 95% band up to 1 (within_chance)",
+        "verdict": "within_chance"
+      },
+      "name": "HOOK",
+      "notes": 5,
+      "status": "searched"
+    },
+    {
+      "cells": [
+        {
+          "song": "one",
+          "status": "not_searchable"
+        },
+        {
+          "song": "two",
+          "status": "not_searchable"
+        },
+        {
+          "song": "planned",
+          "status": "not_measured"
+        }
+      ],
+      "coverage": {
+        "reason": "the motif has fewer than 3 pitched notes",
+        "verdict": null
+      },
+      "name": "TINY",
+      "notes": 2,
+      "status": "not_searchable"
+    }
+  ],
+  "schema": "mg.album.motif_map/1",
+  "seed": 20261203,
+  "song_chance": 0.05,
+  "songs": [
+    {
+      "id": "one",
+      "measured": true
+    },
+    {
+      "id": "two",
+      "measured": true
+    },
+    {
+      "id": "planned",
+      "measured": false
+    }
+  ]
+}

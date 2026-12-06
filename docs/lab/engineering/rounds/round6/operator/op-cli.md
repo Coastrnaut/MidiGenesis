@@ -24,7 +24,7 @@ python -I scripts/experiments/studio.py op <verb> --session NAME [--sessions DIR
 | `studio` | `<words> [--<param> value]... [--input\|--project\|--score FILE] [--clock T] [--seed N] [--bin DIR] [--program NAME] [--expect CODE]...` | Checks the words and parameters against the session's catalog, then runs one studio command. The first call of a new session needs `--bin` and fetches the catalog (template `catalog`) and the build identity (template `version`); the binary is `midigenesis_ws` when present, else `midigenesis_studio_core`. Outcome `completed` when the exit is in `--expect` (default 0), else `step_unexpected_exit` with the record's sequence number. | 0; 2 unknown command or option; 3 no binary; 5 invalid parameter, `field <name>` named |
 | `status` | | Session name, entry, record and child counts, whether a plan exists, the last outcome. | 0; 3 no session |
 | `verify` | `[--chain] [--schema]` | Version 1 (MG-737): checks every record's sequence number, canonical form, own `sha256`, `prev_sha256` link and schema (operator/schema/transcript.schema.json), then the head in chain-head.txt. Outcome `verified` (`records`, `head`), `chain_broken` with the first failing record and an `op.chain.*` reason, or `schema_invalid` with the record, an `op.schema.*` reason and the field. A version 0 (MG-729) transcript gets the structure check without flags and `chain_broken` `op.chain.unchained` at record 1 with `--chain` or `--schema`. | 0; 3 no session |
-| `replay` | `[--bin DIR] [--cross-build]` | Re-runs every recorded child (except build identity and earlier replays) in a fresh copy of the session scratch folder and compares exit codes, and for `studio` and `catalog` children the stdout sha256. Outcome `replayed` or `replay_mismatch` with the first differing record. Agent-free replay of whole experiments is MG-740. | 0; 3 no session; 7 the binaries differ from the recorded build without `--cross-build` (a cross-build replay compares exit codes only) |
+| `replay` | `[--bin DIR] [--fresh DIR] [--cross-build]`; alias `studio.py replay <session>/transcript.jsonl [options]` | MG-740 agent-free replay ([replay.md](replay.md)): verifies the chain, checks the build identity (source commit, preset, compiler, build type), rebuilds a fresh scratch from the recorded operator-placed inputs, re-runs every recorded child once through its template and compares exit, stdout sha256, envelope revision and content hash, output files and runner result (only the frozen volatile list in scripts/experiments/studio_volatile.json may differ); re-validates recorded rejections; checks `studio run` transcripts with `studio replay`; refuses steps naming a provider other than offline, `mock:` or `replay:`. Report `mg.r6.operator.replay/1` in `<fresh>/replay-report.json`; outcome `replayed` or `replay_mismatch` with the first mismatching record. | 0; 3 no session; 7 `op.replay.unverified`, `op.replay.build_mismatch` (without `--cross-build`), `op.replay.fresh_not_empty` |
 | `report` | | The recorded plan sha256, build identity, children (template, exit, stdout sha256), verdicts and the sha256 and outcome of the runner's result.json, unchanged. | 0; 3 no session |
 
 The verbs for new experiments (scaffold and freeze) and the typed client are MG-752.
@@ -52,7 +52,7 @@ exactly the argv a replay rebuilds from its record (anchors expanded, forward sl
 ## Session folder and transcript
 
 `<sessions>/<session>/`: transcript.jsonl (the record), chain-head.txt (the last record's `sha256`), session.json (local
-paths), plan.json, catalog.json, scratch/, replay-scratch/. transcript.jsonl has one canonical JSON object per line
+paths), plan.json, catalog.json, scratch/, replay-scratch/, and the MG-740 local sidecars (not chained): blobs/ (kept stdout and output files by sha256), inputs.jsonl (operator-placed scratch inputs), scratch-state.json, rejected.jsonl (anchored argv of non-secret rejected requests) and replay-check/. transcript.jsonl has one canonical JSON object per line
 (sorted keys, separators `,` and `:`, UTF-8, LF), schema `mg.r6.operator.transcript/1` (MG-737, R6-184), validated by
 [schema/transcript.schema.json](schema/transcript.schema.json):
 
@@ -96,7 +96,7 @@ One table (`EXIT` in studio.py), the R6-061 codes with the same keys as the stud
 | 2 | usage | unknown verb, option, command words or entry argument; missing `--session`, `--bin` or `--dev-bin` |
 | 3 | io | unknown session, missing binary, unreadable catalog |
 | 5 | validation | a parameter fails the catalog schema (`field <name>`), an invalid session name, a secret-like argument (`op.validation.secret_like`) |
-| 7 | refused | `plan` on an existing session, `run` without a plan, `replay` on another build without `--cross-build` |
+| 7 | refused | `plan` on an existing session, `run` without a plan, `replay` on an unverified chain, on another build without `--cross-build` or into a non-empty `--fresh` folder |
 
 ## Outcomes
 

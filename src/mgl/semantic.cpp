@@ -70,6 +70,7 @@ public:
         for (auto& d : checkPatches(d_)) sink_.report(std::move(d));            // MG-155
         SemanticResult r;
         r.diagnostics = sink_.take();
+        locateAtTokens(d_, r.diagnostics);  // MG-881: point at the offending token (text input)
         r.symbols = std::move(sym_);
         return r;
     }
@@ -84,7 +85,8 @@ private:
     // MG-621: range (mgl.sem.param_range, message unchanged) then whole-number check (mgl.sem.param_integer).
     void paramValue(const gen::ParamSpec& spec, const std::string& name, double value, const std::string& path, SourceLocation loc) {
         if (!std::isfinite(value) || value < spec.min || value > spec.max) {
-            err("mgl.sem.param_range", "parameter '" + name + "' = " + fmt(value) + " is outside " + fmt(spec.min) + ".." + fmt(spec.max), path, loc,
+            err("mgl.sem.param_range", "parameter '" + name + "' = " + fmt(value) + " is outside " + fmt(spec.min) + ".." + fmt(spec.max), path,
+                nameSpan(d_, path, loc),  // MG-881: the parameter name
                 "default is " + fmt(spec.def));
         } else if (spec.integer && value != std::floor(value)) {
             err("mgl.sem.param_integer", "parameter '" + name + "' = " + fmt(value) + " must be a whole number", path, loc,
@@ -287,7 +289,8 @@ private:
                     if (spec == info->params.end()) {
                         std::string allowed;
                         for (const auto& s : info->params) allowed += (allowed.empty() ? "" : ", ") + s.name;
-                        err("mgl.sem.unknown_param", "engine '" + *t.engine + "' has no parameter '" + name + "'", p + "/params/" + name, t.loc,
+                        err("mgl.sem.unknown_param", "engine '" + *t.engine + "' has no parameter '" + name + "'", p + "/params/" + name,
+                            nameSpan(d_, p + "/params/" + name, t.loc),  // MG-881: the parameter name
                             allowed.empty() ? "this engine takes no parameters" : "allowed: " + allowed);
                     } else {
                         paramValue(*spec, name, value, p + "/params/" + name, t.loc);

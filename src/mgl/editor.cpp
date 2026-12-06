@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lexer.h"
 #include "midigenesis/mgl/parser.h"
@@ -339,6 +340,9 @@ PlanCheck checkPlan(std::string_view text, const Composition* base) {
         out.diagnostics.insert(out.diagnostics.end(), out.preview->diagnostics.begin(), out.preview->diagnostics.end());
     }
     boundDiagnostics(out.diagnostics);  // MG-166: bounded and sanitized like the CLI
+    // MG-750: offered fixes (never applied) on the bounded list and on the preview's own copy the CLI lint path prints.
+    attachFixes(out.diagnostics, text);
+    if (out.preview) attachFixes(out.preview->diagnostics, text);
     return out;
 }
 

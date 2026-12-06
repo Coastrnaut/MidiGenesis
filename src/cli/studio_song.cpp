@@ -526,6 +526,12 @@ R cmdSongCreate(Invocation& inv) {
     out["genre"] = genreBlock(in, genreUsed);
     if (out["genre"]["fallback_announced"].asBool() && (in.brief.genre || !in.planGenre.empty()))
         inv.warnings.push_back("genre '" + out["genre"]["requested"].asString() + "' was not honoured by the offline planner; it used '" + genreUsed + "'");
+    // MG-886: a tempo phrase of the prose that could not be used is announced, never defaulted silently.
+    if (!in.brief.tempo)
+        for (const composer::TempoPhrase& p : composer::tempoPhrasesNotUsed(in.brief.prompt))
+            inv.warnings.push_back("tempo phrase '" + p.text + "' not used (outside " + std::to_string(static_cast<int>(composer::kMinBriefTempo)) + ".." +
+                                   std::to_string(static_cast<int>(composer::kMaxBriefTempo)) + " BPM); the plan uses " +
+                                   std::to_string(view->draft->brief.tempoBpm) + " BPM");
     if (untilIdx == 1) return finish("plan", "reached");
 
     // ---- 3. review: the person's brief values on the plan; the generation plan must validate ----
