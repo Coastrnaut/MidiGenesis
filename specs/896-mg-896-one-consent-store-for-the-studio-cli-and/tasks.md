@@ -39,7 +39,7 @@
 ## Phase 7: Polish
 
 - [X] T016 Update the consent section of docs/cli/provider-state.md (one per-user store, location rules, anchor, migration, revocation)
-- [ ] T017 Run the feature tests and the existing consent, provider and parity tests (`cli.r6_consent_single_store`, `qt.*consent*`, `core.r6_studio_consent_flag`, `cli.r6_studio_provider*`, `governance.r6_cli_parity*`, `cli.r6_parity*`) and fix regressions; outputs of other commands byte-identical (FR-017); confirm `governance.qt_free_core` passes and the store path never resolves inside a song folder (FR-012, FR-015)
+- [X] T017 Run the feature tests and the existing consent, provider and parity tests (`cli.r6_consent_single_store`, `qt.*consent*`, `core.r6_studio_consent_flag`, `cli.r6_studio_provider*`, `governance.r6_cli_parity*`, `cli.r6_parity*`) and fix regressions; outputs of other commands byte-identical (FR-017); confirm `governance.qt_free_core` passes and the store path never resolves inside a song folder (FR-012, FR-015)
 
 ## Dependencies
 
