@@ -1,6 +1,7 @@
 """E08 kill-and-recover over real histories (MG-773, R6-026): registered analysis, run by run_experiment.py.
 
-1,000 scripted histories (seed 20261203 + h), each on a fresh song workspace: a first commit of a frozen R6-004 song,
+1,000 scripted histories (seed 20261203 + h), each on a fresh song workspace imported from a frozen R6-004 song (its
+first accepted revision; the runner's workspace_import),
 then 4 steps (commit on main, commit on the draft branch d1, merge d1 into main). One step per history is stopped at a
 moment uniform in [0, d], d the median duration of that operation in 20 calibration histories (the call's timeout ends
 the process abruptly). The workspace is then reopened and every accepted revision read back. Primary: histories with a
@@ -85,18 +86,16 @@ class History:
 
 
 def start(h_obj, song):
-    """Fresh workspace and the first commit; None when the setup or the first commit fails (technical failure)."""
+    """Fresh workspace holding the history's song as its first accepted revision (the runner's workspace_import, the
+    catalog's documented {project} setup); a failure is a technical failure (reason returned)."""
     ctx = h_obj.ctx
-    if ctx.setup_project("release", h_obj.p, "e08") != 0:
-        return "setup failed"
-    code, env, _ = h_obj.call(["info"])
+    code, env = ctx.workspace_import("release", ctx.root / SONGS / f"{song}.mgl", h_obj.p, h_obj.seed)
     if code != 0:
+        return f"import exit {code}"
+    code, env, _ = h_obj.call(["info"])
+    if code != 0 or not env.get("revision"):
         return f"info exit {code}"
-    h_obj.main = env.get("revision")
-    code, env, _ = h_obj.call(["plan", "apply", "--mgl", str(ctx.root / SONGS / f"{song}.mgl"), "--replace",
-                               "--base-revision", h_obj.main])
-    if code != 0 or h_obj.after("commit", code, env) != "accepted":
-        return f"first commit exit {code}"
+    h_obj.after("commit", 0, env)
     return None
 
 
@@ -226,7 +225,7 @@ def mde(n, alpha=0.05, power=0.8):
 def analyze(ctx):
     code, catalog = ctx.studio("release", "midigenesis_ws", ["--help"])
     ids = {c.get("id") for c in (catalog or {}).get("result", {}).get("commands", [])}
-    missing = [c for c in NEEDED if c not in ids] + ([] if hasattr(ctx, "setup_project") else ["setup_project"])
+    missing = [c for c in NEEDED if c not in ids] + ([] if hasattr(ctx, "workspace_import") else ["workspace_import"])
     if missing:
         ctx.check("catalog", "missing", ", ".join(missing))
         return {"outcome": "not_estimable", "reason": f"missing {', '.join(missing)} (studio catalog or runner)",

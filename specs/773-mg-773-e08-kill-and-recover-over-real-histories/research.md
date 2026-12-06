@@ -5,8 +5,9 @@
   memory (revision ids change on every load; `export --format archive` refuses with `studio.host.no_persistent_store`).
   No studio command creates a workspace; the catalog publishes the setup step `create {project} --title ...` with
   `setup_host midigenesis_ws`.
-- Decision: the runner's Context gets `setup_project(config, folder, title)` running exactly that step, recorded as an
-  attempt of kind `setup`. Alternatives: subprocess in the analysis (rejected: breaks "product only through the
+- Decision: create workspaces through the runner's recorded setup call. First written as `setup_project` (`create`);
+  at the merge of main the runner already had `workspace_import` (E60, `import SONG --into DIR`), so E08 uses that
+  one and the song import is the history's first accepted revision. Alternatives: subprocess in the analysis (rejected: breaks "product only through the
   runner"), a committed template workspace (rejected: schema-version bound binary fixture).
 
 ## R2 Kill by timeout

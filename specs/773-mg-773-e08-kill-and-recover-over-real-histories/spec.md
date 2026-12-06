@@ -35,8 +35,8 @@ still there and unchanged.
 ### Session 2026-12-06
 
 - Q: What does one scripted history do, and which operations can be stopped? → A: (lead decision, reversible) history h
-  (seed 20261203 + h) creates a fresh workspace, commits song main-NN (NN = (h mod 24) + 1) with `studio plan apply`,
-  then runs 4 further steps drawn from the seeded generator: commit another frozen song on main, create a draft branch
+  (seed 20261203 + h) imports song main-NN (NN = (h mod 24) + 1) into a fresh workspace (its first accepted
+  revision), then runs 4 further steps drawn from the seeded generator: commit another frozen song on main, create a draft branch
   and commit a song on it, or merge that draft branch into main (merge only once a draft branch has a commit). One of
   the 4 steps, drawn uniformly, is stopped. The entry names commit, autosave, promote and merge; the studio command
   family reaches commit and merge (and branch creation), but autosave (a GUI timer) and promote (needs an assistant
@@ -59,8 +59,9 @@ still there and unchanged.
   on the Holm-adjusted p); contrary when any accepted revision is lost (the falsifier); null otherwise (possible only
   for a bounded run with too few histories).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
-  connections, 0 USD, no product change; the runner gains one recorded setup call (`midigenesis_ws create`, the
-  catalog's published `{project}` setup step) because no studio command creates a workspace.
+  connections, 0 USD, no product change; workspaces are created with the runner's recorded `workspace_import`
+  (`midigenesis_ws import SONG --into DIR --format mgl --seed S`, the catalog's documented `{project}` setup, added on
+  main for E60) because no studio command creates a workspace.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,7 +141,6 @@ fully absent) or refuses to open with a located error, written as histories.json
 
 ## Assumptions
 
-- A persistent song workspace can only be created outside the studio command family (`midigenesis_ws create DIR
-  --title T`, the setup step the studio catalog publishes for `{project}`); the runner gains one recorded setup call for
-  it.
+- A persistent song workspace can only be created outside the studio command family; the runner's recorded
+  `workspace_import` (the catalog's documented `{project}` setup) creates it from the history's song.
 - The stop is the runner's call timeout, which ends the process abruptly (a process kill, not a power cut).

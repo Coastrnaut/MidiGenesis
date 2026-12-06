@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational
 
-- [X] T002 Add `Context.setup_project(config, folder, title)` to scripts/experiments/run_experiment.py: runs `midigenesis_ws create DIR --title T --json` (the catalog's `{project}` setup step) from the configuration's folder, records an attempt of kind `setup`, returns the exit code; keep the runner's own tests green
+- [X] T002 Add `Context.setup_project(config, folder, title)` to scripts/experiments/run_experiment.py: runs `midigenesis_ws create DIR --title T --json` (the catalog's `{project}` setup step) from the configuration's folder, records an attempt of kind `setup`, returns the exit code; keep the runner's own tests green (superseded at the merge of main by the runner's `workspace_import`, see T011)
 - [X] T003 Write the history script of contracts/e08-histories.md (seeds, first commit, 4 steps "commit | branch_commit | merge", stopped step, calibration seeds) in scripts/experiments/e08/analysis.py
 
 ## Phase 3: User Story 1 - loss count (P1)

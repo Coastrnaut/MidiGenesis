@@ -53,11 +53,11 @@ class Sim:
     def exclude(self, unit, reason):
         self.excluded.append((unit, reason))
 
-    def setup_project(self, config, folder, title, timeout=120):
+    def workspace_import(self, config, source, into, seed):
         self.n += 1
         root = f"rev{self.n}"
-        self.store[Path(folder).name] = {"heads": {"main": root}, "revs": {root: ("c0", "s0", [])}, "broken": False}
-        return 0
+        self.store[Path(into).name] = {"heads": {"main": root}, "revs": {root: ("c0", "s0", [])}, "broken": False}
+        return 0, {"ok": True, "revision": root}
 
     def new(self, ws, branch, parents):
         self.n += 1
@@ -99,12 +99,12 @@ class Sim:
 
 
 def _absent(self):
-    raise AttributeError("setup_project")
+    raise AttributeError("workspace_import")
 
 
 class NoSetupSim(Sim):
-    """A runner Context without setup_project (an older runner)."""
-    setup_project = property(_absent)
+    """A runner Context without workspace_import (an older runner)."""
+    workspace_import = property(_absent)
 
 
 class RealCtx:
@@ -120,9 +120,10 @@ class RealCtx:
     def exclude(self, unit, reason):
         self.excluded.append((unit, reason))
 
-    def setup_project(self, config, folder, title, timeout=120):
-        return subprocess.run([str(self.bins / "midigenesis_ws.exe"), "create", str(folder), "--title", title],
-                              capture_output=True, timeout=timeout).returncode
+    def workspace_import(self, config, source, into, seed):
+        r = subprocess.run([str(self.bins / "midigenesis_ws.exe"), "import", str(source), "--into", str(into),
+                            "--format", "mgl", "--seed", str(seed), "--json"], capture_output=True, timeout=300)
+        return r.returncode, None
 
     def studio(self, config, program, args, request=None, timeout=300):
         try:
@@ -178,8 +179,8 @@ def main(argv=None) -> int:
     res, sim, _ = run(catalog=("info", "plan apply"))
     c.expect(res["outcome"] == "not_estimable" and len(sim.calls) == 1, "US1-3 missing commands -> not_estimable")
     res, sim, _ = run(setup=False)
-    c.expect(res["outcome"] == "not_estimable" and "setup_project" in res["reason"],
-             "a runner without setup_project -> not_estimable")
+    c.expect(res["outcome"] == "not_estimable" and "workspace_import" in res["reason"],
+             "a runner without workspace_import -> not_estimable")
     res, _, _ = run(half=("h0003",), refuse=("h0004",), miss=("h0005", "h0006"))
     pw = res["secondary"]["partial_write"]
     c.expect(pw["undetected_histories"] == ["h0003"] and pw["detected"] == 1 and pw["real_stops"] == 998,
