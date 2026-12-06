@@ -17,13 +17,13 @@
 
 - [X] T003 [US2] Write tests/core_standalone/r6_smf_plausibility_check.cpp: in-memory SMF files at and one step beyond each threshold (tempo 60000/59999 and 6000000/6000001 us, numerator 1/0, exponent 6/7, 1024/1025 bars) give 0 and exactly 1 warning; two bad tempos give 2; numerator 0 with exponent 9 gives both; the imported song equals the import without the checks (tempo map, meters); every tracked .mid under the root outside tests/fixtures/r6/smf_plausibility gives 0; the committed planted files equal the bytes the test builds (mode `write DIR` writes them)
 - [X] T004 [US2] src/midi/smf.cpp: the four checks in smfToComposition (tempo before setTempoMicros, not for us == 0; meter values read before the existing clamping; too_long after tracks are built from the bar of the last event tick); no change to imported values
-- [ ] T005 [US2] Generate tests/fixtures/r6/smf_plausibility/{tempo_1us,meter_num0,meter_den9,too_long}.mid with the test's write mode
+- [X] T005 [US2] Generate tests/fixtures/r6/smf_plausibility/{tempo_1us,meter_num0,meter_den9,too_long}.mid with the test's write mode
 
 ## Phase 4: User Story 1 - named warnings on import (P1)
 
 **Independent test**: `cli.r6_smf_plausibility_warnings`
 
-- [ ] T006 [US1] Write tests/cli/smf_plausibility/plausibility_warnings.cmake: each planted file through `midigenesis validate`, `midigenesis_ws import` (text) and `--json` gives exactly one line/entry with its code, `at track`/`at end tick`, `value`; a generated plausible song gives none
+- [X] T006 [US1] Write tests/cli/smf_plausibility/plausibility_warnings.cmake: each planted file through `midigenesis validate`, `midigenesis_ws import` (text) and `--json` gives exactly one line/entry with its code, `at track`/`at end tick`, `value`; a generated plausible song gives none
 - [X] T007 [US1] src/workspace/legacy_import.cpp: plausibility codes one per value via describeImportWarning, others aggregated as today
 - [X] T008 [US1] src/cli/main.cpp cmdValidate: plausibility codes print `warning <describe>`; other lines unchanged
 - [X] T009 [US1] docs/cli/README.md: codes and thresholds (MG-879 note)
