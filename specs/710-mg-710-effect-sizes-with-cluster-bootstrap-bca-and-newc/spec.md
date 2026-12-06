@@ -109,6 +109,11 @@ every entry's `Methods (R6-127 ids)` field.
   `bootstrap_ci`, `bootstrap_rank_biserial` and `spearman_bootstrap_ci` stay bit-identical to the C++ reference
   (governance.r6_stats_parity keeps passing).
 - Q: Any provider, network or spend? → A: None; offline, 0 USD.
+- Q: How does the clustered bootstrap compute the statistic of one resample? → A: It draws clusters with
+  replacement, then units with replacement inside each drawn cluster, and applies the statistic to the flattened list
+  of drawn units (pairs for correlations); a clustered resample has as many clusters as the table.
+- Q: Which exact interval for the McNemar odds ratio? → A: The two-sided 95% Clopper-Pearson interval of b / (b + c)
+  with equal tails (alpha / 2 each), mapped by p / (1 - p); it is conditional on b + c.
 
 ## Requirements *(mandatory)*
 
@@ -126,8 +131,8 @@ every entry's `Methods (R6-127 ids)` field.
 - **FR-006**: The package MUST give ICC(1) from the one-way random-effects ANOVA with the between- and within-cluster
   variance components.
 - **FR-007**: `percentile_bootstrap_ci` and `cluster_bootstrap_ci` MUST share the package's one resampling routine;
-  the clustered form draws clusters with replacement and then units with replacement inside each drawn cluster;
-  percentiles use quantile7.
+  the clustered form draws clusters with replacement and then units with replacement inside each drawn cluster and
+  applies the statistic to the flattened drawn units; percentiles use quantile7.
 - **FR-008**: `bca_ci` MUST be labelled sensitivity only; BCa and Newcombe ids MUST NOT be validated method ids of any
   entry.
 - **FR-009**: Defaults MUST be 10,000 resamples, seed 20261203, level 0.95.
