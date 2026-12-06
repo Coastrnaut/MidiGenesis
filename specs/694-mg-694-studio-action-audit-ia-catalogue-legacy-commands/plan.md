@@ -1,113 +1,123 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Studio action audit: IA catalogue, legacy commands and experiment instruments
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-690-branch-commands` (slot-2 group branch) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/694-mg-694-studio-action-audit-ia-catalogue-legacy-commands/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A generator joins six inputs into one audit, written as `docs/lab/reference/cli/studio-action-audit.json` and rendered
+as `docs/lab/reference/cli/studio-action-audit.md` beside the studio command catalog: the IA catalogue (actions and
+dialogs), the studio command catalog (`midigenesis_ws studio --help --json`), the usage lines of `midigenesis --help`
+and `midigenesis_ws --help`, the committed MCP tool fixture, the frozen experiment entries and one hand-edited coverage
+map (`tests/cli/studio/audit/coverage-map.json`). The generator is a `mg_repo_check` subcommand
+(`studio-action-audit`, C++20, Qt-free, reads files only); a CMake driver runs the three programs to capture their help
+output into the build folder and then calls it. `governance.r6_studio_action_audit` regenerates and compares (stale
+files, unmapped rows, unknown studio commands, stale map entries and hidden violations fail);
+`docs.r6_studio_action_audit` checks the committed JSON row coverage and summary counts.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, installed default toolset), CMake 3.25+ script mode
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `mg_repo_check` (tools/repo_check, links mg_core for its Qt-free JSON reader only);
+`midigenesis`, `midigenesis_ws` (help output captured by the driver; no change to them)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only (inputs read, two generated files written with `--write`)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `governance.r6_studio_action_audit` and `docs.r6_studio_action_audit` (CMake driver
+`tests/cli/studio/audit/studio_action_audit.cmake`); planted cases in the check's `--self-test` (run with every
+self-test by `governance.r6_repo_check_helpers`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 native (the check itself is portable standard C++)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository check and generated documentation
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each test under 60 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: no product (`src/`) change; no Python (owner rule: tooling is C++ and CMake); offline; the frozen
+experiment entries are read only; `mg_repo_check` starts no process (the CMake driver runs the programs)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 133 IA rows, about 50 legacy rows, 77 MCP rows, about 20 experiment rows
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | Pass: C++20 and CMake only |
+| II Local-first, offline, deterministic core | Pass: no provider, no network; generation is deterministic (sorted rows) |
+| III Modular engines, safe integrations | Not affected |
+| IV Verified MIDI correctness | Not affected |
+| V Test-first, evidence-backed | Pass: named tests and planted self-test cases; evidence under `.autonomy/evidence/MG-694/` |
+| VI Honest quality | Pass: an unmapped row fails; a violation cannot be hidden; `none` needs a reason |
+| VII Provenance, privacy, license | Pass: no paths, credentials or personal data in the audit |
+| Studio 2.0 durable composition | Not affected (read-only documentation) |
 
-[Gates determined based on constitution file]
+## Design
+
+### Inputs
+
+| Input | Source |
+|---|---|
+| IA items | `docs/lab/engineering/rounds/round4/ux/ia-catalogue.json`, `items[]` of kind `action` or `dialog` |
+| Studio commands | `<work>/studio-catalog.json` = `midigenesis_ws studio --help --json` (`result.commands[].id`) |
+| Legacy commands | `<work>/midigenesis-help.txt`, `<work>/midigenesis_ws-help.txt`: lines `  <program> <word> [<sub>]`; a first word starting with `-` and `studio` are skipped; the second word counts when it matches `[a-z][a-z-]*(\|[a-z][a-z-]*)*` and is expanded on `\|` |
+| MCP tools | `tests/fixtures/mcp/interop/tools.catalog.txt` (first field of each line) |
+| Experiment commands | `docs/lab/round6/experiments-r6.md`, inside `## Exx` sections: backticked spans starting with `studio `, `midigenesis `, `midigenesis_ws ` or `midigenesis_mcp`; command words are the tokens up to the first one starting with `-` or holding a character outside `[a-z|-]`, expanded on `\|` |
+| Coverage map | `tests/cli/studio/audit/coverage-map.json` (contract: [contracts/audit.md](contracts/audit.md)) |
+
+### Classification
+
+- IA, legacy and MCP rows: the map gives `studio:<command id>`, `planned:R6-NNN`, `none:<reason key>` (IA),
+  `legacy:<reason key>` (legacy) or `mcp:<reason key>` (MCP); MCP entries may be prefixes ending in `.*` (the exact
+  name wins). No entry: `unmapped`.
+- Experiment rows: `studio` when the longest studio command id that is a word prefix of the command words exists;
+  otherwise `planned:R6-NNN` by the longest prefix in the map's `planned_commands`; a `midigenesis`/`midigenesis_ws`
+  (non-studio)/`midigenesis_mcp` span is a `violation`; a studio span with no command and no planned entry is a
+  defect.
+
+### Defects (governance check)
+
+stale JSON or Markdown (first differing line), `unmapped` row, studio coverage naming an unknown command, map entry
+naming an id that has no row (stale), unknown reason key, planned id not of the form `R6-NNN`, experiment studio
+command with neither a command nor a planned entry, duplicate IA id, a violation row missing from the committed
+Markdown.
+
+### Outputs
+
+JSON `mg.studio.action_audit/1`: `summary` (rows per section, coverage kinds, violations, unmapped), `ia`, `legacy`,
+`mcp`, `experiments` arrays sorted by id (experiments by entry then command). Markdown: a header saying it is
+generated (command line given), the summary table, one table per section, and a Violations section (`None.` when
+empty).
+
+## Test mapping and evidence
+
+| Scenario | Test |
+|---|---|
+| US1 sc.1-3, US2 sc.1-3, US3 sc.1-3, US4 sc.1 | governance.r6_studio_action_audit |
+| FR-007 (row coverage and counts of the committed audit) | docs.r6_studio_action_audit |
+| SC-003 planted cases (unmapped, stale entry, unknown command, hidden violation, stale Markdown) | `mg_repo_check studio-action-audit --self-test`, run by governance.r6_repo_check_helpers (all self-tests) |
+
+Evidence: `.autonomy/evidence/MG-694/` (test logs, the generated summary, revision).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/repo_check/checks/studio_action_audit.cpp      # generator and checks (new)
+tests/cli/studio/audit/coverage-map.json             # the one hand-edited input (new)
+tests/cli/studio/audit/studio_action_audit.cmake     # driver: captures help output, runs the check (new)
+tests/cli/CMakeLists.txt                             # the two CTest registrations
+docs/lab/reference/cli/studio-action-audit.json, .md # generated
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Assumptions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- Output location: beside the studio command catalog in `docs/lab/reference/cli/` (owner RP-186 docs layout) instead
+  of the prompt's `docs/cli/` (reversible lead decision).
+- Generator language: C++ `mg_repo_check` subcommand instead of the prompt's `python -I` script (owner tooling rule;
+  reversible lead decision).
+- The IA counts are read from the file (70 actions, 63 dialogs today; the plan's 69 and 62 predate later items).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+(none yet; filled by /speckit-analyze)
