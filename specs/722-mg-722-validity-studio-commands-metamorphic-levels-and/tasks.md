@@ -28,8 +28,8 @@
 
 ## Phase 5: User Story 3 - batch and outcomes (P2)
 
-- [ ] T008 [US3] Write tests/cli/studio/validity/r6_validity_outcomes.cmake: usage errors exit 2 (unknown metric/relation/component/construct, cases 0 and 10001 and x, level 6, empty list, --metrics with canary, levels without song), missing input exit 3, unparsable input exit 4, levels and matrix on a fixture song twice byte-identical with outcome pass, source scan for network/process/provider headers, side effect read
-- [ ] T009 [US3] Write tests/cli/studio/validity/r6_validity_batch.cmake: 2 x 2 batch gives 4 rows in registry/key order regardless of typed order; --request file equals the word form byte for byte
+- [ ] T008 [US3] Write tests/cli/studio/validity/r6_validity_outcomes.cmake: usage errors exit 2 (unknown metric/relation/component/construct, cases 0 and 10001 and x, level 6, empty list, --metrics with canary, levels without song), missing input exit 3, unparsable input exit 4, levels and matrix on a fixture song twice byte-identical with outcome pass, source scan for network/process/provider headers, side effect read, transcript.log
+- [ ] T009 [US3] Write tests/cli/studio/validity/r6_validity_batch.cmake: 2 x 2 batch gives 4 rows in registry/key order regardless of typed order; --request file equals the word form byte for byte, transcript.log
 
 ## Phase 6: Polish
 
