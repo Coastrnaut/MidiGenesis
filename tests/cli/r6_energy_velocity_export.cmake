@@ -1,4 +1,4 @@
-# MG-894 cli.r6_energy_velocity_export: `studio export --mgl PLAN --format mid` on the hand-built ENERGY grid plans
+# MG-894 cli.r6_energy_velocity_export: `studio export --input PLAN --format mid` on the hand-built ENERGY grid plans
 # (tests/fixtures/mgl/energy/grid.mgl.in at ENERGY 0.0, 0.1, ..., 1.0) writes MIDI files whose mean note-on velocity rises
 # strictly at every step, per file and per MIDI track, and equals the core-compiled song (check program `smf` mode).
 # Hand-built fixtures only (never the R6-004 songs, E03 output or the sealed holdout).
@@ -30,9 +30,9 @@ foreach(_s RANGE 0 10)
     file(WRITE "${_file}" "${_plan}")
     set(_out "${WORK}/out${_nn}")
     file(MAKE_DIRECTORY "${_out}")
-    execute_process(COMMAND "${WS}" studio export --mgl "${_file}" --format mid --out "${_out}" --json
+    execute_process(COMMAND "${WS}" studio export --input "${_file}" --format mid --out "${_out}" --json
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _o ERROR_VARIABLE _err TIMEOUT 300)
-    file(APPEND "${_transcript}" "studio export --mgl plans/e${_nn}.mgl (ENERGY ${_e}) --format mid: exit ${_rc}\n")
+    file(APPEND "${_transcript}" "studio export --input plans/e${_nn}.mgl (ENERGY ${_e}) --format mid: exit ${_rc}\n")
     if(NOT _rc EQUAL 0 OR NOT EXISTS "${_out}/song.mid")
         message(FATAL_ERROR "cli.r6_energy_velocity_export: export of ENERGY ${_e} failed (exit ${_rc}): ${_o}${_err}")
     endif()

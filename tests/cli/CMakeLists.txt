@@ -494,7 +494,7 @@ add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FI
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
 set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
 
-# MG-894: `studio export --mgl PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
+# MG-894: `studio export --input PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
 # (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_energy_velocity_export COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"

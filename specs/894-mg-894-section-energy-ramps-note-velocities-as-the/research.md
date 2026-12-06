@@ -36,5 +36,5 @@
 
 ## R5 Export route
 
-- Decision: `midigenesis_ws studio export --mgl PLAN --format mid --out DIR --json` (documented headless route), read
+- Decision: `midigenesis_ws studio export --input PLAN --format mid --out DIR --json` (documented headless route), read
   back with the core MIDI reader in the check program's `smf` mode.

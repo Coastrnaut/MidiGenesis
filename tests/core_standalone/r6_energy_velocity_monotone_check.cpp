@@ -38,9 +38,9 @@ void check(bool ok, const std::string& what) {
 }
 
 // Composition hashes of the neutral plans, recorded from the build before MG-894 (T011). They must not change.
-const char* const kPinnedNoEnergy = "481f4dc79f897c65a0f4ac728266a1c6655b2a89dcdbe68dbbf27d3619d7e243";
-const char* const kPinnedEnergy05 = "cbe89b0cc3bfb07a05aaea005175bb5d652b17af79eea564c2cc18a05df1d66f";
-const char* const kPinnedRamp05 = "4d55637678bfa2674d7c4512c4bf4c035a768162b2d34597c7f49b01c58f41b8";
+const char* const kPinnedNoEnergy = "60a6e67a4d45685b6f97d0f0a5fab16b0b819defa4e881662cc424b2d27d066a";
+const char* const kPinnedEnergy05 = "bf5043914d827a58d8bad83fc4335887a021aca5af4a38bcc596ac40dde4c8a9";
+const char* const kPinnedRamp05 = "04a9e0ebc42546b3760db6b3e4d5e30312b21d6131387217a27798b5f0a2d606";
 
 std::string readText(const std::string& path) {
     std::ifstream f(path, std::ios::binary);

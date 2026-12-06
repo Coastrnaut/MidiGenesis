@@ -7,4 +7,4 @@ SECTION A 4 BARS { TYPE VERSE@ENERGY@; HARMONY main }
 HARMONY main { C | Am | F | G }
 TRACK LEAD { ENGINE contour_arch; ROLE LEAD }
 TRACK LOW { ENGINE bass_octave; ROLE BASS }
-TRACK KIT { ENGINE drums_rock; ROLE DRUMS }
+TRACK KIT { ENGINE drums_rock; ROLE DRUMS; PARAM velocity = 0.8 }
