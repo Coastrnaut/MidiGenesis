@@ -108,5 +108,7 @@ tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
 
 # MG-791 synthetic run folder: the golden manifest hashes its canonical content; keep the bytes as committed
 tests/r6/pipeline/bundle/fixture-run/** -text
+# MG-702 order-profile catalogue: its sha256 is pinned in order-profiles.frozen.json over the exact LF bytes
+docs/lab/engineering/rounds/round6/contracts/order-profiles.md -text
 # MG-796 synthetic run folder: lineage hashes its canonical content; keep the bytes as committed
 tests/r6/paper/lineage/fixtures/** -text
