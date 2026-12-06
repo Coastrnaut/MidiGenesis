@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-698 (R6-114) Property-based schema fuzzing with an independent oracle. Input validation is measured against an independent oracle on both tool paths (C05-R3 false passes and false rejections; C11-R2 validation of every output and input). Tests: core.r6_schema_fuzz, cli.r6_toolsafety_fuzz, governance.r6_fuzz_oracle_selftest. Offline only, 0 USD."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: How does this relate to MG-199's test_mcp_fuzz? → A: Kept as is; this adds per-class mutants, the in-app path, an independent oracle and shrinking; MG-199's 48 cases are the E35 baseline.
+- Q: How is the oracle kept independent? → A: Written from the schema keyword definitions only; the author does not read the product validator (src/mcp/schema_validator.cpp) while writing it; its header states this.
+- Q: What is the per-tool N? → A: 200 by default; recorded in the report.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fuzz every tool schema on both paths against an oracle (Priority: P1)
