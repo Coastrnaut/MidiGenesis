@@ -327,6 +327,15 @@ mg_apply_flags(r6_metric_catalog_comment_check)
 add_test(NAME core.r6_metric_catalog_comment COMMAND mg_core_tests r6_metric_catalog_comment_check
          "${PROJECT_SOURCE_DIR}/include/midigenesis/analysis/analysis.h")
 set_tests_properties(core.r6_metric_catalog_comment PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_catalog_comment_check: OK")
+# MG-678 (R6-045): cap hits per call class (plus the dde52f17 retry regression), the multi-call plan precheck against the
+# role's share and the requested-form completion check. Mock providers and a fake clock; every preset incl. core-only.
+foreach(_mg678 IN ITEMS cap_hits plan_budget_precheck requested_form)
+    mg_test_program(mg_core_tests r6_${_mg678}_check ${PROJECT_SOURCE_DIR}/tests/r6/budget/${_mg678}_check.cpp)
+    target_link_libraries(r6_${_mg678}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg678}_check)
+    add_test(NAME core.r6_${_mg678} COMMAND mg_core_tests r6_${_mg678}_check)
+    set_tests_properties(core.r6_${_mg678} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg678}_check: OK")
+endforeach()
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
