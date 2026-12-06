@@ -27,6 +27,15 @@ cap hit can neither be counted twice nor dropped.
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Are raw transcripts used? → A: Not used; counts only.
+- Q: Does E13 have its own parser? → A: No: E13 reads the recorded records only through the one R6-220 loader; a test fails if E13 code opens an evidence file directly.
+- Q: Does E13 repeat the repair-turn funnel? → A: No: E58 part 3 owns it; E13 does not repeat it.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The census answers E13's question (Priority: P1)
@@ -97,7 +106,7 @@ corpus with known counts.
 - **FR-006**: Missing recorded sources MUST give `not_estimable` with the reason and a coverage table.
 - **FR-007**: The audit export arm MUST run `studio audit export` on the committed mock fixture and report field
   completeness; it writes no file (dry run).
-- **FR-008**: No provider contact, 0 USD, no prompt or reply text and no request id in the result; mg_core untouched.
+- **FR-008**: No provider contact, 0 USD, no raw transcript, prompt or reply text and no request id in the result (counts only); mg_core untouched.
 
 ### Key Entities
 
