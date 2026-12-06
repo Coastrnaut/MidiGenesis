@@ -461,6 +461,18 @@ add_test(NAME core.r6_album_relations COMMAND mg_core_tests album_relations_chec
 add_test(NAME core.r6_album_seams COMMAND mg_core_tests album_seams_check "${_albumrel_dir}/albums" "${MG_FIXTURE_DIR}/r6/main/songs" "${_albumrel_dir}/golden")
 set_tests_properties(core.r6_album_relations PROPERTIES PASS_REGULAR_EXPRESSION "album_relations_check: OK" TIMEOUT 300)
 set_tests_properties(core.r6_album_seams PROPERTIES PASS_REGULAR_EXPRESSION "album_seams_check: OK" TIMEOUT 300)
+# MG-765 (R6-101): album sequencing with relation objectives (constructed albums with known best orders, ties, profiles,
+# 8 tracks under 30 s) and the exact permutation baseline (720 orders for 6 frozen R6-004 songs, 100,000 seeded orders
+# for 9, identical on rerun). Every preset incl. core-only.
+foreach(_albumseq album_sequence_check album_sequence_null_check)
+  mg_test_program(mg_core_tests ${_albumseq} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_sequence/${_albumseq}.cpp")
+  target_link_libraries(${_albumseq} PRIVATE mg_core)
+  mg_apply_flags(${_albumseq})
+endforeach()
+add_test(NAME core.r6_album_sequence COMMAND mg_core_tests album_sequence_check)
+add_test(NAME core.r6_album_sequence_exact_null COMMAND mg_core_tests album_sequence_null_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_sequence PROPERTIES PASS_REGULAR_EXPRESSION "album_sequence_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_album_sequence_exact_null PROPERTIES PASS_REGULAR_EXPRESSION "album_sequence_null_check: OK" TIMEOUT 600)
 # MG-750 (R6-170): machine-applicable fixes for the most frequent MGL diagnostics (offered, never applied; seeded set
 # >= 95% offered per covered code; every offered fix applied alone removes its diagnostic with no new error code).
 foreach(_fixit fixits_check fixits_no_new_errors_check)
