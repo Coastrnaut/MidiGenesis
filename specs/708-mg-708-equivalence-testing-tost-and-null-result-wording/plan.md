@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Equivalence testing (TOST) and null-result wording guard
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-708-722-stats-validity` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: specs/708-mg-708-equivalence-testing-tost-and-null-result-wording/spec.md (MG-708, R6-122)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/stats.py` gains an "Equivalence (TOST)" section: `hl_exact_interval(diffs, level)` (Walsh-average
+order statistics with the exact signed-rank critical value), `tost_paired(diffs, margin)` (Wilcoxon one-sided tests on
+d + m and d - m via the existing `wilcoxon_signed_rank`), `tost_proportions(k1, n1, k2, n2, margin)` and
+`tost_paired_proportions(a, b, c, d, margin)` (MG-710 Newcombe intervals at 90% and 95%), `tost_correlation(r, n,
+margin, kind)` (Fisher z) and `equivalence_outcome(different, equivalent, margin)`. `freeze.py` parses the margin of
+an entry (`Entry.margin`) and refuses a new contrast entry whose null branch names none. `run_experiment.py` gains the
+pure-text guard `wording_problems(text)` and renders the margin (or `margin: not declared`) and an equivalence block;
+the runner records a guard failure of its own result.md as a deviation (never silently). `evidence.py wording [PATH
+...]` scans result.md files (exit 5 on a violation). Planted runner fixtures gain margins. Tests
+`tests/r6/stats/test_tost.py` (governance.r6_stats_tost) and `tests/r6/stats/test_null_wording.py`
+(governance.r6_null_wording).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I`; CMake for ctest registration
+**Primary Dependencies**: stats.py (wilcoxon_signed_rank, wilson, MG-710 Newcombe functions), freeze.py (Entry),
+run_experiment.py (render_md), evidence.py (CLI)
+**Storage**: none new (evidence files of the two tests)
+**Testing**: governance.r6_stats_tost, governance.r6_null_wording; runner and multiplicity tests stay green
+**Target Platform**: Windows x64, Python 3.10+
+**Project Type**: experiment statistics and pipeline scripts
+**Performance Goals**: each test under 120 s
+**Constraints**: offline; runner still imports no statistics; freeze.py uses stats only for the power gate
+**Scale/Scope**: about 8 functions, 2 test files, fixture margins
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | How |
+|-----------|--------|-----|
+| I Native Windows toolchain | PASS | experiments Python exception; ctest registration |
+| II Offline deterministic | PASS | exact enumeration and closed forms; no randomness in TOST |
+| III Modular | PASS | TOST in the one statistics package; guard is pure text in the runner |
+| V Test-first | PASS | brute-force and planted result files |
+| VI Honest quality | PASS | four labels; nulls name margin and MDE; overclaiming phrases refused |
+| VII Provenance | PASS | margin frozen in the entry before the run |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/stats.py           (+ hl_exact_interval, tost_paired, tost_proportions, tost_paired_proportions,
+                                          tost_correlation, equivalence_outcome)
+scripts/experiments/freeze.py          (+ Entry.margin, margin refusal for new contrast entries)
+scripts/experiments/run_experiment.py  (+ wording_problems, margin and equivalence rendering)
+scripts/experiments/evidence.py        (+ `wording` command)
+scripts/experiments/README.md
+tests/r6/runner/fixtures/entries.md    (null branches name margins)
+tests/r6/stats/test_tost.py, tests/r6/stats/test_null_wording.py (new)
+tests/governance/CMakeLists.txt        (2 tests)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
