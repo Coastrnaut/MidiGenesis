@@ -12,6 +12,16 @@
 
 Theme T16 (autonomous evidence pipeline); informs paper reasons C20-R4 and C20-R2 and moves no claim reason. The Round 6 evidence is produced by running the studio command line. The evidence pack must say exactly which commands exist, what each one answers and which exit classes it can give, so a reader can rerun or audit any step. The studio CLI guide and the experiment cookbook (MG-738) teach the commands; the command catalog (MG-684) holds each command's full contract. This feature adds the pack's own generated reference, made from the same command table the program prints, and a check that ties it to what the evidence entries and experiments actually call.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Who writes the studio CLI guide? → A: MG-738 (R6-072) wrote it (docs/cli/README.md); this feature generates only the pack's reference and the completeness check, and links to the guide.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; the generator runs the studio program only for `studio --help --json`.
+- Q: Which calls count as "used by an entry or feature"? → A: The studio steps of every entry of the evidence registry and every studio call written in the experiment scripts under scripts/experiments/ (command words given in the call). The cookbook recipes are already checked against the command table by MG-738 and are not collected again.
+- Q: What does the reference show as a command's JSON envelope and exit classes? → A: The shared envelope (schema `mg.studio.cli/1` and its fields) once at the top; per command the top-level field names of its JSON answer (`result`) and the exit codes with their keys that the command table lists for it.
+- Q: Which program does the check run? → A: The Release `midigenesis_ws` of the build being tested, passed to the test; without it (Qt-free core build) the deterministic test prints `skip: ...` and its OK line, and the completeness check compares only the used commands with the committed reference.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read one generated reference of the studio commands (Priority: P1)
@@ -57,10 +67,10 @@ The lead verifying evidence runs the completeness check. It collects every studi
 ### Functional Requirements
 
 - **FR-001**: The generator MUST build the reference only from the studio program's own command table as printed by `studio --help --json`, and write it to docs/lab/engineering/rounds/round6/evidence-release/cli.md.
-- **FR-002**: The reference MUST list every command of the command table, in table order, each with its purpose, side effect, needs (song folder, consent, budget, base revision), the top-level fields of its JSON answer and its exit classes (code and key); it MUST state the envelope schema and the exit-class table once, and link to the studio CLI guide (docs/cli/README.md#start-here) and the command catalog.
+- **FR-002**: The reference MUST list every command of the command table, in table order, each with its purpose, side effect, needs (song folder, consent, budget, base revision), the top-level field names of its JSON answer (`result`) and its exit classes (code and key); it MUST state the envelope schema (`mg.studio.cli/1` and its fields) and the exit-class table once, and link to the studio CLI guide (docs/cli/README.md#start-here) and the command catalog.
 - **FR-003**: Generating the reference twice from the same program MUST give identical bytes; the reference holds no dates, paths, timings or host names.
 - **FR-004**: `governance.r6_cli_reference_deterministic` MUST fail when two generations differ or when the committed reference differs from a fresh generation (stale), and print `skip: ...` with its OK line when the studio program is absent.
-- **FR-005**: The used commands MUST be collected from every evidence registry entry's studio steps and from every experiment script call of the studio command line whose command words are written in the call; calls built from the catalog at run time are counted as catalog-driven and calls for help only are not counted.
+- **FR-005**: The used commands MUST be collected from every evidence registry entry's studio steps and from every experiment script call of the studio command line (scripts/experiments/) whose command words are written in the call; calls built from the catalog at run time are counted as catalog-driven and calls for help only are not counted.
 - **FR-006**: `governance.r6_cli_reference_complete` MUST fail when a used command is missing from the reference (naming the command and its source), when a used command is not a studio command, or when a reference row names a command that is not in the command table; it MUST also run a planted entry using an undocumented command and fail unless that plant is caught.
 - **FR-007**: This feature MUST NOT change product behaviour, contact a provider or open a network connection; it adds a generated document, a pipeline command and checks only (offline, 0 USD).
 
