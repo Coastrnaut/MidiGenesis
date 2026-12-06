@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 67
+Catalog version: mg.studio.catalog/1 minor 73
 
-Commands: 67. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 73. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -5516,6 +5516,10 @@ Output schema (`result`):
           "column": {
             "type": "integer"
           },
+          "fixes": {
+            "description": "MG-750 machine-applicable fixes (offered, never applied), present when one exists",
+            "type": "array"
+          },
           "hint": {
             "type": "string"
           },
@@ -9120,6 +9124,447 @@ Output schema (`result`):
     "unknown",
     "skipped",
     "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl grammar
+
+the MGL grammar bundle: EBNF or grammar JSON, byte-identical to docs/mgl/grammar (no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio mgl grammar --format ebnf --json` -> exit 0: the EBNF text of MGL 1 and its sha256
+- `studio mgl grammar --format yaml --json` -> exit 2: an unknown format is refused with studio.usage.mgl_format
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "description": "grammar form: ebnf or json (default json)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "format": {
+      "enum": [
+        "ebnf",
+        "json"
+      ],
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "path",
+    "sha256",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl diagnostics
+
+the MGL diagnostic registry: --list every code, or --explain CODE (entry and whether a fix exists)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio mgl diagnostics --explain mgl.sem.unknown_engine --json` -> exit 0: the registry entry of mgl.sem.unknown_engine, fixable true
+- `studio mgl diagnostics --explain mgl.sem.unknown_engin --json` -> exit 2: an unregistered code is refused with studio.usage.mgl_code naming the nearest code
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "explain": {
+      "description": "one code's registry entry",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "list": {
+      "description": "every registered code in registry order",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "codes": {
+      "items": {
+        "required": [
+          "code",
+          "stage",
+          "severity"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "entry": {
+      "required": [
+        "code",
+        "fixable"
+      ],
+      "type": "object"
+    },
+    "registry_schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "registry_schema"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl fuzz
+
+MGL fuzzing: grammar-coverage or uniform sentence campaign, or the byte mutation fuzzer on --mgl (legacy mgl fuzz)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io)
+- Outcomes (`result.outcome`): `clean`, `findings`
+
+Examples:
+
+- `studio mgl fuzz --mode bytes --mgl {song} --seed 7 --cases 20 --json` -> exit 0: 20 byte mutants of the song through every stage, the same counts as midigenesis mgl fuzz --seed 7 --iterations 20
+- `studio mgl fuzz --mode grammar --cases 0 --json` -> exit 2: a case count outside 1..5000 is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "cases": {
+      "description": "1..5000, default 200",
+      "maxLength": 4,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mode": {
+      "description": "grammar, uniform or bytes",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "seed": {
+      "description": "whole number seed",
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cases": {
+      "type": "integer"
+    },
+    "cases_requested": {
+      "type": "integer"
+    },
+    "finding_list": {
+      "type": "array"
+    },
+    "findings": {
+      "type": "integer"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "clean",
+        "findings"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "mode",
+    "seed",
+    "cases_requested",
+    "cases",
+    "findings",
+    "finding_list",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl roundtrip
+
+the five formatter round-trip properties (P1..P5) on --mgl FILE; a failing property is an outcome
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): `holds`, `fails`
+
+Examples:
+
+- `studio mgl roundtrip --mgl {song} --json` -> exit 0: P1..P5 on the song
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "holds",
+        "fails"
+      ],
+      "type": "string"
+    },
+    "properties": {
+      "items": {
+        "required": [
+          "id",
+          "outcome",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "properties",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl validate
+
+validation diagnostics of --mgl FILE (the checkPlan of mgl validate and MCP); --fixes adds the offered fixes
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio mgl validate --mgl {song} --fixes --json` -> exit 0: a valid plan: no diagnostics of error severity
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "fixes": {
+      "description": "add the MG-750 machine-applicable fixes",
+      "type": "boolean"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "diagnostics": {
+      "type": "array"
+    },
+    "errors": {
+      "type": "integer"
+    },
+    "ok": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "ok",
+    "errors",
+    "diagnostics"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl repair
+
+one offline repair turn on --mgl FILE at --info code|locator|hint|fix through the mock provider (--provider mock only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): `repaired`, `improved`, `unchanged`, `worse`, `not_applicable`
+
+Examples:
+
+- `studio mgl repair --mgl {song} --provider mock --info fix --json` -> exit 0: a valid song: not_applicable, no repair turn
+- `studio mgl repair --mgl {song} --provider claude --json` -> exit 7: any provider other than mock is refused before a provider exists
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "info": {
+      "description": "information level: code, locator, hint or fix (default fix)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "mock only; anything else exits 7",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cost_usd": {
+      "type": "number"
+    },
+    "errors_after": {
+      "type": "integer"
+    },
+    "errors_before": {
+      "type": "integer"
+    },
+    "info": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "repaired",
+        "improved",
+        "unchanged",
+        "worse",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "provider_class": {
+      "enum": [
+        "mock"
+      ],
+      "type": "string"
+    },
+    "sent": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "info",
+    "provider_class",
+    "cost_usd",
+    "errors_before",
+    "errors_after",
+    "outcome"
   ],
   "type": "object"
 }

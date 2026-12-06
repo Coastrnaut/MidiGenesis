@@ -50,11 +50,11 @@
     },
     {
       "command": "mgl fuzz",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E49",
       "program": "studio",
       "span": "studio mgl fuzz --mode bytes",
-      "value": "R6-174"
+      "value": "mgl fuzz"
     },
     {
       "command": "mgl",
@@ -66,19 +66,19 @@
     },
     {
       "command": "mgl repair",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E50",
       "program": "studio",
       "span": "midigenesis_ws studio mgl repair|validate",
-      "value": "R6-175"
+      "value": "mgl repair"
     },
     {
       "command": "mgl validate",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E50",
       "program": "studio",
       "span": "midigenesis_ws studio mgl repair|validate",
-      "value": "R6-175"
+      "value": "mgl validate"
     },
     {
       "command": "theory check",
@@ -2000,8 +2000,8 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 4,
-        "studio": 14
+        "planned": 1,
+        "studio": 17
       },
       "ia": {
         "none": 91,
