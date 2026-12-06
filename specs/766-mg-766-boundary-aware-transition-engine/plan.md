@@ -184,4 +184,10 @@ stay green.
 
 ## Known issues
 
-- None yet.
+- LOW (analyze L1): the ledger acceptance regex `^(core\.r6_boundary_transitions|cli\.r6_engine_mode_transition)` lists two
+  tests; this feature adds `governance.r6_boundary_transition_heldout` as a third (lead decision); the lead may add it
+  to the record's acceptance in the next amendment window.
+- E17 note (not this feature's scope): the 24 R6-004 songs use no transition-category engine, so on E17's song set
+  the MG-766 arm equals the MG-760 arm; E17's transition comparison needs plans with transition tracks (research).
+- The frozen seam contract's "Labels for the boundary-aware arms" section names MG-760 only; the MG-766 labels live in
+  contracts/boundary-transition.md and research's E17 deviation log, never in the frozen contract (owner-only).
