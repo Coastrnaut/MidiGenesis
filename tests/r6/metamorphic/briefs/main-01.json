@@ -1,6 +1,6 @@
 {
  "brief_id": "main-01",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords.",
  "paraphrases": [
   {
@@ -123,7 +123,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -190,7 +190,7 @@
      "id": "syn_tempo_unit"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
@@ -320,11 +320,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
@@ -454,11 +454,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
@@ -525,7 +525,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -596,11 +596,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -667,7 +667,7 @@
      "id": "syn_metre"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {

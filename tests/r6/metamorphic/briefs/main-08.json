@@ -1,6 +1,6 @@
 {
  "brief_id": "main-08",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "A lighter jazz piece in waltz time, please, F major at 154 BPM, running 52 bars. Elegant rather than showy: a melodic head played warmly, room for an improvised-sounding middle, and a gentle landing.",
  "paraphrases": [
   {
@@ -221,7 +221,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -229,7 +229,7 @@
      "id": "syn_lex_gentle"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -284,7 +284,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     }
    ],
@@ -394,7 +394,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -457,7 +457,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -465,7 +465,7 @@
      "id": "syn_lex_gentle"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     }
    ],
@@ -520,11 +520,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
-     "class": "verb_noun_conversion",
+     "class": "synonym_substitution",
      "id": "vn_length"
     }
    ],
@@ -579,7 +579,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],

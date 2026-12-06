@@ -1,6 +1,6 @@
 {
  "brief_id": "main-18",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "House arrangement in D minor at 122 BPM, 4/4, 48 bars total. Order of parts: an 8-bar intro of kick and hats, a groove passage of 16 bars with bass and chords, an 8-bar break where the kick drops out, and the groove again for 16 bars with the full lead on top.",
  "paraphrases": [
   {
@@ -162,7 +162,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -225,7 +225,7 @@
      "id": "syn_tempo_words"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -339,7 +339,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -394,7 +394,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -465,7 +465,7 @@
      "id": "syn_metre"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -520,7 +520,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -583,7 +583,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {

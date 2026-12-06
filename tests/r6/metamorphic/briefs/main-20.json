@@ -1,6 +1,6 @@
 {
  "brief_id": "main-20",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "Hip-hop instrumental, C minor, 92 bpm, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later.",
  "paraphrases": [
   {
@@ -178,7 +178,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
@@ -245,7 +245,7 @@
      "id": "syn_lex_hip_hop"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -304,7 +304,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -312,7 +312,7 @@
      "id": "syn_lex_hip_hop"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -371,7 +371,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -493,7 +493,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     }
    ],
