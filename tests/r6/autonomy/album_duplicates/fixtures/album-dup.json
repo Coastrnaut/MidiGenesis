@@ -1,0 +1,17 @@
+{
+  "schema": "mg.album/1",
+  "title": "Duplicate Guard Album",
+  "concept": "MG-746 CLI fixture: the bible motif is main-02's TUNE theme (masked where it occurs); tracks are added from the frozen R6-004 songs.",
+  "bible": {
+    "motifs": [
+      {"name": "TUNE", "mgl": "MOTIF F#4 A4 B4 A4 F#4 E4 D4; RHYTHM 1/4 1/4 1/4 1/4 1/4 1/4 1/2"}
+    ],
+    "harmonic_signature": "",
+    "palette": [],
+    "tempo_band": {"min": 60, "max": 180},
+    "keys": ["D major", "G major"]
+  },
+  "arc_template": "classic-v1",
+  "margin": 0.05,
+  "tracks": []
+}

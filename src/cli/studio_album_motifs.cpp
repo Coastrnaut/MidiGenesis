@@ -22,27 +22,6 @@ Json schemaOf(const char* text) {
     return j.ok() ? j.value() : Json();
 }
 
-// A bible motif as notes at `ppq`: onsets from the resolved MGL motif (whole notes), each note lasting until the next
-// pitched onset; the last note keeps the length of its own rhythm value when known, else a quarter.
-Result<analysis::AlbumMotifInput> motifInput(const album::Motif& m, int ppq) {
-    auto shape = album::motifShape(m);
-    if (!shape.ok()) return Result<analysis::AlbumMotifInput>(shape.error());
-    analysis::AlbumMotifInput in;
-    in.name = m.name;
-    const auto toTick = [ppq](const Rational& whole) {
-        return static_cast<Tick>(whole.num * 4 * ppq / whole.den);
-    };
-    for (std::size_t i = 0; i < shape->pitches.size(); ++i) {
-        Note n;
-        n.start = toTick(shape->onsets[i]);
-        n.duration = i + 1 < shape->pitches.size() ? toTick(shape->onsets[i + 1]) - n.start : static_cast<Tick>(ppq);
-        if (n.duration <= 0) n.duration = 1;
-        n.pitch = shape->pitches[i];
-        in.notes.push_back(n);
-    }
-    return in;
-}
-
 Result<Json> cmdAlbumMotifMap(Invocation& inv) {
     ws::AlbumService albums(inv.service);
     auto rev = albumcmd::chosenAlbum(inv, albums);
@@ -74,7 +53,7 @@ Result<Json> cmdAlbumMotifMap(Invocation& inv) {
     }
     std::vector<analysis::AlbumMotifInput> motifs;
     for (const auto& m : al.bible.motifs) {
-        auto in = motifInput(m, ppq);
+        auto in = albumcmd::motifInput(m, ppq);
         if (!in.ok()) return Result<Json>(in.error());
         motifs.push_back(std::move(in).take());
     }
