@@ -4,9 +4,10 @@
 # Python 3 and the two studio hosts, like the MG-729 and MG-737 checks. Offline, 0 USD.
 if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set(_mg740 "${CMAKE_CURRENT_LIST_DIR}")
-    foreach(_t "governance.r6_operator_replay_identity\;replay_identity\;r6_operator_replay_identity: OK\;governance"
-               "governance.r6_operator_replay_detects\;replay_detects\;r6_operator_replay_detects: OK\;governance"
-               "cli.r6_operator_replay\;replay_cli\;cli.r6_operator_replay: OK\;cli")
+    foreach(_t "governance.r6_operator_replay_identity|replay_identity|r6_operator_replay_identity: OK|governance"
+               "governance.r6_operator_replay_detects|replay_detects|r6_operator_replay_detects: OK|governance"
+               "cli.r6_operator_replay|replay_cli|cli.r6_operator_replay: OK|cli")
+        string(REPLACE "|" ";" _t "${_t}")
         list(GET _t 0 _name)
         list(GET _t 1 _script)
         list(GET _t 2 _pass)

@@ -197,7 +197,8 @@ endif()
 # MG-883 (followups1206): repeated pinned (--seed and --clock) studio runs on one project and a pinned resumed song flow
 # succeed with unique identifiers; first runs unchanged (cmake -P on midigenesis_ws).
 if(TARGET midigenesis_ws)
-    foreach(_t "cli.r6_studio_pinned_rerun\;pinned_rerun" "cli.r6_song_create_resume_pinned\;song_resume_pinned")
+    foreach(_t "cli.r6_studio_pinned_rerun|pinned_rerun" "cli.r6_song_create_resume_pinned|song_resume_pinned")
+        string(REPLACE "|" ";" _t "${_t}")
         list(GET _t 0 _name)
         list(GET _t 1 _script)
         add_test(NAME ${_name}
