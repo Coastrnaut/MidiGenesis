@@ -172,7 +172,7 @@ std::pair<const R6Amend*, std::vector<std::string>> selectAmendment(const Value&
     };
     if (amendments.empty())
         return {nullptr, {"the Round 6 id map declares no amendment; apply one to the plan and the id map first with "
-                          "`python -I scripts/round6_bootstrap.py amend-apply`"}};
+                          "`mg_ledger round amend apply`"}};
     const R6Amend* target = nullptr;
     if (!name) {
         for (const auto& a : amendments)
@@ -183,7 +183,7 @@ std::pair<const R6Amend*, std::vector<std::string>> selectAmendment(const Value&
         if (!target)
             return {nullptr, {already(amendments.back()) + "; every amendment of the id map is in the ledger (" +
                               join(names, ", ") + "); a new one is first applied to the plan and the id map with "
-                                                  "`python -I scripts/round6_bootstrap.py amend-apply`"}};
+                                                  "`mg_ledger round amend apply`"}};
     } else {
         for (const auto& a : amendments)
             if (a.name == *name) {
@@ -192,8 +192,8 @@ std::pair<const R6Amend*, std::vector<std::string>> selectAmendment(const Value&
             }
         if (!target)
             return {nullptr, {"Round 6 amendment " + *name + " is not in the id map (applied there: " + join(names, ", ") +
-                              "); apply it to the plan and the id map first with `python -I scripts/round6_bootstrap.py "
-                              "amend-apply --amendment " + *name + "`"}};
+                              "); apply it to the plan and the id map first with `mg_ledger round amend apply "
+                              "--amendment " + *name + "`"}};
         if (applied(*target)) return {nullptr, {already(*target)}};
     }
     std::vector<std::string> errs;

@@ -234,8 +234,8 @@ std::string interpreter() {
 
 int runBind(const std::vector<std::string>& args, const std::optional<std::filesystem::path>& rootOpt) {
     if (args.empty()) {
-        // sys.argv[1] raises IndexError in the Python script
-        std::fprintf(stderr, "mg_ledger: bind needs a feature id (IndexError in speckit_feature.py)\n");
+        // exit 1 as the retired Python binder (MG-873), which failed with IndexError here
+        std::fprintf(stderr, "mg_ledger: bind needs a feature id\n");
         return 1;
     }
     const std::string fid = args[0];

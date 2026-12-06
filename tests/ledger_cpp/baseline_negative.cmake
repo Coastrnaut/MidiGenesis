@@ -5,9 +5,10 @@
 # runs `mg_ledger baseline check --root <scratch> --no-git` (or report/freeze), checks the exit code and the expected
 # line, and restores the root. cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
-#   [-DPARITY=ON -DPYTHON=<python> -DPARITY_REPORT=<md>]: also run scripts/baseline_check.py on every case and write
-#   both verdicts (recorded in .autonomy/evidence/MG-839/parity.md; not part of the registered test)
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>     (writes <SCRATCH>/cases.md)
+# MG-873: the opt-in parity mode against the retired Python baseline script ran a last time before deletion (all cases
+# SAME, specs/873-*/parity.md) and is removed. The defect lines depend on which evidence exists locally, so the cases
+# keep their expected exit codes and lines instead of fixtures.
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
@@ -46,7 +47,7 @@ file(READ "${DIGEST}" _digest0)
 set(_failures "")
 set(_rows "")
 
-# run(<name> <expected exit> <expected text> <args...>): mg_ledger (and baseline_check.py in parity mode)
+# run(<name> <expected exit> <expected text> <args...>): mg_ledger
 function(_mg_run name want_rc want_text)
     set(args ${ARGN})
     execute_process(COMMAND "${MG_LEDGER}" --root "${REPO}" baseline ${args}
@@ -71,30 +72,7 @@ function(_mg_run name want_rc want_text)
         message(STATUS "CASE ${name}: FAILED exit ${rc} (want ${want_rc}, text '${want_text}'): ${out} ${err}")
         set(_failures ${_failures} ${name} PARENT_SCOPE)
     endif()
-    set(py "-")
-    set(pyd "-")
-    set(same "-")
-    if(PARITY)
-        execute_process(COMMAND "${PYTHON}" -I "${REPO}/scripts/baseline_check.py" ${args}
-            WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE py OUTPUT_VARIABLE pyout TIMEOUT 300)
-        string(REPLACE "\r\n" "\n" pyout "${pyout}")
-        string(REGEX REPLACE "[^\n]*historical records unchanged[^\n]*\n?" "" pyd "${pyout}")
-        string(STRIP "${pyd}" pyd)
-        string(REPLACE "\n" "<br>" pyd "${pyd}")
-        string(REPLACE "|" "\\|" pyd "${pyd}")
-        # summary lines without the timing suffix must agree too
-        string(REGEX MATCH "[^\n]*historical records unchanged[^\n]*" s1 "${out}")
-        string(REGEX MATCH "[^\n]*historical records unchanged[^\n]*" s2 "${pyout}")
-        string(REGEX REPLACE "; [0-9.]+s$" "" s1 "${s1}")
-        string(REGEX REPLACE "; [0-9.]+s$" "" s2 "${s2}")
-        if(py STREQUAL rc AND pyd STREQUAL defects AND s1 STREQUAL s2)
-            set(same "SAME")
-        else()
-            set(same "DIFFERENT")
-            set(_failures ${_failures} ${name}-parity PARENT_SCOPE)
-        endif()
-    endif()
-    set(_rows "${_rows}| ${name} | ${want_rc} | ${rc} | ${py} | ${defects} | ${pyd} | ${same} |\n" PARENT_SCOPE)
+    set(_rows "${_rows}| ${name} | ${want_rc} | ${rc} | ${defects} |\n" PARENT_SCOPE)
 endfunction()
 
 function(_mg_restore)
@@ -225,10 +203,8 @@ if(NOT h0 STREQUAL h1)
     list(APPEND _failures freeze_digest_changed)
 endif()
 
-if(PARITY AND DEFINED PARITY_REPORT)
-    file(WRITE "${PARITY_REPORT}" "| Case | Expected exit | mg_ledger exit | baseline_check.py exit | mg_ledger defect lines | baseline_check.py defect lines | Verdict |\n"
-        "|---|---|---|---|---|---|---|\n${_rows}")
-endif()
+file(WRITE "${SCRATCH}/cases.md" "| Case | Expected exit | mg_ledger exit | mg_ledger defect lines |\n"
+    "|---|---|---|---|\n${_rows}")
 list(LENGTH _failures _nf)
 if(NOT _nf EQUAL 0)
     message(FATAL_ERROR "baseline_negative.cmake: ${_nf} case(s) failed: ${_failures}")

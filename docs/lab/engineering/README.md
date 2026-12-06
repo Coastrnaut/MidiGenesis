@@ -21,7 +21,7 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/archive/` (6) | `docs/lab/engineering/rounds/archive/` | Archived round plans and retired model candidates |
 | `docs/round2-owner-review.md` | `docs/lab/engineering/rounds/round2/owner-review.md` | Generated owner review (`ledger.py owner-review --write`) |
 | `docs/round2-migration.md` | `docs/lab/engineering/rounds/round2/migration.md` | Round 2 activation record |
-| `docs/round2-baseline.md` | `docs/lab/engineering/rounds/round2/baseline.md` | Generated Round 1 baseline reconciliation (`baseline_check.py report`) |
+| `docs/round2-baseline.md` | `docs/lab/engineering/rounds/round2/baseline.md` | Generated Round 1 baseline reconciliation (`mg_ledger baseline report`) |
 | `docs/round3/` (351) | `docs/lab/engineering/rounds/round3/` | Round 3 plan records, UX research, evaluation records, handoff |
 | `docs/round4/` (23) | `docs/lab/engineering/rounds/round4/` | Round 4 plan, ledger-append manifest, handoff, UX catalogue |
 | `docs/round5/` (10) | `docs/lab/engineering/rounds/round5/` | Round 5 plan, ledger-append manifest, research notes |
