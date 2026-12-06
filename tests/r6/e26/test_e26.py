@@ -93,6 +93,15 @@ def main(argv=None) -> int:
                  and m[0]["entry"] == "E-02" and m[0]["stage"] == "song.mid" and m[0]["offset"] == 7
                  and res["primary"]["estimate"] < 1.0,
                  f"US1/AC2 one changed content file -> contrary naming it with entry, stage, offset (SC-001): {m}")
+        lin = a["A"]["bundle"].parent / "lineage"
+        lin.mkdir()
+        (lin / "table-T1.json").write_text(json.dumps({"entity": {"e1": {"path": "E-02/song.mid"}},
+                                                       "activity": {"render:T1": {}}}), encoding="utf-8")
+        mod.judge(a, control, base / "out-lin")
+        m = json.loads((base / "out-lin" / "census.json").read_text(encoding="utf-8"))["pairs"]["A-B"]["mismatches"]
+        c.expect(m[0]["lineage"] == [{"record": "table-T1.json", "activities": ["render:T1"]}] and
+                 json.loads((base / "out" / "census.json").read_text(encoding="utf-8"))["pairs"]["A-B"]["mismatches"][0]
+                 ["lineage"] == "absent", f"FR-004 the writer is named from the lineage records when present: {m}")
         a, base = arms(A_repeat={"extra": "stray.txt"})
         res = mod.judge(a, control, base / "out")
         c.expect(res["outcome"] == "contrary" and "A-A_repeat stray.txt" in res["reason"],
@@ -123,6 +132,11 @@ def main(argv=None) -> int:
         c.expect(res["outcome"] == "not_estimable" and "arm B step build exit 1" in res["reason"]
                  and res["coverage"][2]["status"] == "failed",
                  f"US3/AC1 a failed arm -> not_estimable naming arm, step and exit code: {res.get('reason')}")
+        a, base = arms()
+        a["B"]["main_checkout_unchanged"] = False
+        res = mod.judge(a, control, base / "out")
+        c.expect(res["outcome"] == "not_estimable" and "main checkout" in res["reason"],
+                 f"FR-009 a clean-room arm that changed the main checkout -> not_estimable: {res.get('reason')}")
         a, base = arms()
         (a["B"]["bundle"]).write_bytes(a["B"]["bundle"].read_bytes()[:-40] + b"\x00" * 40)
         try:

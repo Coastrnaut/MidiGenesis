@@ -55,7 +55,24 @@ def content(entries):
     return {n.split("/", 1)[1]: b for n, b in entries.items() if n.startswith("content/")}
 
 
-def compare_pair(name, ref, cand):
+def writers(lineage, path):
+    """The lineage records (MG-796, one PROV-JSON per table) that name a content path, with their activities; None
+    when the arm has no lineage folder."""
+    if lineage is None or not lineage.is_dir():
+        return None
+    out = []
+    for rec in sorted(lineage.glob("*.json")):
+        text = rec.read_text(encoding="utf-8", errors="replace")
+        if path in text:
+            try:
+                acts = sorted((json.loads(text).get("activity") or {}).keys())
+            except ValueError:
+                acts = []
+            out.append({"record": rec.name, "activities": acts})
+    return out
+
+
+def compare_pair(name, ref, cand, lineage=None):
     """Census of one pair: content files (union), identical count and rate, mismatches, environment fields."""
     cmp = evidence.compare_bundles(ref, cand)
     out = {"pair": name, "verdict": cmp["outcome"], "content_roots": [cmp["reference"]["content_root"],
@@ -68,7 +85,8 @@ def compare_pair(name, ref, cand):
     mism = []
     for d in cmp["content_differences"]:
         entry, stage = classify(d["path"])
-        mism.append(dict(d, pair=name, entry=entry, stage=stage, lineage="absent"))
+        found = writers(lineage, d["path"])
+        mism.append(dict(d, pair=name, entry=entry, stage=stage, lineage="absent" if found is None else found))
     out.update(content_files=len(paths), identical=len(paths) - len(mism),
                identity_rate=(len(paths) - len(mism)) / len(paths) if paths else None, mismatches=mism,
                environment=[{"path": e["path"], "fields": e["fields"]} for e in cmp["environment_differences"]])
@@ -190,7 +208,10 @@ def judge(arms, control, out_dir):
     held = [p for n in ARMS for p in release_problems(arms[n]["bundle"])]
     if held:
         return dict(common, outcome="not_estimable", reason="control file in an arm bundle: " + "; ".join(held))
-    pairs = {name: compare_pair(name, arms[a]["bundle"], arms[b]["bundle"]) for name, a, b in PAIRS}
+    if arms["B"].get("main_checkout_unchanged") is False:
+        return dict(common, outcome="not_estimable", reason="the clean-room arm left the main checkout changed")
+    pairs = {name: compare_pair(name, arms[a]["bundle"], arms[b]["bundle"],
+                                arms[a]["bundle"].parent / "lineage") for name, a, b in PAIRS}
     not_run = {n: not_run_of(arms[n]["bundle"]) for n in ARMS}
     census = {"schema": CENSUS_SCHEMA, "pairs": pairs, "not_run": not_run, "control": control,
               "content_roots": {n: pairs["A-B"]["content_roots"][0] if n == "A" else
