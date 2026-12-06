@@ -3,7 +3,7 @@
 - **Decision**: unpaired risk difference by Newcombe's hybrid score interval (method 10). **Rationale**: good coverage
   at small n; built from the package's Wilson limits. **Source**: Newcombe RG (1998) Interval estimation for the
   difference between independent proportions: comparison of eleven methods. Stat Med 17:873-890,
-  doi:10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I, Table II method 10: 56/70-48/80 ->
+  Table II method 10: 56/70-48/80 ->
   0.0524, 0.3339; 9/10-3/10 -> 0.1705, 0.8090; 6/7-2/7 -> 0.0582, 0.8062; 5/56-0/29 -> -0.0381, 0.1926 (four
   decimals). **Alternatives**: Wald (poor coverage), Miettinen-Nurminen (iterative, no gain here).
 - **Decision**: paired risk difference by Newcombe's paired score method 10 with plain phi. **Source**: Newcombe RG
