@@ -87,6 +87,7 @@ the same replay report.
 - A recorded SMF that cannot be read or is not a valid SMF: exit 3 (`studio.io.recorded`) or 4 (`studio.parse.recorded`).
 - `--expect-sha256` that is not 64 hex characters: exit 2 (`studio.usage.expect_sha256`).
 - Plan file larger than 1 MiB: exit 2; missing: exit 3.
+- `--revision` with a malformed id: exit 2 (`ws.service.revision`).
 - Both `--recorded` and `--expect-sha256`: both are checked; `reproduced` needs both to match.
 - The legacy `midigenesis reproduce generation_settings.json` is unchanged and gains no MGL input.
 
