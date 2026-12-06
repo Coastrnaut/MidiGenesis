@@ -42,6 +42,7 @@ records raw p only; Holm runs once, in the evidence pack (R6-090). Tests: `ctest
 | `mcnemar_exact` | two-sided | adds one-sided `alternative` |
 | `spearman` | as is | also nan when the lengths differ |
 | `e13/analysis.py` | E13 telemetry census (MG-778): cap-hit, refusal, malformed-reply and stop-reason tables per provider and call class from the R6-220 loader only, per-source parity with its census, RT-C12-1, cost table and `studio audit export` field completeness on `tests/fixtures/r6/e13/mock-session-audit.json`. Optional `e13/paper_figures.py` (`FIGURES`) for the paper comparison. Tests: `research.r6_e13`, `research.r6_e13_loader_parity`. |
+| `e14/analysis.py` | E14 mocked provider fault grid (MG-777): 7 faults x 3 retry policies, one R6-032 fault schedule per fault, each cell run through the catalogued provider command of `midigenesis_ws studio` with `--provider mock:<schedule>` (1 run + 10 determinism repeats) and compared with the frozen table in `specs/777-mg-777-e14-mocked-provider-fault-grid/contracts/e14-grid.md`; `not_estimable` with 21 coverage rows while no catalogued command reaches a provider. Mocks only. Test: `research.r6_e14`. |
 | new | - | `RandomStream`, `quantile7`, `mean`, `rank_biserial`, `bootstrap_rank_biserial`, `spearman_bootstrap_ci` |
 
 Published worked examples the C++ reference is checked against (`core.r6_stats_parity_reference`, fixtures in

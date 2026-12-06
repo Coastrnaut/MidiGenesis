@@ -89,9 +89,9 @@ class Sim:
             res["terminal_state"] = "ok"
         if self.flaky == cell and n == 5:
             res["provider_calls"] = 3
+        code = 0 if res["terminal_state"] == "ok" else 10
         if self.drop_key and fault == "refusal":
             res.pop(self.drop_key)
-        code = 0 if res["terminal_state"] == "ok" else 10
         return code, {"ok": code == 0, "result": {"run": res}}
 
 
