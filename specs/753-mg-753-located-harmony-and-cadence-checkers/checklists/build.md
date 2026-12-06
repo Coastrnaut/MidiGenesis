@@ -66,6 +66,9 @@ work is complete. `/speckit-implement` reads checklist state but does not modify
 
 - [x] CHK034 Does the spec list every reading decision with its frozen-text basis or red-team finding, the matching MG-728 RD where one exists, and an honest `rd-exposed` mark? [Traceability, Spec §Reading decisions]
 
+- [x] CHK035 Does every red-team finding (B1, M1-M6, m1-m9) have a written disposition (fixed with file, section and commit; deferred with an MG id and a spec line; or rejected with a reason), with no blocker or major open? [Traceability, redteam-dispositions.md]
+- [x] CHK036 Are the realised span bounds stated as harmonic-change spans with fixtures for a held bass, a driving bass and off-grid onsets, and is the consumer rule for MG-756 and E17 stated? [Completeness, Spec §FR-006, §FR-023, §FR-024]
+
 ## Notes
 
 - Items are evaluated in the checklist review (preamble S4.1) against spec.md, plan.md and contracts.
