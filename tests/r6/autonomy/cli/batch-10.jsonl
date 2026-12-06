@@ -1,0 +1,10 @@
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"loop","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"greedy","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"resample","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"single","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"best-of-n","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}","n":2}}
+{"command":"auto run","params":{"provider":"mock","mock_script":"good_plan.json","arm":"loop","stop":"{\"max_iterations\":1}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"greedy","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"resample","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"single","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}"}}
+{"command":"auto run","params":{"provider":"offline","plan":"main-01.mgl","arm":"best-of-n","stop":"{\"max_iterations\":1}","budget":"{\"evaluations\":8}","n":2}}

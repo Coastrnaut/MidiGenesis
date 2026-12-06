@@ -14,8 +14,10 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/orchestration/autonomy_faults.h"
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/autonomy_stop.h"
 #include "midigenesis/orchestration/critique_iteration.h"
@@ -72,6 +74,15 @@ Realised realise(std::string_view text, std::uint64_t seed) {
     if (!parsed.ok()) {
         r.code = firstErrorCode(parsed.diagnostics);
         return r;
+    }
+    // MG-763: an error-severity lint finding refuses the reply as a lint failure (plan_malformed:lint.*).
+    {
+        const mgl::LintReport lint = mgl::lintPlan(*parsed.document);
+        for (const auto& f : lint.findings)
+            if (f.severity == mgl::Severity::Error) {
+                r.code = f.rule;
+                return r;
+            }
     }
     mgl::CompileOptions co;
     co.seed = seed;
@@ -212,8 +223,13 @@ Json LoopEvaluation::toJson() const {
 }
 
 Json LocatedFault::toJson() const {
-    return Json(JsonObject{{"check", Json(checkId)}, {"track", Json(track)}, {"from_bar", Json(fromBar)}, {"to_bar", Json(toBar)},
-                           {"target", Json(target)}});
+    JsonObject o{{"check", Json(checkId)}, {"track", Json(track)}, {"from_bar", Json(fromBar)}, {"to_bar", Json(toBar)}, {"target", Json(target)}};
+    if (!code.empty()) {  // MG-763
+        o["code"] = Json(code);
+        o["where"] = where;
+        o["located"] = Json(located);
+    }
+    return Json(std::move(o));
 }
 
 Result<LoopEvaluation> evaluateLoopSong(const mgl::Project& project, const analysis::AdherenceTargets& brief,
@@ -449,7 +465,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     auto mainHead = song_->snapshot("main");
     if (!mainHead.ok()) return mainHead.error();
 
-    FirstFailedLocator defLocator;
+    TaxonomyLocator defLocator;  // MG-763: the default locator (FirstFailedLocator stays available)
     GreedySelector defSelector;
     FixedIterationsStop defStop(o.maxIterations);
     FaultLocator& locator = o.locator ? *o.locator : defLocator;
@@ -678,7 +694,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         LoopProgress p{i, run.evaluations, run.providerRequests, &current.evaluation, o.providerRepairs, lastUsage, limits};
         if (auto rule = stopPolicy.stop(p)) return finish(i - 1, *rule);
         if (current.evaluation.satisfiedHard == current.evaluation.hardTotal) return finish(i - 1, "satisfied");  // any policy
-        auto fault = locator.locate(current.evaluation);
+        auto fault = locator.locateIn(current.evaluation, current.project, &run.criteria);
         if (!fault) return finish(i - 1, "plan_faults_only");
         run.iterations = i;
         const std::uint64_t seed = o.seed + static_cast<std::uint64_t>(i);
@@ -844,6 +860,7 @@ LoopOptions MockScript::options(ai::ModelProvider* p) const {
     o.maxIterations = maxIterations;
     o.recurrenceCeiling = recurrenceCeiling;
     o.providerRepairs = providerRepairs;
+    o.excludedTracks = excludedTracks;
     return o;
 }
 
@@ -887,10 +904,17 @@ Result<MockScript> mockScriptFromJson(const Json& j) {
         if (kind == "plan" || kind == "repair") resp.text = r["mgl"].asString();
         else if (kind == "malformed") resp.text = r["text"].asString();
         else if (kind == "refusal") resp.failure = ai::makeFailure(ai::FailureKind::Refusal, "mock.refusal", "the mock declines this request");
+        else if (kind == "timeout") resp.failure = ai::makeFailure(ai::FailureKind::Timeout, "mock.timeout", "the mock request timed out");  // MG-763
         else return bad("unknown response kind '" + kind + "'");
         resp.model = "mock";
         resp.stopReason = kind == "refusal" ? ai::StopReason::Refusal : ai::StopReason::EndTurn;
         s.responses.push_back(std::move(resp));
+    }
+    if (j["excluded_tracks"].isArray())  // MG-763
+        for (const auto& t : j["excluded_tracks"].asArray()) s.excludedTracks.push_back(t.asString());
+    if (j.contains("stop") && !j["stop"].isNull()) {
+        if (!j["stop"].isObject()) return bad("stop must be an object");
+        s.stopRules = j["stop"];
     }
     s.expectOutcome = j["expect"]["outcome"].asString();
     if (j["expect"]["steps"].isArray())

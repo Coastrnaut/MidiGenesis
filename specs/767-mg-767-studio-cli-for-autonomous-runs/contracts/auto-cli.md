@@ -1,7 +1,7 @@
 # Contract: studio auto group (MG-767, R6-096)
 
 Host: `midigenesis_ws studio auto <command> --project P ... --json` (envelope `mg.studio.cli/1`). The Qt-free core host
-lists the group and refuses it without a persistent store (`studio.refused.no_store`, exit 7).
+lists the group and refuses it without a persistent store (`studio.host.no_persistent_store`, exit 7).
 
 | command | side effect | params | result | outcomes |
 |---|---|---|---|---|
@@ -15,5 +15,5 @@ lists the group and refuses it without a persistent store (`studio.refused.no_st
 Exit classes (R6-061 table only): 0 ok (every outcome); 2 `studio.usage.*` (unknown flag, arm, n, plan and
 mock-script both or neither); 3 `studio.io.*`, `ws.store.*` (files, store); 4 `studio.parse.*` (brief, budget, stop,
 script JSON); 5 `orch.auto.run_unknown`, `orch.auto.loop.*`; 7 `orch.auto.provider_refused`, `orch.auto.limit`,
-`studio.refused.no_store`, `ws.*` refusals; 9 `orch.auto.budget_cap`; `orch.auto.internal` takes the class of the
-failing step. 8 and 10 never occur (no provider is contacted). No command promotes.
+`studio.host.no_persistent_store`, `orch.session.*`, `orch.controls.*`, `orch.cancel.*`, `ws.*` refusals; 5 also
+`orch.auto.log.*`, `orch.session.corrupt`; 9 `orch.auto.budget_cap`; a failing step keeps its own code and class. 8 and 10 never occur (no provider is contacted). No command promotes.

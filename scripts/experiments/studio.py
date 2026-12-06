@@ -1377,6 +1377,37 @@ class api:
         return client.call("audit export", *words, **given(locals()))
 
     @staticmethod
+    def auto_album(client, *words, album_brief: str = None, album_patience: int = None, budget: str = None,
+                   passes: int = None, provider: str = None, scripts: str = None, stop: str = None, **host) -> Result:
+        return client.call("auto album", *words, **given(locals()))
+
+    @staticmethod
+    def auto_curve(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto curve", *words, **given(locals()))
+
+    @staticmethod
+    def auto_faults(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto faults", *words, **given(locals()))
+
+    @staticmethod
+    def auto_log(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto log", *words, **given(locals()))
+
+    @staticmethod
+    def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
+                 mock_script: str = None, n: int = None, plan: str = None, provider: str = None, stop: str = None,
+                 **host) -> Result:
+        return client.call("auto run", *words, **given(locals()))
+
+    @staticmethod
+    def auto_status(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto status", *words, **given(locals()))
+
+    @staticmethod
+    def auto_stop(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto stop", *words, **given(locals()))
+
+    @staticmethod
     def bench_run(client, *words, grid: str = None, iterations: int = None, merge: list = None, out: str = None,
                   overwrite: bool = None, warmup: int = None, **host) -> Result:
         return client.call("bench run", *words, **given(locals()))
