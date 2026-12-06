@@ -153,6 +153,11 @@
       }
     },
     {
+      "glob": "tests/r6/operator/transcript/*.cmake",
+      "class": "input",
+      "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
+    },
+    {
       "glob": "tests/cli/studio/lab/fixtures/mg286-report-template.json",
       "class": "input",
       "why": "MG-720 replay fixture shaped like an MG-286 report: one A0 cell sha256 is a placeholder filled by cli.r6_studio_lab_commands with the realised A0 hash (match) and the other cells carry stand-in values (64 zeros for the drift cell); inputs to the replay comparison, not pins"
@@ -327,6 +332,11 @@
       "glob": "tests/r6/faults/*.json",
       "class": "determinism",
       "why": "MG-681 (R6-036): seeded-fault answer key (input and output composition sha256 per fault) and manifest (key, README, canonical and SMF sha256 per fault song) checked byte for byte by governance.r6_fault_set_manifest; a change bumps kFaultSuiteVersion and regenerates the set"
+    },
+    {
+      "glob": "tests/r6/critique/validation_set/*.json",
+      "class": "determinism",
+      "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
     },
     {
       "glob": "tests/r6/metamorphic/briefs/*.json",
@@ -1561,120 +1571,120 @@
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/ledger_hit.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/nonascii_name.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/plan_fallback_emdash.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_bad_json.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_empty_value.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_from_record.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_kept.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_not_object.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.txt",
       "class": "behaviour",
       "count": 5,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/unknown_id.txt",
       "class": "behaviour",
       "count": 5,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
@@ -1993,6 +2003,52 @@
       "class": "input",
       "count": 19,
       "why": "MG-672: content hashes of the stored critique sources and census (input integrity)"
+    },
+    {
+      "path": "tests/r6/critique/validation_set/facts.json",
+      "class": "determinism",
+      "count": 25,
+      "values": [
+        "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
+        "1210644440be4e3db20555c996e19695ed45a8c5f99e2f4ec846bf4358632d7c",
+        "213138ee5f7ccbbe9523214120a155cf3ab411aec0d3b4cfbdc4525c5c5604dd",
+        "24325b55a0fda5667fd69016f5f7e36280b38707f8a6a2b1ae0bdd58b2c447b9",
+        "281ff337a79c3e454d77dae5874d3a0e6cc0f751d8fe14c006fc64b44fe56d58",
+        "293ba78f089bbb485a89df394a4ff18a9d972cc17b30a8303ef074385754bd2b",
+        "29a10d0a5b501a71e7edb5149538b7f7b47c200e068ddeda7433a792e0433b71",
+        "2b090ed8ca713c5204fbba00a7848577999eea8704bf30270ac130c3274bc617",
+        "35e6d69972e35843f9a9578bdabb868cf6e1f9bdfe1229a61b113d9afe90ed1c",
+        "4354d7b128953eb2ba1eb223fe2a939dea46862029a20395be8d22dc740b3a4b",
+        "52932e80033c708544701b7fe923cb9d97afe559a38ab8351ed574932a3b35a8",
+        "60f5c846feb70bb773c6e9f33958a9ab4dd5545d951de2d6b8fdfb38e3c8a8e6",
+        "6d76219dacec2267f370abe558fb3d4c4c659110206afe44e1e334e6d3b0cce0",
+        "6d8a3176d64c9b9bd5eceb0151ee45177f868c7099a3365d7ee93789f1a6fb28",
+        "82e30438c7ed18046600a5b4897daf5c123929ec7ccc638274415f2b1b6d092a",
+        "8f64ce93b42bedc865e3719aa9b82abca7b99d289fa89e94ca66018d07f1d31c",
+        "959dc91b6e9d148a0da565587237702e1b106dd1becda5c77525bc31facc1658",
+        "99ee495d8302e4672ef137b4d205cbe05f44be8a2669378c41ec693b6c8c58a3",
+        "a63cb8c72b35ec9e80ffb493c45517bd06d471eccadac43b4fa19f31e5b6b18a",
+        "adac89f8ffe74bfd0364791a259795d62d55b84a839ecded18f66f686eb35fab",
+        "d6de63b72c3b85488e5df991aa7d33601d3f488279bb1fa1fb292abf97bfa8e7",
+        "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+        "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+        "f5d17e4cfcbadd490886b171fec3de736b39f06c53555ac63c290c6746387d35",
+        "fca3ce8ab45f7b83444dd414b4432ae19161dc172b27d0f86a7f23270653bb1e"
+      ],
+      "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
+    },
+    {
+      "path": "tests/r6/critique/validation_set/manifest.json",
+      "class": "determinism",
+      "count": 5,
+      "values": [
+        "27c515a9c6a251f7b1afb280f46046471b100e5bcfa129cc631a7e4cc7fbc388",
+        "a9ad89fa47b28055500bf92433fc69cc3e1248426d20c546dede079343ad56e0",
+        "b2d82facff252cb7e435f333e3499c0e81d81052aeefdc4fd635c720a4a596a6",
+        "b3c334dee15c4555de514c7da1d8eb84d0168c2e42bf264a636c8b56590ee3c8",
+        "f98c9c51fc02e9b2467174569090b59138e7d97c6c50b48c54f1010d1cbbef5d"
+      ],
+      "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
     },
     {
       "path": "tests/r6/faults/answer-key.json",
@@ -2588,40 +2644,58 @@
     {
       "path": "tests/r6/metamorphic/briefs/manifest.json",
       "class": "determinism",
-      "count": 52,
+      "count": 78,
       "values": [
         "02926119aa595b13bff12377f746116284b5295080574cdf746edc20b8c7b965",
         "02e8fbf3afdba0d30aa68e59df6398f9d8f717bf598a4a4ca0a14f7fe408a104",
+        "03fa0b2afbbaa90494b649f7d5865bed10950b2a89b204d45090fcecd8c4318a",
         "0742ad6d0f10e4a00af9df9699361bcff9213d83fe993fd84b60928ed70b110a",
         "07c8d548faa411a6744b5d85a867a8ebff2435fa9e32dd1954dc1f673a6593cd",
         "08748722a7c9490a2db334c34fc0abe0e7eebcdfad710606acad799849d7c137",
         "0a7cc39c4800fc7397b20ed2f66072b577a838f6103d4c1ec69ea3c021ecefe2",
+        "0aca9562a0323f107099c29867454288976029245e377b9484fc21f10bc48f29",
         "0d76bc9b8351544f637382b23a2e4425eccb244eede98874b9efca8b01d7b05e",
         "0f2d4cc33925b86e287ba880f228b1c3bf0f7cb820e08b7babe82b1c53c9a7fd",
+        "1309e5123f0ebba515644c60a768f576d9f9dad887e4874327cc6049d2d3d814",
         "19d16342d8f73061a39cdbd3ee9c10f5d61bbbac0b9e8e9e8ba4dcd0449a2159",
         "1c535fe2c57022bcd156c1a9c563026575cdb658f7e4f012b5f2fc6eb2fd1436",
         "23fa5dcb852036f89c258fdc61cf511f7934ebd0f234b74bec87e2ede70cbf79",
         "2861a1f7e9376d356ad05834d1b274c7420ef19f095493768c439f0ee63cb311",
         "2a6a1f706c53ec6dfeda5d3931a3b8dc5012011ca04fc01194180e9b11e3be85",
+        "2b37bb7c5a91f5b2e8c64e936f9f929d31dffd1ab6312081f3c3cba649e7b3e7",
+        "2dfc6fa970f658f9e428bc4bf9227e79985bd3f2ac422b177e838339f5ac6999",
         "2f19edd92b33effd73c1f21d2191f52644daaea5f51b21b74086bd720c0be590",
+        "32bf1fb4f59656cf231b4ce765db3b38861377f8faa94d0d85aa7099329e4426",
         "39834cd9b10945fba863015e283245f339897914106ac383365c9dd3def0dcf4",
         "3a04cf2bb2ed2b1d99f9a55c6e6a59a92bbd61a323158a0769c80c29ef09cfb7",
+        "3bb296afd01ac6ce094baab916eb36b7c2c612749236cf4cee729fe38109f0e9",
+        "3c53446ca318cb953144f4bbcbc4fe17534e7780ffcb071cd4bf27dff485ab55",
+        "3d7f987627d0509cf3c9f728fcc37644e58b7a24942fa51c6af4bddbc93f10ac",
+        "416b97cc4966ccc9c48e14c044e6362b69e744d72be12471dffe40bea538189b",
         "4518b595534684a5dfd3a7e555d6bd5ae26222dbefb81b1927e722cb161f0ec9",
         "489946cbfd32c020aa24ff30d35ad633fccf910d423b606bf58792e58841b705",
+        "4cf1d380cfeefae17a8f60ab8252f54875e0bc96cce8c75dda227d9ac8f080da",
+        "4e86f48933a79831f8c349b561341f9a287af5d8f3afa14debcc05cca5ca117d",
+        "4f1fe9a20284686c2212b34a2e02da8849beb0dbfd6018032a3666a4c32a831d",
         "50061b2219528c7d13cd592b351a721ba83e0d679032f8090f39ed6c3e169efd",
+        "50d57014151beb69e6036029e8c87651a7d282202da2fa4b4ec5c88e731763d3",
         "53245369ed6b101864e1e420909768527cfeee8388cf3abd9a6f417f93695781",
         "53e671b80333e583728fa929987df93d6869ab996d99798ebce905c5373e2a5f",
         "56714eb97624cf1696e28c74481d7d1177d84b5af2279c788c4f15b582e48ec7",
         "578efcb38b3fb530b23864a14ee016eb640d27fcd233e4479d95227a81e47910",
         "58bd0d54c958844201374ab6b755244fb6e05cee84aacef093a42d981dda3b55",
         "5e6c936bda0411cab6a7a627b28f0c3170a5a35b533e4944d89f6fa2065c57d8",
+        "5fba3b1b347905c9ffc4063cecdffb760d4c4ff3f6a1db10d97b7211bd2a492e",
+        "61b568181a443802152c3d69b9bb44ec2b7a40a7824baf4275c80a7aade6d0a4",
         "64a0799b1b637ee279cc584e827bee778641ab971b508fa06c4567fb97ec7400",
         "655cea906773d69f5512ea479dda0c5b143a45a0c93efc8c33c7d73fb4c0aa05",
         "67775ce785cc018b2b4258c2542b34220d34de2c9fb7bf2be5f0ec26fe6194a2",
+        "677e02a0cbacae847a4feef6f9ce31cbb7ab7919a49ce76d142395748637c5c3",
         "69d49483bb7a00cc3df20fef131c91a7ee41137833a7e3a94b55d94ec2ed6004",
         "7314448fe5edc394b036c89c75bc8c45a0dbc4c30a42887d7fbb5a3b0221f8c7",
         "77c8ba408cd90073381a9e373717085da03aec13fedd78ef608acdc396d0c788",
         "788cbb08fca79ace71c16842450e83691dc46bc5016396d7601ed8b951734476",
+        "7a5903ec5714ba986769760a5fce655960de255a0557f06da67214624e347db4",
         "7df959ef02423c04fa847dd28f4fb04bef90fbbc8d9fa9e16c438eb2dfcae84c",
         "81c00b5dd5b2c307dcc93e8c3721dd920552c62d8460de80b9cfdad2b990265f",
         "8863ff87c5443379f1fdaf2710f6d412e44876300fb550953789cdd7085c3af4",
@@ -2629,19 +2703,27 @@
         "8d816496a69587e7639c091613837f240c9d8d87219045110d3fb515c72951e7",
         "9394ec5e8ac4d627761880867f15acbbbd7ff8fa5d0136fb9c6844599c120f91",
         "94b58278d8d06973f1993c717e1470d3c95b391254d47bdc4fb4f6a5ff7625a9",
+        "960db5fc7bad1c470982c5fbc175c905cf3bd4efb3edce417e6eb9e72a26743f",
         "a1c5205625fd838a9195b5e66a65b8da9c15c36c0bbb8f08f80c20539f649b77",
         "a1def9b89aed1604cfddd5d684b58f4daf7b3f9567636635d8c46682c0e37cbf",
         "a3f4edfa2f391151daf2e088c6a857687156e3d25a45436788681fe4f269cda4",
         "a9f46539d5c65eb8d96e67cb120fc0213fb10a64e2cb23fbe42e906d589b116c",
         "aa3fb0b44358dbfdd7bd712d7613217e1d1d7ce32ba3dd17bf43e7e171bbb4f7",
         "ae2b2c4683cece95373cfa2b2576f657ece705e8702f4425913b7c98a9be0ac5",
+        "b8f20a0061656875648cd9e60b7c41c1734c238c8a5b7afd3148ac2f1a07555c",
+        "bc7d522fea850a4f950d90c8d11b74a6e990a097f2e2893db84d36f76d0aefba",
         "bcfef752c46ebee6fbe3a76414c282e9cd1de0672ebbef94e383274ce028582c",
+        "c22cdaecd245ce571460aed20be6483d7e05000e6adc2d416ab9d29b935167c1",
         "c446cbfc6d111fa1a25605f6888aa08d5d58702ab52d303cebfb4104fd7963a3",
         "c53208138ba68532f8317bf6f25b6c6c4fed6b710f97ba764cd7d56d69d9d963",
         "c77a1a7c67e65506b0c7f7fd781bee1571029318152ade0061ed7b8b8d9c85bb",
+        "de17e02608fcf4738750786762f08510e68600dc8f6729aeadab159c93b28eaf",
         "e062d57e178aa2eacc82e16909b19f6f44313f31ede3603649ec4411c6f1accb",
+        "e6b92f48735b1b0fa843c2041718c85d0347074042517aa24c4f3efec522c372",
         "f088ec3a7356ae47876c207e8c6dec7f4da022cee3477a0904db53a8357acf56",
-        "f4a8fcd0475411feb22e6ec737b770361c51d3b76cbf6095f917fde1b5247d5f"
+        "f4998c889950ea6678e468907a5ff1a5c457b061ea1eb43c1e0461f61ff2202a",
+        "f4a8fcd0475411feb22e6ec737b770361c51d3b76cbf6095f917fde1b5247d5f",
+        "fb8bdfa2f28cd5363f93d6c5604647e7364b745053e33a65194a6535ae18eaac"
       ],
       "why": "MG-713 (R6-141): deterministic brief paraphrases (source brief sha256 per file) and their manifest (sha256 of every file, the README and the set) checked byte for byte by governance.r6_paraphrase_set; frozen before the parser is read (E42), a change bumps the generator version"
     },
@@ -3009,6 +3091,18 @@
       "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
     },
     {
+      "path": "tests/r6/operator/transcript/transcript_chain.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
+    },
+    {
+      "path": "tests/r6/operator/transcript/transcript_redaction.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
+    },
+    {
       "path": "tests/r6/operator/wrapper/wrapper_smoke.cmake",
       "class": "input",
       "count": 1,
@@ -3025,6 +3119,52 @@
       "class": "input",
       "count": 1,
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/attempts.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/attempts.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/golden-lineage.json",
+      "class": "behaviour",
+      "count": 26,
+      "property_check": {
+        "test": "governance.r6_lineage_chain",
+        "what": "lineage records written twice from the bundled synthetic run folder are byte-identical and equal the golden; every chain is complete"
+      },
+      "why": "MG-796: PROV-JSON lineage records of the synthetic table list; re-recorded with the test's --write-golden in a commit that states the reason (record layout or fixture change)"
     },
     {
       "path": "tests/r6/pipeline/bundle/golden-manifest.json",

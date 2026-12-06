@@ -82736,6 +82736,311 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-877",
+      "name": "Located checkers on theory definitions version 2 (V5-V8, V11, V13)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-742",
+        "MG-753",
+        "MG-874",
+        "MG-875",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-877-located-checkers-on-theory-definitions-version-2",
+      "spec_path": "specs/877-mg-877-located-checkers-on-theory-definitions-version-2",
+      "scope": "The checker implementation that the MG-874 version 2 dispositions leave pending (\"checker implementation pending (follow-up id from the lead)\": MG-725 #3, #4, #5, #10, #18, MG-742 M4 and MG-742 P-RD1). Implement docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md V5 (held or prepared tendency tones: the note sounding at tc - 1 is checked, whatever its onset), V6 (time-based crossing persistence: two onsets or one beat), V7 (`sep/1` voice separation for pop textures, pop scope of spacing, crossing and the leading-tone rule at severity info, the separation version recorded in each finding), V8 (ornamented tendency tones: left by a non-step inside the ending span, appoggiatura resolution), V11 (new rule `vl.dim_to_perfect_fifth`) and V13 (`pre/1` declared preprocessing for performed MIDI, refused input named when absent) in the located voice-leading checkers of MG-742 and the cadence checker of MG-753 (product, Qt-free core), each behind the definitions version so version 1 results stay byte-identical; carry the same changes into the MG-728 reference checkers in scripts/experiments/theory_reference/ under MG-875 (reference version bump and change-log entry; reference maintainers do not edit product checker sources). The 7 MG-874 v2 disposition rows cite this id",
+      "acceptance": "on the version 2 fixture set (tests/r6/theory/fixtures-v2/) the product checkers and the reference agree with every label of the V5-V8, V11 and V13 fixtures (`lt.tied_into_i`, `sv.prepared_unresolved`, `sv.prepared_resolved`, `vc.crossed_whole`, `vc.crossed_restruck`, `pf.crossed_pop`, `hn.lt_retardation`, `hn.seventh_suspended`, `lt.passing_away`, `cd.pac_appoggiatura_nct`, `dp.similar`, `hn.dp_contrary`) and a performed-MIDI input without a declared preprocessing step is refused; version 1 fixture results are byte-identical; every one of the 7 disposition rows names MG-877 and has a fixed disposition; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_theory_voice_checkers|core\\.r6_theory_cadence_checker|core\\.r6_theory_v2_checkers|governance\\.r6_theory_reference|governance\\.r6_theory_definitions_v2)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-878",
+      "name": "End-user CLI paths left open by MG-835: compose cleanup, midi-export exit code, migration note",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-835",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-878-end-user-cli-paths-left-open-by-mg-835",
+      "spec_path": "specs/878-mg-878-end-user-cli-paths-left-open-by-mg-835",
+      "scope": "Three of the open product findings MG-835 reported (.autonomy/evidence/MG-835/evidence.md): (1) RP-178 F8-01 (docs/lab/eng-support/bug-audit/area-8-docs.md): `midigenesis_ws compose` (and `album set`) on a new or empty folder leaves workspace.lock and workspace.sqlite behind and a following `create` exits 7; a failed compose must leave the folder as it found it (or compose creates the workspace properly), with an announced message; (2) `midigenesis midi-export <missing file>` exits 4 while docs/cli/README.md and the R6-061 exit-code table give 3 for I/O: the missing input becomes exit 3 (io) and the MG-835 pinned test cli.midi_export_missing_input moves to 3 with a change note (exit codes are product-facing; the docs are the contract); (3) an import or open that migrates a project prints no migration note when nothing is dropped: the note (from version, to version, \"nothing dropped\") is printed in every migration, not only when items are dropped",
+      "acceptance": "compose on a missing and on an empty folder leaves no file behind and a following create exits 0; `midigenesis midi-export missing.mid --dir D` exits 3 and the docs, the R6-061 table and the test agree; a migration with nothing dropped prints the migration note; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_compose_empty_folder|cli\\.midi_export_missing_input|cli\\.r6_migration_note|cli\\.r6_exit_codes_exact)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-879",
+      "name": "Warnings for implausible SMF values on import (RP-178 F3-09)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-835",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-879-warnings-for-implausible-smf-values-on-import",
+      "spec_path": "specs/879-mg-879-warnings-for-implausible-smf-values-on-import",
+      "scope": "RP-178 F3-09 (docs/lab/eng-support/bug-audit/area-3-midi-render.md), left open by MG-835: implausible Standard MIDI File values are accepted silently (absurd tempo such as 1 microsecond per quarter, zero or invalid meter, denominators beyond 2^6, songs of more than a stated bar limit). Import keeps the file (no silent change of the musical content beyond what it does today) and reports each implausible value as a named warning with its track, tick and value (Qt-free core import diagnostics; shown by the CLI, the studio import notice and the MCP import result); thresholds are stated in the docs",
+      "acceptance": "planted SMF files with each implausible value produce exactly one named warning each, with location and value, in the CLI and MCP outputs; plausible files produce none (the existing import fixtures stay warning-free and byte-identical); tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_smf_plausibility|cli\\.r6_smf_plausibility_warnings)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-880",
+      "name": "MGL formatter keeps override themes named with a keyword (MG-734 counterexamples)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-734",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-880-mgl-formatter-keeps-override-themes-named-with",
+      "spec_path": "specs/880-mg-880-mgl-formatter-keeps-override-themes-named-with",
+      "scope": "Product bug found by the MG-734 round-trip property suite: an IN-section override that names a theme with an MGL keyword (`BEAT`, `BPM`, `LENGTH`) parses, but `mgl format` refuses it with `mgl.fmt.unrepresentable`, so the 7 generated inputs fail properties P1, P2 and P4. The formatter writes such a theme name in a form the parser reads back to the same score (quoting or escaping as the MGL grammar allows; a grammar change, if one is needed, is versioned and documented in the MGL reference), and the parser and formatter agree for every keyword, not only the three seen. The 21 shrunk counterexamples recorded in tests/r6/mgl/roundtrip/counterexamples/recorded-product.json are removed in the same change, because the suite flags a recorded entry that stops failing as stale. Qt-free core",
+      "acceptance": "every MGL keyword used as an override theme name formats, re-parses to an equal score and formats again byte-identically (P1, P2, P4); recorded-product.json holds none of the 21 keyword-theme entries and the suite reports no stale entry; existing formatter goldens are byte-identical; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_mgl_roundtrip_properties|core\\.r6_mgl_roundtrip_shrink|core\\.r6_mgl_fmt_keyword_theme)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-881",
+      "name": "MGL diagnostics located at the offending token (MG-735 census)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-735",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-881-mgl-diagnostics-located-at-the-offending-token",
+      "spec_path": "specs/881-mg-881-mgl-diagnostics-located-at-the-offending-token",
+      "scope": "Product finding of the MG-735 diagnostic-quality census (docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md): the harmony, time, patch, arrangement, motif and semantic stages locate most diagnostics at the start of the statement instead of the offending token. Census Q2 (locator inside or next to the seeded span) is 0.684 overall (2000/2925) and per stage harmony 0.000, time 0.125, patch 0.200, arrangement 0.250, motif 0.250, semantic 0.328. Each diagnostic of these stages carries the span of the token or argument that caused it (Qt-free core; the diagnostic code, message and hint stay as registered by MG-735, only the locator changes); the census is re-run and the report regenerated. Targets set from the census: overall Q2 at least 0.90; each of the six stages at least 0.80; no stage and no code below its census value; Q1, Q3 and Q4 not lower than in the census",
+      "acceptance": "the regenerated census meets every target above; the diagnostic code registry is unchanged (governance.r6_mgl_diag_registry_fresh passes without a registry edit); existing MGL diagnostic goldens change only in their locator fields, with a change note; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_mgl_diag_registry|core\\.r6_mgl_diag_quality|governance\\.r6_mgl_diag_registry_fresh|core\\.r6_mgl_diag_locators)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-882",
+      "name": "Theory definitions version 2 label fixes found by MG-875 (B1 crossing, B2 tendency tones)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-874",
+        "MG-875",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-882-theory-definitions-version-2-label-fixes-found-by",
+      "spec_path": "specs/882-mg-882-theory-definitions-version-2-label-fixes-found-by",
+      "scope": "The 21 version 2 label defects the MG-875 reference checkers decided against the MG-874 labels (scripts/experiments/theory_reference/test_theory_reference.py `KNOWN_LABEL_DEFECTS[2]`, adjudication rows B1 and B2 of the theory reference protocol; specs/875-mg-875-reference-theory-checkers-follow-up-mg-728-red/ research R6): B1 voice crossing (V6, 6 passages: worked examples we-3c and we-6b and four `hn.crossing_one_onset` passages, including the contradiction inside V6 between \"two inverted onsets or one beat\" and \"`hn.crossing_one_onset` stays a negative\"), B2 tendency tones (V8, 15 entries: 14 `vl.leading_tone` passages and one `vl.seventh` passage, hn.seventh_held_chord_tone-chorale-k04min-0189). Resolve the V6 contradiction in a theory-definitions version 2 amendment (or a version 3, if a frozen sentence must change: versioned, with a change note), relabel the affected passages of tests/r6/theory/fixtures-v2/ (or a new fixtures version that keeps the old one), regenerate the fixture manifest and freeze the corrected fixtures by hash; empty `KNOWN_LABEL_DEFECTS[2]` in the reference (MG-875 change-log entry, reference version unchanged unless a checker changes). Labels only: no product checker change (MG-877 implements the checkers). Research rechecks the corrected labels and the V6 wording before the freeze (research-owned definitions text is changed only with that recheck recorded)",
+      "acceptance": "the MG-875 reference checkers agree with every corrected version 2 label (0 mismatches and 0 known label defects in `dev`); the V6 text has no internal contradiction; the corrected fixtures are frozen by sha256 in the manifest and the frozen check passes; version 1 fixtures and their results are byte-identical; the research recheck is recorded; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_reference|governance\\.r6_theory_reference_frozen|governance\\.r6_theory_reference_selftest|governance\\.r6_theory_definitions_v2|core\\.r6_theory_fixtures_v2_load)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-883",
+      "name": "Unique workspace event ids for repeated runs with a pinned seed and clock",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-696",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-883-unique-workspace-event-ids-for-repeated-runs",
+      "spec_path": "specs/883-mg-883-unique-workspace-event-ids-for-repeated-runs",
+      "scope": "Product bug: two studio runs on the same project with the same `--seed` and `--clock` generate identical workspace event ids, so SQLite refuses the second run with `ws.store.constraint` (exit 3); this breaks `studio song create --resume` (MG-696) whenever a caller pins both values. Event ids become unique per run while staying deterministic (for example a per-project counter or the run id folded into the id derivation), so a repeated or resumed run with a pinned seed and clock succeeds; every other output (score, revision content hashes, envelopes apart from event ids) stays byte-identical for the same inputs. Qt-free core where the ids are derived; existing goldens change only in event-id fields, with a change note",
+      "acceptance": "with a pinned seed and clock, running the same studio command twice on one project and `studio song create --resume` after an interrupted run both exit 0 with no `ws.store.constraint`; two fresh projects given the same inputs produce identical outputs, including event ids; outputs of a repeated run differ from the first only in event ids; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.ws_event_ids_per_run|cli\\.r6_studio_pinned_rerun|cli\\.r6_song_create_resume_pinned)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-884",
+      "name": "Transposition equivariance of seven engines found by the MG-715 metamorphic suite",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-715",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-884-transposition-equivariance-of-seven-engines-found-by",
+      "spec_path": "specs/884-mg-884-transposition-equivariance-of-seven-engines-found-by",
+      "scope": "The MG-715 metamorphic suite (`core.r6_mt_engines`) found 7 engines that fail `transpose_equivariant`: bi_contrary_to_lead, ii_guitar_voicing, ii_string_divisi, riser_build, sa_beat_accents, vl_register_aware and xenakis_sieve. Each failure is either fixed in the engine (Qt-free core; the engine's existing goldens change only with a change note) or documented as intended (for example register clamping, or drum and riser engines whose pitch carries no tonal meaning) with a declared exemption in the suite that names the engine, the relation, the reason and the bound of the allowed deviation; an exemption is reviewed like code and listed in the suite's report",
+      "acceptance": "`core.r6_mt_engines` reports no unexplained `transpose_equivariant` failure (each of the 7 engines passes or carries a declared, reasoned exemption, and no other engine gains one); engines not named here keep their results byte-identical; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_mt_engines)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-885",
+      "name": "MG-753 quantisation guard checks onsets only (MG-756 red team B2)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-753",
+        "MG-874",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-885-mg-753-quantisation-guard-checks-onsets-only",
+      "spec_path": "specs/885-mg-885-mg-753-quantisation-guard-checks-onsets-only",
+      "scope": "Product bug in the MG-753 FR-023 quantisation guard (src/theory/checkers_harmony.cpp, scope computation): a note counts as off-grid when its onset or its end is off the PPQ/4 and PPQ/6 grids (`onGrid(n.end())`), so articulation lengths such as 230 ticks mark every R6-004 song `diagnostic_unquantised` although every onset is on the grid; the MG-756 red team (finding B2) shows this excludes all 24 songs from E17. Lead decision (2026-12-06, reversible, the conservative choice): the guard checks onsets only, after the theory-definitions version 2 `pre/1` onset snap (within PPQ/16 of a grid line, contracts/theory-definitions-v2.md); note ends no longer count. The change sits behind the definitions version, so version 1 results stay byte-identical, and the report records which guard rule ran. MG-877 also edits the MG-753 checker (V13 `pre/1`): whichever lands second merges onto the other and reuses one snap helper. MG-753 is recorded, so this is a new id (cycle-time rule 8); consumers MG-756 and E17 (research writes the E17 deviation-log note). Qt-free core",
+      "acceptance": "the 24 R6-004 songs are no longer flagged `diagnostic_unquantised` under the version 2 guard; a planted fixture with an off-grid onset (beyond the `pre/1` snap) still is; a fixture with on-grid onsets and 230-tick note ends is in scope; version 1 results are byte-identical; the MG-753 checker tests pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_theory_cadence_checker|core\\.r6_theory_cadence_modes|core\\.r6_theory_chord_labeller)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-886",
+      "name": "Offline prose tempo parser reads \"beats per minute\" and never defaults silently (MG-716 finding)",
+      "phase": "Round 6 follow-ups (amendment window 2026-12-06)",
+      "predecessors": [
+        "MG-716",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-886-offline-prose-tempo-parser-reads-beats-per-minute",
+      "spec_path": "specs/886-mg-886-offline-prose-tempo-parser-reads-beats-per-minute",
+      "scope": "Product bug found by the MG-716 brief-perturbation robustness harness: on the offline plan path a paraphrased tempo such as \"124 beats per minute\" (template `syn_tempo_unit`, briefs main-01-p03 and main-01-p08) is not recognised and the plan silently falls back to 120 BPM. `ai::statedTemposInPrompt` with the current grammar already reads the unit, so the implementer first traces which tempo extraction the offline prose plan path actually uses (grammar choice or a separate parser) and fixes that path, Qt-free where the parser lives. Every form `N bpm`, `N BPM`, `NBPM`, `N-bpm`, `N beats per minute`, `N beats a minute` and `tempo N` parses to N on that path; a tempo-like phrase that does not parse is announced as a plan note or diagnostic and the default is never applied silently; the Round 1 grammar (historical goldens) stays byte-identical",
+      "acceptance": "\"N beats per minute\" and the bpm/BPM forms parse to N on the offline plan path; an unparsed tempo phrase is announced, never silently defaulted; the MG-716 robustness report shows 0 silent tempo defaults on the `syn_tempo_unit` paraphrases (main-01-p03, main-01-p08 and every other brief using that template); Round 1 tempo grammar results are byte-identical; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_brief_robustness|governance\\.r6_brief_robustness_selftest|core\\.r6_prose_tempo_units)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment followups1206: lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
   "updated_utc": "2026-12-06T08:43:50+00:00",
@@ -82839,6 +83144,19 @@
       "base_count": 870,
       "base_records_sha256": "564e77e481762709c944020130770880283e17fa5a137177e240a7dea8711915",
       "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-followups1205.json",
+      "plan": "docs/lab/engineering/autocreator.md",
+      "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
+    },
+    {
+      "name": "followups1206",
+      "date": "2026-12-06",
+      "ids": "MG-877..MG-886",
+      "count": 10,
+      "provenance": "lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose tempo units MG-716 found (MG-886); engineering-only, no research id",
+      "base_revision": "e5932c8b2c4c509cdeff21a3802fc9cf293d3d7c",
+      "base_count": 876,
+      "base_records_sha256": "b618a4411d32dd07315d7e31a081ee116950017602eda7e6bdee996d960dda15",
+      "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-followups1206.json",
       "plan": "docs/lab/engineering/autocreator.md",
       "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
     }

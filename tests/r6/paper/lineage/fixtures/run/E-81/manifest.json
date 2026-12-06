@@ -1,0 +1,43 @@
+{
+  "configurations": {
+    "release": {
+      "clis": {
+        "midigenesis": {
+          "binary_sha256_informational": "96d0769d4b91af5576e08ebe1057f6331f3acc54b6631caab77cc6d6dc9ded97",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "0000000000000000000000000000000000000000"
+          }
+        },
+        "midigenesis_studio_core": {
+          "binary_sha256_informational": "b44ae26f6cc5615f7fb857006bc0d60c8436177b88cba6883067d2d3f49a94ff",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": false,
+            "sourceCommit": "0000000000000000000000000000000000000000"
+          }
+        }
+      }
+    }
+  },
+  "ended_utc": "2026-12-05T10:00:02Z",
+  "entry": "E81",
+  "entry_sha256": "960e5b88f956d2a42cce09ec4aa17be9c2813ec5d7a1bb73c2810bbff89174af",
+  "fixture_manifest_sha256": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+  "fixture_set_sha256": "79894ed9210c17e798dbb6d01bc9d4c6298d02a10186d2e0180a260ba5349fdc",
+  "out": "C:/mg796-fixture/run/E-81",
+  "runner_version": "r6-runner/1.0.0",
+  "schema": "midigenesis.r6.run_manifest.v1",
+  "seeds": [
+    20261203,
+    20261204
+  ],
+  "started_utc": "2026-12-05T10:00:00Z"
+}

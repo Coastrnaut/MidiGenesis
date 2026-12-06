@@ -1,0 +1,12 @@
+del_first: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.malformed", "step": 1}, "schema": "mg.r6.operator/0", "verb": "verify"}
+del_mid: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.malformed", "step": 4}, "schema": "mg.r6.operator/0", "verb": "verify"}
+del_last: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.head", "step": 9}, "schema": "mg.r6.operator/0", "verb": "verify"}
+swap: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.prev_link", "step": 4}, "schema": "mg.r6.operator/0", "verb": "verify"}
+edit: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.record_hash", "step": 4}, "schema": "mg.r6.operator/0", "verb": "verify"}
+edit_rehash: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.prev_link", "step": 5}, "schema": "mg.r6.operator/0", "verb": "verify"}
+edit_last: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.head", "step": 10}, "schema": "mg.r6.operator/0", "verb": "verify"}
+head_edit: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.head", "step": 10}, "schema": "mg.r6.operator/0", "verb": "verify"}
+head_missing: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.head", "step": 10}, "schema": "mg.r6.operator/0", "verb": "verify"}
+forged: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.head", "step": 11}, "schema": "mg.r6.operator/0", "verb": "verify"}
+spacing: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.not_canonical", "step": 3}, "schema": "mg.r6.operator/0", "verb": "verify"}
+v0: {"ok": true, "result": {"outcome": "chain_broken", "reason": "op.chain.unchained", "step": 1}, "schema": "mg.r6.operator/0", "verb": "verify"}
