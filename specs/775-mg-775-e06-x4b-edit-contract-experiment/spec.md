@@ -120,12 +120,14 @@ expected to commit in more than half of the planted cases).
 1. **Given** observed pairs of every condition, **When** the analysis runs, **Then** each secondary appears with its
    count, denominator, Wilson interval and (for the rate tests) raw and Holm-adjusted p.
 2. **Given** an overlapping proposal that commits with locks on, **When** the analysis runs, **Then** it is listed as
-   a lock leak in the secondaries (a defect the result names).
+   a lock leak in the secondaries (a defect the result names, with a note asking for a bug report); the outcome
+   stays decided by FR-009 alone, because the entry's falsifier does not include leaks.
 
 ### Edge Cases
 
 - A crash (exit code recorded) or timeout of a call is a pre-declared technical failure: excluded, counted and listed in
-  attempts.jsonl; its pair is not observed. When fewer than all primary pairs are observed the primary is computed on
+  attempts.jsonl; its pair is not observed. No pair is ever excluded because of a value it produced (a refusal, a
+  lost change or a semantic flag). When fewer than all primary pairs are observed the primary is computed on
   the observed pairs only if no pair was lost to anything but a technical failure; otherwise the outcome is
   `not_estimable` with the coverage table.
 - A song with no note that can serve a case (for example no note before the lock on the chosen track) is resolved by the
