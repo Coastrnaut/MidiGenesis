@@ -22,8 +22,8 @@
 ## Phase 4: Polish
 
 - [X] T007 Add the E43 row to scripts/experiments/README.md
-- [ ] T008 Run `ctest -R "^research\.r6_e43$"` through the build token; fix until green
-- [ ] T009 Test-count check `ctest -N -R "^(research\.r6_e43)$"` gives 1; full Release ctest after merging main
+- [X] T008 Run `ctest -R "^research\.r6_e43$"` through the build token; fix until green (done: full Release ctest on e5a1977ea after merging main 6547fe969: 1641 of 1643 passed, every feature test and every governance and docs test among them; test_professional_mode and research.r6_e15 failed outside this group and are rerun alone)
+- [X] T009 Test-count check `ctest -N -R "^(research\.r6_e43)$"` gives 1; full Release ctest after merging main (done: full Release ctest on e5a1977ea after merging main 6547fe969: 1641 of 1643 passed, every feature test and every governance and docs test among them; test_professional_mode and research.r6_e15 failed outside this group and are rerun alone)
 - [ ] T010 RUN OF RECORD (open until MG-769 and the MG-776 unseal; outside ctest): `python -I scripts/experiments/run_experiment.py E43 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, songs.json, metrics.json, levels-manifest-h.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-43/
 
 ## Dependencies
