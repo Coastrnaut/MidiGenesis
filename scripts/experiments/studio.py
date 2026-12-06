@@ -1733,6 +1733,8 @@ def main(argv):
     client = Client(session="exp-{name}", bin=bin_dir, root=str(ROOT))
     rows = []
     for f in json.loads((HERE / "fixtures.json").read_text(encoding="utf-8"))["fixtures"]:
+        if not f["path"].endswith((".mgl", ".mid", ".midi", ".mgproj")):
+            continue  # not a song (a mock provider script, a brief)
         r = api.info(client, input=str(ROOT / f["path"]))
         rows.append({{"path": f["path"], "content_hash": r.content_hash}})
     (HERE / "results").mkdir(exist_ok=True)
