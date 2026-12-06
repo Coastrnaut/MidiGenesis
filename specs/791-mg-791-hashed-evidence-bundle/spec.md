@@ -60,6 +60,8 @@ the run found) from the environment (when, where and with which exact binaries i
 - Q: Is the bundle built automatically by run-all? → A: Yes, as the last step of `run-all` (after the summary), and on demand with `evidence.py bundle <run-dir>`; both give the same bytes.
 - Q: Which hash identifies a run in the paper? → A: The content root only; the environment root is recorded for audit and never compared between runs.
 - Q: What does verify do with a mismatch? → A: Exit 0 with outcome `bundle_mismatch` and every mismatching or missing file named; outcome `verified` when every hash and both roots match. Exit 3 for an unreadable or non-zip bundle, 5 for a bundle without a valid manifest, 2 for bad arguments (R6-061 classes only).
+- Q: Does verify need the run folder? → A: No. It checks the zip alone (every entry against the manifest, both roots recomputed, no unlisted entry); re-bundling the run folder and comparing content roots is the reproduction check of User Story 1.
+- Q: Which files are environment files as a whole? → A: The run log, the journal (MG-789), the resume record (MG-789) and the self-check probe record (MG-790): they describe how and when the run happened, so they never enter the content part.
 - Q: Does the bundle contact anything or change the run folder's files? → A: No. It only reads the run folder and writes the zip and its manifest (each atomically); offline, 0 USD.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -150,7 +152,7 @@ listed volatile key names, ISO timestamps and absolute paths, and checks the env
   entry order, so two bundles of the same run folder are byte-identical.
 - **FR-005**: `bundle-manifest.json` MUST list every file with part, size and sha256, the content root (sha256 of the
   canonical content manifest) and the environment root, recorded separately.
-- **FR-006**: `evidence.py verify <bundle>` MUST recompute every file hash and both roots and report `verified` or
+- **FR-006**: `evidence.py verify <bundle>` MUST check the zip alone (no run folder needed), recompute every file hash and both roots and report `verified` or
   `bundle_mismatch` naming each mismatching, missing or unlisted file and each mismatching root.
 - **FR-007**: No volatile key name (contracts/bundle.md), ISO 8601 timestamp or absolute path MAY appear in the
   content part.
