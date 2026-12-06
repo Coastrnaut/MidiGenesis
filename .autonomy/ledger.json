@@ -69942,8 +69942,7 @@
         "R6 proposal evidence_expected: [\"tests/r6/theory/fixtures/manifest.json\",\"docs/lab/engineering/rounds/round6/contracts/theory-definitions.md\",\"docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md\"]",
         "R6 proposal files: [\"tests/r6/theory/fixtures/\",\"scripts/r6/theory/make_fixtures.py\",\"docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md\",\"docs/lab/engineering/rounds/round6/contracts/theory-definitions.md\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline",
-        "Batch gate AT 20261206T001837Z on c30e10b3 (Release + core green, no known-flaky); red-team: B 2/2 fixed, M 8 fixed + 5 deferred to MG-874 (research verified 55902b36); dispositions docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md. Same gate verified chore cli-lock-actor (no MG)."
+        "R6 proposal cost: offline"
       ],
       "real_validation": {
         "state": "not_applicable"
