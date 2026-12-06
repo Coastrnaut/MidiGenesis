@@ -102,8 +102,10 @@ the mock pipeline check, which is labelled `mock` and never analysed.
   are read as the MG-716 harness reads them (plan TEMPO/METER/KEY/SECTION lines; genre from `result.genre.used`).
 - **FR-004**: Pair agreement: a pair agrees when tempo, metre, key (pitch class and mode), length (within one bar) and
   section count all equal the original's (the MG-716 comparison). Brief score = mean agreement over its pairs.
-  Primary: explicit-field agreement rate = mean over briefs, with a brief-cluster percentile bootstrap 95% interval
-  (10,000 resamples, seed 20261203; briefs resampled, then pairs within each drawn brief).
+  Primary: explicit-field agreement rate = mean of the observed pair values (equal to the mean of the brief scores when
+  every brief keeps its 10 pairs), with a brief-cluster percentile bootstrap 95% interval (10,000 resamples, seed
+  20261203; briefs resampled with replacement, then pairs within each drawn brief; statistic: mean of the drawn pair
+  values).
 - **FR-005**: Secondaries: per-field agreement for the five fields and genre; per template-class agreement (classes as
   tagged in the set); silent-default rate per field (stated fields only; the MG-716 target check); parse-failure rate;
   each with a brief-cluster bootstrap 95% interval, descriptively.
