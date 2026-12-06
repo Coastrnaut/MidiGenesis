@@ -98,6 +98,7 @@
         "r6-289-owner-tools.cmake",
         "r6_album_duplicates.cmake",
         "r6_album_motif_map.cmake",
+        "r6_album_sequence.cmake",
         "r6_campaign_guard_flag.cmake",
         "r6_export_report_every_path.cmake",
         "r6_metric_cards_results.cmake",
