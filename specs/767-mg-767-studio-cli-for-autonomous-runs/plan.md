@@ -93,7 +93,15 @@ Contract: [contracts/auto-cli.md](contracts/auto-cli.md). Data model: [data-mode
 
 ## Known issues
 
-- None yet.
+- Analyze round 1 (2026-12-06): 0 critical, 0 high; coverage 10/10 FR, 6/6 SC.
+- MEDIUM (risk, checked at implement): if the MG-762 log refuses an unknown step kind, the `run_end` record is
+  written by the loop in mg_core (orchestration) as its last step instead of by the handler; the dependency still
+  points CLI -> core only.
+- MEDIUM (risk, checked at implement): byte-identical envelopes need the host's session clock and id generator to be
+  deterministic for a run; if midigenesis_ws injects the wall clock, the handler passes a seeded clock and ids to the
+  session it opens (results never print wall time).
+- LOW: `--budget` and `--stop` take inline JSON while `--brief`, `--plan` and `--mock-script` take files (as in the
+  ledger scope); both are documented in the contract.
 
 ## Complexity Tracking
 
