@@ -440,7 +440,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         return okStatus();
     };
 
-    // MG-762: decision log. Steps are appended once complete: when the next step begins, before every provider request,
+    // MG-762: decision log. Steps are appended once complete: when the next step begins, before every provider request
+    // (all but the open asking step),
     // right after every stage write and at the end. The first log error ends the run with that error.
     std::size_t written = 0;
     std::map<int, std::string> workspaceRevisionOf;
@@ -450,9 +451,11 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         if (!r.ok()) return r.error();
         run.logRun = r.value();
     }
-    auto flush = [&]() {
+    // `keepLast`: the newest step is still open (its code and reason are set after the request) and is written later.
+    auto flush = [&](bool keepLast = false) {
         if (!o.log || logErr) return;
-        for (; written < run.steps.size(); ++written) {
+        const std::size_t upto = keepLast && !run.steps.empty() ? run.steps.size() - 1 : run.steps.size();
+        for (; written < upto; ++written) {
             const LoopStep& st = run.steps[written];
             Json budget(JsonObject{{"evaluations", Json(run.evaluations)}, {"provider_requests", Json(run.providerRequests)}, {"cost_micros", Json(0)}});
             auto it = workspaceRevisionOf.find(st.index);
@@ -494,7 +497,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     };
     auto ask = [&](const std::string& system, const std::string& user, std::string& text, std::string& code) -> int {
         // 0 reply, 1 not admitted, 2 refused or failed (no resend)
-        flush();  // every finished step is durable before the request
+        flush(true);  // every finished step is durable before the request (the asking step is still open)
         if (logErr) {
             code = logErr->code;
             return 1;  // nothing is sent; finish() reports the log error
