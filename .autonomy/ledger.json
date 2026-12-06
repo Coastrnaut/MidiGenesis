@@ -69861,13 +69861,76 @@
       "spec_path": "specs/725-mg-725-frozen-theory-definitions-spec-and-constructed-l",
       "scope": "First, a written definitions spec (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) stating every rule (parallel fifths, parallel octaves and unisons, hidden (direct) fifths and octaves in the outer voices, voice crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, unresolved leading tone, unresolved chordal seventh, and cadence type at phrase ends (authentic perfect and imperfect, half, plagal, deceptive)) and the key-finding procedure from cited sources only (Huron 2001 for the voice-leading rules; Krumhansl and Kessler 1982, Temperley 1999 and Albrecht and Shanahan 2013 for key profiles), with hand-worked examples for each rule and the shared located-finding JSON schema; it is frozen with its sha256 in the manifest before any fixture, reference checker or product checker is written, and later features may not change it (governance hash check). Then a seeded generator of small constructed passages (two-voice, four-voice chorale-style, and pop textures of melody, chords and bass) with planted, labelled instances of every rule and of keys: positives at known bar, beat and voices; hard negatives (near misses: contrary fifths, fifths across a rest, fifth to twelfth by contrary motion, static doubled octaves, leading tone in an inner voice moving down by the inner-voice exception, crossing for one onset only, spacing exactly an octave); key passages in all 24 keys in six classes (clear diatonic, melody only, bass and chords only, modal Dorian and Mixolydian, relative-pair ambiguous, chromatic and pentatonic controls) at 2, 4 and 8 bars, plus contradiction cases whose chord map is in a different key than the notes; labels come from construction only, written to JSON beside each SMF, MGL and plain JSON note-list file; development and test splits fixed by seed; sha256 manifest",
       "acceptance": "The definitions spec cites a source for every rule and has at least one hand-worked example per rule; its sha256 is in the manifest and the governance check fails if it changes; at least 200 positives and 200 hard negatives per rule in the test split and 4,320 key passages; every label carries its construction parameters; manifest hashes match; no passage is derived from an existing piece; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_fixtures_manifest|governance\\.r6_theory_definitions_frozen|core\\.r6_theory_fixtures_load)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c30e10b36b33438d866b7b8ff36d860f04799511",
+      "started_utc": "2026-12-05T20:05:09+00:00",
+      "updated_utc": "2026-12-06T00:59:47+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-725/20261206T001837Z/configure.log",
+          "log_sha256": "76bcc93ac4750257991c6c3bdecc8022bd11d996210658e888203088e52c47a9",
+          "kind": "native-windows",
+          "run_id": "20261206T001837Z",
+          "tests": "^(governance\\.r6_theory_fixtures_manifest|governance\\.r6_theory_definitions_frozen|core\\.r6_theory_fixtures_load)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-725/20261206T001837Z/build-release.log",
+          "log_sha256": "273211f9b2f8f79af6d2d6be6c162431ef51f23c28df20340c4ef4db79d8301c",
+          "kind": "native-windows",
+          "run_id": "20261206T001837Z",
+          "tests": "^(governance\\.r6_theory_fixtures_manifest|governance\\.r6_theory_definitions_frozen|core\\.r6_theory_fixtures_load)"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-725/20261206T001837Z/test-release.log",
+          "log_sha256": "25fd877f8d90a3603ba8f5d2a7a57110f85a4962519f0c692a26daba64825776",
+          "kind": "native-windows",
+          "run_id": "20261206T001837Z",
+          "tests": "^(governance\\.r6_theory_fixtures_manifest|governance\\.r6_theory_definitions_frozen|core\\.r6_theory_fixtures_load)"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-725/20261206T001837Z/core-configure.log",
+          "log_sha256": "daff3d34b4ba8ca5a27da4539ec70ca24e3586483ff8577a4d8d3c6cf1860ec2",
+          "kind": "native-windows",
+          "run_id": "20261206T001837Z",
+          "tests": "^(governance\\.r6_theory_fixtures_manifest|governance\\.r6_theory_definitions_frozen|core\\.r6_theory_fixtures_load)"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-725/20261206T001837Z/core-build-release.log",
+          "log_sha256": "b932bb36850a7291a53d3a3340dd8603fe9c166ca56dc56057561bb8bc82abec",
+          "kind": "native-windows",
+          "run_id": "20261206T001837Z",
+          "tests": "^(governance\\.r6_theory_fixtures_manifest|governance\\.r6_theory_definitions_frozen|core\\.r6_theory_fixtures_load)"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-725/20261206T001837Z/core-test-release.log",
+          "log_sha256": "00e3716c50e4fc622d3e1241c821a2754ca3ecda8108565cb5266fe1b7ed14df",
+          "kind": "native-windows",
+          "run_id": "20261206T001837Z",
+          "tests": "^(governance\\.r6_theory_fixtures_manifest|governance\\.r6_theory_definitions_frozen|core\\.r6_theory_fixtures_load)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-725/20261206T001837Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -69879,7 +69942,8 @@
         "R6 proposal evidence_expected: [\"tests/r6/theory/fixtures/manifest.json\",\"docs/lab/engineering/rounds/round6/contracts/theory-definitions.md\",\"docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md\"]",
         "R6 proposal files: [\"tests/r6/theory/fixtures/\",\"scripts/r6/theory/make_fixtures.py\",\"docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md\",\"docs/lab/engineering/rounds/round6/contracts/theory-definitions.md\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "Batch gate AT 20261206T001837Z on c30e10b3 (Release + core green, no known-flaky); red-team: B 2/2 fixed, M 8 fixed + 5 deferred to MG-874 (research verified 55902b36); dispositions docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md. Same gate verified chore cli-lock-actor (no MG)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -78645,7 +78709,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T23:18:04+00:00",
+  "updated_utc": "2026-12-06T01:00:15+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
