@@ -49,3 +49,7 @@ Parallel: T002 with T001; T008 with T009.
 ## Implementation strategy
 
 MVP is US1 on the planted corpus; US2 adds parity and the single-reader scan; T012 is the run of record.
+
+## Phase 6: Convergence
+
+- [X] T013 Align contracts/e13-result.md with the result keys the analysis writes (`refusals_and_malformed_by_provider`, `cost_by_provider_class`, stop reasons per class row, `usage_incomplete` as [incomplete, calls] per provider|class, `records_total`, `basis`) per plan: contracts (partial)
