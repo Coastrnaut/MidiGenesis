@@ -34,7 +34,7 @@
 - [X] T012 Add `studio:song create` / `studio:song status` rows to tests/cli/studio/audit/coverage-map.json where the IA maps the AI song flow; regenerate the action audit and docs/lab/reference/cli/command-catalog.md
 - [X] T013 Document the AI song flow commands in docs/cli/README.md
 - [X] T015 When `song create` is in the catalog, give research.r6_e65 (tests/r6/e65/test_e65.py) a bounded planted-root dry run (two presets, two briefs) instead of the skip note
-- [ ] T014 Build agent-ninja-release (build token) and run `ctest -R "r6_studio_song"`; then the full Release suite at the group end
+- [X] T014 Build agent-ninja-release (build token) and run `ctest -R "r6_studio_song"`; then the full Release suite at the group end
 
 ## Dependencies
 
