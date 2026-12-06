@@ -1,0 +1,98 @@
+// MG-702 (R6-057): `studio album arc` - the album order's score under an explicitly named order profile against every
+// other order of the same tracks (exhaustive up to 8 tracks, a seeded sample of 10,000 orders above), from the MG-695
+// arc baseline in mg_core. Without --order-profile nothing is scored ("no profile chosen", exit 0); the album's stored
+// order_profile never substitutes for the option. The profiles are the frozen catalogue
+// docs/lab/engineering/rounds/round6/contracts/order-profiles.md. Read-only, offline, deterministic; adds no scoring
+// rule. Contract: specs/702-mg-702-album-arc-check-command-and-order-profile-catalo/contracts/studio-album-arc.md.
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "studio_album_common.h"
+#include "studio_core.h"
+
+#include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_metrics.h"
+#include "midigenesis/workspace/album_store.h"
+
+namespace mg::studio {
+
+namespace {
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+Result<Json> cmdAlbumArc(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto rev = albumcmd::chosenAlbum(inv, albums);
+    if (!rev.ok()) return Result<Json>(rev.error());
+    album::Album al = rev->album;
+    const std::optional<std::string> stored = al.orderProfile;
+    al.orderProfile.reset();  // only --order-profile chooses a profile (FR-004)
+    auto readings = albums.readings(al);
+    if (!readings.ok()) return Result<Json>(readings.error());
+
+    const std::string chosen = albumcmd::strParam(inv.params, "order_profile");
+    Json j = Json::object();
+    j["album"] = albumcmd::revisionJson(rev.value());
+    j["order"] = albumcmd::orderJson(al);
+    j["tracks"] = albumcmd::trackSourcesJson(readings.value());
+    if (stored) j["album_order_profile"] = *stored;
+    if (chosen.empty()) {
+        j["outcome"] = "no_profile_chosen";
+        Json arc = Json::object();
+        arc["statement"] = "no profile chosen";
+        j["arc"] = arc;
+    } else {
+        auto b = album::arcBaseline(al, readings.value(), chosen, inv.seed.value_or(album::kArcBaselineSeed));
+        if (!b.ok()) return Result<Json>(b.error());
+        Json arc = album::arcBaselineToJson(b.value());
+        arc.mutObject().erase("outcome");  // the verdict lives in result.outcome
+        if (b->orders == 0) arc["percentile"] = Json();  // nothing to rank: unknown, never 0
+        j["outcome"] = "scored";
+        j["arc"] = arc;
+    }
+    j["note"] = albumcmd::kAlbumNote;
+    return j;
+}
+
+CatalogInfo arcCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
+        "order_profile": {"type": "string", "minLength": 1, "maxLength": 64,
+            "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)"},
+        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "arc", "note"], "properties": {
+        "outcome": {"type": "string", "enum": ["scored", "no_profile_chosen"]},
+        "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
+        "tracks": {"type": "array", "items": {"type": "object", "required": ["id", "measured"]}},
+        "album_order_profile": {"type": "string"},
+        "arc": {"type": "object", "required": ["statement"], "properties": {"statement": {"type": "string"},
+            "profile": {"type": "string"}, "rule": {"type": "string"}, "observed_score": {"type": "integer", "minimum": 0},
+            "orders": {"type": "integer", "minimum": 0}, "method": {"type": "string", "enum": ["exhaustive", "sampled"]},
+            "seed": {"type": "integer", "minimum": 0}, "distribution": {"type": "object"},
+            "percentile": {"description": "number; null when no order was compared"}, "best_score": {"type": "integer", "minimum": 0},
+            "worst_score": {"type": "integer", "minimum": 0}}},
+        "note": {"type": "string"}}})js");
+    c.outcomes = {"scored", "no_profile_chosen"};
+    c.sideEffect = "read";
+    c.examples = {{{"studio", "album", "arc", "--project", "{project}", "--order-profile", "classic-v1", "--json"}, 7,
+                   "without an album there is no order to score"},
+                  {{"studio", "album", "arc", "--project", "{project}", "--json"}, 7,
+                   "without --order-profile nothing is scored (no profile chosen); here the workspace has no album"}};
+    return c;
+}
+
+}  // namespace
+
+void addAlbumArcCommand(Registry& r) {
+    CommandRow row{"album arc",
+                   "album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)",
+                   nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumArc};
+    row.catalog = arcCatalog();
+    r.add(std::move(row));
+}
+
+}  // namespace mg::studio

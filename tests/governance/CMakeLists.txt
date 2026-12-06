@@ -382,3 +382,9 @@ add_test(NAME governance.r6_construct_levels_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/metamorphic/levels/frozen_check.cmake")
 set_tests_properties(governance.r6_construct_levels_frozen PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_construct_levels_frozen: OK [(]4 self-test cases[)]")
+# MG-702 (R6-057): the order-profile catalogue is frozen by its sha256 (deviation entries only), no registered album
+# experiment result (E31, E32) predates the freeze, and catalogue and program profiles agree (cmake -P, self-tests).
+add_test(NAME governance.r6_order_profiles_frozen
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/order_profiles_frozen.cmake")
+set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_order_profiles_frozen: OK [(]5 self-test cases[)]")
