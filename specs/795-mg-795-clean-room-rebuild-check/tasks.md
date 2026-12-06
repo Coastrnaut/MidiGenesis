@@ -43,9 +43,9 @@ Builds use `agent-ninja-release` through the build token; no core-release build 
 ## Phase 6: Polish
 
 - [X] T013 Document the command in the evidence.py docstring and scripts/experiments/README.md
-- [ ] T014 Regenerate pins (`cmake -DREASON=... -DCLASS=pins -P cmake/goldens_update.cmake`) in tests/fixtures/pins-manifest.json
-- [ ] T015 Re-run `cmake --preset windows-msvc-ninja`, test-count check `ctest --preset agent-ninja-release -N -R "^(governance\.r6_cleanroom_compare|governance\.r6_cleanroom_planted_diff)"` (Total Tests: 2), run the named tests through the build token
-- [ ] T016 Write evidence under .autonomy/evidence/MG-795/ (command, exit code, log sha256, revision); checklist count 0
+- [X] T014 Regenerate pins (`cmake -DREASON=... -DCLASS=pins -P cmake/goldens_update.cmake`) in tests/fixtures/pins-manifest.json
+- [X] T015 Re-run `cmake --preset windows-msvc-ninja`, test-count check `ctest --preset agent-ninja-release -N -R "^(governance\.r6_cleanroom_compare|governance\.r6_cleanroom_planted_diff)"` (Total Tests: 2), run the named tests through the build token
+- [X] T016 Write evidence under .autonomy/evidence/MG-795/ (command, exit code, log sha256, revision); checklist count 0
 
 ## Dependencies
 

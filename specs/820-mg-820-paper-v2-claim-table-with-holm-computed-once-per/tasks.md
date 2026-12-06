@@ -47,9 +47,9 @@
 ## Phase 7: Polish
 
 - [X] T012 Document the command in the evidence.py docstring and scripts/experiments/README.md
-- [ ] T013 Regenerate pins (`cmake -DREASON=... -DCLASS=pins -P cmake/goldens_update.cmake`) in tests/fixtures/pins-manifest.json
-- [ ] T014 Re-run `cmake --preset windows-msvc-ninja`, count check `ctest --preset agent-ninja-release -N -R "^governance\.r6_(family_holm_once|claim_table_rules|claim_table_no_instrument_backing|claim_table_weights)$"` (Total Tests: 4), run the named tests through the build token
-- [ ] T015 Write evidence under .autonomy/evidence/MG-820/ (command, exit code, log sha256, revision); checklist count 0
+- [X] T013 Regenerate pins (`cmake -DREASON=... -DCLASS=pins -P cmake/goldens_update.cmake`) in tests/fixtures/pins-manifest.json
+- [X] T014 Re-run `cmake --preset windows-msvc-ninja`, count check `ctest --preset agent-ninja-release -N -R "^governance\.r6_(family_holm_once|claim_table_rules|claim_table_no_instrument_backing|claim_table_weights)$"` (Total Tests: 4), run the named tests through the build token
+- [X] T015 Write evidence under .autonomy/evidence/MG-820/ (command, exit code, log sha256, revision); checklist count 0
 - [ ] T016 Open task (divergence, after MG-769): the family table and claim table of record in docs/lab/engineering/rounds/round6/evidence-release/ from the committed results of the registered runs, written by MG-826
 
 ## Dependencies

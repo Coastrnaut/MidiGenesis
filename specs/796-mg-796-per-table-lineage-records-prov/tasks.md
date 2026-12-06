@@ -35,9 +35,9 @@
 ## Phase 6: Polish
 
 - [X] T013 Document the commands in the evidence.py docstring and scripts/experiments/README.md
-- [ ] T014 Regenerate pins (tests/fixtures/pins-manifest.json) with `cmake/goldens_update.cmake` CLASS=pins
-- [ ] T015 Re-run `cmake --preset windows-msvc-ninja`; test-count check `ctest --preset agent-ninja-release -N -R "^(governance\.r6_lineage_chain|governance\.r6_lineage_check|governance\.r6_lineage_prov_schema)"` gives Total Tests: 3; run them through the build token
-- [ ] T016 Write evidence under .autonomy/evidence/MG-796/ (command, exit code, log sha256, revision); checklist count 0
+- [X] T014 Regenerate pins (tests/fixtures/pins-manifest.json) with `cmake/goldens_update.cmake` CLASS=pins
+- [X] T015 Re-run `cmake --preset windows-msvc-ninja`; test-count check `ctest --preset agent-ninja-release -N -R "^(governance\.r6_lineage_chain|governance\.r6_lineage_check|governance\.r6_lineage_prov_schema)"` gives Total Tests: 3; run them through the build token
+- [X] T016 Write evidence under .autonomy/evidence/MG-796/ (command, exit code, log sha256, revision); checklist count 0
 - [ ] T017 Open task (divergence, after MG-769): lineage of record for the MG-821 tables of the bundle of record, copied by MG-826
 
 ## Dependencies
