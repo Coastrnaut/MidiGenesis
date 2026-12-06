@@ -329,6 +329,30 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     set_tests_properties(cli.r6_studio_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
 endif()
+
+# MG-670 (R6-009) mcp.r6_plan_replay: Qt-free check (mg_mcp, mg_core) of the read-only MCP tool plan.replay against the
+# core replay for the R6-004 songs, with compareTracks and buildMatch units; runs in every preset including core-only.
+mg_test_program(mg_core_tests r6_plan_replay_check cli/studio/reproduce/plan_replay_mcp_check.cpp)
+target_link_libraries(r6_plan_replay_check PRIVATE mg_mcp)
+mg_apply_flags(r6_plan_replay_check)
+add_test(NAME mcp.r6_plan_replay COMMAND mg_core_tests r6_plan_replay_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(mcp.r6_plan_replay PROPERTIES PASS_REGULAR_EXPRESSION "r6_plan_replay_check: OK" TIMEOUT 300)
+
+# MG-670 (R6-009) cli.r6_studio_reproduce_mgl: `midigenesis_ws studio reproduce` against SMFs recorded with
+# `midigenesis mgl compile --out` (R6-004 songs, seed 20261203), a planted mismatch, two fresh processes, a stored
+# workspace plan and the error cases; writes the evidence report r6_studio_reproduce_report.txt.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
+    mg_test_program(mg_qt_tests r6_studio_reproduce cli/studio/reproduce/test_r6_studio_reproduce.cpp)
+    target_link_libraries(r6_studio_reproduce PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_studio_reproduce PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_EXE="$<TARGET_FILE:midigenesis>"
+        MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(r6_studio_reproduce PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_studio_reproduce)
+    add_dependencies(r6_studio_reproduce midigenesis_ws midigenesis)
+    add_test(NAME cli.r6_studio_reproduce_mgl COMMAND mg_qt_tests r6_studio_reproduce)
+    set_tests_properties(cli.r6_studio_reproduce_mgl PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_REPRODUCE_REPORT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_reproduce_report.txt")
+endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
 if(Python3_EXECUTABLE)

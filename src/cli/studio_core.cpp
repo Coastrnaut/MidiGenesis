@@ -475,6 +475,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
+            if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
         }
 

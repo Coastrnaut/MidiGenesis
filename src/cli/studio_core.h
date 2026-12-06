@@ -141,6 +141,7 @@ void addBranchCommands(Registry& r);
 // MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio_plan.cpp).
 void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
+void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

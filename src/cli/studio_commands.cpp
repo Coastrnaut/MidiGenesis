@@ -207,6 +207,7 @@ void addBuiltinCommands(Registry& r) {
     addBranchCommands(r);    // MG-690
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
+    addReproduceCommand(r);  // MG-670
 }
 
 }  // namespace mg::studio
