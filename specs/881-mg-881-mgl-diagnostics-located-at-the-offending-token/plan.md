@@ -95,7 +95,7 @@ seeded span is the use site in a track; relocating it would change which stateme
 
 ## Golden change note
 
-- (filled during implement: every golden whose line or column changed, with the reason)
+- No golden changed: the 95 MGL suites (`core.r6_mgl_*`, `mgl.*`, `cli.mgl_*`, `governance.r6_mgl_*`) pass with no golden edit.
 
 ## Known issues
 
@@ -103,6 +103,11 @@ seeded span is the use site in a track; relocating it would change which stateme
   Cases exempt `mgl.motif.too_deep`; FR-008 now names the exception). MEDIUM: warnings are relocated by the same central
   step and are outside the targets; the locator test still compares warning rows with the baseline so none regresses.
   LOW: T005 lists pointer groups by reference to the plan's Design instead of one task per statement.
+- Implement 2026-12-06: regenerated census error Q2 2900/2925 (0.991; was 2000/2925): arrangement 100/100, harmony 200/200,
+  motif 175/200 (only `mgl.motif.too_deep` unlocated, as specified), patch 125/125, semantic 335/335, time 200/200; Q1, Q3,
+  Q4 unchanged (3000/3000, 1726/2020, 2300/3000). Two warnings (`mgl.arr.channel_conflict`, `mgl.compile.unrealized`) are
+  about a whole track and moved to the channel or theme token under the central step; they now name the track (its name
+  token) so the baseline holds (lead decision, reversible).
 
 ## Complexity Tracking
 
