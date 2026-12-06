@@ -91,11 +91,12 @@ tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/
    ctx.fallback_active), HL row, MDE = stats.mde(lambda d: power_wilcoxon(n, d)["power"]); THEME/REGISTER secondaries;
    step-down by stats.holm, recorded as `step_down_rejected` booleans; key TOST (flat) and metric TOSTs (raw rows in
    offtarget.json, only estimate/interval90/equivalent/outcome in the result).
-6. Manipulation checks: declared SECTION count (1 under flat), share of units where form.motif_recurrence falls under
+6. Seam metrics: per ablation the paired mean difference of each `seam.*` value, descriptive.
+   Manipulation checks: declared SECTION count (1 under flat), share of units where form.motif_recurrence falls under
    THEME, share where arrangement.register_collisions rises under REGISTER.
 7. RT-C15-1: per repetition metric, separation max(AUC, 1 - AUC) of full vs looped over S3 units, percentile bootstrap
    over paired units. RT-C17-1: swap the notes of the first equal-length, different-TYPE section pair of the full
-   realisation (seed 1), smf.write, adherence --plan full --score swapped -> score_vs_plan.sections.pass; rate.
+   realisation (the first seed), smf.write, adherence --plan full --score swapped -> score_vs_plan.sections.pass; rate.
 8. S1/S2: sources absent -> each stratum `not_estimable` with coverage; else accepted cells by arm group (Claude:
    claude-direct-mgl, claude-tools; Qwen: local-llm, local-llm-tools), unit = prompt.
 9. Outcome per FR-008; result keys validated by the runner (one p in primary).

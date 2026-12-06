@@ -161,6 +161,7 @@ adherence of realisations whose notes were swapped across sections with the sect
   baseline.longform, REGISTER baseline.arrangement and baseline.melody), paired TOST at margin 0.05 each; manipulation
   checks per element (declared section count 1 under flat by
   construction; form.motif_recurrence under THEME; arrangement.register_collisions under REGISTER) as checks.
+  The seam metrics (`seam.*`) are reported descriptively per ablation (paired mean difference, no test).
 - **FR-006**: S1 and S2: unit = MG-286 prompt (mean over the accepted plans of that prompt containing the element), each
   plan realised with its cell seed and scored against the tuning prompt's sidecar attributes; carries the off-target
   secondaries (key TOST where the prompt states a key, registry-metric TOSTs) per ablation with its own n; the form
