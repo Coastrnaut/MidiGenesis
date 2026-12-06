@@ -51,5 +51,5 @@ frozen build in T010.
 
 ## Phase 6: Convergence
 
-- [ ] T011 Test the unreadable-table edge case: a simulated call whose poll block carries `error` gives status `poller_unavailable` and the outcome `not_estimable`, in tests/r6/e15/test_e15.py per Spec §Edge Cases (missing)
-- [ ] T012 State the bound-only TCP socket limit (the owner-pid table lists listening and connecting sockets, not sockets that are only bound) in research.md and plan.md Known issues, and add `ctx.last_poll` to contracts/e15-result.md per plan: Design (partial)
+- [X] T011 Test the unreadable-table edge case: a simulated call whose poll block carries `error` gives status `poller_unavailable` and the outcome `not_estimable`, in tests/r6/e15/test_e15.py per Spec §Edge Cases (missing)
+- [X] T012 State the bound-only TCP socket limit (the owner-pid table lists listening and connecting sockets, not sockets that are only bound) in research.md and plan.md Known issues, and add `ctx.last_poll` to contracts/e15-result.md per plan: Design (partial)

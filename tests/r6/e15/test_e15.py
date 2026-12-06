@@ -62,10 +62,12 @@ def poller_checks(c):
 class Sim:
     """A simulated studio CLI with planted endpoints, canaries and mock categories (no process is started)."""
 
-    def __init__(self, tmp, flow=True, mock=True, endpoint_unit=None, leak_unit=None, echo=False, no_categories=False):
+    def __init__(self, tmp, flow=True, mock=True, endpoint_unit=None, leak_unit=None, echo=False, no_categories=False,
+                 poll_error=False):
         self.root, self.out_dir, self.bin_dirs, self.seeds = tmp, tmp / "out", {"release": tmp}, [20261203]
         self.endpoint_unit, self.leak_unit, self.echo, self.no_categories = endpoint_unit, leak_unit, echo, no_categories
         self.excluded, self.notes, self.calls, self.last_poll = [], [], [], None
+        self.poll_error = poll_error
         cmds = [{"id": "info", "examples": [{"args": ["studio", "info", "--input", "{song}", "--json"]}]}]
         if flow:
             ex = ["studio", "song", "create", "--brief", "{brief}", "--out", "{outdir}/song.mid", "--json"]
@@ -107,6 +109,8 @@ class Sim:
             if self.endpoint_unit and self.endpoint_unit[0] == unit and self.endpoint_unit[1] in text else []
         self.last_poll = {"method": "sim", "interval_ms": 100, "samples": 3, "achieved_interval_ms": 101,
                           "endpoints": eps}
+        if self.poll_error:
+            self.last_poll["error"] = "info table: error 87"
         res = {"ok": True, "result": {"echo": canary if self.echo else None, "transport_attempts": 0}}
         if unit == "mock" and not self.no_categories:
             leak = self.leak_unit and self.leak_unit in text
@@ -153,6 +157,9 @@ def analysis_checks(c, mod):
     res, _ = run(no_categories=True)
     st = {r["status"] for r in res.get("coverage", [])}
     c.expect(res["outcome"] == "not_estimable" and st == {"unobservable:payload_categories"}, f"unreported: {st}")
+    res, _ = run(poll_error=True)  # edge: the endpoint tables cannot be read
+    st = {r["status"] for r in res.get("coverage", [])}
+    c.expect(res["outcome"] == "not_estimable" and st == {"poller_unavailable"}, f"unreadable tables: {st}")
     res, _ = run(flow=False)  # AC3 on the simulated catalog
     st = sorted({r["status"] for r in res.get("coverage", [])})
     c.expect(res["outcome"] == "not_estimable" and st == ["no_provider_command", "no_song_flow_command"]

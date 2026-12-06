@@ -19,3 +19,7 @@
 - Decision (reversible): the brief file written for `song create` is JSON `{"text": ..., "notes": ...}`; the frozen
   build's brief schema (MG-696) is checked then.
 - Decision: no `null` outcome (E15: "if null: n/a").
+- Limit (measured 2026-12-05): the owner-pid TCP table lists listening, connecting, connected and closing sockets but
+  not sockets that are only bound (`Get-NetTCPConnection` state Bound, 53 on the development machine); every other
+  state count matched the cmdlet. Any connection attempt passes SYN_SENT and is listed, so egress is still seen
+  (subject to the interval); the limit is stated in the result.

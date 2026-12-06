@@ -88,3 +88,5 @@ tests/r6/e15/test_e15.py (uses tests/r6/entry_plant.py), tests/r6/experiments.cm
 - The flow (MG-696) and provider (MG-685) commands are not on this build; the adapter is checked against them in the
   frozen-build run after MG-769; a differing name is a deviation, never silently mapped.
 - Polling can miss connections shorter than the interval and processes that end before the first sample.
+- Bound-only TCP sockets (bound, never listening or connecting) are not in the owner-pid table; any connection attempt
+  is (research.md).
