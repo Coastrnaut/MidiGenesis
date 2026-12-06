@@ -165,7 +165,8 @@ owner approval is removed.
 - **FR-008**: The freeze record MUST gain seam deviation 2: date, recorded_utc (UTC), reason (MG-885, red team B2),
   old = deviation 1's `new` (0b3d19f9...), new = the amended contract's sha256, the full code map of the measure with the
   new hashes, the new `fixture_reports_sha256`, an `e17_reference` to an existing file under docs/lab/ and `approved_by`
-  starting with "owner" that names the owner's 2026-12-06 approval of both deviations.
+  starting with "owner" that names the owner's 2026-12-06 approval of both deviations and states that deviation 2 is
+  the MG-885 onset-only guard.
 - **FR-009**: `governance.r6_seam_contract_frozen` MUST pass with its rules unchanged and MUST gain self-test cases: the
   real two-entry record passes against MG-760's start, and the same record with only deviation 2's owner approval
   removed is refused; the expected self-test count in its pass expression MUST be updated.
@@ -184,10 +185,10 @@ owner approval is removed.
 
 ### Measurable Outcomes
 
-- **SC-001**: 24 of 24 R6-004 songs are not `diagnostic_unquantised` under the version 2 guard (0 before the change, all
-  24 flagged).
+- **SC-001**: 24 of 24 R6-004 songs are not `diagnostic_unquantised` under the version 2 guard (before the change all
+  24 were flagged); measured by `core.r6_seam_metrics`.
 - **SC-002**: The planted off-grid-onset fixture is `diagnostic_unquantised` under both guards; the 230-tick-end fixture
-  is in scope under version 2 and flagged under version 1.
+  is in scope under version 2 and flagged under version 1; measured by `core.r6_theory_cadence_checker`.
 - **SC-003**: 100% of version 1 checks give byte-identical reports: the MG-753 tests pass unchanged and default options
   equal explicit version 1 on every test composition.
 - **SC-004**: `ctest -R "^(core\.r6_theory_cadence_checker|core\.r6_theory_cadence_modes|core\.r6_theory_chord_labeller|core\.r6_seam_metrics|governance\.r6_seam_contract_frozen)$"`
