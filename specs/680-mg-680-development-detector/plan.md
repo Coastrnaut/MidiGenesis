@@ -114,7 +114,8 @@ Files: `include/midigenesis/analysis/development_detector.h` (new), `src/analysi
 
 ## Known issues
 
-- None yet.
+- Analyze (MEDIUM U1): SC-001 asks 100% recall on planted developments; any chance-match conflict found in T012 is recorded here.
+- Analyze (LOW K1): the preamble asks agents for a core-release build; CLAUDE.md B6 leaves core builds to the lead gate and CI.
 
 ## Project Structure
 
