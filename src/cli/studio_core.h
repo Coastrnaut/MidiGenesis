@@ -135,6 +135,7 @@ void addAnalyzeSeedsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
 void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio_provider.cpp)
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
+void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/cli/studio_toolsafety*.cpp)
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.
