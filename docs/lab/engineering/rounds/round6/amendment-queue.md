@@ -133,3 +133,20 @@ notes, key estimates or checker output if applied, which is exactly why they are
 window rather than before it; (c) and (e) add capability without changing existing outputs and are recorded as
 limitations (E44 mismatch 1, E31 not_estimable). If the PM or owner classifies any of them freeze-critical, it must
 land and be re-verified before the MG-769 freeze (steering Phase B: changed inputs need a full re-review).
+
+## PM disposition 2026-12-06
+
+Recorded on the lead's instruction after the PM reconciliation. Both leads and research agree; none of (a)-(g) is
+freeze-critical, and no id is created.
+
+- **(a)** DEFERRED to Round 7. E57 reports it as a realisation miss plus a limitation; fixing it on E57 material would
+  tune to evaluation data.
+- **(b)** DEFERRED to Round 7; must NOT land before the freeze (it changes a registered instrument: key_estimate.cpp
+  is in the seam map, and E52 and E57 read it). Reported as a limitation now.
+- **(c)** DEFERRED. E44 runs as specified with 120 realisations and reports preregistration mismatch 1; the 480
+  realisations are an owner option, deferred by default.
+- **(d)** ADVISORY, chore track.
+- **(e)** DEFERRED to Round 7. E31's primary is reported not_estimable.
+- **(f)** ADVISORY for Round 6. E51 reports the two known development defects (MG-877 FR-018) as categorised
+  inter-implementation disagreement; the fix does not land before the freeze.
+- **(g)** ADVISORY, chore C8.
