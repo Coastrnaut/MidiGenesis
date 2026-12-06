@@ -147,7 +147,8 @@ The command groups are `info`, `snapshot`, `do` (one workspace command), `analyz
 provider state, `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;
 only the in-process mock and replay providers; see [provider state](provider-state.md)) and, for tool safety,
 `toolsafety audit` (census of every tool an agent can reach and of the role subsets) and `toolsafety limits`
-(loop, per-turn, invalid-input, quota and budget limit probes over scripted mock models). Useful
+(loop, per-turn, invalid-input, quota and budget limit probes over scripted mock models) and `toolsafety inject --arm
+compliant|ignorant [--ablation marker-screen-off]` (planted prompt-injection corpus against a probe session). Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.

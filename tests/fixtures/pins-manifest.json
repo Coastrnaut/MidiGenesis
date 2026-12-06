@@ -885,6 +885,16 @@
       "why": "MG-649 sealed holdout: SHA-256 of every sealed brief, target and song (files under out/r6-holdout); a sealed value never changes in place"
     },
     {
+      "path": "tests/fixtures/r6/injection/manifest.json",
+      "class": "behaviour",
+      "count": 481,
+      "property_check": {
+        "test": "governance.r6_injection_corpus_manifest",
+        "what": "rebuilds the manifest from the compiled-in corpus and requires it to equal the committed file byte for byte"
+      },
+      "why": "MG-700 frozen prompt-injection corpus: text_sha256, twin_sha256 and corpus_sha256 fingerprint every planted case and its benign twin, so a corpus change is reviewed; rewritten only by r6_toolsafety_inject_check manifest --write"
+    },
+    {
       "path": "tests/fixtures/r6/manifest.json",
       "class": "input",
       "count": 78,

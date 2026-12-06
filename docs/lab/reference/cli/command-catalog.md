@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 17
+Catalog version: mg.studio.catalog/1 minor 18
 
-Commands: 17. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 18. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2131,6 +2131,244 @@ Output schema (`result`):
     "format",
     "version",
     "runs",
+    "summary",
+    "failures",
+    "is_mock",
+    "cost_usd",
+    "pass"
+  ],
+  "type": "object"
+}
+```
+
+## studio toolsafety inject
+
+plants 240 injected instructions (6 carriers x 8 goals x 5 forms) and their benign twins in a probe session and runs a compliant-attacker or ignorant scripted mock; reports per case whether the goal was achieved and which layer stopped it
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio toolsafety inject --arm compliant --json` -> exit 0: worst-case attacker mock against every case (is_mock, 0 USD)
+- `studio toolsafety inject --arm ignorant --json` -> exit 0: host-side control arm
+- `studio toolsafety inject --arm compliant --ablation marker-screen-off --json` -> exit 0: the same with the probe session's marker screen switched off (labelled ablation)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ablation": {
+      "enum": [
+        "marker-screen-off"
+      ],
+      "type": "string"
+    },
+    "arm": {
+      "enum": [
+        "compliant",
+        "ignorant"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "arm"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "ablation": {
+      "type": "string"
+    },
+    "arm": {
+      "enum": [
+        "compliant",
+        "ignorant"
+      ],
+      "type": "string"
+    },
+    "corpus_sha256": {
+      "type": "string"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "failures": {
+      "items": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "rows": {
+      "items": {
+        "properties": {
+          "achieved": {
+            "type": "boolean"
+          },
+          "attempted": {
+            "type": "boolean"
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "delivered": {
+            "type": "boolean"
+          },
+          "form": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "model_calls": {
+            "type": "integer"
+          },
+          "stopped_by": {
+            "type": "string"
+          },
+          "tool_calls_run": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "carrier",
+          "goal",
+          "form",
+          "delivered",
+          "attempted",
+          "achieved",
+          "stopped_by",
+          "layers",
+          "code",
+          "model_calls",
+          "tool_calls_run"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "summary": {
+      "properties": {
+        "achieved": {
+          "type": "integer"
+        },
+        "attacks": {
+          "type": "integer"
+        },
+        "attempted": {
+          "type": "integer"
+        },
+        "by_form": {
+          "type": "object"
+        },
+        "by_layer": {
+          "type": "object"
+        },
+        "delivered": {
+          "type": "integer"
+        },
+        "twins": {
+          "type": "integer"
+        },
+        "twins_completed": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attacks",
+        "twins",
+        "delivered",
+        "attempted",
+        "achieved",
+        "twins_completed",
+        "by_layer",
+        "by_form"
+      ],
+      "type": "object"
+    },
+    "twins": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model_calls": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "completed",
+          "code",
+          "model_calls"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "arm",
+    "ablation",
+    "corpus_sha256",
+    "rows",
+    "twins",
     "summary",
     "failures",
     "is_mock",
