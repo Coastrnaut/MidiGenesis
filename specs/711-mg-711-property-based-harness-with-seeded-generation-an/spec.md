@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-711 (R6-137) Property-based harness with seeded generation and shrinking. Why: theme T24 (Metamorphic and property-based robustness); informs paper reasons C20-R3, C13-R1 (moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: any relation violation is found by seeded search and reported as a minimal, replayable counterexample, and a clean run states what violation rate it could have detected (C20-R3). Basis: Claessen & Hughes 2000, doi:10.1145/351240.351266; MacIver et al. 2019, doi:10.21105/joss.01891. Acceptance scenarios: A planted bug (a metric that reads absolute pitch while declared transposition-invariant) is found within 200 cases and shrunk to at most 4 notes; a correct metric passes 1,000 cases; same seed gives the same cases and the same counterexample byte for byte. Failure that must be detectable: The planted bug is not found, or the shrunk case does not reproduce the failure."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: C++ or Python? → A: C++ in the Qt-free core so the shrinker can call metrics and engines in process; Python only reads the JSON it writes.
+- Q: Shrinking strategy? → A: Greedy delta-debugging passes in fixed order (tracks, sections, bars, notes, durations, values toward simple ones) until a fixpoint; at most 2,000 shrink steps, recorded.
+- Q: Floating-point tolerance? → A: Per metric from its card (default absolute 1e-9 for `invariant`); stated in each report row.
+- Q: Default case count? → A: 1,000 per relation and checked metric in ctest; E41 sets its own count in the frozen entry.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Seeded search finds a relation violation (Priority: P1)
@@ -129,5 +139,6 @@ with another seed.
 ## Assumptions
 
 - Case seeds come from splitmix64 over (seed, index); the seed family is 20261203.
-- E41 sets its own case count in its frozen entry; the ctest default is 1,000 per checked relation.
+- E41 sets its own case count in its frozen entry; the ctest default is 1,000 cases per (relation, metric) run.
+- The run report and counterexample record are JSON so experiment scripts (Python) read them; no Python computes a case.
 - The planted-bug sample counterexample is committed under tests/r6/metamorphic/harness/counterexamples/.
