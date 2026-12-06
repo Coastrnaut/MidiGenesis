@@ -31,9 +31,9 @@
 - [X] T009 Regenerate docs/lab/reference/cli/command-catalog.md; list `reproduce` in docs/cli/README.md
 - [X] T010 Test-count check: `ctest -N -R "^(cli\.r6_studio_reproduce_mgl|mcp\.r6_plan_replay)"` reports Total Tests: 2
 - [X] T011 Run the named tests plus `^(core|cli|governance)\.r6_studio` and `^mcp\.` in Release
-- [ ] T012 Merge main, rebuild, full Release ctest once for the group (lead's group rule)
-- [ ] T013 Evidence under .autonomy/evidence/MG-670/ (report, logs, revision); core-release build/tests by the lead's gate (B6)
-- [ ] T014 Checklist count 0 and report (P9)
+- [X] T012 Merge main, rebuild, full Release ctest once for the group (lead's group rule)
+- [X] T013 Evidence under .autonomy/evidence/MG-670/ (report, logs, revision); core-release build/tests by the lead's gate (B6)
+- [X] T014 Checklist count 0 and report (P9)
 
 ## Dependencies
 

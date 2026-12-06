@@ -35,9 +35,9 @@ Goal: `plan apply` commits the checked, compiled plan atomically. Independent te
 - [X] T011 Regenerate docs/lab/reference/cli/command-catalog.md (`mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write`) and list the plan commands in docs/cli/README.md
 - [X] T012 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_studio_plan_apply|cli\.r6_studio_plan)"` reports Total Tests: 2
 - [X] T013 Run the named tests plus `^(core|cli|governance)\.r6_studio` in Release
-- [ ] T014 Merge main, rebuild, full Release ctest (`--timeout 900`) once for the group (lead's group rule)
-- [ ] T015 Write evidence under .autonomy/evidence/MG-686/ (commands, exit codes, log sha256, revision, the cli.r6_studio_plan transcript); core-release build/tests are run by the lead's gate (B6)
-- [ ] T016 Checklist count 0 (`grep -c "\- \[ \]" specs/686-*/checklists/*.md`) and report (P9)
+- [X] T014 Merge main, rebuild, full Release ctest (`--timeout 900`) once for the group (lead's group rule)
+- [X] T015 Write evidence under .autonomy/evidence/MG-686/ (commands, exit codes, log sha256, revision, the cli.r6_studio_plan transcript); core-release build/tests are run by the lead's gate (B6)
+- [X] T016 Checklist count 0 (`grep -c "\- \[ \]" specs/686-*/checklists/*.md`) and report (P9)
 
 ## Dependencies
 

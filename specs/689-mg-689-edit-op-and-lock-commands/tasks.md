@@ -30,9 +30,9 @@ Goal: `edit apply` commits the op file atomically with the piano roll's rules. I
 - [X] T009 Regenerate docs/lab/reference/cli/command-catalog.md and list the edit and lock commands in docs/cli/README.md
 - [X] T010 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_studio_edit_ops|core\.r6_studio_locks|cli\.r6_studio_edit)"` reports Total Tests: 3
 - [X] T011 Run the named tests plus `^(core|cli|governance)\.r6_studio` in Release
-- [ ] T012 Merge main, rebuild, full Release ctest (`--timeout 900`) once for the group (lead's group rule)
-- [ ] T013 Write evidence under .autonomy/evidence/MG-689/ (commands, exit codes, log sha256, revision, the cli.r6_studio_edit transcript); core-release build/tests are run by the lead's gate (B6)
-- [ ] T014 Checklist count 0 (`grep -c "\- \[ \]" specs/689-*/checklists/*.md`) and report (P9)
+- [X] T012 Merge main, rebuild, full Release ctest (`--timeout 900`) once for the group (lead's group rule)
+- [X] T013 Write evidence under .autonomy/evidence/MG-689/ (commands, exit codes, log sha256, revision, the cli.r6_studio_edit transcript); core-release build/tests are run by the lead's gate (B6)
+- [X] T014 Checklist count 0 (`grep -c "\- \[ \]" specs/689-*/checklists/*.md`) and report (P9)
 
 ## Dependencies
 

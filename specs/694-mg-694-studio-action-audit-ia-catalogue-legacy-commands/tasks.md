@@ -31,9 +31,9 @@
 ## Phase 6: Polish
 
 - [X] T011 Test-count check: `ctest -N -R "^(governance\.r6_studio_action_audit|docs\.r6_studio_action_audit)$"` reports Total Tests: 2
-- [ ] T012 Run the named tests, `governance.r6_repo_check_helpers` (self-tests) and `^(governance|docs)\.` in Release
-- [ ] T013 Evidence under .autonomy/evidence/MG-694/ (logs, summary line, revision)
-- [ ] T014 Merge main, rebuild, full Release ctest once for the group (lead's group rule); checklist count 0 and report
+- [X] T012 Run the named tests, `governance.r6_repo_check_helpers` (self-tests) and `^(governance|docs)\.` in Release
+- [X] T013 Evidence under .autonomy/evidence/MG-694/ (logs, summary line, revision)
+- [X] T014 Merge main, rebuild, full Release ctest once for the group (lead's group rule); checklist count 0 and report
 
 ## Dependencies
 
