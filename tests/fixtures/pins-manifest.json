@@ -138,6 +138,11 @@
       }
     },
     {
+      "glob": "tests/r6/operator/transcript/*.cmake",
+      "class": "input",
+      "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
+    },
+    {
       "glob": "tests/fixtures/mcp/registry_cases.json",
       "class": "input",
       "why": "a 64-character tool name used as an over-long input, not a hash"
