@@ -3,6 +3,8 @@
 #include "midigenesis/orchestration/autonomy_loop.h"
 
 #include <algorithm>
+#include <map>
+#include <optional>
 #include <cmath>
 #include <cstdio>
 
@@ -13,6 +15,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/autonomy_stop.h"
 #include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/workspace/envelope.h"
@@ -437,7 +440,31 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         return okStatus();
     };
 
+    // MG-762: decision log. Steps are appended once complete: when the next step begins, before every provider request,
+    // right after every stage write and at the end. The first log error ends the run with that error.
+    std::size_t written = 0;
+    std::map<int, std::string> workspaceRevisionOf;
+    std::optional<Error> logErr;
+    if (o.log) {
+        auto r = o.log->beginRun(session);
+        if (!r.ok()) return r.error();
+        run.logRun = r.value();
+    }
+    auto flush = [&]() {
+        if (!o.log || logErr) return;
+        for (; written < run.steps.size(); ++written) {
+            const LoopStep& st = run.steps[written];
+            Json budget(JsonObject{{"evaluations", Json(run.evaluations)}, {"provider_requests", Json(run.providerRequests)}, {"cost_micros", Json(0)}});
+            auto it = workspaceRevisionOf.find(st.index);
+            auto a = o.log->append(session, run.logRun, st, source, std::move(budget), it == workspaceRevisionOf.end() ? std::string() : it->second);
+            if (!a.ok()) {
+                logErr = a.error();
+                return;
+            }
+        }
+    };
     auto addStep = [&](int iteration, std::string kind) -> LoopStep& {
+        flush();
         LoopStep s;
         s.index = static_cast<int>(run.steps.size());
         s.iteration = iteration;
@@ -450,6 +477,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         s.reason = outcome;
         s.code = std::move(code);
         run.outcome = std::move(outcome);
+        flush();
+        if (logErr) return *logErr;
         if (best) {
             run.final = best->evaluation;
             run.finalRevision = best->evaluation.revision;
@@ -465,6 +494,11 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     };
     auto ask = [&](const std::string& system, const std::string& user, std::string& text, std::string& code) -> int {
         // 0 reply, 1 not admitted, 2 refused or failed (no resend)
+        flush();  // every finished step is durable before the request
+        if (logErr) {
+            code = logErr->code;
+            return 1;  // nothing is sent; finish() reports the log error
+        }
         auto adm = autonomy_->admit(session, 0, run.providerRequests);
         if (!adm.ok()) {
             code = adm.error().code;
@@ -508,6 +542,16 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         s.seed = c.seed;
         s.action = committed.ok() ? "draft_revision" : "draft_unchanged";
         run.staged.push_back(c.evaluation.revision);
+        if (o.log) {
+            if (committed.ok()) workspaceRevisionOf[s.index] = committed.value().revision.str();
+            else {
+                auto h = song_->snapshot(branch);
+                if (!h.ok()) return h.error();
+                workspaceRevisionOf[s.index] = h.value().revision.id.str();
+            }
+            flush();  // the stage record right after its draft write
+            if (logErr) return *logErr;
+        }
         return okStatus();
     };
 
@@ -701,6 +745,22 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         current = std::move(pool[static_cast<std::size_t>(pick)]);
         if (auto st = stage(i, current); !st.ok()) return st.error();
     }
+}
+
+Status AutonomyLoop::requestPromotion(const ws::SessionId& session, DecisionLog* log, int run, const std::string& rationale) {
+    (void)rationale;  // never stored: the record holds the refusal code only
+    if (log) {
+        if (auto b = log->beginRun(session); !b.ok()) return b.error();
+        LoopStep s;
+        s.index = -1;
+        s.iteration = -1;
+        s.kind = "promote";
+        s.reason = "the loop never promotes; promotion is the person's promote with a rationale";
+        s.code = kPromotionRefusedCode;
+        auto a = log->append(session, run, s, "offline", Json(JsonObject{{"evaluations", Json(0)}, {"provider_requests", Json(0)}, {"cost_micros", Json(0)}}));
+        if (!a.ok()) return a.error();
+    }
+    return Status::fail(kPromotionRefusedCode, "the autonomous loop cannot promote; only the person's promote moves a draft to main");
 }
 
 // ---------------- mock scripts ----------------

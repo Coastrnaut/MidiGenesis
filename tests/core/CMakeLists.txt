@@ -520,6 +520,23 @@ target_link_libraries(r6_auto_anytime_curve_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_anytime_curve_check)
 add_test(NAME core.r6_auto_anytime_curve COMMAND mg_core_tests r6_auto_anytime_curve_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_anytime_curve PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_anytime_curve_check: OK" TIMEOUT 600)
+# MG-762 (R6-093): decision log (one hash-chained mg.auto.decision/1 record per loop step in the workspace), replay and the
+# promotion guard (the loop never promotes). Offline; mock provider only; every preset.
+mg_test_program(mg_core_tests r6_auto_decision_log_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/log/decision_log_check.cpp)
+target_link_libraries(r6_auto_decision_log_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_decision_log_check)
+add_test(NAME core.r6_auto_decision_log COMMAND mg_core_tests r6_auto_decision_log_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_decision_log PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_decision_log_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_auto_never_promotes_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/log/never_promotes_check.cpp)
+target_link_libraries(r6_auto_never_promotes_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_never_promotes_check)
+add_test(NAME core.r6_auto_never_promotes COMMAND mg_core_tests r6_auto_never_promotes_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_never_promotes PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_never_promotes_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_auto_log_chain_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/log/log_chain_check.cpp)
+target_link_libraries(r6_auto_log_chain_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_log_chain_check)
+add_test(NAME core.r6_auto_log_chain COMMAND mg_core_tests r6_auto_log_chain_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_log_chain PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_log_chain_check: OK" TIMEOUT 600)
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)

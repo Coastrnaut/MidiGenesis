@@ -32,6 +32,8 @@
 
 namespace mg::orch {
 
+class DecisionLog;  // MG-762, autonomy_log.h
+
 inline constexpr const char* kAutoLoopSchema = "mg.auto.loop/1";
 inline constexpr const char* kAutoMockScriptSchema = "mg.auto.mock_script/1";
 inline constexpr int kDefaultLoopIterations = 8;
@@ -201,6 +203,8 @@ struct LoopOptions {
     StopPolicy* stop = nullptr;             // null: FixedIterationsStop(maxIterations)
     // Tests only: may alter a repair candidate (and, with `iteration`, plant a pause) before its checks.
     std::function<void(mgl::Project&, int iteration)> candidateHook;
+    // MG-762: when set, every step is appended to the session's decision log (mg.auto.decision/1) as the run goes.
+    DecisionLog* log = nullptr;
 };
 std::optional<std::string> validateLoopOptions(const LoopOptions& o);  // reason, or nullopt
 
@@ -233,6 +237,7 @@ struct LoopRun {
     std::vector<AnytimeRecord> anytime;    // MG-761: one per iteration (0 included); none when nothing was realised
     std::optional<StateCheck> stateCheck;  // MG-761: set when the run completes
     LoopCriteria criteria;
+    int logRun = 0;  // MG-762: the run number in the session's decision log (0 without a log)
     std::vector<std::string> sequence() const;  // step kinds in order
     Json toJson() const;                        // schema mg.auto.loop/1, no times or ids
 };
@@ -248,6 +253,10 @@ public:
     // Errors (nothing written): orch.auto.mode, orch.auto.not_started, orch.auto.limit, orch.session.closed|paused,
     // orch.auto.loop.not_draft, orch.auto.loop.options, orch.auto.loop.brief; ws.* while staging.
     Result<LoopRun> run(const ws::SessionId& session, const LoopOptions& options);
+    // MG-762 promotion guard: the loop's only promotion entry point. It never promotes: it always fails with
+    // orch.auto.promotion_refused, after appending a `promote` record with that code to `log` (when given, run `run`).
+    // Promotion stays the person's AutonomousMode::promote with an explicit rationale (R6-025).
+    Status requestPromotion(const ws::SessionId& session, DecisionLog* log, int run, const std::string& rationale);
 
 private:
     ws::WorkspaceService* song_;
