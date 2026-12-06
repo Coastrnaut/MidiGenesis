@@ -1,0 +1,3 @@
+{"command":"snapshot"}
+{"command":"edit apply","params":{"ops":"ops/add-note.json"},"base_revision":{"$ref":"1.revision"}}
+{"command":"history search","params":{"author":"user"}}

@@ -2,6 +2,7 @@
 # (delete, swap, edit with and without rehash, truncation, forged append, edited or missing head, non-canonical text,
 # an unchained version 0 transcript) is `chain_broken` at the expected record with its fixed reason code.
 # `cmake -P` with -DPYTHON -DREPO -DBIN -DWORK; offline; writes only below WORK.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/transcript_common.cmake")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
