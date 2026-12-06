@@ -15,6 +15,8 @@ import entry_plant as EP  # noqa: E402
 
 import run_experiment as RX  # noqa: E402  (entry_plant put scripts/experiments on sys.path)
 
+DEV_SONGS, DEV_BRIEFS = 4, 4  # fixed dev-run subset (main()); the run of record uses all 24 of each
+RUN_TIMEOUT = 1500  # the runner subprocess; inside ctest's TIMEOUT 1800 with margin
 ANALYSIS = EP.REPO / "scripts" / "experiments" / "e15" / "analysis.py"
 CHILD = """import socket, sys, time
 t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0)); t.listen(1)
@@ -212,16 +214,18 @@ def main(argv=None) -> int:
     poller_checks(c)
     mod = load()
     analysis_checks(c, mod)
-    with EP.EntryRoot("E15", {"tests/fixtures/r6/main/songs/" + p.name: None
-                              for p in sorted((EP.REPO / "tests/fixtures/r6/main/songs").glob("*.mgl"))}
-                      | {"tests/fixtures/r6/main/briefs/" + p.name: None
-                         for p in sorted((EP.REPO / "tests/fixtures/r6/main/briefs").glob("*.md"))}) as p:  # AC3
-        r, res = p.run(dev_bin=a.dev_bin)
+    # The dev run plants a fixed subset: the first DEV_SONGS songs and DEV_BRIEFS briefs in sorted name order (dry runs
+    # skip the fixture-set check). Arm A grows with the catalog (24 songs x every command took over 15 minutes at
+    # 26 commands); every catalogued command is still measured on each planted song and every count below follows
+    # the catalog and the planted set. The frozen E15 entry and its run of record use all 24 songs and briefs.
+    songs = sorted((EP.REPO / "tests/fixtures/r6/main/songs").glob("*.mgl"))[:DEV_SONGS]
+    briefs = sorted((EP.REPO / "tests/fixtures/r6/main/briefs").glob("*.md"))[:DEV_BRIEFS]
+    with EP.EntryRoot("E15", {"tests/fixtures/r6/main/songs/" + s.name: None for s in songs}
+                      | {"tests/fixtures/r6/main/briefs/" + b.name: None for b in briefs}) as p:  # AC3
+        r, res = p.run(dev_bin=a.dev_bin, timeout=RUN_TIMEOUT)
         # The expectation follows the catalog this build reports (it grows as studio commands land), split into arms
         # by the analysis's own discover(): arm A = every catalogued command x every song, the flow and mock arms
         # = every brief when the catalog offers them; an arm the catalog lacks is one coverage row per brief.
-        songs = sorted((EP.REPO / "tests/fixtures/r6/main/songs").glob("*.mgl"))
-        briefs = sorted((EP.REPO / "tests/fixtures/r6/main/briefs").glob("*.md"))
         arms = mod.discover(build_catalog(a.dev_bin))
         n_a = len(songs) * len(arms["catalog"])
         missing = {"no_song_flow_command": arms["flow"] is None, "no_provider_command": arms["mock"] is None}

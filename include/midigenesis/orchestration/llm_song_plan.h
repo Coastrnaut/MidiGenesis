@@ -127,6 +127,33 @@ PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d);
 // Whether `draft` carries the plan's value of `d` (used for the adoption record).
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d);
 
+// MG-674 (R6-017): the explicit, scriptable approval of plan values. `acceptPlanValue` lists the conflict fields whose
+// plan value is taken (API field `acceptPlanValue`; CLI `--accept-plan-value <field>` on the studio song commands,
+// MG-696); every other conflict keeps the brief's value. Each conflict gives one decision, recorded in the adoption
+// event (`decisions`) and rendered for run manifests by planValueDecisionsJson. Contract:
+// specs/674-mg-674-brief-constraint-re-check-gate/contracts/recheck-and-decisions.md.
+inline constexpr const char* kAcceptPlanValueFieldCode = "orch.llmplan.accept_field";
+inline constexpr const char* kDecisionBriefKept = "brief_kept";
+inline constexpr const char* kDecisionPlanAccepted = "plan_accepted";
+inline constexpr const char* kDecisionSourceDefault = "default";
+inline constexpr const char* kDecisionSourceAccept = "accept_plan_value";
+inline constexpr const char* kDecisionSourceInvalid = "invalid_plan_value";
+const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter
+struct PlanValueDecision {
+    std::string field, brief, plan;
+    std::string decision;  // brief_kept | plan_accepted
+    std::string source;    // default | accept_plan_value | invalid_plan_value
+    bool operator==(const PlanValueDecision&) const = default;
+};
+// One decision per divergence (in order). Errors: orch.llmplan.accept_field (a name that is not a conflict field).
+// Duplicate names count once.
+Result<std::vector<PlanValueDecision>> planValueDecisions(const std::vector<PlanDivergence>& divergences, const std::vector<std::string>& acceptPlanValue);
+// The draft with every plan_accepted value adopted; a plan value that cannot be adopted (malformed) turns its decision
+// into brief_kept / invalid_plan_value.
+PlanDraft applyPlanValueDecisions(const PlanDraft& draft, const std::vector<PlanDivergence>& divergences, std::vector<PlanValueDecision>& decisions);
+Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions);  // [{field, brief, plan, decision, source}]
+std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a);
+
 enum class LlmPlanStatus { Proposed, NeedsRepair, Refused, ProviderFailed, OfflineFallback, Uncertain };
 std::string_view llmPlanStatusName(LlmPlanStatus s);  // proposed | needs_repair | refused | provider_failed | offline_fallback | uncertain
 
@@ -232,6 +259,7 @@ struct PlanAttemptView {
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
+    std::vector<PlanValueDecision> planValueDecisions;  // MG-674: decisions recorded at adoption (empty when none)
 };
 
 struct PlanAdoption {
@@ -261,6 +289,11 @@ public:
     // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.*.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, DurableSessionConfig config, SessionService& sessions,
                                        const TaskActor& actor);
+    // MG-674: adoption with the scriptable approval: the stored proposal's divergences are resolved against
+    // `acceptPlanValue` (planValueDecisions), the resolved draft is adopted as above and the decisions are recorded in the
+    // adoption event. Errors: orch.llmplan.accept_field, then as adoptAndStart. Nothing waits for a person.
+    Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
+                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor);
     // MG-624: the person's local repair of a refused attempt. `base` carries the person's brief fields (as for a model
     // reply). Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_refused,
     // orch.llmplan.repair_text (empty or over kMaxLlmPlanReplyBytes), ws.service.read_only, ws.store.*. Returns status
@@ -281,6 +314,7 @@ private:
     ws::IdGenerator* ids_;
     Clock clock_;
     PlanPromptOptions options_;
+    std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
 
 }  // namespace mg::orch

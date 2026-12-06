@@ -7,8 +7,8 @@ Python; repository tooling is C++). Standard library only; run every script with
 |---|---|
 | `run_experiment.py` | Runs one frozen experiment entry: `python -I scripts/experiments/run_experiment.py Exx [--dry-run] [--bin-root DIR]`. An entry's analysis lives in `eNN/analysis.py` beside it. |
 | `evidence.py` | The unattended evidence pipeline (MG-786): `check` (the registry `evidence_registry.json` against the entry list), `registry --write`, `run-all [--dry-run] [--only Exx] [--rerun-all] [--jobs N] (--dev-bin DIR \| --bin-root DIR)`: every registered entry in dependency order through `run_experiment.py`, committed results reused on an exact reuse-key match. Tests: `governance.r6_pipeline_(plan\|order\|not_run\|reuse)`. Each run journals its stages (`journal.jsonl`) and `run-all --resume RUN-DIR` continues a stopped run from the last verified stage (MG-789, `governance.r6_journal_(atomic\|resume\|torn_record\|kill_points)`); `selfcheck RUN-DIR [--phase pre\|post\|all]` checks entry and fixture hashes, the build's `--version --json` fields, zero outbound connections, complete results and declared outputs, and run-all runs it before and after the entries (MG-790, `governance.r6_selfcheck_(preflight\|postflight\|planted)`); `bundle RUN-DIR` writes a deterministic `bundle.zip` whose content root ignores times, hosts and paths, `verify BUNDLE.zip` rechecks every hash (MG-791, `governance.r6_bundle_(canonical\|verify\|volatile_split)`). |
-| `freeze.py` | Reads the entries of docs/lab/round6/experiments-r6.md and keeps `frozen.json` (add-only): `--check`, `--write`. |
-| `stats.py` | Statistics with the same results as `include/midigenesis/analysis/paired_stats.h`. |
+| `freeze.py` | Reads the entries of docs/lab/round6/experiments-r6.md and keeps `frozen.json` (add-only): `--check`, `--write`; `--write` refuses a new underpowered entry (MG-705). |
+| `stats.py` | Statistics with the same results as `include/midigenesis/analysis/paired_stats.h`, plus power and MDE (`stats.py E-NN`). |
 | `corpus.py` | The single reader of recorded LLM data (`corpus_sources.json`) and the source census; keeps the frozen prompt attribute sidecars `prompt_attributes.json` and `holdout_attributes.json`. `holdout unseal --from DIR` / `holdout verify` (MG-776): unseal the sealed R6-245 holdout into `tests/fixtures/r6/holdout/` only after the evidence build is recorded, and verify it (R6-061 exit codes). Tests: `governance.r6_holdout_(unsealed\|after_freeze)`. |
 | `citations.py` | Offline citation integrity check of the paper. |
 | `validity.py` | Validity fixtures (MG-725): constructed, labelled music-theory passages from the frozen docs/lab/engineering/rounds/round6/contracts/theory-definitions.md: `theory generate --split dev\|test --out DIR`, `theory write-manifest`, `theory check [--self-test]`, `theory check-definitions [--self-test]`. Tests: `governance.r6_theory_definitions_frozen`, `governance.r6_theory_fixtures_manifest`, `core.r6_theory_fixtures_load`. |
@@ -53,3 +53,14 @@ Holm-Bonferroni example p = 0.01, 0.04, 0.03, 0.005 at alpha 0.05 (H1 and H4 rej
 (Hyndman and Fan 1996, doi:10.2307/2684934: 1, 3.25, 5.5, 7.75, 10); Wilson intervals of Newcombe 1998 Table I
 (81/263 -> 0.2553-0.3662, 15/148 -> 0.0624-0.1605, 0/20 -> 0-0.1611, 1/29 -> 0.0061-0.1718).
 `governance.r6_stats_parity` checks that stats.py equals the C++ values.
+
+## Power and minimum detectable effect (MG-705)
+
+The power section at the end of `stats.py` sizes an entry before its run: `python -I scripts/experiments/stats.py E05
+[--json]` prints the kind (census, precision-only, Wilcoxon signed-rank, sign test, McNemar, or not_sized), n, alpha,
+effect d with the probability of a positive difference, the power with its Monte Carlo SE (10,000 replications, seed
+20261203), the n for power 0.8 and the MDE. It also gives Wilson, Newcombe, Spearman and TOST figures, the cluster
+design effect 1 + (m - 1) ICC (ICC 0.3 by default) and the Gelman-Carlin design analysis (`retrodesign`: power, type S,
+type M). Every figure calls the package's own tests. `freeze.py --write` refuses a new entry with power below 0.8 unless
+it is labelled `precision-only` with a target half-width. `governance.r6_stats_power` checks the values against
+`tests/r6/stats/power_reference.json`, written by the separate script `tests/r6/stats/power_reference.py`.
