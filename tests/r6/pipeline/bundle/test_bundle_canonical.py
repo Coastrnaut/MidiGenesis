@@ -12,6 +12,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "orchestrator"))
 import pipeline_plant as PP  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_bundle_canonical"
 GOLDEN = HERE / "golden-manifest.json"
@@ -72,7 +74,7 @@ def main():
         if roots[0] is None or roots[0] != roots[1]:
             f.append(f"content roots of two uninterrupted runs differ: {roots}")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return PP.report(NAME, f, "byte-identical bundles, golden content, equal roots across runs, zip form")
 
 

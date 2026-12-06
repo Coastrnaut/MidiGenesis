@@ -13,6 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cleanroom_common as C  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_cleanroom_planted_diff"
 
@@ -124,7 +126,7 @@ def main():
         else:
             lifecycle(f, tmp, bins)
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return C.PP.report(NAME, f, "changed byte at offset, removed/added file, invalid bundle, exits 2/3/5, dev clean "
                                 "room identical with the main checkout unchanged, bad commit")
 

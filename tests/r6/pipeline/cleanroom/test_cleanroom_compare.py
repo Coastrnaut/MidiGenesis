@@ -3,13 +3,14 @@ two bundles of the same run folder, for a pair that differs only in a binary has
 binary_sha256_informational) and for a pair that differs only in run-log text and timestamps; the report files equal
 stdout and hold no absolute path; the summaries equal compare-golden.json."""
 import json
-import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cleanroom_common as C  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_cleanroom_compare"
 BIN_FIELD = "configurations.release.clis.midigenesis.binary_sha256_informational"
@@ -66,7 +67,7 @@ def main():
         elif json.loads(golden.read_text(encoding="utf-8")) != got:
             f.append("summaries differ from compare-golden.json")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return C.PP.report(NAME, f, "identical, binary-hash-only and timestamp-only pairs; golden summaries")
 
 

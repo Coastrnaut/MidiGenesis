@@ -18,12 +18,14 @@ import base64
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 TIMEOUT = 30.0
 MODERN_META = {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}
@@ -190,7 +192,7 @@ def run(exe, transcript_path):
         if c and c.p.poll() is None:
             c.p.kill()
             c.p.wait(timeout=10)
-        shutil.rmtree(root, ignore_errors=True)
+        cleanup_temp(root)
 
 
 if __name__ == "__main__":

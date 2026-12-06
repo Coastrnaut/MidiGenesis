@@ -25,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import corpus as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 RUN = "ev/MG-286/real-claude-20261201T2103Z"
 
@@ -88,7 +90,7 @@ class FixtureTree(unittest.TestCase):
         self.info = make_tree(self.tmp)
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        cleanup_temp(self.tmp)
 
     def load(self):
         return L.load(root=self.tmp, sources_path=self.tmp / "sources.json")
@@ -211,7 +213,7 @@ class Sidecars(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("prompt_attributes.json", out + err)
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            cleanup_temp(tmp)
 
     def test_holdout_hash_mismatch_detected(self):
         self.assertTrue(L.holdout_hash_ok(REPO))
@@ -224,7 +226,7 @@ class Sidecars(unittest.TestCase):
             h.write_bytes(h.read_bytes().replace(b"nocturne", b"nocturno"))
             self.assertFalse(L.holdout_hash_ok(tmp))
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            cleanup_temp(tmp)
 
 
 class SingleReader(unittest.TestCase):
@@ -241,7 +243,7 @@ class SingleReader(unittest.TestCase):
             write(tmp / "scripts/experiments/e07/ok.py", "import corpus\n")
             self.assertEqual(L.single_reader_violations(tmp), ["scripts/experiments/e02/split.py", "scripts/experiments/e13/mine.py"])
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            cleanup_temp(tmp)
 
 
 if __name__ == "__main__":

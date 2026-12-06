@@ -3,13 +3,14 @@ PROV-JSON structure validator (known sections, typed entities and activities, ev
 planted relation to an undefined entity and a planted unknown section are rejected by the validator and reported by
 `lineage check` as `structure` defects naming the table."""
 import json
-import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lineage_common as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_lineage_prov_schema"
 
@@ -48,7 +49,7 @@ def main():
                 or not all(v.startswith("structure") for v in got.values()):
             f.append(f"check of planted defects: exit {c.returncode} {got}: {c.stderr}")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return L.report(NAME, f, "3 records valid PROV-JSON; undefined endpoint and unknown section rejected")
 
 
