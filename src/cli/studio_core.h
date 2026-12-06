@@ -134,8 +134,13 @@ void addBuiltinCommands(Registry& r);
 // MG-667 (R6-005): analyze seeds (src/cli/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
+void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio_provider.cpp)
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
+void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
+void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
+void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio_bench.cpp)
+void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio_metric_cards.cpp)
 void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio_screen.cpp)
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio_branch.cpp).
@@ -156,6 +161,9 @@ public:
     bool allowLockOverride = false;  // RP-179 C07-R3: --allow-lock-override (a workspace command may clear a lock)
     std::string projectDir;  // empty in --input mode
     std::vector<std::string> warnings;
+    // MG-685: the run's id generator and clock (--seed, --clock), for records a command writes outside a commit.
+    ws::IdGenerator* ids = nullptr;
+    std::function<ws::UtcTime()> now;
     // MG-690: the --base-revision (request base_revision) that run() already checked against the head of branch(); a
     // command that needs the reviewed base (merge, promote) reads it here.
     std::optional<std::string> baseRevision;

@@ -163,6 +163,8 @@ Json seedVarianceToJson(const SeedVariance& v) {
         e["id"] = m.id;
         e["family"] = m.family;
         e["kind"] = m.kind;
+        const MetricSpec* spec = findMetricSpec(m.id);  // MG-730: the registry card status beside every value
+        e["evidence_status"] = evidenceStatusName(spec ? spec->card.status : EvidenceStatus::Unchecked);
         e["known"] = Json(static_cast<std::uint64_t>(m.known));
         e["unknown"] = Json(static_cast<std::uint64_t>(m.unknown));
         e["unknown_all"] = m.known == 0;

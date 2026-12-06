@@ -1,6 +1,7 @@
 // MG-077..MG-086 evaluation: hard gate, 39 explained metrics, key estimation, prompt adherence, originality
 // screening and composite scores. Values are heuristics in [0,1]; "unknown" means not enough material.
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/key_estimate.h"
 
 #include "midigenesis/generators/genre_profiles.h"
 
@@ -214,25 +215,11 @@ std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const
 }
 
 KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence) {
-    static const double major[12] = {6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88};
-    static const double minor[12] = {6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17};
-    std::vector<double> h(12, 0.0);
-    for (const auto& t : c.tracks) {
-        if (!pitched(t)) continue;
-        double w = t.role == TrackRole::Bass ? 2.0 : 1.0;
-        for (const auto& n : t.notes) h[static_cast<std::size_t>(pc(n.pitch))] += w * double(n.duration);
-    }
-    if (evidence == KeyEvidence::NotesAndFinalChord && !c.chords.empty())
-        h[static_cast<std::size_t>(pc(c.chords.back().root))] *= 1.25;  // cadential emphasis (reads the chord map)
-    KeyEstimate best{{0, "major"}, -2.0};
-    for (int k = 0; k < 12; ++k)
-        for (int mode = 0; mode < 2; ++mode) {
-            std::vector<double> prof(12);
-            for (int i = 0; i < 12; ++i) prof[static_cast<std::size_t>(i)] = (mode ? minor : major)[(i - k + 12) % 12];
-            double r = pearson(h, prof);
-            if (r > best.correlation) best = {{k, mode ? "minor" : "major"}, r};
-        }
-    return best;
+    // MG-736: wrapper over the single key-estimate module (legacy fields, bit-identical to the estimator before it).
+    KeyOptions o;
+    o.mode = evidence == KeyEvidence::NotesOnly ? KeyMode::NotesOnly : KeyMode::Shipped;
+    const auto r = estimateKeyWith(c, o);  // default options are valid, so this never refuses
+    return KeyEstimate{r.value().legacyKey, r.value().legacyScore};
 }
 
 // ---------------- metrics ----------------

@@ -307,3 +307,369 @@ def kendall_tau_b(x, y):
                 disc += 1
     den = math.sqrt((conc + disc + tx) * (conc + disc + ty))
     return (conc - disc) / den if den else float("nan")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Power and minimum detectable effect (MG-705, R6-121; Faul et al. 2007, doi:10.3758/BF03193146; Gelman and Carlin
+# 2014, doi:10.1177/1745691614551642). Every power figure calls this package's own tests (wilcoxon_signed_rank,
+# mcnemar_exact, wilson); nothing here is a second test. Random draws use random.Random(seed), passed explicitly.
+# ---------------------------------------------------------------------------------------------------------------------
+import random
+import re
+import sys
+
+POWER_SEED = 20261203
+POWER_REPS = 10000
+POWER_TARGET = 0.8
+DEFAULT_ICC = 0.3  # conservative default when an entry declares none
+
+
+def _phi(x):
+    return 0.5 * math.erfc(-x / math.sqrt(2.0))
+
+
+def _phi_inv(p):
+    """Standard normal quantile by bisection on _phi (|error| < 1e-12)."""
+    lo, hi = -40.0, 40.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if _phi(mid) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def design_effect(cluster_size, icc=DEFAULT_ICC):
+    """Kish design effect 1 + (m - 1) ICC for clusters of size m."""
+    return 1.0 + (cluster_size - 1) * icc
+
+
+def effective_n(units, cluster_size=1, icc=DEFAULT_ICC):
+    return units / design_effect(cluster_size, icc)
+
+
+def _mc(hits, reps):
+    p = hits / reps
+    return {"power": p, "mc_se": math.sqrt(p * (1 - p) / reps), "reps": reps}
+
+
+def _wilcoxon_critical(n, alpha):
+    """Smallest W+ whose one-sided package p (p_greater) is <= alpha for n untied non-zero pairs, found by bisection
+    over W+ (p_greater falls as W+ grows); None when no W+ reaches alpha."""
+    def p_at(w):  # a difference vector with ranks 1..n whose positive ranks sum to w (greedy from the largest)
+        signs, left = [-1] * n, w
+        for r in range(n, 0, -1):
+            if r <= left:
+                signs[r - 1], left = 1, left - r
+        return wilcoxon_signed_rank([s * r for s, r in zip(signs, range(1, n + 1))])["p_greater"]
+    lo, hi = 0, n * (n + 1) // 2
+    if p_at(hi) > alpha:
+        return None
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if p_at(mid) <= alpha:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+
+def power_wilcoxon(n, effect, alpha=0.05, reps=POWER_REPS, seed=POWER_SEED, rng=None):
+    """Power of the package's one-sided Wilcoxon signed-rank test (p_greater <= alpha) for n pairs whose differences
+    are N(effect, 1) (effect = standardised paired shift, mean difference / SD of differences), by seeded simulation.
+    Also returns the equivalent probability of a positive difference Phi(effect)."""
+    rng = rng or random.Random(seed)
+    crit = _wilcoxon_critical(n, alpha)
+    hits = 0
+    for _ in range(reps):
+        d = [rng.gauss(effect, 1.0) for _ in range(n)]
+        if crit is None:
+            continue
+        r = _signed_ranks(d)  # the package's ranking; untied continuous draws, so p depends on W+ only
+        if r["ties"] or r["zeros"]:
+            hits += wilcoxon_signed_rank(d)["p_greater"] <= alpha
+        else:
+            hits += r["w_plus"] >= crit
+    out = _mc(hits, reps)
+    out.update(test="wilcoxon_signed_rank", n=n, effect=effect, prob_positive=_phi(effect), alpha=alpha, seed=seed)
+    return out
+
+
+def power_sign(n, effect, alpha=0.05, reps=POWER_REPS, seed=POWER_SEED, rng=None):
+    """Power of the one-sided sign test (the package's exact McNemar on positive vs negative differences) for n pairs
+    with N(effect, 1) differences, by seeded simulation."""
+    rng = rng or random.Random(seed)
+    hits = 0
+    for _ in range(reps):
+        d = [rng.gauss(effect, 1.0) for _ in range(n)]
+        pos = sum(1 for x in d if x > 0)
+        neg = sum(1 for x in d if x < 0)
+        hits += mcnemar_exact(pos, neg, "greater") <= alpha
+    out = _mc(hits, reps)
+    out.update(test="sign", n=n, effect=effect, prob_positive=_phi(effect), alpha=alpha, seed=seed)
+    return out
+
+
+def power_mcnemar(n, p_b, p_c, alpha=0.05, alternative="greater"):
+    """Exact power of the package's exact McNemar test for n pairs with discordant probabilities p_b (favour arm 1)
+    and p_c (favour arm 2), by enumeration over the discordant counts."""
+    pd = p_b + p_c
+    q = p_b / pd if pd > 0 else 0.5
+    total = 0.0
+    for d in range(n + 1):
+        pdisc = math.comb(n, d) * pd ** d * (1 - pd) ** (n - d)
+        if pdisc == 0.0:
+            continue
+        for b in range(d + 1):
+            if mcnemar_exact(b, d - b, alternative) <= alpha:
+                total += pdisc * math.comb(d, b) * q ** b * (1 - q) ** (d - b)
+    return {"test": "mcnemar_exact", "power": min(1.0, total), "n": n, "p_b": p_b, "p_c": p_c, "alpha": alpha}
+
+
+def wilson_halfwidth(n, p, z=1.959963984540054):
+    """Half-width of the package's Wilson interval at observed proportion p with n units."""
+    lo, hi = wilson(p * n, n, z)
+    return (hi - lo) / 2
+
+
+def newcombe_halfwidth(n1, p1, n2, p2, z=1.959963984540054):
+    """Half-width of Newcombe's hybrid score interval (1998, method 10) for p1 - p2 from the package's Wilson limits."""
+    l1, u1 = wilson(p1 * n1, n1, z)
+    l2, u2 = wilson(p2 * n2, n2, z)
+    lower = math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2)
+    upper = math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2)
+    return (lower + upper) / 2
+
+
+def spearman_halfwidth(n, rho, level=0.95):
+    """Expected half-width of the Fisher-z interval of Spearman rho with the Bonett-Wright (2000) standard error."""
+    if n <= 3:
+        return float("nan")
+    z = math.atanh(max(-0.999999, min(0.999999, rho)))
+    se = math.sqrt((1 + rho * rho / 2) / (n - 3))
+    c = _phi_inv(1 - (1 - level) / 2)
+    return (math.tanh(z + c * se) - math.tanh(z - c * se)) / 2
+
+
+def power_tost(n, margin, effect=0.0, sd=1.0, alpha=0.05):
+    """Power of two one-sided tests for equivalence within +/- margin on n paired differences (normal theory, known
+    sd): P(both one-sided tests reject) = Phi((margin - effect)/se - z) + Phi((margin + effect)/se - z) - 1."""
+    se = sd / math.sqrt(n)
+    z = _phi_inv(1 - alpha)
+    return {"test": "tost", "power": max(0.0, _phi((margin - effect) / se - z) + _phi((margin + effect) / se - z) - 1),
+            "n": n, "margin": margin, "effect": effect, "alpha": alpha}
+
+
+def retrodesign(true_effect, se, alpha=0.05):
+    """Gelman and Carlin (2014) design analysis for a two-sided z test: power, type S (wrong sign given significance)
+    and type M (expected exaggeration ratio given significance), in closed form."""
+    z = _phi_inv(1 - alpha / 2)
+    lam = true_effect / se
+    p_hi = 1 - _phi(z - lam)
+    p_lo = _phi(-z - lam)
+    power = p_hi + p_lo
+    pdf = lambda x: math.exp(-x * x / 2) / math.sqrt(2 * math.pi)
+    # E[|X|; |X| > z se] for X ~ N(D, se), from the truncated normal means
+    e_abs = (true_effect * p_hi + se * pdf(z - lam)) + (-true_effect * p_lo + se * pdf(-z - lam))
+    type_s = p_lo / power if true_effect >= 0 else p_hi / power
+    type_m = e_abs / (power * abs(true_effect)) if true_effect != 0 else float("inf")
+    return {"power": power, "type_s": type_s, "type_m": type_m, "true_effect": true_effect, "se": se, "alpha": alpha}
+
+
+def n_for_power(power_of_n, target=POWER_TARGET, n_max=5000):
+    """Smallest n in 2..n_max with power_of_n(n) >= target (bisection; power taken as monotone in n); None if none."""
+    lo, hi = 2, n_max
+    if power_of_n(hi) < target:
+        return None
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if power_of_n(mid) >= target:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+
+def mde(power_of_effect, target=POWER_TARGET, lo=0.0, hi=5.0, tol=0.005):
+    """Smallest effect in [lo, hi] with power >= target (bisection to tol); None when hi does not reach it."""
+    if power_of_effect(hi) < target:
+        return None
+    while hi - lo > tol:
+        mid = (lo + hi) / 2
+        if power_of_effect(mid) >= target:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+# ---- sizing an experiment entry (`python -I scripts/experiments/stats.py E-NN`) ----
+SIZED_KINDS = ("wilcoxon_signed_rank", "sign", "mcnemar_exact")
+
+
+def _num(pattern, text, cast=float):
+    m = re.search(pattern, text)
+    return cast(m.group(1)) if m else None
+
+
+def size_entry(units_text, reps=POWER_REPS, seed=POWER_SEED, searches=True):
+    """Reads an entry's "Units, sample size and power or precision" field and sizes its primary test.
+    kind: census (no inferential test), precision-only (labelled, with a target half-width), wilcoxon_signed_rank,
+    sign or mcnemar_exact (sized: power at the frozen n, the n for power 0.8 and the MDE at the frozen n, all at the
+    declared one-sided family alpha), or not_sized (the calculator cannot read the design; nothing is claimed).
+    A declared ICC (`ICC x`) with a cluster size (`cluster size m = k`) turns n into the design-effect-adjusted effective n."""
+    t = " ".join((units_text or "").split())
+    low = t.lower()
+    out = {"kind": "not_sized", "text": t, "target_power": POWER_TARGET}
+    if "precision-only" in low:
+        out.update(kind="precision-only", half_width=_num(r"half-width\s*(?:<=|of|is)?\s*([0-9]*\.?[0-9]+)", low))
+        if out["half_width"] is not None:
+            return out
+        # The label without a target half-width does not count: size the entry as if unlabelled.
+        out.update(kind="not_sized", label_problem="precision-only without a target half-width")
+        low = low.replace("precision-only", "")
+    if "no inferential test" in low or "descriptive census" in low:
+        out["kind"] = "census"
+        return out
+    n = _num(r"\bn = (\d+)", t, int)
+    alpha = _num(r"one-sided alpha ([0-9]*\.?[0-9]+)", low)
+    if "wilcoxon signed-rank" in low:
+        kind, effect = "wilcoxon_signed_rank", _num(r"\bd ([0-9]*\.?[0-9]+)", t)
+    elif "sign test" in low:
+        kind, effect = "sign", _num(r"\bd ([0-9]*\.?[0-9]+)", t)
+    elif "mcnemar" in low:
+        kind, effect = "mcnemar_exact", None
+    else:
+        return out
+    if n is None:
+        out["problem"] = "no n found"
+        return out
+    if alpha is None:  # default when the entry does not state it
+        alpha = 0.05
+        out["alpha_default"] = True
+    icc = _num(r"\bicc ([0-9]*\.?[0-9]+)", low)
+    m = _num(r"cluster size (?:m = )?(\d+)", low, int)  # a bare "m = 17" is the Holm family size, not a cluster
+    n_eff = n
+    if m and m > 1:
+        icc = DEFAULT_ICC if icc is None else icc
+        n_eff = max(2, math.floor(effective_n(n, m, icc) + 1e-9))  # floor, robust to 49.999...
+        out.update(cluster_size=m, icc=icc, effective_n=n_eff)
+    out.update(kind=kind, n=n, alpha=alpha)
+    if kind == "mcnemar_exact":
+        p_b, p_c = _num(r"p_b ([0-9]*\.?[0-9]+)", low), _num(r"p_c ([0-9]*\.?[0-9]+)", low)
+        if p_b is None or p_c is None:
+            out.update(kind="not_sized", problem="McNemar without p_b and p_c")
+            return out
+        f = lambda k: power_mcnemar(k, p_b, p_c, alpha)["power"]
+        out.update(p_b=p_b, p_c=p_c, power=f(n_eff), mde=None,
+                   n_for_power=n_for_power(f, n_max=2000) if searches else None)
+        return out
+    if effect is None:
+        out.update(kind="not_sized", problem="no effect of interest (d) found")
+        return out
+    sim = power_wilcoxon if kind == "wilcoxon_signed_rank" else power_sign
+    at = sim(n_eff, effect, alpha, reps=reps, seed=seed)
+    small = max(1000, reps // 5)  # searches use fewer replications; the reported power uses the full count
+    out.update(effect=effect, prob_positive=at["prob_positive"], power=at["power"], mc_se=at["mc_se"], reps=reps,
+               seed=seed, n_for_power=None, mde=None)
+    if searches:  # the freeze gate needs only the power at n
+        out.update(search_reps=small,
+                   n_for_power=n_for_power(lambda k: sim(k, effect, alpha, reps=small, seed=seed)["power"], n_max=1000),
+                   mde=mde(lambda d: sim(n_eff, d, alpha, reps=small, seed=seed)["power"]))
+    return out
+
+
+def freeze_problem(sizing):
+    """The refusal text for freezing an entry, or None: a sized entry below POWER_TARGET needs the precision-only
+    label with a target half-width."""
+    if sizing["kind"] in SIZED_KINDS and sizing.get("power", 1.0) < POWER_TARGET:
+        note = f" ({sizing['label_problem']})" if sizing.get("label_problem") else ""
+        return (f"power {sizing['power']:.3f} < {POWER_TARGET} at n = {sizing['n']}{note}: label the entry "
+                "precision-only with a target half-width, or raise n")
+    return None
+
+
+def main(argv=None):
+    import argparse
+    import json
+    from pathlib import Path
+    ap = argparse.ArgumentParser(prog="stats.py", description="Power and MDE of a Round 6 experiment entry")
+    ap.add_argument("entry")
+    ap.add_argument("--root")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import freeze
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    digits = a.entry.upper().lstrip("E").lstrip("-")
+    if not digits.isdigit():
+        print(f"error: entry id {a.entry!r} is not E-NN", file=sys.stderr)
+        return 2
+    eid = f"E{int(digits):02d}"
+    entries, _ = freeze.load(root)
+    if eid not in entries:
+        print(f"error: no entry {eid}", file=sys.stderr)
+        return 2
+    s = size_entry(entries[eid].fields.get("Units, sample size and power or precision", ""))
+    s["entry"] = eid
+    s["freeze_problem"] = freeze_problem(s)
+    if a.json:
+        print(json.dumps(s, indent=2, sort_keys=True))
+        return 0
+    print(f"{eid}: {s['kind']}")
+    for k in ("n", "effective_n", "alpha", "effect", "prob_positive", "power", "mc_se", "n_for_power", "mde",
+              "half_width", "problem", "label_problem"):
+        if s.get(k) is not None:
+            print(f"  {k}: {s[k]:.4g}" if isinstance(s[k], float) else f"  {k}: {s[k]}")
+    print(f"  freeze: {'refused: ' + s['freeze_problem'] if s['freeze_problem'] else 'ok'}")
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------------------- call log
+# MG-706: the runner copies CALLS into attempts.jsonl (`stats` lines) so the deviation report can compare the methods
+# an analysis called with the entry's methods and fallback. Only the outermost call of a logged method is recorded
+# (bootstrap_ci inside spearman_bootstrap_ci is not); descriptive helpers (mean, median, quantile7, rank_biserial)
+# are not methods and are not logged. The power and MDE functions (MG-705) are sizing, not analysis: the tests they
+# simulate run without logging. Results are unchanged.
+CALLS = []
+LOGGED_METHODS = {"wilson": "wilson_ci", "mcnemar_exact": "exact_mcnemar",
+                  "wilcoxon_signed_rank": "wilcoxon_signed_rank_exact", "bootstrap_ci": "percentile_bootstrap_ci",
+                  "bootstrap_rank_biserial": "percentile_bootstrap_ci", "spearman": "spearman",
+                  "spearman_bootstrap_ci": "percentile_bootstrap_ci", "kendall_tau_b": "kendall_tau_b", "holm": "holm"}
+_depth = [0]
+
+
+def _logged(fn, method):
+    def call(*args, **kwargs):
+        if _depth[0] == 0:
+            CALLS.append({"function": fn.__name__, "method": method})
+        _depth[0] += 1
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _depth[0] -= 1
+    call.__name__, call.__doc__ = fn.__name__, fn.__doc__
+    return call
+
+
+def _quiet(fn):
+    def call(*args, **kwargs):
+        _depth[0] += 1
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _depth[0] -= 1
+    call.__name__, call.__doc__ = fn.__name__, fn.__doc__
+    return call
+
+
+for _name, _method in LOGGED_METHODS.items():
+    globals()[_name] = _logged(globals()[_name], _method)
+for _name in ("power_wilcoxon", "power_sign", "power_mcnemar", "power_tost", "wilson_halfwidth", "newcombe_halfwidth",
+              "spearman_halfwidth", "retrodesign", "n_for_power", "mde", "size_entry"):
+    globals()[_name] = _quiet(globals()[_name])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

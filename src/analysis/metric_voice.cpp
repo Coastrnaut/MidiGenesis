@@ -60,7 +60,8 @@ std::optional<double> voiceLeadingAssignmentCost(const std::vector<int>& a, cons
     return double(best);
 }
 
-namespace {
+namespace detail {
+// MG-742: shared with the metric reading (src/analysis/metric_voice_findings.cpp); bodies unchanged.
 // Sorted distinct pitches of `notes` sounding at each tick of `onsets` (sweep with an active list).
 std::vector<std::vector<int>> soundingAt(const std::vector<Tick>& onsets, std::vector<const Note*> notes) {
     std::stable_sort(notes.begin(), notes.end(), [](const Note* x, const Note* y) { return x->start < y->start; });
@@ -98,6 +99,13 @@ const ChordEvent* chordSoundingAt(const Composition& c, Tick t) {
     for (const auto& ch : c.chords) if (ch.start <= t && t < ch.start + ch.duration) best = &ch;
     return best;
 }
+}  // namespace detail
+
+namespace {
+using detail::chordSoundingAt;
+using detail::pitchedNotes;
+using detail::pitchedOnsets;
+using detail::soundingAt;
 
 MetricSpec voiceSpec(std::string id, std::string formula, std::string units, std::string direction, double lo, double hi, std::string scope,
                      std::string confidence, std::string unknownWhen, std::string overlap) {
