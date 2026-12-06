@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "metric_families.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/theory/checkers_harmony.h"
 
 namespace mg::analysis {
@@ -71,6 +72,32 @@ double onsetsPerQuarter(const Composition& c, int bar) {
     return quarters > 0 ? double(n) / quarters : 0.0;
 }
 
+// The scored notes (red-team M4): per track, the pitch sequence and the exact note list in onset order.
+void scoreNotes(const Composition& c, SeamReport& r) {
+    std::string ids, all;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        std::vector<Note> notes = c.tracks[i].notes;
+        std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        std::string pitches, lines;
+        for (const auto& n : notes) {
+            pitches += std::to_string(n.pitch) + ",";
+            lines += std::to_string(n.start) + ":" + std::to_string(n.duration) + ":" + std::to_string(n.pitch) + ":" +
+                     std::to_string(n.velocity) + "\n";
+        }
+        SeamScoredTrack t;
+        t.index = int(i);
+        t.name = c.tracks[i].name;
+        t.notes = int(notes.size());
+        t.identitySha256 = sha256Hex(pitches);
+        t.notesSha256 = sha256Hex(lines);
+        ids += t.identitySha256 + "\n";
+        all += t.notesSha256 + "\n";
+        r.scoredTracks.push_back(std::move(t));
+    }
+    r.scoredIdentitySha256 = sha256Hex(ids);
+    r.scoredNotesSha256 = sha256Hex(all);
+}
+
 // The cadence entry per boundary from the realised report (contract: phrase end of the section that ends at B).
 std::pair<std::string, std::string> cadenceAt(const theory::CadenceModeReport& r, Tick B) {
     for (const auto& na : r.notApplicable)
@@ -93,6 +120,8 @@ std::pair<std::string, std::string> cadenceAt(const theory::CadenceModeReport& r
 
 }  // namespace
 
+bool seamCadenceCounts(const std::string& subtype) { return subtype == "PAC" || subtype == "IAC" || subtype == "HC"; }
+
 const std::vector<std::string>& seamMetricIds() {
     static const std::vector<std::string> ids = {kPitchJump, kDensity, kContinuity, kCadence, kLongNote, kTonic};
     return ids;
@@ -108,11 +137,15 @@ SeamReport seamReport(const Composition& c) {
     std::sort(ticks.begin(), ticks.end());
     ticks.erase(std::unique(ticks.begin(), ticks.end()), ticks.end());
 
+    scoreNotes(c, r);
     theory::CadenceModeReport realised;
     bool cadenceOk = false;
+    std::string cadenceError = "no_key";
     if (!ticks.empty()) {
         auto cr = theory::checkCadences(c);
-        if (cr.ok()) {
+        if (!cr.ok()) {
+            cadenceError = "cadence_checker_error";  // red-team m2: an error is not a missing key
+        } else {
             realised = cr->realised;
             cadenceOk = true;
             r.key = realised.key;
@@ -171,13 +204,13 @@ SeamReport seamReport(const Composition& c) {
         }
         // cadence at boundary
         if (!cadenceOk) {
-            b.unknown[kCadence] = "no_key";
+            b.unknown[kCadence] = cadenceError;
         } else {
             const auto [subtype, reason] = cadenceAt(realised, B);
             if (!reason.empty()) b.unknown[kCadence] = reason;
             else {
                 b.cadenceSubtype = subtype;
-                b.values[kCadence] = subtype == "none" ? 0.0 : 1.0;
+                b.values[kCadence] = seamCadenceCounts(subtype) ? 1.0 : 0.0;  // red-team B3: PC, DC, none count 0
             }
         }
         // closing long note and closing tonic
@@ -262,6 +295,23 @@ Json seamReportToJson(const SeamReport& r) {
     for (const auto& f : r.cadenceScopeFlags) flags.push(Json(f));
     j["cadence_scope_flags"] = flags;
     j["consumer_rule"] = kConsumerRule;
+    j["cadence_theory"] = kSeamCadenceTheory;
+    Json tracks = Json::array();
+    for (const auto& t : r.scoredTracks) {
+        Json e = Json::object();
+        e["index"] = t.index;
+        e["name"] = t.name;
+        e["notes"] = t.notes;
+        e["identity_sha256"] = t.identitySha256;
+        e["notes_sha256"] = t.notesSha256;
+        tracks.push(std::move(e));
+    }
+    Json scored = Json::object();
+    scored["tracks"] = tracks;
+    scored["identity_sha256"] = r.scoredIdentitySha256;
+    scored["notes_sha256"] = r.scoredNotesSha256;
+    scored["identity_rule"] = "per track, notes in onset order (stable); identity = sha256 of the pitch sequence, notes = sha256 of start:duration:pitch:velocity lines";
+    j["scored_notes"] = scored;
     return j;
 }
 
@@ -274,7 +324,7 @@ MetricSpec seamSpec(std::string id, std::string formula, std::string units, std:
     s.id = std::move(id);
     s.category = MetricCategory::LongForm;
     s.family = "seam";
-    s.version = 1;
+    s.version = s.id == kCadence ? 2 : 1;  // cadence v2: PAC, IAC, HC only (deviation 1)
     s.baseline = false;
     s.kind = MetricKind::Descriptor;
     s.formula = std::move(formula) +
@@ -296,17 +346,17 @@ MetricSpec seamSpec(std::string id, std::string formula, std::string units, std:
 std::vector<MetricSpec> seamSpecs() {
     return {
         seamSpec(kPitchJump, "per boundary B: abs(pitch of the first melody note in [B, end of the section after) - pitch of the last melody note in [start of the section before, B)); normalised min(1, raw / 12)",
-                 "semitones", "a larger melodic leap across the section boundary", 0.0, 0.6, "shared-input: interval.mean_abs, interval.leap_ratio"),
+                 "semitones", "a larger melodic leap across the section boundary (descriptor; no sourced target band)", 0.0, 1.0, "shared-input: interval.mean_abs, interval.leap_ratio"),
         seamSpec(kDensity, "per boundary B: abs(a - b) / max(a, b), b and a = note onsets of all tracks per quarter note in the bar holding B - 1 and in the bar holding B",
-                 "ratio 0..1", "a larger change of onset density across the boundary", 0.0, 0.6, "independent"),
+                 "ratio 0..1", "a larger change of onset density across the boundary (descriptor; no sourced target band)", 0.0, 1.0, "independent"),
         seamSpec(kContinuity, "per boundary B: Jaccard similarity of the pitch-class sets of pitched notes sounding in [B - Q, B) and [B, B + Q), Q = one quarter note",
                  "similarity 0..1", "more pitch classes shared across the boundary", 0.0, 1.0, "independent"),
-        seamSpec(kCadence, "per boundary B: 1 when the MG-753 realised-notes cadence checker (MG-736 notes_only key) finds PAC, IAC, HC, PC or DC at the phrase end of the section that ends at B, 0 for none; unknown with the checker's not-applicable reason",
-                 "share of boundaries", "more section ends close with a cadence (realised notes)", 0.0, 1.0, "shared-input: harmony.cadence_strength"),
+        seamSpec(kCadence, "per boundary B: 1 when the MG-753 realised-notes cadence checker (theory v1, MG-736 notes_only key) finds an authentic or half cadence (PAC, IAC or HC) at the phrase end of the section that ends at B, 0 for PC, DC or none; unknown with the checker's not-applicable reason",
+                 "share of boundaries", "more section ends close with an authentic or half cadence (realised notes)", 0.0, 1.0, "shared-input: harmony.cadence_strength"),
         seamSpec(kLongNote, "per boundary B: 1 when the last melody note before B lasts at least 1.25 quarter notes, else 0",
-                 "share of boundaries", "more section ends close on a long melody note", 0.0, 1.0, "shared-input: seam.pitch_jump"),
+                 "share of boundaries", "more section ends close on a long melody note (by_construction for the MG-760 arm)", 0.0, 1.0, "shared-input: seam.pitch_jump"),
         seamSpec(kTonic, "per boundary B: 1 when the last melody note before B has the tonic pitch class of the notes_only key (MG-736), else 0",
-                 "share of boundaries", "more section ends close on the tonic", 0.0, 1.0, "shared-input: seam.closing_long_note"),
+                 "share of boundaries", "more section ends close on the tonic (by_construction for the MG-760 arm)", 0.0, 1.0, "shared-input: seam.closing_long_note"),
     };
 }
 
