@@ -411,10 +411,10 @@ Audit generate(const Inputs& in) {
     o << "\n## MCP tools\n\n| Tool | Coverage | Command, feature or reason |\n|---|---|---|\n";
     for (const auto& r : mcp.asArray())
         o << "| " << r["tool"].asString() << " | " << r["coverage"].asString() << " | " << mdCell(r["value"].asString()) << " |\n";
-    o << "\n## Experiment commands\n\n| Entry | Span | Coverage | Command or feature |\n|---|---|---|---|\n";
+    o << "\n## Experiment commands\n\n| Entry | Span | Command words | Coverage | Command or feature |\n|---|---|---|---|---|\n";
     for (const auto& r : exps.asArray())
-        o << "| " << r["entry"].asString() << " | `" << mdCell(r["span"].asString()) << "` | " << r["coverage"].asString() << " | "
-          << mdCell(r["value"].asString()) << " |\n";
+        o << "| " << r["entry"].asString() << " | `" << mdCell(r["span"].asString()) << "` | " << mdCell(r["command"].asString()) << " | "
+          << r["coverage"].asString() << " | " << mdCell(r["value"].asString()) << " |\n";
     a.md = o.str();
     return a;
 }
