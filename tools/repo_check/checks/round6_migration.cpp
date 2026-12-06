@@ -415,6 +415,7 @@ struct Scope {
     vector<Am> amendments;
     vector<string> amended, errors;
     std::set<string> engineering;  // MG ids of engineering amendments: ledger records without an R6 plan entry
+    vector<mgledger::R6PredEdit> predEdits;  // followups1205: predecessor edits of existing entries, in order
     long long newAll = NEW, totalAll = TOTAL;
 };
 
@@ -432,6 +433,7 @@ Scope scope(const Value& idMap, const Value& proposal) {
         for (const auto& [r6, id] : a.pairs) m.ids.push_back(id);
         m.ids.insert(m.ids.end(), a.mgOnly.begin(), a.mgOnly.end());  // MG-870: engineering amendment MG ids
         s.engineering.insert(a.mgOnly.begin(), a.mgOnly.end());
+        s.predEdits.insert(s.predEdits.end(), a.predEdits.begin(), a.predEdits.end());
         m.pairs = a.pairs;
         m.baseCount = base;
         m.manifest = string(ROUND6_DIR) + "/ledger-amend-" + a.name + ".json";
@@ -1357,20 +1359,38 @@ void auditPaths(const Paths6& paths, Report& r, const Scope& S) {
 
 // ---------------------------------------------------------------------------------------------- audit
 
+// followups1205: a manifest as audited, with the predecessor edits of the applied amendments: the extend manifest
+// (and an earlier amendment manifest) stays the record of what was appended; the plan entry and the ledger record
+// carry the edit (`amend-round6` applies it to the record).
+Value withPredEdits(const Value& manifest, const Scope& S) {
+    if (S.predEdits.empty() || !manifest.isObject()) return manifest;
+    Value m = manifest;
+    Value* fs_ = m.find("features");
+    if (!fs_ || !fs_->isArray()) return m;
+    for (auto& f : fs_->arr)
+        for (const auto& e : S.predEdits) {
+            if (!f.isObject() || str(get(f, "id")) != e.id) continue;
+            vector<string> cur;
+            for (const auto& p : items(get(f, "predecessors"))) cur.push_back(str(p));
+            f.set("predecessors", strList(mgledger::applyPredEdit(cur, e)));
+        }
+    return m;
+}
+
 Report audit(const Inputs& x, const fs::path& root, Ancestry& anc) {
     Report r;
     const Scope S = scope(x.idMap, x.proposal);
     auditArchive(x.archive, x.source, r);
     const PlanMap plan = auditPlans(x, r, S);
     const Notes notes = auditIdMap(x, r, S);
-    const vector<Value> mf = auditManifest(x.manifest, plan, notes, r);
+    const vector<Value> mf = auditManifest(withPredEdits(x.manifest, S), plan, notes, r);
     std::map<string, vector<Value>> amf;
     for (const auto& a : S.amendments) {
         auto it = x.amendManifests.find(a.name);
         if (it == x.amendManifests.end() || !it->second)
             r.problems.push_back("amendment manifest " + a.manifest + " not given");
         else
-            amf[a.name] = auditAmendManifest(*it->second, plan, notes, r, a);
+            amf[a.name] = auditAmendManifest(withPredEdits(*it->second, S), plan, notes, r, a);
     }
     r.state = auditLedger(x, mf, plan, notes, r, amf, S, root, anc);
     if (x.paths) auditPaths(*x.paths, r, S);
@@ -2154,6 +2174,60 @@ void selfTest(Cases& c, const Context& ctx) {
          [](Inputs& x, const Fixture&) { x.paths->files.insert("docs/lab/round6/id-map.json"); },
          {"docs/lab/round6/id-map.json"}, {}},
     };
+
+    // followups1205: a predecessor edit of an existing entry (MG-753 drops MG-742 and adds MG-725). The plan entry and
+    // the ledger record carry the edit, the extend manifest is audited with it; reverting either side, or dropping the
+    // edit from the id-map header, fails.
+    if (!S0.predEdits.empty()) {
+        const mgledger::R6PredEdit pe = S0.predEdits.front();
+        auto unedit = [pe](vector<string> v) {  // the predecessors before the edit, in the edited order
+            vector<string> out;
+            for (const auto& p : v)
+                if (std::find(pe.add.begin(), pe.add.end(), p) == pe.add.end()) out.push_back(p);
+            out.insert(out.end(), pe.drop.begin(), pe.drop.end());
+            return out;
+        };
+        cases.push_back({"predecessor_edit_applied_passes", amended, {}, {}});
+        cases.push_back({"predecessor_edit_ledger_not_applied",
+                         [=](Inputs& x, const Fixture& f) {
+                             amended(x, f);
+                             Value& r = rec(x.ledger, pe.id);
+                             vector<string> cur;
+                             for (const auto& p : items(get(r, "predecessors"))) cur.push_back(str(p));
+                             r.set("predecessors", strList(unedit(cur)));
+                         },
+                         {pe.id + " predecessors: ledger value differs from manifest"},
+                         {}});
+        cases.push_back({"predecessor_edit_plan_reverted",
+                         [=](Inputs& x, const Fixture&) {
+                             const string a = plan(x, "active"), b = block(a, pe.id);
+                             const string key = "**Dependency:** ";
+                             const size_t i = b.find(key), j = b.find(". **Spec slug:**", i);
+                             const string deps = b.substr(i + key.size(), j - i - key.size());
+                             vector<string> cur;
+                             for (size_t st = 0;;) {
+                                 const size_t k = deps.find(", ", st);
+                                 cur.push_back(deps.substr(st, k == string::npos ? string::npos : k - st));
+                                 if (k == string::npos) break;
+                                 st = k + 2;
+                             }
+                             setPlan(x, "active",
+                                     replaceOnce(a, b, replaceOnce(b, key + deps + ".", key + join(unedit(cur), ", ") + ".")));
+                         },
+                         {pe.id + " plan: active entry differs from", "predecessors"},
+                         {}});
+        cases.push_back({"predecessor_edit_dropped_from_id_map_header",
+                         [](Inputs& x, const Fixture&) {
+                             for (auto& h : x.idMap.find("amendments")->arr) {
+                                 Value n{Value::Kind::Object};
+                                 for (const auto& m : h.obj)
+                                     if (m.key != "predecessor_edits") n.obj.push_back(m);
+                                 h = n;
+                             }
+                         },
+                         {"id map: `amendments` header differs"},
+                         {}});
+    }
 
     Ancestry noAnc;  // fixture baselines equal the prior records: no ancestry question arises
     int passed = 0, total = 0;
