@@ -50,7 +50,7 @@ Re-check after design: no violation; no complexity tracking needed.
 
 ## Design
 
-### Command row (src/cli/studio_toolsafety_audit.cpp, registered by `addToolSafetyCommands(Registry&)`)
+### Command row (src/mcp/studio/studio_toolsafety_audit.cpp, registered by `addToolSafetyCommands(Registry&)`)
 
 | Command | Side effect | Song | Exit codes |
 |---|---|---|---|
@@ -125,13 +125,21 @@ Files: `tests/cli/studio/toolsafety/toolsafety.cmake` (included from tests/CMake
 
 - Analyze C1 (LOW): the shipped tables pass, so the exit-5 path is not reachable on a product build; the error is built by one helper (`auditFailure(census)`) that the core test calls on an injected failing census.
 - Analyze C2 (LOW): no outbound-connection probe for this command; the audit is a pure in-process function over compiled-in tables (FR-010 is met by construction and by the MG-685 census pattern not being needed here).
+- Lead decision (implementation, reversible): the audit includes midigenesis/mcp/ headers, which rule cli-core-only
+  (ADR 0006) keeps out of src/cli. The source therefore lives in the tool-service layer folder src/mcp/studio/ and is
+  compiled into mg_studio_cli (whose link to mg_mcp ADR 0006 already allows); the rule is unchanged and both studio hosts
+  keep the same command table. The mg_mcp glob (src/mcp/*.cpp) does not descend into src/mcp/studio/.
+- Lead decision (implementation, reversible): song tools fail a length-bound rule by design (the provider strict subset
+  forbids length bounds, MG-174); the census reports `bounds: handler` for them (spec Clarifications).
+- The golden census carries sha256 literals; tests/fixtures/pins-manifest.json classes it `behaviour` with the property
+  check governance.r6_role_subset_census.
 - Analyze T1 (LOW): the spec says "permission class", the census field is `class`; same MG-196 side-effect class.
 
 ## Project Structure
 
 ```text
-src/cli/studio_toolsafety.h            # group hook, audit input and function
-src/cli/studio_toolsafety_audit.cpp    # audit, census, command row
+src/cli/studio_toolsafety.h                   # group hook, audit input and function (registry type forward-declared)
+src/mcp/studio/studio_toolsafety_audit.cpp    # audit, census, command row; built into mg_studio_cli (src/cli/studio_sources.cmake)
 src/cli/studio_commands.cpp            # + addToolSafetyCommands(r)
 src/cli/studio_core.h                  # + declaration
 tests/cli/studio/toolsafety/           # check program, cmake, golden census
