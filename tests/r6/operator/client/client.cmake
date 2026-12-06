@@ -1,0 +1,34 @@
+# MG-752 (R6-196) Python studio client and experiment scaffold checks (`cmake -P` drivers that run client scripts with
+# `python -I`): the generated wrapper block, request validation before any program starts, a mock-provider smoke
+# session, client/CLI parity, the experiment scaffold with the scripted session driver, freeze integrity, the
+# reproducibility lint and the authored-script replay. Included from tests/governance/CMakeLists.txt. Without
+# midigenesis_ws the checks that need it print `skip: midigenesis_ws not built` and their OK line. Offline, 0 USD.
+if(Python3_FOUND)
+    set(_mg752 "${CMAKE_CURRENT_LIST_DIR}/..")
+    set(_mg752_ws "")
+    if(TARGET midigenesis_ws)
+        set(_mg752_ws "$<TARGET_FILE:midigenesis_ws>")
+    endif()
+    foreach(_t "governance.r6_studio_client_catalog|client/client_catalog|r6_studio_client_catalog: OK|governance|300"
+               "governance.r6_studio_client_schema|client/client_schema|r6_studio_client_schema: OK|governance|300"
+               "cli.r6_studio_client_smoke|client/client_smoke|r6_studio_client_smoke: OK|cli|600"
+               "cli.r6_studio_client_cli_parity|client/client_parity|r6_studio_client_cli_parity: OK|cli|900"
+               "governance.r6_experiment_scaffold|scaffold/experiment_scaffold|r6_experiment_scaffold: OK|governance|600"
+               "governance.r6_experiment_freeze|scaffold/experiment_freeze|r6_experiment_freeze: OK|governance|300"
+               "governance.r6_experiment_script_lint|scaffold/experiment_lint|r6_experiment_script_lint: OK|governance|300"
+               "cli.r6_operator_authored_replay|driver/authored_replay|r6_operator_authored_replay: OK|cli|900")
+        string(REPLACE "|" ";" _t "${_t}")
+        list(GET _t 0 _name)
+        list(GET _t 1 _script)
+        list(GET _t 2 _pass)
+        list(GET _t 3 _label)
+        list(GET _t 4 _timeout)
+        string(REPLACE "/" "_" _work "${_script}")
+        add_test(NAME ${_name}
+                 COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                         "-DWS=${_mg752_ws}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg752_${_work}"
+                         -P "${_mg752}/${_script}.cmake")
+        set_tests_properties(${_name} PROPERTIES LABELS ${_label} TIMEOUT ${_timeout} PASS_REGULAR_EXPRESSION "${_pass}"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()

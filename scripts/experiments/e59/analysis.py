@@ -38,10 +38,13 @@ PPQ = 480
 SCALE = (0, 2, 4, 5, 7, 9, 11)  # C major
 DIRECTED = ("conformance", "guard")
 
-try:  # research's headline list (the entry names none): HEADLINE = ["metric.id", ...]
-    from headline import HEADLINE
-except ImportError:
-    HEADLINE = None
+# The headline list, fixed by the research ruling of 2026-12-06 (docs/lab/paper/v2/deviation-log.md, E59 (2)) from the
+# manuscript text only: the composite (primary) plus every registry metric the manuscript names. A metric unknown after
+# the SMF import stays in the list as not_estimable with its count.
+HEADLINE = ["harmony.chord_tone_ratio", "melody.stepwise_ratio", "melody.leap_recovery", "melody.motif_recurrence",
+            "melody.interval_entropy", "melody.phrase_development", "rhythm.accent_alignment", "interval.gap_fill",
+            "longform.energy_arc_fit", "tension.curve_correlation"]
+PLANNED_PROMPTS = 30  # prompt clusters per provider planned in the entry; the result names the counts actually present
 
 DEVIATIONS = [
     "E59 D1: the entry names scripts/r6/controls/trivial.py; the generators live in scripts/experiments/e59/analysis.py "
@@ -49,10 +52,16 @@ DEVIATIONS = [
     "E59 D2: the composite is read from the studio analysis result; a build whose `studio analyze` reports none (the "
     "MG-086 composite is printed only by the legacy `midigenesis analyze`, which the runner does not call) ends "
     "not_estimable.",
-    "E59 D3: the entry lists no headline metric besides the composite; without a research list (headline.py) the "
-    "headline set is every metric whose card claims a direction (conformance, guard).",
+    "E59 D3: the entry lists no headline metric besides the composite; the research ruling of 2026-12-06 fixes the list "
+    "(the composite and 10 manuscript metrics, HEADLINE); a headline metric unknown after the SMF import is reported "
+    "not_estimable with its count and stays in the list.",
     "E59 D4: the permutation test of AUC = 0.5 is a two-sample label permutation; the validated permutation_test is a "
-    "paired sign-flip test, so that secondary is not computed.",
+    "paired sign-flip test, so that secondary is reported as not computed (the bootstrap AUC intervals carry the same "
+    "information; research ruling 2026-12-06).",
+    "E59 D7: the composite is never computed by the analysis: without a studio composite on the evidence build the "
+    "primary is not_estimable and the secondaries are still reported (research ruling 2026-12-06).",
+    "E59 D8: the prompt-cluster counts are the prompts actually present per provider in the R6-220 corpus; the result "
+    "names each provider whose count differs from the planned 30.",
     "E59 D5: secondaries carry raw p with ids; Holm within the entry runs in R6-090 (the runner records raw p only).",
     "E59 D6: the entry cites scripts/r6/corpus/loader.py; the R6-220 loader lives at scripts/experiments/corpus.py.",
 ]
@@ -181,8 +190,9 @@ def finite(v):
 def separation(ref, ctrl, clusters=None, boot=True):
     """AUC of ref over ctrl; with boot, the 95% percentile interval and the share of resampled AUCs at or below 0.75
     (each sample resampled on its own; ref by cluster, then item, when clusters are given)."""
+    unknown = (len(ref) - len(finite(ref))) + (len(ctrl) - len(finite(ctrl)))
     ref, ctrl = finite(ref), finite(ctrl)
-    row = {"n_ref": len(ref), "n_ctrl": len(ctrl)}
+    row = {"n_ref": len(ref), "n_ctrl": len(ctrl), "n_unknown": unknown}
     if not ref or not ctrl:
         return dict(row, auc=None, reason="no known value in a group")
     row["auc"] = round(stats.auc_mann_whitney(ref, ctrl), 6)
@@ -240,7 +250,7 @@ def table(ref_items, controls, dirs, headline, set_name, clustered):
         for i in ref:
             by.setdefault(i["cluster"], []).append(i)
     rows, summary, comp = [], {}, {}
-    names = sorted({m for i in ref + controls for m in i.get("values", {})})
+    names = sorted({m for i in ref + controls for m in i.get("values", {})} | set(headline))
     for gen in GENERATORS:
         ctrl = [i for i in controls if i["set"] == gen and i["status"] == "observed"]
         known = sep = 0
@@ -251,6 +261,8 @@ def table(ref_items, controls, dirs, headline, set_name, clustered):
                 clusters = [[i["values"].get(m) for i in grp] for grp in by.values()]
             row = dict(metric=m, direction=d, generator=gen, reference_set=set_name, headline=m in headline,
                        **separation(rv, cv, clusters, boot=m in headline and d == "higher"))
+            if row["auc"] is None and m in headline:
+                row["status"] = "not_estimable"
             if row["auc"] is not None:
                 known += 1
                 sep += (row["auc"] >= NULL_AUC) if d == "higher" else abs(row["auc"] - 0.5) >= 0.25
@@ -258,6 +270,8 @@ def table(ref_items, controls, dirs, headline, set_name, clustered):
                     row["above_median"] = stats.median(finite(cv)) > stats.median(finite(rv))
             rows.append(row)
         summary[gen] = {"metrics_known": known, "separating": sep,
+                        "headline_not_estimable": {r["metric"]: r["n_unknown"] for r in rows
+                                                   if r["generator"] == gen and r.get("status") == "not_estimable"},
                         "registry_share": round(sep / known, 6) if known else None,
                         "above_median": [r["metric"] for r in rows if r["generator"] == gen and r.get("above_median")]}
         if clustered:
@@ -298,15 +312,18 @@ def analyze(ctx):
         if it["status"] in ("observed", "written"):
             it["status"], it["values"], it["composite"] = score(ctx, it["path"], it["unit"])
         coverage.append({"set": it["set"], "unit": it["unit"], "status": it["status"]})
-    headline = set(HEADLINE) if HEADLINE else {m for m, d in dirs.items() if d == "higher"}
+    headline = set(HEADLINE)
     rows, summary, comp = table(items, controls, dirs, headline, "songs", False)
     recorded, reason = recorded_sets(ctx, coverage)
     rec_out = {"status": "not_estimable", "reason": reason} if recorded is None else {}
     for prov, its in sorted((recorded or {}).items()):  # never pooled across providers
         r2, s2, c2 = table(its, controls, dirs, headline, prov, True)
         rows += r2
+        prompts = len({i["cluster"] for i in its})
         rec_out[prov] = {"plans": len(its), "observed": sum(i["status"] == "observed" for i in its),
-                         "prompts": len({i["cluster"] for i in its}), "summary": s2, "composite": c2}
+                         "prompts": prompts, "planned_prompts": PLANNED_PROMPTS, "summary": s2, "composite": c2}
+        if prompts != PLANNED_PROMPTS:
+            rec_out[prov]["prompts_note"] = f"{prov}: {prompts} prompt clusters present, not the planned {PLANNED_PROMPTS}"
     (ctx.out_dir / "per-metric.json").write_text(json.dumps({"rows": rows, "summary": {"songs": summary},
                                                              "recorded": rec_out}, indent=1, sort_keys=True),
                                                  encoding="utf-8")
@@ -314,9 +331,18 @@ def analyze(ctx):
                     "generator": r["generator"], "reference_set": r["reference_set"], "auc": r["auc"],
                     "interval": r["interval"], "p_raw": r["share_at_or_below_null"]}
                    for r in rows if "share_at_or_below_null" in r]
-    secondary = {"songs": summary, "recorded": rec_out, "headline": sorted(headline),
-                 "headline_source": "headline.py (research)" if HEADLINE else "every metric whose card claims a direction",
-                 "permutation": "not_computed: a two-sample label permutation is not a validated method (deviation D4)",
+    not_est = {}
+    for r in rows:
+        if r.get("status") == "not_estimable":
+            not_est.setdefault(r["metric"], {})[f"{r['reference_set']}/{r['generator']}"] = r["n_unknown"]
+    secondary = {"songs": summary, "recorded": rec_out, "headline": ["composite"] + HEADLINE,
+                 "headline_source": "research ruling 2026-12-06 (docs/lab/paper/v2/deviation-log.md, E59 (2))",
+                 "headline_not_estimable": not_est,
+                 "prompt_clusters": {p: v["prompts"] for p, v in rec_out.items() if isinstance(v, dict) and "prompts" in v},
+                 "prompt_cluster_notes": [v["prompts_note"] for v in rec_out.values()
+                                          if isinstance(v, dict) and "prompts_note" in v],
+                 "permutation": "not_computed: a two-sample label permutation of AUC = 0.5 is not a validated method; "
+                                "the bootstrap AUC intervals carry the same information (deviation D4)",
                  "composite_by_generator": comp}
     primary_units = [c for c in coverage if c["set"] in ("songs",) + GENERATORS]
     bad = [c for c in primary_units if c["status"] != "observed"]
