@@ -781,6 +781,18 @@
       "why": "planted placeholder output hashes in performance baseline fixtures"
     },
     {
+      "path": "tests/fixtures/r6/archive/expected.json",
+      "class": "determinism",
+      "count": 4,
+      "values": [
+        "184004d293b4cbd802313480dfe2e23a110817f35ebc36d72a90521c151537db",
+        "374aae200d3ec54cc0f8fffcdd443e1a2f5a6f3802d9c5aa8f72ed3a40b843cd",
+        "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758",
+        "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0"
+      ],
+      "why": "MG-676: cross-version archive fixture (archive, song, render MIDI and note-list SHA-256 of v1-main-01.mgarchive written once); a format change adds a v2 fixture with a reason, never an in-place change"
+    },
+    {
       "path": "tests/fixtures/r6/holdout/sealed.sha256",
       "class": "determinism",
       "count": 73,
