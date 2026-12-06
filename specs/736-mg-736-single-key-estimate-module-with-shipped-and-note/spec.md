@@ -184,6 +184,28 @@ estimator exists in the product sources.
 - Drum and other unpitched tracks never contribute (as today).
 - Output keys are major or minor only; a scorer whose acceptable keys include modal labels (MG-725 K4) never gets one.
 
+### Reading decisions
+
+B5 exposure (research ruling 2026-12-05): this spec's author read MG-728's spec.md, including its reading-decision rows,
+and cited RD8. Each MG-736 decision that touches RD8, RD9, RD10 or RD14 is listed with the frozen sentence it rests on
+(docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) or, where none exists, the red-team finding;
+decisions without a frozen sentence are marked `rd-exposed`.
+
+| decision (MG-736) | basis | RD | mark |
+|---|---|---|---|
+| `key` = lowest tonic pitch class, major before minor, among the tied keys | §12.3: "the reported key is the one with the lowest tonic pitch class, major before minor, and `tied: true`" | RD9 | frozen |
+| tie tolerance 1e-9 absolute | §12.3: "Two scores are tied when \|best - score\| <= 1e-9 (an absolute tolerance, not rounding, ...)" | RD9 | frozen |
+| all tied keys reported in `tied_keys` | §12.3: "All keys tied for best are reported" | RD9 | frozen |
+| margin = score(key) - score(runner-up) | §12.2: "`margin` = score(best) - score(runner-up)" | RD8 | frozen |
+| runner-up = first key in D7 order among the best-scoring keys other than `key` (first-place tie: the second tied key, margin 0; 12b: C major over F major) | red-team #6; no frozen sentence says which tied key is the runner-up (12b says only "F major and C major tied at 0.6065 (second place tied)") | RD8 | rd-exposed |
+| output keys major or minor only | §12: "For each of the 24 keys (12 tonics x major, minor)" | RD10 | frozen |
+| pitch-class vector from note durations, index 0 = C (product: ticks with `bass_weight`; Pearson is unchanged by the beats/ticks scale) | §12: "Build the 12-element pitch-class vector x (index 0 = C): the total duration in beats of each pitch class" | RD14 | frozen (product deviations FR-007, FR-008 documented) |
+| flat = all 12 entries equal and greater than 0 -> key null, `flat_distribution` | §12.3: "a vector with zero variance (every pitch class equal) gives `key: null, reason: "flat_distribution"`" | RD14 | frozen |
+| empty = final vector sums to 0, including a passage whose notes all have zero duration -> key null, `empty` | red-team #7; §12.3 says only "An empty passage gives `key: null, reason: "empty"`" | RD14 | rd-exposed |
+| undefined input evaluated on the final vector, after `bass_weight` and `final_root_boost` | red-team #7; the frozen procedure has neither parameter | RD14 | rd-exposed |
+
+rd-exposed count: 3.
+
 ### Traceability (scenario to test and evidence)
 
 | scenario | test | evidence |
