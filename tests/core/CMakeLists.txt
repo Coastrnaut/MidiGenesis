@@ -818,3 +818,15 @@ target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_labels_check)
 add_test(NAME core.r6_construct_levels_labels COMMAND mg_core_tests r6_construct_labels_check "${MG_FIXTURE_DIR}/r6/main/songs")
 set_tests_properties(core.r6_construct_levels_labels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_labels_check: OK" TIMEOUT 600)
+# MG-703 (R6-099): album motif map with chance baseline (planted uses located by form, type, track, voice and bar;
+# unrelated songs within the Poisson-binomial chance band, planted songs above it; golden map). Frozen R6-004 songs;
+# every preset incl. core-only.
+foreach(_motifmap album_motif_map_check album_motif_chance_check)
+  mg_test_program(mg_core_tests ${_motifmap} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/${_motifmap}.cpp")
+  target_link_libraries(${_motifmap} PRIVATE mg_core)
+  mg_apply_flags(${_motifmap})
+endforeach()
+add_test(NAME core.r6_album_motif_map COMMAND mg_core_tests album_motif_map_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif")
+add_test(NAME core.r6_album_motif_chance COMMAND mg_core_tests album_motif_chance_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_map_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_album_motif_chance PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_chance_check: OK" TIMEOUT 600)
