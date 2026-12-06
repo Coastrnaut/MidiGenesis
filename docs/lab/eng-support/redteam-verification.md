@@ -505,3 +505,29 @@ Status: open, waiting for dispositions.
 - M3: accepted. Corrected: the guard line is in E29, not E26. Ids the arms read are dropped from the guard report, and a disjointness CTest is required.
 - M6: accepted. Pitch jump is raw semitones, density step is signed, and the secondaries are two-sided. Closing metrics are by_construction for MG-760.
 - All of these are recorded in the pre-run notes of docs/lab/paper/v2/deviation-log.md. The MG-756 code fixes (B4, M1, M4, M5, M7, M8, m1-m7) are still open until the dispositions are verified. M4 is in neither the lead's fix list nor the forwarded list. It needs either the unhumanised realisation, asserted in the manifest, or an onset tolerance with note ids.
+
+### MG-756 dispositions verified (2026-12-06, fix/mg-756-757-redteam at 2e8eb1825, read only, nothing built)
+
+Verdict: no blocker or major is left open. MG-756 may be recorded after its gate, subject to condition C1 below.
+
+| id | disposition | verification |
+|---|---|---|
+| B3 | fixed | metric_seam.cpp:123 `seamCadenceCounts` returns 1 only for PAC, IAC and HC; :213 uses it. |
+| B4 | fixed | `seam-metrics.frozen.json` deviation 1 maps 9 code files: the seam code, the melody line, isPitched, the MG-753 checker and the MG-736 key estimator. I recomputed all 9 sha256 values (CR removed) from the branch and every one matches. The contract hashes to 0b3d19f9, which equals `new`. A planted change is a self-test (governance cmake, 37 self-test/plant lines). |
+| M1 | fixed | 16 patterns over generators, mgl and cli. Each pattern has a self-test. |
+| M2 | fixed | Closing metrics are labelled by_construction for MG-760 in the contract. The key estimator is recorded, not forbidden, which is one of the two options in the ruling. |
+| M4 | fixed for MG-756; the runner part is deferred to MG-785 | The report carries `scored_notes` (identity hash and note-list hash). The manifest assertion is MG-785's job (E17 pre-run note abb8da63). |
+| M5 | fixed | Four-boundary oracle table. Mutants always-1, always-0, first-boundary-only and undefined-as-0 must each fail (seam_metrics_check.cpp:228-244, :421-425). |
+| M7 | fixed | Fails on a missing, NOTFOUND, unparsable or non-UTC time. Git cross-check (cmake :76). |
+| M8 | fixed | Chain verified (old = previous new), e17_reference must exist under docs/lab/, and entries recorded after an engine started need `approved_by` owner (cmake :110-139). |
+| B1, M6 | deferred to MG-785 (in the ledger) | They follow the research rulings. Checked when MG-785 is implemented. |
+| M3 | deferred to MG-787 and MG-758 (both in the ledger) | Guard drop in MG-787. Disjointness CTest in MG-758. |
+| B2 | deferred to MG-885 | MG-885 exists only on the amendment branch feat/mg-701-amend1206 ("MG-753 quantisation guard checks onsets only"). It is not yet in main's ledger. |
+| m1, m2, m6 | fixed | `cadence_theory` v1, `cadence_checker_error`, no target bands. |
+| m3, m4, m5, m7 | rejected as stated limits | Accepted. m7 (one global notes_only key) also affects E17's cadence classification. It applies equally to both arms, but every C17 sentence that cites E17 must name it as a limit. |
+
+Conditions:
+- C1: MG-885 must reach main's ledger, through the amendment merge, before or in the same batch as MG-756's record. Until then the B2 deferral has no ledger id on main.
+- C2: MG-885 edits `checkers_harmony.cpp`, which is in the frozen code map. It therefore needs seam deviation 2. If MG-760 or MG-766 has started by then, that entry needs owner approval (M8 rule). Land MG-885 before those engines start, or get the owner's approval.
+- C3: `metric_interval.cpp` and `metric_pitch.cpp` are hashed as whole files, so an unrelated metric edit in them also trips the freeze. This is conservative and acceptable. Each such edit needs a deviation entry.
+- Not verified here: test execution. The gate is the backstop.
