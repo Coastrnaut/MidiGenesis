@@ -63,6 +63,12 @@ docs/cli/README.md
 
 `ctest --preset windows-msvc-release -R "^(core\.ws_event_ids_per_run|cli\.r6_studio_pinned_rerun|cli\.r6_song_create_resume_pinned)$"`
 
+## Known issues
+
+- Analyze U1: FR-008 (store read error) has no planted test; the CLI cannot inject a store fault. Covered by the code
+  path returning the reader's error before the service opens.
+- Analyze E1: dry runs persist nothing, so they cannot collide; not tested separately.
+
 ## Complexity Tracking
 
 None.
