@@ -9,6 +9,23 @@
 **Input**: MG-744 (R6-246), theme T31 (Recorded LLM plans); Spec Kit prompts docs/lab/round6/prompts.md#r6-246.
 Predecessors MG-644, MG-651, MG-652 (all pass).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Merge or cherry-pick? → A: Merge, so 4effd7d0 itself becomes an ancestor that R6-230 can check with
+  `git merge-base --is-ancestor`. Applied: 4effd7d0 was already merged into main by 1fe09d72 before this feature
+  started, so the branch already contains it; a further merge is a no-op and none is made (FR-001, Edge Cases).
+- Q: What is recorded for the tempo branch? → A (prompt): `excluded`, because e0ccb5c0 is a red phase. Applied
+  (reversible lead decision, documented divergence): the premise no longer holds; the tempo branch's implementation
+  68d69280 was merged into main with the key branch by 1fe09d72 on 2026-12-03 and its tests run in the suite, so
+  recording `excluded` would be false. The record states `merged` with merge commit 1fe09d72 and names e0ccb5c0 and
+  68d69280 as the commits checked; R6-230 accepts `merged` or `excluded` (FR-003).
+- Q: How are conflicts with main resolved? → A: In favour of main's later changes plus the branch's key reading; the
+  named tests and the prompt and benchmark suites are rerun. Applied: no conflict exists (already merged).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The evidence build reads the stated key of every tuning prompt (Priority: P1)
