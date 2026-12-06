@@ -358,6 +358,15 @@ mg_apply_flags(r6_transform_suite_check)
 add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
 set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
+# MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
+# compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
+# Standard MIDI File and runs the tampering cases (Qt-free; Release suite; governance.* is excluded from core presets).
+mg_test_program(mg_core_tests r6_fault_set_check core_standalone/r6_fault_set_check.cpp)
+target_link_libraries(r6_fault_set_check PRIVATE mg_core)
+mg_apply_flags(r6_fault_set_check)
+add_test(NAME governance.r6_fault_set_manifest COMMAND mg_core_tests r6_fault_set_check "${MG_FIXTURE_DIR}"
+         "${PROJECT_SOURCE_DIR}/tests/r6/faults")
+set_tests_properties(governance.r6_fault_set_manifest PROPERTIES PASS_REGULAR_EXPRESSION "r6_fault_set_check: OK")
 # MG-680 (R6-016): development detector: typed motif occurrences (exact, reharmonised, transposed, augmented, diminished,
 # varied, re_rhythmed, fragmented) on hand-built songs and every top-voice planting of the MG-675 golden planted set found
 # by type at its labelled place; negative control and determinism (Qt-free; every preset incl. core-only).
@@ -382,6 +391,29 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-690 (R6-068): studio branch, revision and history commands on in-memory workspaces: equality with the studio's own
+# merge, promotion and restore paths on deterministic fixture copies, explicit promotion, base revision, conflict report,
+# refusals that write nothing (Qt-free; every preset incl. core-only).
+mg_test_program(mg_core_tests r6_studio_branch_check cli/studio/branch/studio_branch_core_check.cpp)
+target_link_libraries(r6_studio_branch_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_branch_check)
+add_test(NAME core.r6_studio_branch COMMAND mg_core_tests r6_studio_branch_check)
+set_tests_properties(core.r6_studio_branch PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_branch_check: OK" TIMEOUT 300)
+# MG-686 (R6-066): studio plan show|lint|diff|apply on in-memory fixtures: checks before any commit, located diagnostics,
+# exit 4/5 refusals that write nothing, base revision, compile guard (--replace), locks, dry run (Qt-free; every preset).
+mg_test_program(mg_core_tests r6_studio_plan_apply_check cli/studio/plan/studio_plan_core_check.cpp)
+target_link_libraries(r6_studio_plan_apply_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_plan_apply_check)
+add_test(NAME core.r6_studio_plan_apply COMMAND mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(core.r6_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_plan_apply_check: OK" TIMEOUT 300)
+# MG-689 (R6-067) core.r6_studio_edit_ops / core.r6_studio_locks: `studio edit apply` (piano-roll edit rules, one version,
+# lock and stale refusals, equality with the studio edit path) and `studio lock add|remove|list` on MemoryWorkspaceStore.
+mg_test_program(mg_core_tests r6_studio_edit_check cli/studio/edit/studio_edit_core_check.cpp)
+target_link_libraries(r6_studio_edit_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_edit_check)
+add_test(NAME core.r6_studio_edit_ops COMMAND mg_core_tests r6_studio_edit_check ops "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
+add_test(NAME core.r6_studio_locks COMMAND mg_core_tests r6_studio_edit_check locks "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
+set_tests_properties(core.r6_studio_edit_ops core.r6_studio_locks PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_edit_check: OK" TIMEOUT 300)
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
 # examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)

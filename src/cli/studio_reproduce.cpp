@@ -1,0 +1,271 @@
+// MG-670 (R6-009): `studio reproduce` (studio family mg.studio.cli/1). Re-realises a recorded MGL plan through the
+// deterministic path of `midigenesis mgl compile --out` (mgl::replayPlan: load, compile with the seed, SMF version 3)
+// and compares the replayed SMF with what was recorded: a recorded SMF file (per MTrk chunk) and/or its sha256. Without
+// --mgl it replays the attached plan of the song's head (or --revision) with the seed stored with its compile and
+// compares against the SMF of the stored music, labelling the recorded build against this one (R6-003 provenance).
+// The verdict is result.outcome (reproduced | not_reproduced | not_compared, exit 0). Read only, offline, Qt-free.
+// Contract: specs/670-mg-670-plan-replay-and-reproduce-for-mgl-songs/contracts/replay.md.
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "studio_core.h"
+
+#include "midigenesis/core/build_provenance.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/exit_codes.h"
+#include "midigenesis/mgl/replay.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/revision_provenance.h"
+
+namespace mg::studio {
+
+namespace {
+
+constexpr std::size_t kMaxPlanFileBytes = 1024u * 1024u;          // 1 MiB, as `plan` commands
+constexpr std::size_t kMaxRecordedBytes = 64u * 1024u * 1024u;   // a recorded SMF
+
+Json schemaOf(const std::string& text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+std::string fileName(const std::string& path) { return pathToUtf8(pathFromUtf8(path).filename()); }
+
+bool isSha256(const std::string& s) {
+    if (s.size() != 64) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
+    return true;
+}
+
+std::string lower(std::string s) {
+    for (char& c : s)
+        if (c >= 'A' && c <= 'F') c = static_cast<char>(c - 'A' + 'a');
+    return s;
+}
+
+const char* severityText(mgl::Severity s) {
+    switch (s) {
+        case mgl::Severity::Error: return "error";
+        case mgl::Severity::Warning: return "warning";
+        case mgl::Severity::Note: return "note";
+    }
+    return "error";
+}
+
+Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
+    Json a = Json::array();
+    for (const auto& d : ds) {
+        Json j = Json::object();
+        j["code"] = d.code;
+        j["severity"] = std::string(severityText(d.severity));
+        j["line"] = Json(static_cast<std::int64_t>(d.location.line));
+        j["column"] = Json(static_cast<std::int64_t>(d.location.column));
+        j["path"] = d.path;
+        j["message"] = d.message;
+        j["hint"] = d.hint;
+        a.push(j);
+    }
+    return a;
+}
+
+Json tracksJson(const std::vector<mgl::ReplayTrack>& ts) {
+    Json a = Json::array();
+    for (const auto& t : ts) {
+        Json j = Json::object();
+        j["index"] = Json(static_cast<std::uint64_t>(t.index));
+        j["name"] = t.name;
+        j["sha256"] = t.sha256;
+        j["bytes"] = Json(static_cast<std::uint64_t>(t.bytes));
+        a.push(j);
+    }
+    return a;
+}
+
+Json mismatchesJson(const std::vector<mgl::TrackMismatch>& ms) {
+    Json a = Json::array();
+    for (const auto& m : ms) {
+        Json j = Json::object();
+        j["index"] = Json(static_cast<std::uint64_t>(m.index));
+        j["name"] = m.name;
+        j["recorded"] = m.recorded;
+        j["replayed"] = m.replayed;
+        j["kind"] = m.kind;
+        a.push(j);
+    }
+    return a;
+}
+
+Json buildJson(const std::string& compiler, const std::string& fpMode, const std::string& buildType, const std::string& engine) {
+    Json j = Json::object();
+    j["compiler"] = compiler;
+    j["fpMode"] = fpMode;
+    j["buildType"] = buildType;
+    j["engineVersion"] = engine;
+    return j;
+}
+
+// What the replay is compared with.
+struct Recorded {
+    std::optional<std::string> expectSha;       // --expect-sha256 (lower case)
+    std::optional<std::vector<std::uint8_t>> smf;  // --recorded FILE.mid, or the stored music's SMF
+    std::string recordedName;                    // file name of --recorded (empty for stored music)
+};
+
+Result<Json> cmdReproduce(Invocation& inv) {
+    const Json& params = inv.params;
+    Recorded rec;
+    if (params["expect_sha256"].isString()) {
+        const std::string h = params["expect_sha256"].asString();
+        if (!isSha256(h)) return Result<Json>::fail("studio.usage.expect_sha256", "--expect-sha256 must be 64 hexadecimal characters");
+        rec.expectSha = lower(h);
+    }
+
+    Json out = Json::object();
+    std::string source;
+    std::uint64_t seed = inv.seed.value_or(1);
+    const BuildProvenance& now = thisBuild();
+    std::string buildMatch = "unknown";
+    Json recordedBuild;
+
+    if (params["mgl"].isString()) {
+        const std::string path = params["mgl"].asString();
+        auto t = readText(path, kMaxPlanFileBytes + 1);
+        if (!t.ok()) return Result<Json>::fail("studio.io.mgl", "cannot read the plan file " + fileName(path));  // name only (FR-010)
+        if (t.value().size() > kMaxPlanFileBytes) return Result<Json>::fail("studio.usage.mgl", "the plan file is larger than 1 MiB");
+        source = std::move(t).take();
+        out["source"] = std::string("file");
+        out["file"] = fileName(path);
+    } else {
+        auto snap = params["revision"].isString() ? inv.service.snapshotAt(params["revision"].asString()) : inv.service.snapshot(inv.branch());
+        if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)
+            return Result<Json>::fail("ws.service.revision", "malformed version id: " + snap.error().message);
+        if (!snap.ok()) return Result<Json>(snap.error());
+        const ws::PlanView v = ws::planViewOf(snap->envelope);
+        if (v.state != ws::PlanState::Attached || v.planText.empty())
+            return Result<Json>::fail("studio.usage.plan", "nothing to replay: give --mgl FILE, or a song whose version holds an attached plan (plan state " +
+                                                               std::string(ws::planStateName(v.state)) + ")");
+        source = v.planText;
+        if (!inv.seed) {
+            const auto& md = snap->envelope.score.metadata;
+            if (auto it = md.find("mgl.seed"); it != md.end()) {
+                std::uint64_t s = 0;
+                bool ok = !it->second.empty() && it->second.size() <= 20;
+                for (char c : it->second) {
+                    ok = ok && c >= '0' && c <= '9';
+                    if (ok) s = s * 10 + static_cast<std::uint64_t>(c - '0');
+                }
+                if (ok) seed = s;
+            }
+        }
+        if (!params["recorded"].isString())
+            rec.smf = midi::writeSmf(midi::compositionToSmf(snap->envelope.score, midi::SmfExportVersion::V3));
+        const ws::RevisionProvenance p = ws::revisionProvenance(snap->revision);
+        recordedBuild = buildJson(p.compiler, p.fpMode, p.buildType, p.engineVersion);
+        buildMatch = mgl::buildMatch(p.compiler, p.fpMode, p.buildType, p.engineVersion, now);
+        out["source"] = std::string("workspace");
+        out["revision"] = snap->revision.id.str();
+    }
+
+    if (params["recorded"].isString()) {
+        const std::string path = params["recorded"].asString();
+        auto t = readText(path, kMaxRecordedBytes + 1);
+        if (!t.ok()) return Result<Json>::fail("studio.io.recorded", "cannot read the recorded SMF " + fileName(path));
+        if (t.value().size() > kMaxRecordedBytes) return Result<Json>::fail("studio.io.recorded", "the recorded SMF is larger than 64 MiB");
+        std::vector<std::uint8_t> bytes(t.value().begin(), t.value().end());
+        if (mgl::smfTrackHashes(bytes).empty())
+            return Result<Json>::fail("studio.parse.recorded", "the recorded file " + fileName(path) + " is not a Standard MIDI File");
+        rec.smf = std::move(bytes);
+        rec.recordedName = fileName(path);
+    }
+
+    const mgl::Replay r = mgl::replayPlan(source, seed);
+    if (!r.ok()) {
+        Json report = Json::object();
+        report["plan_sha256"] = r.planSha256;
+        report["seed"] = Json(seed);
+        report["diagnostics"] = diagnosticsJson(r.diagnostics);
+        inv.errorResult = report;
+        const bool parse = mgl::cliExitCode(r.diagnostics) == mgl::CliExit::Parse;
+        return Result<Json>::fail(parse ? "studio.parse.mgl" : "studio.validation.mgl",
+                                  std::string("the plan ") + (parse ? "does not parse" : "did not compile") + " (see result.diagnostics)");
+    }
+
+    out["plan_sha256"] = r.planSha256;
+    out["seed"] = Json(seed);
+    out["smf_sha256"] = r.smfSha256;
+    out["tracks"] = tracksJson(r.tracks);
+    out["build"] = buildJson(now.compiler, now.fpMode, now.buildType, now.engineVersion);
+    if (!recordedBuild.isNull()) out["recorded_build"] = recordedBuild;
+    out["build_match"] = buildMatch;
+
+    Json expected = Json::object();
+    bool compared = false, reproduced = true;
+    std::vector<mgl::TrackMismatch> mismatches;
+    if (rec.expectSha) {
+        expected["sha256"] = *rec.expectSha;
+        compared = true;
+        reproduced = reproduced && *rec.expectSha == r.smfSha256;
+    }
+    if (rec.smf) {
+        const std::string recSha = sha256Hex(*rec.smf);
+        expected["recorded_sha256"] = recSha;
+        expected["recorded"] = rec.recordedName.empty() ? std::string("stored music") : rec.recordedName;
+        compared = true;
+        reproduced = reproduced && recSha == r.smfSha256;
+        mismatches = mgl::compareTracks(mgl::smfTrackHashes(*rec.smf), r.tracks);
+    }
+    out["expected"] = expected;
+    out["outcome"] = std::string(!compared ? "not_compared" : reproduced ? "reproduced" : "not_reproduced");
+    out["mismatches"] = mismatchesJson(mismatches);
+    return out;
+}
+
+}  // namespace
+
+void addReproduceCommand(Registry& r) {
+    const std::string params = R"js({"type": "object", "additionalProperties": false, "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch name or id, default main"},
+        "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "revision id whose attached plan is replayed"},
+        "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the recorded MGL plan file (MGL text or MGL JSON, at most 1 MiB)"},
+        "recorded": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the recorded SMF to compare with, per track"},
+        "expect_sha256": {"type": "string", "minLength": 1, "maxLength": 128, "description": "the recorded SMF sha256 (64 hex)"}}})js";
+    const std::string build = R"js({"type": "object", "required": ["compiler", "fpMode", "buildType", "engineVersion"], "properties": {
+        "compiler": {"type": "string"}, "fpMode": {"type": "string"}, "buildType": {"type": "string"}, "engineVersion": {"type": "string"}}})js";
+    const std::string output = std::string(R"js({"type": "object", "required": ["source", "plan_sha256", "seed", "smf_sha256", "tracks", "build",
+        "build_match", "expected", "outcome", "mismatches"], "properties": {"source": {"type": "string", "enum": ["file", "workspace"]},
+        "file": {"type": "string"}, "revision": {"type": "string"}, "plan_sha256": {"type": "string"}, "seed": {"type": "integer"},
+        "smf_sha256": {"type": "string"}, "tracks": {"type": "array", "items": {"type": "object", "required": ["index", "name", "sha256", "bytes"],
+        "properties": {"index": {"type": "integer"}, "name": {"type": "string"}, "sha256": {"type": "string"}, "bytes": {"type": "integer"}}}},
+        "build": )js") + build + R"js(, "recorded_build": )js" + build +
+                               R"js(, "build_match": {"type": "string", "enum": ["same", "different", "unknown"]},
+        "expected": {"type": "object", "properties": {"sha256": {"type": "string"}, "recorded_sha256": {"type": "string"}, "recorded": {"type": "string"}}},
+        "outcome": {"type": "string", "enum": ["reproduced", "not_reproduced", "not_compared"]},
+        "mismatches": {"type": "array", "items": {"type": "object", "required": ["index", "name", "recorded", "replayed", "kind"],
+        "properties": {"index": {"type": "integer"}, "name": {"type": "string"}, "recorded": {"type": "string"}, "replayed": {"type": "string"},
+        "kind": {"type": "string", "enum": ["differs", "missing", "extra"]}}}}}})js";
+
+    CatalogInfo c;
+    c.params = schemaOf(params);
+    c.output = schemaOf(output);
+    c.outcomes = {"reproduced", "not_reproduced", "not_compared"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "reproduce", "--mgl", "{song}", "--seed", "20261203", "--json"}, 0,
+                   "re-realise a plan file with its seed and print the SMF and per-track sha256 (outcome not_compared)"},
+                  {{"studio", "reproduce", "--mgl", "{song}", "--expect-sha256", "zz", "--json"}, 2,
+                   "an expected sha256 that is not 64 hex characters is a usage error"}};
+    CommandRow row{"reproduce",
+                   "re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid "
+                   "and/or --expect-sha256 per track",
+                   nullptr, false, {0, 1, 2, 3, 4, 5}, cmdReproduce};
+    row.catalog = std::move(c);
+    row.songOptional = true;
+    r.add(std::move(row));
+}
+
+}  // namespace mg::studio

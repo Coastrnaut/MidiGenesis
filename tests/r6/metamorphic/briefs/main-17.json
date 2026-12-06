@@ -1,0 +1,602 @@
+{
+ "brief_id": "main-17",
+ "generator_version": 2,
+ "original": "A deeper house groove: D minor, common time, tempo 120. Make the arrangement 48 bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-17-p01",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "A deeper house groove: D minor, four-four time, 120 BPM. Make the arrangement forty-eight bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 2,
+   "id": "main-17-p02",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "A deeper house groove: D minor, four-four time, tempo 120. Make the arrangement 48 bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 3,
+   "id": "main-17-p03",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. A deeper house groove: D minor, common time, tempo 120. Make the arrangement forty-eight bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 4,
+   "id": "main-17-p04",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. A deeper house groove: D minor, common time, 120 BPM. Make the arrangement forty-eight bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 8,
+   "id": "main-17-p05",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Here is my brief. A deeper house groove: D minor, four-four time, tempo 120. Make the arrangement 48 bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 10,
+   "id": "main-17-p06",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. A deeper house groove: D minor, four-four time, tempo 120. Make the arrangement forty-eight bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 11,
+   "id": "main-17-p07",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "A deeper house groove: D minor, four-four time, 120 BPM. Make the arrangement 48 bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 13,
+   "id": "main-17-p08",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "A deeper house groove: D minor, common time, 120 BPM. Make the arrangement forty-eight bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 15,
+   "id": "main-17-p09",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    }
+   ],
+   "text": "Here is my brief. A deeper house groove: D minor, common time, tempo 120. Make the arrangement 48 bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "draw": 20,
+   "id": "main-17-p10",
+   "targets": {
+    "brief_id": "main-17",
+    "hints": {
+     "genre": "house"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 48
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 1"
+      },
+      {
+       "bars": 8,
+       "name": "Break"
+      },
+      {
+       "bars": 16,
+       "name": "Groove 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 120
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "A deeper house groove: D minor, common time, tempo 120. Make the arrangement forty-eight bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203017,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-17.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-17.md",
+ "source_sha256": "fe43c4c8d5b935c2d11a789a3b57c71c9906c99cdc65d1e161ee802ea04f168c"
+}
