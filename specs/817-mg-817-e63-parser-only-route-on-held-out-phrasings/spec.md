@@ -92,8 +92,8 @@ intervals, the two held-out sources separately, the classified key and tempo mis
 **Acceptance Scenarios**:
 
 1. **Given** matched and deranged values, **When** the analysis runs, **Then** the exact one-sided Wilcoxon p (matched
-   above deranged), the Hodges-Lehmann shift with its bootstrap interval and the Holm-adjusted p within the entry are
-   reported.
+   above deranged), the Hodges-Lehmann shift with its bootstrap interval and the Holm step-down decision within the entry
+   (rejected or not; the runner records raw p only, MG-709) are reported.
 2. **Given** held-out key misses, **When** the analysis runs, **Then** each is classed as `hyphenated_accidental`,
    `bare_tonic`, `mode` or `other`, and each tempo miss on a stated tempo is classed `announced_default` when the arm
    reports the tempo as defaulted, else `other`.
@@ -145,7 +145,9 @@ intervals, the two held-out sources separately, the classified key and tempo mis
   primary rates per held-out source with each source's difference to the tuning rate (two-sided percentile bootstrap
   p, same resampling); key and tempo miss classes; the grammar; the E57 equality check. The Holm family within the
   entry has three members: the derangement Wilcoxon p and the two per-source bootstrap p values; a member that cannot
-  be computed enters with p = 1 and is named.
+  be computed enters with p = 1 and is named. Each member is a  row with an id (E63.derangement,
+  E63.source_committed, E63.source_sealed), its raw p and the step-down decision; no adjusted value is recorded
+  (MG-709).
 - **FR-007**: Evidence under docs/lab/engineering/rounds/round6/results/E-63/: result.md, prompts.json (per prompt and
   set: source, seeds, per-seed verdicts, prompt value, deranged value, miss classes) and derangement.json (the committed
   derangement map); excluded units in attempts.jsonl through the runner.
