@@ -84,6 +84,8 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/experiments/"},
             {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/experiments/"},
             {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/experiments/"},
+            {"tests/r6/mgl/taxonomy/", Kind::Permanent, "",
+             "tests of the MG-739 diagnostic taxonomy command in scripts/experiments/corpus.py"},
             {"tests/r6/stats/", Kind::Permanent, "", "tests of the power calculator in scripts/experiments/stats.py (MG-705)"},
             // MG-776/777/778/779/786 (2026-12-05): tests of the experiment pipeline in scripts/experiments/ (holdout
             // unseal in corpus.py, the E13/E14/E15 analyses and the evidence orchestrator; their shared planted root
