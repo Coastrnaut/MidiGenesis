@@ -11,7 +11,7 @@
 ## Phase 2: Foundational
 
 - [ ] T003 Add `_draw(rng, items)` to scripts/experiments/stats.py and route `bootstrap_ci`, `bootstrap_rank_biserial`, `spearman_bootstrap_ci` through it with the same draw order (bit-identical); add `effect_row(...)` with the eight fields (effect, estimate, interval, level, method, n_units, n_clusters, zeros)
-- [ ] T004 Add `percentile_bootstrap_ci(units, stat)` and `cluster_bootstrap_ci(clusters, stat)` (clusters with replacement, then units inside each drawn cluster, statistic on the flattened units; quantile7; defaults 10,000 resamples, seed 20261203, level 0.95, two-sided equal tails) to scripts/experiments/stats.py
+- [ ] T004 Add `percentile_bootstrap_ci(units, stat)` and `cluster_bootstrap_ci(clusters, stat)` (clusters with replacement, then units inside each drawn cluster, statistic on the flattened units; `_draw` takes no random number for a one-item list so one unit per cluster equals the case-level interval; quantile7; defaults 10,000 resamples, seed 20261203, level 0.95, two-sided equal tails) to scripts/experiments/stats.py
 
 ## Phase 3: User Story 1 - effect rows (P1)
 
