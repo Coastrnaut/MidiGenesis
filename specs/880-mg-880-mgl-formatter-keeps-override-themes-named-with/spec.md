@@ -10,6 +10,14 @@
 
 **Ledger scope**: Formatter prints an IN-section override `THEME` name that is an MGL keyword so the parser reads it back to the same document; every keyword covered; the 21 recorded keyword-theme counterexamples removed; existing formatter goldens byte-identical. Tests: `core.r6_mgl_roundtrip_properties`, `core.r6_mgl_roundtrip_shrink`, `core.r6_mgl_fmt_keyword_theme`.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Should keyword theme names be quoted or escaped in the canonical text? → A: No; the grammar already reads a keyword token where a theme name is expected, so the bare keyword is printed and the grammar and MGL version stay unchanged (FR-001, FR-003; lead default, reversible).
+- Q: Does the fix also open override ENGINE, PARAM names and FOLLOW HARMONY targets to keywords? → A: No; those positions read only identifiers, so they keep refusing with `mgl.fmt.unrepresentable` and the test checks one of them (FR-006, Edge Cases).
+- Q: How is recorded-product.json updated? → A: By the suite's own `--write` mode after the fix, never by hand (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan whose override names a keyword theme formats and round-trips (Priority: P1)
