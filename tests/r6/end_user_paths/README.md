@@ -5,8 +5,8 @@ check only; no product change. Every check here is judged by its exit code (no p
 
 | File | Test | What it holds |
 |---|---|---|
-| expect_exit.cmake | the nine CLI error-path tests | exact exit code plus the `error:` or `usage:` line |
-| exit_codes.cmake | cli.r6_exit_codes_exact | all nine cases in one run plus a planted wrong code that must fail |
+| expect_exit.cmake | (included by exit_codes.cmake) | `mg_expect_exit`: exact exit code plus the `error:` or `usage:` line |
+| exit_codes.cmake | the nine CLI error-path tests (`-DCASE=<name>`) and cli.r6_exit_codes_exact (all nine plus a planted wrong code that must fail) | the case table: command, code, message |
 | test_honesty.cmake | governance.r6_test_honesty | every pass-pattern test of the configured suite has a reason in honesty-reasons.json (`mg_repo_check test-honesty`), plus a planted unlisted test |
 | honesty-reasons.json | governance.r6_test_honesty | why each pass-pattern test may ignore its exit code, by program key or test-name pattern |
 | test_end_user_failure_paths.cpp | gui.r6_end_user_failure_paths | approve then Edit > Undo in the window (W7-20); AI Vary from the window opens the preview only (W7-44) |
