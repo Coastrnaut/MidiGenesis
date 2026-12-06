@@ -41,6 +41,9 @@ const std::regex kBadRe("^\\s*\\d+/\\d+\\s+Test\\s+#\\d+:.*(?:\\*\\*\\*|\\bNot R
                         std::regex::ECMAScript | std::regex::icase);
 const std::regex kRetryRe("^\\s*Test\\s+#(\\d+):\\s+(\\S+)\\s+\\.*\\**\\s*(.+?)\\s+[\\d.]+\\s+sec\\s*$");
 const std::regex kCountedBadRe("^\\s*\\d+/\\d+\\s+Test\\s+#(\\d+):.*\\*\\*\\*");
+// A counted failure whose ctest message wraps (a PASS_REGULAR_EXPRESSION ending in a newline prints
+// "Regex=[...\n] 11.39 sec"), so its time is on a later line: still a counted result line (lead fix 2026-12-05).
+const std::regex kWrappedBadRe("^\\s*\\d+/\\d+\\s+Test\\s+#(\\d+):\\s+(\\S+)\\s+\\.*\\*\\*\\*(\\w+)");
 // `gh run view --log` line prefix "<job>\t<step>\t<UTC time> " (optionally with a BOM before the time).
 const std::regex kGhLogPrefix("^[^\\t\\n]+\\t[^\\t\\n]+\\t(?:\\xEF\\xBB\\xBF)?\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z ?");
 const char* kCiWorkflow = "windows-ci";
@@ -147,6 +150,9 @@ LogResult parseTestLog(const std::string& text) {
     for (const auto& ln : splitLines(text)) {
         if (std::regex_search(ln, m, kResultRe)) {
             setResult(out.results, m[2].str(), py::strip(m[3].str()));
+            numbers[m[2].str()] = m[1].str();
+        } else if (std::regex_search(ln, m, kWrappedBadRe)) {
+            setResult(out.results, m[2].str(), m[3].str());
             numbers[m[2].str()] = m[1].str();
         } else if (std::regex_search(ln, m, kRetryRe)) {
             retries[m[1].str()] = {m[2].str(), py::strip(m[3].str())};
