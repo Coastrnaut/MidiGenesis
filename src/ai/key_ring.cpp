@@ -70,8 +70,7 @@ Status validateKeyLabel(std::string_view label) {
 
 Result<std::string> validateKeySecret(std::string_view raw) {
     std::size_t b = 0, e = raw.size();
-    auto ws = [](char c) { return c == ' ' || c == '	' || c == '' || c == '
-' || c == '' || c == ''; };
+    auto ws = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v'; };
     while (b < e && ws(raw[b])) ++b;
     while (e > b && ws(raw[e - 1])) --e;
     const std::string_view key = raw.substr(b, e - b);

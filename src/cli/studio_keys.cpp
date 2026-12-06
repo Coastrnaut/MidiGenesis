@@ -240,15 +240,15 @@ CommandRow row(std::string name, std::string summary, std::vector<int> codes, Ha
 }
 
 constexpr const char* kLabelArgs =
-    R"("args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 32},
-        "description": "the key label (1-32 characters A-Z a-z 0-9 . _ -, not starting with sk-)"})";
+    R"J("args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 32},
+        "description": "the key label (1-32 characters A-Z a-z 0-9 . _ -, not starting with sk-)"})J";
 constexpr const char* kLedgerProp =
-    R"("ledger": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "key-ring ledger file (default: the studio ledger)"})";
+    R"J("ledger": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "key-ring ledger file (default: the studio ledger)"})J";
 
 std::string obj(std::initializer_list<const char*> props, const char* required) {
-    std::string s = R"({"type": "object", "additionalProperties": false, )";
-    if (required) s += std::string(R"("required": )") + required + ", ";
-    s += R"("properties": {)";
+    std::string s = R"J({"type": "object", "additionalProperties": false, )J";
+    if (required) s += std::string(R"J("required": )J") + required + ", ";
+    s += R"J("properties": {)J";
     bool first = true;
     for (const char* p : props) {
         s += (first ? "" : ", ") + std::string(p);
@@ -263,22 +263,22 @@ void addKeysCommands(Registry& r) {
     static const std::string listParams = obj({kLedgerProp}, nullptr);
     static const std::string addParams = obj(
         {kLabelArgs,
-         R"("key_from": {"type": "string", "enum": ["stdin", "clipboard"], "description": "where the key is read from; never the command line"})",
-         R"("cap_usd": {"type": "number", "description": "per-key cap in US dollars (default 200; more only with owner_override)"})",
-         R"("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})", kLedgerProp},
-        R"(["args", "key_from"])");
-    static const std::string removeParams = obj({kLabelArgs, kLedgerProp}, R"(["args"])");
+         R"J("key_from": {"type": "string", "enum": ["stdin", "clipboard"], "description": "where the key is read from; never the command line"})J",
+         R"J("cap_usd": {"type": "number", "description": "per-key cap in US dollars (default 200; more only with owner_override)"})J",
+         R"J("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})J", kLedgerProp},
+        R"J(["args", "key_from"])J");
+    static const std::string removeParams = obj({kLabelArgs, kLedgerProp}, R"J(["args"])J");
     static const std::string capsParams = obj(
-        {kLabelArgs, R"("cap_usd": {"type": "number", "description": "new per-key cap in US dollars"})",
-         R"("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})",
-         R"("clear_exhausted": {"type": "boolean", "description": "clear the credit-exhausted mark of the key (a person action)"})",
-         R"("combined_usd": {"type": "number", "description": "always refused: the combined cap is fixed"})", kLedgerProp},
+        {kLabelArgs, R"J("cap_usd": {"type": "number", "description": "new per-key cap in US dollars"})J",
+         R"J("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})J",
+         R"J("clear_exhausted": {"type": "boolean", "description": "clear the credit-exhausted mark of the key (a person action)"})J",
+         R"J("combined_usd": {"type": "number", "description": "always refused: the combined cap is fixed"})J", kLedgerProp},
         nullptr);  // no required parameter: --combined-usd is refused before the label is checked
     const std::vector<int> readCodes = {0, 1, 2, 3, 4, 7};
     const std::vector<int> writeCodes = {0, 1, 2, 3, 4, 5, 7};
     r.add(row("keys list", "the Claude key ring: labels, caps, spend, the active key and the rollover log (never key text)", readCodes, cmdKeysList,
               info(listParams.c_str(),
-                   R"({"type": "object", "required": ["keys", "active", "combined_cap_usd", "combined_spent_usd", "combined_reserved_usd",
+                   R"J({"type": "object", "required": ["keys", "active", "combined_cap_usd", "combined_spent_usd", "combined_reserved_usd",
                        "combined_remaining_usd", "rollovers"], "properties": {
                        "keys": {"type": "array", "items": {"type": "object", "required": ["label", "active", "cap_usd", "spent_usd", "reserved_usd",
                            "remaining_usd", "exhausted", "removed", "credential_present"], "properties": {"label": {"type": "string"},
@@ -287,13 +287,13 @@ void addKeysCommands(Registry& r) {
                            "removed": {"type": "boolean"}, "credential_present": {"type": "boolean"}}}},
                        "active": {"type": "string"}, "combined_cap_usd": {"type": "number"}, "combined_spent_usd": {"type": "number"},
                        "combined_reserved_usd": {"type": "number"}, "combined_remaining_usd": {"type": "number"},
-                       "rollovers": {"type": "array", "items": {"type": "object"}}}})",
+                       "rollovers": {"type": "array", "items": {"type": "object"}}}})J",
                    "read", {{{"studio", "keys", "list", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 0, "an empty ring in a new ledger"}})));
     r.add(row("keys add", "add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line",
               writeCodes, cmdKeysAdd,
               info(addParams.c_str(),
-                   R"({"type": "object", "required": ["label", "cap_usd", "active", "stored"], "properties": {"label": {"type": "string"},
-                       "cap_usd": {"type": "number"}, "active": {"type": "string"}, "stored": {"type": "boolean"}}})",
+                   R"J({"type": "object", "required": ["label", "cap_usd", "active", "stored"], "properties": {"label": {"type": "string"},
+                       "cap_usd": {"type": "number"}, "active": {"type": "string"}, "stored": {"type": "boolean"}}})J",
                    "write",
                    {{{"studio", "keys", "add", "sk-pasted", "--key-from", "stdin", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 5,
                      "a label that looks like a key is refused with keyring.bad_label"},
@@ -302,16 +302,16 @@ void addKeysCommands(Registry& r) {
     r.add(row("keys remove", "remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active",
               writeCodes, cmdKeysRemove,
               info(removeParams.c_str(),
-                   R"({"type": "object", "required": ["label", "removed", "active"], "properties": {"label": {"type": "string"},
-                       "removed": {"type": "boolean"}, "active": {"type": "string"}}})",
+                   R"J({"type": "object", "required": ["label", "removed", "active"], "properties": {"label": {"type": "string"},
+                       "removed": {"type": "boolean"}, "active": {"type": "string"}}})J",
                    "write",
                    {{{"studio", "keys", "remove", "nosuch", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 7,
                      "an unknown label is refused with keyring.unknown_label"}})));
     r.add(row("keys caps", "set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed",
               writeCodes, cmdKeysCaps,
               info(capsParams.c_str(),
-                   R"({"type": "object", "required": ["label", "cap_usd", "exhausted"], "properties": {"label": {"type": "string"},
-                       "cap_usd": {"type": "number"}, "exhausted": {"type": "boolean"}}})",
+                   R"J({"type": "object", "required": ["label", "cap_usd", "exhausted"], "properties": {"label": {"type": "string"},
+                       "cap_usd": {"type": "number"}, "exhausted": {"type": "boolean"}}})J",
                    "write",
                    {{{"studio", "keys", "caps", "k1", "--combined-usd", "600", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 7,
                      "the combined cap is never changed: studio.keys.combined_cap_fixed"}})));

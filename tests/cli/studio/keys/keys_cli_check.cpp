@@ -181,7 +181,7 @@ const Json* keyOf(const Json& list, const std::string& label) {
     return nullptr;
 }
 
-bool near(double a, double b) { return a - b < 1e-7 && b - a < 1e-7; }
+bool approx(double a, double b) { return a - b < 1e-7 && b - a < 1e-7; }
 
 // ---------------- transcript ----------------
 std::vector<std::string> g_transcript;
@@ -267,7 +267,7 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
 
     // 1. add k1 from standard input.
     Proc p = runWs({"studio", "keys", "add", "k1", "--key-from", "stdin", "--json"}, fakeKey() + "\n");
-    EXPECT(p.exit == 0 && p.env["result"]["label"].asString() == "k1" && near(p.env["result"]["cap_usd"].asDouble(), 200.0) &&
+    EXPECT(p.exit == 0 && p.env["result"]["label"].asString() == "k1" && approx(p.env["result"]["cap_usd"].asDouble(), 200.0) &&
                p.env["result"]["active"].asString() == "k1",
            "1: add k1 exits 0 with cap 200 USD and active k1");
     EXPECT(credentialExists("k1"), "1: the k1 credential is in secure storage under the scratch target");
@@ -283,23 +283,23 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
                    (*k)["credential_present"].asBool(),
                std::string("2: list fields of ") + l);
     }
-    EXPECT(near(p.env["result"]["combined_cap_usd"].asDouble(), 491.711733) && p.env["result"]["combined_spent_usd"].isNumber() &&
+    EXPECT(approx(p.env["result"]["combined_cap_usd"].asDouble(), 491.711733) && p.env["result"]["combined_spent_usd"].isNumber() &&
                p.env["result"]["combined_remaining_usd"].isNumber() && p.env["result"]["rollovers"].isArray(),
            "2: combined cap 491.711733 USD, combined spent/remaining and the rollover log");
     // 3. caps.
     p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "50", "--json"});
-    EXPECT(p.exit == 0 && near(p.env["result"]["cap_usd"].asDouble(), 50.0), "3: cap 50 USD");
+    EXPECT(p.exit == 0 && approx(p.env["result"]["cap_usd"].asDouble(), 50.0), "3: cap 50 USD");
     p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "250", "--json"});
     EXPECT(p.exit == 7 && p.code() == "keyring.cap_above_default", "3: 250 USD without --owner-override exits 7");
-    EXPECT(near((*keyOf(list().env["result"], "k1"))["cap_usd"].asDouble(), 50.0), "3: the refused cap changed nothing");
+    EXPECT(approx((*keyOf(list().env["result"], "k1"))["cap_usd"].asDouble(), 50.0), "3: the refused cap changed nothing");
     p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "250", "--owner-override", "--json"});
-    EXPECT(p.exit == 0 && near(p.env["result"]["cap_usd"].asDouble(), 250.0), "3: 250 USD with --owner-override exits 0");
+    EXPECT(p.exit == 0 && approx(p.env["result"]["cap_usd"].asDouble(), 250.0), "3: 250 USD with --owner-override exits 0");
     p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "0", "--json"});
     EXPECT(p.exit == 5, "3: a cap of 0 exits 5");
     // 4. combined cap fixed.
     p = runWs({"studio", "keys", "caps", "--combined-usd", "600", "--json"});
     EXPECT(p.exit == 7 && p.code() == "studio.keys.combined_cap_fixed", "4: --combined-usd exits 7");
-    EXPECT(near(list().env["result"]["combined_cap_usd"].asDouble(), 491.711733), "4: the combined cap stays 491.711733 USD");
+    EXPECT(approx(list().env["result"]["combined_cap_usd"].asDouble(), 491.711733), "4: the combined cap stays 491.711733 USD");
     // 5. remove k2 with spend.
     {
         auto l = ai::loadKeyRingLedger(ledger);
@@ -316,7 +316,7 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
     p = list();
     {
         const Json* k2 = keyOf(p.env["result"], "k2");
-        EXPECT(k2 && (*k2)["removed"].asBool() && near((*k2)["spent_usd"].asDouble(), 1.234567) && !(*k2)["credential_present"].asBool(),
+        EXPECT(k2 && (*k2)["removed"].asBool() && approx((*k2)["spent_usd"].asDouble(), 1.234567) && !(*k2)["credential_present"].asBool(),
                "5: k2 listed as removed with its spend");
         EXPECT(p.env["result"]["combined_spent_usd"].asDouble() >= 1.234567 - 1e-7, "5: k2 spend counts in the combined spend");
     }
