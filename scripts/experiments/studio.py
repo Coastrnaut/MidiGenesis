@@ -29,8 +29,8 @@ REPO = Path(__file__).resolve().parents[2]
 EXIT = {"ok": 0, "internal": 1, "usage": 2, "io": 3, "validation": 5, "refused": 7}
 
 # Every child the wrapper starts comes from this table. Placeholders in braces are filled per call; a list value is
-# spliced in. Recorded argv keep the anchors {root}, {sessions}, {scratch}, {bin} and {python} (no home paths).
-RUNNER = "{root}/scripts/experiments/run_experiment.py"
+# spliced in. Recorded argv keep the anchors {root}, {repo}, {sessions}, {scratch}, {bin} and {python} (no home paths).
+RUNNER = "{repo}/scripts/experiments/run_experiment.py"  # this repository's runner; --root may name a planted root
 TEMPLATES = {
     "catalog": ["{bin}/{program}", "studio", "--help", "--json"],
     "version": ["{bin}/{program}", "--version", "--json"],
@@ -124,7 +124,7 @@ class Session:
         return self.transcript.is_file()
 
     def anchors(self, bin_dir=None):
-        a = [("{scratch}", self.scratch), ("{sessions}", self.sessions), ("{root}", self.root)]
+        a = [("{scratch}", self.scratch), ("{sessions}", self.sessions), ("{root}", self.root), ("{repo}", REPO)]
         b = bin_dir or self.local.get("bin")
         if b:
             a.insert(1, ("{bin}", Path(b).resolve()))
@@ -188,7 +188,7 @@ def fill(template_id, values):
         if part in ("{words}", "{options}", "{build}"):
             argv += values[part[1:-1]]
             continue
-        for key, val in values.items():
+        for key, val in dict(values, repo=str(REPO)).items():
             if isinstance(val, str):
                 part = part.replace("{" + key + "}", val)
         argv.append(part)
@@ -297,25 +297,32 @@ def version_records(session, verb, bin_dir, programs):
     return recs, build
 
 
+def fetch_catalog(s, bin_dir, program):
+    """Run the catalog child and keep the catalog in the session (one catalog per session)."""
+    rec, out = run_child(s, "studio", "catalog", fill("catalog", {"bin": str(bin_dir), "program": exe(program)}), bin_dir)
+    catalog = (json_out(out) or {}).get("result")
+    if not isinstance(catalog, dict):
+        raise OpError("io", "op.io.catalog", "the studio catalog could not be read")
+    s.dir.mkdir(parents=True, exist_ok=True)
+    (s.dir / "catalog.json").write_text(json.dumps(catalog, sort_keys=True), encoding="utf-8")
+    return rec
+
+
 def op_studio(tokens):
     opts, rest = split_op_options(tokens, dict(COMMON, bin="value", program="value", expect="list"))
     s = Session(opts, need=False)
+    if not s.exists() and not opts.get("bin"):
+        raise OpError("usage", "op.usage.missing_bin", "--bin DIR is required for a new session")
+    bin_dir = Path(opts.get("bin") or s.local["bin"]).resolve()
+    program = opts.get("program") or s.local.get("program") or program_for(bin_dir)
+    program_for(bin_dir, program)
     if not s.exists():
-        if not opts.get("bin"):
-            raise OpError("usage", "op.usage.missing_bin", "--bin DIR is required for a new session")
-        bin_dir = Path(opts["bin"]).resolve()
-        program = program_for(bin_dir, opts.get("program"))
-        cat_rec, cat_out = run_child(s, "studio", "catalog", fill("catalog", {"bin": str(bin_dir), "program": exe(program)}),
-                                     bin_dir)
-        catalog = (json_out(cat_out) or {}).get("result")
-        if not isinstance(catalog, dict):
-            raise OpError("io", "op.io.catalog", "the studio catalog could not be read")
+        cat_rec = fetch_catalog(s, bin_dir, program)
         ver_recs, build = version_records(s, "studio", bin_dir, [program])
         s.create({"entry": None, "plan_sha256": None, "build": build}, [cat_rec] + ver_recs,
                  {"bin": str(bin_dir), "program": program, "root": str(s.root)})
-        (s.dir / "catalog.json").write_text(json.dumps(catalog, sort_keys=True), encoding="utf-8")
-    bin_dir = Path(opts.get("bin") or s.local["bin"]).resolve()
-    program = opts.get("program") or s.local.get("program") or program_for(bin_dir)
+    elif not (s.dir / "catalog.json").is_file():  # a planned session's first studio call
+        s.append([fetch_catalog(s, bin_dir, program)])
     catalog = json.loads((s.dir / "catalog.json").read_text(encoding="utf-8"))
     # Validation before any process starts.
     words = []
@@ -335,6 +342,8 @@ def op_studio(tokens):
     if extra_words:
         params.setdefault("args", extra_words)
     validate(entry, params)
+    if not all(re.fullmatch(r"[0-9]+", x) for x in opts.get("expect", [])):
+        raise OpError("usage", "op.usage.expect", "--expect takes an exit code")
     expect = [int(x) for x in opts.get("expect", [])] or [EXIT["ok"]]
     argv = fill("studio", {"bin": str(bin_dir), "program": exe(program), "words": list(entry["words"]) + extra_words,
                            "options": [t for t in rest if t != "--json"]})
@@ -401,6 +410,8 @@ def op_plan(tokens):
     (s.dir / "plan.json").write_bytes(canonical(plan))
     s.create({"entry": entry, "plan_sha256": plan_sha, "build": build}, [rec] + ver_recs,
              {"bin": str(bin_dir), "root": str(s.root), "entry": entry})
+    if rec["exit"] != EXIT["ok"]:  # the dry run itself failed: the plan is recorded but names the failing step
+        return verdict(s, "plan", "step_unexpected_exit", "runner", {"plan": plan, "plan_sha256": plan_sha})
     return {"outcome": "completed", "step": None, "plan": plan, "plan_sha256": plan_sha}
 
 
