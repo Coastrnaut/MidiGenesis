@@ -1,113 +1,88 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Critique fact matcher and support labeller
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-721-741-stats-critique` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: specs/741-mg-741-critique-fact-matcher-and-support-labeller/spec.md (MG-741, R6-210)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A deterministic matcher in mg_core beside the MG-723 splitter
+(`include/midigenesis/orchestration/critique_check_match.h`, `src/orchestration/critique_check_match.cpp`, namespace
+`mg::orch`). `matchCritique(statements, facts)` takes the splitter's `CritiqueStatement` records and a
+`CritiqueFactSet` (metric, located and direction facts, section spans, optional post-change facts) and returns one
+`CritiqueMatch` per statement: label (`supported`, `contradicted`, `unsupported`, `not_checkable`), reason, the fact
+id used, stated and measured values and the locator. `critiqueMatchesJson` serialises canonically;
+`critiqueFactSetFromJson` reads one song entry of the MG-701 facts.json shape. One Qt-free test program
+`tests/r6/critique/matcher/matcher_check.cpp`, registered as `core.r6_critique_match` in tests/core/CMakeLists.txt:
+planted cases of every label and reason, the frozen MG-701 set read through its manifest, the "constructed
+contradicted or unsupported labelled supported" failure, byte identity, and comparison with the committed first-run
+report `tests/r6/critique/matcher/validation-report.json`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), CMake presets
+**Primary Dependencies**: mg_core (core/json.h, sha256Hex, analysis/metric_registry.h) and the MG-723 splitter
+(`critique_check.h`)
+**Storage**: reads tests/r6/critique/validation_set/ (manifest, statements.jsonl, facts.json); writes the report to the
+build tree (`<build>/r6_critique_match/validation-report.json`); the committed copy only with `--write`
+**Testing**: `ctest --preset windows-msvc-release -R "^(core\.r6_critique_match)"` (agents: agent-ninja-release)
+**Target Platform**: Windows x64
+**Project Type**: core library + test
+**Performance Goals**: 600 statements against ~5000 facts in under 1 s
+**Constraints**: Qt-free, offline, no randomness, no tuning after the first scored run
+**Scale/Scope**: ~300 lines matcher, ~350 lines test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | How |
+|-----------|--------|-----|
+| I Native Windows toolchain | PASS | MSVC + CMake, mg_core only |
+| II Offline deterministic | PASS | pure function of statements and facts; canonical JSON; zero connections, 0 USD |
+| III Modular | PASS | orchestration module in mg_core, no Qt (configure-time link check, governance.qt_free_core) |
+| V Test-first | PASS | planted cases written before the matcher; planted manifest mismatch |
+| VI Honest quality | PASS | disagreements listed, not hidden; first-run report kept; support is not musical judgement |
+| VII Provenance | PASS | set read only through its manifest hashes; labels from the separate generator |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/critique_check_match.h   (new)
+src/orchestration/critique_check_match.cpp                  (new; added to mg_core sources)
+tests/r6/critique/matcher/matcher_check.cpp                 (new)
+tests/r6/critique/matcher/validation-report.json            (first scored run, written once with --write)
+tests/r6/critique/matcher/README.md                         (new)
+tests/core/CMakeLists.txt                                   (core.r6_critique_match)
+tests/fixtures/pins-manifest.json                           (class of the new report)
+.gitattributes                                              (report eol=lf)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design decisions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- D1 Labelling order (FR-003): `not_checkable` from the splitter (its reason kept) -> metric not a registry id or
+  alias -> `unsupported/unknown_metric` -> no fact of the needed kind -> `unsupported/no_fact` -> locator differs ->
+  `contradicted/locator` -> direction differs -> `contradicted/direction` -> |stated - measured| > precision + 1e-9 ->
+  `contradicted/number` -> `supported`. Known metric with no number, locator or direction -> `not_checkable/no_claim`.
+- D2 Fact choice: a located statement uses the located fact of the metric; a direction statement (above/below) uses
+  the direction fact; a plain number uses the metric fact. Located statements with a number compare the number with
+  the located fact's value.
+- D3 Locator comparison: section names compare after normalisation (upper case, ordinal names already normalised by
+  the splitter); a bar span matches when it lies within the start and end bars of the fact's section.
+- D4 rises/falls: the facts carry only above/below, so a statement whose only claim is rises or falls has no fact of
+  its kind -> `unsupported/no_fact` (never supported).
+- D5 Advice with an expected value: compared as a number against the post-change fact of the metric when supplied,
+  else `not_checkable/prediction_without_post_facts`.
+- D6 Validation run: statements are split by `splitCritique` from their text (not read from the construction
+  fields), so the test measures splitter plus matcher end to end; the construction label is read only to score.
+- D7 First-run report: per-label agreement, confusion table, disagreement list (id, construction label, matcher label,
+  reason), set hash. Written into the build tree on every run and compared byte for byte with the committed copy;
+  `--write` writes the committed copy and refuses when it already exists (no tuning after the first scored run).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+(filled by analyze)
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
