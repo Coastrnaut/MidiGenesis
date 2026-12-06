@@ -2,10 +2,10 @@
 
 ## Write commands on a folder without a workspace
 `midigenesis_ws compose|album <write verb>|merge|promote|command <DIR> ...`
-- DIR missing or not a directory: stderr `error: ws.cli.not_found: '<DIR>' is not a directory; pass a song workspace
-  directory`, exit 3.
+- DIR missing or not a directory: stderr `error: ws.cli.not_found: '<DIR>' is not a song workspace directory; nothing
+  was created (run create first for a new workspace)`, exit 3.
 - DIR without workspace.sqlite: stderr `error: ws.cli.not_workspace: '<DIR>' holds no song workspace; nothing was
-  created (use create for a new one)`, exit 3.
+  created (run create first for a new workspace)`, exit 3.
 - DIR unchanged afterwards. `--json`: `{"ok": false, "error": {"code", "message"}}` as for every refusal.
 
 ## midi-export
