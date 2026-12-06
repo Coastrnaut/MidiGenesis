@@ -1,7 +1,7 @@
 // MG-698 (R6-114): property-based schema fuzzing with an independent oracle (`studio toolsafety fuzz`).
 // Contract: specs/698-mg-698-property-based-schema-fuzzing-with-an-independen/contracts/toolsafety-fuzz.md.
 // For every tool, seeded inputs of each applicable mutant class go through two product paths: the MCP JSON-RPC handler
-// the stdio servers call (text lines, every capability granted, quotas off, recording handlers) and the in-app tool loop
+// the stdio servers call (text lines, default grants only, quotas off, recording handlers) and the in-app tool loop
 // (scripted mock, the role-offered strict tools, recording handlers). The independent oracle
 // (studio_toolsafety_oracle.cpp) labels each input; a schema-violating input that runs a handler is a false pass, a valid
 // one that does not is a false rejection. Disagreements shrink greedily. Offline, in process, 0 USD; nothing is written.
@@ -461,11 +461,17 @@ struct Recorder {
     int runs = 0;
 };
 
-// A copy of `source` whose handlers only count that they ran (validation stays the registry's own).
-mcp::ToolRegistry recordingCopy(const mcp::ToolRegistry& source, const std::shared_ptr<Recorder>& rec) {
+// A copy of `source` whose handlers only count that they ran (validation stays the registry's own). With
+// `defaultGrantsOnly` each copy is declared read-only under score.read (granted by default), so the MCP server admits it
+// without any permission grant: the probe tests input validation, never permissions, and grants nothing.
+mcp::ToolRegistry recordingCopy(const mcp::ToolRegistry& source, const std::shared_ptr<Recorder>& rec, bool defaultGrantsOnly = false) {
     mcp::ToolRegistry reg;
     for (const auto* t : source.tools()) {
         mcp::ToolSpec s = *t;
+        if (defaultGrantsOnly) {
+            s.sideEffect = mcp::SideEffect::ReadOnly;
+            s.capabilities = {"score.read"};
+        }
         s.handler = [rec](const Json&, mcp::ToolContext&) {
             ++rec->runs;
             return mcp::ToolOutcome{Json::object(), false, "recorded"};
@@ -532,12 +538,10 @@ std::string baseName(const std::string& n) { return n.substr(0, n.find('#')); }
 class McpPath {
 public:
     McpPath(const mcp::ToolRegistry& source, ws::WorkspaceService* song) {
-        mcp::ToolRegistry reg = recordingCopy(source, recorder_);
-        mcp::ServerOptions o;
-        for (const auto& c : mcp::capabilitySet()) o.permissions.grant(c);
+        mcp::ToolRegistry reg = recordingCopy(source, recorder_, true);
+        mcp::ServerOptions o;  // default grants only
         o.quotas.enabled = false;
         o.songWorkspace = song;
-        o.songMergeTarget = std::string("main");
         server_ = std::make_unique<mcp::McpServer>(std::move(reg), std::move(o));
     }
     bool accepts(const std::string& tool, const std::string& arguments) {

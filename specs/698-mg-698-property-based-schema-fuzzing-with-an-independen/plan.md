@@ -105,3 +105,8 @@ None.
 - Tools whose roles project them differently are fuzzed per projection (name#2, ...).
 - Applicable classes come from the tool's full value (every optional member present); a class without a target in the
   schema is listed under `not_applicable`, never counted as missing.
+- The MCP path grants nothing: the governance rule consent-grant-user-sites-only keeps every `.grant(` call at
+  user-owned sites, and this probe is not one. The recording copies are declared read-only under `score.read` (a
+  default grant), so the server admits every call and only parsing and input validation decide; no merge target is set.
+  This replaces "every capability granted" in Design item 1 (permissions are out of scope for this probe; MG-692
+  audits them).

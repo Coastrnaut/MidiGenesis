@@ -75,8 +75,8 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     std::filesystem::create_directories(g_dir.toStdString(), ec);
     const std::string ledger = (g_dir + "/keyring-ledger.json").toStdString();
     auto vault = std::make_shared<FakeVault>();
-    QVERIFY(vault->put("k1", "sk-ant-test-panel-0000000000000001").ok());
-    QVERIFY(vault->put("k2", "sk-ant-test-panel-0000000000000002").ok());
+    QVERIFY(vault->put("k1", "sk-ant-FAKE-panel-0000000000000001").ok());
+    QVERIFY(vault->put("k2", "sk-ant-FAKE-panel-0000000000000002").ok());
     {
         ai::KeyRingLedger l;
         QVERIFY(ai::addKey(l, "k1", 2'000).ok());
@@ -90,7 +90,7 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
         QVERIFY(s.preflight(1'500).ok());  // k1 cannot cover it: rollover k1 -> k2 (key_cap_reached)
         QCOMPARE(s.activeLabel(), std::string("k2"));
     }
-    QString clip = "sk-ant-test-clipboard-secret-0123456789";
+    QString clip = "sk-ant-FAKE-clipboard-secret-0123456789";
     mg::gui::KeysPanel panel(vault, QString::fromStdString(ledger), [&] { return clip; });
     panel.resize(700, 500);
     panel.show();
