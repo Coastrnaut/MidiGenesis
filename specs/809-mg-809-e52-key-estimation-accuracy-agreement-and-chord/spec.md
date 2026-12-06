@@ -88,8 +88,9 @@ interval, and the exact McNemar tests notes_only vs shipped on the contradiction
 
 After MG-769 (evidence build) and MG-721 (validated methods) pass, the lead runs
 `python -I scripts/experiments/run_experiment.py E52` on the evidence build from a clean tree; the result (including
-null or contrary, or not_estimable with its reason) is recorded with its manifest under
-docs/lab/engineering/rounds/round6/results/E-52/. This task stays open in this pre-build.
+null or contrary, or not_estimable with its reason) is recorded under
+docs/lab/engineering/rounds/round6/results/E-52/ (manifest.json, attempts.jsonl, deviations.md, result.json,
+result.md and per-passage.jsonl). This task stays open in this pre-build.
 
 ### Edge Cases
 
@@ -114,9 +115,12 @@ docs/lab/engineering/rounds/round6/results/E-52/. This task stays open in this p
 - **FR-002**: Data MUST be the R6-176 key passages of the test split (6 classes x 3 lengths x 24 cells x 10 variants
   = 4,320) and its contradiction cases, materialised by the frozen fixture generator and checked against the frozen
   group hashes; a mismatch makes the outcome `not_estimable`.
-- **FR-003**: Primary: exact accuracy of notes_only (KK, bass 2.0) on class K1 at 8 bars, Wilson 95% interval,
-  seed-cluster percentile bootstrap interval (10,000 resamples, seed 20261203), raw p of the one-sided exact binomial
-  test against 0.90, and the minimum detectable effect at the achieved n (80% power, one-sided alpha 0.05).
+- **FR-003**: Primary: exact accuracy of notes_only (KK, bass 2.0) on class K1 (the "clear diatonic" class of the
+  fixture contract) at 8 bars (24 keys x 10 variants = 240), Wilson 95% interval, seed-cluster percentile bootstrap
+  interval (a cluster is one variant index, that is 24 passages drawn with the same variant; 10 clusters; 10,000
+  resamples, seed 20261203), raw p of the one-sided exact binomial test against 0.90, and the minimum detectable
+  effect at the achieved n: the smallest accuracy gain over 0.90 detected with 80% power by that test at one-sided
+  alpha 0.05 (accuracy units).
 - **FR-004**: Outcome: `support` when raw p < 0.05 and accuracy > 0.90 (the family has one member, so the family
   adjustment leaves p unchanged; the evidence pack recomputes it); `contrary` when the Wilson upper bound of the
   primary is below 0.90 or the notes_only chord-following Wilson upper bound exceeds 0.10; `null` otherwise;
