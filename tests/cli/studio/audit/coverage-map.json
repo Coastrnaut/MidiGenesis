@@ -155,7 +155,7 @@
     "dialog:RegisterPlannerDialog": "none:registers",
     "dialog:SettingsWindow": "none:settings",
     "dialog:StorageDialog": "none:backup",
-    "dialog:TakeReviewDialog": "studio:proposals show",
+    "dialog:TakeReviewDialog": "none:playback",
     "dialog:TranscriptControlsDialog": "none:transcripts"
   },
   "legacy": {

@@ -21,9 +21,9 @@
 
 **Independent test**: governance.r6_cli_parity, governance.r6_cli_parity_planted
 
-- [ ] T007 [US3] Planted maps in parity_check.cpp modePlanted: `audit-missing` (erase audit_reason from action:actionUndo) and `audit-stale` (set audit_reason on an agreeing seam item) each fail the map check
-- [ ] T008 [US3] Map check in parity_check.cpp modeMap: defect kind `audit` for a disagreement row without a non-empty `audit_reason` and for an `audit_reason` on an agreeing item; report section gains a reason column
-- [ ] T009 [US3] Add `audit_reason` to the 10 kept rows in docs/lab/reference/cli/parity-map.json (research R4)
+- [X] T007 [US3] Planted maps in parity_check.cpp modePlanted: `audit-missing` (erase audit_reason from action:actionUndo) and `audit-stale` (set audit_reason on an agreeing seam item) each fail the map check
+- [X] T008 [US3] Map check in parity_check.cpp modeMap: defect kind `audit` for a disagreement row without a non-empty `audit_reason` and for an `audit_reason` on an agreeing item; report section gains a reason column
+- [X] T009 [US3] Add `audit_reason` to the 10 kept rows in docs/lab/reference/cli/parity-map.json (research R4)
 - [ ] T010 [US3] Correct dialog:TakeReviewDialog in tests/cli/studio/audit/coverage-map.json to none:playback and regenerate docs/lab/reference/cli/studio-action-audit.json and .md (studio_action_audit.cmake MODE=write)
 
 ## Phase 5: User Story 2 - single consent store (P2) PARKED (lead decision, split id MG-893b)
