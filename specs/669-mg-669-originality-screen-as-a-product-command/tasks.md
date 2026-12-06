@@ -16,7 +16,7 @@
 
 ## Phase 3: User Story 1 - studio screen (P1) MVP
 
-- [ ] T006 [US1] Write tests/cli/studio/screen/r6_studio_screen.cmake first: golden result (tests/fixtures/r6_screen/golden_screen.json), hit/clear/threshold 0.9 caller_set, byte-identical ws x2 + studio_core, no directory in output, negative cases exit 2/3/4/5 with ok false, no legacy alias
+- [ ] T006 [US1] Write tests/cli/studio/screen/r6_studio_screen.cmake first: golden result (tests/fixtures/r6_screen/golden_screen.json; input sha256 values replaced by placeholders, real hashes checked separately), hit/clear/threshold 0.9 caller_set, byte-identical ws x2 + studio_core, no directory in output, negative cases exit 2/3/4/5 with ok false, no legacy alias
 - [ ] T007 [US1] Implement src/cli/studio_screen.cpp (handler + catalog record), register in src/cli/studio_core.h, src/cli/studio_commands.cpp, pass `references`/`threshold` in src/cli/studio_core.cpp, add the source to src/CMakeLists.txt
 - [ ] T008 [US1] Regenerate the studio command catalog docs if the catalog tests require it (docs/lab/reference/cli/command-catalog.md)
 

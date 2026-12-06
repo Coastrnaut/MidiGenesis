@@ -127,7 +127,9 @@ Evidence per test: command, exit code, log sha256 and revision in `.autonomy/evi
 
 ## Known issues
 
-- None at plan time.
+- MEDIUM (analyze I1): foundational tasks T003-T005 carry [US3] because the engine report is the US3 deliverable.
+- MEDIUM (analyze E1): FR-012 offline holds by construction (no network code added); no separate task.
+- LOW (analyze E2): the 5 s goal is bounded only by the ctest TIMEOUT.
 
 ## Complexity Tracking
 
