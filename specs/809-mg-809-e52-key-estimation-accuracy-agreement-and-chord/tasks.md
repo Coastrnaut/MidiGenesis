@@ -22,7 +22,7 @@
 
 ## Phase 4: Verification
 
-- [ ] T009 Build Release through the build token and run `ctest --preset agent-ninja-release -R "^(research\.r6_e52|governance\.r6_no_python_tooling)$"`
+- [X] T009 Build Release through the build token and run `ctest --preset agent-ninja-release -R "^(research\.r6_e52|governance\.r6_no_python_tooling)$"`
 - [ ] T010 [US3] RUN OF RECORD (OPEN, pre-build): after MG-769 and MG-721 pass, run `python -I scripts/experiments/run_experiment.py E52 --bin-root <evidence build>` from a clean tree and commit docs/lab/engineering/rounds/round6/results/E-52/ (manifest.json, attempts.jsonl, deviations.md, result.json, result.md, per-passage.jsonl); compare the local exact binomial and kappa with MG-721's validated methods
 
 ## Dependencies
