@@ -26,6 +26,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/orchestration/autonomy_faults.h"
+#include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/autonomy_stop.h"
 
 using namespace autoloop;
@@ -200,6 +201,7 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
     std::sort(scripts.begin(), scripts.end());
     CHECK(scripts.size() == 10);
     std::set<std::string> processCodes;
+    int loggedFaults = 0;  // FR-006: located faults read back from the decision log with their code
     for (const auto& p : scripts) {
         auto j = Json::parse(readFile(p));
         CHECK(j.ok());
@@ -252,6 +254,8 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
                 req.reason = "the person edits the draft during the run";
                 (void)w.song->commit(req, ws::Actor::user());
             };
+        DecisionLog log(w.store, w.ids, mgtest::StepClock{});
+        o.log = &log;
         auto run = w.loop->run(w.session, o);
         std::vector<std::string> got;
         std::map<std::string, int> counts;
@@ -263,6 +267,36 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
                     ++failures;
                 }
             counts = countFaults(run.value(), {});
+            // FR-006: every logged fault carries its taxonomy code, and the per-code counts (located faults plus
+            // classified failure steps) rebuilt from the log records alone equal countFaults over the run.
+            auto records = log.read(w.session);
+            CHECK(records.ok());
+            std::map<std::string, int> fromLog;
+            std::vector<TaxonomyFault> located;
+            for (const auto& st : run.value().steps)
+                if (st.fault.isObject()) {
+                    TaxonomyFault f;
+                    f.code = st.fault["code"].asString();
+                    located.push_back(f);
+                }
+            int stepsLogged = 0;
+            for (const auto& r : records.value()) {
+                if (r.run != run.value().logRun) continue;
+                ++stepsLogged;
+                if (r.step["fault"].isObject()) {
+                    const std::string code = r.step["fault"]["code"].asString();
+                    CHECK(failureCode(code) != nullptr && code != kUnclassifiedCode);
+                    ++fromLog[code];
+                    ++loggedFaults;
+                }
+                LoopStep st;
+                st.kind = r.step["kind"].asString();
+                st.code = r.step["code"].asString();
+                st.reason = r.step["reason"].asString();
+                if (auto f = classifyStep(st)) ++fromLog[f->code];
+            }
+            CHECK(stepsLogged == static_cast<int>(run.value().steps.size()));
+            CHECK(fromLog == countFaults(run.value(), located));
         } else {
             const TaxonomyFault f = classifyError(run.error());
             got.push_back(f.code);
@@ -281,6 +315,8 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
         for (const auto& g : got) processCodes.insert(g);
     }
     CHECK(processCodes.size() == 9);  // SC-002: every process code planted once
+    CHECK(loggedFaults > 0);
+    std::printf("decision log: %d located faults read back with their code\n", loggedFaults);
 
     // counts include located faults: one constructed run with two located faults and one failure step
     {
