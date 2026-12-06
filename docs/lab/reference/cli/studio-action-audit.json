@@ -42,11 +42,11 @@
     },
     {
       "command": "bench run",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E46",
       "program": "studio",
       "span": "studio bench run",
-      "value": "R6-151"
+      "value": "bench run"
     },
     {
       "command": "mgl fuzz",
@@ -1406,6 +1406,12 @@
       "value": "R6-069"
     },
     {
+      "command": "album metrics",
+      "coverage": "planned",
+      "program": "midigenesis_ws",
+      "value": "R6-069"
+    },
+    {
       "command": "album sequence",
       "coverage": "planned",
       "program": "midigenesis_ws",
@@ -1944,6 +1950,12 @@
     {
       "coverage": "mcp",
       "matched": "score.*",
+      "tool": "score.screen",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
       "tool": "score.sections",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
@@ -1988,8 +2000,8 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 12,
-        "studio": 6
+        "planned": 11,
+        "studio": 7
       },
       "ia": {
         "none": 83,
@@ -1998,19 +2010,19 @@
       },
       "legacy": {
         "legacy": 27,
-        "planned": 16,
+        "planned": 17,
         "studio": 8
       },
       "mcp": {
-        "mcp": 62,
+        "mcp": 63,
         "planned": 9,
         "studio": 6
       }
     },
     "experiments": 18,
     "ia": 133,
-    "legacy": 51,
-    "mcp": 77,
+    "legacy": 52,
+    "mcp": 78,
     "unmapped": 0,
     "violations": 0
   }
