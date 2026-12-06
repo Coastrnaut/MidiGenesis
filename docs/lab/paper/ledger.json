@@ -323,7 +323,7 @@
    "status": "blocked",
    "evidence": [],
    "blockers": [
-    "waits for MG-769 (evidence build freeze); MG-871/872 passed. Owner 2026-12-06 chose 'Exploratory, evidence build' and 'Newest Opus, smaller n': plan-first vs one-shot on real Claude (newest Opus; local Qwen alongside at 0 USD) on the evidence build, protocol frozen in docs/lab/paper/v2/deviation-log.md before any call, exploratory (no p, outside the 17-primary Holm family), 40 USD hard stop with announced key rollover"
+    "waits for MG-769 (evidence build freeze); MG-871/872 passed. Owner 2026-12-06 chose 'Exploratory, evidence build' and 'Newest Opus, smaller n': plan-first vs one-shot on real Claude (newest Opus; local Qwen alongside at 0 USD) on the evidence build, protocol frozen in docs/lab/paper/v2/deviation-log.md before any call, exploratory (no p, outside the 17-primary Holm family), 40 USD hard stop with announced key rollover; step 0 of the frozen protocol (engineering lead caution 2026-12-06): dry-run the paid path on the frozen build with the mock provider before the first real call: cap stop at 40 USD, announced key rollover, no silent resend; mock results never count as model evidence; any runner defect found goes to engineering before money is spent"
    ]
   },
   {
