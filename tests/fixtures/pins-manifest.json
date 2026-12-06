@@ -2830,6 +2830,62 @@
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
     },
     {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/attempts.jsonl",
+      "class": "input",
+      "count": 0,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/manifest.json",
+      "class": "input",
+      "count": 0,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/result.json",
+      "class": "input",
+      "count": 0,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/attempts.jsonl",
+      "class": "input",
+      "count": 0,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/manifest.json",
+      "class": "input",
+      "count": 0,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/result.json",
+      "class": "input",
+      "count": 0,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/golden-lineage.json",
+      "class": "behaviour",
+      "count": 0,
+      "property_check": {
+        "test": "governance.r6_lineage_chain",
+        "what": "lineage records written twice from the bundled synthetic run folder are byte-identical and equal the golden; every chain is complete"
+      },
+      "why": "MG-796: PROV-JSON lineage records of the synthetic table list; re-recorded with the test's --write-golden in a commit that states the reason (record layout or fixture change)"
+    },
+    {
+      "path": "tests/r6/pipeline/bundle/golden-manifest.json",
+      "class": "behaviour",
+      "count": 9,
+      "property_check": {
+        "test": "governance.r6_bundle_canonical",
+        "what": "the committed synthetic run folder tests/r6/pipeline/bundle/fixture-run/ is bundled and its content rows and content root equal the golden; two bundles are byte-identical"
+      },
+      "why": "MG-791: content part (per-file sha256 and content root) of the bundle of a committed synthetic run folder; re-recorded with the test's --write-golden in a commit that states the reason (canonical form or fixture change)"
+    },
+    {
       "path": "tests/r6/theory/cli/goldens/main-01.check.json",
       "class": "input",
       "count": 8,
