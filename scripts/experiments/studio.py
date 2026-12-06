@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script directory off sys.path
 import freeze  # noqa: E402,F401  (no Windows error dialogs for this process and its children)
 
-WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740)"
+WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740, dirty MG-888)"
 OUTPUT_SCHEMA = "mg.r6.operator/0"
 TRANSCRIPT_SCHEMA = "mg.r6.operator.transcript/1"
 TRANSCRIPT_SCHEMA_V0 = "mg.r6.operator.transcript/0"  # MG-729 transcripts: no chain
@@ -415,13 +415,23 @@ def verdict(session, verb, outcome, step=None, extra=None):
     return dict(extra or {}, outcome=outcome, step=step)
 
 
+def source_state(commit):
+    """MG-888: the build's source commit as it reports it and its dirty state. A build configured on a tree with
+    uncommitted changes stamps `<sha>-dirty` (kept as is, never normalised away): dirty true; a plain commit: false;
+    `unknown` or missing (no git, not a checkout): commit and dirty state both null, never "clean"."""
+    if not isinstance(commit, str) or commit in ("", "unknown"):
+        return None, None
+    return commit, commit.endswith("-dirty")
+
+
 def version_records(session, verb, bin_dir, programs):
     recs, build = [], {}
     for p in programs:
         rec, out = run_child(session, verb, "version", fill("version", {"bin": str(bin_dir), "program": exe(p)}), bin_dir)
         recs.append(rec)
         doc = json_out(out.strip().splitlines()[-1] if out.strip() else b"") or {}
-        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": doc.get("sourceCommit"),
+        commit, dirty = source_state(doc.get("sourceCommit"))
+        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": commit, "source_dirty": dirty,
                     "build_type": doc.get("buildType"), "compiler": doc.get("compiler"), "preset": preset_for(bin_dir),
                     "binary_sha256_info": file_sha(bin_dir / exe(p))}  # informational: MSVC binaries embed paths
     return recs, build

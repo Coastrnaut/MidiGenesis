@@ -76,7 +76,7 @@ endif()
 mg_tr_copy(base other)
 mg_tr_lines(lines "${D}/other/transcript.jsonl")
 list(GET lines 0 h)
-string(REGEX REPLACE "\"source_commit\":(null|\"[0-9a-f]+\")" "\"source_commit\":\"0000000\"" h2 "${h}")
+string(REGEX REPLACE "\"source_commit\":(null|\"[0-9a-f]+(-dirty)?\")" "\"source_commit\":\"0000000\"" h2 "${h}")  # MG-888: -dirty
 if(h2 STREQUAL h)
     mg_op_fail("the header has no source_commit to plant")
 endif()
