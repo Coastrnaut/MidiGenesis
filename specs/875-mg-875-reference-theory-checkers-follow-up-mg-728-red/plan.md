@@ -72,7 +72,18 @@ pop severity) and as new small functions where the rule is new (dim-to-perfect f
 
 ## Known issues
 
-- (filled by /speckit-analyze)
+/speckit-analyze 2026-12-06: 0 CRITICAL, 0 HIGH; coverage 14/14 FR with at least one task (FR-012 independence is
+procedural: T020 plus the opened-file list of T016). Remaining:
+
+- M1 (MEDIUM): V6 makes a one-onset crossing that lasts a beat a finding, while V6's last sentence keeps
+  `hn.crossing_one_onset` (described as "one inverted quarter") a negative; if a relabelled passage plants a longer
+  note, the text and label disagree. Handled by T012 (text decides, KNOWN_LABEL_DEFECTS[2] plus an adjudication row,
+  handed to the definitions follow-up).
+- M2 (MEDIUM): sep/1 line naming and track index are reading decisions (RD-V2-6), not stated by the definitions; no
+  version 2 fixture has an overlapping track, so only selftest exercises them.
+- L1 (LOW): pre/1 diagnostics format is a reading decision (RD-V2-7); no fixture uses it.
+- L2 (LOW): V7 pop severities do not enter the match key (TD 15), so dev cannot detect a wrong severity; selftest
+  checks it.
 
 ## Complexity Tracking
 
