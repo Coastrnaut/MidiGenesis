@@ -21,6 +21,7 @@
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
 - Q: What is "the R6-002 runner self-test"? → A: A dry run of the runner's own planted census entry E93 (the MG-666 test fixture root, written by tests/r6/runner/plant.py) through `op plan` and `op run`. Lead decision, reversible.
 - Q: How is the catalog read without starting a process for an invalid request? → A: The catalog is fetched once per session (child template `catalog`, recorded like every child) and cached in the session folder; every later request is validated against the cached catalog before any process starts. Lead decision, reversible.
+- Q: How is a session named and created? → A: `--session NAME` (1-64 characters of letters, digits, `.`, `_`, `-`; anything else exits 5 naming `session`). `op plan` and the first `op studio` call create the session; `op plan` on an existing session exits 7; the other verbs need an existing session (exit 3 otherwise). `--sessions DIR` moves the session parent folder (tests); default out/r6-operator under the repository root. Lead decision, reversible.
 - Q: How are the wrapper's tests written? → A: As CMake scripts (`cmake -P`), not Python harnesses (owner C++/CMake-first rule; tests/r6/operator/ is not an allowed Python place). Lead decision, reversible.
 
 ## User Scenarios & Testing *(mandatory)*
