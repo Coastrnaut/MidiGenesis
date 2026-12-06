@@ -1,0 +1,49 @@
+{
+ "cases": [
+  {
+   "args": {
+    "events": 0,
+    "n": 30
+   },
+   "expect": {
+    "upper": 0.1
+   },
+   "name": "zero_in_30"
+  },
+  {
+   "args": {
+    "events": 0,
+    "n": 300
+   },
+   "expect": {
+    "upper": 0.01
+   },
+   "name": "zero_in_300"
+  },
+  {
+   "args": {
+    "events": 2,
+    "n": 30
+   },
+   "expect": {
+    "upper": null
+   },
+   "name": "events_observed"
+  },
+  {
+   "args": {
+    "events": 0,
+    "n": 0
+   },
+   "expect": {
+    "upper": null
+   },
+   "name": "no_units"
+  }
+ ],
+ "function": "rule_of_three",
+ "id": "rule_of_three",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}

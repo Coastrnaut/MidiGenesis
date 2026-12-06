@@ -1,0 +1,93 @@
+{
+ "cases": [
+  {
+   "args": {
+    "rater1": [
+     "a",
+     "a",
+     "b",
+     "b",
+     "c",
+     "a",
+     "b",
+     "c",
+     "a",
+     "b"
+    ],
+    "rater2": [
+     "a",
+     "b",
+     "b",
+     "b",
+     "c",
+     "a",
+     "b",
+     "c",
+     "a",
+     "a"
+    ]
+   },
+   "expect": {
+    "kappa": 0.6875
+   },
+   "name": "raters_0"
+  },
+  {
+   "args": {
+    "rater1": [
+     "y",
+     "y",
+     "y",
+     "y",
+     "n",
+     "n",
+     "n",
+     "n",
+     "y",
+     "y"
+    ],
+    "rater2": [
+     "y",
+     "y",
+     "y",
+     "n",
+     "n",
+     "n",
+     "n",
+     "y",
+     "y",
+     "y"
+    ]
+   },
+   "expect": {
+    "kappa": 0.5833333333333334
+   },
+   "name": "raters_1"
+  },
+  {
+   "args": {
+    "rater1": [
+     "a",
+     "a",
+     "a",
+     "a"
+    ],
+    "rater2": [
+     "a",
+     "a",
+     "a",
+     "a"
+    ]
+   },
+   "expect": {
+    "kappa": null
+   },
+   "name": "one_category"
+  }
+ ],
+ "function": "cohen_kappa",
+ "id": "cohen_kappa",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}

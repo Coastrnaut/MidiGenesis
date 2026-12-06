@@ -73,6 +73,7 @@ tests/r6/theory/fixtures/** -text
 tests/r6/theory/fixtures/**/*.mid binary
 # MG-874 version 2 definitions and fixture set: the manifest and check-v2 pin the exact LF bytes
 docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md text eol=lf
+docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md text eol=lf
 tests/r6/theory/fixtures-v2/** -text
 scripts/experiments/validity.py text eol=lf
 # MG-676 cross-version archive fixture: committed bytes are the reference (SHA-256 in expected.json); expected.json is compared as text
@@ -112,3 +113,10 @@ tests/r6/pipeline/bundle/fixture-run/** -text
 docs/lab/engineering/rounds/round6/contracts/order-profiles.md -text
 # MG-796 synthetic run folder: lineage hashes its canonical content; keep the bytes as committed
 tests/r6/paper/lineage/fixtures/** -text
+# MG-721 statistics validation: reference files, the coverage record and the generated validated-methods file are
+# regenerated and compared byte for byte
+tests/r6/stats/reference/*.json text eol=lf
+tests/r6/stats/cluster_bootstrap_coverage.json text eol=lf
+scripts/experiments/validated_methods.json text eol=lf
+# MG-741 first scored run of the critique matcher: compared byte for byte
+tests/r6/critique/matcher/validation-report.json text eol=lf

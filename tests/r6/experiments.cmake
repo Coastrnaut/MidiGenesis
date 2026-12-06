@@ -158,3 +158,10 @@ set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e60 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e60/test_e60.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e60: OK" TIMEOUT 600)
+
+# MG-808 (R6-179): E51 theory-checker precision, recall and disagreement (scripts/experiments/e51/analysis.py) on a
+# simulated studio CLI over the development split (planted misses, controls, product and reference errors) and a
+# bounded dry run of the real E51 entry on a planted root; offline only, never of record (pre-build: MG-769, MG-721).
+add_test(NAME research.r6_e51 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e51/test_e51.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600)
