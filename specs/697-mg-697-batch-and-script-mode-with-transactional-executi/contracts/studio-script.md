@@ -17,7 +17,7 @@
 
 - Side effect read; exit codes 0 1 2 3 4 5 7.
 - Result: `{outcome: identical|differs, lines, identical, identity_rate, differing: [{line, fields}], build_match}`.
-- Refusals: `studio.replay.pins` 2 (seed/clock differ from the header), `studio.replay.start` 7 (start content hash
+- Refusals: `studio.replay.pins` 2 (seed/clock differ from the header, or the transcript recorded none), `studio.replay.start` 7 (start content hash
   differs), `studio.usage.replay_project` 2 (`--project` without `--dry-run`), `studio.parse.transcript` 4.
 
 ## Schema

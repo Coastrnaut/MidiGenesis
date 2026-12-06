@@ -125,7 +125,11 @@ write transaction.
 
 **Why this priority**: all-or-nothing must hold when the process dies, not only when a line fails (C07-R2).
 
-**Independent Test**: the census itself; it prints its counts and fails on any violation.
+**Independent Test**: the census itself; it prints its counts and fails on any violation. Each authored script has
+5 lines. Per song (seed 20261203 + song number): 1 reference atomic run; 5 atomic runs killed after line 1..5; 2 atomic
+runs killed at 2 seeded statements of the final commit's write transaction; 2 atomic runs with a failing line planted at
+2 seeded positions; 1 per-line run killed after line 3; every killed atomic run is followed by one rerun to
+completion. That is 11 runs plus 7 reruns per song, 432 runs in all, within the 1800 s test timeout.
 
 **Acceptance Scenarios**:
 
@@ -170,12 +174,14 @@ write transaction.
   command, nesting, consent needs) before the first line runs.
 - **FR-003**: Lines MUST run in file order. A params value or base revision of the exact form `{"$ref": "N.path"}` MUST be
   replaced, before the referring line runs, by the value at dotted `path` in line N's response envelope (N from 1, earlier than
-  the current line, and successful); otherwise the line fails with `studio.script.ref` (exit 2).
+  the current line, and successful; the path is dot-separated keys of the envelope, a decimal key indexes an array
+  from 0; only an object with the single key `$ref` is a reference); otherwise the line fails with `studio.script.ref` (exit 2).
 - **FR-004**: Each line MUST get the same parameter validation, base-revision check and handler as the same request
   given to `studio <command>` directly, against the song the run opened.
 - **FR-005**: With `--atomic` the run MUST create a new draft branch from the target head, run every line on the draft,
   and, only when every line succeeded, append exactly one version to the target branch whose content equals the draft
-  head, checked against the target head read at the start (stale: exit 7, nothing written). When any line fails, the
+  head (a version of kind restore made by the existing revision restore operation, reason naming the script sha256),
+  checked against the target head read at the start (stale: exit 7, nothing written). When any line fails, the
   target branch MUST NOT change and the draft branch MUST be kept and named in the result. A script that changed
   nothing commits nothing.
 - **FR-006**: Without `--atomic`, lines MUST run directly on their branches; the run stops at the first failing line
@@ -187,19 +193,29 @@ write transaction.
   sha256 when `--input`, start branch, revision and content hash; seed; clock; flags), one record per executed line
   (line number, command, request as given, resolved request sha256, exit code, error code or null, result sha256,
   branch, revision and content hash after the line, provider labels) and a summary (counts, outcome, draft, committed
-  version or null). It MUST validate against `docs/cli/schema/studio-script.schema.json`.
+  version or null). Provider labels are the `provider.label` (or `provider` string) values a line's result reports;
+  a command that reports none records an empty list. It MUST validate against `docs/cli/schema/studio-script.schema.json`.
 - **FR-009**: The transcript MUST be written like every studio output (refused inside the project, when it exists
   without `--overwrite`, or when its folder is missing; these checks run before the first line), also when a line
-  failed; not written under `--dry-run`.
+  failed; not written under `--dry-run`. A run refused before the first line (pre-checks) executes nothing and writes no
+  transcript; the error envelope is its record.
 - **FR-010**: `studio replay --transcript FILE` MUST re-execute the recorded requests with the recorded flags from the
   recorded start and report per line whether the exit code, result sha256 and content hash are identical, with
   `result.outcome` `identical` or `differs`, the identity rate and the differing lines and fields; a seed or clock other
   than the recorded one is refused (`studio.replay.pins`, exit 2), a different start content hash is refused
-  (`studio.replay.start`, exit 7); a build identity that differs is reported as a warning, never refused.
+  (`studio.replay.start`, exit 7); a transcript recorded without `--seed` or without `--clock` is refused as not
+  replayable (`studio.replay.pins`, exit 2); a build identity that differs is reported as a warning, never refused.
 - **FR-011**: Replay MUST NOT persist anything to a project: with `--project` it requires `--dry-run` (else
   `studio.usage.replay_project`, exit 2).
 - **FR-012**: Offline only: zero outbound connections, no provider contact, no process launches, 0 USD; provider lines
-  are limited to the mock and replay providers once such commands exist.
+  are limited to the mock and replay providers once such commands exist; a script never switches a line to another
+  provider and never resends a line (a failed line stays failed in the transcript; rerunning is the person's new run).
+- **FR-015**: The transcript holds requests, hashes, exit codes, revision ids and the build identity only: no
+  credentials, no prompt or provider transcript text, and no absolute path of the person's machine other than what the
+  person wrote into the script lines themselves.
+- **FR-016**: Evidence: the kill census prints one summary line with its counts and writes its per-run report to
+  `r6_studio_script_kill_census.txt` in the test's build folder; `cli.r6_studio_script` keeps its transcripts in its
+  work folder; the lead copies both to `.autonomy/evidence/MG-697/`.
 - **FR-013**: The studio action audit coverage map, the generated command catalog page and the studio action audit MUST
   list both commands (governance.r6_studio_action_audit, governance.r6_studio_catalog_docs).
 - **FR-014**: The command library stays Qt-free; atomicity reuses the workspace's existing branch and restore operations,
