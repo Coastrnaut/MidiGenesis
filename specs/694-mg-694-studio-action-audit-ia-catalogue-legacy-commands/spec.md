@@ -117,9 +117,10 @@ make a result depend on a legacy path.
   coverage (`studio: <command>`, `planned: R6-NNN`, `none: <reason>` or `unmapped`).
 - **FR-002**: The audit MUST have one row per `midigenesis` command and subcommand and per `midigenesis_ws` command
   outside `studio`, read from the programs' `--help` usage lines, with coverage (`studio: <command>`,
-  `legacy only: <reason>` or `unmapped`).
+  `planned: R6-NNN`, `legacy only: <reason>` or `unmapped`).
 - **FR-003**: The audit MUST have one row per MCP tool of the committed tool catalogue fixture, with coverage
-  (`studio: <command>`, `mcp only: <reason>` or `unmapped`); coverage may be given per tool or per name prefix.
+  (`studio: <command>`, `planned: R6-NNN`, `mcp only: <reason>` or `unmapped`); coverage may be given per tool or per
+  name prefix (the exact name wins).
 - **FR-004**: The audit MUST have one row per (experiment entry, backticked command) pair, classified `studio`,
   `planned: R6-NNN` or `violation`; violations MUST be counted in the summary and listed in the Markdown.
 - **FR-005**: Every studio command named by a coverage or an experiment row MUST exist in the studio command catalog,
