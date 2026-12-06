@@ -25,6 +25,11 @@ Autonomous run: answers are documented lead defaults (reversible).
   seven entries reviewed with the code; adding an entry is a code change with its own MG id (FR-001, Edge Cases).
 - Q: What if no bound kind holds for an engine on the fixture cases? -> A: That engine is not exempted; the agent
   parks it and reports the measured deviation to the lead (an engine fix needs its own decision) (FR-002).
+- Q: ii_guitar_voicing changes its note count and its per-beat voicing under transposition (it picks a fingerable
+  voicing per key), so none of the three kinds holds; is it parked? -> A: No. It gets a fourth checked kind,
+  `voicing`, that states what the engine promises: the same onsets, each onset's duration and velocity as the base,
+  every pitch a chord tone of the moved chord sounding at that onset and inside the fixed instrument range [40, 76]
+  (probe of 2026-12-06, plan research R1) (FR-002).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -81,11 +86,14 @@ planted bound violation is refused.
 
 - **FR-001**: The suite MUST carry a reviewed exemption table with exactly the seven named engines, each with relation
   `transpose_equivariant`, a reason sentence and a bound.
-- **FR-002**: A bound MUST be one of three checked kinds: `velocity` (onsets, durations, count and pitches exactly
+- **FR-002**: A bound MUST be one of four checked kinds: `velocity` (onsets, durations, count and pitches exactly
   equivariant; velocities inside a stated range), `pitch_class` (onsets, durations, velocities and count exact; every
   pitch equal to the moved base pitch modulo 12, within a stated number of octaves), `grid_range` (the same onsets,
   durations and velocities per onset as the base; every pitch inside a stated MIDI range, either fixed or the moved
-  requested range). Each engine gets the tightest kind that holds on the fixture cases.
+  requested range), or `voicing` (the same set of onsets; every note at an onset has that onset's base duration and
+  velocity; every pitch is a chord tone of the moved chord at its onset and inside a stated fixed range; used only
+  where a voicing engine re-picks its chord shape per key). Each engine gets the tightest kind that holds on the
+  fixture cases.
 - **FR-003**: The suite MUST check the bound on every applied case of an exempt engine and report a violation with the
   engine, the shift and the first offending note.
 - **FR-004**: The suite MUST fail on a `transpose_equivariant` `fails` verdict without exemption and on a stale
