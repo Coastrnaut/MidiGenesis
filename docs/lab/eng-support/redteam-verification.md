@@ -152,3 +152,87 @@ MG-808 brief measures the song disagreement set on the unhumanised realisation (
 groove amount 0) with the E17 note-identity check, and reports `input_out_of_scope` counts by cause per song on both
 realisations (short_gap may still fire on unhumanised output if the engines leave articulation gaps under 120 ticks).
 E51's primary (precision and recall on the test split) is unaffected.
+
+## MG-728 (2026-12-05)
+
+Dispositions: specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/redteam-dispositions.md at 109bd6b1 /
+ef04e6f0 (23 rows plus MG-742 M7(b)); fold-in 695fa545, contract 481d4333 and 3e8d0fcf, branch tip d590b92d. Checked
+on the tip: the frozen hashes in the protocol match the two reference files (cba40495..., 331ab55b...), `selftest`
+prints OK (31 worked examples cross-checked, 6 key examples, 17 input defects) and `dev` prints OK (0 mismatches on
+every rule and the 216 not-applicable dicts; key passages kk 165/168, temperley 166/168, reported per class).
+
+Clean-room check against the authoring agent's own tool log (red-team M7; engineering session 36cdff1d, MG-728
+subagent transcript, 171 tool calls):
+
+- v1 is genuine. The reference was written in one Write call at 23:43:14 UTC whose content hashes to `5c445ddc...`, the
+  archived blind v1. The first dev run followed at 23:45:24 with no edit in between. Research re-ran the dev mode of
+  7473a31e on the archived v1 and got the protocol's blind table exactly: 0 mismatches on all nine rules (1,627 passage x
+  rule checks), 48 not-applicable dicts (the `no_upper_pair` convention, row A1), kk 165/168.
+- No forbidden path was opened before the freeze: no read, grep or cat of src/theory, metric_voice, analysis.cpp,
+  tests/oracles, scripts/experiments, eng-support/theory-definitions or out/mg725-redteam. The red-team findings
+  (research out/mg728-redteam) were read at 23:48, after v1 and the first dev run, as the protocol says.
+- The label-exposure record is incomplete (correction needed, see conditions). Before v1 the agent read five full
+  labels, not four: cd.dc-chorale-k03min-0199, contra-fifth-b4-k01min-v0, key-k1-b4-k00maj-v0, we-10a and we-12c (the
+  protocol omits we-12c). After v1 was written and before the first dev run it also printed the we-3a label (v1 was not
+  changed). "It gave no rule outcome" is too strong: the cd.dc label holds one cad.type finding, and we-10a, we-12c and
+  we-3a hold worked-example outcomes (results the definitions text states). The survey printed one evidence object per
+  rule without tick or voices, which matches the protocol. Effect: small. Three of the labels restate the text, and one
+  cadence passage outcome and nine evidence shapes cannot steer 1,627 checks. The blind v1 counts stand as the
+  independence measure.
+- After the hand-back, while moving the reference, the agent listed scripts/experiments, printed its README (which
+  describes validity.py) and grepped `glob(` lines in its Python files (two lines of validity.py, file-globbing only, no
+  rule code). This came after v1 and the dev runs, so it does not touch v1. It still has to go in the protocol, because
+  FR-005 bars that directory.
+
+| finding | sev | engineering | research | commit checked | why |
+|---|---|---|---|---|---|
+| B1 | blocker | fixed | verified | 695fa545, d590b92d | SC-002 and US2-AS5: 247/247 rule and worked-example passages are gated; key and contradiction correctness is reported per class and profile; key.estimate is gated by 12a-12d and the property tests; the dev output on the tip shows this |
+| B2 | blocker | fixed (record needs correction) | verified | 695fa545, transcript | FR-008a and SC-006; the v1 archive hash equals the pre-dev Write; the blind counts were reproduced by research; rows A1, A2, F1-F3, none decided by "matches the label". Label list correction is a condition below |
+| B3 | blocker | fixed | verified | 695fa545 | FR-008: pass = 0 unadjudicated mismatches; `KNOWN_LABEL_DEFECTS` excluded by id, count printed (0 at the freeze); protocol section 8 |
+| B4 | blocker | fixed (label content to MG-874) | verified | 481d4333 | contract "Shared exact-multiset scoring rule" item 4 and "Matching and scoring"; test dev() scores a rule in `expected` by `expected` only; the 12 ids listed in protocol section 8 |
+| B5 | blocker | fixed | verified | 695fa545 | FR-005 both directions and the contract header. The frozen scan only covers the reference files; the product direction is a written rule recorded in the product specs. That is what the finding asked for, since a scan cannot show reads. Product agents' tool logs: see the line below the table |
+| M1 | major | fixed | verified | 695fa545 | FR-003 and RD15 name `no_upper_pair`; reference line 514; the not-applicable value is a dict in the contract and dev() |
+| M2 | major | fixed | verified | d590b92d | `bass_pc()` reads `voices[-1].pitch_at(span.tick)`, never the chord map; RD13; we-10c recorded as a fixture defect for the MG-725 follow-up |
+| M3 | major | fixed | verified | 695fa545 | RD1-RD12 cover the twelve points of the finding; RD13-RD15 added; FR-012 |
+| M4 | major | fixed | verified | d590b92d | `pitch_class_vector()` sums integer ticks; RD14 flat = all equal integers; row F1 |
+| M5 | major | fixed | verified | 695fa545 | `unknown_chord_cases()`: V/V, bVII at a phrase end, a gap, minor v -> i, key null with a chord map |
+| M6 | major | fixed | verified | d590b92d | the contract lists every exit-5 condition of the finding; `main()` returns 5 on InputError, 1 on an internal error; 17 planted defects pass |
+| M7 | major | fixed | verified (with corrections) | 695fa545, transcript | the FORBIDDEN list was widened and importlib replaces sys.path. Research checked the opened-file list against the tool log (above): no forbidden open before the freeze; the label list and the post-freeze move need corrections |
+| M8 | major | fixed | verified | d590b92d | selftest prints 31 worked examples cross-checked with the we-* note lists (bass_pc excluded); the check caught the 11a/11c-11g final-chord typing |
+| M9 | major | fixed | verified | 695fa545 | `synthetic_cases()` (a)-(h); `rank()` split out; mutation checks listed in protocol section 10 |
+| M10 | major | fixed | verified | 695fa545 | FR-011 and protocol section 9: quoted sentence, no C++ read, frozen files kept, v1 pre-registered |
+| m1-m8 | minor | fixed | accepted | 695fa545 | not individually re-verified (minor) |
+| MG-742 M7(b) | major | fixed | verified | 3e8d0fcf | contract "Reference maintenance rule": reference maintainers never edit src/theory/checkers_voice.cpp or other product checkers, and the reverse; every fix gets a new MG id, version bump, set hash and change log; v1 stays pre-registered. This closes MG-742's M7 |
+
+Product agents' tool logs (B5, checked by research): the spec-phase agents of MG-736 (abcbf18b), MG-742 (a7ac7fa8)
+and MG-753 (aeedb674) never read, grepped or printed a file under tests/r6/theory/reference/ or sections 5-8 of the
+protocol; their only mentions of the path are in text they wrote (their specs' independence lines). MG-736's earlier read
+of MG-728's spec.md (RD table) stays covered by the `rd-exposed` ruling above.
+
+"0 mismatches on the dev split" (asked by the PM) is a check, not an accuracy result. The dev labels are the MG-725
+detector's output from the same text (theory-fixtures 1.3), so it shows that two agent-written implementations agree
+on the dev split. The meaningful number is the blind one: v1, written before any dev run, agreed with the detector on
+all 1,627 rule checks; the only differences were the 48 not-applicable dicts, a naming convention. The paper may report
+that sentence descriptively. It is not an E51 number: no dev passage enters E51 (deviation log, E51 note).
+
+Conditions before merge (documentation only; the protocol is not in the frozen hash list):
+
+1. Protocol sections 3 and 4: list the five labels read before v1 (add we-12c) and the we-3a label printed after v1 was
+   written and before the first dev run; replace "it gave no rule outcome" with what was seen (one cadence passage
+   outcome, three worked-example outcomes stated by the text, one evidence shape per rule).
+2. Protocol section 3: add the post-freeze opens during the move (scripts/experiments listing, README, `glob(` lines of
+   its Python files incl. two of validity.py; no rule code), so the opened-file list matches the tool log.
+
+After the move to scripts/experiments/theory_reference/ research rechecks:
+
+- theory_reference.py is byte-identical (cba40495...).
+- The blind-v1 archive is unchanged (5c445ddc...).
+- The diff of test_theory_reference.py touches only path strings and the scan list. Its hash will change because it
+  hard-codes the old path (line 513) and forbids the string `scripts/experiments`, its new home.
+- The scan still bars validity.py, stats.py, `import validity`, `import stats` and every other scripts/experiments
+  path.
+- FR-005, the contract header and the protocol bar product agents from the new directory.
+- The protocol logs the move as a pre-freeze change with old and new hashes.
+
+Result: MG-728 has 0 open blockers or majors. Merge is allowed from research's side once conditions 1 and 2 are in and
+the post-move recheck passes.
