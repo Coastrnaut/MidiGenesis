@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Capture the pre-feature golden outputs of `midigenesis mgl validate --json` for three plans without a fixable diagnostic (a valid R6-004 song, a plan with `mgl.sem.unknown_chord`, a plan with a warning only) into tests/r6/mgl/fixits/golden/ (built before any MG-750 source change)
+- [X] T001 Capture the pre-feature golden outputs of `midigenesis mgl validate --json` for three plans without a fixable diagnostic (a valid R6-004 song, a plan with `mgl.sem.unknown_chord`, a plan with a warning only) into tests/r6/mgl/fixits/golden/ (built before any MG-750 source change)
 
 ## Phase 2: Foundational
 
