@@ -153,6 +153,8 @@ public:
     virtual std::string name() const = 0;
     // Index into `pool` to stage, or -1 to keep `current`; `reason` names the decision.
     virtual int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) = 0;
+    // MG-764: a reason when the selector's settings are invalid; the loop then refuses with orch.auto.loop.options.
+    virtual std::optional<std::string> invalid() const { return std::nullopt; }
 };
 class StopPolicy {
 public:

@@ -275,6 +275,8 @@ std::optional<std::string> validateLoopOptions(const LoopOptions& o) {
     if (o.planText.empty() && !o.provider) return "give a plan source: a frozen plan text or the mock provider";
     if (o.stop)
         if (auto bad = o.stop->invalid()) return "stop rules: " + *bad;
+    if (o.selector)
+        if (auto bad = o.selector->invalid()) return "selector: " + *bad;
     if (!o.planText.empty() && o.provider && !o.providerRepairs)
         return "with a frozen plan the mock provider is used only for repairs (provider repairs)";
     if (o.providerRepairs && !o.provider) return "provider repairs need the mock provider";
