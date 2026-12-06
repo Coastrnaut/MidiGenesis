@@ -25,7 +25,8 @@ Json reportToJson(const VoiceCheckReport& r);                                   
 
 Exactly the definitions section 15 object; `definitions_sha256` = `c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8`;
 `label_source` = `checker`; `evidence.reading` = `definitions` or `metric.voice/1`; `evidence.preprocess` = `none`;
-`evidence.scope` = `convention` | `sourced` for passages declared `pop`; other evidence fields as the
+`evidence.scope` = `convention` | `sourced` for passages declared `pop` (the `convention` class is never a product
+verdict, spec C2); `evidence.reading_d1` = `onset_count` for `vl.voice_crossing` (spec C3); other evidence fields as the
 MG-728 contract's "Evidence per rule" table.
 
 ## Report JSON

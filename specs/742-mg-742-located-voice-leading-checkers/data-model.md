@@ -23,7 +23,8 @@ Consecutive spans with equal roman and pcs are merged before checking (definitio
 
 `ruleId`, `subtype` (optional), `definitionsSha256`, `tracks`, `voices` (upper first), `bar`, `beat` (double), `tick`,
 `severity` (`warning` | `info`), `evidence` (Json; per-rule fields of the MG-728 contract table plus `reading`,
-`preprocess` = `none` and, for `pop` passages, `scope` = `convention` | `sourced`),
+`preprocess` = `none`, for `pop` passages `scope` = `convention` | `sourced`, and for `vl.voice_crossing`
+`reading_d1` = `onset_count`),
 `labelSource` = `checker`.
 
 ## NotApplicable

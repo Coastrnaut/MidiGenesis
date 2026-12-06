@@ -55,3 +55,5 @@
 - [x] CHK026 Are boundary cases specified (exact octave spacing, pitch on a range bound, one-onset crossing, octave shift, crossed pair, rest within the window, one-voice passage, empty passage, other meters)? [Edge Case, Spec §Edge Cases]
 - [x] CHK027 Is the case "no Python interpreter" specified without a silent skip? [Edge Case, Spec §US3 scenario 3]
 - [x] CHK028 Does the spec decide each performed-MIDI and pop-texture point (quantisation, overlaps, voice separation, pop scope, version per finding), specifying it or scoping it out with a reason? [Coverage, Spec §Performed MIDI and pop texture, FR-014]
+- [x] CHK029 Are the research-ruling constraints stated as requirements with their limits named (C1 appoggiatura false-positive class until MG-874, C2 no pad-track verdicts and a separate pop class, C3 D1 onset-count reading named for crossing)? [Constraint, Spec §Constraints and limitations, Plan §Known issues K8]
+- [x] CHK030 Do the Clarification answer Q5, the performed-MIDI table and plan K2 agree on where the scoped-out preprocessing goes (MG-874)? [Consistency, Spec §Clarifications, §Performed MIDI and pop texture, Plan K2]

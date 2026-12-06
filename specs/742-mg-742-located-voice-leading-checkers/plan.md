@@ -144,7 +144,7 @@ includes a private analysis header). Both are declared in the one public header 
   {strict = true, above = 0, lowLimit = 0, highLimit = 127})` gives `parallel-perfect` at index 1 exactly when both
   move in the same direction between equal perfect classes (0 or 7, by |h|); the checker then splits by class (7 ->
   `vl.parallel_fifths`, 0 -> `vl.parallel_octaves_unisons`) and drops octave shifts (both motions multiples of 12).
-- Hidden outer, crossing (D1 runs >= 2 over E(i, j)), spacing (adjacent pairs without the lowest voice, |h| > 12, runs),
+- Hidden outer, crossing (D1 onset-count reading: runs >= 2 over E(i, j); evidence `reading_d1: "onset_count"`), spacing (adjacent pairs without the lowest voice, |h| > 12, runs),
   leading tone and seventh (boundary procedure with merged spans, one-beat window, line ends, inner-voice and
   V4/3 -> I6 exceptions) are implemented directly from sections 5-7 and 9-10.
 - Range: each voice's notes are put in a temporary `Track` and checked with `checkInstrument` against an
@@ -229,13 +229,23 @@ exit code, log sha256, revision), the full Release ctest summary and the core-re
   does not separate pad voices.
 - K2: Performed-MIDI preprocessing (definitions section 16, finding 3, assigned to MG-742 there; MG-725 red-team M10)
   is scoped out with the reason in the spec table: exact ticks, `preprocess: "none"` recorded per finding; quantisation
-  and voice separation go to a follow-up MG id with a new definitions file and fixtures (lead decision, reversible).
+  and voice separation go to MG-874 with a new definitions file and fixtures (research ruling `55902b36`).
 - K3: `voicedPassageFromComposition` treats each pitched track as one voice; a polyphonic track is refused
   (`theory.voice_not_monophonic`) in the definitions reading. Songs are therefore checked in the metric reading; voice
   separation for polyphonic tracks is a follow-up (definitions section 16).
 - K4: The oracle step depends on MG-728 being merged; if the reference script is absent at implement time, the lead is
   told and implement does not start (schedule rule).
 
+- K6: Preamble S5/S7 ask feature agents for the core-release build and tests; CLAUDE.md B6 (owner 2026-12-03) forbids
+  agents to build `windows-msvc-core*`, so T021 leaves the core-release build and tests to the batch gate (the
+  Qt-free rule stays guarded by `governance.qt_free_core` and the configure-time link check). Analyze LOW finding.
+- K7: Analyze MEDIUM finding (accepted): the definitions reading on songs refuses polyphonic tracks, so its song-level
+  use waits for voice separation (K3); songs are covered by the metric reading only.
+- K8: Research ruling on MG-725's deferred majors (research/paper `55902b36`) binds this feature: C1 appoggiatura at
+  tc is a known false-positive class of the leading-tone and seventh rules until MG-874; C2 no spacing, crossing or
+  leading-tone verdicts on polyphonic pad tracks before MG-874 item 2 (pop findings in the separate class
+  `scope: "convention"`); C3 crossing always named with the D1 onset-count reading (`reading_d1: "onset_count"` in
+  crossing evidence). The K2 scope-out is the explicit one the ruling asks for.
 - K5: Owner rule 2026-12-05: after research red-teams this spec (blind), every finding gets a written disposition in
   `specs/742-mg-742-located-voice-leading-checkers/redteam-dispositions.md` before merge (task T000 placeholder in
   tasks.md; the file is written when the red-team report arrives).

@@ -28,7 +28,7 @@ before `/speckit-implement`, and implementation does not start until MG-728 is r
 - Q: May the product side read the reference checkers? → A: Allowed only as a black box (their outputs on the development split, through the `check` command); the reference code is frozen and is not edited, and its code, reading decisions (RD table) and adjudication notes are never opened (FR-011, User Story 3).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-012).
 - Q: Which voice.* metrics must equal a rate derived from located findings? → A: The four that are rates of a rule this feature checks (`voice.parallel_perfect_rate`, `voice.crossing_rate`, `voice.spacing_wide_rate`, `voice.unresolved_tendency`); `voice.assignment_cost` (a mean displacement) and `voice.outer_contrary_motion` (a share of contrary motion, not a violation) are not rates of any rule and are only checked unchanged (lead decision, reversible).
-- Q: Does this feature add the performed-MIDI preprocessing step that definitions section 16 defers (snapping onsets, bridging short rests before D5)? → A: No; exact ticks are compared as the definitions' input-scope convention states, and the preprocessing step goes to a follow-up MG id in the next amendment window (lead decision, reversible; recorded in plan Known issues). The full handling of performed MIDI and pop texture (MG-725 red-team M10) is set out in "Performed MIDI and pop texture" below: partly specified here (no hidden preprocessing, overlap refusal, version and preprocessing recorded per finding, pop convention marked), partly scoped out with reasons.
+- Q: Does this feature add the performed-MIDI preprocessing step that definitions section 16 defers (snapping onsets, bridging short rests before D5)? → A: No; exact ticks are compared as the definitions' input-scope convention states, and the preprocessing step goes to MG-874 (research ruling, research/paper `55902b36`; recorded in plan Known issues). The full handling of performed MIDI and pop texture (MG-725 red-team M10) is set out in "Performed MIDI and pop texture" below: partly specified here (no hidden preprocessing, overlap refusal, version and preprocessing recorded per finding, pop convention marked), partly scoped out with reasons.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -104,8 +104,9 @@ of the metric reading, and compares.
 3. **Given** the two voice.* metrics that are not rates of a rule (`voice.assignment_cost`,
    `voice.outer_contrary_motion`), **When** the consistency test runs, **Then** it lists them as not derived from
    findings and checks only that their values are unchanged.
-4. **Given** every metric value of the registry on the 24 songs before and after this feature, **When** they are
-   compared, **Then** no value, unit, version or metric description changed (the checker sits beside the metrics).
+4. **Given** the six voice.* values of the 24 songs recorded from main before any change (committed baseline),
+   **When** they are compared after this feature, **Then** they are equal; every other metric value, unit, version
+   and description is guarded by the existing test suites, which stay green (the checker sits beside the metrics).
 
 ---
 
@@ -127,8 +128,11 @@ are compared with the product's by the matching key of definitions section 15.
 1. **Given** a development-split passage, **When** the product checker and the reference `check` command both check
    it, **Then** their voice-leading findings are equal as multisets under the matching key (rule id, subtype, voices,
    tick) and their rule-level not-applicable dicts `{rule: reason}` are equal.
-2. **Given** a disagreement on any passage, **When** the test runs, **Then** it fails and names the passage, the rule
-   and both finding lists.
+2. **Given** a disagreement on any passage that is not on the product's own known-label-defects list (FR-004a),
+   **When** the test runs, **Then** it fails and names the passage, the rule and both finding lists; a suspected
+   reference defect is reported to the lead as a blocker (the product is never changed to match the reference against
+   the definitions text). Disagreements on listed label-defect passages are printed (`oracle_label_defects=<n>`) and do
+   not fail the test.
 3. **Given** the reference cannot be run (no Python interpreter configured for the build), **When** the test runs,
    **Then** it still checks the labels and prints `oracle=skipped` in its result line (never a silent skip); with an
    interpreter it prints `oracle=ran` and the number of passages compared.
@@ -140,10 +144,13 @@ are compared with the product's by the matching key of definitions section 15.
 
 ### Edge Cases
 
-- A crossed pair (h < 0) is checked with |h|, so parallel fifths across a crossing are found (example 3c).
+- A crossed pair (h < 0) is checked with |h|, so parallel fifths across an inverted pair are found (example 3c; no
+  crossing finding there, as the pair is inverted at one onset only under the D1 onset-count reading).
 - Both voices moving by whole octaves is an octave shift and not a parallel (example 3d).
-- Any rest in either voice between two pair onsets breaks the transition (D5); a rest does not end a crossing or
-  spacing run, a unison does end a crossing run.
+- Any rest in either voice between two pair onsets breaks the transition (D5); a rest does not end a crossing run (D1
+  onset-count reading) or a spacing run; a unison does end a crossing run.
+- An appoggiatura at a change of function may produce a leading-tone or seventh finding that is a known false
+  positive (C1).
 - Exactly 12 semitones of spacing, and a pitch exactly on a range bound, are not findings.
 - A leading tone or seventh whose voice rests within one beat after the change ends the line: no finding.
 - Several findings at one tick (different pairs or rules) are all reported, in a fixed order.
@@ -165,11 +172,29 @@ The frozen definitions assume quantised, legato input and one monophonic voice p
 | Quantisation / onset tolerance | **Scoped out.** The definitions reading compares exact ticks and applies no snapping, onset tolerance or rest bridging; every finding records `preprocess: "none"` (FR-014). | Snapping or bridging changes what D5 and the one-beat window mean; definitions section 14 requires a new definitions file and fixture set for a changed reading, which is a new MG id, not a hidden step in this checker. |
 | Overlapping notes within a voice | **Specified.** Refused with `theory.voice_not_monophonic` naming the voice (FR-010); never silently trimmed. | Trimming is preprocessing (row above). |
 | Voice separation for non-chorale and pop textures (polyphonic pad tracks) | **Scoped out.** A polyphonic track is refused by the definitions reading; songs are checked in the metric reading, which already defines its own voices (register ranks, part medians, skylines). | The definitions require a declared, versioned voice-separation step (section 16); designing and validating one needs its own fixtures. |
-| Pop scope of spacing, crossing and leading-tone findings | **Specified.** When the passage declares texture `pop`, `vl.spacing_upper` and `vl.voice_crossing` findings on a pair that includes the melody voice, and `vl.unresolved_leading_tone` findings in a pad voice, carry `scope: "convention"` in their evidence (others `scope: "sourced"`); they are still reported (the matching key is unchanged, so label and oracle comparisons are unaffected). | Definitions sections 7 and 16 call pop findings a convention; marking them lets reports keep them apart without changing the frozen rule. |
+| Pop scope of spacing, crossing and leading-tone findings | **Specified (separate class).** When the passage declares texture `pop`, `vl.spacing_upper` and `vl.voice_crossing` findings (crossing under the D1 onset-count reading) on a pair that includes the melody voice, and `vl.unresolved_leading_tone` findings in a pad voice, are reported in the separate class `scope: "convention"` (others `scope: "sourced"`); they are never product verdicts (constraint C2). The matching key is unchanged, so label and oracle comparisons are unaffected. | Definitions sections 7 and 16 call pop findings a convention; the research ruling on M10 requires a separate class until MG-874 item 2. |
 | Definitions version per finding | **Specified.** Every finding carries `definitions_sha256` (section 15) and, in its evidence, `reading` and `preprocess` (FR-007, FR-014). | Lets later preprocessing or separation versions be told apart. |
 
 The follow-up (quantisation and voice separation as declared, versioned steps with their own definitions file and
-fixtures) is proposed as a new Round 6 MG id in the next amendment window.
+fixtures) belongs to MG-874 (research ruling on MG-725's deferred majors, research/paper `55902b36`,
+docs/lab/eng-support/redteam-verification.md); this table is the explicit scope-out the ruling asks for and supersedes
+the earlier performed-MIDI note.
+
+### Constraints and limitations (research ruling, binding)
+
+- **C1 (M5, limitation)**: an appoggiatura (a non-chord tone struck on the change of function at tc and resolving
+  later) is a known false-positive class of `vl.unresolved_leading_tone` and `vl.unresolved_seventh`: the first
+  different pitch within the one-beat window may be the appoggiatura's resolution rather than the tendency tone's.
+  Such findings are reported as the definitions state; reports and consumers treat them as a known false-positive
+  class until MG-874 lands.
+- **C2 (M10, constraint)**: spacing, crossing and leading-tone findings MUST NOT be applied to polyphonic pad tracks as
+  product verdicts before MG-874 item 2 (voice separation). In this feature a polyphonic track is refused by the
+  definitions reading (`theory.voice_not_monophonic`), and pop findings are kept in the separate class
+  `scope: "convention"` (table above). Consumers (MG-745, the theory CLI) MUST NOT present that class as a verdict.
+- **C3 (M4, constraint)**: every statement about voice crossing in this feature (spec, plan, reports, finding
+  evidence) names the D1 onset-count reading: a crossing is a run of at least 2 consecutive inverted onsets of the pair
+  (definitions section 6); a time-based persistence reading is not implemented. Crossing evidence carries
+  `reading_d1: "onset_count"`.
 
 ## Requirements *(mandatory)*
 
@@ -181,7 +206,7 @@ fixtures) is proposed as a new Round 6 MG id in the next amendment window.
   `definitions_sha256`, `tracks`, `voices`, `bar`, `beat`, `tick`, `severity`, `evidence`, `label_source`), with
   `label_source: "checker"` and the per-rule severity and evidence fields stated in definitions sections 3-10.
 - **FR-003**: The definitions reading MUST apply definitions sections 2-10 exactly (pair onsets and transitions with D5,
-  interval classes by |h|, the octave-shift exception, D1 crossing runs of length >= 2, spacing only for adjacent pairs
+  interval classes by |h|, the octave-shift exception, D1 crossing runs of length >= 2 (onset-count reading, C3), spacing only for adjacent pairs
   without the lowest voice, inclusive range bounds, the leading-tone and seventh procedures with their one-beat window,
   line-ends reading and exceptions), with voices in the role order the input declares (never recomputed from pitch).
 - **FR-004**: The leading-tone and seventh rules MUST take the key and the chord map as inputs and report rule-level
@@ -247,7 +272,7 @@ fixtures) is proposed as a new Round 6 MG id in the next amendment window.
   comparisons), and a planted disagreement is reported in 100% of the perturbation cases.
 - **SC-004**: 0 changed metric values or golden files across the existing test suites.
 - **SC-005**: When the reference oracle runs, product and reference agree on 100% of the development-split
-  voice-leading passages, with 0 oracle failures (non-zero exits).
+  voice-leading passages outside the product's known-label-defects list, with 0 oracle failures (non-zero exits).
 - **SC-006**: `ctest --preset windows-msvc-release -R "^(core\.r6_theory_voice_checkers|core\.r6_theory_voice_consistency)"`
   lists exactly 2 tests and both pass; evidence (command, exit code, log sha256, revision) is written under
   `.autonomy/evidence/MG-742/`.
