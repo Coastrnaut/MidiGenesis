@@ -30,6 +30,7 @@ T = tests/r6/theory/reference/test_theory_reference.py; S = spec.md; C = contrac
 | m6 | minor | fixed | C evidence table: `as` results carry `profile_status: unverified` @ 695fa545 |
 | m7 | minor | fixed | S SC-001/FR-007 and P section 10: the 31 worked-example passages include 3b-alt; `selftest` prints 31 @ 695fa545 |
 | m8 | minor | fixed | Same fix as M7: the opened-file list is in P section 3 and the lead checks it against the tool log @ 695fa545 |
+| MG-742 M7(b) | major (handed to MG-728) | fixed | C "Reference maintenance rule": reference maintainers do not edit the product checker sources; every reference fix gets a new MG id, a version bump and a change log entry in the protocol; v1 = the frozen set hash @ this commit |
 
 Open blockers: 0. Open majors: 0. Deferred to MG-875 (MG-728 red-team follow-up): none of these 23 findings. The two
 MG-725 fixture defects that the review surfaced (the we-10c `bass_pc`, and the double listing of the 12 hn.cadence_*

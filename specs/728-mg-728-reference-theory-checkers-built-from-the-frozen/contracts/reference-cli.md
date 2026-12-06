@@ -56,6 +56,17 @@ each with its deciding definitions sentence and an adjudication row in the proto
 of every rule except `key.estimate` equal `expected`. Key and contradiction passages: one `key.estimate` over all
 voices; its correctness by definitions section 12 is counted per profile and reported (not a pass condition).
 
+## Reference maintenance rule (MG-742 red team M7 part b)
+
+- The people who maintain the reference checkers do not edit the product checker sources: src/theory/checkers_voice.cpp
+  and its cadence, harmony and key counterparts under src/theory/, or any other product checker. Product checker
+  maintainers do not edit tests/r6/theory/reference/** (rule B5 above).
+- Every reference fix is versioned. The frozen set at MG-728 close is reference version 1, identified by the set hash
+  in theory-reference-protocol.md. A fix is a new MG id with a new protocol entry that bumps the version (v2, v3, ...),
+  records the new set hash, and logs the change: the quoted definitions sentence, the rule, the files and the reason.
+  Earlier versions stay recorded. E51 names the reference version it used, and the v1 agreement remains the
+  pre-registered result (FR-011).
+
 ## Shared exact-multiset scoring rule (lead decision 2026-12-05, reversible)
 
 The scoring rule MG-728 (red-team B4), MG-742 (B1) and MG-753 (M5) all use. Product checker features cite it from this
