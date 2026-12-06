@@ -8,10 +8,10 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | family | seam |
 | kind | descriptor |
-| formula | per boundary B: 1 when the MG-753 realised-notes cadence checker (MG-736 notes_only key) finds PAC, IAC, HC, PC or DC at the phrase end of the section that ends at B, 0 for none; unknown with the checker's not-applicable reason; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md) |
+| formula | per boundary B: 1 when the MG-753 realised-notes cadence checker (theory v1, MG-736 notes_only key) finds an authentic or half cadence (PAC, IAC or HC) at the phrase end of the section that ends at B, 0 for PC, DC or none; unknown with the checker's not-applicable reason; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md) |
 | units | share of boundaries |
 | scope | song (section boundaries) |
-| direction | more section ends close with a cadence (realised notes) |
+| direction | more section ends close with an authentic or half cadence (realised notes) |
 | unknown when | no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary) |
 | source | boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores |
 
@@ -19,7 +19,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 
 | field | value |
 |---|---|
-| construct | estimates: more section ends close with a cadence (realised notes) |
+| construct | estimates: more section ends close with an authentic or half cadence (realised notes) |
 | evidence status | unchecked |
 | reference | no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores |
 | known failure modes | none recorded (no validity check) |
