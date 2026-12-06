@@ -122,6 +122,8 @@ tests/fixtures/pins-manifest.json                      # pins
   host step that reads the time is the stronger plant). If such a step turns out deterministic, the test uses a step
   without `--seed` as well and records which.
 - Rejected requests' argv sidecar is local session data (out/, gitignored), anchored, never holding a secret-like value.
+- Evidence: the three test logs and the cli.r6_operator_replay report under `.autonomy/evidence/MG-740/` (command, exit
+  code, log sha256, revision).
 - Studio script steps exist only when a session ran `studio run`; `studio replay` is called with the recorded script
   transcript path anchored like any argv.
 

@@ -118,13 +118,15 @@ provider switch).
 ### Functional Requirements
 
 - **FR-001**: `op replay` MUST verify the transcript's chain (MG-737 verification) and refuse an unverified or
-  unchained transcript before any step runs.
+  unchained transcript before any step runs (exit 7, `op.replay.unverified`, naming the verify outcome, record and
+  reason); a missing session or transcript exits 3.
 - **FR-002**: Replay MUST compare the build identity of the header (source commit, preset, compiler full version)
   with the replaying build and refuse a different build with exit 7, `op.replay.build_mismatch`, unless `--cross-build`
   is given; a cross-build report is labelled and never counts as identity evidence. The binary sha256 is informational
   and never compared.
-- **FR-003**: Replay MUST recreate the scratch directory fresh from the session's recorded inputs, checking each copied
-  fixture against its recorded sha256.
+- **FR-003**: Replay MUST recreate the scratch directory fresh (a given `--fresh` directory must be new or empty,
+  otherwise exit 7 `op.replay.fresh_not_empty`; the default replay folder inside the session is recreated) and copy in
+  the session's operator-placed inputs, listing each with its sha256 in the report.
 - **FR-004**: Replay MUST re-execute the recorded commands in order through the same command templates, with no agent,
   never retrying a step.
 - **FR-005**: Per step, replay MUST compare exit code, stdout sha256, output file sha256 (per file), studio revision
@@ -132,7 +134,9 @@ provider switch).
 - **FR-006**: The volatile list MUST be the frozen, versioned file scripts/experiments/studio_volatile.json, which the
   evidence bundle reuses; anything not on it that differs is a mismatch.
 - **FR-007**: Studio script steps MUST additionally be checked line by line with `studio replay`.
-- **FR-008**: Recorded rejected requests MUST be replayed as rejections and compared on their diagnostic code.
+- **FR-008**: Recorded rejected requests MUST be replayed as rejections (re-validated without starting any process)
+  and compared on their diagnostic code; a request refused as secret-like keeps no argument values, so it is reported
+  `withheld` (counted, never a mismatch and never identity evidence for that request).
 - **FR-009**: The report MUST give per step `identical` or `mismatch` with the first differing field, and an overall
   outcome `replayed` (every step identical) or `replay_mismatch` (the MG-729/MG-737 outcome names), with
   `cross_build` and `identity_evidence` flags; a result counts as operator evidence only when the outcome is
