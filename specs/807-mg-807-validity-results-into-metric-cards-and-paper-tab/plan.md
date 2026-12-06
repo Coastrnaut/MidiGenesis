@@ -55,7 +55,7 @@ tests/r6/metric_cards/metric_cards_check.cpp             # freshness check rende
 1. Bridge first: `validity` calls `results_build(root)`; an entry is folded only when `result_sha256` matches the file on
    disk and the registry lists no problem for it; otherwise its fields stay `untested` and the refusal is reported.
 2. Mapping (FR-003): E41 `pairs.json` rows with state `held` -> `holds`, `violated` -> `fails`, any other state ->
-   omitted (`untested`). E43 -> `known_groups` and `monotonicity` per MG-800's result contract (held). E44 -> per-metric
+   omitted (`untested`). E43 -> `known_groups` and `monotonicity` per MG-800's result contract (research R5). E44 -> per-metric
    `redundancy` {cluster, partners with rho} from matrix.json (the primary block, without the duplicated-metric control
    column, which is not a registered metric); the cluster label is the cluster's alphabetically first metric id, and a
    metric in the matrix but in no multi-metric cluster gets `{cluster: "none", partners: []}` (tested, not redundant); the effective number and interval go to

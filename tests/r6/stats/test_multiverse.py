@@ -8,7 +8,8 @@ a reference dimension is recorded per specification; the frozen result.json is b
 multiverse-<primary>.json/.svg appear, inside the results folder; outputs hold no absolute path and are byte-identical
 across two runs; above 512 specifications exactly 512 are analysed, the preregistered one included; every refusal
 exits 2 and writes nothing; no socket and no subprocess during the runs. Sign test, permutation test and Pratt ranks
-against hand computations. Offline.
+against hand computations; MG-822 (E39 D1): the first_seed aggregation and the cluster_percentile interval against hand
+computations and the validated cluster bootstrap. Offline.
 """
 import contextlib
 import hashlib
@@ -211,11 +212,62 @@ def check_refusals(base):
               f"refusal output {out}: exit {code} {err}")
 
 
+# ---------------------------------------------------------------- MG-822 (E39 deviation D1): two dimension levels
+
+def check_d1():
+    """first_seed and cluster_percentile against hand computations and the validated cluster bootstrap."""
+    base = {"aggregation": "first_seed", "zeros": "drop", "exclusions": "as_registered", "unknown": "exclude",
+            "test": "sign", "interval": "percentile", "reference": "v"}
+    rows = [{"unit": "a", "seed": 3, "status": "ok", "values": {"v": 5.0}},
+            {"unit": "a", "seed": 1, "status": "technical_failure", "values": {"v": None}},
+            {"unit": "a", "seed": 2, "status": "ok", "values": {"v": 9.0}},
+            {"unit": "b", "seed": 2, "status": "ok", "values": {"v": None}},
+            {"unit": "b", "seed": 4, "status": "ok", "values": {"v": -1.0}},
+            {"unit": "c", "status": "ok", "values": {"v": 4.0}},
+            {"unit": "c", "status": "ok", "values": {"v": 6.0}}]
+    decl = {"failure_value": -7.0}
+    # as registered, unknown excluded: a -> seed 2 (9; the failed seed 1 is dropped), b -> seed 4 (-1), c -> the first
+    # row of two without a seed (4); the sign test's estimate is the median of (9, -1, 4) = 4
+    r = S.analyse_specification(rows, base, decl, resamples=9)
+    check(r["n_units"] == 3 and r["estimate"] == 4.0, f"first_seed as registered {r}")
+    # failures as failures: a -> seed 1 counts the failure value -7; pessimistic unknown: b -> seed 2 counts -7
+    r = S.analyse_specification(rows, dict(base, exclusions="failures_as_failures", unknown="pessimistic"), decl, 9)
+    check(r["estimate"] == -7.0, f"first_seed failures as failures {r}")  # median of (-7, -7, 4)
+    r = S.analyse_specification(rows, dict(base, aggregation="seed_mean"), decl, 9)
+    check(r["estimate"] == 5.0, f"seed_mean unchanged {r}")  # median of (7, -1, 5)
+    # cluster_percentile: clusters from the rows; units alone when no cluster is given
+    vals = [1.0, 2.0, 2.5, 3.0, 4.0, 4.5, 6.0, 7.0]
+    single = [{"unit": f"u{i}", "seed": 1, "status": "ok", "values": {"v": v}} for i, v in enumerate(vals)]
+    opts = dict(base, aggregation="seed_mean", test="permutation", interval="cluster_percentile")
+    got = S.analyse_specification(single, opts, {}, resamples=199)
+    want = S.cluster_bootstrap_ci([[v] for v in vals], S.mean, 199, S.BOOTSTRAP_SEED)["interval"]
+    check(got["interval"] == [want[0], want[1]] and got["n_clusters"] == 8, f"cluster_percentile per unit {got}")
+    paired = [dict(r, cluster=f"k{i // 2}") for i, r in enumerate(single)]
+    got = S.analyse_specification(paired, opts, {}, resamples=199)
+    want = S.cluster_bootstrap_ci([vals[k:k + 2] for k in range(0, 8, 2)], S.mean, 199, S.BOOTSTRAP_SEED)["interval"]
+    check(got["interval"] == [want[0], want[1]] and got["n_clusters"] == 4, f"cluster_percentile clusters {got}")
+    flat = [dict(r, cluster="k", values={"v": 2.0}) for r in single]  # one value everywhere: interval [2, 2]
+    got = S.analyse_specification(flat, opts, {}, resamples=199)
+    check(got["interval"] == [2.0, 2.0], f"cluster_percentile constant {got}")
+    got = S.analyse_specification(paired, opts, {"min_clusters": 12}, resamples=199)
+    pct = S.analyse_specification(paired, dict(opts, interval="percentile"), {}, resamples=199)
+    check(got["interval"] == [None, None] and "fewer than the validated 12" in got.get("interval_reason", "")
+          and got["estimate"] == pct["estimate"] and got["p_raw"] == pct["p_raw"], f"min_clusters {got}")
+    decl = {"schema": "mg.multiverse.declaration/1", "entry": "E39", "primary": "P",
+            "dimensions": [{"name": "aggregation", "options": ["seed_mean", "first_seed"], "preregistered": "seed_mean"},
+                           {"name": "interval", "options": ["percentile", "cluster_percentile"],
+                            "preregistered": "percentile"}], "min_clusters": 0}
+    check(S.validate_multiverse(dict(decl, min_clusters=12), single) == [], "D1 levels accepted")
+    check(any("min_clusters" in x for x in S.validate_multiverse(decl, single)), "min_clusters 0 refused")
+    notes["d1"] = {"first_seed": "hand", "cluster_percentile": "matches cluster_bootstrap_ci"}
+
+
 def main(argv):
     evidence = None
     if "--evidence" in argv:
         evidence = Path(argv[argv.index("--evidence") + 1])
     check_tests()
+    check_d1()
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         check_labels(base)

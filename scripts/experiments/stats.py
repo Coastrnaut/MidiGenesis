@@ -1167,13 +1167,17 @@ PERMUTATION_FLIPS = 9999
 # Allowed dimensions and options; the first option is the one an undeclared dimension takes. `reference` takes the
 # keys of the raw rows' values.
 MULTIVERSE_DIMENSIONS = {
-    "aggregation": ("seed_mean", "seed_median"),
+    "aggregation": ("seed_mean", "seed_median", "first_seed"),
     "zeros": ("drop", "pratt"),
     "exclusions": ("as_registered", "failures_as_failures"),
     "unknown": ("exclude", "pessimistic", "incomparable"),
     "test": ("wilcoxon", "sign", "permutation"),
-    "interval": ("percentile", "bca"),
+    "interval": ("percentile", "bca", "cluster_percentile"),
 }
+# MG-822 (E39 deviation D1): `first_seed` keeps each unit's value from its lowest seed among the rows the other choices
+# keep (row order breaks a tie or a missing seed); `cluster_percentile` is the two-stage cluster bootstrap over the raw
+# rows' `cluster` field (a row without one is its own unit's cluster); with a declared `min_clusters` and fewer clusters
+# the interval is not estimable and the estimate, test and sign are unchanged (an interval never decides the sign).
 MULTIVERSE_NOTE = ("descriptive sensitivity analysis; no joint test and no multiverse p-value; the frozen primary stays "
                    "the reported result")
 
@@ -1295,6 +1299,8 @@ def validate_multiverse(decl, rows):
             out.append(f"{key} is not a finite number")
     if "resamples" in decl and not (isinstance(decl["resamples"], int) and decl["resamples"] >= 1):
         out.append("resamples is not a positive integer")
+    if "min_clusters" in decl and not (isinstance(decl["min_clusters"], int) and decl["min_clusters"] >= 1):
+        out.append("min_clusters is not a positive integer")
     return out
 
 
@@ -1341,8 +1347,8 @@ def analyse_specification(rows, options, decl, resamples=MULTIVERSE_RESAMPLES):
     values, seed aggregation per unit, zeros, test and interval (plan A1-A3). Returns the specification row."""
     ref = options["reference"]
     fail = failure_value(decl, rows, ref)
-    per_unit = {}
-    for r in rows:
+    per_unit, cluster_of = {}, {}
+    for i, r in enumerate(rows):
         if r["status"] == "technical_failure":
             if options["exclusions"] == "as_registered":
                 continue
@@ -1353,11 +1359,18 @@ def analyse_specification(rows, options, decl, resamples=MULTIVERSE_RESAMPLES):
                 if options["unknown"] == "exclude":
                     continue
                 v = fail if options["unknown"] == "pessimistic" else 0.0
-        per_unit.setdefault(str(r["unit"]), []).append(float(v))
-    agg = mean if options["aggregation"] == "seed_mean" else median
-    vals = [agg(per_unit[u]) for u in sorted(per_unit)]
+        seed = r.get("seed")
+        key = (0, seed, i) if isinstance(seed, (int, float)) and not isinstance(seed, bool) else (1, 0, i)
+        per_unit.setdefault(str(r["unit"]), []).append((key, float(v)))
+        cluster_of.setdefault(str(r["unit"]), str(r.get("cluster", r["unit"])))
+    if options["aggregation"] == "first_seed":
+        units = [(u, min(per_unit[u])[1]) for u in sorted(per_unit)]
+    else:
+        agg = mean if options["aggregation"] == "seed_mean" else median
+        units = [(u, agg([v for _, v in per_unit[u]])) for u in sorted(per_unit)]
     if options["zeros"] == "drop":
-        vals = [v for v in vals if v != 0.0]
+        units = [(u, v) for u, v in units if v != 0.0]
+    vals = [v for _, v in units]
     row = {"options": dict(options), "n_units": len(vals)}
     if not vals:
         row.update(effect=None, estimate=None, interval=[None, None], p_raw=None, significant=False,
@@ -1375,6 +1388,17 @@ def analyse_specification(rows, options, decl, resamples=MULTIVERSE_RESAMPLES):
         stat, effect = mean, "mean_difference"
     if options["interval"] == "percentile":
         iv = percentile_bootstrap_ci(vals, stat, resamples, BOOTSTRAP_SEED, effect=effect)
+    elif options["interval"] == "cluster_percentile":
+        groups = {}
+        for u, v in units:
+            groups.setdefault(cluster_of[u], []).append(v)
+        clusters = [groups[c] for c in sorted(groups)]
+        if len(clusters) < decl.get("min_clusters", 0):
+            iv = {"interval": [NAN, NAN]}
+            row["interval_reason"] = f"{len(clusters)} clusters, fewer than the validated {decl['min_clusters']}"
+        else:
+            iv = cluster_bootstrap_ci(clusters, stat, resamples, BOOTSTRAP_SEED, effect=effect)
+        row["n_clusters"] = len(clusters)
     else:
         iv = bca_ci(vals, stat, resamples, BOOTSTRAP_SEED, effect=effect)
     row.update(effect=effect, estimate=_clean(stat(vals)), interval=[_clean(x) for x in iv["interval"]],

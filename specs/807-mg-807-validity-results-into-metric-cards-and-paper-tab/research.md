@@ -21,5 +21,12 @@
 - Rationale: the card format has redundancy {cluster, partners} and no per-metric field for a matrix-level number.
 
 ## R5. E43 mapping
-- Decision: held until MG-800's result contract is on main (implementation hold); the spec fixes only the target
-  fields and verdict words.
+- Decision (lead decision 2026-12-06, reversible, made once MG-800's E43 contract reached main): read
+  results/E-43/metrics.json, stratum H rows without the control flag. `monotonicity` comes from the row verdict
+  (holds -> supported, fails -> not_supported, anything else -> undetermined) with the median song rho as estimate and
+  its interval; `known_groups` comes from the AUC interval (lower bound above 0.5 -> supported, upper bound at or below
+  0.5 -> not_supported, else undetermined) with the AUC estimate. A metric declared for two constructs keeps its worst
+  row (not_supported < undetermined < supported). A `not_estimable` result, or one without metric rows, marks every
+  metric of `secondary.construct_map` undetermined with a citation, never supported (FR-006).
+- Rationale: these are the verdict and interval fields MG-800 records; the worst-row rule never overstates support.
+- Alternatives considered: the best row (overstates); the aggregate shift only (no per-metric reading).
