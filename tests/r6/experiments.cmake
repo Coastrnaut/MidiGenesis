@@ -121,6 +121,14 @@ add_test(NAME research.r6_e01 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e01 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e01: OK" TIMEOUT 600)
 
+# MG-783 (R6-053): E02 plan ablation suite (scripts/experiments/e02/analysis.py, smf.write) on a simulated studio CLI
+# whose realisations follow the plan's sections (planted flat, THEME and key effects, identical and reversed arms,
+# uncompilable ablation, crash) over the R6-004 songs and a small MG-286 corpus through the R6-220 loader, and a dry run of
+# the real E02 entry on two songs and one seed with the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e02 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e02/test_e02.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e02 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e02: OK" TIMEOUT 900)
+
 # MG-774 (R6-028): E07 MIDI export roundtrip census. analyze() on a simulated studio CLI (package export, re-import,
 # planted reported and unreported differences, crash, RT-C08-2) and a synthetic recorded corpus through the R6-220
 # loader, then a bounded dry run of the real E07 entry with the slot binaries; offline only, never of record.
@@ -148,6 +156,38 @@ set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e60 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e60/test_e60.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e60: OK" TIMEOUT 600)
+
+# MG-794 (R6-119): E35 schema fuzz rejection census (scripts/experiments/e35/analysis.py) on a simulated studio CLI with
+# planted audit and fuzz reports (false passes, extra-field accept, crash, timeout, tool missing on a path, path
+# disagreement) and a dry run of the real E35 entry bounded to two inputs per tool with the slot binaries. Offline only,
+# never of record.
+add_test(NAME research.r6_e35 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e35/test_e35.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e35 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e35: OK" TIMEOUT 900)
+
+# MG-799 (R6-144): E42 brief-paraphrase robustness check (scripts/experiments/e42/analysis.py) on a simulated studio CLI
+# whose parser honours the frozen MG-713 targets, with planted defects (ignored tempo form, dropped section, parse
+# failure, crashed original, changed set), and a dry run of the real E42 entry bounded to two briefs with the slot
+# binaries (mock pipeline check included). Offline only, never of record.
+add_test(NAME research.r6_e42 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e42/test_e42.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e42 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e42: OK" TIMEOUT 900)
+
+# MG-811 (R6-198): E56 descriptive re-analysis of the MG-286 recorded arms (scripts/experiments/e56/analysis.py) on a
+# simulated studio CLI over a synthetic 30-prompt recorded corpus read through the R6-220 loader (X8-shaped Claude arms,
+# A4 sharing the direct plans, a sha256-mismatched local plan, refused and crashed realisations, a count differing from
+# X8), and a dry run of the real E56 entry on a two-cell corpus with the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e56 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e56/test_e56.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e56 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e56: OK" TIMEOUT 900)
+
+# MG-812 (R6-221): E57 descriptive re-measurement, LLM plan vs the parser-only route (scripts/experiments/e57/analysis.py)
+# on a simulated studio CLI over a synthetic 30-prompt recorded corpus (planted realised-key miss, stand-ins missing
+# accidental tonics, a P-hint key change, a crashed stand-in, uncompilable random plans), and a dry run of the real E57
+# entry on one recorded cell with a reduced random baseline and the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e57 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e57/test_e57.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e57 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e57: OK" TIMEOUT 900)
 
 # MG-808 (R6-179): E51 theory-checker precision, recall and disagreement (scripts/experiments/e51/analysis.py) on a
 # simulated studio CLI over the development split (planted misses, controls, product and reference errors) and a
