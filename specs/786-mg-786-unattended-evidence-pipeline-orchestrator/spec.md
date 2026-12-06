@@ -129,8 +129,8 @@ manifest whose reuse key differs in one field.
 
 ### Edge Cases
 
-- No evidence-build record yet (before MG-769): nothing can be reused (the reuse key has no evidence source commit);
-  the plan says so; `run-all` without `--bin-root` or `--dev-bin` runs dry runs only, never of record.
+- No evidence-build record yet (before MG-769): nothing can be reused (the reuse key has no evidence source commit) and
+  the plan says so; `run-all` then needs `--dev-bin` (development runs, never of record) or exits 2.
 - A dependency cycle or a dependency on an unknown entry: exit 5 before anything runs.
 - An entry the runner refuses (`not_run`, runner exit 7): status `failed` with the runner's reason; outcome
   `run_failed`.
