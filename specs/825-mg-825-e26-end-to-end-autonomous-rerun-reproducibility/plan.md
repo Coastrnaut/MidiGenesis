@@ -48,10 +48,10 @@ themselves are bounded by MG-786's per-entry timeouts)
 
 | E26 field | Plan |
 |---|---|
-| Arms A (main checkout, evidence build), B (clean room at the evidence source commit and preset), baseline A' (same build repeat); `--rerun-all` | `run_arm(A)`, `run_arm(A')` call `evidence.py run-all --rerun-all --bin-root <build> --out <run>` then `bundle`; arm B calls `evidence.py cleanroom --commit <evidence source commit>` and keeps its bundle |
+| Arms A (main checkout, evidence build), B (clean room at the evidence source commit and preset), baseline A' (same build repeat); `--rerun-all` | `run_arm(A)`, `run_arm(A')` call `evidence.py run-all --rerun-all --bin-root <build> --out <run>` then `bundle`; arm B repeats the clean-room steps with `--rerun-all` (D4) and keeps its bundle |
 | Positive control: test-only stage writing a random token, the only reported mismatch; excluded from the release bundle | `plant_control(run, token)` writes `control/e26-token.txt` into two copies of arm A's run folder with different tokens; both bundled and compared; exactly `control/e26-token.txt` must differ; `release_problems(bundle)` refuses a bundle holding `content/control/` |
 | Volatile fields frozen, compared descriptively | MG-791's environment part and canonical form; `compare_bundles` lists environment differences by field; never part of the verdict |
-| Secondaries: same-build repeat identity, environment differences by field, wall time per stage, `not_run` count per arm, control detection | `census` pair A-A_repeat; environment fields; `stage_times(bundle)` from each arm's journal (environment part) per stage; `not_run` per arm; control record |
+| Secondaries: same-build repeat identity, environment differences by field, wall time per stage, `not_run` count per arm, control detection | `census` pair A-A_repeat; environment fields; `stage_times(bundle)` from each entry manifest's `started_utc`/`ended_utc` (environment part, raw copy) per entry stage; `not_run` per arm; control record |
 | Census of every content file; content root identity and file identity rate; no test, no interval | `census(cmp, entries_a)`: per pair content file count, identical count, rate, mismatch list |
 | Every mismatch classified by entry, stage and first differing byte, traced through lineage | `classify(path)`: entry from the `E-NN/` path prefix, stage from the run-folder file name; `lineage query` names the writer when a lineage folder exists (D2) |
 | Support predicate: content_root(A) == content_root(B) == content_root(A') and control detected | `outcome()` exactly so; `contrary` on any mismatch; `not_estimable` on a failed arm, invalid bundle or a control not cleanly detected |
@@ -66,6 +66,11 @@ themselves are bounded by MG-786's per-entry timeouts)
   after the run and bundles both. The comparison path (MG-791 bundle, MG-795 compare) is the same one the arms use.
 - **D2 (lineage)**: a mismatch's entry and stage come from its path (`E-NN/` prefix, file name); the writing engine or
   script is added from `evidence.py lineage query` when the arm's lineage folder exists, else marked `lineage: absent`.
+- **D4 (arm B, lead decision 2026-12-06, reversible)**: `evidence.py cleanroom --commit` runs `run-all` without
+  `--rerun-all`, so in a fresh worktree of the evidence commit it would reuse committed results while arm A reruns them.
+  E26 builds arm B with the clean-room's own steps (`git worktree add --detach`, `cleanroom_build`, then `run-all
+  --rerun-all`, bundle, `git worktree remove` and prune, main checkout state compared before and after) so all three
+  arms rerun every entry as the entry requires.
 - **D3 (primary estimate)**: the runner needs a numeric primary estimate; E26 reports the file identity rate A vs B with
   `mde` "not_applicable (census)"; the verdict is the support predicate, not the rate.
 
