@@ -12,6 +12,16 @@
 
 Theme T15 (scriptable studio CLI for experiments); informs paper reasons C04-R1, C05-R4 and C07-R3 (moves no claim reason). Role tasks and approvals become scriptable with the same staging and checks as the studio, and their traces are machine-readable (basis: Yang et al. 2024, arXiv:2405.15793: agents act through explicit commands with feedback rather than free-form edits). Critique commands are split out into R6-209 (MG-731).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which providers may tests call? → A: Only the in-process mock (R6-032 authored replies) and replay providers; zero outbound connections; a provider failure exits 10 and never falls back silently.
+- Q: Which exit codes? → A: Only the R6-061 table (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10); a check that completes exits 0 with its verdict in `result.outcome`; no command defines its own numbers.
+- Q: Which roles? → A: The existing 20 role profiles; no new role.
+- Q: Which tools may a role use? → A: Its unchanged curated subset (at most 20 strict, propose-only tools).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No; offline only, 0 outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - List and inspect the role profiles (Priority: P1)
