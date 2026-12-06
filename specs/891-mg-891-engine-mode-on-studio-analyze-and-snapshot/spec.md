@@ -83,7 +83,8 @@ The runner passes `--engine-mode boundary-aware` to `studio analyze --mgl PLAN` 
 **Acceptance Scenarios**:
 
 1. **Given** an MGL plan and no `--engine-mode` (or `--engine-mode default`), **When** analyze or snapshot runs,
-   **Then** the output is byte-identical to the output without the option before this feature.
+   **Then** the realised song and any written file are byte-identical to those before this feature, and the JSON output
+   differs only by the new `seams` block (analyze `--all`) and the `realisation` object (FR-009).
 2. **Given** a hand-built or planted MGL plan and `--engine-mode boundary-aware`, **When** snapshot `--out` writes the
    MIDI file, **Then** it equals the file `midigenesis mgl compile` writes for the same plan, seed and mode, and the
    reported source names the mode.
@@ -124,10 +125,14 @@ does.
 - **FR-002**: `studio analyze` and `studio snapshot` MUST accept `--engine-mode default|boundary-aware` for .mgl inputs
   (`--input`, `--mgl`, `--spec`); the value is passed only to the realisation of the plan (the same realisation as
   `midigenesis mgl compile --engine-mode`); default when absent; any other value, or the option with a non-MGL input,
-  is a usage error.
+  is a usage error (`studio.usage.engine_mode`, exit 2, the message lists `default|boundary-aware`). "The realisation
+  only" means the mode is set only on the MGL compile of the plan (and on the `--seeds` re-realisations); the analysis
+  and seam code receive the realised song and never the mode.
 - **FR-003** (research condition 1): the seam-guard allow list gains entries for ONE analysis-only command source only
   (`src/cli/studio_analyze_seams.cpp`: the header include, count 1, and `seamReport`, count 2), with exact counts and a
-  reason naming MG-891 and "analysis only"; never mgl_cli.cpp, the snapshot source or a compile path; `--engine-mode`
+  reason naming MG-891 and "analysis only"; never mgl_cli.cpp, the snapshot source, the export source or a compile path.
+  Two entries rather than research's "one line" (clarification 1) is a reversible lead decision sent to research for
+  review; `--engine-mode`
   reaches the realisation only.
 - **FR-004** (research condition 2): the snapshot source gains no seam pattern. If one were needed, work stops and it is
   reported to research as a separate entry for review.
@@ -140,11 +145,11 @@ does.
   any MG-760/MG-766 output; no seam metric or analyze runs on MG-760/MG-766 output; every test log names its inputs.
 - **FR-009**: `studio analyze` and `studio snapshot` MUST accept `--humanize off` and `--groove 0` as assertions of the
   unhumanised realisation of an MGL plan (an MGL realisation never humanises and applies no groove). Any other value is
-  a usage error (`studio.usage.humanize`, `studio.usage.groove`), and so is either option with a non-MGL input. When the
+  a usage error (`studio.usage.humanize`, `studio.usage.groove`, exit 2), and so is either option with a non-MGL input. When the
   input is an MGL plan, `analyze --all` and snapshot report a `realisation` object (source, seed, engine mode, humanize,
-  groove). These are the option names the E17 runner (MG-785) uses (lead request 2026-12-06).
+  groove), and only then; tested by `cli.r6_studio_analyze_engine_mode`. These are the option names the E17 runner (MG-785) uses (lead request 2026-12-06).
 - **FR-008**: default-mode outputs of analyze and snapshot are unchanged apart from the new `seams` block; the studio
-  catalog documents the option and the block.
+  catalog documents the options (`engine_mode`, `humanize`, `groove`) and the output keys (`seams`, `realisation`).
 
 ### Key Entities
 
@@ -155,7 +160,8 @@ does.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 24 of 24 R6-004 songs: studio seams block byte-equal to the legacy seam report (default mode).
-- **SC-002**: 0 seam-pattern uses outside the allowed entries; the planted extra use is refused (1 of 1).
+- **SC-002**: 0 seam-pattern uses outside the allowed entries; the planted extra use is refused (1 of 1) and the
+  guard's printed self-test count includes the new planted cases.
 - **SC-003**: 0 boundary-aware runs on R6-004 songs, E17 variants or MG-760/MG-766 output in MG-891's tests (logs name
   every input).
 - **SC-004**: `ctest --preset windows-msvc-release -R "^(governance\.r6_seam_contract_frozen|cli\.r6_seam_metrics_in_analyze|cli\.r6_studio_analyze_engine_mode|cli\.r6_studio_analyze_seams_block)$"` passes.
