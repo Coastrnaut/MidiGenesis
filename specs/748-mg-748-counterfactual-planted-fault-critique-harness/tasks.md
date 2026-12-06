@@ -20,7 +20,7 @@
 - [X] T005 [US1] Implement the six classes of plan D1 with labels of plan D2 in src/analysis/critique_faults.cpp (RandomStream substream `critique_fault.<class>.<size>`, integer arithmetic, locked notes and tracks never edited, skip codes too_short, no_bass, no_chords, no_track, no_eligible_window)
 - [X] T006 [US1] Declare mapping, findings, `scorePair`, arms and `runCounterfactual` in include/midigenesis/orchestration/critique_counterfactual.h
 - [X] T007 [US1] Implement the embedded mapping and hash check, `scorePair` (plan D6), the six arms (plan D4) and summaries (plan D7) in src/orchestration/critique_counterfactual.cpp
-- [ ] T008 [US1] Build and run core.r6_critique_counterfactual until green
+- [X] T008 [US1] Build and run core.r6_critique_counterfactual until green
 
 ## Phase 4: User Story 2 - Studio command line (P1)
 
@@ -28,12 +28,12 @@
 
 - [X] T009 [US2] Write tests/r6/critique/counterfactual/r6_critique_counterfactual.cmake (exit 0, outcome scored, mapping_sha256 equals the committed table hash, one pair per class and size requested, byte-identical twice, `incomplete` with a skipped size on a short song, usage exits 2 for unknown class/size/arm and no song, changed mapping exit 5, missing mapping file exit 3) and register cli.r6_critique_counterfactual in tests/cli/CMakeLists.txt
 - [X] T010 [US2] Implement src/cli/studio_critique_counterfactual.cpp (contract, catalog, examples), declare and register it in src/cli/studio_core.h and src/cli/studio_commands.cpp, map --classes, --sizes, --arms, --mapping in src/cli/studio_core.cpp
-- [ ] T011 [US2] Update any generated command census or catalog golden through its update path (tests/cli/studio/toolsafety, audit coverage map, CLI reference) if the new command makes them stale
+- [X] T011 [US2] Update any generated command census or catalog golden through its update path (tests/cli/studio/toolsafety, audit coverage map, CLI reference) if the new command makes them stale
 
 ## Phase 5: Polish
 
-- [ ] T012 Count check: `ctest -N -R "^(core\.r6_critique_counterfactual|cli\.r6_critique_counterfactual)$"` gives Total Tests: 2
-- [ ] T013 Evidence under .autonomy/evidence/MG-748/ (test logs, mapping sha256, answer-key result)
+- [X] T012 Count check: `ctest -N -R "^(core\.r6_critique_counterfactual|cli\.r6_critique_counterfactual)$"` gives Total Tests: 2
+- [X] T013 Evidence under .autonomy/evidence/MG-748/ (test logs, mapping sha256, answer-key result)
 
 ## Dependencies
 

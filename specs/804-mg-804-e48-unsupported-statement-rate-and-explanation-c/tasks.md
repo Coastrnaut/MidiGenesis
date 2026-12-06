@@ -21,11 +21,11 @@
 - [X] T008 [US1] scripts/experiments/e48/analysis.py: catalog check, R6-211 manifest verification, one `critique check` per statement with `--facts facts.json --facts-song`, statement verdicts (D1), recall, false-flag rate, not-checkable share, outcome mapping
 - [X] T009 [US2] scripts/experiments/e48/analysis.py: stage 2 arms (stored via corpus loader and stored_subset.item_object with the fact map; mock faithful and planted; critic via `critique run` then `critique check --input`), splitter recall, per-item counts; withheld when stage 1 fails
 - [X] T010 [US3] scripts/experiments/e48/analysis.py: `critique consistency` per song at seeds 20261203..20261207, totals, repeat identity count
-- [ ] T011 [US1] Bounded dry run of the real entry on a planted root with the slot binaries in test_e48.py (a few statements and two songs; never of record), skip line without midigenesis_ws
+- [X] T011 [US1] Bounded dry run of the real entry on a planted root with the slot binaries in test_e48.py (a few statements and two songs; never of record), skip line without midigenesis_ws
 
 ## Phase 4: Verification
 
-- [ ] T012 Run `ctest --preset agent-ninja-release -R "^(research\.r6_e48|governance\.r6_no_python_tooling)$"` (count check `-N -R "^research\.r6_e48$"` gives 1)
+- [X] T012 Run `ctest --preset agent-ninja-release -R "^(research\.r6_e48|governance\.r6_no_python_tooling)$"` (count check `-N -R "^research\.r6_e48$"` gives 1)
 - [ ] T013 [US4] RUN OF RECORD (OPEN, pre-build): after MG-769 passes, run `python -I scripts/experiments/run_experiment.py E48 --bin-root <evidence build>` from a clean tree with the recorded corpus present and commit docs/lab/engineering/rounds/round6/results/E-48/
 
 ## Dependencies

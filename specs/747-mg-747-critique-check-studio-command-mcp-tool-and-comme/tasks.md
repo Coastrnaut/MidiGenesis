@@ -31,9 +31,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Update goldens and catalogs touched by the new command and tool through their one update path (studio catalog, MCP tool census, audit coverage map) and docs/cli reference where a test requires it
-- [ ] T013 Test-count check: `ctest -N -R "^(cli\.r6_critique_check|mcp\.r6_critique_check|core\.r6_commentary_guard)"` lists 3; run them (agent-ninja-release)
-- [ ] T014 Write evidence under .autonomy/evidence/MG-747/ (command, exit code, log sha256, revision); checklist count 0
+- [X] T012 Update goldens and catalogs touched by the new command and tool through their one update path (studio catalog, MCP tool census, audit coverage map) and docs/cli reference where a test requires it
+- [X] T013 Test-count check: `ctest -N -R "^(cli\.r6_critique_check|mcp\.r6_critique_check|core\.r6_commentary_guard)"` lists 3; run them (agent-ninja-release)
+- [X] T014 Write evidence under .autonomy/evidence/MG-747/ (command, exit code, log sha256, revision); checklist count 0
 
 ## Dependencies
 

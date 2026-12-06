@@ -19,11 +19,11 @@
 
 - [X] T007 [US1] scripts/experiments/e47/analysis.py: catalog check, mapping pin check, one `critique counterfactual` call per song (first manifest seed, all classes, sizes 2 and 8, all arms), exclusions for crash/timeout, per-song differences, Wilcoxon one-sided (sign test when the runner's fallback is active), Hodges-Lehmann with percentile bootstrap (10,000, seed 20261203), MDE, outcome mapping, `DEVIATIONS` naming the exact baseline (D1)
 - [X] T008 [US2] scripts/experiments/e47/analysis.py: arm tallies with Wilson 95%, per-class and per-size recall, per-class exact binomial p against the mean baseline with BH (q 0.05), persistence, guard, ablation, mock carry-through, RT-C05-1, coverage
-- [ ] T009 [US1] Dry run of the real entry on a planted root with the slot binaries in test_e47.py (two songs; never of record), skip line when midigenesis_ws is absent
+- [X] T009 [US1] Dry run of the real entry on a planted root with the slot binaries in test_e47.py (two songs; never of record), skip line when midigenesis_ws is absent
 
 ## Phase 4: Verification
 
-- [ ] T010 Run `ctest --preset agent-ninja-release -R "^(research\.r6_e47|governance\.r6_no_python_tooling)$"` (count check: `-N -R "^research\.r6_e47$"` gives 1)
+- [X] T010 Run `ctest --preset agent-ninja-release -R "^(research\.r6_e47|governance\.r6_no_python_tooling)$"` (count check: `-N -R "^research\.r6_e47$"` gives 1)
 - [ ] T011 [US3] RUN OF RECORD (OPEN, pre-build): after MG-769 passes, run `python -I scripts/experiments/run_experiment.py E47 --bin-root <evidence build>` from a clean tree and commit docs/lab/engineering/rounds/round6/results/E-47/ (result.md, result.json, manifest.json, attempts.jsonl, deviations.md)
 
 ## Dependencies

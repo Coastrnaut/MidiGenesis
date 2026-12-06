@@ -15,18 +15,18 @@
 
 - [X] T003 [US1] Declare ConsistencySlice, PairComparison, compareSlices, compareScores, repeatIdentity, mockMapStability and consistencyJson in include/midigenesis/orchestration/critique_check_consistency.h
 - [X] T004 [US1] Implement them in src/orchestration/critique_check_consistency.cpp (plan D1-D4, D6; precision 0.005, threshold 0.15, critic default metrics, rate null when unchanged is 0)
-- [ ] T005 [US1] Build and run core.r6_critique_consistency until green
+- [X] T005 [US1] Build and run core.r6_critique_consistency until green
 
 ## Phase 4: User Story 2 - Studio command (P1)
 
 - [X] T006 [US2] Write tests/r6/critique/consistency/r6_critique_consistency.cmake (exit 0 outcome measured on main-01 with --seeds 1,2; one pair; byte-identical twice; mock label mock; usage exits 2 for one seed, a bad seed, a duplicate seed, positional words, no input; a .mgproj-like non-MGL input exit 2) and register cli.r6_critique_consistency in tests/cli/CMakeLists.txt
 - [X] T007 [US2] Implement src/cli/studio_critique_consistency.cpp (contract; compile at each seed; codes studio.usage.critique_consistency, studio.io.input, studio.parse.mgl, studio.validation.mgl), declare and register in src/cli/studio_core.h and src/cli/studio_commands.cpp
-- [ ] T008 [US2] Update any generated command census or catalog golden through its update path if the new command makes it stale
+- [X] T008 [US2] Update any generated command census or catalog golden through its update path if the new command makes it stale
 
 ## Phase 5: Polish
 
-- [ ] T009 Count check: `ctest -N -R "^(core\.r6_critique_consistency|cli\.r6_critique_consistency)$"` gives Total Tests: 2
-- [ ] T010 Evidence under .autonomy/evidence/MG-749/ (test logs)
+- [X] T009 Count check: `ctest -N -R "^(core\.r6_critique_consistency|cli\.r6_critique_consistency)$"` gives Total Tests: 2
+- [X] T010 Evidence under .autonomy/evidence/MG-749/ (test logs)
 
 ## Dependencies
 
