@@ -110,6 +110,22 @@ finding with evidence, proposed change, acceptance test, suggested predecessors.
   300.08 s in this slot's full Release run of 2026-12-06 as well.
 - **Handling**: part of chore C8 in slot 1; recorded here for the window's flaky list only, no new id proposed.
 
+### (h) E39 needs per-unit raw tables that no source runner writes yet
+
+- **Finding** (slot-6 agent in MG-822 D2, checked by the lead 2026-12-06): E39 reads each primary's per-unit raw table
+  as `results/E-NN/raw.json` (`mg.multiverse.raw/1`, sha256 listed in the source manifest's `raw_tables`). A source
+  without one is `not_run` in E39 with the reason `no raw table` (specs/822-*/spec.md Assumptions, plan D2). On main
+  no runner except E39 itself writes `raw.json` or `raw_tables`, so as things stand every E39 source would be not_run.
+- **Experiments affected**: E39 (specification curve over the confirmatory primaries) and every entry that owns one
+  of the 17 registered primaries, as a source of raw tables. Frozen outcomes and Holm-adjusted p-values are not
+  touched; the change would only add a stored raw table beside each result.
+- **Timing**: it matters before the runs of record of the source entries. A raw table written later would come from
+  a separate rerun, not from the run of record. Waiting for Round 7 leaves E39 reported as not_run (no raw table),
+  with the gap visible, which is honest but empty. `scripts/experiments/` is outside the build-input freeze guard,
+  but a change to a source runner after its pre-run notes is a change to a frozen run's outputs, so research rules
+  first.
+- **Different from (f)**: (f) is the MG-887 A2 inner-voice exception (E51 development defects); this is not related.
+
 ## Classification proposal (slot-2 agent for the lead and PM, 2026-12-06 evening)
 
 Per the owner-approved steering of 2026-12-06 (docs/lab/agents/steering/2026-12-06.md, Phase A: no extra feature
@@ -136,15 +152,17 @@ land and be re-verified before the MG-769 freeze (steering Phase B: changed inpu
 
 ## PM disposition 2026-12-06
 
-Recorded on the lead's instruction after the PM reconciliation. Both leads and research agree; none of (a)-(g) is
-freeze-critical, and no id is created.
+Recorded on the lead's instruction after the PM reconciliation. Both leads and research agree on (a), (b) and (d)-(g):
+none of them is freeze-critical and no id is created for them. (c) was changed by the owner (below).
 
 - **(a)** DEFERRED to Round 7. E57 reports it as a realisation miss plus a limitation; fixing it on E57 material would
   tune to evaluation data.
 - **(b)** DEFERRED to Round 7; must NOT land before the freeze (it changes a registered instrument: key_estimate.cpp
   is in the seam map, and E52 and E57 read it). Reported as a limitation now.
-- **(c)** DEFERRED. E44 runs as specified with 120 realisations and reports preregistration mismatch 1; the 480
-  realisations are an owner option, deferred by default.
+- **(c)** FREEZE-CRITICAL by owner decision "Want 480" (2026-12-06, about 7:45 PM EST, said in the PM session and
+  relayed by the PM), replacing the earlier deferral. E44 runs at its registered 480 realisations (24 songs x 5 seeds
+  x 4 engine families); the engine-family factor is MG-897 (single-item amendment e44family1206), which lands before
+  the MG-769 freeze (MG-769's next_action names it).
 - **(d)** ADVISORY, chore track.
 - **(e)** DEFERRED to Round 7. E31's primary is reported not_estimable.
 - **(f)** ADVISORY for Round 6. E51 reports the two known development defects (MG-877 FR-018) as categorised

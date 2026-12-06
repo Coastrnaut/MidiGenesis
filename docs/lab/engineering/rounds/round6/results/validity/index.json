@@ -1,0 +1,24 @@
+{
+ "entries": [
+  {
+   "entry": "E41",
+   "state": "not run"
+  },
+  {
+   "entry": "E43",
+   "state": "not run"
+  },
+  {
+   "entry": "E44",
+   "state": "not run"
+  }
+ ],
+ "files": [],
+ "not_run": [
+  "E41",
+  "E43",
+  "E44"
+ ],
+ "refused": [],
+ "schema": "mg.r6.validity_index/1"
+}

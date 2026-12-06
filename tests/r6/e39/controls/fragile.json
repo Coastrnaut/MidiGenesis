@@ -1,0 +1,130 @@
+{
+ "schema": "mg.r6.e39.control/1",
+ "name": "fragile",
+ "expected_label": "fragile",
+ "expected_dimension": "zeros",
+ "why": "3 units at +1, one at -3.5 and 8 units at exactly 0. Zeros dropped: median and Hodges-Lehmann +1 (agree with the frozen +1), mean -0.125. Pratt (zeros kept): median and Hodges-Lehmann 0 (no sign), mean -0.042. So 2 of every 6 test x zeros cells agree (share 1/3, fragile) and zero handling moves the median estimate most (1.0 against 0.54 for the test)",
+ "frozen_estimate": 1.0,
+ "raw": {
+  "schema": "mg.multiverse.raw/1",
+  "preregistered": {
+   "aggregation": "seed_mean",
+   "zeros": "drop",
+   "exclusions": "as_registered",
+   "unknown": "exclude",
+   "test": "wilcoxon",
+   "interval": "percentile"
+  },
+  "skipped": [],
+  "rows": [
+   {
+    "unit": "u00",
+    "cluster": "k00",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 1.0
+    }
+   },
+   {
+    "unit": "u01",
+    "cluster": "k00",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 1.0
+    }
+   },
+   {
+    "unit": "u02",
+    "cluster": "k01",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 1.0
+    }
+   },
+   {
+    "unit": "u03",
+    "cluster": "k01",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": -3.5
+    }
+   },
+   {
+    "unit": "u04",
+    "cluster": "k02",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   },
+   {
+    "unit": "u05",
+    "cluster": "k02",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   },
+   {
+    "unit": "u06",
+    "cluster": "k03",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   },
+   {
+    "unit": "u07",
+    "cluster": "k03",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   },
+   {
+    "unit": "u08",
+    "cluster": "k04",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   },
+   {
+    "unit": "u09",
+    "cluster": "k04",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   },
+   {
+    "unit": "u10",
+    "cluster": "k05",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   },
+   {
+    "unit": "u11",
+    "cluster": "k05",
+    "seed": 20261203,
+    "status": "ok",
+    "values": {
+     "default": 0.0
+    }
+   }
+  ]
+ }
+}

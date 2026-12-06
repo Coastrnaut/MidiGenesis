@@ -95,6 +95,15 @@ exit codes and runnable examples) is listed by `studio --help --json` (one envel
 --help --json` lists one group) and in the generated [command catalog](command-catalog.md). Parameters that do not match
 the command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
+After registering or changing a studio command, regenerate every page that follows the registration table in one step:
+`cmake -DCLASS=catalogs "-DREASON=TEXT" [-DBUILD_DIR=DIR] -P cmake/goldens_update.cmake` writes the
+[command catalog](command-catalog.md), the [studio action audit](studio-action-audit.md) and the generated `api` block
+of the Python studio client (scripts/experiments/studio.py) from the built `mg_core_tests`, `midigenesis` and
+`midigenesis_ws` (it refuses a dirty tree or a stale build and writes a diff report). The governance checks
+`governance.r6_studio_catalog_docs`, `governance.r6_studio_action_audit` and `governance.r6_studio_client_catalog`
+fail while any of them is stale. The class is part of the default run of the front end, with the MCP goldens
+([MCP protocol](../mcp/protocol.md)).
+
 ## Exit codes
 
 One table documents all three command lines. A number has the same meaning (key) wherever it is used.

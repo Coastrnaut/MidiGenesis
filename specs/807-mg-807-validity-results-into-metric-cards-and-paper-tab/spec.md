@@ -24,6 +24,9 @@ for MG-800's contract on main. The E41 and E44 parts may be implemented first in
 exists for any of the three entries before MG-769 (evidence freeze), so every development run uses planted result
 files only.
 
+Hold lifted 2026-12-06: MG-800's E43 result contract reached main (merge aec49b619), so implement and converge
+run now; the E43 mapping is research R5. The fold of record still waits on MG-769.
+
 ## Clarifications
 
 ### Session 2026-12-06
