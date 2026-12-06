@@ -30,3 +30,9 @@ foreach(_mg_r6x IN ITEMS e13 e13_loader_parity)
     set_tests_properties(research.r6_${_mg_r6x} PROPERTIES LABELS research
                          PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-777 (R6-033): E14 mocked provider fault grid (scripts/experiments/e14/analysis.py): classification on a simulated
+# studio CLI and a dry run of the real E14 entry on a planted root with the slot binaries; mocks only, never of record.
+add_test(NAME research.r6_e14 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e14/test_e14.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e14: OK" TIMEOUT 300)
