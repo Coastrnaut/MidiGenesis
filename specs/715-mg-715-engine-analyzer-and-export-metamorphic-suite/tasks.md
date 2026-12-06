@@ -45,4 +45,4 @@ files) after T002. MVP: Phases 1-3.
 
 ## Phase 7: Convergence
 
-- [ ] T011 Make the mgl_compile x enharmonic_respell counterexample name the expected and actual values (both SMF sizes and the first differing byte offset) in tests/r6/metamorphic/export/export_check.cpp per FR-005 (partial)
+- [X] T011 Make the mgl_compile x enharmonic_respell counterexample name the expected and actual values (both SMF sizes and the first differing byte offset) in tests/r6/metamorphic/export/export_check.cpp per FR-005 (partial)

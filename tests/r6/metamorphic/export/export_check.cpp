@@ -148,8 +148,14 @@ MG_TEST_MAIN_ARGS(r6_mt_export_check, int argc, char** argv) {
                 std::string why;
                 auto c2 = mrtest::compileDoc(r.value().value, &why);
                 if (!c2) v.appliedCase(false, s.name + ": respelled document does not compile (" + why + ")");
-                else v.appliedCase(mr::smfBytes(*c2) == mr::smfBytes(s.comp),
-                                   s.name + (s.engineFree ? " (engine-free)" : " (engines)") + ": SMF bytes differ after respelling");
+                else {
+                    const auto want = mr::smfBytes(s.comp), got = mr::smfBytes(*c2);
+                    std::size_t at = 0;
+                    while (at < want.size() && at < got.size() && want[at] == got[at]) ++at;
+                    v.appliedCase(want == got, s.name + (s.engineFree ? " (engine-free)" : " (engines)") + ": SMF expected " +
+                                                   std::to_string(want.size()) + " bytes, got " + std::to_string(got.size()) +
+                                                   " bytes, first difference at byte " + std::to_string(at));
+                }
             }
         }
         {
