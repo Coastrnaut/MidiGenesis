@@ -5,29 +5,29 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm MG-723/741 code from feat/mg-721-741-stats-critique is merged (critique_check.h, critique_check_match.h) and note the divergence in the implement commit
-- [ ] T002 Create the fixture folder tests/r6/critique/check/ with facts.json (one MG-701 per-song shape: metric, located facts, sections), faithful.txt, planted.txt (one contradicted number, one unknown metric, two supported), planted.json ({"text": ...}) and README.md
+- [X] T001 Confirm MG-723/741 code from feat/mg-721-741-stats-critique is merged (critique_check.h, critique_check_match.h) and note the divergence in the implement commit
+- [X] T002 Create the fixture folder tests/r6/critique/check/ with facts.json (one MG-701 per-song shape: metric, located facts, sections), faithful.txt, planted.txt (one contradicted number, one unknown metric, two supported), planted.json ({"text": ...}) and README.md
 
 ## Phase 2: Foundational (guard API, blocks all stories)
 
-- [ ] T003 Declare the guard API in include/midigenesis/orchestration/critique_check_guard.h: CritiqueCheck {statements, matches, counts, outcome}, checkCritique(text, facts) with guard-level located-fact ordering (plan D2), critiqueCheckJson (schema mg.critique.check/1, canonical), markCritique(text, check) (" [contradicted: <reason>]" / " [unsupported: <reason>]" after the statement end), critiqueFactsFromScore(score, report) (plan D3)
+- [X] T003 Declare the guard API in include/midigenesis/orchestration/critique_check_guard.h: CritiqueCheck {statements, matches, counts, outcome}, checkCritique(text, facts) with guard-level located-fact ordering (plan D2), critiqueCheckJson (schema mg.critique.check/1, canonical), markCritique(text, check) (" [contradicted: <reason>]" / " [unsupported: <reason>]" after the statement end), critiqueFactsFromScore(score, report) (plan D3)
 
 ## Phase 3: User Story 3 - commentary guard (P1, core first)
 
-- [ ] T004 [US3] Write tests/r6/critique/check/guard_check.cpp (core.r6_commentary_guard): planted contradicted/unsupported marked and counted, supported bytes identical, faithful commentary unmarked, unknown metric unsupported not removed, listening commentary rejected without a guard block, critic diff expected claims labelled, located-fact ordering, empty text, byte identity across runs; register in tests/core/CMakeLists.txt
-- [ ] T005 [US3] Implement src/orchestration/critique_check_guard.cpp (checkCritique, critiqueCheckJson, markCritique, critiqueFactsFromScore via registryReport and the critic findings)
-- [ ] T006 [US3] Add CriticReport.commentaryCheck and diffCheck in include/midigenesis/orchestration/independent_critic.h and call the guard in src/orchestration/independent_critic.cpp after the listening rejection; serialise `commentary_check` only when commentary is non-empty and `diff_check` only when a diff was accepted
-- [ ] T007 [US3] Record `commentary_check` counts {supported, contradicted, unsupported, not_checkable} in the `studio critique run` payload in src/cli/studio_critique.cpp
+- [X] T004 [US3] Write tests/r6/critique/check/guard_check.cpp (core.r6_commentary_guard): planted contradicted/unsupported marked and counted, supported bytes identical, faithful commentary unmarked, unknown metric unsupported not removed, listening commentary rejected without a guard block, critic diff expected claims labelled, located-fact ordering, empty text, byte identity across runs; register in tests/core/CMakeLists.txt
+- [X] T005 [US3] Implement src/orchestration/critique_check_guard.cpp (checkCritique, critiqueCheckJson, markCritique, critiqueFactsFromScore via registryReport and the critic findings)
+- [X] T006 [US3] Add CriticReport.commentaryCheck and diffCheck in include/midigenesis/orchestration/independent_critic.h and call the guard in src/orchestration/independent_critic.cpp after the listening rejection; serialise `commentary_check` only when commentary is non-empty and `diff_check` only when a diff was accepted
+- [X] T007 [US3] Record `commentary_check` counts {supported, contradicted, unsupported, not_checkable} in the `studio critique run` payload in src/cli/studio_critique.cpp
 
 ## Phase 4: User Story 1 - studio critique check (P1)
 
-- [ ] T008 [US1] Write tests/r6/critique/check/r6_critique_check.cmake (cli.r6_critique_check): all_supported and unsupported_present on the fixtures, JSON input equals text input, song mode through --input lists facts, exit 3/4/2 cases (missing file, bad facts JSON, no or two fact sources, file over 1 MiB), two runs byte-identical, one `studio run --script` line running the check (FR-003), golden tests/r6/critique/check/golden-check.json; register in tests/cli/CMakeLists.txt
-- [ ] T009 [US1] Implement src/cli/studio_critique_check.cpp (`critique check`, songOptional, catalog record, error codes studio.usage.critique_check / studio.io.critique / studio.io.facts / studio.parse.critique / studio.parse.facts); declare addCritiqueCheckCommand in src/cli/studio_core.h and register it in src/cli/studio_commands.cpp; add the error codes to the studio error-code table if it lists families explicitly
+- [X] T008 [US1] Write tests/r6/critique/check/r6_critique_check.cmake (cli.r6_critique_check): all_supported and unsupported_present on the fixtures, JSON input equals text input, song mode through --input lists facts, exit 3/4/2 cases (missing file, bad facts JSON, no or two fact sources, file over 1 MiB), two runs byte-identical, one `studio run --script` line running the check (FR-003), golden tests/r6/critique/check/golden-check.json; register in tests/cli/CMakeLists.txt
+- [X] T009 [US1] Implement src/cli/studio_critique_check.cpp (`critique check`, songOptional, catalog record, error codes studio.usage.critique_check / studio.io.critique / studio.io.facts / studio.parse.critique / studio.parse.facts); declare addCritiqueCheckCommand in src/cli/studio_core.h and register it in src/cli/studio_commands.cpp; add the error codes to the studio error-code table if it lists families explicitly
 
 ## Phase 5: User Story 2 - MCP tool (P1)
 
-- [ ] T010 [US2] Write tests/r6/critique/check/critique_check_mcp_check.cpp (mcp.r6_critique_check): tools/call evaluate.critique_support equals checkCritique on the fixtures, read-only registration, absent from every roleToolSets() entry, missing critique gives a schema error; register in tests/cli/CMakeLists.txt (links mg_mcp)
-- [ ] T011 [US2] Implement src/mcp/critique_check_tools.cpp (registerCritiqueCheckTools: input critique + facts or target; output the studio fields) and call it from src/mcp/tool_registry.cpp
+- [X] T010 [US2] Write tests/r6/critique/check/critique_check_mcp_check.cpp (mcp.r6_critique_check): tools/call evaluate.critique_support equals checkCritique on the fixtures, read-only registration, absent from every roleToolSets() entry, missing critique gives a schema error; register in tests/cli/CMakeLists.txt (links mg_mcp)
+- [X] T011 [US2] Implement src/mcp/critique_check_tools.cpp (registerCritiqueCheckTools: input critique + facts or target; output the studio fields) and call it from src/mcp/tool_registry.cpp
 
 ## Phase 6: Polish
 
