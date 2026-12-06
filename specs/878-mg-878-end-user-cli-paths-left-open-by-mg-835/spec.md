@@ -12,6 +12,20 @@ folder leave `workspace.lock` and `workspace.sqlite` behind and a following `cre
 <missing file>` exits 4 although docs/cli/README.md and the R6-061 table give 3 for I/O; a legacy import that migrates a
 song prints no migration note when nothing is dropped. Dependencies MG-835, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which write commands must refuse a folder without a workspace? → A: Every `midigenesis_ws` write command that
+  opens an existing workspace (compose, album set and the other album writes, merge/promote, command) refuses before
+  opening; only `create` and `import` may start a new workspace (lead default, reversible: the conservative scope).
+- Q: Which diagnostic codes and exit codes does the refusal use? → A: The read commands' existing ones: a missing path
+  or a path that is not a directory gives `ws.cli.not_found`, a directory without `workspace.sqlite` gives
+  `ws.cli.not_workspace`; both exit 3 (I/O); no new code or exit number.
+- Q: What is the exact form of the migration note? → A: One text line `migration: <format> <version or "version not
+  recorded"> -> workspace schema <N>; <nothing dropped | K items dropped>` on stdout after the import summary, and a
+  JSON object `migration` {from_format, from_version (null when not recorded), to_schema, dropped}.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A guide-following compose never breaks the folder (Priority: P1)
@@ -72,16 +86,18 @@ running `create`.
 
 ### Functional Requirements
 
-- **FR-001**: `midigenesis_ws compose` and `album set` on a missing folder, an empty folder or a folder without a
-  workspace MUST refuse before opening or creating anything, with code `ws.cli.not_workspace` (exit 3) or
-  `ws.cli.not_found` (exit 3) and a message that says nothing was created and names `create`.
+- **FR-001**: `midigenesis_ws compose`, `album set` and every other write command except `create` and `import`, on a
+  missing folder, an empty folder or a folder without a workspace, MUST refuse before opening or creating anything,
+  with `ws.cli.not_found` (missing or not a directory) or `ws.cli.not_workspace` (no workspace inside), exit 3, and a
+  message that says nothing was created and names `create`.
 - **FR-002**: After such a refusal the folder MUST be exactly as before (missing stays missing, empty stays empty).
 - **FR-003**: `midigenesis midi-export` on a missing input MUST exit 3; a present but unreadable song stays 4.
 - **FR-004**: tests/r6/end_user_paths/exit_codes.cmake MUST pin `midi_export_missing_input` at 3 with a change note;
   docs/cli/README.md MUST state 3 for a missing input.
-- **FR-005**: `midigenesis_ws import` MUST print a migration note in every import: source format, source version
-  (or "version not recorded"), workspace schema version and the number of dropped items or "nothing dropped"; the
-  JSON output carries the same values in `migration`.
+- **FR-005**: `midigenesis_ws import` MUST print a migration note in every successful import, as the line
+  `migration: <format> <version or "version not recorded"> -> workspace schema <N>; <nothing dropped | K items
+  dropped>`; the JSON output carries `migration` {from_format, from_version (null when not recorded), to_schema,
+  dropped}.
 - **FR-006**: The workspace guide (docs/cli/workspace-cli.md or its successor) MUST tell users to run `create` before
   `compose`, matching the new message.
 
