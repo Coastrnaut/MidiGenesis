@@ -38,7 +38,7 @@
 ## Phase 6: Polish & evidence
 
 - [X] T012 Contract copy docs/lab/engineering/rounds/round6/contracts/mgl-fixits.md; results.json committed; pins-manifest classes for the new fixtures (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`); honesty entry for validate_fix_json.cmake
-- [ ] T013 Build, `ctest -R "^(core\.r6_mgl_fixits|core\.r6_mgl_fixits_no_new_errors|cli\.r6_mgl_validate_fix_json)$"` (3 tests), `^(governance|docs)\.` green; evidence under .autonomy/evidence/MG-750/
+- [X] T013 Build, `ctest -R "^(core\.r6_mgl_fixits|core\.r6_mgl_fixits_no_new_errors|cli\.r6_mgl_validate_fix_json)$"` (3 tests), `^(governance|docs)\.` green; evidence under .autonomy/evidence/MG-750/
 
 ## Dependencies
 

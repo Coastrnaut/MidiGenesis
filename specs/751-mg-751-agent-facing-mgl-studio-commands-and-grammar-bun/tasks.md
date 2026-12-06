@@ -45,7 +45,7 @@
 
 - [X] T013 docs/mgl/README.md: a "Grammar bundle" section pointing to docs/mgl/grammar/ and to `studio mgl grammar|diagnostics` and the MCP tool
 - [X] T014 Regenerate the command catalog (`mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write`), the studio action audit and docs/mcp/tool-catalog.md plus any MCP tool goldens (`cmake -DCLASS=mcp -P cmake/goldens_update.cmake`); contract copy docs/lab/engineering/rounds/round6/contracts/mgl-studio-cli.md
-- [ ] T015 Build, run the five tests and `^(governance|docs)\.`; evidence under .autonomy/evidence/MG-751/
+- [X] T015 Build, run the five tests and `^(governance|docs)\.`; evidence under .autonomy/evidence/MG-751/
 
 ## Dependencies
 

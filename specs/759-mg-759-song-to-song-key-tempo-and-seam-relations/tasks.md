@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main (with MG-756 and MG-695) into the group branch (feat/mg-759-751-relations-fixes; MG-760 held) and resolve in one commit; read include/midigenesis/analysis/seam_metrics.h (`seamMetricIds`, `seamReport`) and the MG-695 album check header to confirm the frozen contracts the plan names
+- [x] T001 Merge main (with MG-756 and MG-695) into the group branch (feat/mg-759-751-relations-fixes; MG-760 held) and resolve in one commit; read include/midigenesis/analysis/seam_metrics.h (`seamMetricIds`, `seamReport`) and the MG-695 album check header to confirm the frozen contracts the plan names
 - [x] T002 Fixture albums in tests/r6/autonomy/album_relations/albums/ built from tests/fixtures/r6/main/songs/main-NN.mgl at seed 1: `ok3`, `wrong_key` (pair 2-3 declared `dominant`, realised tritone), `tempo_jump` (pair 1-2 band [0.95, 1.05], realised 0.911 outside), `register_leap` (seam 3-4 `pitch_jump` band, planted octave shift), `declared_mismatch` (KEY field differs from the notes), `free_all` (no plan) (plan §Fixtures)
 
 ## Phase 2: Foundational
@@ -41,7 +41,7 @@
 
 - [x] T013 Pins: the new files carry no sha256 literal, so the pin manifest needs no class (goldens update reported 0 changed); `cmake -DCLASS=pins -DREASON=... -P cmake/goldens_update.cmake`; honesty entry in tests/r6/end_user_paths/honesty-reasons.json only if a PASS_REGULAR_EXPRESSION test of a new program is added (the two core tests run in mg_core_tests.exe, already covered; cli.r6_album_relations has no pass pattern, its exit code is the verdict)
 - [x] T014 Reconfigure, build agent-ninja-release; count check `ctest -N -R "^(core\.r6_album_relations|core\.r6_album_seams|cli\.r6_album_relations)$"` lists 3; run them; `^(governance|docs)\.` stays green
-- [ ] T015 Evidence under .autonomy/evidence/MG-759/ (command, exit code, log sha256, revision); checklist count 0; final report
+- [x] T015 Evidence under .autonomy/evidence/MG-759/ (command, exit code, log sha256, revision); checklist count 0; final report
 
 ## Dependencies
 
