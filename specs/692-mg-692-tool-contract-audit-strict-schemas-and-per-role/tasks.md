@@ -35,7 +35,7 @@
 
 - [x] T011 [P] Docs: command-group sentence in docs/cli/README.md, command row in docs/lab/reference/cli/studio-cli.md, regenerate docs/lab/reference/cli/command-catalog.md (`mg_core_tests r6_studio_catalog_check docs ... --write`)
 - [x] T012 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_tool_contract_audit|cli\.r6_toolsafety_audit|governance\.r6_role_subset_census)"` lists 3
-- [ ] T013 Run the three named tests, then (after the final merge of the feature group) the full Release ctest through the build token; evidence under .autonomy/evidence/MG-692/
+- [X] T013 Run the three named tests, then (after the final merge of the feature group) the full Release ctest through the build token; evidence under .autonomy/evidence/MG-692/
 - [x] T014 Checklists 0 unchecked; converge
 
 ## Dependencies

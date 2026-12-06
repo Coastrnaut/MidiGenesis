@@ -42,7 +42,7 @@
 
 - [X] T015 [P] Docs: docs/cli/README.md, docs/lab/reference/cli/studio-cli.md, regenerate docs/lab/reference/cli/command-catalog.md
 - [X] T016 Run the acceptance regex and governance/docs; evidence under .autonomy/evidence/MG-700/
-- [ ] T017 Full Release ctest after the group's final `git merge main`
+- [X] T017 Full Release ctest after the group's final `git merge main`
 
 ## Dependencies
 

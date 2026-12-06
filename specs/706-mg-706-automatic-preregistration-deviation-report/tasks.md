@@ -43,8 +43,8 @@
 ## Phase 7: Polish
 
 - [X] T015 Report mode: exit 2 on usage, 3 on an unreadable folder; no network module (socket, http, urllib) in the runner, in tests/r6/runner/test_deviation.py
-- [ ] T016 Reconfigure; run the acceptance regex, the existing runner tests (`^governance\.r6_(runner|stats_parity|claim_table)`) and governance/docs; evidence .autonomy/evidence/MG-706/{feature-tests.log, deviation-selftest.json}
-- [ ] T017 Full Release ctest after the group's final `git merge main`
+- [X] T016 Reconfigure; run the acceptance regex, the existing runner tests (`^governance\.r6_(runner|stats_parity|claim_table)`) and governance/docs; evidence .autonomy/evidence/MG-706/{feature-tests.log, deviation-selftest.json}
+- [X] T017 Full Release ctest after the group's final `git merge main`
 
 ## Dependencies
 

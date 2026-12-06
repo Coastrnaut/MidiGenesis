@@ -49,7 +49,7 @@
 
 - [X] T014 [P] Document the command in docs/cli/README.md and docs/lab/reference/cli/studio-cli.md and regenerate docs/lab/reference/cli/command-catalog.md
 - [X] T015 Run `ctest -R "^(core\.r6_limit_probe|cli\.r6_toolsafety_limits)"` and governance/docs; keep logs and the report under .autonomy/evidence/MG-704/
-- [ ] T016 Full Release ctest after the group's final `git merge main` (shared with the feature group)
+- [X] T016 Full Release ctest after the group's final `git merge main` (shared with the feature group)
 
 ## Dependencies
 
