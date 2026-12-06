@@ -43,5 +43,5 @@ _case(start_cmd_c_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
 _case(start_program_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "start /belownormal /wait /b cmake --build --preset agent-ninja-release")
 _case(cmd_without_start_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
-      "${CMAKE_COMMAND}" -E echo "slot2-build.cmd")
+      "${CMAKE_COMMAND}" -E echo "call slot2-build.cmd")
 message(STATUS "build token: OK (12 cases)")
