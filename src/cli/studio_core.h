@@ -155,6 +155,8 @@ void addBranchCommands(Registry& r);
 void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
+// MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio_lab.cpp).
+void addLabCommand(Registry& r);
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

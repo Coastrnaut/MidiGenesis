@@ -517,6 +517,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
                 if (p.has(k)) params[k] = p.get(k);
+            // MG-720: lab commands.
+            for (const char* k : {"budget", "replay", "prompts", "song", "transform", "level", "detector", "labels", "pool", "ranker",
+                                  "objectives", "mode", "rounds", "method", "evaluations", "script", "automatic", "max"})
+                if (p.has(k)) params[k] = p.get(k);
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"prompt-id", "prompt_id"}, {"tempo-hint", "tempo_hint"},
+                                           {"genre-hint", "genre_hint"}, {"song-id", "song_id"}, {"compile-seed", "compile_seed"},
+                                           {"labels-out", "labels_out"}, {"motif-track", "motif_track"}, {"motif-bar", "motif_bar"},
+                                           {"motif-bars", "motif_bars"}})
+                if (p.has(opt)) params[key] = p.get(opt);
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
         }
