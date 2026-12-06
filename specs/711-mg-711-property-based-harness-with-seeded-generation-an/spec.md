@@ -40,7 +40,7 @@ while declared transposition-invariant.
    index, the case seed, the relation parameters and the values before and after.
 2. **Given** a correct metric (reads only intervals) declared `invariant` under transposition, **When** the harness runs
    1,000 cases, **Then** it reports 0 violations, the counts of applied and inapplicable cases, and the detectable
-   violation rate (rule of three: 3 / applied cases at 95% confidence).
+   violation rate (rule of three: 3 / checked cases, i.e. cases that passed, at 95% confidence).
 3. **Given** a relation whose parameters make a case inapplicable (a transposition leaving MIDI 0..127), **When** the
    case runs, **Then** it is counted as inapplicable with its reason, never as a pass or a violation.
 4. **Given** a declaration of kind `known-change` or `undeclared`, **When** the case runs, **Then** it is counted as
@@ -108,7 +108,7 @@ with another seed.
   the case seed, compute a metric before and after, and judge the case against the declaration: `invariant` within the
   tolerance, `equivariant` by the map (tempo: `x 1/f`), others counted as not checkable.
 - **FR-003**: Every run MUST report cases tried, applied, inapplicable (by reason), unknown, not checkable, passed and
-  violations, and, when no violation is found, the rule-of-three upper bound 3 / applied at 95% confidence.
+  violations, and, when no violation is found, the rule-of-three upper bound 3 / checked (passed) cases at 95% confidence.
 - **FR-004**: A violation MUST be shrunk greedily in a fixed order (tracks, sections, bars, notes, durations, values)
   until a fixpoint or 2,000 steps; each accepted step keeps the violation and the applicability.
 - **FR-005**: The counterexample (no exit or diagnostic code is added; inapplicable reasons are the MG-707 codes plus

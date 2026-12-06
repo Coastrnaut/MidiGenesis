@@ -99,7 +99,7 @@ both values are known and the case still violates. Never removes the last note.
 
 `RunReport` (JSON schema `midigenesis.r6.property_run.v1`): metric, relation, kind, map, tolerance, seed, cases,
 applied, identity, inapplicable (by reason), unknown, not_checkable, passed, violations, first_violation, detectable
-rate bound (3 / applied, `null` when a violation was found), counterexample record. Counterexample files: `<stem>.mgl`
+rate bound (3 / passed cases, `null` when a violation was found), counterexample record. Counterexample files: `<stem>.mgl`
 (decompiled and formatted; the record states the decompiler warnings), `<stem>.mid`, `<stem>.json` (seed, case index,
 case seed, relation, parameters, before, after, tolerance, notes, steps tried/accepted, end reason fixpoint|step_limit).
 

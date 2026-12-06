@@ -16,7 +16,7 @@
 ## Requirement Clarity
 
 - [x] CHK005 - Is "found within 200 cases" defined by case index, and "at most 4 notes" by a count over all tracks? [Clarity, Spec §SC-001]
-- [x] CHK006 - Is "detectable violation rate" defined (rule of three, 3 / applied cases, 95%)? [Clarity, Spec §FR-003]
+- [x] CHK006 - Is "detectable violation rate" defined (rule of three, 3 / checked (passed) cases, 95%)? [Clarity, Spec §FR-003]
 - [x] CHK007 - Are the judging rules for each declaration kind, including the equivariant tempo map and its tolerance, stated? [Clarity, Spec §FR-002, Plan §Judging]
 - [x] CHK008 - Is "minimal" defined operationally (fixpoint of the fixed pass order or 2,000 steps)? [Clarity, Spec §FR-004]
 - [x] CHK009 - Is "byte for byte" tied to named artefacts (report JSON, MGL, SMF, record JSON)? [Measurability, Spec §SC-003]
