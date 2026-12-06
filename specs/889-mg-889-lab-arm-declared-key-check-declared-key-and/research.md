@@ -12,3 +12,7 @@
   histogram is about D 45.6, A 43.7, F 2.4, F# 0 and the shipped estimator still says D major (points at (b) for A0);
   A1 and A2 show F# about 7.4 % (A2 has no refinement), pointing at the plan-to-MGL realisation rather than
   refinement. To be confirmed with the real hints (tempo 66, genre ambient) in trace.md.
+- T001 finding: `studio adherence` (KeyEvidence::NotesOnly) calls the estimator through the `estimateKey` wrapper
+  (src/analysis/analysis.cpp), which uses KeyMode::NotesOnly with default options and returns the result's
+  `legacy_key`. The report therefore carries the full canonical result (`key`, `legacy_key`, runner-up, margin);
+  agreement is computed against the canonical `key`, and the trace reads `legacy_key` too where the two differ.
