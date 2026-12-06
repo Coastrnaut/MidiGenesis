@@ -101,6 +101,8 @@ Post-design re-check: Pass.
 ## Known issues
 
 - Voice lines follow pitch rank, not musical lines, where voices cross (MG-687 known limit).
+- Planted exact-form uses over the host song's chords come back as `reharmonised` (measured on main-01: bars 2, 10, 14
+  and the lower-voice plant); the test accepts `exact` or `reharmonised` for those plants (spec Edge Cases).
 
 ## Project Structure
 

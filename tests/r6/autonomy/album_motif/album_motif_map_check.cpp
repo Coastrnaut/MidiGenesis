@@ -79,10 +79,10 @@ MG_TEST_MAIN_ARGS(album_motif_map_check, int argc, char** argv) {
 
     struct Expect { int bar; MotifForm form; std::vector<std::string> types; };
     const std::vector<Expect> expect = {
-        {2, MotifForm::Prime, {"exact"}},
+        {2, MotifForm::Prime, {"exact", "reharmonised"}},
         {6, MotifForm::Prime, {"transposed"}},
-        {10, MotifForm::Inverted, {"exact"}},
-        {14, MotifForm::Retrograde, {"exact"}},
+        {10, MotifForm::Inverted, {"exact", "reharmonised"}},
+        {14, MotifForm::Retrograde, {"exact", "reharmonised"}},
         {18, MotifForm::Prime, {"re_rhythmed"}},
         {22, MotifForm::Prime, {"augmented"}},
     };

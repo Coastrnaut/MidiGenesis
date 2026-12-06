@@ -1,5 +1,5 @@
 // MG-703 (R6-099) core.r6_album_motif_chance: every coverage figure stands beside a chance band. (1) Band rule on
-// hand-built rates: {0.5, 0.5} -> upper count 2, {0.1 x 4} -> 1, {} -> 0, {1, 1, 1} -> 3. (2) An album of the frozen
+// hand-built rates: {0.5, 0.5} -> upper count 2, {0.1 x 4} -> 2, {} -> 0, {1, 1, 1} -> 3. (2) An album of the frozen
 // R6-004 songs main-01..main-04 that never used the five-note test motif: songs with a use <= band upper count, verdict
 // within_chance, chance rate and mean present per song, identical on rerun (1,000 draws, default seed). (3) The same
 // songs each with the motif planted twice: verdict above_chance. (4) A song with a single pitched note has no interval
@@ -32,7 +32,7 @@ MG_TEST_MAIN_ARGS(album_motif_chance_check, int argc, char** argv) {
 
     // (1) band rule
     CHECK(poissonBinomialUpper({0.5, 0.5}, 0.95) == 2);
-    CHECK(poissonBinomialUpper({0.1, 0.1, 0.1, 0.1}, 0.95) == 1);
+    CHECK(poissonBinomialUpper({0.1, 0.1, 0.1, 0.1}, 0.95) == 2);  // P(X<=1) = 0.9477 < 0.95
     CHECK(poissonBinomialUpper({}, 0.95) == 0);
     CHECK(poissonBinomialUpper({1.0, 1.0, 1.0}, 0.95) == 3);
     CHECK(poissonBinomialUpper({0.0, 0.0}, 0.95) == 0);

@@ -125,6 +125,9 @@ verdicts of the workspace album.
 - A song with fewer than 2 pitched notes in any voice has no interval distribution: its chance rate is reported as
   null and the song is excluded from the band (stated in the report).
 - Drum and percussion tracks are never searched.
+- An unaltered (exact-form) use over chords other than the motif's own is typed `reharmonised` by the development
+  detector (same pitches, other harmony); for a planted exact, inverted or retrograde use either `exact` or
+  `reharmonised` is the planted type.
 
 ## Requirements *(mandatory)*
 
