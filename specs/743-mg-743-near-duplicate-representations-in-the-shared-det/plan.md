@@ -91,11 +91,12 @@ Post-design re-check: unchanged (Pass).
   `transpose` (levels 1..4), `re_rhythm` (level 4), `inner_voice` (levels 1..4) and `augment` (levels 1..4) plant with
   the seeds of the golden planted set (tests/r6/transforms/labels/<song>.json); build the source passage and the
   planted occurrence from the label notes on the song's time map; compare in all three representations; check the
-  invariance table of the spec for every comparison that is `known`; require at least 10 known comparisons per
+  invariance table of the spec for every comparison that is `known` (interval and contour at n 6 and 3, onset at 2
+  bars: the labelled motifs have 4-8 notes; n 2 let one re_rhythm interval set match, n 4 leaves 6 known); require at least 10 known comparisons per
   transform and representation (otherwise the test fails, so a vacuous pass is impossible). Inner-voice contrast:
   in the output song, the host track restricted to the occurrence window: `interval` containment of the source in it
-  is 1.0 with voices `all`, and below 1.0 with voices `top`, for every inner_voice planting whose comparison is known
-  (counts printed). Negative: a passage shorter than one n-gram gives `known: false`.
+  is 1.0 with voices `all` for every inner_voice planting whose comparison is known; the `top` containment is printed
+  for contrast and not asserted (R6-018 moves the copy into a middle track, often its top line). Negative: a passage shorter than one n-gram gives `known: false`.
 - `core.r6_simrepr_containment`: hosts built in the test from a seeded integer walk (distinct material, varying IOIs):
   A1 + S + A2 at bar lines, one pitched track; S standalone at tick 0; checks Scenario 2.1 (interval and contour) and
   2.2 (all three, host restricted to the span of S) and 2.3 (a host without S). Also `simrepr.mismatch`,

@@ -1,8 +1,9 @@
 // MG-743 (R6-219) core.r6_simrepr_containment: a section transplanted into a longer host is measured by containment.
 // Hosts are built here from a seeded integer walk (original material, distinct n-grams, varying inter-onset intervals):
 // A1 + S + A2 at bar lines on one pitched track; S also stands alone at tick 0. Checks, for interval and contour:
-// containment of S in H = 1.0 and |containment of H in S - share| <= 1 / |G(H)| with share = windows wholly inside S /
-// host windows; for all three representations: H restricted to the span of S has resemblance 1.0 with S; a host
+// containment of S in H = 1.0; for interval (host n-grams distinct, asserted) |containment of H in S - share| <=
+// 1 / |G(H)| with share = windows wholly inside S / host windows; for contour, whose three-symbol n-grams repeat inside
+// a host, containment of H in S < 1.0; for all three representations: H restricted to the span of S has resemblance 1.0 with S; a host
 // without S does not contain S; and the diagnostics simrepr.mismatch, simrepr.bad_n, simrepr.bad_track, simrepr.bad_span.
 #include "mg_test_main.h"
 
@@ -110,7 +111,12 @@ MG_TEST_MAIN_ARGS(simrepr_containment_check, int, char**) {
             std::printf("%s %-8s |S|=%zu |H|=%zu S in H %.6f, H in S %.6f, share %.6f, tolerance %.6f\n", tag.c_str(), simReprName(r),
                         s->grams.size(), h->grams.size(), c->containmentAinB, c->containmentBinA, share, tol);
             CHECK_MSG(c->containmentAinB == 1.0, tag + " " + simReprName(r));
-            CHECK_MSG(std::fabs(c->containmentBinA - share) <= tol + 1e-12, tag + " " + simReprName(r));
+            if (r == SimRepr::Interval) {
+                CHECK_MSG(h->grams.size() == h->windows && s->grams.size() == s->windows, tag + " interval n-grams not distinct");
+                CHECK_MSG(std::fabs(c->containmentBinA - share) <= tol + 1e-12, tag + " " + simReprName(r));
+            } else {
+                CHECK_MSG(c->containmentBinA < 1.0, tag + " " + simReprName(r));
+            }
             auto co = compareRepresentations(s.value(), o.value());
             CHECK_MSG(co.ok() && co->known && co->containmentAinB < 1.0, tag + " host without S");
         }

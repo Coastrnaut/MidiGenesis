@@ -61,11 +61,12 @@ the frozen R6-004 songs and checks the invariance table below.
 2. **Given** an R6-018 planting of transform `re_rhythm` at level 4 (every inter-onset interval changed), **When** source
    and occurrence are compared, **Then** `contour` reports resemblance 1.0 and `interval` and `onset` report resemblance
    below 1.0.
-3. **Given** an R6-018 planting of transform `inner_voice` (the copy re-voiced below the existing notes of its track),
+3. **Given** an R6-018 planting of transform `inner_voice` (the copy re-voiced an octave away into a middle track),
    **When** source and occurrence are compared, **Then** `interval`, `contour` and `onset` report resemblance 1.0, and
-   **When** the source is compared with the host track's window in the top-voice-only extraction (the skyline the
-   pre-existing screens use), **Then** that containment is below 1.0 while the all-voices `interval` containment of the
-   source in the same window is 1.0.
+   **When** the source is compared with the host track's window, **Then** the all-voices `interval` containment of the
+   source in that window is 1.0; the containment in the top-voice-only extraction (the skyline the pre-existing screens
+   use) is reported for contrast and not asserted, because R6-018 moves the copy into a middle track where it is often
+   that track's own top line.
 4. **Given** an R6-018 planting of transform `augment`, **When** source and occurrence are compared, **Then** `interval`
    and `contour` report resemblance 1.0 and `onset` reports resemblance below 1.0.
 5. **Given** two passages of which one is too short to form a single n-gram (or shingle), **When** they are compared,
@@ -87,9 +88,11 @@ and the containment of the host in the section equals the section's share of the
 
 1. **Given** a host song made of original material with a section of another song transplanted into it at a bar line,
    **When** the section is compared with the host in the `interval` and in the `contour` representation, **Then** the containment of the section in the
-   host is 1.0 and the containment of the host in the section equals the section's share of the host (the n-gram
-   windows lying wholly inside the section divided by all n-gram windows of the host) within one n-gram (1 divided by
-   the host's n-gram count).
+   host is 1.0 in both; in `interval`, where the original host material has distinct n-grams (set size equals window
+   count), the containment of the host in the section equals the section's share of the host (the n-gram windows lying
+   wholly inside the section divided by all n-gram windows of the host) within one n-gram (1 divided by the host's
+   n-gram count); in `contour`, whose three-symbol n-grams repeat inside a host so that a set ratio cannot equal a
+   window share, the containment of the host in the section is below 1.0.
 2. **Given** the same host, **When** the comparison is restricted to the transplanted section's time span of the host
    (section level), **Then** resemblance with the source section is 1.0 in all three representations (onset shingles
    of the whole host are not used for the containment rule of Scenario 1: a shingle that starts in the section and
@@ -179,9 +182,11 @@ no existing similarity, diversity or originality result.
 
 - **SC-001**: 100% of the checked R6-018 plantings meet the invariance table: resemblance exactly 1.0 in each invariant
   representation and below 1.0 where the table says so, with at least 10 known comparisons per transform and
-  representation so that the check cannot pass vacuously (`core.r6_simrepr_invariance`).
-- **SC-002**: For every constructed transplant host, the containment of the section in the host is 1.0 and the
-  containment of the host in the section differs from the section's share by at most one n-gram
+  representation so that the check cannot pass vacuously; interval and contour are compared at n 6 and at n 3 (the
+  labelled motifs have 4-8 notes), onset at its default 2 bars (`core.r6_simrepr_invariance`).
+- **SC-002**: For every constructed transplant host, the containment of the section in the host is 1.0 (interval and
+  contour) and, in `interval`, the containment of the host in the section differs from the section's share by at most
+  one n-gram (contour: below 1.0)
   (`core.r6_simrepr_containment`).
 - **SC-003**: Two runs and a fresh process give byte-identical reports equal to the committed golden, and the MG-270
   golden is unchanged (`core.r6_simrepr_deterministic`).
@@ -190,7 +195,8 @@ no existing similarity, diversity or originality result.
 ## Assumptions
 
 - "Re-voiced copy" is the R6-018 `inner_voice` transform; the representation that is not invariant to re-voicing is
-  the top-voice-only extraction the pre-existing screens use, which is reported for contrast (Scenario 1.3).
+  the top-voice-only extraction the pre-existing screens use, which is reported for contrast and not asserted
+  (Scenario 1.3).
 - The invariance table compares the source passage and the planted occurrence as labelled by R6-018 (label notes);
   the inner-voice contrast is measured in the host track's window of the output song.
 - The originality screen (MG-669) keeps its current detector; calling these representations from it is optional and

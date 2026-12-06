@@ -1,0 +1,260 @@
+{
+ "all": {
+  "coverage": 0.0,
+  "coverage_known": false,
+  "disclaimer": "Similarity measurement of shared symbolic interval/rhythm units against the given batch and the project's own references only; not a legal determination of originality, infringement or non-infringement.",
+  "duplicate_rate": 0.0,
+  "duplicate_rate_known": true,
+  "items": [
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-01",
+    "nearest": 2,
+    "nearest_distance": 0.9219858156028369,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 76
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-02",
+    "nearest": 2,
+    "nearest_distance": 0.9054054054054054,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 86
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-03",
+    "nearest": 1,
+    "nearest_distance": 0.9054054054054054,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 76
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-04",
+    "nearest": 0,
+    "nearest_distance": 0.94,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 83
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-05",
+    "nearest": 1,
+    "nearest_distance": 0.9918032786885246,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 160
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-06",
+    "nearest": 3,
+    "nearest_distance": 0.9681528662420382,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 79
+   }
+  ],
+  "mean_nearest_distance": 0.9387921285573683,
+  "min_nearest_distance": 0.9054054054054054,
+  "nearest_known": true,
+  "references_with_fingerprint": 1,
+  "similarity": [
+   [
+    1.0,
+    0.0,
+    0.07801418439716312,
+    0.06,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0945945945945946,
+    0.0,
+    0.00819672131147541,
+    0.0
+   ],
+   [
+    0.07801418439716312,
+    0.0945945945945946,
+    1.0,
+    0.06,
+    0.0,
+    0.0
+   ],
+   [
+    0.06,
+    0.0,
+    0.06,
+    1.0,
+    0.0,
+    0.03184713375796178
+   ],
+   [
+    0.0,
+    0.00819672131147541,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.03184713375796178,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "top": {
+  "coverage": 0.0,
+  "coverage_known": false,
+  "disclaimer": "Similarity measurement of shared symbolic interval/rhythm units against the given batch and the project's own references only; not a legal determination of originality, infringement or non-infringement.",
+  "duplicate_rate": 0.0,
+  "duplicate_rate_known": true,
+  "items": [
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-01",
+    "nearest": 2,
+    "nearest_distance": 0.9185185185185185,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 70
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-02",
+    "nearest": 2,
+    "nearest_distance": 0.9,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 78
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-03",
+    "nearest": 1,
+    "nearest_distance": 0.9,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 76
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-04",
+    "nearest": 0,
+    "nearest_distance": 0.9375,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 83
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-05",
+    "nearest": 1,
+    "nearest_distance": 0.9911111111111112,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 149
+   },
+   {
+    "duplicate_of": -1,
+    "has_fingerprint": true,
+    "name": "main-06",
+    "nearest": 3,
+    "nearest_distance": 0.9681528662420382,
+    "nearest_reference": "main-07",
+    "nearest_reference_distance": 1.0,
+    "reference_known": true,
+    "units": 79
+   }
+  ],
+  "mean_nearest_distance": 0.9358804159786113,
+  "min_nearest_distance": 0.9,
+  "nearest_known": true,
+  "references_with_fingerprint": 1,
+  "similarity": [
+   [
+    1.0,
+    0.0,
+    0.08148148148148149,
+    0.0625,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.1,
+    0.0,
+    0.008888888888888889,
+    0.0
+   ],
+   [
+    0.08148148148148149,
+    0.1,
+    1.0,
+    0.06,
+    0.0,
+    0.0
+   ],
+   [
+    0.0625,
+    0.0,
+    0.06,
+    1.0,
+    0.0,
+    0.03184713375796178
+   ],
+   [
+    0.0,
+    0.008888888888888889,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.03184713375796178,
+    0.0,
+    1.0
+   ]
+  ]
+ }
+}

@@ -26,5 +26,5 @@ default or the JSON fields bumps the version (`mg-743/2`).
 |---|---|---|---|
 | transpose (L1-L4) | 1.0 | 1.0 | 1.0 |
 | re_rhythm (L4) | < 1.0 | 1.0 | < 1.0 |
-| inner_voice (L1-L4) | 1.0 | 1.0 | 1.0; and the top-voice containment of the source in the host window < 1.0 |
+| inner_voice (L1-L4) | 1.0 | 1.0 | 1.0; and the all-voices interval containment of the source in the host window = 1.0 (top-voice containment reported, not asserted) |
 | augment (L1-L4) | 1.0 | 1.0 | < 1.0 |
