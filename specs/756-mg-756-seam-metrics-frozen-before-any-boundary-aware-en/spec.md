@@ -29,7 +29,8 @@ runners (E17, MG-785; album seams, MG-759).
 
 - **Section boundary**: the start tick of every section of a song except the earliest one (sections ordered by start
   tick; a boundary tick shared by two sections counts once; a boundary at tick 0 never counts). The section before a
-  boundary is the one that ends there; the section after is the one that starts there.
+  boundary is the section that starts last before it (ties: the first declared); the section after is the first
+  declared section that starts at it.
 - **Seam metric**: one of the six registry metrics of family `seam` (FR-002). Each has one value per boundary and one
   song value.
 - **Seam contract**: the reader-facing definitions file `docs/lab/engineering/rounds/round6/contracts/seam-metrics.md`
@@ -181,7 +182,8 @@ its self-test cases plant each failure.
   MG-736 notes_only key: no engine rule, no chord-map reading, no declared key.
 - **FR-007**: `midigenesis analyze --all` MUST print the six seam ids in `metrics` and add a `seams` object with the
   per-boundary entries; `studio analyze seeds` MUST list the six ids; output without `--all` is unchanged; no new
-  command is added.
+  command and no new exit code is added (exit codes stay 0 ok, 2 usage, 3 io, 4 parse); an unknown seam value is a
+  reason in the output, never an error.
 - **FR-008**: Every seam report and the `seams` object MUST state the cadence report's scope and scope flags; the
   contract states MG-753's consumer rule: boundaries in `diagnostic_polyphonic` or `diagnostic_unquantised` scope are
   excluded from primaries or reported separately with their counts, never pooled.
@@ -193,6 +195,8 @@ its self-test cases plant each failure.
 - **FR-011**: This feature MUST NOT change any generator source; seam metric cards are `unchecked` (MG-646).
 - **FR-012**: The seam computations MUST stay in the Qt-free core, read no file, open no connection and be
   deterministic (byte-identical JSON for the same input).
+- **FR-013**: Seam reports, CLI output and evidence MUST hold musical data and repository-relative paths only: no
+  credentials, no user home paths, no provider payloads.
 
 ### Key Entities
 
