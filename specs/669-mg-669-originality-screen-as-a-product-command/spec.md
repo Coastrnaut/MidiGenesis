@@ -54,7 +54,7 @@ golden report.
 5. **Given** two runs on the same inputs (and one run through the Qt-free studio host), **When** the results are
    compared, **Then** they are byte-identical, and no output contains a directory path.
 6. **Given** a missing `--references`, an unreadable manifest, a manifest that is not valid JSON or has the wrong
-   schema, a reference whose provenance is not `original` or `approved:<note>`, an empty or duplicate label, or a
+   schema, a manifest with no source, a reference whose provenance is not `original` or `approved:<note>`, an empty or duplicate label, or a
    threshold outside (0, 1], **When** the screen runs, **Then** it exits with the R6-061 code of that error class
    (usage 2, I/O 3, parse 4, validation 5), `ok` is false and no report is printed.
 7. **Given** the legacy `midigenesis` executable, **When** `midigenesis studio screen` is called, **Then** it is not
@@ -78,8 +78,8 @@ melodies given inline (label, provenance, notes) and gets the same report as the
    and the source label and provenance.
 2. **Given** a reference transposed by +5, **When** the tool is called, **Then** the outcome is `hit` per the
    transposition rule.
-3. **Given** a reference with provenance `scraped`, **When** the tool is called, **Then** the call fails with a
-   diagnostic and no report; nothing in the session changes.
+3. **Given** a reference with provenance `scraped`, or an empty `references` list, **When** the tool is called,
+   **Then** the call fails with a diagnostic and no report; nothing in the session changes.
 4. **Given** the registry, **When** tools are listed, **Then** `score.screen` is listed as read-only and the tool
    catalog document matches the registry.
 
@@ -144,8 +144,11 @@ use the CLI.
 - **FR-009**: The MCP tool `score.screen` MUST be read-only, take inline reference melodies and return the same report.
 - **FR-010**: The GUI bundle export MUST write the report as `originality_screen.json`; other bundle callers are
   unchanged unless they opt in.
-- **FR-011**: Outputs MUST name input files by last path component and sha256 only, never by directory.
-- **FR-012**: The screen MUST run offline with zero outbound connections and write nothing (CLI and MCP).
+- **FR-011**: Outputs MUST name input files by last path component and sha256 only, never by directory; no output or
+  evidence file contains a credential, key or provider data (the screen uses none).
+- **FR-012**: The screen MUST run offline with zero outbound connections, 0 USD, and write nothing (CLI and MCP).
+- **FR-013**: The report builder MUST live in the Qt-free core; the CLI and MCP routes MUST stay Qt-free (the
+  Qt-free core build and `governance.qt_free_core` prove it).
 
 ### Key Entities
 

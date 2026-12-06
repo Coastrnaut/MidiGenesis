@@ -101,6 +101,19 @@ docs/lab/reference/cli/command-catalog.md (regenerated if the catalog test requi
 - GUI export: `BundleOptions::originalityScreen` (default false; GUI sets true) writes `originality_screen.json` with
   no sources (`not_screened`) until a reference picker exists.
 
+## Traceability
+
+| Spec item | Test | Evidence |
+|---|---|---|
+| US1 scenarios 1-5, 7; FR-001..007, FR-011 | `cli.r6_studio_screen` | golden `tests/fixtures/r6_screen/golden_screen.json`; log under `.autonomy/evidence/MG-669/` |
+| US1 scenario 6 (usage 2, I/O 3, parse 4, validation 5) | `cli.r6_studio_screen` | same log (one line per negative case) |
+| US2 scenarios 1-3; FR-009 | `mcp.r6_screen` | log under `.autonomy/evidence/MG-669/` |
+| US2 scenario 4; SC-005 | `mcp.r6_screen` + existing catalog tests (`docs/mcp/tool-catalog.md`) | catalog diff in the feature commit |
+| US3 scenarios 1-4; FR-002..008, FR-010 | `core.r6_screen` | log under `.autonomy/evidence/MG-669/` |
+| FR-012, FR-013 | Qt-free core build (gate), `governance.qt_free_core`; no network code added | gate log |
+
+Evidence per test: command, exit code, log sha256 and revision in `.autonomy/evidence/MG-669/`.
+
 ## Assumptions
 
 - A1 Detector version label `mg-085/1` names the shipped MG-085 fingerprint (n = 6, intervals clamped to +/-12,
