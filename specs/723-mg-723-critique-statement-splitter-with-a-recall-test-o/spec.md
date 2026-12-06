@@ -15,6 +15,15 @@ judgement; atomic-statement decomposition as in FActScore (Min et al. 2023, doi:
 Failure that must be detectable: a statement of the frozen set is lost or merged, or the real-text recall is not
 reported. Tests: core.r6_critique_splitter, core.r6_critique_splitter_real_recall."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is statement splitting done by a language model? → A: No; deterministic rules only, so the splitter is not itself an unsound judge.
+- Q: Which language does the splitter handle? → A: English critique text; other languages are reported as not checkable (reason `language`).
+- Q: Where do the real-text references come from? → A: Derived by a script from the fact ids each stored critique cites; split statements without a fact id are counted as `no reference` and reported, never labelled by hand.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; a mock arm would be a pipeline check only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Critique text becomes atomic, checkable statements (Priority: P1)
@@ -136,4 +145,3 @@ manifest (both hashes checked), splits them, derives the references from the cit
   named reason, as `governance.r6_critique_stored_corpus` does.
 - Matching a reference in the real-text recall means a split statement of that item names the cited fact's metric
   (by id or alias) or states its value within the value's written precision.
-- English only (clarification); other languages are reported not checkable.
