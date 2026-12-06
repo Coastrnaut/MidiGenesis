@@ -1,0 +1,9 @@
+"""Planted hazard (MG-752 lint rule hash-order), in a module of the experiment folder that run.py imports: the output
+order follows set iteration order."""
+import json
+from pathlib import Path
+
+
+def write(names):
+    rows = [n for n in set(names)]
+    (Path(__file__).parent / "results" / "result.json").write_text(json.dumps(rows))

@@ -1,0 +1,4 @@
+"""Planted run.py importing the hash-order helper module (the lint scans the experiment folder's own imports)."""
+import helper
+
+helper.write(["main-01", "main-02", "main-03"])

@@ -61,9 +61,18 @@ def sim_metrics(path: Path):
 class Sim:
     """A simulated studio CLI: catalog, `export` (mgproj, mid) and `analyze --all`, with planted faults."""
 
-    def __init__(self, tmp, catalog=True, null_move=None, null_unknown=None, writer_move=False, crash=None):
+    # Cards: sim.top_mean names the section plan, sim.mean_pitch the chord map (format loss when they move on the
+    # plan -> SMF crossing); sim.flat names neither.
+    CARDS = {"sim.top_mean": {"formula": "mean pitch of the top track per section"},
+             "sim.mean_pitch": {"formula": "mean pitch", "unknown_when": "no chord map"},
+             "sim.flat": {"formula": "1 when every note has the same velocity", "scope": "song"}}
+
+    def __init__(self, tmp, catalog=True, null_move=None, null_unknown=None, writer_move=False, crash=None,
+                 cards=None):
         self.root, self.out_dir = tmp, tmp / "out"
         self.out_dir.mkdir()
+        self.cards = self.CARDS if cards is None else cards
+        self.frozen_first = None
         self.catalog, self.null_move, self.null_unknown = catalog, null_move, null_unknown
         self.writer_move, self.crash = writer_move, crash
         self.calls, self.excluded, self.kept = [], [], []
@@ -84,6 +93,13 @@ class Sim:
         if args == ["--help"]:
             ids = ["analyze", "export"] if self.catalog else ["info"]
             return 0, {"ok": True, "result": {"commands": [{"id": i} for i in ids]}}
+        if args == ["metrics", "card", "--all"]:
+            if self.cards == "absent":
+                return 2, {"ok": False, "error": {"code": "studio.usage.unknown"}}
+            return 0, {"ok": True, "result": {"cards": [{"id": k, "definition": d} for k, d in self.cards.items()]}}
+        if args[0] == "analyze" and self.frozen_first is None:
+            pj = self.out_dir / "perturbations.json"
+            self.frozen_first = json.loads(pj.read_text(encoding="utf-8")) if pj.is_file() else {}
         src = Path(args[args.index("--input") + 1])
         song = src.parts[-3] if src.suffix in (".mid", ".mgproj") else src.stem
         if args[0] == "export":
@@ -133,11 +149,16 @@ def bounded_dry_run(c, dev_bin):
         files[f"tests/fixtures/r6/main/songs/{s}.mgl"] = None
     with EP.EntryRoot("E64", files) as p:
         r, res = p.run(dev_bin=dev_bin)
-        c.expect(res is not None and res.get("outcome") == "support",
-                 f"bounded dry run: support (no metric moves under the null control): {res and res.get('outcome')} "
-                 f"{res and res.get('reason')} {r.stdout[-400:]} {r.stderr[-400:]}")
+        # The outcome is reported, never asserted: the dry run checks the pipeline, not the result (not of record).
+        c.expect(res is not None and res.get("outcome") in ("support", "contrary"),
+                 f"bounded dry run: a null-control outcome: {res and res.get('outcome')} {res and res.get('reason')} "
+                 f"{r.stdout[-400:]} {r.stderr[-400:]}")
         pr = (res or {}).get("primary", {})
-        c.expect(pr.get("estimate") == 0 and pr.get("n_songs") == 2, f"bounded dry run: 0 movers over 2 songs: {pr}")
+        c.expect(pr.get("n_songs") == 2 and pr.get("estimate") == len(pr.get("moved_metrics", []))
+                 and all(m.get("crossings") for m in pr.get("moved_metrics", [])),
+                 f"bounded dry run: violations over 2 songs, each with its crossing: {pr.get('estimate')}")
+        print(f"note: bounded dry run (not of record): {pr.get('estimate')} null-control violation(s): " +
+              ", ".join(f"{m['metric']} {'/'.join(m['crossings'])}" for m in pr.get("moved_metrics", [])))
         loss = (res or {}).get("secondary", {}).get("format_loss", {})
         c.expect("harmony.chord_tone_ratio" in loss, f"bounded dry run: the SMF crossing's format loss is described: {loss}")
         cov = (res or {}).get("coverage", [])
@@ -145,8 +166,9 @@ def bounded_dry_run(c, dev_bin):
                  f"bounded dry run: null + one perturbation cell per song observed: {cov}")
         pj = p.out / "perturbations.json"
         rec = json.loads(pj.read_text(encoding="utf-8")) if pj.is_file() else {}
-        c.expect(rec.get("seed_base") == 20261203 and "transpose" in rec.get("kinds", {}),
-                 "bounded dry run: perturbations.json records seeds, kinds and expected metrics")
+        c.expect(rec.get("seed_base") == 20261203 and "transpose" in rec.get("kinds", {})
+                 and rec.get("format_loss_rule", {}).get("card_inputs"),
+                 "bounded dry run: perturbations.json records seeds, kinds, expected metrics and the card-named inputs")
         calls = [x["args"][:2] for x in p.attempts() if x.get("kind") == "call"]
         c.expect(calls.count(["export", "--input"]) == 6 and calls.count(["analyze", "--all"]) == 12,
                  f"bounded dry run: per song 3 exports and 6 analyses (base, project, 2 SMF, identity, 1 cell): {calls}")
@@ -172,8 +194,12 @@ def main(argv=None) -> int:
         with tempfile.TemporaryDirectory() as td:
             sim = Sim(Path(td), **kw)
             res = mod.analyze(sim)
-            pj = sim.out_dir / "perturbations.json"
-            return res, sim, (json.loads(pj.read_text(encoding="utf-8")) if pj.is_file() else None)
+            pj, cj = sim.out_dir / "perturbations.json", sim.out_dir / "cells.json"
+            rec = json.loads(pj.read_text(encoding="utf-8")) if pj.is_file() else None
+            if rec is not None and cj.is_file():
+                cr = json.loads(cj.read_text(encoding="utf-8"))
+                rec["cells"], rec["cells_names_sha256"] = cr["cells"], cr["perturbations_sha256"]
+            return res, sim, rec
 
     res, sim, rec = run()
     pr = res.get("primary", {})
@@ -181,8 +207,15 @@ def main(argv=None) -> int:
              f"US1-1 support, 0 null movers over 2 songs: {res.get('outcome')} {res.get('reason')}")
     c.expect(len(res["coverage"]) == 20 and all(x["status"] == "observed" for x in res["coverage"]),
              "2 songs x (1 null + 9 perturbation cells), all observed")
-    c.expect(res["secondary"]["format_loss"] == {"harmony.chord_tone_ratio": 2},
-             f"plan text -> SMF format loss described, not counted: {res['secondary']['format_loss']}")
+    c.expect(res["secondary"]["format_loss"] == {"harmony.chord_tone_ratio": 2, "sim.mean_pitch": 2, "sim.top_mean": 2},
+             f"plan text -> SMF format loss (unknown, or a card naming the chord map or section plan), named with "
+             f"counts: {res['secondary']['format_loss']}")
+    rule = (sim.frozen_first or {}).get("format_loss_rule", {})
+    c.expect(rule.get("card_inputs") == {"sim.mean_pitch": ["unknown_when"], "sim.top_mean": ["formula"]}
+             and "cells" not in sim.frozen_first,
+             f"perturbations.json with the card-named inputs is written before any arm runs: {rule}")
+    c.expect(res["secondary"]["format_loss_rule"].get("perturbations_sha256") == rec.get("cells_names_sha256")
+             and len(rec.get("cells_names_sha256") or "") == 64, "cells.json names the frozen perturbations.json sha256")
     c.expect(pr.get("mde", "").startswith("not_applicable") and "interval" not in pr and "p_raw" not in pr,
              "check: no interval, no p")
     g = {(r["kind"], r["metric"]): r for r in res["secondary"]["graded"]}
@@ -205,11 +238,22 @@ def main(argv=None) -> int:
              and len(sim.kept) == 26, f"every written song is kept: {len(sim.kept)}")
 
     res, _, _ = run(null_move=("main-02", "sim.flat"))  # US1-2
-    c.expect(res["outcome"] == "contrary" and res["primary"]["moved_metrics"] == [{"metric": "sim.flat", "songs": ["main-02"]}]
+    c.expect(res["outcome"] == "contrary" and res["primary"]["moved_metrics"] == [{"metric": "sim.flat", "songs": ["main-02"],
+                                                                                   "crossings": ["project"]}]
              and res["primary"]["invalid_until_fixed"] == ["sim.flat"], f"US1-2 null mover named: {res.get('reason')}")
     res, _, _ = run(null_unknown=("main-01", "sim.top_mean"))
     c.expect(res["outcome"] == "contrary" and res["primary"]["invalid_until_fixed"] == ["sim.top_mean"],
              "a known -> unknown change under the SMF round trip is a move")
+    cards = {k: v for k, v in Sim.CARDS.items() if k != "sim.mean_pitch"}
+    res, _, _ = run(cards=cards)  # a known move on the plan -> SMF crossing the cards do not name
+    c.expect(res["outcome"] == "contrary" and res["primary"]["moved_metrics"] ==
+             [{"metric": "sim.mean_pitch", "songs": ["main-01", "main-02"], "crossings": ["plan_to_smf"]}]
+             and "sim.mean_pitch" not in res["secondary"]["format_loss"],
+             f"a crossing move that is neither unknown nor card-named is a violation: {res['primary'].get('moved_metrics')}")
+    res, _, rec = run(cards="absent")
+    c.expect(res["outcome"] == "contrary" and res["primary"]["invalid_until_fixed"] == ["sim.mean_pitch", "sim.top_mean"]
+             and rec["format_loss_rule"]["card_inputs"] is None,
+             f"without metric cards only unknown values are format loss: {res['primary'].get('invalid_until_fixed')}")
     res, _, _ = run(writer_move=True)
     c.expect(res["outcome"] == "not_estimable" and res["secondary"]["writer_moved"] == ["main-01", "main-02"]
              and {x["status"] for x in res["coverage"] if x["arm"] != "null"} == {"writer_moved"},
