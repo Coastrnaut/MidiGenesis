@@ -1,0 +1,69 @@
+{
+  "schema": "midigenesis.r6.table_spec.v1",
+  "id": "concession-reruns",
+  "title": "Paper-concession reruns",
+  "entries": [
+    "E01",
+    "E03",
+    "E06",
+    "E07",
+    "E08",
+    "E11",
+    "E60",
+    "E63",
+    "E64",
+    "E65"
+  ],
+  "columns": [
+    {
+      "heading": "Entry",
+      "field": "id"
+    },
+    {
+      "heading": "Title",
+      "field": "title"
+    },
+    {
+      "heading": "Outcome",
+      "field": "outcome"
+    },
+    {
+      "heading": "n",
+      "field": "n"
+    },
+    {
+      "heading": "Estimate",
+      "field": "estimate",
+      "places": 3
+    },
+    {
+      "heading": "Interval",
+      "field": "interval",
+      "places": 3
+    },
+    {
+      "heading": "p",
+      "field": "p_raw",
+      "places": 3
+    },
+    {
+      "heading": "Holm p",
+      "field": "adjusted_p",
+      "places": 3
+    },
+    {
+      "heading": "Reason",
+      "field": "reason"
+    },
+    {
+      "heading": "Label",
+      "field": "label"
+    }
+  ],
+  "numbers": [
+    "estimate",
+    "interval",
+    "p_raw",
+    "adjusted_p"
+  ]
+}

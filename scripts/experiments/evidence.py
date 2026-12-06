@@ -55,10 +55,33 @@ family-table.json; claims table writes claim-table.md and .json: every inventory
 (inventory column (e)), the entries that target it and its after status by the frozen claim-table rules, plus the
 round-level count against six. Both refuse (exit 5) when the rules differ from frozen.json. Default folder:
 docs/lab/engineering/rounds/round6/evidence-release/. Contract: specs/820-*/contracts/claims.md.
+
+  python -I scripts/experiments/evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]          (MG-821)
+
+tables renders the Results v2 tables from the result files, the experiments file and family-table.json, one marked
+Markdown fragment per table spec of evidence-release/table-specs/ plus numbers.md (inline numbers), into
+evidence-release/tables/ (never docs/lab/paper/). Rounding half to even at each column's places; p below 0.001 as
+`< 0.001`; missing values as `-`. Contract: specs/821-*/contracts/tables-cli.md.
+
+  python -I scripts/experiments/evidence.py reproduce --build-dir DIR [--root DIR] [--out DIR]             (MG-823)
+
+reproduce checks DIR against the evidence-build record (wrong_build, exit 5, before any run), re-runs every registered
+entry with run-all --rerun-all, re-renders the claim table and the tables from the re-run results in a shadow root and
+compares every value with the committed one: exact (differs, exit 5, first difference named), volatile (ignored and
+counted) and timing (listed, never failing); reproduced exits 0. Contract: specs/823-*/contracts/reproduce-cli.md.
+
+  python -I scripts/experiments/evidence.py drift-check [--manuscript FILE] [--tables DIR]                 (MG-824)
+
+drift-check compares every marked table region and inline number of the manuscript (default
+docs/lab/paper/manuscript.md, read only) with the fragments rendered by `tables` (default evidence-release/tables/),
+after LF and trailing-space normalisation, and reports numerals typed by hand inside marked results sections plus the
+marker coverage. Outcome clean or drift (both exit 0); a missing manuscript, folder or fragment exits 3. Contract:
+specs/824-*/contracts/drift-cli.md.
 """
 import argparse
 import concurrent.futures
 import datetime
+import decimal
 import hashlib
 import io
 import json
@@ -1946,6 +1969,462 @@ def claims_main(args) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------------------------------ tables (MG-821)
+# `tables [--root DIR] [--out DIR] [--family-table FILE]`: the Results v2 tables of the Paper v2 evidence pack (R6-082),
+# rendered only from the result files (through results_build), the experiments file and the claims family table.
+TABLE_SPECS = EVIDENCE_RELEASE + "/table-specs"
+TABLE_SPEC_SCHEMA = "midigenesis.r6.table_spec.v1"
+TABLE_FIELDS = ("id", "title", "weight", "family", "outcome", "n", "estimate", "interval", "mde", "p_raw", "adjusted_p",
+                "reason", "label")
+NUMERIC_FIELDS = ("estimate", "interval", "mde", "p_raw", "adjusted_p")
+NUMBER_FIELDS = ("estimate", "interval", "mde", "p_raw", "adjusted_p", "n", "outcome")
+SAMPLING_WEIGHTS = ("contrast", "reanalysis")  # only entries that sample print an interval
+REANALYSIS_LABEL = "re-analysis of units X8 already examined"
+
+
+def table_specs(root: Path, entries: dict) -> list:
+    """Every table spec of table-specs/ in file-name order, validated (exit 3 no folder, exit 5 any defect)."""
+    folder = root / TABLE_SPECS
+    if not folder.is_dir():
+        raise Fail(EXIT_IO, f"{TABLE_SPECS} missing")
+    specs = []
+    for p in sorted(folder.glob("*.json")):
+        s = read_json(p)
+        where = f"table spec {p.name}"
+        if not isinstance(s, dict) or s.get("schema") != TABLE_SPEC_SCHEMA:
+            raise Fail(EXIT_VALIDATION, f"{where}: not JSON with schema {TABLE_SPEC_SCHEMA}")
+        if s.get("id", p.stem) != p.stem:
+            raise Fail(EXIT_VALIDATION, f"{where}: id {s.get('id')} is not the file name")
+        ids = s.get("entries")
+        if ids != "all" and (not isinstance(ids, list) or not ids or any(i not in entries for i in ids)):
+            raise Fail(EXIT_VALIDATION, f"{where}: entries must be \"all\" or ids of the experiments file ({ids})")
+        cols = s.get("columns")
+        if not isinstance(cols, list) or not cols:
+            raise Fail(EXIT_VALIDATION, f"{where}: no columns")
+        places = {}
+        for c in cols:
+            f = c.get("field") if isinstance(c, dict) else None
+            if f not in TABLE_FIELDS or not isinstance(c.get("heading"), str):
+                raise Fail(EXIT_VALIDATION, f"{where}: column {c} has an unknown field or no heading")
+            if f in NUMERIC_FIELDS and not (isinstance(c.get("places"), int) and 0 <= c["places"] <= 6):
+                raise Fail(EXIT_VALIDATION, f"{where}: numeric column {f} needs places 0..6")
+            places[f] = c.get("places")
+        nums = s.get("numbers") or []
+        for f in nums:
+            if f not in NUMBER_FIELDS or f not in places:
+                raise Fail(EXIT_VALIDATION, f"{where}: published number {f} is not a number field and column")
+        specs.append({"id": p.stem, "title": str(s.get("title") or p.stem), "entries": ids, "columns": cols,
+                      "numbers": list(nums), "places": places})
+    if not specs:
+        raise Fail(EXIT_IO, f"{TABLE_SPECS} holds no table spec")
+    return specs
+
+
+def table_rows(root: Path, entries: dict, family: dict) -> dict:
+    """Registry rows by id plus n, adjusted_p (from the family table), label; intervals only for sampling entries."""
+    reg = results_build(root)
+    if reg["problems"]:
+        raise Fail(EXIT_VALIDATION, "results registry problem: " + "; ".join(reg["problems"]))
+    if not isinstance(family, dict) or family.get("schema") != FAMILY_SCHEMA:
+        raise Fail(EXIT_VALIDATION, f"family table is not {FAMILY_SCHEMA}")
+    adjusted = {m["id"]: m for fam in family.get("families", []) for m in fam.get("members", [])}
+    rows = {}
+    for r in reg["entries"]:
+        e = entries[r["id"]]
+        res = read_json(root / RESULTS / f"E-{e.number}" / "result.json") or {}
+        m = adjusted.get(r["id"])
+        if m is not None and m.get("p_raw") != r["p_raw"]:
+            raise Fail(EXIT_VALIDATION, f"{r['id']}: family table p_raw {m.get('p_raw')} is not the result's "
+                                        f"{r['p_raw']}; run claims holm again")
+        rows[r["id"]] = dict(r, folder=f"E-{e.number}", outcome=r["outcome"] or "not_run",
+                             reason=r["reason"] if r["outcome"] else "not_run",
+                             n=(res.get("primary") or {}).get("n_units"),
+                             adjusted_p=m.get("adjusted_p") if m else None,
+                             interval=r["interval"] if e.weight in SAMPLING_WEIGHTS else None,
+                             label=REANALYSIS_LABEL if e.weight == "reanalysis" else None)
+    return rows
+
+
+def render_value(v, field: str, places) -> str:
+    """Half-even rounding at the declared places; p below 0.001 as `< 0.001`; missing as `-`; text escaped."""
+    if v is None or v == []:
+        return "-"
+    if field == "interval":
+        if not isinstance(v, (list, tuple)) or len(v) != 2:
+            return "-"
+        return "[" + ", ".join(render_value(x, "estimate", places) for x in v) + "]"
+    if field in NUMERIC_FIELDS and isinstance(v, (int, float)) and not isinstance(v, bool):
+        if field in ("p_raw", "adjusted_p") and v < 0.001:
+            return "< 0.001"
+        q = decimal.Decimal(repr(v)).quantize(decimal.Decimal(1).scaleb(-places), rounding=decimal.ROUND_HALF_EVEN)
+        return format(q, "f")
+    return " ".join(str(v).split()).replace("|", "\\|")
+
+
+def table_fragment(spec: dict, rows: dict) -> str:
+    ids = list(rows) if spec["entries"] == "all" else spec["entries"]
+    cols = spec["columns"]
+    lines = [f"**{spec['title']}**", "", "| " + " | ".join(c["heading"] for c in cols) + " |", "|" + "---|" * len(cols)]
+    lines += ["| " + " | ".join(render_value(rows[i][c["field"]], c["field"], c.get("places")) for c in cols) + " |"
+              for i in ids]
+    content = "\n".join(lines) + "\n"
+    digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    return (f"<!-- r6:table {spec['id']} sha256={digest} lineage=r6:table/{spec['id']} -->\n{content}"
+            f"<!-- /r6:table {spec['id']} -->\n")
+
+
+def table_numbers(specs: list, rows: dict) -> list:
+    """[(folder, field, value)] for every published field of every support/null/contrary entry of a spec, sorted, once."""
+    found = {}
+    for spec in specs:
+        ids = list(rows) if spec["entries"] == "all" else spec["entries"]
+        for i in ids:
+            if rows[i]["outcome"] not in RUN_OUTCOMES:
+                continue
+            for f in spec["numbers"]:
+                value = render_value(rows[i][f], f, spec["places"][f])
+                key = (rows[i]["folder"], f)
+                if found.setdefault(key, value) != value:
+                    raise Fail(EXIT_VALIDATION, f"{key[0]}/{f}: two table specs publish it with different places")
+    return sorted((k[0], k[1], v) for k, v in found.items())
+
+
+def tables_render(root: Path, family: dict):
+    """({file name: text}, specs, numbers) for every table spec plus numbers.md; nothing is written."""
+    entries, _ = freeze.load(root)
+    specs = table_specs(root, entries)
+    rows = table_rows(root, entries, family)
+    files = {f"{s['id']}.md": table_fragment(s, rows) for s in specs}
+    nums = table_numbers(specs, rows)
+    files["numbers.md"] = "\n".join(
+        ["# Round 6 inline numbers", "",
+         "Rendered by `python -I scripts/experiments/evidence.py tables` from the result files. Do not edit.", ""]
+        + [f"- {d}/{f}: <!-- r6:num {d}/{f} -->{v}" for d, f, v in nums]) + "\n"
+    return files, specs, nums
+
+
+def tables_main(args) -> int:
+    """`evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]` (MG-821)."""
+    ap = argparse.ArgumentParser(prog="evidence.py tables")
+    for opt in ("--root", "--out", "--family-table"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    out = Path(a.out).resolve() if a.out else root / EVIDENCE_RELEASE / "tables"
+    ft_path = Path(a.family_table).resolve() if a.family_table else root / EVIDENCE_RELEASE / "family-table.json"
+    try:
+        if out == root / "docs/lab/paper" or (root / "docs/lab/paper") in out.parents:
+            raise Fail(EXIT_USAGE, "tables never writes under docs/lab/paper/ (the research lead pastes the fragments)")
+        if not (root / freeze.EXPERIMENTS).is_file():
+            raise Fail(EXIT_IO, f"{freeze.EXPERIMENTS} missing")
+        if not ft_path.is_file():
+            raise Fail(EXIT_IO, f"{ft_path.name} missing; run `evidence.py claims holm` first")
+        files, specs, nums = tables_render(root, read_json(ft_path))
+        try:
+            out.mkdir(parents=True, exist_ok=True)
+            for name, text in sorted(files.items()):
+                atomic_write(out / name, text.encode("utf-8"))
+        except OSError as e:
+            raise Fail(EXIT_IO, f"cannot write {out.name}: {e}")
+        print(json.dumps({"numbers": len(nums), "outcome": "tables_written", "tables": len(specs)}, sort_keys=True))
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+# ------------------------------------------------------------------------------------------------------ reproduce (MG-823)
+# `reproduce --build-dir DIR [--root DIR] [--out DIR]`: rebuild every reported number on the evidence build (R6-243).
+# The build is checked against the evidence-build record first; then run-all re-runs every registered entry with reuse
+# off, the claim table and the Results v2 tables are re-rendered from the re-run results in a shadow root, and every
+# value is compared with the committed one under the three frozen classes below.
+REPRODUCE_SCHEMA = "midigenesis.r6.reproduce.v1"
+REPRODUCE_OUT = "out/reproduce"
+# timing: listed with both values, never failing (clarification Q1; the runner spells start/end started_utc/ended_utc)
+TIMING_KEYS = ("start_utc", "end_utc", "started_utc", "ended_utc", "wall_ms", "duration_s", "duration_ms")
+TIMING_ENTRIES = ("E46",)  # every value of E46 (its primary is a wall-time slope)
+# volatile: ignored and counted; the bundle's volatile keys (MG-791) minus the timing ones, ISO-time and absolute-path
+# strings, and the commit of the checkout that drove the run (the evidence commit itself is held by the build check)
+REPRODUCE_VOLATILE = tuple(sorted((set(VOLATILE_KEYS) | {"driving_commit"}) - set(TIMING_KEYS)))
+COMMITTED_RUN_FILES = ("result.json", "manifest.json")
+
+
+class Compare:
+    def __init__(self):
+        self.diffs, self.timing, self.volatile, self.values = [], [], 0, 0
+
+    def note(self, where, path, old, new, timing):
+        (self.timing if timing else self.diffs).append(
+            {"where": where, "path": path, "committed": old, "rebuilt": new, "class": "timing" if timing else "exact"})
+
+    def json(self, where, old, new, path="", timing=False, parent=None):
+        """Walk two JSON values; dict keys sorted; lists by length then element."""
+        if isinstance(old, dict) and isinstance(new, dict):
+            for k in sorted(set(old) | set(new)):
+                sub = f"{path}.{k}" if path else k
+                if k in TIMING_KEYS or (path.split(".")[-1:] == ["stages"] and re.search(r"_(s|ms)$", k)):
+                    self.values += 1
+                    if old.get(k) != new.get(k):
+                        self.note(where, sub, old.get(k), new.get(k), True)
+                elif k in REPRODUCE_VOLATILE or (k == "detail" and old.get("step") == "clean_tree"):
+                    self.volatile += 1
+                elif k not in old or k not in new:
+                    self.note(where, sub, old.get(k, "<absent>"), new.get(k, "<absent>"), timing)
+                else:
+                    self.json(where, old[k], new[k], sub, timing, old)
+            return
+        if isinstance(old, list) and isinstance(new, list):
+            if len(old) != len(new):
+                self.note(where, f"{path}.length", len(old), len(new), timing)
+                return
+            for i, (a, b) in enumerate(zip(old, new)):
+                tag = a.get("step") if isinstance(a, dict) and a.get("step") else i
+                self.json(where, a, b, f"{path}[{tag}]", timing)
+            return
+        if volatile_str(old) and volatile_str(new):
+            self.volatile += 1
+            return
+        self.values += 1
+        if old != new or type(old) is not type(new):
+            self.note(where, path, old, new, timing)
+
+    def text(self, where, old: str, new: str):
+        a, b = old.replace("\r\n", "\n").split("\n"), new.replace("\r\n", "\n").split("\n")
+        for i in range(max(len(a), len(b))):
+            x, y = (a[i] if i < len(a) else "<absent>"), (b[i] if i < len(b) else "<absent>")
+            self.values += 1
+            if x != y:
+                e46 = all(re.search(r"^\| E46 \||r6:num E-46/", s) for s in (x, y) if s != "<absent>")
+                self.note(where, f"line {i + 1}", x, y, e46)
+
+
+def shadow_root(root: Path, run: Path, shadow: Path, entries: dict):
+    """The committed inputs of the renderers plus the re-run results (never the committed results)."""
+    for rel in (freeze.EXPERIMENTS, freeze.FROZEN, freeze.RULES, freeze.REGISTRY, INVENTORY):
+        if (root / rel).is_file():
+            (shadow / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / rel, shadow / rel)
+    if (root / TABLE_SPECS).is_dir():
+        shutil.copytree(root / TABLE_SPECS, shadow / TABLE_SPECS)
+    for e in entries.values():
+        src = run / f"E-{e.number}"
+        if src.is_dir():
+            for name in COMMITTED_RUN_FILES:
+                if (src / name).is_file():
+                    (shadow / RESULTS / src.name).mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src / name, shadow / RESULTS / src.name / name)
+
+
+def reproduce(root: Path, build: Path, out: Path) -> dict:
+    record = read_json(root / EVIDENCE_BUILD)
+    if not isinstance(record, dict) or not record.get("source_commit"):
+        raise Fail(EXIT_IO, f"{EVIDENCE_BUILD} missing: no evidence build to reproduce (MG-769 pending)")
+    if not build.is_dir():
+        raise Fail(EXIT_IO, f"build folder {build.name} missing")
+    classes = {"timing_keys": list(TIMING_KEYS), "timing_stages": "keys under stages ending in _s or _ms",
+               "timing_entries": list(TIMING_ENTRIES), "volatile_keys": list(REPRODUCE_VOLATILE),
+               "volatile_strings": "ISO times and absolute paths", "exact": "every other value and rendered line"}
+    ok, why, _ = RX.check_evidence_build(record, build, sorted(record.get("configurations") or {}))
+    doc = {"schema": REPRODUCE_SCHEMA, "build_check": {"ok": ok, "reason": why}, "classes": classes}
+    if not ok:
+        return dict(doc, outcome="wrong_build", first_difference=None)
+    if out.exists() and any(out.iterdir()):
+        raise Fail(EXIT_IO, f"run folder {out.name} exists and is not empty")
+    out.mkdir(parents=True, exist_ok=True)
+    child = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "run-all", "--rerun-all",
+                            "--bin-root", str(build), "--out", str(out / "pipeline"), "--root", str(root)],
+                           capture_output=True, text=True)
+    summary = json.loads(child.stdout) if child.returncode == 0 and child.stdout.strip().startswith("{") else None
+    if summary is None:
+        raise Fail(EXIT_IO, f"run-all could not re-run the entries (exit {child.returncode}): {child.stderr[-400:]}")
+    entries, _ = freeze.load(root)
+    cmp, compared, not_committed = Compare(), {"entries": 0, "files": 0}, []
+    for e in entries.values():
+        old_dir, new_dir = root / RESULTS / f"E-{e.number}", out / "pipeline" / f"E-{e.number}"
+        for name in COMMITTED_RUN_FILES:
+            old, new = read_json(old_dir / name), read_json(new_dir / name)
+            if old is None and new is None:
+                continue
+            where = f"E-{e.number}/{name}"
+            compared["files"] += 1
+            if old is None or new is None:
+                cmp.note(where, "", "<absent>" if old is None else "present", "<absent>" if new is None else "present",
+                         False)
+            else:
+                cmp.json(where, old, new, timing=e.id in TIMING_ENTRIES)
+        compared["entries"] += (old_dir / "result.json").is_file() or (new_dir / "result.json").is_file()
+    shadow = out / "shadow"
+    shadow_root(root, out / "pipeline", shadow, entries)
+    rendered = {}
+    if (root / INVENTORY).is_file() or (root / TABLE_SPECS).is_dir():
+        ft = family_table(shadow)
+        if (root / INVENTORY).is_file():
+            rendered["claim-table.md"] = claim_table_md(claim_table(shadow, ft))
+        if (root / TABLE_SPECS).is_dir():
+            files, _, _ = tables_render(shadow, ft)
+            rendered.update({f"tables/{k}": v for k, v in files.items()})
+    for rel in sorted(rendered, key=lambda r: (r != "claim-table.md", r)):
+        committed = root / EVIDENCE_RELEASE / rel
+        if not committed.is_file():
+            not_committed.append(rel)
+            continue
+        compared["files"] += 1
+        cmp.text(rel, committed.read_bytes().decode("utf-8"), rendered[rel])
+    outcome = "differs" if cmp.diffs else "reproduced"
+    return dict(doc, outcome=outcome, run=out.name, pipeline=summary.get("outcome"), compared=dict(compared,
+                values=cmp.values), first_difference=cmp.diffs[0] if cmp.diffs else None, differences=cmp.diffs,
+                timing=cmp.timing, volatile_ignored=cmp.volatile, not_committed=not_committed)
+
+
+def reproduce_main(args) -> int:
+    """`evidence.py reproduce --build-dir DIR [--root DIR] [--out DIR]` (MG-823)."""
+    ap = argparse.ArgumentParser(prog="evidence.py reproduce")
+    ap.add_argument("--build-dir", required=True)
+    ap.add_argument("--root")
+    ap.add_argument("--out")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    try:
+        if a.out:
+            out = Path(a.out).resolve()
+        else:
+            head = (git(root, "rev-parse", "--short=10", "HEAD") or "nogit").strip()
+            n = 1
+            while (root / REPRODUCE_OUT / f"{head}-{n}").exists():
+                n += 1
+            out = root / REPRODUCE_OUT / f"{head}-{n}"
+        doc = reproduce(root, Path(a.build_dir).resolve(), out)
+        if out.is_dir():
+            atomic_write(out / "reproduce-report.json", dumps(doc).encode("utf-8"))
+        print(dumps(doc), end="")
+        return EXIT_OK if doc["outcome"] == "reproduced" else EXIT_VALIDATION
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+# ---------------------------------------------------------------------------------------------------- drift-check (MG-824)
+DRIFT_SCHEMA = "midigenesis.r6.drift_check.v1"
+MANUSCRIPT = "docs/lab/paper/manuscript.md"
+DRIFT_OPEN = re.compile(r"^<!-- r6:table (\S+)(?: [^>]*)? -->$")
+DRIFT_NUM = re.compile(r"<!-- r6:num (E-\d\d/\w+) -->")
+DRIFT_TOKEN = re.compile(r"\[[^\]]*\]|<\s*\d+(?:\.\d+)?|-?\d+(?:\.\d+)?|[A-Za-z_]+|-")
+DRIFT_NUMERAL = re.compile(r"(?<![\w.\-])-?\d+(?:\.\d+)?")
+DRIFT_COMMENT = re.compile(r"<!--.*?-->")
+DRIFT_HEADING = re.compile(r"^#{1,6}\s")
+
+
+def drift_fragments(tables: Path):
+    """({table id: [LF lines]}, {E-NN/field: value}) from a folder rendered by `evidence.py tables`."""
+    frags, nums = {}, {}
+    for f in sorted(tables.glob("*.md")):
+        lines = [ln.rstrip() for ln in f.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")]
+        if f.name == "numbers.md":
+            for ln in lines:
+                m = re.match(r"^- (E-\d\d/\w+): <!-- r6:num \1 -->(.*)$", ln)
+                if m:
+                    nums[m.group(1)] = m.group(2)
+        else:
+            frags[f.stem] = lines[:-1] if lines and lines[-1] == "" else lines
+    return frags, nums
+
+
+def drift_numerals(text: str) -> int:
+    return len(DRIFT_NUMERAL.findall(text))
+
+
+def drift_check(text: str, frags: dict, nums: dict) -> dict:
+    """The drift report of one manuscript text against rendered fragments and inline numbers (nothing is written)."""
+    lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
+    items, marked, total, seen = [], 0, 0, False
+    n_tables = n_numbers = 0
+    in_results, i = False, 0
+    while i < len(lines):
+        ln, no = lines[i], i + 1
+        m = DRIFT_OPEN.match(ln)
+        if m:
+            seen, n_tables, tid = True, n_tables + 1, m.group(1)
+            if tid not in frags:
+                raise Fail(EXIT_IO, f"line {no}: table {tid} has no rendered fragment")
+            close = f"<!-- /r6:table {tid} -->"
+            end = next((j for j in range(i + 1, len(lines)) if lines[j] == close), None)
+            if end is None:
+                items.append({"kind": "unclosed", "line": no, "marker": tid, "manuscript": ln, "rendered": close})
+                end = len(lines) - 1
+            region, frag = lines[i:end + 1], frags[tid]
+            diff = next((k for k in range(max(len(region), len(frag)))
+                         if k >= len(region) or k >= len(frag) or region[k] != frag[k]), None)
+            if diff is not None and not (items and items[-1]["kind"] == "unclosed" and items[-1]["line"] == no):
+                items.append({"kind": "table", "line": no + min(diff, len(region) - 1), "marker": tid,
+                              "manuscript": region[diff] if diff < len(region) else None,
+                              "rendered": frag[diff] if diff < len(frag) else None})
+            if in_results:
+                n = sum(drift_numerals(DRIFT_COMMENT.sub(" ", r)) for r in region)
+                marked, total = marked + n, total + n
+            i = end + 1
+            continue
+        if ln == "<!-- r6:results-section -->":
+            seen, in_results, i = True, True, i + 1
+            continue
+        if ln == "<!-- /r6:results-section -->" or DRIFT_HEADING.match(ln):
+            seen = seen or not DRIFT_HEADING.match(ln)
+            in_results, i = False, i + 1
+            continue
+        rest, pos = [], 0
+        for nm in DRIFT_NUM.finditer(ln):
+            seen, n_numbers, nid = True, n_numbers + 1, nm.group(1)
+            if nid not in nums:
+                raise Fail(EXIT_IO, f"line {no}: number {nid} has no rendered value")
+            tm = DRIFT_TOKEN.match(ln, nm.end())
+            value = tm.group(0) if tm else ""
+            if value != nums[nid]:
+                items.append({"kind": "number", "line": no, "marker": nid, "manuscript": value, "rendered": nums[nid]})
+            if in_results:
+                n = drift_numerals(value)
+                marked, total = marked + n, total + n
+            rest.append(ln[pos:nm.start()])
+            pos = nm.end() + len(value)
+        rest.append(ln[pos:])
+        if in_results:
+            for um in DRIFT_NUMERAL.finditer(DRIFT_COMMENT.sub(" ", " ".join(rest))):
+                total += 1
+                items.append({"kind": "unmarked", "line": no, "marker": None, "manuscript": um.group(0), "rendered": None})
+        i += 1
+    cov = {"marked": marked, "total": total, "ratio": round(marked / total, 4) if total else 0}
+    return {"schema": DRIFT_SCHEMA, "outcome": "drift" if items else "clean", "items": items, "coverage": cov,
+            "regions": {"numbers": n_numbers, "tables": n_tables},
+            "warnings": [] if seen else ["no r6 marker in the manuscript"]}
+
+
+def drift_main(args) -> int:
+    """`evidence.py drift-check [--manuscript FILE] [--tables DIR]` (MG-824); reads only."""
+    ap = argparse.ArgumentParser(prog="evidence.py drift-check")
+    ap.add_argument("--manuscript")
+    ap.add_argument("--tables")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(__file__).resolve().parents[2]
+    ms = Path(a.manuscript).resolve() if a.manuscript else root / MANUSCRIPT
+    tables = Path(a.tables).resolve() if a.tables else root / EVIDENCE_RELEASE / "tables"
+    try:
+        if not ms.is_file():
+            raise Fail(EXIT_IO, f"manuscript {ms.name} missing")
+        if not tables.is_dir():
+            raise Fail(EXIT_IO, f"tables folder {tables.name} missing; run `evidence.py tables` first")
+        frags, nums = drift_fragments(tables)
+        print(dumps(drift_check(ms.read_bytes().decode("utf-8"), frags, nums)), end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 # ------------------------------------------------------------------------------------------------------ main
 # ---------------- MG-754 (R6-244): the evidence pack's generated studio CLI reference ----------------
 # `cli-reference write|check|deterministic --program <midigenesis_ws|none>`. The reference is rendered only from the
@@ -2155,6 +2634,12 @@ def main(argv=None) -> int:
         return lineage_main(argv[1:])
     if argv and argv[0] == "claims":  # MG-820
         return claims_main(argv[1:])
+    if argv and argv[0] == "tables":  # MG-821
+        return tables_main(argv[1:])
+    if argv and argv[0] == "reproduce":  # MG-823
+        return reproduce_main(argv[1:])
+    if argv and argv[0] == "drift-check":  # MG-824
+        return drift_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck", "wording"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
