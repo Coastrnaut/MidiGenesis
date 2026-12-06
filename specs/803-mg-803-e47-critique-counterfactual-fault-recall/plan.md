@@ -83,3 +83,11 @@ tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e47/
 
 Open predecessor MG-769 (evidence build). Pass needs the frozen-build run (`run_experiment.py E47 --bin-root
 <evidence build>`) and its committed result under results/E-47/.
+
+## Known issues (analyze, 2026-12-06)
+
+- F1: E47's contrary consequence also names a critic that "keeps flagging fixed ones". The outcome stays on the
+  registered predicate (shift and raw p); post-fix persistence is reported as a secondary and quoted beside the
+  outcome so the contrary consequence can be read from it.
+- F2: exact baseline instead of 1,000 permutations: declared deviation (D1).
+- F3: the MDE formula (Wilcoxon ARE 3/pi) gives d = 0.52 at n = 24 where the entry quotes about 0.55; both are stated.
