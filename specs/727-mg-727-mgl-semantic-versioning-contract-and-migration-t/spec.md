@@ -124,11 +124,13 @@ and a corpus entry that migrates without recording its steps is refused by the c
   revision, round-1 legacy JSON plans, MGL 1 JSON and refused future versions; each document's bytes are copied
   unchanged from its source and recorded with source commit, source path, origin kind and file SHA-256.
 - **FR-003**: Each corpus entry MUST record its expected outcome: accepted (error codes none, MIDI SHA-256 of the
-  compiled plan at a fixed seed and export version), migrated (from version, applied step names, note codes with counts,
+  compiled plan at seed 1, written with the current default MIDI export version 3), migrated (from version, applied step names, note codes with counts,
   then the accepted fields), or refused (the diagnostic code).
 - **FR-004**: The named test `core.r6_mgl_version_corpus` MUST compare every corpus document with its recorded outcome
   through the existing parser, migration and compiler, check file fingerprints, require at least one document per
-  revision 1..current, and detect the planted differences of US1.
+  revision 1..current, and detect the planted differences of US1. A document of revision 1..current that is refused
+  on the current build passes only when the contract document's known-breaks table lists its id; otherwise the test
+  fails (a silent break).
 - **FR-005**: The named test `core.r6_mgl_migration_registry` MUST check the registry chain, the step names in the
   contract document, the applied steps of every migrated corpus entry, and the planted cases of US3.
 - **FR-006**: The grammar diff (a repository check subcommand, `mgl-grammar-diff`) MUST classify changes between two
@@ -138,7 +140,8 @@ and a corpus entry that migrates without recording its steps is refused by the c
   start symbols and alternatives extended only by optional or repeated groups are additive; notes, examples, sentences,
   contexts, diagnostic codes and AST names are editorial.
 - **FR-007**: The named test `governance.r6_mgl_grammar_diff` MUST fail when the committed grammar differs structurally
-  from the frozen copy recorded for its revision, when the current revision has no frozen copy, when a recorded
+  from the frozen copy recorded for its grammar revision (the grammar file's own `revision` field, separate from
+  the schema revision checked by FR-004), when the current revision has no frozen copy, when a recorded
   classification differs from the computed one, or when a breaking change keeps the language major version; its planted
   self-test cases (removed enumerated value breaking, added production additive, editorial change, change without a
   bump) MUST all be detected.
