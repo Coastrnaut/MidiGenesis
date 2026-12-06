@@ -1,113 +1,89 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Role task and proposal commands
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-688-872-keys-roles-probes` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/688-mg-688-role-task-and-proposal-commands/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Seven studio commands. `role list|show` read the existing 20 role profiles and their curated tool sets. `role run`
+binds the role's existing in-app tool set (MG-361 `buildRoleClientTools`: read, analyze and the propose tool
+`song.propose`, which stores a candidate on a new draft branch and never touches main) to the opened song and runs one
+MG-174 tool loop on the in-process mock or replay provider selected with `--provider` (MG-685 `resolveProvider`). Every
+staged candidate becomes a proposal record (workspace event `studio.proposal.staged`). `proposals accept <id> --base
+<rev>` is the only commit path: it checks `--base` against the main head (stale: `ws.service.stale`, 7) and promotes the
+candidate through the MG-654 merge action (`runMergeAction`, promote): the three-way promotion with lock checks
+(`ws.merge.locked`, 7, the lock named) and conflict refusal (`ws.merge.conflicts`, 7). `proposals reject` records
+`studio.proposal.rejected`. `--events` writes each tool-loop event as one JSON line on standard error.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_studio_cli (studio core, MG-685 provider selection), mg_mcp (MG-361 role client tools; the
+tool-service layer), mg_core (`ai` tool loop, `orch` role profiles and tool sets, `workspace` service, events, merge action)
+**Storage**: the song workspace: draft-branch candidates (existing), proposal records as workspace events
+`studio.proposal.staged|accepted|rejected` (payload: proposal JSON); no new tables
+**Testing**: Qt-free `r6_studio_roles_check` (core.r6_studio_role_run, core.r6_studio_proposal_accept, MemoryWorkspaceStore,
+in-process `run()`); `cli.r6_studio_roles` drives midigenesis_ws on a temporary project directory
+**Target Platform**: Windows x64
+**Project Type**: CLI library + hosts
+**Performance Goals**: a mock role run finishes in seconds
+**Constraints**: offline (mock and replay only), no new role, unchanged tool subsets, R6-061 exit table, no commit outside accept
+**Scale/Scope**: 7 commands, 2 handler files, 1 test program, 1 cmake file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core / no network: handlers are Qt-free; providers are the in-process mock and replay only. PASS.
+- Offline default, no silent fallback, no resend: `role run` without `--provider` exits 7; a provider failure exits 10;
+  one tool loop per call, never re-run. PASS.
+- Transactional changes and approvals, locks: role output is staged only; accept goes through the workspace service's
+  promotion with stale and lock checks. PASS.
+- Musical tool registry, 20 role profiles: reused unchanged. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/mcp/studio/studio_roles.cpp     role list|show|run (includes midigenesis/mcp headers: tool-service layer folder)
+src/cli/studio_proposals.cpp        proposals list|show|accept|reject (Qt-free, no mcp headers)
+src/cli/studio_core.h/.cpp          addRoleCommands/addProposalCommands declarations; options --task, --events, --base
+src/cli/studio_commands.cpp         registration
+tests/cli/studio/roles/roles.cmake, roles_check.cpp
+tests/cli/studio/audit/coverage-map.json, docs/lab/reference/cli/* regenerated
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. **role list** → `orch::builtinRoleProfiles()`: `{roles: [{id, name, tools}]}`, `count` 20. **role show <role>** →
+   profile plus `orch::roleToolEntries(role, Workspace)` names and classes; unknown → `studio.usage.role` (2).
+2. **role run <role> --task TEXT --provider mock:<file>|replay:<file> [--events] [--max-turns N]**: resolve the provider
+   (MG-685); `offline` or absent → `studio.role.provider_required` (7). Build tools with `mcp::buildRoleClientTools(
+   mcp::inAppRegistry(), role, service, run)`; request = role system text + task (user turn), tool loop with
+   `maxIterations` = 4 (2..8, the MG-611 default). Loop failure → its provider code mapped to `studio.provider.<kind>`
+   (10); nothing resent. Each `run.proposals` entry → event `studio.proposal.staged` (`--project` songs; in `--input`
+   mode the result only). Result: `{role, task, provider_class, is_mock, provider_calls, tool_calls, proposals[], main_head}`
+   with `outcome` `staged` or `no_proposal`.
+3. **proposals list|show** read the events (latest state per proposal id = candidate revision id). Unknown id →
+   `studio.usage.proposal` (2).
+4. **proposals accept <id> --base <rev>**: missing `--base` → `studio.usage.base` (2); state not staged →
+   `studio.proposals.not_staged` (7); `--base` not the main head → `ws.service.stale` (7); then `runMergeAction{promote,
+   into main, candidate, candidateHash, baseToken}`; refusals keep their codes (locked, conflicts: 7). On success event
+   `studio.proposal.accepted` with the new revision. `--dry-run` stages only (`apply` false), writes nothing.
+5. **proposals reject <id> [--reason TEXT]** → event `studio.proposal.rejected`; main unchanged.
+6. **Exit map additions**: `studio.role.provider_required`, `studio.proposals.not_staged` → 7 (exact rows); the rest uses
+   existing families.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Assumptions
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+- Bulk accept: no; one proposal per accept call (each acceptance an explicit, recorded person action).
+- Role runs use the MG-174 tool loop in memory; the durable composer-session loop records (MG-494/611) need a composer
+  session task and stay with the studio; the CLI's durable trace is the proposal events plus the `--events` lines
+  (reversible lead decision 2026-12-06).
+- Files: role commands live in src/mcp/studio/studio_roles.cpp because they include tool-service headers (MG-692 rule);
+  the prompt named src/cli/studio_roles.cpp (deviation recorded).
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+## Evidence
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+`.autonomy/evidence/MG-688/`: named-tests.log and the `cli.r6_studio_roles` transcript.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
