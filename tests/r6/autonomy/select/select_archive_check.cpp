@@ -50,27 +50,29 @@ MG_TEST_MAIN_ARGS(r6_auto_select_archive_check, int argc, char** argv) {
     CHECK(defaults.size == 4 && defaults.lambda == 0.7 && defaults.threshold == 0.6 && !defaults.greedy && !defaults.recurrenceCeiling);
     int pools = 0;
 
-    // Pool A: four distinct songs (best: songs[0] with 5/5), near-identical and transposed copies of the best and of
-    // songs[1], two lower-feasibility songs, one song without notes.
+    // Pool A: the best (songs[0], 6/6), its near-identical and transposed copies (5/6), songs[1] (5/6) and its copy
+    // (4/6), two more distinct songs (5/6 and 4/6 with larger misses), one song without notes (4/6), two 3/6 songs.
     std::vector<LoopCandidate> poolA;
     std::vector<std::string> planted;
     {
-        auto best = realise(songs[0], 1, 5, 5);
+        auto best = realise(songs[0], 1, 6, 6);
         CHECK(best);
         poolA.push_back(*best);
-        poolA.push_back(nearCopy(*best, 5, 5));
-        poolA.push_back(transposed(*best, 3, 5, 5));
+        poolA.push_back(nearCopy(*best, 5, 6));
+        poolA.push_back(transposed(*best, 3, 5, 6));
         planted = {poolA[1].evaluation.revision, poolA[2].evaluation.revision};
         for (std::size_t k = 1; k < 4; ++k) {
-            auto c = realise(songs[k], 1, k == 1 ? 5 : 4, 5, 0.5 * static_cast<double>(k));
+            auto c = realise(songs[k], 1, k == 2 ? 5 : 4, 6, 0.5 * static_cast<double>(k));
             CHECK(c);
             poolA.push_back(*c);
         }
-        poolA.push_back(nearCopy(poolA[3], 5, 5));  // a copy of songs[1]
+        poolA[3].evaluation.checks.clear();
+        setChecks(poolA[3].evaluation, 5, 6, 0.25);  // songs[1]: 5/6
+        poolA.push_back(nearCopy(poolA[3], 4, 6));  // a copy of songs[1]
         planted.push_back(poolA.back().evaluation.revision);
-        poolA.push_back(noNotes(poolA[0], 4, 5));
+        poolA.push_back(noNotes(poolA[0], 4, 6));
         for (std::size_t k = 4; k < songs.size() && k < 6; ++k) {
-            auto c = realise(songs[k], 1, 3, 5);
+            auto c = realise(songs[k], 1, 3, 6);
             CHECK(c);
             poolA.push_back(*c);
         }
@@ -82,7 +84,7 @@ MG_TEST_MAIN_ARGS(r6_auto_select_archive_check, int argc, char** argv) {
     CHECK(checkArchive(rA, poolA, bestA, planted, defaults.threshold) == 0);
     CHECK(rA.entries.size() >= 2);  // distinct alternatives are kept
     CHECK(rejectionOf(rA, poolA[1].evaluation.revision) == "near_duplicate" && rejectionOf(rA, poolA[2].evaluation.revision) == "near_duplicate");
-    CHECK(rejectionOf(rA, poolA[6].evaluation.revision) == "similarity_unknown");
+    CHECK(rejectionOf(rA, poolA[7].evaluation.revision) == "similarity_unknown");
     std::printf("pool A: %zu candidates, %zu kept, best first, largest kept similarity %.3f, rejected %zu\n", poolA.size(), rA.entries.size(),
                 rA.similarities.empty() ? 0.0 : *std::max_element(rA.similarities.begin(), rA.similarities.end()), rA.rejected.size());
     ++pools;
