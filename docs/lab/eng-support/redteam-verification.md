@@ -403,3 +403,58 @@ Verdict: grid accepted. One major (the automatic_resends definition) to fix befo
     "covered by synonym substitution (vn_length)".
 
 Result: the MG-713 findings of 13d53346 are fixed. Gate AX may record MG-713 on set 77c8ba40 from research's side.
+
+## Merge-time checks: MG-736, MG-742, MG-753, MG-874 (main e31d279f, group tip 3090a745; 2026-12-05)
+
+How it was checked: research copied mg_core_tests.exe from slot-3 (built 23:10 from the group branch at 925f289c,
+which holds every group code commit; later commits on the branch are main merges and task ticks). It ran the group's
+test programs against a clean `git archive` of e31d279f. The Python checks ran from the same archive. Every result
+below is from that run.
+
+| test | result |
+|---|---|
+| core.r6_key_modes | OK: 48 profile values, 12a-12d, augmented triad, 312 .mid/.mgl Bass pairs equal at bass_weight 1.0 and different at 2.0, refusals, undefined input, adherence guard, scan |
+| core.r6_key_shipped_equivalence | OK: 806 compositions x 2 modes bit-identical |
+| core.r6_key_notes_only_ignores_chords | OK: 4,846 chord-map variants byte-identical in notes_only |
+| core.r6_theory_voice_checkers | OK: passages=240, label_defects=0, oracle=ran on 240 passages, oracle_label_defects=0 |
+| core.r6_theory_voice_consistency | OK: 24 songs, 96 comparisons, 4,026 witnesses, 4 perturbations |
+| core.r6_theory_cadence_checker | OK: 31 passages, 29 classifier rows, 15 realised fixtures (incl. shifts), 24 songs |
+| core.r6_theory_cadence_modes | OK: realised identical 62/62 dev and 24/24 songs under chord-map changes; chord-map mode changed 186/186 and 188/188 |
+| core.r6_theory_chord_labeller | OK: dev spans 62/62, planted 11/11 |
+| core.r6_theory_fixtures_v2_load | OK: 158 notes, 158 labels |
+| governance.r6_theory_definitions_v2 | OK (set 202eeebd...) |
+| governance.r6_theory_reference_frozen | OK (reference unchanged by the group) |
+
+- MG-753: tests/r6/theory/cadence/realised-spans.json (T005b) and classifier-table.json (T005a) are in the merge, and
+  T009 (cadence_checker_check) passes. B1 recheck on the fixtures:
+  - `driving_bass_v_i` (eighth-note bass re-striking the root under I | V | I) expects the spans I, V, I and a PAC at the
+    phrase end, "never I -> I".
+  - `cadential_six_four_held_bass` covers the held bass.
+  - `humanised_next_section_attack` covers the early attack.
+  - Each has shifted variants of +/-5, 15 and 30 ticks, which must give the same spans with scope
+    diagnostic_unquantised.
+  The test passes on all 15, so B1 is closed in code. The spec's decision table marks 2 decisions as rd-exposed (R3,
+  R10; R18 restates R3), as accepted earlier. All tasks are ticked.
+- MG-742: T009 (micro-cases) and T016 (consistency test) are ticked and both tests pass. oracle-changes.md is final
+  ("none": no product change came from a reference disagreement). SC-006 evidence: oracle=ran on 240 passages,
+  reproduced here. The E51 rules stand: dev agreement is a development check only, never an E51 number.
+- MG-736: the spec's decision table marks 3 rows rd-exposed (the B5 ruling). The "Deferred to MG-876" section is
+  present, and `as` is absent (the key_modes scan passes). Tasks T006, T008, T009, T013, T015, T018 and T019 are ticked,
+  and their tests (key_modes, shipped_equivalence, notes_only_ignores_chords) pass.
+- MG-874: theory-definitions-v2.md names `no_upper_pair` for `vl.spacing_upper` below three voices (MG-728 A1 / M1),
+  with the reason order. The MG-725 dispositions file has a version 2 table: 16 rows, each citing a V-section of the
+  version 2 file. The we-10c chord-map bass_pc is fixed to 2 and 4 (D, E). The version 1 files are unchanged
+  (definitions_v2 and reference_frozen pass).
+
+Condition (tracking, does not block AY): 7 of the 16 MG-874 rows end "checker implementation pending (follow-up id
+from the lead)": MG-725 #3, #4, #5, #10, #18 and MG-742 M4 / P-RD1. They are defined in version 2, but the product
+checkers still implement version 1. Under the follow-through rule a deferral needs a real MG id in the ledger. The lead
+must name it, with the scope "implement theory-definitions v2 V5-V8, V11, V13 in the located checkers and the
+reference (MG-875)", at or before the next amendment window. Until it passes, the consumer conditions of the MG-725
+rulings stay in force:
+- no pop pad-track verdicts;
+- the appoggiatura false-positive limit is listed;
+- E51 runs on the version 1 fixtures, with version 2 as a secondary set.
+
+Result: MG-736, MG-742, MG-753 and MG-874 meet every merge-time condition research set; gate AY may record all four from
+research's side.
