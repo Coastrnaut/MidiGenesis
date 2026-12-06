@@ -11,6 +11,19 @@ left open by MG-835). Implausible Standard MIDI File values are accepted silentl
 (60,000,000 BPM), a time signature with numerator 0 (imported as 1/1), a denominator exponent beyond 6 (imported as /64),
 and a song of 139,811 bars that MGL and render later refuse with unrelated errors. Dependencies MG-835, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What exact text does each plausibility warning have on the command line? → A: One line per warning, the same in
+  every surface after its prefix: `<code> at track <N> tick <T>: value <V>; <message>` (`at end tick <T>` for
+  `import.too_long`, which has no track); `midigenesis validate` prints it after `warning `, `midigenesis_ws import` and
+  the studio command family after `warning: `; `--json` outputs carry the same string in `warnings`.
+- Q: How is the song length measured for `import.too_long`? → A: In bars of the imported song: the bar that contains the
+  last event tick, counted from 1 with the imported meters; more than 1024 bars warns once.
+- Q: Do the existing aggregated import warning lines (`<code> xN`) change? → A: No; the four new codes are listed one per
+  value instead of being aggregated, every other code keeps its `xN` line (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A damaged or odd MIDI file is imported with named warnings (Priority: P1)
@@ -67,7 +80,7 @@ A person imports a MIDI file into a workspace (`midigenesis_ws import`, a studio
   quarter); a meter numerator is plausible from 1; a denominator exponent from 0 to 6 (denominator 1 to 64); a song is
   plausible up to 1024 bars inclusive (the MGL section limit). The thresholds MUST be stated in the user docs.
 - **FR-003**: Import results MUST stay as today: no value is changed because of these checks.
-- **FR-004**: The warnings MUST be shown, one line each with location and value, by `midigenesis validate`,
+- **FR-004**: The warnings MUST be shown, one line each with location and value in the form fixed in the Clarifications, by `midigenesis validate`,
   `midigenesis_ws import` (text and `--json` warnings) and the studio command family when it imports a MIDI input.
 - **FR-005**: Plausible files MUST raise none of the four warnings; the other existing warning lines stay byte-identical.
 
