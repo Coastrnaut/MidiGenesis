@@ -11,7 +11,7 @@ Specify text is not instrument text: `midigenesis bench` here is ignored.
 #### 3. /speckit-plan
 
 ```text
-Design: P5 adds `studio ghost cmd --json` and uses `studio info`.
+Design: P5 adds `studio ghost cmd --json` and uses `studio info`; P6 later reads through `studio later cmd` (R6-902).
 ```
 
 #### 4. /speckit-checklist
