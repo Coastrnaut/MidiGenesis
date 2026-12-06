@@ -10,6 +10,16 @@
 
 **Ledger scope**: Headless group `auto` in the R6-061 studio table: `midigenesis_ws studio auto run --brief <json> --plan <mgl> --provider offline|mock --budget <json> --stop <json> --arm loop|best-of-n|single|resample|greedy --seed N`, `studio auto status`, `studio auto log`, `studio auto curve`, `studio auto faults`, `studio auto stop`; JSON in and out in the mg.studio.cli/1 envelope; batch mode through `studio run --script`. Exit codes are the R6-061 classes only (0 ok, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent, 9 budget, 10 provider failure without fallback); the verdict of a completed run is the JSON `outcome` field with exit 0. A budget over the configured cap is refused before the run (exit 9); a provider other than offline or mock is refused (exit 7, `orch.auto.provider_refused`); an internal failure is reported under the class of the failing step with `orch.auto.internal`. No command promotes. Tests: `cli.r6_auto_run`, `cli.r6_auto_exit_codes`, `cli.r6_auto_batch`, `cli.r6_auto_no_promote`, `governance.r6_auto_dependency_direction`. Predecessors: MG-662 (studio CLI core), MG-761 (stop rules), MG-762 (decision log), MG-763 (fault taxonomy), MG-764 (archive selection), MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which binary? → A: `midigenesis_ws studio`; `auto` is a command group registered in the R6-061 table by the handler file src/cli/studio_auto.cpp (FR-001, FR-010).
+- Q: Where does the orchestration logic live? → A: In mg_core (mg::orch::AutonomyLoop and its stop, log, locator and selector parts); the studio handler only parses JSON, calls that public API and serialises the result, so the dependency points from mg_studio_cli to mg_core and never back (FR-010).
+- Q: Recorded LLM plans as input? → A: Yes, as plain MGL files through `--plan`; the caller verifies their sha256 (the recorded-plan corpus loader does in E29); the command itself never contacts a provider (FR-002, FR-007).
+- Q: Why not exit 3/4/5 for budget stop, cancel and internal error? → A: Those codes already mean io, parse and validation in the R6-061 table; a stop is a normal completed run whose verdict is in `outcome` (FR-004, FR-006).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run an autonomous song loop headless with JSON in and out (Priority: P1)
@@ -83,7 +93,7 @@ Every outcome and every error code of the group maps to exactly one class of the
 - **FR-005**: `auto log`, `auto curve` and `auto faults` MUST read the run's records (MG-762 decision records with chain check; MG-761 anytime records; MG-763 counts per code) and return them in the result; `auto stop` MUST record the person's stop on the run's session (outcome `stopped`).
 - **FR-006**: Errors MUST use these codes and exit classes only: `orch.auto.provider_refused` 7, `orch.auto.budget_cap` 9, `orch.auto.limit` 7, `orch.auto.run_unknown` 5, `orch.auto.internal` (class of the failing step), `orch.auto.loop.*` 5, `studio.usage.*` 2, `studio.parse.*` 4, `studio.io.*` 3, `ws.*` as the existing table maps them; every code is listed in the studio error-code table and docs/cli/README.md.
 - **FR-007**: A provider other than `offline` or `mock` MUST be refused before anything is written; the group MUST make no outbound connection and spend 0 USD.
-- **FR-008**: No command or flag of the group MUST promote; promotion stays the person's explicit `promote` (R6-025).
+- **FR-008**: No command or flag of the group may promote (MUST NOT); promotion stays the person's explicit `promote` (R6-025).
 - **FR-009**: Outputs MUST be deterministic: identical inputs and workspace copies give byte-identical envelopes (times come from the session clock; no wall-clock text in results); batch mode through `studio run --script` MUST reproduce a 10-run script byte-identically.
 - **FR-010**: The handler MUST live in the Qt-free CLI library (src/cli/studio_auto.cpp) and call only public mg_core APIs; no mg_core file may include a src/cli header (governance scan `governance.r6_auto_dependency_direction`).
 
