@@ -245,7 +245,9 @@ The engineering runners are CMake scripts: the batch gate `cmake --workflow --pr
 `cmake -DMODE=try -P cmake/build_token.cmake -- <full build or full ctest command>` (at most 5 at once; exit 2 when all
 tokens are taken). From PowerShell: `cmake -DMODE=try -P cmake/build_token.cmake -- cmd /c "start /belownormal /wait /b
 cmake --build --preset windows-msvc-release -j 8"`; from Git Bash write `cmd //c` (MSYS rewrites `cmd /c` into a path,
-so nothing runs and the token step exits 0).
+so nothing runs and the token step exits 0). On Windows the wrapper runs the command through `mg_job_run`
+(tools/job_run) in a kill-on-close job, so killing the wrapper (for example with `timeout`) also ends the ctest or cmake
+it started; until `mg_job_run` is built the command runs directly and the wrapper prints a status line.
 
 ## 7. Research binary drop
 
