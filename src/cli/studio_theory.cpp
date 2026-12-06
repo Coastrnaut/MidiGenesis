@@ -308,9 +308,10 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
     j["rule_outcomes"] = ruleOutcomes;
     j["outcome"] = overallOutcome(outcomes);
     j["input"] = fromNotes ? "notes" : "song";
-    j["notes_sha256"] = notesSha;
-    j["note_list_sha256"] = noteListSha;
-    j["realisation"] = realisation;
+    // optional fields are omitted, not null, when they do not apply (the catalog schema subset has no type unions)
+    if (notesSha.isString()) j["notes_sha256"] = notesSha;
+    if (noteListSha.isString()) j["note_list_sha256"] = noteListSha;
+    if (realisation.isObject()) j["realisation"] = realisation;
     return j;
 }
 
@@ -541,7 +542,7 @@ CatalogInfo checkCatalog() {
         "notes": {"type": "string", "minLength": 1, "maxLength": 4096,
                   "description": "check a mg.theory.notes/1 note list file instead of a song (declared voices, ranges, key, chords, phrase ends); the vl.* rules run, metric.voice.* and cad.type are not_applicable"},
         "humanize": {"type": "string", "enum": ["off"], "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "families", "family_outcomes", "rule_outcomes", "outcome", "input", "notes_sha256", "note_list_sha256", "realisation"], "properties": {
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "families", "family_outcomes", "rule_outcomes", "outcome", "input"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.theory_check/1"]},
         "rules": {"type": "array", "items": {"type": "string"}},
         "families": {"type": "object", "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted"},
@@ -549,9 +550,9 @@ CatalogInfo checkCatalog() {
         "rule_outcomes": {"type": "object", "description": "per selected rule id: findings | clean | refused | not_applicable | classified (cad.type)"},
         "outcome": {"type": "string", "enum": ["findings", "refused", "classified", "clean", "not_applicable"], "description": "findings if any family has findings, else refused if any family refused, else classified, else clean, else not_applicable (every family n/a)"},
         "input": {"type": "string", "enum": ["song", "notes"]},
-        "notes_sha256": {"type": ["string", "null"], "description": "sha256 of the song's notes (the same value theory export-notes reports); with --notes the note list's own notes_sha256 or null"},
-        "note_list_sha256": {"type": ["string", "null"], "description": "with --notes: sha256 of the parsed note list (canonical JSON)"},
-        "realisation": {"type": ["object", "null"], "description": "source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove"}}})json");
+        "notes_sha256": {"type": "string", "description": "sha256 of the song's notes (the same value theory export-notes reports); with --notes the note list's own notes_sha256 when it has one (else omitted)"},
+        "note_list_sha256": {"type": "string", "description": "only with --notes: sha256 of the parsed note list (canonical JSON)"},
+        "realisation": {"type": "object", "description": "song input only: source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove"}}})json");
     c.outcomes = {"findings", "refused", "classified", "clean", "not_applicable"};
     c.sideEffect = "read";
     c.baseRevision = "none";

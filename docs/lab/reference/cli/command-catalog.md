@@ -9029,18 +9029,12 @@ Output schema (`result`):
       "type": "string"
     },
     "note_list_sha256": {
-      "description": "with --notes: sha256 of the parsed note list (canonical JSON)",
-      "type": [
-        "string",
-        "null"
-      ]
+      "description": "only with --notes: sha256 of the parsed note list (canonical JSON)",
+      "type": "string"
     },
     "notes_sha256": {
-      "description": "sha256 of the song's notes (the same value theory export-notes reports); with --notes the note list's own notes_sha256 or null",
-      "type": [
-        "string",
-        "null"
-      ]
+      "description": "sha256 of the song's notes (the same value theory export-notes reports); with --notes the note list's own notes_sha256 when it has one (else omitted)",
+      "type": "string"
     },
     "outcome": {
       "description": "findings if any family has findings, else refused if any family refused, else classified, else clean, else not_applicable (every family n/a)",
@@ -9054,11 +9048,8 @@ Output schema (`result`):
       "type": "string"
     },
     "realisation": {
-      "description": "source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove",
-      "type": [
-        "object",
-        "null"
-      ]
+      "description": "song input only: source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove",
+      "type": "object"
     },
     "rule_outcomes": {
       "description": "per selected rule id: findings | clean | refused | not_applicable | classified (cad.type)",
@@ -9084,10 +9075,7 @@ Output schema (`result`):
     "family_outcomes",
     "rule_outcomes",
     "outcome",
-    "input",
-    "notes_sha256",
-    "note_list_sha256",
-    "realisation"
+    "input"
   ],
   "type": "object"
 }
