@@ -246,8 +246,19 @@ const Registry& builtinRegistry() {
 }
 
 // ---------------- invocation helpers ----------------
-Json realisationJson(const Invocation& inv) {
+Json realisationJson(const Invocation& inv, const Composition& score) {
+    std::string all;
+    for (const auto& t : score.tracks) {
+        std::vector<Note> notes = t.notes;
+        std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        std::string lines;
+        for (const auto& n : notes)
+            lines += std::to_string(n.start) + ":" + std::to_string(n.duration) + ":" + std::to_string(n.pitch) + ":" +
+                     std::to_string(n.velocity) + "\n";
+        all += sha256Hex(lines) + "\n";
+    }
     Json r = Json::object();
+    r["notes_sha256"] = sha256Hex(all);
     r["source"] = "mgl_plan";
     r["seed"] = Json(static_cast<std::uint64_t>(inv.seed.value_or(1)));
     r["engine_mode"] = gen::engineModeName(inv.engineMode);

@@ -4,8 +4,9 @@
 #  - each song is realised once with `midigenesis mgl compile SONG --out W/<id>.mid --seed 1` (default engine mode);
 #  - legacy `analyze W/<id>.mid --all` and `studio analyze --all --input W/<id>.mid --json` read the same file; the two
 #    `seams` values are taken with one shared serialisation (CMake string(JSON GET)) and compared byte for byte;
-#  - `studio analyze --all --mgl SONG --seed 1 --json` (the plan realised in studio, default mode) is compared with the
-#    same legacy report;
+#  - `studio analyze --all --mgl SONG --seed 1 --json` (the plan realised in studio, default mode) is compared with
+#    legacy `analyze W/<id>.mgproj --all` of the project file the same compile writes (a MIDI file drops the track
+#    roles that the lead-based seam measures read, so the plan route is compared with the project route);
 #  - `studio analyze --input W/<first>.mid --json` (no --all) has no `seams` key.
 # Every input is logged. Inputs: -DLEGACY=<midigenesis> -DWS=<midigenesis_ws> -DSONGS=<tests/fixtures/r6/main/songs>
 #         -DWORK=<scratch dir>
@@ -28,7 +29,7 @@ foreach(_song IN LISTS _songs)
     get_filename_component(_id "${_song}" NAME_WE)
     set(_mid "${WORK}/${_id}.mid")
     message(STATUS "input: ${_song} (engine mode default, seed 1) -> ${_mid}")
-    execute_process(COMMAND "${LEGACY}" mgl compile "${_song}" --out "${_mid}" --seed 1
+    execute_process(COMMAND "${LEGACY}" mgl compile "${_song}" --out "${_mid}" --project "${WORK}/${_id}.mgproj" --seed 1
         OUTPUT_VARIABLE _o ERROR_VARIABLE _e RESULT_VARIABLE _rc)
     if(NOT _rc EQUAL 0)
         fail("${_id}: mgl compile exit ${_rc}: ${_e}")
@@ -52,12 +53,18 @@ foreach(_song IN LISTS _songs)
     else()
         message(STATUS "${_id}: --input MIDI byte-equal")
     endif()
+    execute_process(COMMAND "${LEGACY}" analyze "${WORK}/${_id}.mgproj" --all OUTPUT_VARIABLE _lo ERROR_VARIABLE _e RESULT_VARIABLE _rc)
+    string(JSON _legacy_proj ERROR_VARIABLE _je GET "${_lo}" seams)
+    if(NOT _rc EQUAL 0 OR _je)
+        fail("${_id}: legacy analyze PROJECT --all exit ${_rc}, seams ${_je}: ${_e}")
+        continue()
+    endif()
     execute_process(COMMAND "${WS}" studio analyze --all --mgl "${_song}" --seed 1 --json OUTPUT_VARIABLE _so ERROR_VARIABLE _e RESULT_VARIABLE _rc)
     string(JSON _studio ERROR_VARIABLE _je GET "${_so}" result seams)
     if(NOT _rc EQUAL 0 OR _je)
         fail("${_id}: studio analyze --all --mgl exit ${_rc}, seams ${_je}: ${_e}")
-    elseif(NOT _studio STREQUAL _legacy)
-        fail("${_id}: studio seams (--mgl plan, seed 1) differ from the legacy seam report")
+    elseif(NOT _studio STREQUAL _legacy_proj)
+        fail("${_id}: studio seams (--mgl plan, seed 1) differ from the legacy seam report of the project file")
     else()
         message(STATUS "${_id}: --mgl plan byte-equal")
     endif()

@@ -8,8 +8,8 @@
 #  US2-3 an unknown mode exits 2 (studio.usage.engine_mode, naming both values) on both commands;
 #  US2-4 a .mid input with --engine-mode, --humanize or --groove exits 2 with that option's code;
 #  FR-009 --humanize on and --groove 1 exit 2 (studio.usage.humanize, studio.usage.groove);
-#  analyze --all with the mode: realisation names it; the analysed notes equal the snapshot file's notes (the
-#        scored-notes sha256 of `analyze --all --input <snapshot>.mid`).
+#  analyze --all with the mode: realisation names it; the analysed notes (seams.scored_notes.notes_sha256) equal the
+#        notes snapshot realised (realisation.notes_sha256 of the snapshot call).
 # Inputs: -DLEGACY=<midigenesis> -DWS=<midigenesis_ws> -DWORK=<scratch dir>
 cmake_minimum_required(VERSION 3.25)
 set(_failures 0)
@@ -82,6 +82,7 @@ foreach(_case none default boundary-aware)
     get(_seed "${_t}" result realisation seed)
     get(_hum "${_t}" result realisation humanize)
     get(_gr "${_t}" result realisation groove)
+    get(_snap_notes_${_case} "${_t}" result realisation notes_sha256)
     if(NOT _mode STREQUAL _m OR NOT _seed STREQUAL "3" OR NOT _hum STREQUAL "off" OR NOT _gr STREQUAL "0")
         fail("snapshot (${_case}) realisation: mode '${_mode}' seed '${_seed}' humanize '${_hum}' groove '${_gr}'")
     else()
@@ -96,11 +97,10 @@ get(_notes "${_t}" result seams scored_notes notes_sha256)
 if(NOT _rc EQUAL 0 OR NOT _mode STREQUAL "boundary-aware" OR _notes STREQUAL "")
     fail("analyze --all boundary-aware exit ${_rc}, realisation mode '${_mode}', notes '${_notes}'")
 endif()
-ws(_rc _t2 analyze --all --input "${WORK}/snap_boundary-aware.mid")
-get(_snap_notes "${_t2}" result seams scored_notes notes_sha256)
-if(NOT _snap_notes STREQUAL _notes)
-    fail("analyzed boundary-aware notes ${_notes} != snapshot file notes ${_snap_notes}")
+if(NOT _snap_notes_boundary-aware STREQUAL _notes)
+    fail("analyzed boundary-aware notes ${_notes} != the notes snapshot realised ${_snap_notes_boundary-aware}")
 endif()
+ws(_rc _t2 analyze --all --input "${WORK}/snap_boundary-aware.mid")
 get(_r "${_t2}" result realisation)
 if(NOT _r STREQUAL "")
     fail("a recorded (.mid) input reported an MGL realisation")

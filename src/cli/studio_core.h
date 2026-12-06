@@ -238,8 +238,11 @@ public:
 };
 
 // MG-891: how analyze --all and snapshot realised an MGL plan: source mgl_plan, the seed (1 when --seed is absent),
-// the engine mode, humanize off and groove 0 (the MGL compiler never humanises and applies no groove).
-Json realisationJson(const Invocation& inv);
+// the engine mode, humanize off and groove 0 (the MGL compiler never humanises and applies no groove), and the
+// notes_sha256 of the realised score by the scored-notes rule (per track, notes in onset order (stable); sha256 of
+// "start:duration:pitch:velocity" lines; then sha256 of the per-track hashes, one per line), so a runner can check
+// that analyze measured the notes snapshot wrote.
+Json realisationJson(const Invocation& inv, const Composition& score);
 
 // MG-697 (R6-070): executes ONE request envelope {command, params?, base_revision?} against an already opened song,
 // exactly as run() does after opening it: catalog parameter check, base-revision check against the head of the

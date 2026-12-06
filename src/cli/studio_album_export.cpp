@@ -358,7 +358,7 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
-    if (all && inv.mglRealisation) j["realisation"] = realisationJson(inv);
+    if (all && inv.mglRealisation) j["realisation"] = realisationJson(inv, score);
     return j;
 }
 

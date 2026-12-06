@@ -8,7 +8,8 @@ and as a scope diagnostic. The studio route (MG-891) is found by one adapter, `s
 Route (MG-891, research rulings 2026-12-06): `--input` and `--seed` are global studio options; every call passes
 `--seed S`, so `seams` and `realisation` are the seed-S song. The .mgl route has no humanised path, so per call the
 runner asserts `realisation` = seed S, humanize off and groove 0; analyze's `scored_notes.notes_sha256` must equal the
-notes sha256 of the snapshot SMF (read back with `studio analyze --all --input <snapshot>.mid`); the step-6 identity
+`realisation.notes_sha256` snapshot reports for the notes it realised (same rule; the SMF writer may shorten
+same-pitch overlaps, so the SMF bytes are not the reference); the step-6 identity
 check against the default user realisation is reported as `holds by construction` when that call's realisation shows
 humanize off and groove 0, and is computed otherwise (never skipped silently).
 
@@ -122,12 +123,6 @@ def analyze_args(plan, seed, mode, unhumanised=True):
     return ["analyze", "--all", "--input", plan, "--seed", seed, "--engine-mode", mode] + tail
 
 
-def smf_check_args(out, seed):
-    """Read the snapshot SMF back: its scored-notes sha256 must equal the analysed realisation's. --seed is passed on
-    every call (research 85095cce8: an absent --seed means 1), although a recorded SMF input does not use it."""
-    return ["analyze", "--all", "--input", out, "--seed", seed]
-
-
 def realisation_ok(env, seed, need_unhumanised=True):
     r = find(env, "realisation") or {}
     ok = str(r.get("seed")) == str(seed)
@@ -192,7 +187,7 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"{song}_{mode}_s{seed}.mid"
     calls = [snapshot_args(plan, seed, mode, str(out)), analyze_args(plan, seed, mode),
-             analyze_args(plan, seed, mode, unhumanised=False), smf_check_args(str(out), seed)]
+             analyze_args(plan, seed, mode, unhumanised=False)]
     envs = []
     for args in calls:
         code, env = ctx.studio("release", "midigenesis_ws", args)
@@ -203,7 +198,7 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
     smf_bytes = out.read_bytes() if out.is_file() else b""
     seams, seams_default = find(envs[1], "seams") or {}, find(envs[2], "seams") or {}
     scored, scored_default = seams.get("scored_notes") or {}, seams_default.get("scored_notes") or {}
-    smf_scored = (find(envs[3], "seams") or {}).get("scored_notes") or {}
+    snap_notes = (find(envs[0], "realisation") or {}).get("notes_sha256")
     default_real = find(envs[2], "realisation") or {}
     by_construction = realisation_ok(envs[2], seed) and default_real.get("source", "mgl_plan") == "mgl_plan"
     identity = ([t.get("identity_sha256") for t in scored.get("tracks") or []]
@@ -215,7 +210,7 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
         "assert_ok": realisation_ok(envs[0], seed) and realisation_ok(envs[1], seed)
         and realisation_ok(envs[2], seed, need_unhumanised=False) and bool(scored.get("notes_sha256")),
         "notes_sha256": scored.get("notes_sha256"),
-        "smf_notes_match": bool(scored.get("notes_sha256")) and scored.get("notes_sha256") == smf_scored.get("notes_sha256"),
+        "smf_notes_match": bool(scored.get("notes_sha256")) and scored.get("notes_sha256") == snap_notes,
         "identity_same": identity,
         "identity_check": "holds by construction" if by_construction and identity else "computed",
         "scope": seams.get("cadence_scope"), "default_scope": seams_default.get("cadence_scope"),
@@ -472,7 +467,7 @@ def analyze(ctx):
                                                 for u in bad] or [{"unit": "all", "status": "nothing realised"}])
     mismatch = [r["unit"] for r in done if not r["smf_notes_match"]]
     if mismatch:  # research ruling 2026-12-06: the analysed notes must be the snapshot's notes
-        return refuse("notes_sha256_mismatch", [{"unit": u, "status": "analyze scored_notes.notes_sha256 != snapshot SMF"}
+        return refuse("notes_sha256_mismatch", [{"unit": u, "status": "analyze scored_notes.notes_sha256 != snapshot realisation"}
                                                 for u in mismatch])
     voids = sorted({s for (s, _, _), r in records.items() if r and not r["identity_same"]})
     live = [s for s in songs if s not in voids]

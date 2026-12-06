@@ -92,7 +92,7 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         if (!written.ok()) return written;
         j["output"] = written.value();
     }
-    if (inv.mglRealisation) j["realisation"] = realisationJson(inv);  // MG-891
+    if (inv.mglRealisation) j["realisation"] = realisationJson(inv, score);  // MG-891
     return j;
 }
 

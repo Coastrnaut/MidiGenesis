@@ -86,9 +86,8 @@ class Sim:
         self.bin_dirs, self.seeds = {"release": tmp}, list(seeds or SEEDS + [20261208])
         self.cat = cat or catalog()
         self.plant, self.crash, self.smf_plant = plant, set(crash), smf_plant
-        self.plant_route = plant_route  # plants on the snapshot and SMF read-back envelopes (kinds snapshot, smf)
+        self.plant_route = plant_route  # plants on the snapshot envelope (kind snapshot)
         self.calls, self.excluded, self.checks = [], [], []
-        self.written = {}  # snapshot SMF path -> (song, seed, mode, variant)
         songs = tmp / "tests/fixtures/r6/main/songs"
         songs.mkdir(parents=True, exist_ok=True)
         for s in SONGS:
@@ -110,16 +109,11 @@ class Sim:
         if args == ["--help"]:
             return 0, self.cat
         opt = {args[i]: args[i + 1] for i in range(1, len(args) - 1) if args[i].startswith("--")}
-        if opt["--input"] in self.written:  # analyze --all of a written snapshot SMF (the notes read-back)
-            song, seed, mode, variant = self.written[opt["--input"]]
-            env = {"ok": True, "result": {"seams": seams(song, mode, variant), "realisation": {"source": "recorded"}}}
-            if self.plant_route:
-                self.plant_route(song, seed, mode, "smf", env, variant)
-            return 0, env
         song, mode = Path(opt["--input"]).stem, opt["--engine-mode"]
         seed = int(opt["--seed"])  # MG-891: the global --seed selects the realisation
         variant = "e17-transition-variants" in opt["--input"]
-        real = {"source": "mgl_plan", "seed": seed, "engine_mode": mode, "humanize": "off", "groove": 0}
+        real = {"source": "mgl_plan", "seed": seed, "engine_mode": mode, "humanize": "off", "groove": 0,
+                "notes_sha256": "n" * 64}  # the notes the realisation holds (the planted seams report the same)
         if (song, seed, mode, args[0]) in self.crash:
             return None, None
         if args[0] == "snapshot":
@@ -127,7 +121,6 @@ class Sim:
             if self.smf_plant:
                 data = self.smf_plant(song, seed, mode, data)
             Path(opt["--out"]).write_bytes(data)
-            self.written[opt["--out"]] = (song, seed, mode, variant)
             env = {"ok": True, "result": {"written": opt["--out"], "realisation": dict(real)}}
             if self.plant_route:
                 self.plant_route(song, seed, mode, "snapshot", env, variant)
@@ -319,10 +312,10 @@ def main() -> int:
     res, _ = run(mod, plant_route=lambda s, sd, m, k, env, v: env["result"]["realisation"].update(seed=1)
                  if (s, sd, k) == ("main-04", SEEDS[1], "snapshot") else None)
     expect(res["reason"] == "m4a_assertion_missing", "a snapshot realisation of another seed -> not_estimable")
-    res, _ = run(mod, plant_route=lambda s, sd, m, k, env, v: env["result"]["seams"]["scored_notes"].update(notes_sha256="m" * 64)
-                 if (s, sd, m, k) == ("main-05", SEEDS[3], "boundary-aware", "smf") else None)
+    res, _ = run(mod, plant_route=lambda s, sd, m, k, env, v: env["result"]["realisation"].update(notes_sha256="m" * 64)
+                 if (s, sd, m, k) == ("main-05", SEEDS[3], "boundary-aware", "snapshot") else None)
     expect(res["outcome"] == "not_estimable" and res["reason"] == "notes_sha256_mismatch",
-           f"analysed notes differ from the snapshot SMF -> not_estimable: {res.get('reason')}")
+           f"analysed notes differ from the snapshot's realised notes -> not_estimable: {res.get('reason')}")
 
     def drift(song, seed, mode, kind, env, variant):
         if song == "main-09" and kind == "default" and mode == "default":
