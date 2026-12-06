@@ -49,3 +49,8 @@
 
 T002-T004 before the stories; US1 (T005-T006) before US2 and US3 (same files); T011 after T006; T012 after MG-769.
 Parallel: T003 and T013 [disjoint files]. MVP: US1 plus T011.
+
+## Phase 8: Convergence
+
+- [ ] T016 Keep every realised song per the runner's song rule: after each L/R/G/S run and each O single run export the run's final revision with `studio export --project WS --revision REV --format mid --out DIR` and `ctx.keep_song` it as songs/<arm>/<brief>_s<seed>.mid in scripts/experiments/e29/analysis.py (export used only for listening, never in the analysis; method note in DEVIATIONS); extend tests/r6/e29/test_e29.py so the simulated CLI answers `export` and the run keeps one song per realised run per FR-009 (partial)
+- [ ] T017 Write `objective-seam-ids.json` (the seam ids read by L/R/G and the guard ids) beside result.json in scripts/experiments/e29/analysis.py with a DEVIATIONS method note (the runner's manifest takes no per-entry block, so the list is the run-folder file plus result.json `secondary.guards`), and test it in tests/r6/e29/test_e29.py per FR-006 (partial)
