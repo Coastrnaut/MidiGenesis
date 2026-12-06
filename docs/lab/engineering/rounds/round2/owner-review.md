@@ -1,6 +1,6 @@
 # Cumulative owner review (Rounds 1–6)
 
-Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).
+Generated from `.autonomy/ledger.json` by `mg_ledger owner-review --write` (MG-146).
 Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.
 
 ## Blocked features
