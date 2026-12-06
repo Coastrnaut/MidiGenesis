@@ -85,6 +85,14 @@ tests/fixtures/pins-manifest.json                          (class of the new fil
   are local evidence that is not present on this machine and was never committed; until the owner restores them the
   real-recall check prints its named skip and no measured recall exists.
 - Analyze LOW I1: "byte span" in the spec is `begin`/`end` in the data model.
+- Implement deviation D1: the "lower-case continuation" exception is not applied; statements such as "main-05 reaches
+  ..." start in lower case, so a sentence ends at . ! ? followed by white space unless the period closes a known
+  abbreviation. A bare ", " cuts a clause only when both sides are complete claims (metric plus its own number,
+  direction or locator), so "X sits at about, 39% for S" stays one statement (converge T012).
+- Implement deviation D5: "falls/drops in <locator>" is a location, not a direction (as the MG-701 records state it);
+  "the median is above <song>" inverts to below.
+- Converge T013: the real-recall item hash uses a Python-compatible canonical writer (json.dumps sort_keys, compact
+  separators, ensure_ascii=False, Python float repr) with known answers checked on every run.
 
 ## Complexity Tracking
 

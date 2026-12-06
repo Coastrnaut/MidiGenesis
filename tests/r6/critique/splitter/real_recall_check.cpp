@@ -9,6 +9,7 @@
 // Usage: r6_critique_splitter_real_recall_check <repo root> <out dir> [--write]
 #include "mg_test_main.h"
 
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -66,6 +67,100 @@ bool resolvePointer(const mg::Json& doc, const std::string& pointer, mg::Json& o
     return true;
 }
 
+// Python's float repr (shortest round trip; scientific when the exponent is below -4 or at least 16).
+std::string pyFloat(double d) {
+    if (std::isnan(d)) return "NaN";
+    if (std::isinf(d)) return d < 0 ? "-Infinity" : "Infinity";
+    char buf[64];
+    const auto r = std::to_chars(buf, buf + sizeof buf, d, std::chars_format::scientific);
+    std::string s(buf, r.ptr);
+    std::string sign;
+    if (!s.empty() && s[0] == '-') {
+        sign = "-";
+        s.erase(0, 1);
+    }
+    const auto e = s.find('e');
+    const int exp = std::stoi(s.substr(e + 1));
+    std::string digits;
+    for (char c : s.substr(0, e))
+        if (c != '.') digits += c;
+    while (digits.size() > 1 && digits.back() == '0') digits.pop_back();
+    if (exp < -4 || exp >= 16) {
+        std::string m = digits.substr(0, 1) + (digits.size() > 1 ? "." + digits.substr(1) : "");
+        char eb[8];
+        std::snprintf(eb, sizeof eb, "e%c%02d", exp < 0 ? '-' : '+', exp < 0 ? -exp : exp);
+        return sign + m + eb;
+    }
+    if (exp < 0) return sign + "0." + std::string(static_cast<std::size_t>(-exp - 1), '0') + digits;
+    const auto intLen = static_cast<std::size_t>(exp) + 1;
+    if (digits.size() <= intLen) return sign + digits + std::string(intLen - digits.size(), '0') + ".0";
+    return sign + digits.substr(0, intLen) + "." + digits.substr(intLen);
+}
+
+// json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False), as stored_subset.py canonical().
+void pyCanonical(const mg::Json& v, std::string& out) {
+    switch (v.type()) {
+    case mg::Json::Type::Null: out += "null"; break;
+    case mg::Json::Type::Bool: out += v.asBool() ? "true" : "false"; break;
+    case mg::Json::Type::Int: out += std::to_string(v.asInt()); break;
+    case mg::Json::Type::Double: out += pyFloat(v.asDouble()); break;
+    case mg::Json::Type::String: {
+        out += '"';
+        for (unsigned char c : v.asString()) {
+            switch (c) {
+            case '"': out += "\\\""; break;
+            case '\': out += "\\\\"; break;
+            case '\n': out += "\n"; break;
+            case '\r': out += "\r"; break;
+            case '\t': out += "\t"; break;
+            case '\b': out += "\b"; break;
+            case '\f': out += "\f"; break;
+            default:
+                if (c < 0x20) {
+                    char u[8];
+                    std::snprintf(u, sizeof u, "\u%04x", c);
+                    out += u;
+                } else {
+                    out += static_cast<char>(c);
+                }
+            }
+        }
+        out += '"';
+        break;
+    }
+    case mg::Json::Type::Array: {
+        out += '[';
+        bool first = true;
+        for (const auto& x : v.asArray()) {
+            if (!first) out += ',';
+            first = false;
+            pyCanonical(x, out);
+        }
+        out += ']';
+        break;
+    }
+    case mg::Json::Type::Object: {
+        out += '{';
+        bool first = true;
+        for (const auto& [k, x] : v.asObject()) {
+            if (!first) out += ',';
+            first = false;
+            pyCanonical(mg::Json(k), out);
+            out += ':';
+            pyCanonical(x, out);
+        }
+        out += '}';
+        break;
+    }
+    }
+}
+
+std::string pyCanonical(const mg::Json& v) {
+    std::string out;
+    pyCanonical(v, out);
+    return out;
+}
+
 // Every string leaf of the pointed object, in canonical (sorted key) order, one per line.
 void collectText(const mg::Json& v, std::string& out) {
     if (v.isString()) {
@@ -102,10 +197,20 @@ MG_TEST_MAIN_ARGS(r6_critique_splitter_real_recall_check, int argc, char** argv)
     const mg::Json manifest = parsedManifest.value();
     const auto& items = manifest["items"].asArray();
 
+    // Known answers of Python's json.dumps(sort_keys=True, separators=(",", ":"), ensure_ascii=False).
+    {
+        const auto kat = mg::Json::parse(
+            R"({"b":1.0,"a":[1,0.5,1e-05,0.0001,2.5e-07,1e16,1234567890123456.0,123456789.125,")" "\\u00e9" R"(\n\"\u0001",null,true]})");
+        const std::string want = std::string(R"({"a":[1,0.5,1e-05,0.0001,2.5e-07,1e+16,1234567890123456.0,123456789.125,")") +
+                                 "\xc3\xa9" + R"(\n\"\u0001",null,true],"b":1.0})";
+        check(kat.ok() && pyCanonical(kat.value()) == want,
+              "canonical item form differs from Python: " + (kat.ok() ? pyCanonical(kat.value()) : std::string("parse")));
+    }
+
     std::set<std::string> missing;
     for (const auto& it : items)
         if (!fs::exists(root / it["source_path"].asString())) missing.insert(it["source_path"].asString());
-    if (!missing.empty()) {
+    if (!missing.empty() && failures == 0) {
         std::string names;
         for (const auto& m : missing) names += (names.empty() ? "" : ", ") + m;
         std::printf("skip: recorded critique sources not available (%s)\n", names.c_str());
@@ -126,7 +231,7 @@ MG_TEST_MAIN_ARGS(r6_critique_splitter_real_recall_check, int argc, char** argv)
         check(doc.ok() && resolvePointer(doc.value(), it["pointer"].asString(), obj),
               id + ": pointer " + it["pointer"].asString() + " does not resolve");
         if (!doc.ok()) continue;
-        check(mg::sha256Hex(obj.dump()) == it["item_sha256"].asString(), id + ": item_sha256 differs");
+        check(mg::sha256Hex(pyCanonical(obj)) == it["item_sha256"].asString(), id + ": item_sha256 differs");
         sources.insert({it["source_path"].asString(), it["label"].asString()});
         std::string text;
         collectText(obj, text);

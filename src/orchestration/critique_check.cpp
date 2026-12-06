@@ -374,7 +374,20 @@ bool hasClaim(const std::string& part) {
     return !probe.direction.empty();
 }
 
-// Clauses: split at "; ", ", and " or " and " only when every part carries its own claim (plan D1).
+// A complete claim: a recognised metric with its own number, direction or locator (the rule for a bare comma).
+bool completeClaim(const std::string& part) {
+    CritiqueStatement probe;
+    probe.text = part;
+    Found where;
+    if (recogniseMetric(part, where).empty()) return false;
+    parseNumber(part, where, probe);
+    parseDirection(lower(part), probe);
+    parseLocator(part, CritiqueSplitOptions{}, probe);
+    return probe.number.has_value() || !probe.direction.empty() || !probe.locator.empty();
+}
+
+// Clauses: split at "; ", ", and " or " and " only when every part carries its own claim, and at the first ", "
+// whose two sides are each a complete claim (plan D1, FR-002).
 std::vector<Span> clauses(const std::string& text, Span s) {
     static const char* kJoins[] = {"; ", ", and ", " and "};
     for (const char* j : kJoins) {
@@ -386,6 +399,17 @@ std::vector<Span> clauses(const std::string& text, Span s) {
         const Span right{s.begin + p + join.size(), s.end};
         if (hasClaim(text.substr(left.begin, left.end - left.begin)) &&
             hasClaim(text.substr(right.begin, right.end - right.begin))) {
+            std::vector<Span> out = clauses(text, left);
+            for (const auto& r : clauses(text, right)) out.push_back(r);
+            return out;
+        }
+    }
+    const std::string sub = text.substr(s.begin, s.end - s.begin);
+    for (auto p = sub.find(", "); p != std::string::npos; p = sub.find(", ", p + 1)) {
+        const Span left{s.begin, s.begin + p};
+        const Span right{s.begin + p + 2, s.end};
+        if (completeClaim(text.substr(left.begin, left.end - left.begin)) &&
+            completeClaim(text.substr(right.begin, right.end - right.begin))) {
             std::vector<Span> out = clauses(text, left);
             for (const auto& r : clauses(text, right)) out.push_back(r);
             return out;

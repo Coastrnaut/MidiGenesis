@@ -175,6 +175,12 @@ MG_TEST_MAIN_ARGS(r6_critique_splitter_check, int argc, char** argv) {
         check(two.size() == 2 && two.size() == 2 && two[0].metric == "melody.range_usage" &&
                   two.back().metric == "rhythm.syncopation",
               "clause pair with two claims not split");
+        const auto comma = splitCritique("Syncopation is 0.40, melody.range_usage is 0.21.");
+        check(comma.size() == 2 && comma[0].metric == "rhythm.syncopation" && comma[1].metric == "melody.range_usage" &&
+                  comma[1].number && *comma[1].number == 0.21,
+              "comma between two complete claims not split");
+        const auto hedged = splitCritique("Syncopation sits at if I read it right, 39% for main-01.");
+        check(hedged.size() == 1, "comma after a metric without its own claim split");
         const auto one = splitCritique("The drums and the bass in the outro of main-02 feel heavy.");
         check(one.size() == 1 && !one[0].checkable && one[0].reason == "taste", "claim-free 'and' split or not taste");
         const auto lang = splitCritique("\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9 \xc3\xa9\xc3\xa9 ab.");
