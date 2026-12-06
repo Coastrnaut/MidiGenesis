@@ -39,7 +39,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T008 Add the `reproduce` row to scripts/experiments/README.md and the usage line to the evidence.py docstring; build and run the four tests plus `^(governance|docs)\.` through the build token
+- [X] T008 Add the `reproduce` row to scripts/experiments/README.md and the usage line to the evidence.py docstring; build and run the four tests plus `^(governance|docs)\.` through the build token (done: full Release ctest on e5a1977ea after merging main 6547fe969: 1641 of 1643 passed, every feature test and every governance and docs test among them; test_professional_mode and research.r6_e15 failed outside this group and are rerun alone)
 - [ ] T009 Run of record (MG-826, after MG-769 and every entry result): `evidence.py reproduce --build-dir <evidence build>` on the repository; report to .autonomy/evidence/MG-823/reproduce-report.json (open until then)
 
 ## Dependencies
