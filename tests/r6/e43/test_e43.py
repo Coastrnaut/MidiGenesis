@@ -19,6 +19,8 @@ import standin as SI  # noqa: E402
 
 ANALYSIS = EP.REPO / "scripts" / "experiments" / "e43" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
+import freeze  # noqa: E402
+import run_experiment  # noqa: E402
 import stats  # noqa: E402
 
 NULL_PERM = (3, 1, 2, 0, 5, 4)  # rho 3/7 against the levels
@@ -191,12 +193,17 @@ def bounded_dry_run(c, dev_bin):
         c.expect(text.count(old) == 1, f"bounded dry run: the planted analysis has the line {old!r}")
         text = text.replace(old, new)
     main = EP.REPO / "tests/fixtures/r6/main/songs"
-    marker = "standin-e43-not-the-holdout"
     files = {"scripts/experiments/e43/analysis.py": text, "tests/r6/metamorphic/levels/manifest.json": None,
              "tests/r6/metamorphic/levels/frozen.json": None,
-             "tests/fixtures/r6/main/songs/main-01.mgl": None, "tests/fixtures/r6/main/songs/main-02.mgl": None}
-    standin = {f"songs/song-{i:02d}.mgl": (main / f"main-{i + 2:02d}.mgl").read_bytes() + f"# {marker}\n".encode()
-               for i in (1, 2)}
+             "tests/fixtures/r6/main/songs/main-01.mgl": None, "tests/fixtures/r6/main/songs/main-02.mgl": None,
+             run_experiment.VALIDATED_METHODS: None,
+             # E43 is recorded in the repository's frozen.json before the MG-708 margin rule; recorded entries are
+             # never re-judged, so the planted root records it the same way.
+             freeze.FROZEN: json.dumps({"schema": freeze.SCHEMA, "runner_version": freeze.RUNNER_VERSION,
+                                        "entries": {"E43": freeze.read_frozen(EP.REPO)["entries"]["E43"]},
+                                        "claim_table_rules": {"path": freeze.RULES, "sha256": None}})}
+    standin = {f"songs/song-{i:02d}.mgl": (main / f"main-{i + 2:02d}.mgl").read_bytes() for i in (1, 2)}
+    marker = max(standin["songs/song-01.mgl"].decode("utf-8").splitlines(), key=len)  # the song's longest line
     with EP.EntryRoot("E43", files) as p:
         SI.plant_unsealed(p.root, standin)
         r, res = p.run(dev_bin=dev_bin)

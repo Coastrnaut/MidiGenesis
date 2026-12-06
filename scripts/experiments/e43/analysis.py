@@ -165,7 +165,31 @@ def verdict(per_song):
     return "fails", med, [lo, hi]
 
 
-def metric_rows(stratum, recs):
+def cluster_rows(ok, c, m, d, min_clusters):
+    """Monotonicity and known-groups rows of one metric. Song-cluster intervals only with at least the validated
+    number of clusters (MG-721 gate); below it the point values and the reason, never a smaller-cluster interval."""
+    series = {n: (r["raw"].get(c) or {}).get(m) or {} for n, r in ok.items() if c not in r["dropped"]}
+    series = {n: s_ for n, s_ in series.items() if s_}
+    rows = [(n, lvl, stats.mean(vals)) for n, s_ in series.items() for lvl, vals in s_.items() if vals]
+    groups = [(n, s_.get(LEVELS[-1], []), s_.get(LEVELS[0], [])) for n, s_ in series.items()]
+    groups = [(n, h, lo) if d > 0 else (n, lo, h) for n, h, lo in groups]
+    if len(series) >= min_clusters:
+        mono, kg = stats.monotonicity(rows, d, RESAMPLES), stats.known_groups(groups, RESAMPLES)
+        return mono, kg
+    reason = f"{len(series)} songs, below the validated {min_clusters} clusters: point value only"
+    lv = [x[1] for x in rows]
+    rho = stats.spearman(lv, [x[2] for x in rows]) if rows else float("nan")
+    viol = sum(1 for s_ in series.values() for a, b in zip(sorted(s_), sorted(s_)[1:])
+               if d * (stats.mean(s_[b]) - stats.mean(s_[a])) < 0)
+    hi = [v for _, h, _ in groups for v in h]
+    lo = [v for _, _, low in groups for v in low]
+    point = lambda v: {"estimate": v, "interval": [None, None], "reason": reason}  # noqa: E731
+    mono = {"rho": point(rho), "violations": viol, "dead_zones": None}
+    kg = {"auc": point(stats.auc_mann_whitney(hi, lo)), "cliffs_delta": point(stats.cliffs_delta(hi, lo))}
+    return mono, kg
+
+
+def metric_rows(stratum, recs, min_clusters):
     ok = {n: r for n, r in sorted(recs.items()) if r["status"] == "ok"}
     pairs = [(c, m, d, False) for c, ms in CONSTRUCT_MAP.items() for m, d in ms]
     constructs = sorted({c for r in ok.values() for c in r["raw"]})
@@ -174,12 +198,7 @@ def metric_rows(stratum, recs):
     for c, m, d, control in pairs:
         per_song = [x for x in (signed_rho(r, c, m, d) for r in ok.values()) if x is not None]
         v, med, iv = verdict(per_song)
-        mono = stats.monotonicity([(n, lvl, stats.mean(vals)) for n, r in ok.items() if c not in r["dropped"]
-                                   for lvl, vals in ((r["raw"].get(c) or {}).get(m) or {}).items() if vals],
-                                  d, RESAMPLES)
-        hi_lo = [(n, ((r["raw"].get(c) or {}).get(m) or {}).get(LEVELS[-1], []),
-                  ((r["raw"].get(c) or {}).get(m) or {}).get(LEVELS[0], [])) for n, r in ok.items()]
-        kg = stats.known_groups([(n, h, lo) if d > 0 else (n, lo, h) for n, h, lo in hi_lo], RESAMPLES)
+        mono, kg = cluster_rows(ok, c, m, d, min_clusters)
         leak = {}
         for other in constructs:
             if other != c:
@@ -268,6 +287,15 @@ def holdout_songs(ctx, holdout):
     return [p for p in sorted((folder / "songs").glob("*.mgl")) if f"songs/{p.name}" not in skip], None
 
 
+def cluster_minimum(root):
+    """The validated minimum number of clusters of cluster_bootstrap_ci (validated_methods.json; 12 if unreadable)."""
+    try:
+        row = json.loads((root / "scripts/experiments/validated_methods.json").read_text(encoding="utf-8"))["methods"]
+        return int(row["cluster_bootstrap_ci"].get("min_clusters") or 12)
+    except (OSError, ValueError, KeyError, TypeError):
+        return 12
+
+
 def write(ctx, name, obj):
     (ctx.out_dir / name).write_text(json.dumps(clean(obj), indent=1, sort_keys=True), encoding="utf-8")
 
@@ -285,10 +313,11 @@ def analyze(ctx, holdout=None):
     write(ctx, "levels-manifest-h.json", h_manifest)
     h_manifest_sha = hashlib.sha256((json.dumps(h_manifest, indent=1, sort_keys=True)).encode("utf-8")).hexdigest()
     matches, level_set = freeze_check(ctx.root, level_manifest(m))
-    metrics = metric_rows("H", h)
+    min_clusters = cluster_minimum(ctx.root)
+    metrics = metric_rows("H", h, min_clusters)
     m_status = "ok" if matches else "not_estimable: level_set_mismatch"
     if matches:
-        metrics += metric_rows("M", m)
+        metrics += metric_rows("M", m, min_clusters)
     write(ctx, "songs.json", h_rows + m_rows)
     write(ctx, "metrics.json", metrics)
 
