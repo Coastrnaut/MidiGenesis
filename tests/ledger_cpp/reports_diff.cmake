@@ -5,7 +5,8 @@
 #   owner-review.md                     mg_ledger owner-review --write --out
 #   baseline.md + reconciliation.json   mg_ledger baseline report --root <copy>
 # and the exit codes and the SHA-256 of the four files are compared with the case's fixture under
-# EXPECTED/reports/<case>.txt. The fixtures were recorded on the pinned commit right after a differential run in which
+# EXPECTED/reports/<case>.txt. With LEDGER_REV the cases run on the tree of that commit (git archive), not the
+# working tree. The fixtures were recorded on the pinned commit right after a differential run in which
 # the retired Python generators wrote the same four files for every case (parity record:
 # specs/870-mg-870-retire-ledger-py-and-feature-evidence-py/parity.md; the page headers then changed from the Python
 # command names to `mg_ledger evidence` / `mg_ledger owner-review --write`, the only recorded difference). On the real
@@ -32,7 +33,24 @@ if(DEFINED LEDGER_REV AND NOT LEDGER_REV STREQUAL "")
         message(FATAL_ERROR "reports_diff.cmake: the ledger at ${LEDGER_REV} is not readable (full history needed): ${_err}")
     endif()
     file(READ "${SCRATCH}/base.json" _base_doc)
+    # The pages also depend on the tree (spec directories, test sources, evidence paths): the cases read the tree of the
+    # pinned commit too, so a later merge (a new specs/ directory) cannot change their fixtures. Local evidence under
+    # .autonomy/evidence is never read for the pages (shown as "(local)"), so CI and local runs agree.
+    set(_case_root "${SCRATCH}/tree")
+    file(MAKE_DIRECTORY "${_case_root}")
+    execute_process(COMMAND git -C "${REPO}" archive -o "${SCRATCH}/tree.tar" "${LEDGER_REV}"
+        RESULT_VARIABLE _rc ERROR_VARIABLE _err TIMEOUT 300)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "reports_diff.cmake: the tree at ${LEDGER_REV} is not readable: ${_err}")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E tar xf "${SCRATCH}/tree.tar" WORKING_DIRECTORY "${_case_root}"
+        RESULT_VARIABLE _rc ERROR_VARIABLE _err TIMEOUT 300)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "reports_diff.cmake: extracting the tree at ${LEDGER_REV} failed: ${_err}")
+    endif()
+    file(REMOVE "${SCRATCH}/tree.tar")
 else()
+    set(_case_root "${REPO}")
     file(READ "${REPO}/.autonomy/ledger.json" _base_doc)
 endif()
 execute_process(COMMAND git -C "${REPO}" rev-parse HEAD OUTPUT_VARIABLE HEAD OUTPUT_STRIP_TRAILING_WHITESPACE TIMEOUT 60)
@@ -67,13 +85,13 @@ function(_mg_case case_file)
     file(MAKE_DIRECTORY "${cpp}/.autonomy/baseline")
     file(WRITE "${cpp}/.autonomy/ledger.json" "${doc}")
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${cpp}/.autonomy/ledger.json"
-            "${MG_LEDGER}" --root "${REPO}" evidence --out "${cpp}/feature-evidence.md"
-        WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc1 OUTPUT_VARIABLE o1 ERROR_VARIABLE e1 TIMEOUT 600)
+            "${MG_LEDGER}" --root "${_case_root}" evidence --out "${cpp}/feature-evidence.md"
+        WORKING_DIRECTORY "${_case_root}" RESULT_VARIABLE rc1 OUTPUT_VARIABLE o1 ERROR_VARIABLE e1 TIMEOUT 600)
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${cpp}/.autonomy/ledger.json"
-            "${MG_LEDGER}" --root "${REPO}" owner-review --write --out "${cpp}/owner-review.md"
-        WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc2 OUTPUT_VARIABLE o2 ERROR_VARIABLE e2 TIMEOUT 600)
-    execute_process(COMMAND "${MG_LEDGER}" --root "${REPO}" baseline report --root "${cpp}"
-        WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc3 OUTPUT_VARIABLE o3 ERROR_VARIABLE e3 TIMEOUT 600)
+            "${MG_LEDGER}" --root "${_case_root}" owner-review --write --out "${cpp}/owner-review.md"
+        WORKING_DIRECTORY "${_case_root}" RESULT_VARIABLE rc2 OUTPUT_VARIABLE o2 ERROR_VARIABLE e2 TIMEOUT 600)
+    execute_process(COMMAND "${MG_LEDGER}" --root "${_case_root}" baseline report --root "${cpp}"
+        WORKING_DIRECTORY "${_case_root}" RESULT_VARIABLE rc3 OUTPUT_VARIABLE o3 ERROR_VARIABLE e3 TIMEOUT 600)
     set(fp "exit evidence ${rc1}, owner-review ${rc2}, baseline report ${rc3}\n")
     set(cells "")
     foreach(f feature-evidence.md owner-review.md docs/lab/engineering/rounds/round2/baseline.md
