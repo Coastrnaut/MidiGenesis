@@ -73,7 +73,8 @@ adjustment (`holm`, `adjust`, `fdr`, `q_value`) is `not_run` (exit 5). Adjustmen
 `stats.adjust_families(registry, {key: p or None})` applies `stats.holm` to each confirmatory family (a member without
 a result counts as p = 1 and is listed as not run) and `stats.bh` to each exploratory family. These are the package's
 only Holm and BH. Tests: `governance.r6_multiplicity_registry`, `governance.r6_multiplicity_unregistered_refused`,
-`governance.r6_multiplicity_claim_families` (evidence `.autonomy/evidence/MG-709/multiplicity-selftest.json`).
+`governance.r6_multiplicity_claim_families` (the ctest writes its self-test record under the MG-709 evidence folder;
+scripts here never read it).
 
 ## Power and minimum detectable effect (MG-705)
 
