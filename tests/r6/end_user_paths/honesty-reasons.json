@@ -201,6 +201,7 @@
         "test_e07.py",
         "test_e08.py",
         "test_e09.py",
+        "test_e10.py",
         "test_e11.py",
         "test_e13.py",
         "test_e13_loader_parity.py",

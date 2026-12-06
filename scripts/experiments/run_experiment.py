@@ -580,6 +580,24 @@ class Context:
             out.append(res)
         return code, out
 
+    def legacy(self, config, args, timeout=900):
+        """Run the legacy `midigenesis <args>` (E10: `campaign FILE --dir DIR --guard on|off`, the only command with
+        the MG-671 guard switch) from the configuration's folder; returns (exit code or None on timeout, stdout text).
+        One attempt line of kind `legacy`; not a studio call, so studio_calls stays the count of `call` lines (D7)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(folder, "midigenesis")), *[str(a) for a in args]]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        self._append({"kind": "legacy", "program": "midigenesis", "config": config,
+                      "args": [self.short(str(a)) for a in args], "exit": code if code is not None else "timeout",
+                      "stdout_sha256": sha256(stdout) if stdout else None})
+        return code, stdout.decode("utf-8", errors="replace")
+
 
 # ---------------------------------------------------------------------------------------------------------- result
 def is_number(x) -> bool:
