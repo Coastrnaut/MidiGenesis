@@ -1,0 +1,547 @@
+// MG-719 (R6-151): `studio bench run [--params JSON] [--out FILE [--overwrite]]` (studio family mg.studio.cli/1).
+// Headless performance benchmark: per grid cell (bars x tracks) a deterministic synthetic song is built and the stages
+// mgl_compile, analyze_all, critic, export_smf, export_musicxml and pipeline are timed with a steady clock around the
+// existing mg_core calls (the core is not instrumented); every registered engine is timed on its catalogue fixture.
+// Each timing is warm-ups plus measured iterations summarised as median, nearest-rank p95 and a seeded bootstrap CI of
+// the median; never a single iteration. Earlier invocations (`merge`: their report files) give invocation-level
+// summaries. Host and build metadata without paths, user or machine names; a non-Release build is labelled
+// comparable=false with a warning; no load figure is recorded (Windows has none) and the bench never refuses on load.
+// Offline: no provider, no network, no process launches. Contract:
+// specs/719-mg-719-headless-performance-benchmark-suite-for-engines/contracts/bench.md and
+// docs/lab/engineering/rounds/round6/bench/schema.md. Qt-free.
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <functional>
+#include <string>
+#include <vector>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <intrin.h>
+#include <psapi.h>
+#endif
+
+#include "studio_core.h"
+
+#include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/core/build_provenance.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/core/random.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/shell/simple.h"
+
+#ifndef MG_BUILD_PRESET
+#define MG_BUILD_PRESET "unknown"
+#endif
+
+namespace mg::studio {
+
+namespace {
+
+constexpr const char* kBenchSchema = "mg.bench.v1";
+constexpr std::uint64_t kBenchSeed = 20261203;
+constexpr int kBootstrapResamples = 1000;
+constexpr std::size_t kMaxMergeFileBytes = 4u * 1024u * 1024u;
+const std::vector<std::string> kStages = {"mgl_compile", "analyze_all", "critic", "export_smf", "export_musicxml", "pipeline"};
+
+struct Grid {
+    std::vector<int> bars, tracks;
+};
+
+Grid gridOf(const std::string& name) {
+    if (name == "full") return {{8, 16, 32, 64, 128, 256, 512}, {1, 2, 4, 8, 16}};
+    return {{8, 16}, {1, 2}};
+}
+
+// ---------------- statistics ----------------
+
+double medianOf(std::vector<double> v) {
+    if (v.empty()) return 0;
+    std::sort(v.begin(), v.end());
+    const std::size_t n = v.size();
+    return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2.0;
+}
+
+Json timingJson(const std::vector<double>& samples, const std::string& name) {
+    Json j = Json::object();
+    j["ok"] = true;
+    j["samples"] = Json(static_cast<std::int64_t>(samples.size()));
+    std::vector<double> s = samples;
+    std::sort(s.begin(), s.end());
+    const std::size_t n = s.size();
+    j["median_ms"] = medianOf(s);
+    const std::size_t rank = static_cast<std::size_t>(std::ceil(0.95 * static_cast<double>(n)));  // nearest rank
+    j["p95_ms"] = s[std::max<std::size_t>(rank, 1) - 1];
+    RandomStream rng = RandomStream(kBenchSeed).substream(name);
+    std::vector<double> medians;
+    medians.reserve(kBootstrapResamples);
+    std::vector<double> re(n);
+    for (int b = 0; b < kBootstrapResamples; ++b) {
+        for (std::size_t i = 0; i < n; ++i) re[i] = s[static_cast<std::size_t>(rng.below(n))];
+        medians.push_back(medianOf(re));
+    }
+    std::sort(medians.begin(), medians.end());
+    j["ci_low_ms"] = medians[25];    // 2.5th percentile of 1000 resample medians
+    j["ci_high_ms"] = medians[974];  // 97.5th percentile
+    return j;
+}
+
+Json failedTiming(const std::string& code) {
+    Json j = Json::object();
+    j["ok"] = false;
+    j["samples"] = Json(static_cast<std::int64_t>(0));
+    for (const char* k : {"median_ms", "p95_ms", "ci_low_ms", "ci_high_ms"}) j[k] = 0.0;
+    j["error"] = code;
+    return j;
+}
+
+// Runs `body` warmup + iterations times; returns the timing record (or the failure with its error code).
+Json timeStage(const std::string& name, int warmup, int iterations, const std::function<std::string()>& body) {
+    std::vector<double> samples;
+    for (int i = 0; i < warmup + iterations; ++i) {
+        std::string err;
+        const auto t0 = std::chrono::steady_clock::now();
+        try {
+            err = body();
+        } catch (const std::exception&) {
+            err = "bench.stage.exception";
+        } catch (...) {
+            err = "bench.stage.exception";
+        }
+        const auto t1 = std::chrono::steady_clock::now();
+        if (!err.empty()) return failedTiming(err);
+        if (i >= warmup) samples.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
+    }
+    return timingJson(samples, name);
+}
+
+// ---------------- the synthetic song ----------------
+
+struct TrackSpec {
+    const char* engine;
+    const char* role;
+    const char* reg;  // "" = engine default
+};
+const TrackSpec kTracks[] = {{"bass_octave", "BASS", "C2..C3"},
+                             {"comp_block", "PIANO", ""},
+                             {"arp_up", "ARPEGGIO", ""},
+                             {"pad_voice_led", "PAD", ""},
+                             {"contour_arch", "LEAD", "C5..C6"}};
+
+std::string syntheticMgl(int bars, int tracks) {
+    std::string t = "MGL 1\nCOMPOSITION \"Bench " + std::to_string(bars) + " bars " + std::to_string(tracks) +
+                    " tracks\"\nTEMPO 120\nKEY C_MAJOR\nMETER 4/4\n";
+    for (int s = 0; s < bars / 8; ++s) t += "SECTION S" + std::to_string(s + 1) + " 8 BARS\n";
+    t += "HARMONY { C | Am | F | G }\n";
+    for (int i = 0; i < tracks; ++i) {
+        const TrackSpec& k = kTracks[static_cast<std::size_t>(i) % std::size(kTracks)];
+        t += "TRACK T" + std::to_string(i + 1) + " { ENGINE " + k.engine + "; ROLE " + k.role;
+        if (*k.reg) t += std::string("; REGISTER ") + k.reg;
+        t += " }\n";
+    }
+    return t;
+}
+
+std::string firstErrorCode(const std::vector<mgl::Diagnostic>& d, const char* fallback) {
+    for (const auto& x : d)
+        if (x.severity == mgl::Severity::Error) return x.code;
+    return fallback;
+}
+
+Result<Composition> compileText(const std::string& text) {
+    auto parsed = mgl::parseText(text);
+    if (!parsed.ok()) return Result<Composition>::fail(firstErrorCode(parsed.diagnostics, "bench.mgl.parse"), "parse failed");
+    auto compiled = mgl::compile(*parsed.document);
+    if (!compiled.ok()) return Result<Composition>::fail(firstErrorCode(compiled.diagnostics, "bench.mgl.compile"), "compile failed");
+    return *compiled.composition;
+}
+
+std::size_t noteCount(const Composition& c) {
+    std::size_t n = 0;
+    for (const auto& t : c.tracks) n += t.notes.size();
+    return n;
+}
+
+// Brief, offline plan, compose, analyze and both exports. The preset decides the instrumentation; the cell's bars give
+// the target length (2 s per bar at 120 qpm, inside the planner's 60..1200 s range).
+std::string runPipeline(int bars) {
+    shell::SimpleSettings s;
+    s.tempo = 120;
+    s.seconds = std::clamp(bars * 2, shell::kMinSeconds, shell::kMaxSeconds);
+    s.seed = kBenchSeed;
+    auto req = shell::simpleRequest("an instrumental pop song", s);
+    if (!req.ok()) return req.error().code;
+    auto song = gen::composeSong(req.value());
+    if (!song.ok()) return song.error().code;
+    const auto report = analysis::registryReport(song.value());
+    (void)report;
+    const auto smf = midi::writeSmf(midi::compositionToSmf(song.value()));
+    if (smf.empty()) return "bench.export.smf";
+    auto xml = exporter::toMusicXml(song.value());
+    if (!xml.ok()) return xml.error().code;
+    return {};
+}
+
+Json cellJson(int bars, int tracks, int warmup, int iterations) {
+    Json cell = Json::object();
+    cell["bars"] = Json(static_cast<std::int64_t>(bars));
+    cell["tracks"] = Json(static_cast<std::int64_t>(tracks));
+    const std::string text = syntheticMgl(bars, tracks);
+    const std::string id = std::to_string(bars) + "x" + std::to_string(tracks) + "/";
+    Json stages = Json::object();
+    stages["mgl_compile"] = timeStage(id + "mgl_compile", warmup, iterations, [&] {
+        auto c = compileText(text);
+        return c.ok() ? std::string() : c.error().code;
+    });
+    auto song = compileText(text);
+    cell["notes"] = Json(static_cast<std::int64_t>(song.ok() ? noteCount(song.value()) : 0));
+    if (!song.ok()) {
+        for (const auto& s : kStages)
+            if (s != "mgl_compile" && s != "pipeline") stages[s] = failedTiming(song.error().code);
+    } else {
+        const Composition& c = song.value();
+        stages["analyze_all"] = timeStage(id + "analyze_all", warmup, iterations, [&] {
+            const auto r = analysis::registryReport(c);
+            (void)r;
+            return std::string();
+        });
+        stages["critic"] = timeStage(id + "critic", warmup, iterations, [&] {
+            orch::CriticInput in;
+            in.score = c;
+            const auto r = orch::critique(in);
+            (void)r;
+            return std::string();
+        });
+        stages["export_smf"] = timeStage(id + "export_smf", warmup, iterations, [&] {
+            return midi::writeSmf(midi::compositionToSmf(c)).empty() ? std::string("bench.export.smf") : std::string();
+        });
+        stages["export_musicxml"] = timeStage(id + "export_musicxml", warmup, iterations, [&] {
+            auto x = exporter::toMusicXml(c);
+            return x.ok() ? std::string() : x.error().code;
+        });
+    }
+    stages["pipeline"] = timeStage(id + "pipeline", warmup, iterations, [&] { return runPipeline(bars); });
+    cell["stages"] = std::move(stages);
+    return cell;
+}
+
+Json enginesJson(int warmup, int iterations) {
+    Json out = Json::array();
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    for (const auto& info : reg.list()) {
+        Json row = timeStage("engine/" + info.id, warmup, iterations, [&] {
+            auto r = reg.run(info.id, gen::catalogFixtureInput(info), RandomStream(gen::kCatalogFixtureSeed));
+            return r.ok() ? std::string() : r.error().code;
+        });
+        Json e = Json::object();
+        e["id"] = info.id;
+        for (const auto& [k, v] : row.asObject()) e[k] = v;
+        out.push(std::move(e));
+    }
+    return out;
+}
+
+// ---------------- host and build ----------------
+
+std::string trim(std::string s) {
+    while (!s.empty() && (s.back() == ' ' || s.back() == '\0')) s.pop_back();
+    std::size_t a = 0;
+    while (a < s.size() && s[a] == ' ') ++a;
+    return s.substr(a);
+}
+
+Json hostJson() {
+    Json h = Json::object();
+    std::string cpu = "unknown";
+    std::int64_t logical = 0, ram = 0;
+    std::string os = "unknown";
+#ifdef _WIN32
+    int regs[4] = {0, 0, 0, 0};
+    __cpuid(regs, static_cast<int>(0x80000000u));
+    if (static_cast<unsigned>(regs[0]) >= 0x80000004u) {
+        char brand[49] = {};
+        for (unsigned i = 0; i < 3; ++i) {
+            __cpuid(regs, static_cast<int>(0x80000002u + i));
+            std::memcpy(brand + i * 16, regs, 16);
+        }
+        cpu = trim(brand);
+    }
+    logical = static_cast<std::int64_t>(GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
+    MEMORYSTATUSEX m{};
+    m.dwLength = sizeof m;
+    if (GlobalMemoryStatusEx(&m)) ram = static_cast<std::int64_t>(m.ullTotalPhys);
+    using RtlGetVersionFn = LONG(WINAPI*)(OSVERSIONINFOW*);
+    if (HMODULE nt = GetModuleHandleW(L"ntdll.dll")) {
+        if (auto fn = reinterpret_cast<RtlGetVersionFn>(reinterpret_cast<void*>(GetProcAddress(nt, "RtlGetVersion")))) {
+            OSVERSIONINFOW v{};
+            v.dwOSVersionInfoSize = sizeof v;
+            if (fn(&v) == 0)
+                os = "Windows " + std::to_string(v.dwMajorVersion) + "." + std::to_string(v.dwMinorVersion) + " build " +
+                     std::to_string(v.dwBuildNumber);
+        }
+    }
+#endif
+    h["cpu"] = cpu.empty() ? std::string("unknown") : cpu;
+    h["logical_processors"] = Json(logical);
+    h["ram_bytes"] = Json(ram);
+    h["os"] = os;
+    return h;
+}
+
+std::int64_t peakWorkingSet() {
+#ifdef _WIN32
+    PROCESS_MEMORY_COUNTERS pmc{};
+    pmc.cb = sizeof pmc;
+    if (K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof pmc)) return static_cast<std::int64_t>(pmc.PeakWorkingSetSize);
+#endif
+    return 0;
+}
+
+Json buildJson() {
+    const BuildProvenance& b = thisBuild();
+    Json j = Json::object();
+    j["compiler"] = b.compiler;
+    j["build_type"] = b.buildType;
+    j["preset"] = std::string(MG_BUILD_PRESET);  // the build tree's folder name, never a path
+    j["fp_mode"] = b.fpMode;
+    j["engine_version"] = b.engineVersion;
+    j["source_commit"] = b.sourceCommit;
+    return j;
+}
+
+// ---------------- merge ----------------
+
+Result<std::vector<Json>> readMerged(const Json& files, const Json& self) {
+    using R = Result<std::vector<Json>>;
+    std::vector<Json> out;
+    if (!files.isArray()) return out;
+    for (const auto& f : files.asArray()) {
+        const std::string path = f.asString();
+        const std::string shown = pathToUtf8(pathFromUtf8(path).filename());
+        auto t = readText(path, kMaxMergeFileBytes + 1);
+        if (!t.ok() || t.value().size() > kMaxMergeFileBytes)
+            return R::fail("studio.io.bench_merge", "cannot read the merge file " + shown);
+        auto j = Json::parse(t.value());
+        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kBenchSchema || !j.value()["cells"].isArray())
+            return R::fail("studio.validation.bench_merge", "the merge file " + shown + " is not a " + kBenchSchema + " report");
+        const Json& r = j.value();
+        for (const char* k : {"grid", "warmup", "iterations"})
+            if (r[k].dump() != self[k].dump())
+                return R::fail("studio.validation.bench_merge", "the merge file " + shown + " has a different " + k);
+        for (const char* k : {"compiler", "build_type", "source_commit"})
+            if (r["build"][k].dump() != self["build"][k].dump())
+                return R::fail("studio.validation.bench_merge", "the merge file " + shown + " comes from a different build (" + k + ")");
+        out.push_back(r);
+    }
+    return out;
+}
+
+Json summaryRow(const std::vector<double>& medians) {
+    Json s = Json::object();
+    s["median_ms"] = medianOf(medians);
+    s["min_ms"] = medians.empty() ? 0.0 : *std::min_element(medians.begin(), medians.end());
+    s["max_ms"] = medians.empty() ? 0.0 : *std::max_element(medians.begin(), medians.end());
+    s["invocations"] = Json(static_cast<std::int64_t>(medians.size()));
+    return s;
+}
+
+// Median of the invocation medians per cell and stage and per engine (ok timings only).
+Json summaryJson(const std::vector<const Json*>& reports) {
+    Json sum = Json::object();
+    Json cells = Json::array();
+    const Json& first = *reports.back();
+    for (std::size_t ci = 0; ci < first["cells"].size(); ++ci) {
+        const Json& cell = first["cells"].asArray()[ci];
+        Json c = Json::object();
+        c["bars"] = cell["bars"];
+        c["tracks"] = cell["tracks"];
+        Json stages = Json::object();
+        for (const auto& st : kStages) {
+            std::vector<double> m;
+            for (const Json* r : reports) {
+                if (ci >= (*r)["cells"].size()) continue;
+                const Json& t = (*r)["cells"].asArray()[ci]["stages"][st];
+                if (t["ok"].isBool() && t["ok"].asBool()) m.push_back(t["median_ms"].asDouble());
+            }
+            stages[st] = summaryRow(m);
+        }
+        c["stages"] = std::move(stages);
+        cells.push(std::move(c));
+    }
+    Json engines = Json::array();
+    for (const auto& e : first["engines"].asArray()) {
+        std::vector<double> m;
+        for (const Json* r : reports)
+            for (const auto& o : (*r)["engines"].asArray())
+                if (o["id"].asString() == e["id"].asString() && o["ok"].isBool() && o["ok"].asBool()) m.push_back(o["median_ms"].asDouble());
+        Json row = summaryRow(m);
+        row["id"] = e["id"];
+        engines.push(std::move(row));
+    }
+    sum["cells"] = std::move(cells);
+    sum["engines"] = std::move(engines);
+    return sum;
+}
+
+// ---------------- the command ----------------
+
+int intParam(const Json& v, int fallback) { return v.isNumber() ? static_cast<int>(v.asInt()) : fallback; }
+
+Result<Json> cmdBenchRun(Invocation& inv) {
+    const std::string gridName = inv.params["grid"].isString() ? inv.params["grid"].asString() : std::string("smoke");
+    const int warmup = intParam(inv.params["warmup"], 2);
+    const int iterations = intParam(inv.params["iterations"], 10);
+    const Grid grid = gridOf(gridName);
+
+    Json r = Json::object();
+    r["schema"] = kBenchSchema;
+    r["grid"] = gridName;
+    Json bars = Json::array(), tracks = Json::array();
+    for (int b : grid.bars) bars.push(Json(static_cast<std::int64_t>(b)));
+    for (int t : grid.tracks) tracks.push(Json(static_cast<std::int64_t>(t)));
+    r["bars"] = std::move(bars);
+    r["tracks"] = std::move(tracks);
+    r["warmup"] = Json(static_cast<std::int64_t>(warmup));
+    r["iterations"] = Json(static_cast<std::int64_t>(iterations));
+    r["seed"] = Json(static_cast<std::int64_t>(kBenchSeed));
+    r["build"] = buildJson();
+
+    // The output file and the merge files are checked before any timing runs (a refusal wastes no time).
+    if (inv.params["out"].isString()) {
+        const bool dry = inv.dryRun;
+        inv.dryRun = true;  // every check of writeOutput, nothing written
+        auto check = inv.writeOutput(inv.params["out"].asString(), std::string(), "json");
+        inv.dryRun = dry;
+        if (!check.ok()) return check;
+    }
+    auto merged = readMerged(inv.params["merge"], r);
+    if (!merged.ok()) return Result<Json>(merged.error());
+
+    r["host"] = hostJson();
+    const bool comparable = r["build"]["build_type"].asString() == "Release";
+    r["comparable"] = comparable;
+    Json warnings = Json::array();
+    if (!comparable) {
+        const std::string w = "this is a " + r["build"]["build_type"].asString() +
+                              " build: its timings are not comparable with Release timings (comparable=false)";
+        warnings.push(w);
+        inv.warnings.push_back(w);
+    }
+    Json load = Json::object();
+    load["recorded"] = false;
+    load["note"] = "no load figure is recorded (Windows has no load average); the bench never refuses to run on load";
+    r["load"] = std::move(load);
+
+    Json cells = Json::array();
+    Json failed = Json::array();
+    for (int b : grid.bars)
+        for (int t : grid.tracks) {
+            Json cell = cellJson(b, t, warmup, iterations);
+            for (const auto& s : kStages)
+                if (!cell["stages"][s]["ok"].asBool())
+                    failed.push(std::to_string(b) + "x" + std::to_string(t) + "/" + s);
+            cells.push(std::move(cell));
+        }
+    r["cells"] = std::move(cells);
+    r["engines"] = enginesJson(warmup, iterations);
+    for (const auto& e : r["engines"].asArray())
+        if (!e["ok"].asBool()) failed.push("engine/" + e["id"].asString());
+    r["peak_working_set_bytes"] = Json(peakWorkingSet());
+    r["invocation"] = Json(static_cast<std::int64_t>(merged->size() + 1));
+    r["invocations"] = Json(static_cast<std::int64_t>(merged->size() + 1));
+    if (!merged->empty()) {
+        std::vector<const Json*> all;
+        for (const auto& m : merged.value()) all.push_back(&m);
+        all.push_back(&r);
+        r["summary"] = summaryJson(all);
+    }
+    r["outcome"] = failed.size() == 0 ? "ok" : "stage_failed";
+    r["failed_stages"] = std::move(failed);
+    r["warnings"] = std::move(warnings);
+
+    if (inv.params["out"].isString()) {
+        auto written = inv.writeOutput(inv.params["out"].asString(), r.dump(2) + "\n", "json");
+        if (!written.ok()) return written;
+        r["output"] = written.value();
+    }
+    return r;
+}
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+CatalogInfo benchCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
+        "grid": {"type": "string", "enum": ["smoke", "full"], "description": "smoke: bars 8,16 x tracks 1,2; full: bars 8..512 x tracks 1..16"},
+        "warmup": {"type": "integer", "minimum": 0, "maximum": 10, "description": "untimed runs before the measured ones (default 2)"},
+        "iterations": {"type": "integer", "minimum": 2, "maximum": 100, "description": "measured runs per timing (default 10; never one)"},
+        "merge": {"type": "array", "minItems": 1, "maxItems": 9, "items": {"type": "string", "minLength": 1, "maxLength": 4096},
+                  "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians"},
+        "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the report (JSON) to this file"},
+        "overwrite": {"type": "boolean", "description": "replace an existing output file"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "grid", "bars", "tracks", "warmup", "iterations", "seed", "build",
+        "host", "comparable", "load", "cells", "engines", "peak_working_set_bytes", "invocation", "invocations", "outcome",
+        "failed_stages", "warnings"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.bench.v1"]},
+        "grid": {"type": "string", "enum": ["smoke", "full"]},
+        "bars": {"type": "array", "items": {"type": "integer"}}, "tracks": {"type": "array", "items": {"type": "integer"}},
+        "warmup": {"type": "integer"}, "iterations": {"type": "integer"}, "seed": {"type": "integer"},
+        "build": {"type": "object", "description": "compiler, build_type, preset, fp_mode, engine_version, source_commit"},
+        "host": {"type": "object", "description": "cpu, logical_processors, ram_bytes, os (no user or machine name)"},
+        "comparable": {"type": "boolean"}, "load": {"type": "object"},
+        "cells": {"type": "array", "items": {"type": "object", "description": "bars, tracks, notes, stages {name: timing}"}},
+        "engines": {"type": "array", "items": {"type": "object", "description": "id plus a timing"}},
+        "peak_working_set_bytes": {"type": "integer", "minimum": 0},
+        "invocation": {"type": "integer", "minimum": 1}, "invocations": {"type": "integer", "minimum": 1},
+        "summary": {"type": "object", "description": "invocation-level medians (with merge)"},
+        "outcome": {"type": "string", "enum": ["ok", "stage_failed"]},
+        "failed_stages": {"type": "array", "items": {"type": "string"}},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "output": {"type": "object", "description": "format, bytes, sha256, written (with --out)"}}})js");
+    c.outcomes = {"ok", "stage_failed"};
+    c.sideEffect = "read";  // times core calls; --out writes a new report file
+    c.baseRevision = "none";
+    // Fast examples only (the catalog sufficiency test runs them): the documented refusals.
+    c.examples = {{{"studio", "bench", "run", "--out", "{song}", "--json"}, 7,
+                   "an output file that already exists is refused (studio.output.exists) before anything is timed"},
+                  {{"studio", "bench", "run", "--out", "{outdir}/missing-folder/report.json", "--json"}, 3,
+                   "an output folder that does not exist is refused (studio.io.output) before anything is timed"},
+                  {{"studio", "bench", "run", "smoke", "--json"}, 2,
+                   "positional words are refused (studio.usage.params); the grid, warm-ups, iterations and merge files go in --params"}};
+    return c;
+}
+
+}  // namespace
+
+void addBenchCommand(Registry& r) {
+    CommandRow row{"bench run",
+                   "headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed)",
+                   nullptr,
+                   false,
+                   {0, 1, 2, 3, 5, 7},
+                   cmdBenchRun};
+    row.catalog = benchCatalog();
+    row.songOptional = true;
+    r.add(std::move(row));
+}
+
+}  // namespace mg::studio

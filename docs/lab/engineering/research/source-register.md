@@ -7600,6 +7600,26 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-640 | S1128 |
 | MG-642 | S1126 |
 
+### Round 6 paraphrase typology source (MG-713)
+
+**S1259** Rahul Bhagat; Eduard Hovy (2013). *What Is a Paraphrase?*. Computational Linguistics 39(3), 463-472 (ACL Anthology J13-3001). DOI 10.1162/COLI_a_00166; <https://aclanthology.org/J13-3001/>. Accessed 2026-12-05; verification: full text (Research source check of the full paper on 2026-12-05 (research/paper 13d53346, redteam-verification.md, section 'MG-713 source check'))
+
+- Claim (section 2 pp. 464-469; Table 1 p. 470): Quasi-paraphrases fall into 25 lexical classes, each defined by the change it makes (for example synonym substitution, function word variation, change of voice, verb/noun conversion, change of modality); function word variation changes only function words.
+- Method: Typology built from manual analysis of paraphrase pairs in existing corpora, with class frequencies.
+- Limitations / opposing findings: English only; class boundaries are definitional and some rewrites fit more than one class; frequencies come from the authors' samples.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Rewrite templates tagged with one strictly meaning-preserving class each keep every explicit brief target, so parser differences on the paraphrases are parser faults, not brief changes.
+- Alternatives: Model-written paraphrases; untyped ad hoc rewrites.
+- Test: scripts/experiments/validity.py paraphrase check-typology (CTest governance.r6_paraphrase_typology); tests/r6/metamorphic/briefs/README.md; experiment E42
+- Decision: MG-713 (E42) tags each paraphrase template with one used class (synonym_substitution or change_of_voice) or the untyped scope form filler_insertion; generator version 2 retagged fw_filler, fw_tempo_of, fw_key_of and vn_length to fit the paper's definitions.
+- Informs: MG-713
+
+### Round 6 features (sources added so far)
+
+| Feature | Sources or rationale |
+|---|---|
+| MG-713 | S1259 |
+
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |

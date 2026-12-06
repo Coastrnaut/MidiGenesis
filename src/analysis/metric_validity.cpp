@@ -9,6 +9,7 @@
 #include <set>
 
 #include "midigenesis/analysis/paired_stats.h"
+#include "midigenesis/analysis/transform_suite.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/evolution/critic_guided.h"
 
@@ -375,18 +376,14 @@ std::vector<InvarianceRow> invarianceChecks(const std::vector<analysis::Calibrat
     return rows;
 }
 
+// MG-717: a preset of the one planting library (pitch_order at its top level), not a second generator; the output is
+// the same pitch shuffle as before (core.r6_construct_levels_labels compares it with the former algorithm).
 Composition degrade(const Composition& c, std::uint64_t seed) {
-    Composition d = c;
-    RandomStream rng(seed);
-    for (auto& t : d.tracks) {
-        if (t.role == TrackRole::Drums || t.channel == 9 || t.notes.size() < 2) continue;
-        std::vector<int> pitches;
-        for (const auto& n : t.notes) pitches.push_back(n.pitch);
-        for (int i = static_cast<int>(pitches.size()) - 1; i > 0; --i)
-            std::swap(pitches[static_cast<std::size_t>(i)], pitches[static_cast<std::size_t>(rng.range(0, i))]);
-        for (std::size_t i = 0; i < t.notes.size(); ++i) t.notes[i].pitch = pitches[i];
-    }
-    return d;
+    analysis::ConstructRequest req;
+    req.construct = "pitch_order";
+    req.level = analysis::kConstructLevels - 1;
+    req.seed = seed;
+    return analysis::plantConstruct(c, req).value().output;
 }
 
 std::vector<KnownGroupsRow> knownGroups(const std::vector<analysis::CalibrationReference>& refs, std::uint64_t seed) {

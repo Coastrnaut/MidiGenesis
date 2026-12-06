@@ -221,6 +221,115 @@ std::string BudgetLedger::summary() const {
     return s;
 }
 
+// ---------------- MG-678: cap hits ----------------
+void BudgetLedger::recordCapHit(const std::string& callClass, BudgetDimension d, bool approved) {
+    auto& c = capHits_[callClass.empty() ? std::string(kUnlabelledCallClass) : callClass][budgetDimensionName(d)];
+    ++c.hits;
+    if (approved) ++c.approved;
+    else ++c.refused;
+}
+
+Json BudgetLedger::capHitsJson() const {
+    Json out = Json::object();
+    for (const auto& [cls, dims] : capHits_) {
+        Json d = Json::object();
+        for (const auto& [dim, c] : dims) {
+            Json e = Json::object();
+            e["hits"] = c.hits;
+            e["refused"] = c.refused;
+            e["approved"] = c.approved;
+            d[dim] = std::move(e);
+        }
+        out[cls] = std::move(d);
+    }
+    return out;
+}
+
+// ---------------- MG-678: plan precheck ----------------
+bool PlanPrecheck::admitted() const {
+    return std::none_of(lines.begin(), lines.end(), [](const PlanShareLine& l) { return l.over; });
+}
+
+std::string PlanPrecheck::message() const {
+    std::string parts;
+    for (const auto& l : lines) {
+        if (!l.over) continue;
+        if (!parts.empty()) parts += ", ";
+        const char* f = l.dimension == BudgetDimension::Cost ? "%.6f" : "%g";
+        parts += budgetDimensionName(l.dimension) + " (share " + fmt(l.share, f) + ", plan " + fmt(l.plan, f) + ")";
+    }
+    if (parts.empty()) return {};
+    return "plan over the role's share: " + parts + "; nothing was sent";
+}
+
+Json PlanPrecheck::toJson() const {
+    Json o = Json::object();
+    o["admitted"] = admitted();
+    o["calls"] = calls;
+    o["roles"] = roles;
+    Json ls = Json::array();
+    for (const auto& l : lines) {
+        Json e = Json::object();
+        e["dimension"] = budgetDimensionName(l.dimension);
+        e["limit"] = l.limit;
+        e["used"] = l.used;
+        e["remaining"] = l.remaining;
+        e["share"] = l.share;
+        e["plan"] = l.plan;
+        e["over"] = l.over;
+        ls.push(std::move(e));
+    }
+    o["lines"] = std::move(ls);
+    return o;
+}
+
+Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& plan, int rolesSharing, const BudgetLimits& limits,
+                                        const BudgetTotals& used, const PriceTable& prices, const std::string& model) {
+    if (rolesSharing < 1)
+        return Result<PlanPrecheck>::fail(kPlanInvalidCode, "the number of roles sharing the budget must be at least 1 (got " +
+                                                                std::to_string(rolesSharing) + "); nothing was sent");
+    PlanPrecheck p;
+    p.roles = rolesSharing;
+    p.calls = static_cast<int>(plan.size());
+    double in = 0, out = 0, cost = 0;
+    bool costKnown = true;
+    for (const auto& r : plan) {
+        const auto est = preflightEstimate(r, prices, r.model.empty() ? model : r.model);
+        in += static_cast<double>(est.inputTokens);
+        out += static_cast<double>(est.outputTokens);
+        if (est.cost.known) cost += est.cost.amount;
+        else costKnown = false;
+    }
+    auto line = [&](BudgetDimension d, double limit, double usedValue, double planValue, bool countDimension) {
+        PlanShareLine l;
+        l.dimension = d;
+        l.limit = limit;
+        l.used = usedValue;
+        l.remaining = std::max(0.0, limit - usedValue);
+        l.share = countDimension ? std::ceil(l.remaining / rolesSharing) : l.remaining / rolesSharing;
+        l.plan = planValue;
+        l.over = planValue > l.share;
+        p.lines.push_back(l);
+        return &p.lines.back();
+    };
+    const double usedIn = static_cast<double>(used.inputTokens), usedOut = static_cast<double>(used.outputTokens);
+    if (limits.maxRequests > 0) line(BudgetDimension::Requests, limits.maxRequests, used.requestsSent, static_cast<double>(plan.size()), true);
+    if (limits.maxInputTokens > 0) line(BudgetDimension::InputTokens, static_cast<double>(limits.maxInputTokens), usedIn, in, true);
+    if (limits.maxOutputTokens > 0) line(BudgetDimension::OutputTokens, static_cast<double>(limits.maxOutputTokens), usedOut, out, true);
+    if (limits.maxTotalTokens > 0) line(BudgetDimension::TotalTokens, static_cast<double>(limits.maxTotalTokens), usedIn + usedOut, in + out, true);
+    if (limits.maxCost > 0) {
+        auto* l = line(BudgetDimension::Cost, limits.maxCost, used.knownCost, cost, false);
+        // An unknown cost (no complete price, or earlier unpriced attempts) cannot be shown to fit the share.
+        if (!plan.empty() && (!costKnown || used.unknownCostAttempts > 0)) l->over = true;
+    }
+    return p;
+}
+
+Status planPrecheckGate(const PlanPrecheck& p) {
+    if (p.admitted()) return okStatus();
+    return Status::fail(kPlanOverShareCode, p.message());
+}
+
 // ---------------- decorator ----------------
 bool failedBeforeSending(const ProviderFailure& f) {
     switch (f.kind) {
@@ -251,6 +360,10 @@ std::string BudgetedProvider::pricingModel(const StructuredRequest& req, const S
     // After the exchange, the model the provider reports wins when it is priced (or nothing else is known).
     if (r && !r->model.empty() && (prices_.find(r->model) || planned.empty())) return r->model;
     return planned;
+}
+
+Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const {
+    return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_);
 }
 
 void BudgetedProvider::cancel() {
@@ -311,13 +424,19 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
         if (elapsed >= limits_.maxDurationMs)
             cross(BudgetDimension::Duration, static_cast<double>(limits_.maxDurationMs), static_cast<double>(elapsed), 0, "the session time limit has elapsed");
     }
-    for (const auto& o : crossed) {
+    // MG-678: one cap hit per crossed dimension for the request's call class. Once one dimension is refused the
+    // attempt is refused; the remaining crossed dimensions count as refused too (the approver is not asked again).
+    const std::string callClass = req.role.empty() ? std::string(kUnlabelledCallClass) : req.role;
+    for (std::size_t i = 0; i < crossed.size(); ++i) {
+        const auto& o = crossed[i];
         if (!approver_ || !approver_(o)) {
+            for (std::size_t j = i; j < crossed.size(); ++j) ledger_.recordCapHit(callClass, crossed[j].dimension, false);
             const std::string dim = budgetDimensionName(o.dimension);
             return makeFailure(FailureKind::LimitExceeded, "budget." + dim,
                                dim + " limit " + fmt(o.limit, "%g") + " (used " + fmt(o.used, "%g") + ", this attempt up to " + fmt(o.worstCase, "%g") +
                                    "): " + o.reason + "; not approved, nothing was sent");
         }
+        ledger_.recordCapHit(callClass, o.dimension, true);
     }
     *approved = !crossed.empty();
     return std::nullopt;
