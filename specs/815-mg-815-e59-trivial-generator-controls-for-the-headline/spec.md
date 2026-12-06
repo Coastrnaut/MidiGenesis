@@ -117,20 +117,26 @@ rank a trivial generator above the reference median.
 - **FR-001**: E59 MUST run through the R6-002 runner with the frozen entry hash, reaching the product only through
   `midigenesis_ws studio` commands with JSON output.
 - **FR-002**: Arms: the 24 R6-004 songs (primary reference), the accepted recorded plans per provider (secondary
-  references, one reference set per provider), and 72 controls per generator (24 song lengths and tempi x 3 seeds of
-  the 20261203 family; 216 controls).
+  references, one reference set per provider, clustered by prompt), and 72 controls per generator (24 song lengths and
+  tempi x seeds 20261203, 20261204 and 20261205; 216 controls). References are realised with seed 20261203 (R6-004
+  songs) or their recorded cell seed (recorded plans).
 - **FR-003**: Every arm MUST be scored as an SMF file through the same legacy MIDI import into a fresh workspace;
   references are realised to SMF first.
 - **FR-004**: Primary: per generator the composite AUC of songs over controls in the composite's claimed direction
   (higher), with a one-sided bootstrap p of AUC <= 0.75 (10,000 resamples, seed 20261203, items resampled within set)
-  and a 95% interval; the primary raw p is the largest of the three (intersection-union); one raw p only.
+  and a 95% interval; the primary raw p is the largest of the three (intersection-union); one raw p only; the primary
+  estimate and interval are those of the generator with the largest p; MDE AUC 0.90 at the family level (E59 power
+  statement, RP-175).
 - **FR-005**: Outcome: `support` when the primary raw p < 0.05 and every generator's AUC > 0.75 (the support
   predicate is judged on the Holm-adjusted p in R6-090; the runner records the raw p); `contrary` when some
   generator's composite AUC 95% interval lies wholly below 0.5 (precedence over `null`); `null` otherwise; `not_estimable` with reason and
   coverage when the composite or a primary cell is not observed.
 - **FR-006**: Secondaries: per-metric AUC per generator per reference set with intervals (percentile bootstrap within
   set for songs, prompt-cluster bootstrap for recorded plans), a raw p with an id for each headline metric; metrics
-  ranking a generator above the reference median (named); registry-wide share of separating metrics (descriptive).
+  ranking a generator above the reference median (named: a directed metric whose control median is above the
+  reference median in its claimed direction); registry-wide share (descriptive: the share of metrics with known values
+  whose AUC against the generator is at least 0.75 in the claimed direction, or for descriptors at least 0.25 away
+  from 0.5).
 - **FR-007**: Metric directions come from the R6-006 metric cards: `conformance` and `guard` metrics claim higher;
   `descriptor` metrics claim none and are reported two-sided and descriptively (no p).
 - **FR-008**: The control SMF files and their sha256 values are written before any scoring; the per-metric table is
@@ -138,6 +144,8 @@ rank a trivial generator above the reference median.
 - **FR-009**: No provider, no network, 0 USD; recorded plans only through the R6-220 loader with every plan file
   checked against its cell's mgl_sha256; Claude and Qwen never pooled or compared.
 - **FR-010**: No adjusted value in the result (Holm runs once in R6-090).
+- **FR-011**: No prompt, reply or plan text enters any output; recorded items are named by cell id, provider, prompt id
+  and hashes only.
 
 ### Key Entities
 
