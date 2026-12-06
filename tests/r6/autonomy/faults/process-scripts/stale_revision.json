@@ -1,0 +1,37 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "stale_revision",
+  "description": "A located KEYS constraint fails and the mock's repair meets it; while the repair is checked the person edits the draft (plant concurrent_draft_edit, applied by the test), so staging finds a stale draft revision.",
+  "seed": 1,
+  "max_iterations": 1,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": true,
+  "located": [
+    {
+      "track": "KEYS",
+      "from": 1,
+      "to": 4,
+      "kind": "max_pitch",
+      "bound": 60
+    }
+  ],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "plan",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }\n"
+    },
+    {
+      "kind": "repair",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C4 }\n"
+    }
+  ],
+  "plant": "concurrent_draft_edit",
+  "expect_codes": [
+    "auto.process.stale_revision"
+  ]
+}

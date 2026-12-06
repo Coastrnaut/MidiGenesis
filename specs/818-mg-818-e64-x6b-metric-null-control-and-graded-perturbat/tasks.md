@@ -35,3 +35,12 @@
 
 T001-T003 before T004; T004 before T005; T006 before T007; T005, T007 before T008; T011 waits on MG-769.
 T002 and T003 can run in parallel (different files).
+
+## Phase 7: Research ruling follow-up (2026-12-06, research/paper d6bacd469, docs/lab/paper/v2/deviation-log.md E64)
+
+Appended under the lead's instruction; the ruling is binding over the earlier spec text that described every
+plan-to-SMF change as format loss (spec lines on "described format loss, not counted").
+
+- [X] T012 scripts/experiments/e64/analysis.py: format loss only on the plan-to-SMF crossing and only when the value becomes unknown or the R6-006 card (`studio metrics card --all`: definition formula, scope, unknown_when) names the chord map or the section plan; any other move on that crossing, and any move in the SMF-to-SMF or project round trip, is a violation (primary, with its crossings); every format-loss metric named with its count
+- [X] T013 perturbations.json (seeds, kinds, expected metrics, the rule and the card-named input list) written in the run folder before any arm runs, its sha256 recorded in the result; per-cell records moved to cells.json. In a run of record the run folder is results/E-64/, so the file lands there (no runner change; reversible lead decision)
+- [X] T014 tests/r6/e64/test_e64.py on dev fixtures only (simulated studio and a bounded dry run on main-01/02; never out/r6-holdout): card-named loss, an unnamed crossing move is a violation, no cards -> unknown only, the file frozen before the first analyze; the dry run reports its outcome instead of asserting support; `research.r6_e64` 34/34

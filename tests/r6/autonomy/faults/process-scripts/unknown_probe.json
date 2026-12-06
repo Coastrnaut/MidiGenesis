@@ -1,0 +1,14 @@
+{
+  "schema": "mg.auto.fault_probe/1",
+  "id": "unknown_probe",
+  "description": "A failure step whose refusal code the taxonomy does not map (a repair refused by an MGL transaction code other than a stale revision): classified unclassified with its raw code kept and counted.",
+  "step": {
+    "index": 5,
+    "iteration": 1,
+    "kind": "repair",
+    "code": "repair_refused:mgl.tx.unknown_probe"
+  },
+  "expect_codes": [
+    "unclassified"
+  ]
+}

@@ -42,7 +42,11 @@ set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXP
 # entry on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
          ${_mg_r6x_bins})
-set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 1800)
+# Bound: the dev run took 747 s under a loaded parallel suite (one PowerShell bound sweep per second per unit), so the
+# ctest TIMEOUT is 2700 s with the runner subprocess at 2400 s (tests/r6/e15/test_e15.py RUN_TIMEOUT), and PROCESSORS 2
+# reserves CPU for the sweep. Not RUN_SERIAL: that would hold the whole parallel suite for the test's duration.
+set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 2700
+                     PROCESSORS 2)
 
 # MG-791 (R6-079): hashed evidence bundle (evidence.py bundle/verify), MG-789 (R6-077): crash-resumable journal
 # (run-all --resume; the kill-point census kills the orchestrator's process tree at 60 seeded points), MG-790 (R6-078):
@@ -98,6 +102,40 @@ foreach(_mg_r6x IN ITEMS family_holm_once claim_table_rules claim_table_no_instr
              "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/claims/test_${_mg_r6x}.py")
     set_tests_properties(governance.r6_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-821 (R6-082): Results v2 tables (evidence.py tables): marked Markdown fragments and inline numbers rendered from
+# the result files, the experiments file and the claims family table, on planted roots from
+# tests/r6/paper/tables/fixtures/scenario.json (plus the committed table specs on the repository); offline, never of
+# record. Tests: governance.r6_tables_render, governance.r6_tables_deterministic, governance.r6_tables_all_outcomes.
+foreach(_mg_r6x IN ITEMS render deterministic all_outcomes)
+    add_test(NAME governance.r6_tables_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/tables/test_tables.py" ${_mg_r6x})
+    set_tests_properties(governance.r6_tables_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_tables_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-823 (R6-243): evidence.py reproduce (build check against the evidence-build record, run-all with reuse off, the
+# claim table and Results v2 tables re-rendered in a shadow root, exact/volatile/timing comparison) on a planted
+# pipeline root (E81, E82) with the slot binaries as the planted evidence build; offline, never of record.
+# Tests: governance.r6_reproduce_rebuilds, governance.r6_reproduce_planted_difference,
+# governance.r6_reproduce_timing_tolerated, governance.r6_reproduce_wrong_build.
+foreach(_mg_r6x IN ITEMS rebuilds planted_difference timing_tolerated wrong_build)
+    add_test(NAME governance.r6_reproduce_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/reproduce/test_reproduce.py" ${_mg_r6x} ${_mg_r6x_bins})
+    set_tests_properties(governance.r6_reproduce_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_reproduce_${_mg_r6x}: OK" TIMEOUT 900)
+endforeach()
+
+# MG-824 (R6-083): manuscript drift check (evidence.py drift-check) on fixture manuscripts built from a read-only copy
+# of docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the
+# planted case is the former E27 study (8 x 40 edits, 4 x 40 benign, report-golden.json); offline, never of record.
+# Tests: governance.r6_drift_clean, governance.r6_drift_planted, governance.r6_drift_unmarked.
+foreach(_mg_r6x IN ITEMS clean planted unmarked)
+    add_test(NAME governance.r6_drift_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/drift/test_drift.py" ${_mg_r6x})
+    set_tests_properties(governance.r6_drift_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_drift_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
 
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
@@ -225,6 +263,25 @@ add_test(NAME research.r6_e57 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e57 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e57: OK" TIMEOUT 900)
 
+# MG-800 (R6-148): E43 known-groups and graded sensitivity (scripts/experiments/e43/analysis.py) on a simulated studio
+# CLI answering `validity levels` over a synthetic stand-in holdout folder and placeholder main-set songs with a planted
+# level-set manifest (respond, contrary, mixed, sealed, void control, level-set mismatch, crash, fallback), and a dry
+# run of the real E43 entry on a planted root whose holdout is a synthetic stand-in unsealed in the MG-776 layout,
+# bounded to two songs, two constructs and one seed with the slot binaries. Never the real holdout; never of record.
+add_test(NAME research.r6_e43 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e43/test_e43.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e43 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e43: OK" TIMEOUT 900)
+
+# MG-817 (R6-226): E63 parser-only route on held-out phrasings (scripts/experiments/e63/analysis.py) on a simulated
+# studio CLI over the real committed held-out and tuning prompts and a synthetic stand-in folder of 30 briefs with
+# brief_targets.v1 sidecars (support, null, contrary, sealed, Round 1 grammar, hint exclusion, crash, refusal, E57
+# check), and a dry run of the real E63 entry on a planted root whose holdout is a synthetic stand-in unsealed in the
+# MG-776 layout, bounded to two prompts per source and one seed with the slot binaries. Never the real holdout; never
+# of record.
+add_test(NAME research.r6_e63 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e63/test_e63.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e63 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e63: OK" TIMEOUT 900)
+
 # MG-808 (R6-179): E51 theory-checker precision, recall and disagreement (scripts/experiments/e51/analysis.py) on a
 # simulated studio CLI over the development split (planted misses, controls, product and reference errors) and a
 # bounded dry run of the real E51 entry on a planted root; offline only, never of record (pre-build: MG-769, MG-721).
@@ -311,3 +368,22 @@ set_tests_properties(research.r6_e52 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e34 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e34/test_e34.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e34 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e34: OK" TIMEOUT 300)
+
+# MG-787 (R6-097): E29 autonomous loop vs one-shot best-of-N (scripts/experiments/e29/analysis.py). research.r6_e29 runs
+# the analysis on a simulated studio CLI with planted traces (L better, tie, O better, census k < 5, missing command,
+# seam ids, by_construction cases, stop rules, exclusions, recorded stratum); research.r6_e29_dry_run runs the real E29
+# entry bounded to one brief and one seed with the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e29 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e29/test_e29.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e29 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e29: OK" TIMEOUT 600)
+add_test(NAME research.r6_e29_dry_run COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e29/test_e29.py"
+         --dry ${_mg_r6x_bins})
+set_tests_properties(research.r6_e29_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e29_dry_run: OK" TIMEOUT 900)
+
+# MG-788 (R6-104): E31 album coherence (scripts/experiments/e31/analysis.py). research.r6_e31 runs the analysis on a
+# simulated studio CLI with planted albums (A better, tie, A worse, missing `auto album`, missing cross-track link
+# command, related-by-construction albums, diversity trade-off, exclusions), then the real E31 entry bounded to one
+# album brief and one seed with the slot binaries (skipped without midigenesis_ws). Offline only, never of record.
+add_test(NAME research.r6_e31 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e31/test_e31.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e31 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e31: OK" TIMEOUT 900)

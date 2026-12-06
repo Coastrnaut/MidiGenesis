@@ -16,7 +16,7 @@ import entry_plant as EP  # noqa: E402
 import run_experiment as RX  # noqa: E402  (entry_plant put scripts/experiments on sys.path)
 
 DEV_SONGS, DEV_BRIEFS = 4, 4  # fixed dev-run subset (main()); the run of record uses all 24 of each
-RUN_TIMEOUT = 1500  # the runner subprocess; inside ctest's TIMEOUT 1800 with margin
+RUN_TIMEOUT = 2400  # the runner subprocess; inside ctest's TIMEOUT 2700 with margin (747 s seen under load)
 ANALYSIS = EP.REPO / "scripts" / "experiments" / "e15" / "analysis.py"
 CHILD = """import socket, sys, time
 t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0)); t.listen(1)

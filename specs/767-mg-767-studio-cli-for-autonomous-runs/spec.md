@@ -18,6 +18,7 @@
 - Q: Where does the orchestration logic live? → A: In mg_core (mg::orch::AutonomyLoop and its stop, log, locator and selector parts); the studio handler only parses JSON, calls that public API and serialises the result, so the dependency points from mg_studio_cli to mg_core and never back (FR-010).
 - Q: Recorded LLM plans as input? → A: Yes, as plain MGL files through `--plan`; the caller verifies their sha256 (the recorded-plan corpus loader does in E29); the command itself never contacts a provider (FR-002, FR-007).
 - Q: Why not exit 3/4/5 for budget stop, cancel and internal error? → A: Those codes already mean io, parse and validation in the R6-061 table; a stop is a normal completed run whose verdict is in `outcome` (FR-004, FR-006).
+- Q: (Implement, 2026-12-06, reversible lead decision) Which codes for the core-host refusal and step-internal failures? → A: The core host keeps the existing studio code `studio.host.no_persistent_store` (exit 7) instead of a new `studio.refused.no_store`. There is no catch-all `orch.auto.internal`: a failing step's own code (orch.session.*, orch.auto.log.*, ws.*) is passed through and mapped in the studio error-code table, which keeps its exit class (FR-006).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-007).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -76,11 +77,11 @@ Every outcome and every error code of the group maps to exactly one class of the
 
 ### Edge Cases
 
-- `auto run` on the Qt-free core host (no persistent store) is refused with exit 7 (`studio.refused.no_store`), like other project commands.
+- `auto run` on the Qt-free core host (no persistent store) is refused with exit 7 (`studio.host.no_persistent_store`), like other project commands.
 - `--plan` and `--mock-script` together, or neither, is a usage error (exit 2).
 - `best-of-n` with N outside 1..64 is a usage error (exit 2).
 - A run with zero evaluations (plan refused or malformed) still exits 0 with outcome `plan_refused` or `plan_malformed`.
-- An internal failure inside a step is reported with `orch.auto.internal` under the exit class of that step (for example 3 for a store read), never as a new exit code.
+- An internal failure inside a step is reported with that step's own code under its exit class (for example 3 for a store read, 5 for `orch.session.corrupt`), never as a new exit code.
 
 ## Requirements *(mandatory)*
 
@@ -91,7 +92,7 @@ Every outcome and every error code of the group maps to exactly one class of the
 - **FR-003**: Arms MUST map as: `loop` = located repair with the archive selector; `greedy` = located repair with the greedy selector; `resample` = the resample arm; `single` = one realisation and check, no repair; `best-of-n` = N independent realisations with seeds seed..seed+N-1, the best by the loop's lexicographic order is staged.
 - **FR-004**: The result of `auto run` and `auto status` MUST hold: run, arm, provider label, outcome, branch, final revision, iterations, evaluations, provider requests, cost_micros (0), state check, decision-log run number; the outcome is one of `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, always with exit 0.
 - **FR-005**: `auto log`, `auto curve` and `auto faults` MUST read the run's records (MG-762 decision records with chain check; MG-761 anytime records; MG-763 counts per code) and return them in the result; `auto stop` MUST record the person's stop on the run's session (outcome `stopped`).
-- **FR-006**: Errors MUST use these codes and exit classes only: `orch.auto.provider_refused` 7, `orch.auto.budget_cap` 9, `orch.auto.limit` 7, `studio.refused.no_store` 7, `orch.auto.run_unknown` 5, `orch.auto.internal` (class of the failing step), `orch.auto.loop.*` 5, `studio.usage.*` 2, `studio.parse.*` 4, `studio.io.*` 3, `ws.*` as the existing table maps them; every code is listed in the studio error-code table and docs/cli/README.md. Exits 8 (consent) and 10 (provider failure) cannot occur because no provider is contacted.
+- **FR-006**: Errors MUST use these codes and exit classes only: `orch.auto.provider_refused` 7, `orch.auto.budget_cap` 9, `orch.auto.limit` 7, `studio.host.no_persistent_store` 7, `orch.auto.run_unknown` 5, `orch.auto.loop.*` 5, `orch.auto.log.*` 5, `orch.session.corrupt` 5, `orch.session.*`, `orch.controls.*` and `orch.cancel.*` 7 (the failing step's own code), `studio.usage.*` 2, `studio.parse.*` 4, `studio.io.*` 3, `ws.*` as the existing table maps them; every code is listed in the studio error-code table and docs/cli/README.md. Exits 8 (consent) and 10 (provider failure) cannot occur because no provider is contacted.
 - **FR-007**: A provider other than `offline` or `mock` MUST be refused before anything is written; the group MUST make no outbound connection and spend 0 USD.
 - **FR-008**: No command or flag of the group may promote (MUST NOT); promotion stays the person's explicit `promote` (R6-025).
 - **FR-009**: Outputs MUST be deterministic: identical inputs and workspace copies give byte-identical envelopes (times come from the session clock; no wall-clock text in results); batch mode through `studio run --script` MUST reproduce a 10-run script byte-identically.
