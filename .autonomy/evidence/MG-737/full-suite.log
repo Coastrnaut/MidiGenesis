@@ -1,0 +1,6 @@
+99% tests passed, 5 tests failed out of 1465
+	651 - test_studio (Failed)
+	706 - policy.repo_hygiene (Failed)
+	922 - governance.quality_gate (Failed)
+	923 - governance.quality_gate_negative (Failed)
+	1053 - governance.r6_studio_catalog_covers_entries (Failed)
