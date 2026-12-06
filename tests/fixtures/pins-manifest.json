@@ -2889,6 +2889,18 @@
       "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
     },
     {
+      "path": "tests/r6/operator/transcript/transcript_chain.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
+    },
+    {
+      "path": "tests/r6/operator/transcript/transcript_redaction.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
+    },
+    {
       "path": "tests/r6/operator/wrapper/wrapper_smoke.cmake",
       "class": "input",
       "count": 1,
