@@ -40,8 +40,8 @@
 ## Phase 6: Polish
 
 - [x] T014 Register the three tests in tests/governance/CMakeLists.txt (PASS_REGULAR_EXPRESSION, TIMEOUT 900; RUN_SERIAL where evidence files are shared)
-- [ ] T015 Add honesty-reasons entries for the new test scripts in tests/r6/end_user_paths/honesty-reasons.json and pins-manifest classes (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`)
-- [ ] T016 Run the three named tests plus governance.r6_stats_* and governance.r6_runner_* and governance.r6_deviation_* through the build token
+- [x] T015 Add honesty-reasons entries for the new test scripts in tests/r6/end_user_paths/honesty-reasons.json and pins-manifest classes (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`)
+- [x] T016 Run the three named tests plus governance.r6_stats_* and governance.r6_runner_* and governance.r6_deviation_* through the build token
 
 ## Dependencies
 
@@ -58,3 +58,7 @@ MVP is US1 (reference values); then the simulation runs in the background while 
 - T013 refuses at min_clusters - 1 (11) rather than 4 clusters: the boundary case is the stronger check.
 - Simulation result: min_clusters 12 (shift, ICC 0.3, k 8 covers 0.925 < 0.93); case-level Wilson on D4 covers
   0.725 and is flagged miscalibrated.
+- T015: `goldens_update CHECK_PINS` reports OK (769 files); the new files are already covered, so the manifest is unchanged.
+- T016: 22 governance tests (r6_stats_*, r6_runner_*, r6_deviation_*, r6_construct_*, r6_mtmm_*, r6_multiplicity_*,
+  r6_multiverse, r6_power) pass through the build token; r6_stats_effects first failed because the extended call-log
+  wrapper hid signatures (fixed with `__wrapped__`).
