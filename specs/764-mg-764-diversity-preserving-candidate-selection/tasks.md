@@ -49,3 +49,7 @@ separate test files and can be written together.
 
 MVP = US1 (archive with best first and distinctness). US2 adds the guard; both are P1 and land together before the
 single Release run.
+
+## Phase 6: Convergence
+
+- [ ] T013 State in spec FR-001/FR-008 and the Edge Cases that, inside the loop's selector, the current song goes first among candidates with an equal objective (before the revision tie-break), so a tie never displaces it, as src/orchestration/autonomy_select.cpp and the contract do per FR-008 (partial)
