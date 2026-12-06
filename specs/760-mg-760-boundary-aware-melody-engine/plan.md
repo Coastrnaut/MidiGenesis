@@ -1,113 +1,112 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Boundary-aware melody engine
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-739-760-diag-boundary` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/760-mg-760-boundary-aware-melody-engine/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add an engine mode (`default` | `boundary-aware`) to MGL compilation. In boundary-aware mode the compiler runs a new
+deterministic generator step on each pitched lead ENGINE cell: the last note of the cell moves to the nearest closing
+tone in the register (cadence-cue targets at the cell end, else the tonic) and is held to the cell end. The step reads
+only the MG-673 position-in-form cue (`gen::FormCue`), the cell span and the key, and draws no random numbers. The mode
+is selected by `--engine-mode` on `midigenesis mgl compile` and `midigenesis_ws studio reproduce`. A CMake governance
+check proves no generator source names a held-out measure (MG-756 seam metrics, cadence classifiers).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC), CMake
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core generators (`src/generators/melody.cpp`, `include/midigenesis/generators/math.h`), MGL compiler (`src/mgl/compiler.cpp`, `include/midigenesis/mgl/compiler.h`), CLI (`src/cli/mgl_cli.cpp`, `src/cli/studio_reproduce.cpp`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r6_boundary_melody` (mg_core_tests program), `governance.r6_boundary_engine_heldout` (cmake -P script), `cli.r6_engine_mode_flag` (cmake -P script driving `midigenesis` and `midigenesis_studio_core`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop app with Qt-free core and CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the step is O(notes) per cell; no measurable compile-time change
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; default mode byte-identical; no new RNG draws; no new diagnostic or exit codes
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one generator function, one compile option, two CLI flags, three tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I toolchain: C++/CMake only, the governance check is a CMake script PASS. II offline deterministic core: pure
+  function, no I/O, no RNG PASS. III engines: opt-in mode, default untouched, engine registry unchanged PASS. IV MIDI
+  correctness: notes stay inside the register and the cell, no duplicates PASS. V test-first: the three tests are written
+  and fail before the step PASS. VI honest claims: no quality claim; E17 measures it PASS. VII provenance/MIT: no copied
+  music PASS. Qt-free core boundary: generators and mgl stay in mg_core; cli links mg_core only. Post-design: PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/760-mg-760-boundary-aware-melody-engine/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/engine-mode.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/generators/math.h    # enum EngineMode, engineModeName/engineModeFromName, applyBoundaryClose
+src/generators/melody.cpp                # applyBoundaryClose (the boundary step)
+include/midigenesis/mgl/compiler.h       # CompileOptions::engineMode
+src/mgl/compiler.cpp                     # call the step on pitched lead ENGINE cells after the cadence step
+src/cli/mgl_cli.cpp                      # mgl compile --engine-mode
+src/cli/studio_reproduce.cpp             # studio reproduce --engine-mode; JSON engine_mode
+tests/r6/boundary_melody/boundary_melody_check.cpp   # core.r6_boundary_melody (mg_core_tests program)
+tests/r6/boundary_melody/heldout_check.cmake         # governance.r6_boundary_engine_heldout
+tests/r6/boundary_melody/engine_mode_flag.cmake      # cli.r6_engine_mode_flag
+tests/r6/boundary_melody/songs/*.mgl                 # planted multi-section songs
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the step lives with the melody engine family in src/generators (Qt-free core) and is invoked
+by the compiler, which already owns the cue; the CLIs only pass the option.
 
-## Complexity Tracking
+## Design
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+1. `enum class EngineMode { Default, BoundaryAware }` with `engineModeName` (`default`, `boundary-aware`) and
+   `engineModeFromName` (refuses other values with `gen.engine_mode` usage text; the CLIs map it to their usage exit 2).
+2. `gen::applyBoundaryClose(std::vector<Note>& notes, const FormCue& form, const Context& ctx, Tick cellEnd, int low, int high)`:
+   - no notes: unchanged. Last note = greatest start; ties: highest pitch.
+   - closing set = target pcs of a `form.cadences` entry with `end == cellEnd` (the last such), else `{ctx.key.tonic}`.
+   - candidate pitches in [low, high] with a closing pc, ordered by |p - last.pitch| then lower pitch; skip a pitch
+     already sounding a note with the same start in the cell. None: unchanged.
+   - move the note to the first candidate and set duration = cellEnd - start (a note starting at cellEnd is impossible:
+     cell notes are clipped to [s0, s1)).
+   - no random numbers, no other note touched.
+3. Compiler: `CompileOptions::engineMode` (default `Default`). After the cadence loop of an ENGINE cell, when the mode
+   is `BoundaryAware` and `at.role == TrackRole::Lead`, call the step with `in.form`, `ctx`, `s1`, `in.low`, `in.high`.
+   The cadence check of MG-673 already ran before, so its diagnostics are unchanged; THEME cells are untouched.
+4. CLI: `midigenesis mgl compile ... [--engine-mode default|boundary-aware]` (usage exit 2 on another value);
+   `studio reproduce` gains param `engine_mode` (same values; `studio.usage.engine_mode`, exit 2), passes it to the
+   compile and reports `engine_mode` in its JSON (always present, `default` when not given). The command catalog, the
+   studio action audit and the catalog count markers are regenerated.
+5. Held-out list (FR-004/FR-009), checked by `heldout_check.cmake` over `src/generators/**` and
+   `include/midigenesis/generators/**`: header `analysis/seam_metrics.h`; functions `seamReport`, `seamReportToJson`,
+   `seamMetricIds`, `computeFamilyMetrics`, `classifyCadence`, `cadenceMet` and the MG-753 cadence checker entry points
+   present on main at implement time (read from `include/midigenesis/theory/` then; listed in the script). The script
+   also checks that each listed function is declared in a product header (`include/**`), and runs a self-test on a
+   planted text in the build tree (`MODE=selftest`) that must be reported.
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+## Assumptions
+
+- MG-756 (seam metrics) is on main before implement; until then this plan names its frozen API (contract
+  specs/756-.../contracts/seam-api.md on feat/mg-745-876-theory-followons) and the existence check waits for it.
+- "Lead" = `TrackRole::Lead` cells (the melody family); other roles unchanged (MG-766 adds transitions).
+- The closing tone is the tonic when no cadence cue ends at the cell end (key tonic of the song key; modulations are
+  not modelled in FormCue).
+- R6-004 songs and pinned fixtures compile with the default mode, so their hashes are unchanged by construction; the
+  core test checks this on the planted songs and the existing regression suites guard the rest.
+
+## Known issues
+
+- None yet.
