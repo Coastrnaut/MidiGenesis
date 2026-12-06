@@ -143,7 +143,11 @@ in memory. Request: `{"command": "<words>", "params": {...}, "base_revision": "<
 exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `revision`, `content_hash`, `dry_run`,
 `warnings`), described by [studio-envelope.schema.json](schema/studio-envelope.schema.json).
 
-The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds` and `audit export`. Useful
+The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
+`branch list|create|switch|diff|merge|promote`, `revision restore|show` and `history list|search`. Promotion is the
+person's explicit action (`branch promote --branch NAME --promote ...`); `branch merge` and `branch promote` need
+`--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
+the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
