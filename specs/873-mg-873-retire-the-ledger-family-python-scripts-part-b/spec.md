@@ -35,8 +35,8 @@ checked here). The **guarded docs** are those of `governance.r6_no_python_toolin
 
 A **fixture** is a tracked text file under `tests/ledger_cpp/expected/bind/<case>.txt` or
 `tests/r6/process/expected/<driver>/<case>.txt` holding, for one case, the exit code of mg_ledger and its normalized
-standard output (and for bind the normalized standard error and the list of files with SHA-256 of the files mg_ledger
-writes). **Normalized output** replaces scratch and repository paths with placeholders, CRLF with LF, the elapsed
+standard output (and for bind the normalized standard error and the list of files under the scratch root outside `.specify/`, with the
+SHA-256 of the files mg_ledger itself writes: the ledger and `started.json` by SHA-256; files that the vendored Spec Kit step creates from its templates by name only, so a Spec Kit template update does not break the fixture). **Normalized output** replaces scratch and repository paths with placeholders, CRLF with LF, the elapsed
 seconds of premerge with `x.x`, commit ids of planted repositories with `@REV@` and a newly written start time with
 `@NOW@`. The **parity record** is `specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b/parity.md`: the
 last differential run (both tools on the same cases) on this branch before deletion, every converted case with its
@@ -60,7 +60,7 @@ printed hint, a help text or a generated page header names a part B script.
   for byte; it is historical text like the record texts MG-870 kept, and it is not a guarded doc.
 - Q: Do the premerge output prefixes `premerge_check check: OK` and `premerge_check: ERROR` change? → A: No. They are
   the tool's message format that `cmake/agent_slot.cmake`, the gate and the tests match; they name no file.
-- Q: Which cases get fixtures? → A: every bind case and every premerge case that runs on a planted scratch repository;
+- Q: Which cases get fixtures? → A: every bind case (Spec Kit template outputs by name only) and every premerge case that runs on a planted scratch repository;
   cases that read the real repository's state (premerge on the repository itself, baseline negative cases that depend
   on which local evidence exists) keep their expected exit codes and lines, and the parity record lists their Python
   verdicts.
