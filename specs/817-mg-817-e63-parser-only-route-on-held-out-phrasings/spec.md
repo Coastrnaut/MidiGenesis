@@ -145,7 +145,7 @@ intervals, the two held-out sources separately, the classified key and tempo mis
   primary rates per held-out source with each source's difference to the tuning rate (two-sided percentile bootstrap
   p, same resampling); key and tempo miss classes; the grammar; the E57 equality check. The Holm family within the
   entry has three members: the derangement Wilcoxon p and the two per-source bootstrap p values; a member that cannot
-  be computed enters with p = 1 and is named. Each member is a  row with an id (E63.derangement,
+  be computed enters with p = 1 and is named. Each member is a `secondaries` row with an id (E63.derangement,
   E63.source_committed, E63.source_sealed), its raw p and the step-down decision; no adjusted value is recorded
   (MG-709).
 - **FR-007**: Evidence under docs/lab/engineering/rounds/round6/results/E-63/: result.md, prompts.json (per prompt and
