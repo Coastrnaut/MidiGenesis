@@ -537,6 +537,12 @@ target_link_libraries(r6_auto_log_chain_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_log_chain_check)
 add_test(NAME core.r6_auto_log_chain COMMAND mg_core_tests r6_auto_log_chain_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_log_chain PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_log_chain_check: OK" TIMEOUT 600)
+# MG-758 (R6-091), red-team M3 on MG-756: the loop objective set and the E29 held-out guard set share no seam.* id.
+mg_test_program(mg_core_tests r6_auto_objective_guard_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/loop/auto_objective_guard_check.cpp)
+target_link_libraries(r6_auto_objective_guard_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_objective_guard_check)
+add_test(NAME core.r6_auto_objective_guard COMMAND mg_core_tests r6_auto_objective_guard_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_objective_guard PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_objective_guard_check: OK" TIMEOUT 600)
 # MG-764 (R6-095): diversity-preserving candidate selection (archive of distinct, feasible-first candidates; recurrence
 # guard against looping exploits). Qt-free, offline; every preset.
 mg_test_program(mg_core_tests r6_auto_select_archive_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/select/select_archive_check.cpp)

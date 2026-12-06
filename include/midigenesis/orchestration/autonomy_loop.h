@@ -40,10 +40,20 @@ inline constexpr int kDefaultLoopIterations = 8;
 inline constexpr int kMaxLoopIterations = 64;
 inline constexpr const char* kLoopRecurrenceCode = "orch.auto.loop.recurrence";
 
-// Red-team M3 (2026-12-06, reversible lead decision): the seam metrics (MG-756, ids `seam.*`) are E26 held-out guards.
-// The loop records them (LoopEvaluation::seams) but never optimises them: no check, objective, selection or stop rule
-// reads them, and a located constraint or check naming one is refused (orch.auto.loop.options).
-bool isHeldOutGuardMetric(std::string_view id);  // true for `seam.*` and the bare seam metric names
+// Red-team M3 on MG-756 (2026-12-06, reversible lead decision): the seam metrics (MG-756, R6-014; ids `seam.*`) are
+// E29 held-out guards ("held-out guards not in the objective", experiments-r6.md E29 secondaries), beside the R6-012
+// recurrence ceiling. The loop records them (LoopEvaluation::seams) but never optimises them: no check, objective,
+// selection or stop rule reads them, and a located constraint naming one is refused (orch.auto.loop.options).
+inline constexpr const char* kObjectiveGuardOverlapCode = "orch.auto.objective_guard_overlap";
+bool isHeldOutGuardMetric(std::string_view id);  // a seam metric id (`seam.*`) or its bare name
+// The metric ids the loop's objective reads (check id patterns; a trailing `*` matches any suffix).
+std::vector<std::string> loopObjectiveMetricIds();
+// The E29 held-out guard set: the six seam metric ids (from the seam metric API) and the recurrence ceiling.
+std::vector<std::string> e29HeldOutGuardIds();
+// The seam.* ids that are in both sets (patterns expanded against the seam metric ids), sorted.
+std::vector<std::string> objectiveGuardOverlap(const std::vector<std::string>& objective, const std::vector<std::string>& guards);
+// Fails with orch.auto.objective_guard_overlap naming the overlapping ids.
+Status checkObjectiveGuardDisjoint(const std::vector<std::string>& objective, const std::vector<std::string>& guards);
 
 enum class LoopArm { LocatedRepair, Resample };
 std::string loopArmName(LoopArm a);  // located_repair | resample

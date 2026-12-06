@@ -98,7 +98,7 @@ MG_TEST_MAIN_ARGS(r6_auto_select_archive_check, int argc, char** argv) {
         }
         std::printf("shuffled: 20/20 identical archives\n");
     }
-    {  // red-team M3: seam values (E26 held-out guards) never change the archive
+    {  // red-team M3: seam values (E29 held-out guards) never change the archive
         auto p = poolA;
         for (std::size_t k = 0; k < p.size(); ++k)
             p[k].evaluation.seams = Json(JsonObject{{"pitch_jump", Json(static_cast<double>(k % 3) / 2.0)}, {"closing_tonic", Json(k % 2 ? 1.0 : 0.0)}});

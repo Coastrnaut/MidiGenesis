@@ -72,3 +72,8 @@ faults; US5 is the determinism proof.
 
 - [ ] T024 Align spec FR-004 with the plan decision that the realised key is reported, not repaired (not attributable to one track; key faults are handled by the person or a later plan revision) per FR-004 (contradicts)
 - [ ] T025 Add a locked-section and a locked-note case (person locks them on the draft mid-run; later repairs refused `lock`) to tests/r6/autonomy/loop/auto_loop_check.cpp per FR-007 (partial)
+
+## Phase 10: Red-team follow-up (MG-756 red team M2, M3, M5; lead 2026-12-06)
+
+- [ ] T026 Seam metrics are E29 held-out guards, never optimised: `isHeldOutGuardMetric`, located seam constraints refused (`orch.auto.loop.options`), loopObjective ignores them, recorded values checked not all 1, in src/orchestration/autonomy_loop.cpp, src/orchestration/autonomy_stop.cpp and tests/r6/autonomy/loop/auto_loop_check.cpp per FR-013
+- [ ] T027 Declared objective set and E29 guard set with `checkObjectiveGuardDisjoint`; CTest `core.r6_auto_objective_guard` (clean passes, planted overlap fails) in tests/r6/autonomy/loop/auto_objective_guard_check.cpp and tests/core/CMakeLists.txt per FR-014

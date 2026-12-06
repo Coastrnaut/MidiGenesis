@@ -3,6 +3,7 @@
 #include "midigenesis/orchestration/autonomy_loop.h"
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <cmath>
@@ -117,10 +118,53 @@ Json seamValues(const Composition& c) {
 }  // namespace
 
 bool isHeldOutGuardMetric(std::string_view id) {
-    if (id.rfind("seam.", 0) == 0 || id.rfind("seam_", 0) == 0) return true;
-    for (const char* m : {"cadence_at_boundary", "closing_tonic", "closing_long_note", "pitch_jump", "density_step", "harmonic_continuity"})
+    for (const auto& m : analysis::seamMetricIds()) {
         if (id == m) return true;
-    return false;
+        const std::string_view bare = std::string_view(m).substr(m.find('.') + 1);
+        if (id == bare) return true;
+    }
+    return id.rfind("seam.", 0) == 0;
+}
+
+std::vector<std::string> loopObjectiveMetricIds() {
+    return {"brief.tempo", "brief.metre", "brief.key", "brief.length", "brief.sections", "chord_fit.*", "located.*"};
+}
+
+std::vector<std::string> e29HeldOutGuardIds() {
+    std::vector<std::string> out = analysis::seamMetricIds();
+    out.push_back("recurrence.exact_ceiling");
+    return out;
+}
+
+std::vector<std::string> objectiveGuardOverlap(const std::vector<std::string>& objective, const std::vector<std::string>& guards) {
+    auto expand = [](const std::vector<std::string>& ids) {
+        std::vector<std::string> out;
+        for (const auto& id : ids) {
+            if (!id.empty() && id.back() == '*') {
+                const std::string prefix = id.substr(0, id.size() - 1);
+                for (const auto& m : analysis::seamMetricIds())
+                    if (m.rfind(prefix, 0) == 0) out.push_back(m);
+            } else if (isHeldOutGuardMetric(id)) {
+                const std::string full = id.rfind("seam.", 0) == 0 ? id : "seam." + id;
+                out.push_back(full);
+            }
+        }
+        std::sort(out.begin(), out.end());
+        out.erase(std::unique(out.begin(), out.end()), out.end());
+        return out;
+    };
+    const auto a = expand(objective), b = expand(guards);
+    std::vector<std::string> both;
+    std::set_intersection(a.begin(), a.end(), b.begin(), b.end(), std::back_inserter(both));
+    return both;
+}
+
+Status checkObjectiveGuardDisjoint(const std::vector<std::string>& objective, const std::vector<std::string>& guards) {
+    const auto both = objectiveGuardOverlap(objective, guards);
+    if (both.empty()) return okStatus();
+    std::string list;
+    for (std::size_t k = 0; k < both.size(); ++k) list += (k ? ", " : "") + both[k];
+    return Status::fail(kObjectiveGuardOverlapCode, "E29 held-out guard metrics in the loop objective: " + list);
 }
 
 std::string loopArmName(LoopArm a) { return a == LoopArm::LocatedRepair ? "located_repair" : "resample"; }
@@ -286,7 +330,7 @@ std::optional<std::string> validateLoopOptions(const LoopOptions& o) {
         if (auto bad = o.selector->invalid()) return "selector: " + *bad;
     for (const auto& lc : o.located)
         if (isHeldOutGuardMetric(lc.kind))
-            return "located constraint " + lc.kind + " names a seam metric; seam metrics are E26 held-out guards and are never optimised";
+            return "located constraint " + lc.kind + " names a seam metric; seam metrics are E29 held-out guards and are never optimised";
     if (!o.planText.empty() && o.provider && !o.providerRepairs)
         return "with a frozen plan the mock provider is used only for repairs (provider repairs)";
     if (o.providerRepairs && !o.provider) return "provider repairs need the mock provider";

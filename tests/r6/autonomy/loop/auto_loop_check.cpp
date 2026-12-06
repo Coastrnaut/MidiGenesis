@@ -5,7 +5,7 @@
 // iteration limit 1 ends max_iterations; refused sessions and options write nothing; the same seed in two fresh
 // workspaces gives byte-identical staged revisions and step records; a different seed is attributable through the
 // recorded seeds; the resample arm runs; locked and excluded tracks are refused; a session paused mid-run ends
-// not_admitted; seam metrics (E26 held-out guards) are recorded only: a located constraint naming one is refused and
+// not_admitted; seam metrics (E29 held-out guards) are recorded only: a located constraint naming one is refused and
 // the objective ignores them (red-team M3), and the recorded values are not all 1 (M5).
 //   mg_core_tests r6_auto_loop_check ROOT [EVIDENCE_JSONL]
 // mg_core only (Qt-free), offline, writes only the optional evidence file.
@@ -231,7 +231,7 @@ MG_TEST_MAIN_ARGS(r6_auto_loop_check, int argc, char** argv) {
         CHECK(w.loop->run(w.session, o).error().code == "orch.auto.loop.options");
         LoopOptions none;
         CHECK(w.loop->run(w.session, none).error().code == "orch.auto.loop.options");
-        // red-team M3: seam metrics are E26 held-out guards, never optimised; a located constraint naming one is refused
+        // red-team M3: seam metrics are E29 held-out guards, never optimised; a located constraint naming one is refused
         for (const char* seam : {"seam.cadence_at_boundary", "closing_tonic", "pitch_jump"}) {
             auto so = frozenOptions(c);
             so.located[0].kind = seam;
