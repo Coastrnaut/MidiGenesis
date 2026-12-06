@@ -17,6 +17,8 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <ctime>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -487,7 +489,8 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
 
     std::size_t nFindings = 0, labelDefects = 0, oracleDefects = 0, oracleCompared = 0;
     std::map<std::string, std::size_t> perKind;
-    const fs::path errFile = fs::temp_directory_path() / "mg742_oracle_stderr.txt";
+    const fs::path errFile = fs::temp_directory_path() / ("mg742_oracle_stderr_" + std::to_string(reinterpret_cast<std::uintptr_t>(&items)) + "_" +
+                                                           std::to_string(static_cast<long long>(std::time(nullptr))) + ".txt");
     for (const auto& it : items) {
         ++perKind[it.kind];
         auto nl = Json::parse(readText(it.notes));
