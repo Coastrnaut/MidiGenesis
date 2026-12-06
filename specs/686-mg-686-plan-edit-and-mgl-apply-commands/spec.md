@@ -124,10 +124,11 @@ on a song without a plan it returns state none.
 - **FR-004**: `plan apply` MUST require `--base-revision` (the head the runner reviewed) unless `--dry-run`; a moved
   head exits 7 (`ws.service.stale`).
 - **FR-005**: `plan apply` MUST apply the studio's compile guard: when the song holds music that did not come from its
-  current plan, the apply needs `--replace`; otherwise it exits 7 (`ws.plan.replace`).
+  current plan (its plan is detached after hand edits, or it has no plan but holds notes), the apply needs `--replace`; otherwise it exits 7 (`ws.plan.replace`).
 - **FR-006**: A compile that would change a locked unit MUST be refused with exit 7 and the lock named.
 - **FR-007**: `plan apply` (also as dry run) and `plan diff` MUST report the change by track (added, removed, modified,
-  moved notes per track) and by section (the same counts per section), plus the version's content hash and music hash.
+  moved notes per track) and by section (the same counts per section), a note counting in the section that holds its start
+  (its start before the change for a removed note) and notes outside every section under the label `(none)`, plus the version's content hash and music hash.
 - **FR-008**: Applying a plan to a fresh workspace MUST store the same music (score content hash without the plan
   mirror) as `midigenesis mgl compile` with the same seed followed by `midigenesis_ws import` of the compiled project.
 - **FR-009**: `plan show` MUST report plan state, canonical plan text and detach reason of the head or `--revision`.
@@ -137,6 +138,7 @@ on a song without a plan it returns state none.
   verdict (`result.outcome` is not used).
 - **FR-012**: The commands MUST work offline only: no provider, no network, no spend; outputs contain no credentials
   and no directory paths (file names only).
+- **FR-013**: Every refusal (usage, I/O, parse, validation, stale, replace, lock) MUST leave the workspace unchanged.
 
 ### Key Entities
 
