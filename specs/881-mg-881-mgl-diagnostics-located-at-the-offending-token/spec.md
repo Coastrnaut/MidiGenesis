@@ -10,6 +10,15 @@
 
 **Ledger scope**: Diagnostics of the harmony, time, patch, arrangement, motif and semantic stages on MGL text input point at the offending token; census re-run and report regenerated; registry unchanged; goldens change only in locator fields with a change note. Tests: `core.r6_mgl_diag_registry`, `core.r6_mgl_diag_quality`, `governance.r6_mgl_diag_registry_fresh`, `core.r6_mgl_diag_locators`. Predecessors: MG-735, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Does "next to" the offending token have its own rule, or the census rule? → A: The census rule (MG-735): same line, column from the start of the token before the span to the end of the token after it; the feature aims at the token itself and uses the adjacent keyword only where the statement grammar puts it there (FR-001; lead default, reversible).
+- Q: Are warnings and notes in the targets? → A: No; they are located by the same rule but the targets and the no-regression rule cover error diagnostics, as the census tables do (FR-006, Edge Cases).
+- Q: May census seeds or the scoring be changed to reach the targets? → A: No; seeds and scoring stay as MG-735 froze them (Assumptions).
+- Q: Is a JSON-input diagnostic's pointer a locator field that may change? → A: No; JSON pointers stay byte-identical, only text line, column and offset change (FR-002, FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A diagnostic points at the word that is wrong (Priority: P1)
