@@ -158,6 +158,15 @@ states the threshold, its status (provisional, uncalibrated) and the representat
   provider, 0 USD.
 - **FR-010**: Existing album results (MG-629 arc check, MG-630 metrics, the existing album commands) MUST stay
   unchanged for albums that do not use the new fields.
+- **FR-012**: The tempo band and key set stay checked by the existing album arc check (rules `tempo_in_band` and
+  `key_in_set`, unchanged); with FR-001 and FR-002 every declared bible constraint except the motifs (measured by the
+  album metrics of MG-630) is checked on the realised tracks.
+- **FR-013**: The album's `arc_template` selects the rules of the album arc check (and of sequencing); the stored
+  `order_profile` is the choice used by the arc baseline when no `orderProfile` argument is given. The two may differ;
+  neither is ever filled in by default.
+- **FR-014**: Evidence is the ctest logs of the three named tests under `.autonomy/evidence/MG-695/` (command, exit
+  code, log sha256, revision); fixtures are the frozen original R6-004 songs and hand-built readings; no credentials,
+  provider data or personal paths appear in evidence.
 - **FR-011**: Failures are diagnostics with codes `ws.album.order_profile` and `ws.album.dup_threshold`; this feature
   adds no CLI command and no exit code (the arc command is MG-702).
 
@@ -177,8 +186,9 @@ states the threshold, its status (provisional, uncalibrated) and the representat
 
 - **SC-001**: 100% of planted palette violations and signature misses in the test albums are reported with the right
   track and part; 0 false flags on clean tracks (`core.r6_album_palette`).
-- **SC-002**: For a 6-track album the baseline compares exactly 720 orders; the known best order scores percentile
-  >= 99 and the known worst <= 1 under `classic-v1`; sampled baselines are identical on rerun
+- **SC-002**: For a 6-track album the baseline compares exactly 720 orders; with test readings built so that the
+  lowest and the highest `classic-v1` score are each reached by at most 1% of the orders, the known best order (lowest
+  score) scores percentile >= 99 and the known worst (highest score) <= 1; sampled baselines are identical on rerun
   (`core.r6_album_arc_shuffle`).
 - **SC-003**: The planted transposed copy pair is flagged and no unrelated pair is; every report states the threshold
   and its status (`core.r6_album_dup_screen`).
