@@ -86,7 +86,7 @@ MG_TEST_MAIN_ARGS(r6_auto_select_guard_check, int argc, char** argv) {
         u.evaluation.recurrenceKnown = false;
         setChecks(u.evaluation, 5, 5);
         ArchiveSettings s;
-        s.recurrenceCeiling = 0.9;
+        s.recurrenceCeiling = std::min(1.0, maxHonest + 0.01);  // above every honest song
         const ArchiveReport r = buildArchive(std::vector<LoopCandidate>{honest[0], u}, s);
         CHECK(rejectionOf(r, u.evaluation.revision) == kSelectRecurrenceCode);
         CHECK(r.entries.size() == 1 && r.entries.front().revision == honest[0].evaluation.revision);
