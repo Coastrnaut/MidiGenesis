@@ -78,8 +78,8 @@ Post-design re-check: Pass.
 - **CLI** `album motif-map` (persistent store; exit codes {0,1,2,3,4,5,7}; params `album`; outcomes `mapped`,
   `no_motifs`): album revision via the shared `studio_album_common.h`; songs from `AlbumService::trackSources`
   (snapshot envelope score, nullptr when no song version); each bible motif through composer `motifShape` (pitches and
-  whole-note onsets) to notes at the song ppq (durations = onset gaps, last note a quarter... the motif's own rhythm
-  lengths); a motif body that does not resolve fails with `ws.album.bible`.
+  whole-note onsets) to notes at the songs' ppq: onset = whole-note onset x 4 x ppq, duration = the gap to the next
+  pitched onset (the last note lasts a quarter); a motif body that does not resolve fails with `ws.album.bible`.
 
 ### Files
 

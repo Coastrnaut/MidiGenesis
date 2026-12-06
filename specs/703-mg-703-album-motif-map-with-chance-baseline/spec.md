@@ -182,6 +182,8 @@ verdicts of the workspace album.
   band's upper end and the verdict is `within_chance`; on the all-planted album the verdict is `above_chance`.
 - **SC-003**: Two runs of the map (core and CLI) are byte-identical (0 differing bytes).
 - **SC-004**: 100% of coverage figures in a report carry a chance band and a verdict or a stated reason.
+- **SC-005**: A map of an album of 4 frozen songs and 2 motifs (1,000 chance draws each) completes in under 60 s on the
+  Release build, so every test stays within its time limit.
 
 ## Assumptions
 
