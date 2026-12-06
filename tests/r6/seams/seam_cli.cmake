@@ -5,16 +5,25 @@
 #  - `midigenesis analyze <song>` (no --all): no `seams`, no seam id;
 #  - `midigenesis_ws studio analyze seeds --spec <song> --n 1 --json`: exit 0 and the six ids in its metric list.
 # Inputs: -DLEGACY=<midigenesis> -DWS=<midigenesis_ws> -DSONG=<tests/fixtures/r6/main/songs/main-03.mgl>
-#         -DBOUNDARIES=<expected count>
+#         -DBOUNDARIES=<expected count> -DWORK=<scratch dir>
+# `analyze` reads MIDI or .mgproj, so the song is first compiled with `midigenesis mgl compile --project` (seed 1).
 cmake_minimum_required(VERSION 3.25)
 set(_failures 0)
 macro(fail msg)
     message(STATUS "FAIL: ${msg}")
     math(EXPR _failures "${_failures} + 1")
 endmacro()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+execute_process(COMMAND "${LEGACY}" mgl compile "${SONG}" --out "${WORK}/song.mid" --project "${WORK}/song.mgproj" --seed 1
+    OUTPUT_VARIABLE _cout ERROR_VARIABLE _cerr RESULT_VARIABLE _crc)
+if(NOT _crc EQUAL 0)
+    message(FATAL_ERROR "r6_seam_metrics_in_analyze: mgl compile exit ${_crc}: ${_cerr}")
+endif()
+set(_proj "${WORK}/song.mgproj")
 set(_ids seam.pitch_jump seam.density_step seam.harmonic_continuity seam.cadence_at_boundary seam.closing_long_note seam.closing_tonic)
 
-execute_process(COMMAND "${LEGACY}" analyze "${SONG}" --all OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+execute_process(COMMAND "${LEGACY}" analyze "${_proj}" --all OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
 if(NOT _rc EQUAL 0)
     fail("analyze --all exit ${_rc}: ${_err}")
 else()
@@ -53,7 +62,7 @@ else()
     endif()
 endif()
 
-execute_process(COMMAND "${LEGACY}" analyze "${SONG}" OUTPUT_VARIABLE _plain RESULT_VARIABLE _rc)
+execute_process(COMMAND "${LEGACY}" analyze "${_proj}" OUTPUT_VARIABLE _plain RESULT_VARIABLE _rc)
 if(NOT _rc EQUAL 0)
     fail("analyze exit ${_rc}")
 elseif(_plain MATCHES "\"seams\"" OR _plain MATCHES "seam\.")

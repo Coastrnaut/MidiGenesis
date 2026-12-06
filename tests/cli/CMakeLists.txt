@@ -217,6 +217,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     add_test(NAME cli.r6_seam_metrics_in_analyze
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DLEGACY=$<TARGET_FILE:midigenesis>"
                 "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-03.mgl" "-DBOUNDARIES=5"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_seam_cli"
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_cli.cmake")
     set_tests_properties(cli.r6_seam_metrics_in_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_seam_metrics_in_analyze: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
