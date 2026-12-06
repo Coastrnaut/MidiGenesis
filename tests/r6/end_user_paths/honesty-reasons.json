@@ -89,11 +89,13 @@
         "r6-281-install-without-python.cmake",
         "r6-288-perf-runners.cmake",
         "r6-289-owner-tools.cmake",
+        "r6_campaign_guard_flag.cmake",
         "r6_export_report_every_path.cmake",
         "r6_param_integrity.cmake",
         "r6_studio_adherence.cmake",
         "r6_studio_analyze.cmake",
         "r6_studio_analyze_seeds.cmake",
+        "r6_studio_screen.cmake",
         "redact_home_test.cmake",
         "repin_cause_driver.cmake",
         "reports_diff.cmake",
@@ -109,6 +111,7 @@
         "statsoracle.cmake",
         "statsparity.cmake",
         "stress_fixture_write.cmake",
+        "studio_action_audit.cmake",
         "studio_baseline_smoke.cmake",
         "task_success_smoke.cmake",
         "update_goldens_driver.cmake",
@@ -116,7 +119,7 @@
         "x1_census.cmake",
         "x1_census_negative.cmake"
       ],
-      "reason": "The script prints its pass line as its last message, after every step; each failing step stops it with message(FATAL_ERROR) (directly or through its included helper file) before that line, so no pass line follows a failure."
+      "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
     {
       "id": "python-checks",
@@ -147,8 +150,18 @@
         "test_corpus_census.py",
         "test_corpus_loader.py",
         "test_critique_stored_corpus.py",
+        "test_e13.py",
+        "test_e13_loader_parity.py",
+        "test_e14.py",
+        "test_e15.py",
+        "test_holdout_after_freeze.py",
+        "test_holdout_unsealed.py",
         "test_method_gate.py",
         "test_null_report.py",
+        "test_pipeline_not_run.py",
+        "test_pipeline_order.py",
+        "test_pipeline_plan.py",
+        "test_pipeline_reuse.py",
         "test_raw_p_only.py",
         "test_reconcile_no_side_effects.py",
         "test_refuses_changed_hash.py",
@@ -164,7 +177,7 @@
         "validity.py",
         "ws_cli_check.py"
       ],
-      "reason": "The check prints its OK line last, after every check; a failing check exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check)."
+      "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     }
   ]
 }

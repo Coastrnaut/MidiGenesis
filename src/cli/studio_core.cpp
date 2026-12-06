@@ -535,10 +535,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         // MG-667: --spec FILE (a generator spec) also opens the song when neither --project nor --input is given.
         const bool scoreAsInput = !hasProject && !p.has("input") && p.has("score");
         const bool specAsInput = !hasProject && !p.has("input") && !scoreAsInput && p.has("spec");
-        // MG-691: --mgl FILE (analyze, metrics) opens the song like --input; album add-track reads it with --project.
-        if (p.has("mgl") && !row->needsPersistentStore && (hasProject || p.has("input") || p.has("score")))
+        // MG-691: --mgl FILE opens the song like --input for analyze and metrics only; album add-track reads it with
+        // --project, and plan and reproduce (MG-686, MG-670) read --mgl as their own plan file beside the song.
+        const bool mglOpensSong = row->name == "metrics" || row->name.rfind("analyze", 0) == 0;
+        if (p.has("mgl") && mglOpensSong && (hasProject || p.has("input") || p.has("score")))
             return fail("studio.usage.song", "give the song once: --mgl FILE, --input FILE or --project DIR");
-        const bool mglAsInput = !hasProject && !p.has("input") && !scoreAsInput && !specAsInput && p.has("mgl") && !row->needsPersistentStore;
+        const bool mglAsInput = !hasProject && !p.has("input") && !scoreAsInput && !specAsInput && p.has("mgl") && mglOpensSong;
         const bool hasInput = p.has("input") || specAsInput || scoreAsInput || mglAsInput;
         if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
         const bool songless = !hasProject && !hasInput && row->songOptional;  // MG-677
