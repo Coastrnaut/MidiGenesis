@@ -123,7 +123,9 @@ Files: `tests/cli/studio/toolsafety/toolsafety.cmake` (included from tests/CMake
 
 ## Known issues
 
-- None at plan time.
+- Analyze C1 (LOW): the shipped tables pass, so the exit-5 path is not reachable on a product build; the error is built by one helper (`auditFailure(census)`) that the core test calls on an injected failing census.
+- Analyze C2 (LOW): no outbound-connection probe for this command; the audit is a pure in-process function over compiled-in tables (FR-010 is met by construction and by the MG-685 census pattern not being needed here).
+- Analyze T1 (LOW): the spec says "permission class", the census field is `class`; same MG-196 side-effect class.
 
 ## Project Structure
 

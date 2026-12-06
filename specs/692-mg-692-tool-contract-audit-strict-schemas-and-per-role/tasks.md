@@ -23,7 +23,7 @@
 
 ## Phase 5: User Story 3 - open or unbounded schemas fail (P1)
 
-- [ ] T007 [US3] Add schema cases to mode `core`: injected tool with an open nested object gives `tool.open_schema` with tool and path; unbounded string gives `tool.unbounded`; required name missing gives `tool.required_missing`
+- [ ] T007 [US3] Add schema cases to mode `core`: injected tool with an open nested object gives `tool.open_schema` with tool and path; unbounded string gives `tool.unbounded`; required name missing gives `tool.required_missing`; `auditFailure` on the failing census gives code `studio.toolsafety.audit_failed` whose message starts with the finding count
 - [ ] T008 [US3] Implement the independent schema walk (root, properties, items, anyOf/oneOf; additionalProperties false, maxLength, maxItems, required names; unbounded_numbers count) and the `toolsafety audit` command row (song optional, exit codes 0 1 2 5, exit 5 `studio.toolsafety.audit_failed` with "N finding(s): ..." first ten, human summary line, catalog record with example) in src/cli/studio_toolsafety_audit.cpp
 
 ## Phase 6: User Story 4 - golden census and drift (P2)
