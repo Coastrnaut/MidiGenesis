@@ -46,8 +46,8 @@ std::string readFile(const fs::path& p) {
 
 const char* kKeys[] = {"C major", "G major", "D major", "A major", "E major", "F major", "Bb major", "Eb major", "A minor", "E minor"};
 
-// n tracks with the given energies (input order); tempos 159 - 7 i, keys and forms distinct.
-std::pair<Album, std::vector<TrackReadings>> build(const std::vector<double>& energies) {
+// n tracks with the given energies (input order); the given tempos or 159 - 7 i; keys and forms distinct.
+std::pair<Album, std::vector<TrackReadings>> build(const std::vector<double>& energies, const std::vector<int>& tempos = {}) {
     Album a;
     a.title = "Arc shuffle";
     for (std::size_t k = 0; k < 6; ++k) a.bible.keys.push_back(kKeys[k]);
@@ -57,7 +57,7 @@ std::pair<Album, std::vector<TrackReadings>> build(const std::vector<double>& en
         t.id = "t" + std::to_string(i + 1);
         t.title = "Track " + std::to_string(i + 1);
         t.key = kKeys[i % 6];
-        t.tempo = 159 - 7 * static_cast<int>(i);  // the strongest track (index 0) has the highest tempo
+        t.tempo = i < tempos.size() ? tempos[i] : 159 - 7 * static_cast<int>(i);
         t.energy = energies[i];
         a.tracks.push_back(t);
         TrackReadings x;
@@ -118,6 +118,9 @@ MG_TEST_MAIN_ARGS(album_arc_shuffle_check, int argc, char** argv) {
     CHECK(!isOrderProfile("bogus") && !orderProfileScore("bogus", {}, 0.05));
 
     const auto [album6, readings6] = build({0.95, 0.15, 0.75, 0.35, 0.55, 0.25});
+    // classic-v1 readings for SC-002: two energies within the margin and these tempos leave the lowest score (0) to 6
+    // orders and the highest (7) to 2 orders of 720 (distinct energies 0.1 apart cannot: the extremes tie more widely).
+    const auto [classic6, classicReadings6] = build({0.48, 0.48, 0.36, 0.44, 0.77, 0.68}, {110, 96, 131, 103, 124, 117});
     // Hand-checked scores.
     {
         const auto [desc, dr] = reorder(album6, readings6, {0, 2, 4, 3, 5, 1});  // 0.95 0.75 0.55 0.35 0.25 0.15
@@ -143,10 +146,13 @@ MG_TEST_MAIN_ARGS(album_arc_shuffle_check, int argc, char** argv) {
     }
 
     for (const std::string profile : {"classic-v1", "rise-v1", "arch-v1"}) {
-        const Extremes e = extremes(profile, readings6, album6.margin);
+        const bool classic = profile == "classic-v1";
+        const Album& base = classic ? classic6 : album6;
+        const std::vector<TrackReadings>& baseReadings = classic ? classicReadings6 : readings6;
+        const Extremes e = extremes(profile, baseReadings, base.margin);
         CHECK(e.orders == 720);
-        const auto [bestAlbum, bestReadings] = reorder(album6, readings6, e.best);
-        const auto [worstAlbum, worstReadings] = reorder(album6, readings6, e.worst);
+        const auto [bestAlbum, bestReadings] = reorder(base, baseReadings, e.best);
+        const auto [worstAlbum, worstReadings] = reorder(base, baseReadings, e.worst);
         auto best = arcBaseline(bestAlbum, bestReadings, profile);
         auto worst = arcBaseline(worstAlbum, worstReadings, profile);
         CHECK(best.ok() && worst.ok() && best->scored && best->method == "exhaustive" && best->orders == 720);
