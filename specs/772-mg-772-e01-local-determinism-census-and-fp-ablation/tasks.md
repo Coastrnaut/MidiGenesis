@@ -17,7 +17,7 @@
 
 - [X] T004 [US1] Write research.r6_e01 test-first in tests/r6/e01/test_e01.py: simulated studio CLI (all identical -> support with identity 1.0; planted release vs core-release mismatch -> contrary naming track and first differing event; planted repeat mismatch -> contrary; fp-fast-only mismatch -> support with the ablation listed; missing snapshot in the catalog -> not_estimable; crash -> excluded, listed, not_estimable; hash tables written per configuration; no p, no interval; no process/socket import) and a bounded dry run of the real entry on a planted root with the slot binaries (skip line plus OK line when midigenesis_ws.exe is absent); register in tests/r6/experiments.cmake, add tests/r6/e01/ to the governance Python allow-list and test_e01.py to tests/r6/end_user_paths/honesty-reasons.json
 - [X] T005 [US1] Implement scripts/experiments/e01/analysis.py (catalog check, units, four arms, snapshot realisation, metric identity, mismatch classification, hash tables labelled with configuration and compiler full version per FR-010, outcome and coverage)
-- [ ] T006 [US1] Run `ctest -R "^research\.r6_e01$"` through the build token; fix until green
+- [X] T006 [US1] Run `ctest -R "^research\.r6_e01$"` through the build token; fix until green
 
 ## Phase 4: User Story 2 - RT-C20-1 environment perturbations (P2)
 
@@ -27,8 +27,8 @@
 ## Phase 5: Polish
 
 - [X] T009 Add the E01 row and smf.py to scripts/experiments/README.md
-- [ ] T010 Test-count check `ctest --preset windows-msvc-release -N -R "^(research\.r6_e01)$"` gives 1; full Release ctest after merging main
-- [ ] T011 Evidence of the dev test run under .autonomy/evidence/MG-772/ (command, exit code, log sha256, revision; local only)
+- [ ] T010 Test-count check `ctest --preset windows-msvc-release -N -R "^(research\.r6_e01)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest pending the final merge of main)
+- [X] T011 Evidence of the dev test run under .autonomy/evidence/MG-772/ (command, exit code, log sha256, revision; local only)
 - [ ] T012 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E01 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, hashes-*.tsv, mismatches.json, manifest under docs/lab/engineering/rounds/round6/results/E-01/
 
 ## Dependencies
