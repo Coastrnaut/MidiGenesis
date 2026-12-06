@@ -77,6 +77,11 @@ if(Python3_FOUND)
     # MG-874: version 2 definitions (delta on the frozen version 1) and the version 2 fixture set, byte for byte.
     add_test(NAME governance.r6_theory_definitions_v2 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" theory check-v2 --self-test)
     set_tests_properties(governance.r6_theory_definitions_v2 PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory definitions v2: OK" TIMEOUT 300)
+    # MG-701 (R6-211): frozen critique validation set (tests/r6/critique/validation_set): 600 statements labelled by
+    # construction, byte-identical regeneration from the captured facts and frozen templates, manifest hashes, no checker
+    # import, frozen before checker code; planted-defect self-test first.
+    add_test(NAME governance.r6_critique_validation_set COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" critique test)
+    set_tests_properties(governance.r6_critique_validation_set PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_critique_validation_set: OK" TIMEOUT 300)
     # MG-713 (R6-141): deterministic brief paraphrases (tests/r6/metamorphic/briefs): byte-identical regeneration and
     # manifest, sidecar targets kept and the mention audit clean, one Bhagat-Hovy class per template with every excluded
     # class listed in the README; each with planted-defect self-tests. Read-only.
