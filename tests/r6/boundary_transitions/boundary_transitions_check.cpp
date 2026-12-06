@@ -335,7 +335,8 @@ MG_TEST_MAIN_ARGS(r6_boundary_transitions_check, int argc, char** argv) {
             }
         }
     }
-    EXPECT(anyChange[0] && anyChange[1] && anyChange[3] && anyChange[4], "the step changes pickup_lead, drum_fill, riser and mixed_leads");
+    for (std::size_t pi : {0u, 1u, 3u, 4u})
+        EXPECT(anyChange[pi], "the step changes " + plantedFiles[pi]);
     EXPECT(pickups >= 18, "pickups checked in at least 18 sections (got " + std::to_string(pickups) + ")");
     EXPECT(fills >= 6, "fills checked in at least 6 boundaries (got " + std::to_string(fills) + ")");
 

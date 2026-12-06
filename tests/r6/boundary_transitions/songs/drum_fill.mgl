@@ -1,4 +1,5 @@
-// MG-766 planted song: DRUMS tr_drum_fill in three sections (fill ramp before each boundary).
+// MG-766 planted song: DRUMS tr_drum_fill in three sections (fill ramp before each boundary). The engine's own fill
+// already rises, so VARIATION (MG-637 drum velocity spread) makes the last bar uneven for the ramp to act on.
 // Written for MidiGenesis tests; original material.
 MGL 1
 COMPOSITION "Transition drum fill"
@@ -9,5 +10,5 @@ SECTION A 4 BARS { TYPE VERSE }
 SECTION B 4 BARS { TYPE CHORUS }
 SECTION C 4 BARS { TYPE OUTRO }
 HARMONY main { C | F | G | C }
-TRACK DRUMS { ENGINE tr_drum_fill; ROLE DRUMS }
+TRACK DRUMS { ENGINE tr_drum_fill; ROLE DRUMS; VARIATION 0.5 }
 TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
