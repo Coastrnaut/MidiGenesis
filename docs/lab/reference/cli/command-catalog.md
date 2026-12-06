@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 25
+Catalog version: mg.studio.catalog/1 minor 27
 
-Commands: 25. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 27. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -420,6 +420,14 @@ Output schema (`result`):
       "items": {
         "description": "also mean, sd, ci_low, ci_high: a number, or null when absent (never 0 for an unknown)",
         "properties": {
+          "evidence_status": {
+            "enum": [
+              "checked",
+              "literature-only",
+              "unchecked"
+            ],
+            "type": "string"
+          },
           "family": {
             "type": "string"
           },
@@ -445,6 +453,7 @@ Output schema (`result`):
           "id",
           "family",
           "kind",
+          "evidence_status",
           "known",
           "unknown",
           "unknown_all"
@@ -903,6 +912,325 @@ Output schema (`result`):
     "chord_fit",
     "inputs",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio metrics card
+
+the validity card of a registered metric (<id> or --all; no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio metrics card harmony.scale_alignment --json` -> exit 0: the validity card of harmony.scale_alignment: status, construct, evidence, failure modes and relation declarations
+- `studio metrics card --all --json` -> exit 0: every registered metric's card in registry order
+- `studio metrics card --json` -> exit 2: without a metric id or --all the command is refused with studio.usage.metric_id
+- `studio metrics card no.such_metric --json` -> exit 5: an id that is not registered is refused with studio.validation.unknown_metric
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "all": {
+      "description": "every registered metric's card in registry order (--all)",
+      "type": "boolean"
+    },
+    "args": {
+      "description": "the metric id (positional word), e.g. harmony.scale_alignment",
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "description": "the metric id, request form",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards}",
+  "properties": {
+    "card": {
+      "properties": {
+        "construct": {
+          "type": "string"
+        },
+        "evidence_status": {
+          "enum": [
+            "checked",
+            "literature-only",
+            "unchecked"
+          ],
+          "type": "string"
+        },
+        "interpretation": {
+          "enum": [
+            "diagnostic, not quality"
+          ],
+          "type": "string"
+        },
+        "known_failure_modes": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "construct",
+        "evidence_status",
+        "reference",
+        "known_failure_modes",
+        "interpretation",
+        "text"
+      ],
+      "type": "object"
+    },
+    "cards": {
+      "items": {
+        "properties": {
+          "card": {
+            "type": "object"
+          },
+          "family": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "relations": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "id",
+          "family",
+          "kind",
+          "card",
+          "relations"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "family": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "relations": {
+      "items": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "relation",
+          "kind",
+          "map",
+          "tolerance",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.metric_card.v1",
+        "midigenesis.r6.metric_cards.v1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "type": "object"
+}
+```
+
+## studio screen
+
+near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `hit`, `clear`
+
+Examples:
+
+- `studio screen --references {song} --score {song} --json` -> exit 4: a song file is not a references manifest (studio.parse.references)
+- `studio screen --score {song} --json` -> exit 2: without --references the command is refused with studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is screened (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "references": {
+      "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "threshold": {
+      "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)",
+      "maxLength": 16,
+      "minLength": 1,
+      "pattern": "^[0-9.]+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "references"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "detector": {
+      "description": "name, version, n, unit, symbols, transposition, transposition_rule",
+      "type": "object"
+    },
+    "disclaimer": {
+      "type": "string"
+    },
+    "inputs": {
+      "description": "references: {file, sha256}",
+      "type": "object"
+    },
+    "kind": {
+      "enum": [
+        "near_literal_screen"
+      ],
+      "type": "string"
+    },
+    "matches": {
+      "items": {
+        "description": "source, provenance, reference_track, track, overlap, hit",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "max_overlap": {
+      "type": "number"
+    },
+    "outcome": {
+      "enum": [
+        "hit",
+        "clear"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.originality_screen/1"
+      ],
+      "type": "string"
+    },
+    "song_lines": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "description": "label, provenance, file, sha256, lines",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "statement": {
+      "type": "string"
+    },
+    "threshold": {
+      "description": "value, status (uncalibrated | caller_set), rule, note",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "statement",
+    "disclaimer",
+    "detector",
+    "threshold",
+    "outcome",
+    "max_overlap",
+    "song_lines",
+    "sources",
+    "matches",
+    "inputs"
   ],
   "type": "object"
 }
