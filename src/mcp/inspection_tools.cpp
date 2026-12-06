@@ -593,7 +593,7 @@ void registerInspectionTools(ToolRegistry& r) {
                     "detector":{"type":"object","required":["name","version"],"properties":{"name":{"type":"string"},"version":{"type":"string"}}},
                     "threshold":{"type":"object","required":["value","status"],"properties":{"value":{"type":"number"},"status":{"type":"string"}}},
                     "outcome":{"type":"string","enum":["hit","clear"]},"max_overlap":{"type":"number"},
-                    "song_lines":{"type":"array"},"sources":{"type":"array"},"matches":{"type":"array"}}}}})"),
+                    "song_lines":{"type":"array","items":{"type":"object"}},"sources":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}}}}}})"),
                 scoreCaps(), SideEffect::ReadOnly, screen);
     }
 }
