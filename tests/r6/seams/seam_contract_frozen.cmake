@@ -52,7 +52,9 @@ set(_cli_allow
     "src/cli/main.cpp|seam_metrics\\.h|1|analyze --all prints the seam report (FR-007)"
     "src/cli/main.cpp|seamReport|2|analyze --all prints the seam report (FR-007)"
     "src/cli/studio_theory.cpp|checkers_harmony\\.h|1|studio theory check runs the cadence checker (MG-757, analysis only)"
-    "src/cli/studio_theory.cpp|checkCadences|2|studio theory check runs the cadence checker and export-notes reads the chord-map phrase ends (MG-757, analysis only)")
+    "src/cli/studio_theory.cpp|checkCadences|2|studio theory check runs the cadence checker and export-notes reads the chord-map phrase ends (MG-757, analysis only)"
+    "src/cli/studio_analyze_seams.cpp|seam_metrics\\.h|1|studio analyze --all prints the seam report (MG-891, analysis only)"
+    "src/cli/studio_analyze_seams.cpp|seamReport|2|studio analyze --all prints the seam report (MG-891, analysis only)")
 # Engine and compiler sources allowed to match an engine pattern (path|pattern|count|reason).
 set(_engine_allow
     "src/mgl/harmony.cpp|classifyCadence|1|MGL lint mgl.harm.cadence_mismatch compares a declared CADENCE goal with the declared romans (theory.h classifier on chord names, not the MG-753 realised-notes checker), it changes no note")
@@ -472,6 +474,14 @@ guard_verdict(_w "src/cli/main.cpp" "${_main}\nauto extra = analysis::seamReport
 selftest("NOT _w" "an extra seam call in an allowed CLI file was not found")
 guard_verdict(_w "src/cli/main.cpp" "${_main}" "${_cli_patterns}" "${_cli_allow}")
 selftest("_w" "the allowed CLI uses were refused: ${_w}")
+# MG-891 (research condition 3): the studio analysis source with one planted extra seam use is refused; as is fails nothing.
+file(READ "${ROOT}/src/cli/studio_analyze_seams.cpp" _seams_src)
+guard_verdict(_w "src/cli/studio_analyze_seams.cpp" "${_seams_src}\nauto extra = analysis::seamReport(score);\n" "${_cli_patterns}" "${_cli_allow}")
+selftest("NOT _w" "an extra seam call in studio_analyze_seams.cpp was not found")
+guard_verdict(_w "src/cli/studio_analyze_seams.cpp" "${_seams_src}" "${_cli_patterns}" "${_cli_allow}")
+selftest("_w" "the allowed studio analyze seam uses were refused: ${_w}")
+guard_verdict(_w "src/cli/studio_commands.cpp" "#include \"midigenesis/analysis/seam_metrics.h\"\n" "${_cli_patterns}" "${_cli_allow}")
+selftest("NOT _w" "a seam header in the snapshot source was not found")
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "r6_seam_contract_frozen: ${_failures} failure(s)")

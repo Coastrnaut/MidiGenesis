@@ -321,6 +321,9 @@ Result<Analysed> analysed(Invocation& inv) {
     return a;
 }
 
+// MG-891: defined in studio_analyze_seams.cpp, the one analysis-only source that names the seam report.
+Json analyzeSeamsBlock(const Composition& score);
+
 bool known(const analysis::MetricValue& v) { return !v.unknown && std::isfinite(v.value); }
 
 Result<Json> cmdAnalyze(Invocation& inv) {
@@ -352,6 +355,7 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     j["report"] = analysis::registryReportToJson(report);
     j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
+    if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
     return j;
 }
 
@@ -731,7 +735,8 @@ CatalogInfo analyzeCatalog() {
             "registry_size": {"type": "integer", "minimum": 0}, "metrics": {"type": "array", "items": {"type": "object"}}},
             "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)"},
         "unknown_count": {"type": "integer", "minimum": 0},
-        "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"}}})js");
+        "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
+        "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"}}})js");
     c.sideEffect = "read";
     c.examples = {{{"studio", "analyze", "--all", "--input", "{song}", "--json"}, 0,
                    "every registered metric of the head (diagnostic, not quality; unknown values null)"},
