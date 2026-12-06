@@ -621,7 +621,7 @@ experimental research command: an MG-286 offline arm (A0-A3) or a parser-only st
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `arm`, `cells`, `constraint_set`, `counts`, `defaulted`, `manifest`, `midi_sha256`, `outcome`
+- Answer fields: `arm`, `cells`, `constraint_set`, `counts`, `defaulted`, `key_report`, `manifest`, `midi_sha256`, `outcome`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio lab plant
