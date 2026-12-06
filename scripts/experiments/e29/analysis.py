@@ -21,7 +21,8 @@ Primary: per brief the seed mean of AUC(L) - AUC(O); exact one-sided Wilcoxon si
 runner's fallback), Hodges-Lehmann shift with percentile bootstrap 95% interval, MDE. Seed-sensitivity census
 (research ruling 2026-12-06): k = briefs whose single-pass note-level share changes with the seed; k < 5 makes the
 primary `not_estimable` ("not testable on this fixture set"). Outcome: support (p < 0.05 and shift > 0, raw; Holm runs
-once in the evidence pack), contrary (p_less < 0.05 and shift < 0), null otherwise.
+once in the evidence pack), contrary (shift < 0 and the 95% interval entirely below 0), null otherwise. The result
+records raw p only, one per primary and one per id-carrying secondary (`secondaries`); no adjusted value (MG-709).
 """
 import json
 import shutil
@@ -144,7 +145,7 @@ def paired(d, ctx):
         method = "wilcoxon_signed_rank_exact"
     hl = stats.hodges_lehmann(d)
     return {"estimate": hl["estimate"], "interval": hl["interval"], "method": method,
-            "interval_method": "percentile_bootstrap_ci", "p_raw": t["p_greater"], "p_less": t["p_less"],
+            "interval_method": "percentile_bootstrap_ci", "p_raw": t["p_greater"],
             "n_units": len(d)}
 
 
@@ -257,7 +258,7 @@ def failed_constraint_cases(cells):
     cc = sum(1 for x in live if x["r_rounds"][1] and not x["l_rounds"][1])
     per_round = {arm: [sum(1 for x in cases if x[f"{arm}_rounds"][r]) for r in range(4)] for arm in ("l", "r")}
     return {"cases": cases, "n": len(cases), "by_construction": len(cases) - len(live), "requested": CASES,
-            "mcnemar": {"b_l_only": b, "c_r_only": cc, "p_greater": stats.mcnemar_exact(b, cc, "greater")},
+            "mcnemar": {"b_l_only": b, "c_r_only": cc}, "mcnemar_p_raw": stats.mcnemar_exact(b, cc, "greater"),
             "restored_per_round": per_round}
 
 
@@ -414,12 +415,14 @@ def finish(ctx, cells, census, recorded):
     for other in ("R", "G", "S"):
         i2, d2 = contrast(cells, "L", other, ctx, lambda t: auc(t["evals"]))
         cons.append({"id": f"L-{other}", **(paired(d2, ctx) if d2 else {"p_raw": None, "n_units": 0})})
-    holm = stats.holm([(x["id"], x["p_raw"]) for x in cons])
-    secondary["contrasts"] = cons
-    secondary["holm"] = holm
+    # raw p of each secondary under its id (the runner refuses adjusted values; Holm within the entry runs in R6-090)
+    secondaries = cons + [{"id": "repair_vs_resample.mcnemar", "method": "exact_mcnemar",
+                           "b_l_only": fc["mcnemar"]["b_l_only"], "c_r_only": fc["mcnemar"]["c_r_only"],
+                           "p_raw": fc["mcnemar_p_raw"]}]
     if not d or len(ids) < len(SONG_IDS):
         return {"outcome": "not_estimable", "reason": f"incomplete: {len(ids)} of {len(SONG_IDS)} briefs observed in "
-                f"both L and O", "coverage": coverage, "secondary": secondary}
+                f"both L and O", "coverage": coverage, "secondary": secondary,
+                "secondaries": secondaries}
     p = paired(d, ctx)
     mde = stats.mde(lambda e: stats.power_wilcoxon(len(d), e)["power"], hi=5.0)
     primary = dict(p, metric="brief-level anytime AUC of the best-so-far note-level share over evaluations 1-12, "
@@ -427,14 +430,16 @@ def finish(ctx, cells, census, recorded):
                    mde_note=None if mde is not None else f"power 0.8 not reached for d <= 5 at n = {len(d)}")
     if k < CENSUS_MIN:
         return {"outcome": "not_estimable", "reason": f"not testable on this fixture set: seed-sensitivity census "
-                f"k = {k} < {CENSUS_MIN}", "primary": primary, "secondary": secondary, "coverage": coverage}
+                f"k = {k} < {CENSUS_MIN}", "primary": primary, "secondary": secondary,
+                "secondaries": secondaries, "coverage": coverage}
     if p["p_raw"] < 0.05 and p["estimate"] > 0:
         outcome = "support"
-    elif p["p_less"] < 0.05 and p["estimate"] < 0:
+    elif p["estimate"] < 0 and p["interval"] and p["interval"][1] < 0:
         outcome = "contrary"
     else:
         outcome = "null"
-    return {"outcome": outcome, "primary": primary, "secondary": secondary, "coverage": coverage}
+    return {"outcome": outcome, "primary": primary, "secondary": secondary,
+                "secondaries": secondaries, "coverage": coverage}
 
 
 def sum_faults(cells, arm):

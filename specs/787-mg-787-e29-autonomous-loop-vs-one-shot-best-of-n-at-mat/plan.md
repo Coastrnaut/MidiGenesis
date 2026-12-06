@@ -77,8 +77,10 @@ a blocker).
    k < 5 -> `not_estimable`, reason "not testable on this fixture set".
 5. Primary: d = per-brief (seed mean AUC L) - (seed mean AUC O); `stats.wilcoxon_signed_rank` p_greater (sign test
    when `ctx.fallback_active`), `stats.hodges_lehmann`; MDE by `stats.mde`/`power_wilcoxon`; outcome: support when
-   p < 0.05 and HL > 0 (raw support predicate; Holm later), contrary when p_less < 0.05 and HL < 0, null otherwise.
-6. Secondaries (Holm within the entry): end-of-budget full note-level satisfaction rate per arm; evaluations to first
+   p < 0.05 and HL > 0 (raw support predicate; Holm later), contrary when HL < 0 and the 95% interval lies entirely
+   below 0, null otherwise (the runner accepts one raw p on the primary, MG-709).
+6. Secondaries (Holm within the entry, applied in R6-090; the result carries each secondary's raw p once under its id
+   in `secondaries`): end-of-budget full note-level satisfaction rate per arm; evaluations to first
    full satisfaction; L vs R, L vs G, L vs S on the AUC; guards (recurrence `guard_flagged`, seam values) per arm with
    the seam ids read by L/R/G (any `seam.*` check id in their evaluations) listed in the manifest block
    `objective_seam_ids` and dropped from the guard report; failure counts per located taxonomy code (`fault.code`);
@@ -95,7 +97,8 @@ a blocker).
 9. Recorded-plan stratum: `corpus.py` loader (R6-220) of the accepted MG-286 plans; when the sources are absent the
    stratum is `not_estimable` with the reason; otherwise L and O rates, descriptive, labelled with model and date.
 10. Outputs in ctx.out_dir: anytime-curves.json, stop-rules.json, repair-vs-resample.json, traces.jsonl; result keys
-   outcome, primary (estimate, interval, p_raw, p_less, method, n_units, mde), secondary, coverage.
+   outcome, primary (estimate, interval, p_raw, method, n_units, mde), secondary, secondaries (id, p_raw: L-R, L-G,
+   L-S, repair_vs_resample.mcnemar), coverage.
 
 ## Constitution Check
 

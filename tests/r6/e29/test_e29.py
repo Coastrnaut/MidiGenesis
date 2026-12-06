@@ -196,8 +196,9 @@ def main(argv=None) -> int:
     c.expect(res["secondary"]["faults"]["L"].get("auto.note.chord_fit", 0) > 0 and
              res["secondary"]["recorded_plan_stratum"]["outcome"] == "not_estimable",
              "fault counts per code; recorded stratum not_estimable without sources (US3 AS1)")
-    c.expect(res["secondary"]["holm"] and {x["id"] for x in res["secondary"]["contrasts"]} == {"L-R", "L-G", "L-S"},
-             "secondary contrasts L-R, L-G, L-S with Holm within the entry")
+    c.expect({x["id"] for x in res["secondaries"]} == {"L-R", "L-G", "L-S", "repair_vs_resample.mcnemar"} and
+             "p_less" not in res["primary"] and "holm" not in json.dumps(res).lower(),
+             "secondaries L-R, L-G, L-S and the McNemar test carry one raw p each under an id; no adjusted value")
 
     res, _, _ = simulate(c, mod, "tie")  # US1 AS2
     c.expect(res["outcome"] == "null" and res["primary"]["estimate"] == 0 and "mde" in res["primary"],
@@ -256,9 +257,10 @@ def dry(a) -> int:
     files = {"scripts/experiments/e29/analysis.py": text, "tests/fixtures/r6/main/songs/main-01.mgl": None,
              "tests/fixtures/r6/main/sidecars/main-01.targets.json": None}
     for rel in ("scripts/experiments/stats.py", "scripts/experiments/corpus.py",
-                "scripts/experiments/corpus_sources.json", "scripts/experiments/prompt_attributes.json"):
+                "scripts/experiments/corpus_sources.json", "scripts/experiments/prompt_attributes.json",
+                "scripts/experiments/validated_methods.json"):
         files[rel] = None
-    with EP.EntryRoot("E29", files) as p:
+    with EP.EntryRoot("E29", files, recorded=True) as p:  # the recorded hash (freeze never re-judges it)
         r, res = p.run("--seeds", "20261203", dev_bin=a.dev_bin)
         c.expect(res is not None and res.get("outcome") in ("support", "null", "contrary", "not_estimable"),
                  f"bounded dry run: an outcome word: {res and res.get('outcome')} {res and res.get('reason')} "
