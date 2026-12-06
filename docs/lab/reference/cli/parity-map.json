@@ -568,6 +568,50 @@
         }
       ]
     },
+    "album arc": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_arc.cpp",
+          "calls": [
+            "album::arcBaseline("
+          ]
+        }
+      ]
+    },
+    "album motif-map": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_motifs.cpp",
+          "calls": [
+            "analysis::albumMotifMap("
+          ]
+        }
+      ]
+    },
+    "album duplicates": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_duplicates.cpp",
+          "calls": [
+            "analysis::albumDuplicates("
+          ]
+        }
+      ]
+    },
+    "album sequence": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_sequence.cpp",
+          "calls": [
+            "analysis::albumSequence("
+          ]
+        }
+      ]
+    },
     "bench run": {
       "kind": "cli_only",
       "cli": [

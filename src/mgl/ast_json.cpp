@@ -3,6 +3,7 @@
 #include <array>
 #include <initializer_list>
 #include <limits>
+#include <set>
 #include <string>
 #include <type_traits>
 
@@ -963,5 +964,37 @@ Json toJson(const Document& d) {
 std::string dumpCanonical(const Document& d) { return toJson(d).dump(2) + "\n"; }
 
 bool sameAst(const Document& a, const Document& b) { return toJson(a) == toJson(b); }
+
+// ---------------- MG-881 token locators ----------------
+SourceLocation tokenSpan(const Document& d, std::string_view pointer, SourceLocation fallback) {
+    if (d.spans.empty()) return fallback;
+    std::string p(pointer);
+    while (!p.empty()) {
+        auto it = d.spans.find(p);
+        if (it != d.spans.end() && it->second.known()) return it->second;
+        const auto slash = p.rfind('/');
+        if (slash == std::string::npos) break;
+        p.resize(slash);
+    }
+    return fallback;
+}
+
+SourceLocation nameSpan(const Document& d, std::string_view pointer, SourceLocation fallback) {
+    auto it = d.nameSpans.find(std::string(pointer));
+    if (it != d.nameSpans.end() && it->second.known()) return it->second;
+    return tokenSpan(d, pointer, fallback);
+}
+
+void locateAtTokens(const Document& d, std::vector<Diagnostic>& diagnostics) {
+    if (d.spans.empty()) return;
+    std::set<std::size_t> tokens;  // offsets of recorded tokens: a location already at one of them was chosen on purpose
+    for (const auto& [p, loc] : d.spans) tokens.insert(loc.offset);
+    for (const auto& [p, loc] : d.nameSpans) tokens.insert(loc.offset);
+    for (auto& diag : diagnostics) {
+        if (diag.path.empty() || diag.path[0] != '/') continue;
+        if (diag.location.known() && tokens.count(diag.location.offset)) continue;
+        diag.location = tokenSpan(d, diag.path, diag.location);
+    }
+}
 
 }  // namespace mg::mgl

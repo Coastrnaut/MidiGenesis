@@ -255,7 +255,20 @@ struct Document {
     std::vector<PatchStmt> patches;   // MG-155
     SourceLocation loc;       // document start (text: the MGL header)
     SourceLocation titleLoc;  // text: the COMPOSITION statement (not serialized)
+    // MG-881: text input only, filled by the parser; never serialized, ignored by sameAst. `spans` maps the JSON pointer of
+    // a plan part to the token that holds its value (or the keyword that opens it); `nameSpans` maps the pointer of a map
+    // entry (e.g. /tracks/0/params/span) to its key token.
+    std::map<std::string, SourceLocation> spans;
+    std::map<std::string, SourceLocation> nameSpans;
 };
+
+// MG-881: the span of the longest recorded prefix of `pointer` (whole segments), else `fallback`.
+SourceLocation tokenSpan(const Document& d, std::string_view pointer, SourceLocation fallback);
+// MG-881: the key token of a map entry, else tokenSpan(d, pointer, fallback).
+SourceLocation nameSpan(const Document& d, std::string_view pointer, SourceLocation fallback);
+// MG-881: moves each diagnostic with a JSON pointer to the token span of that pointer (text input); leaves diagnostics whose
+// location is already a recorded token, and every diagnostic of a document without spans, unchanged. Idempotent.
+void locateAtTokens(const Document& d, std::vector<Diagnostic>& diagnostics);
 
 // ---------------- JSON form ----------------
 

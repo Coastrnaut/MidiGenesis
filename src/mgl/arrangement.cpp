@@ -93,7 +93,8 @@ ChannelAssignment assignChannels(const Document& doc) {
             sink.warning("mgl.arr.channel_conflict",
                          "tracks '" + doc.tracks[it->second].name + "' and '" + doc.tracks[i].name + "' share MIDI channel " + std::to_string(ch) +
                              " with different programs",
-                         tpath(i) + "/channel", doc.tracks[i].loc, "the later program change wins on a shared channel; use separate channels");
+                         tpath(i) + "/channel", tokenSpan(doc, tpath(i), doc.tracks[i].loc),  // MG-881: the later track (its name)
+                         "the later program change wins on a shared channel; use separate channels");
     }
     out.diagnostics = sink.take();
     return out;
@@ -192,11 +193,12 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                     const gen::ParamSpec densityMode{kDensityModeParam, 0.0, 1.0, 0.0, "DENSITY mode", true};
                     const gen::ParamSpec* spec = name == kDensityModeParam ? &densityMode : hasParam(*info, name);
                     if (!spec) {
-                        sink.error("mgl.sem.unknown_param", "engine '" + info->id + "' has no parameter '" + name + "'", op + "/params/" + name, t.loc,
+                        sink.error("mgl.sem.unknown_param", "engine '" + info->id + "' has no parameter '" + name + "'", op + "/params/" + name,
+                                   nameSpan(doc, op + "/params/" + name, t.loc),  // MG-881: the parameter name
                                    "check the engine's parameter list");
                     } else if (!std::isfinite(value) || value < spec->min || value > spec->max) {
                         sink.error("mgl.sem.param_range", "parameter '" + name + "' = " + fmt(value) + " is outside " + fmt(spec->min) + ".." + fmt(spec->max),
-                                   op + "/params/" + name, t.loc, "default is " + fmt(spec->def));
+                                   op + "/params/" + name, nameSpan(doc, op + "/params/" + name, t.loc), "default is " + fmt(spec->def));  // MG-881
                     } else if (spec->integer && value != std::floor(value)) {  // MG-621
                         sink.error("mgl.sem.param_integer", "parameter '" + name + "' = " + fmt(value) + " must be a whole number", op + "/params/" + name, t.loc,
                                    "use " + fmt(std::max(spec->min, std::floor(value))) + " or " + fmt(std::min(spec->max, std::ceil(value))));

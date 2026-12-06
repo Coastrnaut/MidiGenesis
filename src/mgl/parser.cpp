@@ -6,6 +6,7 @@
 #include <array>
 #include <cctype>
 #include <limits>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -82,6 +83,8 @@ public:
             bump();
             syncStatement(line);
         }
+        doc.spans = std::move(spans_);
+        doc.nameSpans = std::move(names_);
         return doc;
     }
 
@@ -92,6 +95,11 @@ private:
     std::size_t p_ = 0;
     std::set<std::string> seenStatements_;
     bool reportedTooDeep_ = false;
+    // MG-881: token positions by JSON pointer (first wins); moved into the document at the end of run().
+    std::map<std::string, SourceLocation> spans_, names_;
+    void mark(const std::string& ptr, const SourceLocation& loc) { spans_.emplace(ptr, loc); }
+    void markName(const std::string& ptr, const SourceLocation& loc) { names_.emplace(ptr, loc); }
+    static std::string ix(const char* base, std::size_t i) { return std::string(base) + std::to_string(i); }
 
     const Token& cur() const { return t_[p_]; }
     bool atEnd() const { return cur().kind == TokenKind::EndOfInput; }
@@ -250,15 +258,17 @@ private:
         return b.value();
     }
 
-    std::optional<BeatPosition> position() {
+    std::optional<BeatPosition> position(const std::string& at = {}) {
         if (!isKw("BAR")) { expected("BAR after AT"); return std::nullopt; }
         bump();
+        if (!at.empty()) { mark(at, cur().loc); mark(at + "/bar", cur().loc); }
         auto bar = integer("a bar number");
         if (!bar) return std::nullopt;
         BeatPosition p;
         p.bar = *bar;
         if (isKw("BEAT")) {
             bump();
+            if (!at.empty()) mark(at + "/beat", cur().loc);
             auto b = beat();
             if (!b) return std::nullopt;
             p.beat = *b;
@@ -291,6 +301,7 @@ private:
         }
         if (k == "PPQ") {
             const bool dup = duplicateStatement(kw);
+            mark("/ppq", cur().loc);
             auto v = integer("pulses per quarter note");
             if (!v) return false;
             if (!dup) doc.ppq = *v;
@@ -299,6 +310,7 @@ private:
         if (k == "PICKUP") {
             const bool dup = duplicateStatement(kw);
             if (!isKind(TokenKind::Fraction)) return expected("a pickup duration such as 1/4");
+            mark("/pickup", cur().loc);
             auto d = duration();
             if (d && !dup) doc.pickup = *d;
             return true;
@@ -306,13 +318,15 @@ private:
         if (k == "TEMPO") {
             TempoStmt t;
             t.loc = kw.loc;
+            const std::string tp = ix("/tempos/", doc.tempos.size());
+            mark(tp + "/bpm", cur().loc);
             auto bpm = number("a tempo in BPM");
             if (!bpm) return false;
             t.bpm = *bpm;
             if (isKw("BPM")) bump();
             if (isKw("AT")) {
                 bump();
-                auto pos = position();
+                auto pos = position(tp + "/at");
                 if (!pos) return false;
                 t.at = *pos;
             }
@@ -325,6 +339,9 @@ private:
             bool ok = false;
             KeySpec ks;
             ks.loc = kw.loc;
+            mark("/key", v.loc);
+            mark("/key/tonic", v.loc);
+            mark("/key/mode", v.loc);
             if (v.kind == TokenKind::Identifier || v.kind == TokenKind::Symbol) {
                 const auto us = v.text.find('_');
                 if (us != std::string::npos) {
@@ -345,7 +362,10 @@ private:
         if (k == "METER") {
             MeterStmt m;
             m.loc = kw.loc;
+            const std::string mp = ix("/meters/", doc.meters.size());
             if (!isKind(TokenKind::Fraction)) return expected("a meter such as 4/4 or 7/8");
+            mark(mp + "/numerator", cur().loc);
+            mark(mp + "/denominator", cur().loc);
             const std::string s = cur().text;
             const auto slash = s.find('/');
             const std::string num = s.substr(0, slash), den = s.substr(slash + 1);
@@ -362,6 +382,7 @@ private:
                 bump();
                 if (!isKw("BAR")) return expected("BAR after AT");
                 bump();
+                mark(mp + "/bar", cur().loc);
                 auto bar = integer("a bar number");
                 if (!bar) return false;
                 m.bar = *bar;
@@ -428,9 +449,13 @@ private:
     bool section(Document& doc, const Token& kw) {
         SectionStmt s;
         s.loc = kw.loc;
+        const std::string sp = ix("/sections/", doc.sections.size());
+        mark(sp, cur().loc);
+        mark(sp + "/name", cur().loc);
         auto n = name("a section name");
         if (!n) return false;
         s.name = *n;
+        mark(sp + "/bars", cur().loc);
         auto bars = integer("the section length in bars");
         if (!bars) return false;
         s.bars = *bars;
@@ -442,6 +467,7 @@ private:
                 const Token ik = cur();
                 bump();
                 const bool dup = duplicateItem(seen, ik);
+                mark(sp + (ik.text == "TYPE" ? "/type" : ik.text == "ENERGY" ? "/energy" : ik.text == "TENSION" ? "/tension" : "/harmony"), cur().loc);
                 if (ik.text == "TYPE") { auto v = word("a section type"); if (!v) return false; if (!dup) s.type = *v; return true; }
                 if (ik.text == "ENERGY") {
                     auto v = number("an energy value");
@@ -449,6 +475,7 @@ private:
                     if (!dup) s.energy = *v;
                     if (isKw("TO")) {  // MG-154 energy ramp
                         bump();
+                        mark(sp + "/energy_to", cur().loc);
                         auto to = number("the energy at the end of the section after TO");
                         if (!to) return false;
                         if (!dup) s.energyTo = *to;
@@ -467,18 +494,21 @@ private:
     }
 
     // bars := elem { '|' elem }. Returns false on a structural error (already reported).
-    bool harmonyBars(std::vector<HarmonyBar>& out, int depth) {
-        if (!harmonyElem(out, depth)) return false;
+    bool harmonyBars(std::vector<HarmonyBar>& out, int depth, const std::string& path) {
+        mark(path, cur().loc);
+        if (!harmonyElem(out, depth, path)) return false;
         while (isKind(TokenKind::Pipe)) {
             bump();
-            if (!harmonyElem(out, depth)) return false;
+            if (!harmonyElem(out, depth, path)) return false;
         }
         return true;
     }
 
-    bool harmonyElem(std::vector<HarmonyBar>& out, int depth) {
+    bool harmonyElem(std::vector<HarmonyBar>& out, int depth, const std::string& path) {
         HarmonyBar bar;
         bar.loc = cur().loc;
+        const std::string bp = path + "/" + std::to_string(out.size());
+        mark(bp, cur().loc);
         if (isKind(TokenKind::LBracket)) {
             if (depth + 1 > limits_.maxDepth) {
                 if (!reportedTooDeep_) {
@@ -495,9 +525,10 @@ private:
                 return false;
             }
             bump();
-            if (!harmonyBars(bar.group, depth + 1)) return false;
+            if (!harmonyBars(bar.group, depth + 1, bp + "/bars")) return false;
             if (!isKind(TokenKind::RBracket)) return expected("']' closing the repeat group");
             bump();
+            if (isKind(TokenKind::Identifier)) mark(bp + "/repeat", cur().loc);
             if (isKind(TokenKind::Identifier) && cur().text.size() >= 2 && cur().text[0] == 'x' &&
                 std::all_of(cur().text.begin() + 1, cur().text.end(), ::isdigit)) {
                 const std::string digits = cur().text.substr(1);
@@ -521,6 +552,7 @@ private:
                          "use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII)");
                 continue;
             }
+            mark(bp + "/" + std::to_string(bar.chords.size()), cur().loc);
             bar.chords.push_back(c);
             bump();
         }
@@ -532,15 +564,16 @@ private:
     bool harmony(Document& doc, const Token& kw) {
         HarmonyStmt h;
         h.loc = kw.loc;
+        const std::string hp = ix("/harmonies/", doc.harmonies.size());
         // MG-156: a keyword may name a harmony when followed by '{' (keeps canonical text round-trippable).
         const bool keywordName = isKind(TokenKind::Keyword) && p_ + 1 < t_.size() && t_[p_ + 1].kind == TokenKind::LBrace;
         if (isKind(TokenKind::Identifier) || keywordName) {
             if (!isIdentifier(cur().text)) { badValue("mgl.parse.bad_identifier", "invalid harmony name", "names are ASCII identifiers"); }
-            else { h.name = cur().text; bump(); }
+            else { mark(hp + "/name", cur().loc); h.name = cur().text; bump(); }
         }
         if (!isKind(TokenKind::LBrace)) return expected("'{' opening the harmony");
         bump();
-        if (!harmonyBars(h.bars, 0)) {
+        if (!harmonyBars(h.bars, 0, hp + "/bars")) {
             skipToBlockEnd();
             return true;
         }
@@ -549,7 +582,7 @@ private:
         while (isKind(TokenKind::Semicolon) && !sink_.full()) {
             skipSemis();
             if (isKind(TokenKind::RBrace)) break;
-            if (!harmonyItem(h, seen)) syncHarmonyItem();
+            if (!harmonyItem(h, seen, hp)) syncHarmonyItem();
         }
         if (!isKind(TokenKind::RBrace)) {
             expected("'}' or '|' in the harmony");
@@ -584,21 +617,23 @@ private:
         return v;
     }
 
-    std::optional<int> atBar() {
+    std::optional<int> atBar(const std::string& at = {}) {
         if (!isKw("AT")) { expected("AT BAR <n>"); return std::nullopt; }
         bump();
         if (!isKw("BAR")) { expected("BAR after AT"); return std::nullopt; }
         bump();
+        if (!at.empty()) mark(at, cur().loc);
         return integer("a harmony bar number");
     }
 
-    bool harmonyItem(HarmonyStmt& h, std::set<std::string>& seen) {
+    bool harmonyItem(HarmonyStmt& h, std::set<std::string>& seen, const std::string& hp) {
         const Token ik = cur();
         if (ik.kind != TokenKind::Keyword || (ik.text != "VOICING" && ik.text != "CADENCE" && ik.text != "MODULATE" && ik.text != "LOCK"))
             return expected("a harmony item (VOICING, CADENCE, MODULATE or LOCK)");
         bump();
         if (ik.text == "VOICING") {
             const bool dup = duplicateItem(seen, ik);
+            mark(hp + "/voicing", cur().loc);
             auto v = enumOf("voicing", {"close", "open", "drop2", "drop3", "spread"}, "use CLOSE, OPEN, DROP2, DROP3 or SPREAD");
             if (!v) return false;
             if (!dup) h.voicing = *v;
@@ -606,11 +641,13 @@ private:
         }
         if (ik.text == "CADENCE") {
             CadenceGoal g;
+            const std::string cp = hp + "/cadences/" + std::to_string(h.cadences.size());
+            mark(cp, cur().loc);
             auto t = enumOf("cadence", {"authentic", "half", "plagal", "deceptive"}, "use AUTHENTIC, HALF, PLAGAL or DECEPTIVE");
             if (!t) return false;
             g.type = *t;
             if (isKw("AT")) {
-                auto bar = atBar();
+                auto bar = atBar(cp + "/bar");
                 if (!bar) return false;
                 g.bar = *bar;
             }
@@ -620,6 +657,11 @@ private:
         if (ik.text == "MODULATE") {
             const Token& v = cur();
             Modulation m;
+            const std::string mp = hp + "/modulations/" + std::to_string(h.modulations.size());
+            mark(mp, ik.loc);
+            mark(mp + "/key", v.loc);
+            mark(mp + "/key/tonic", v.loc);
+            mark(mp + "/key/mode", v.loc);
             bool ok = false;
             if (v.kind == TokenKind::Identifier || v.kind == TokenKind::Symbol) {
                 const auto us = v.text.find('_');
@@ -634,24 +676,31 @@ private:
                 return false;
             }
             bump();
-            auto bar = atBar();
+            auto bar = atBar(mp + "/bar");
             if (!bar) return false;
             m.bar = *bar;
             h.modulations.push_back(m);
             return true;
         }
         LockRange l;
+        const std::string lp = hp + "/locks/" + std::to_string(h.locks.size());
         if (isKw("BAR")) {
             bump();
+            mark(lp, cur().loc);
+            mark(lp + "/from", cur().loc);
+            mark(lp + "/to", cur().loc);
             auto b = integer("a harmony bar number");
             if (!b) return false;
             l.from = l.to = *b;
         } else if (isKw("BARS")) {
             bump();
+            mark(lp, cur().loc);
+            mark(lp + "/from", cur().loc);
             auto a = integer("the first locked harmony bar");
             if (!a) return false;
             if (!isKind(TokenKind::DotDot)) return expected("'..' between the first and last locked bar (LOCK BARS 1..4)");
             bump();
+            mark(lp + "/to", cur().loc);
             auto b = integer("the last locked harmony bar");
             if (!b) return false;
             l.from = *a;
@@ -667,22 +716,30 @@ private:
     bool patch(Document& doc, const Token& kw) {
         PatchStmt ps;
         ps.loc = kw.loc;
+        const std::string pp = ix("/patches/", doc.patches.size());
         if (!isKw("TRACK")) return expected("TRACK after PATCH (PATCH TRACK LEAD BARS 5..6 { ... })");
         bump();
+        mark(pp + "/track", cur().loc);
         auto n = name("a track name");
         if (!n) return false;
         ps.track = *n;
         if (isKw("BAR")) {
             bump();
+            mark(pp, cur().loc);
+            mark(pp + "/from", cur().loc);
+            mark(pp + "/to", cur().loc);
             auto b = integer("a bar number");
             if (!b) return false;
             ps.from = ps.to = *b;
         } else if (isKw("BARS")) {
             bump();
+            mark(pp, cur().loc);
+            mark(pp + "/from", cur().loc);
             auto a = integer("the first bar of the region");
             if (!a) return false;
             if (!isKind(TokenKind::DotDot)) return expected("'..' in BARS a..b");
             bump();
+            mark(pp + "/to", cur().loc);
             auto b = integer("the last bar of the region");
             if (!b) return false;
             ps.from = *a;
@@ -704,7 +761,7 @@ private:
                 expected("a patch operation (CLEAR, NOTE, VELOCITY, ARTICULATION, CC or BEND) or '}'");
                 break;
             }
-            if (!patchOp(ps)) {
+            if (!patchOp(ps, pp)) {
                 syncHarmonyItem();
                 continue;
             }
@@ -721,19 +778,21 @@ private:
         return true;
     }
 
-    std::optional<BeatPosition> atPosition() {
+    std::optional<BeatPosition> atPosition(const std::string& at = {}) {
         if (!isKw("AT")) { expected("AT BAR n [BEAT b]"); return std::nullopt; }
         bump();
-        return position();
+        return position(at);
     }
 
     std::optional<std::string> articulationWord() {
         return enumOf("articulation", kArticulationWords, "use NORMAL, STACCATO, LEGATO, ACCENT, TENUTO or MARCATO");
     }
 
-    bool patchOp(PatchStmt& ps) {
+    bool patchOp(PatchStmt& ps, const std::string& pp) {
         PatchOp op;
         op.loc = cur().loc;
+        const std::string opp = pp + "/ops/" + std::to_string(ps.ops.size());
+        mark(opp, cur().loc);
         if (isKw("CLEAR")) {
             bump();
             op.op = "clear";
@@ -749,11 +808,12 @@ private:
             auto p = pitch();
             if (!p) return false;
             op.pitch = *p;
-            auto at = atPosition();
+            auto at = atPosition(opp + "/at");
             if (!at) return false;
             op.at = *at;
             if (!isKw("LENGTH")) return expected("LENGTH <duration> after the note position");
             bump();
+            mark(opp + "/length", cur().loc);
             auto len = duration();
             if (!len) return false;
             op.length = *len;
@@ -792,7 +852,7 @@ private:
             auto v = integer("a controller value 0..127");
             if (!v) return false;
             op.value = *v;
-            auto at = atPosition();
+            auto at = atPosition(opp + "/at");
             if (!at) return false;
             op.at = *at;
         } else if (isKw("BEND")) {
@@ -801,7 +861,7 @@ private:
             auto v = integer("a pitch bend value -8192..8191");
             if (!v) return false;
             op.value = *v;
-            auto at = atPosition();
+            auto at = atPosition(opp + "/at");
             if (!at) return false;
             op.at = *at;
         } else {
@@ -825,7 +885,8 @@ private:
     }
 
     // MG-153: op word followed by its arguments (the current token is the op).
-    std::optional<MotifTransform> transform() {
+    std::optional<MotifTransform> transform(const std::string& tp) {
+        mark(tp, cur().loc);
         auto op = enumOf("transform", kTransformOps, "use TRANSPOSE n, INVERT <pitch>, RETROGRADE, AUGMENT r, DIMINISH r or FRAGMENT a..b");
         if (!op) return std::nullopt;
         MotifTransform t;
@@ -865,6 +926,9 @@ private:
     bool phrase(Document& doc, const Token& kw) {
         PhraseStmt ph;
         ph.loc = kw.loc;
+        const std::string php = ix("/phrases/", doc.phrases.size());
+        mark(php, cur().loc);
+        mark(php + "/name", cur().loc);
         auto n = name("a phrase name");
         if (!n) return false;
         ph.name = *n;
@@ -878,7 +942,7 @@ private:
                 sink_.error("mgl.parse.unclosed_block", "phrase is not closed", {}, open, "add the matching '}'");
                 break;
             }
-            if (!phraseItem(ph)) {
+            if (!phraseItem(ph, php)) {
                 syncHarmonyItem();
                 continue;
             }
@@ -895,19 +959,23 @@ private:
         return true;
     }
 
-    bool phraseItem(PhraseStmt& ph) {
+    bool phraseItem(PhraseStmt& ph, const std::string& php) {
         PhraseItem item;
+        const std::string ip = php + "/items/" + std::to_string(ph.items.size());
+        mark(ip, cur().loc);
         if (isKw("REST")) {
             bump();
+            mark(ip + "/rest", cur().loc);
             auto d = duration();
             if (!d) return false;
             item.rest = *d;
         } else {
+            mark(ip + "/ref", cur().loc);
             auto ref = name("a theme or phrase name, or REST <duration>");
             if (!ref) return false;
             item.ref = *ref;
             while (isTransformWord()) {
-                auto t = transform();
+                auto t = transform(ip + "/transforms/" + std::to_string(item.transforms.size()));
                 if (!t) return false;
                 item.transforms.push_back(*t);
             }
@@ -919,11 +987,15 @@ private:
     bool theme(Document& doc, const Token& kw) {
         ThemeStmt t;
         t.loc = kw.loc;
+        const std::string tp = ix("/themes/", doc.themes.size());
+        mark(tp, cur().loc);
+        mark(tp + "/name", cur().loc);
         auto n = name("a theme name");
         if (!n) return false;
         t.name = *n;
         if (isKw("FROM")) {
             bump();
+            mark(tp + "/from", cur().loc);
             auto f = name("the source theme name after FROM");
             if (!f) return false;
             t.from = *f;
@@ -933,7 +1005,7 @@ private:
             const Token ik = cur();
             bump();
             if (ik.text == "TRANSFORM") {  // MG-153, repeatable
-                auto tr = transform();
+                auto tr = transform(tp + "/transforms/" + std::to_string(t.transforms.size()));
                 if (!tr) return false;
                 t.transforms.push_back(*tr);
                 return true;
@@ -941,6 +1013,8 @@ private:
             const bool dup = duplicateItem(seen, ik);
             if (ik.text == "INTERVALS") {  // MG-153
                 IntervalMotif m;
+                mark(tp + "/intervals", ik.loc);
+                mark(tp + "/intervals/start", cur().loc);
                 auto start = pitch();
                 if (!start) return false;
                 m.start = *start;
@@ -962,8 +1036,10 @@ private:
             if (ik.text == "MOTIF") {
                 std::vector<std::string> motif;
                 bool bad = false;
+                mark(tp + "/motif", cur().loc);
                 while (isSymbolWord()) {
                     const std::string s = cur().text;
+                    mark(tp + "/motif/" + std::to_string(motif.size()), cur().loc);
                     if (s == "R") { motif.push_back(kRest); bump(); continue; }
                     if (!isPitchName(s)) {
                         if (!bad) sink_.error("mgl.parse.bad_pitch", "invalid motif pitch '" + s + "'", {}, cur().loc, "use scientific pitch notation (D5) or R for a rest");
@@ -981,7 +1057,9 @@ private:
             if (ik.text == "RHYTHM") {
                 std::vector<Duration> rhythm;
                 bool bad = false;
+                mark(tp + "/rhythm", cur().loc);
                 while (isKind(TokenKind::Fraction)) {
+                    mark(tp + "/rhythm/" + std::to_string(rhythm.size()), cur().loc);
                     auto d = Duration::parse(cur().text);
                     if (!d.ok()) {
                         if (!bad) sink_.error("mgl.parse.bad_duration", d.error().message, {}, cur().loc, "durations are N/D with a power-of-two D, optional dots and tuplet (1/8t3:2)");
@@ -995,6 +1073,7 @@ private:
                 if (!dup) t.rhythm = std::move(rhythm);
                 return true;
             }
+            mark(tp + "/development", cur().loc);
             auto dev = word("a development such as SEQUENTIAL");
             if (!dev) return false;
             if (!contains(kDevelopments, *dev)) {
@@ -1013,6 +1092,9 @@ private:
     bool track(Document& doc, const Token& kw) {
         TrackStmt tr;
         tr.loc = kw.loc;
+        const std::string trp = ix("/tracks/", doc.tracks.size());
+        mark(trp, cur().loc);
+        mark(trp + "/name", cur().loc);
         auto n = name("a track name");
         if (!n) return false;
         tr.name = *n;
@@ -1022,6 +1104,13 @@ private:
             bump();
             const std::string& k = ik.text;
             const bool dup = k != "PARAM" && k != "IN" && duplicateItem(seen, ik);
+            {
+                static const std::map<std::string, const char*> kItems = {{"INSTRUMENT", "/instrument"}, {"DENSITY", "/density"}, {"ENGINE", "/engine"},
+                                                                          {"ROLE", "/role"},             {"THEME", "/theme"},     {"VARIATION", "/variation"},
+                                                                          {"CHANNEL", "/channel"},       {"PROGRAM", "/program"}, {"REGISTER", "/register"},
+                                                                          {"SECTIONS", "/sections"}};
+                if (auto it = kItems.find(k); it != kItems.end()) mark(trp + it->second, cur().loc);
+            }
             if (k == "INSTRUMENT") {  // MG-154
                 auto v = name("an instrument name such as electric_bass");
                 if (!v) return false;
@@ -1030,6 +1119,9 @@ private:
             }
             if (k == "DENSITY") { auto v = number("a density 0..1"); if (!v) return false; if (!dup) tr.density = *v; return true; }
             if (k == "IN") {  // MG-154 section override: IN <SECTION> { ... }
+                const std::string ovp = trp + "/overrides/" + std::to_string(tr.overrides.size());
+                mark(ovp, ik.loc);
+                mark(ovp + "/section", cur().loc);
                 auto sec = name("a section name after IN");
                 if (!sec) return false;
                 SectionOverride so;
@@ -1039,6 +1131,9 @@ private:
                     const Token ok2 = cur();
                     bump();
                     const bool d2 = ok2.text != "PARAM" && duplicateItem(seenOv, ok2);
+                    if (ok2.text == "PARAM") mark(ovp + "/params", ok2.loc);
+                    else if (ok2.text == "MUTE") mark(ovp + "/mute", ok2.loc);
+                    else mark(ovp + (ok2.text == "ENGINE" ? "/engine" : ok2.text == "THEME" ? "/theme" : ok2.text == "DENSITY" ? "/density" : "/variation"), cur().loc);
                     if (ok2.text == "ENGINE") {
                         if (!isKind(TokenKind::Identifier)) return expected("a registered engine id");
                         if (!d2) so.engine = cur().text;
@@ -1054,6 +1149,8 @@ private:
                     bump();
                     if (!isKind(TokenKind::Equals)) return expected("'=' after the parameter name");
                     bump();
+                    markName(ovp + "/params/" + pk.text, pk.loc);
+                    mark(ovp + "/params/" + pk.text, cur().loc);
                     auto v = number("a numeric parameter value");
                     if (!v) return false;
                     if (so.params.count(pk.text)) {
@@ -1082,6 +1179,8 @@ private:
                     f.kind = FollowKind::Harmony;
                     f.target = "main";
                     if (isKind(TokenKind::Identifier)) {
+                        mark(trp + "/follow", cur().loc);
+                        mark(trp + "/follow/target", cur().loc);
                         f.target = cur().text;
                         bump();
                         // MG-620: optional realization mode after an explicit harmony name (contextual words, not reserved)
@@ -1096,20 +1195,25 @@ private:
                 } else if (isKw("TRACK")) {
                     bump();
                     f.kind = FollowKind::Track;
+                    mark(trp + "/follow", cur().loc);
+                    mark(trp + "/follow/target", cur().loc);
                     auto target = name("the followed track name");
                     if (!target) return false;
                     f.target = *target;
                 } else {
                     return expected("HARMONY or TRACK after FOLLOW");
                 }
+                mark(trp + "/follow", ik.loc);
                 if (!dup) tr.follow = f;
                 return true;
             }
             if (k == "REGISTER") {
+                mark(trp + "/register/low", cur().loc);
                 auto lo = pitch();
                 if (!lo) return false;
                 if (!isKind(TokenKind::DotDot)) return expected("'..' between the low and high pitch (REGISTER D2..D3)");
                 bump();
+                mark(trp + "/register/high", cur().loc);
                 auto hi = pitch();
                 if (!hi) return false;
                 if (!dup) { tr.registerLow = *lo; tr.registerHigh = *hi; }
@@ -1118,11 +1222,14 @@ private:
             if (k == "THEME") { auto v = name("a theme name"); if (!v) return false; if (!dup) tr.theme = *v; return true; }
             if (k == "VARIATION") { auto v = number("a variation amount"); if (!v) return false; if (!dup) tr.variation = *v; return true; }
             if (k == "PARAM") {
+                mark(trp + "/params", ik.loc);
                 if (!isKind(TokenKind::Identifier)) return expected("a parameter name");
                 const Token pk = cur();
                 bump();
                 if (!isKind(TokenKind::Equals)) return expected("'=' after the parameter name");
                 bump();
+                markName(trp + "/params/" + pk.text, pk.loc);
+                mark(trp + "/params/" + pk.text, cur().loc);
                 auto v = number("a numeric parameter value");
                 if (!v) return false;
                 if (tr.params.count(pk.text)) {
@@ -1134,11 +1241,13 @@ private:
             }
             if (k == "SECTIONS") {
                 std::vector<std::string> names;
+                mark(trp + "/sections/0", cur().loc);
                 auto first = name("a section name");
                 if (!first) return false;
                 names.push_back(*first);
                 while (isKind(TokenKind::Comma)) {
                     bump();
+                    mark(trp + "/sections/" + std::to_string(names.size()), cur().loc);
                     auto next = name("a section name after ','");
                     if (!next) return false;
                     names.push_back(*next);
