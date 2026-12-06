@@ -26,6 +26,16 @@ doi:10.1126/science.1213847: reproducibility needs the code and data path, not o
 
 **Who**: experiment runners and agents scripting the studio CLI, and the lead verifying evidence.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Python or a C++ subcommand? → A: Python with `python -I` over the shipped CLI, like the R6-002 runner; a studio CLI alias may call it later but is not part of this feature.
+- Q: How are paid or local-model arms handled? → A: Not in the registry at all: every Round 6 entry is offline, so the pipeline never waits on the owner. A paid or live-local rerun is an optional extension (not part of pass; needs a new owner cap).
+- Q: Parallelism? → A: Sequential by default for determinism; `--jobs N` (max 4, the helper-process cap) only across independent entries, with output order fixed by entry id.
+- Q: Where does the run id come from? → A: The source commit short hash plus a counter; never a timestamp inside bundle content (timestamps go to the run log).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The registry lists every preregistered entry exactly once (Priority: P1)
