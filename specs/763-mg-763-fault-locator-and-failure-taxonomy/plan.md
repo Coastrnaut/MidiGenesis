@@ -93,6 +93,12 @@ Contract: [contracts/failure-taxonomy.md](contracts/failure-taxonomy.md). Data m
 
 - Analyze round 1 (2026-12-06): 2 HIGH fixed (US1-3 and US1-5 named locations that differ from the answer key:
   removed bar, 3 copies); round 2: 0 critical, 0 high, 1 low (FR-009 structural); coverage 9/9 FR, 5/5 SC.
+- Implement (2026-12-06): the scan detectors (chord surprise threshold 0.2, register window rule, recurrence run) were
+  calibrated on the 24-song fixture set and its answer key; there is no held-out set, so their accuracy on new songs is
+  not measured here. Two recurrence entries (main-02, main-19) are located with an extension over unplanted exact
+  repeats of the source bar (Clarifications 2026-12-06) and are reported as indistinguishable.
+- T016 (2026-12-06): `ctest -R core.r6_auto_` 14/14 passed (MG-758/761/762/764 tests green with the taxonomy locator as
+  default and the realise lint pass); pins check OK (census count 190 -> 192 from the merged main registries).
 
 ## Complexity Tracking
 

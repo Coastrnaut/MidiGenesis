@@ -17,6 +17,7 @@
 - Q: When is the taxonomy frozen? → A: Before E29; later codes are additions with a version bump, never renames (FR-008).
 - Q: What happens when several checks fail? → A: Locate all; repair the highest in the lexicographic order (hard constraint first, earliest bar first); the rest stay logged (FR-004).
 - Q: How does this relate to R6-036 (MG-681)? → A: R6-036 is the labelled seeded-fault set; this locator is the product component the loop uses and is scored on its answer key (FR-003, SC-001).
+- Q: (Implement, 2026-12-06, reversible lead decision) What if a planted recurrence run touches bars that already repeated the source bar exactly in the unfaulted song? → A: On the song alone those bars cannot be told apart from the planted copies (2 of 24 recurrence entries: main-02, main-19). Such a location counts as located when it is one `auto.music.recurrence` fault on the key's track whose range contains the key's bars and every extra bar is unchanged by the plant and an exact copy of the source bar; the check reports these separately as indistinguishable (FR-003, SC-001).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -84,7 +85,7 @@ A reader of the decision log or of `studio auto faults` looks up any code in one
 
 - **FR-001**: The taxonomy MUST define stable codes in three families: music (`auto.music.tempo`, `auto.music.metre`, `auto.music.key`, `auto.music.length`, `auto.music.sections`, `auto.music.chord_fit`, `auto.music.register_collision`, `auto.music.recurrence`, `auto.music.seam`, `auto.music.located`), album (`auto.album.palette`, `auto.album.duplicate`, `auto.album.motif_coverage`, `auto.album.relation`) and process (`auto.process.provider_refusal`, `auto.process.malformed_reply`, `auto.process.lint_failure`, `auto.process.timeout`, `auto.process.budget_stop`, `auto.process.lock_refusal`, `auto.process.stale_revision`, `auto.process.no_candidate`, `auto.process.recheck_refusal`), plus `unclassified` (24 codes in all); taxonomy version `mg-763/1`.
 - **FR-002**: Each code MUST state its family, meaning, location kind (`track_bars`, `section`, `song`, `album_track`, `album_seam`, `run`) and default repair target.
-- **FR-003**: The locator MUST map every failed check of an evaluation to one located fault: code, location (track, section, first and last bar, or seam pair) and repair target; for the five seeded-fault classes the location MUST equal the answer key's fields exactly: `track` (null for the song-level classes broken_section_count and tempo_drift), `bar`, `bar_last` and `section` (every entry has one).
+- **FR-003**: The locator MUST map every failed check of an evaluation to one located fault: code, location (track, section, first and last bar, or seam pair) and repair target; for the five seeded-fault classes the location MUST equal the answer key's fields exactly: `track` (null for the song-level classes broken_section_count and tempo_drift), `bar`, `bar_last` and `section` (every entry has one). The one exception is a recurrence run next to unplanted exact repeats of the source bar (Clarifications 2026-12-06): the location may extend over those repeats and is counted as indistinguishable, not exact.
 - **FR-004**: When several faults are located, all MUST be returned in the fixed order (hard constraint first, then earliest first bar, then track, then code); the loop repairs the first and logs the rest.
 - **FR-005**: Every failure step of a loop run (refusals, malformed replies, re-check refusals, budget stops and the others of FR-001's process family) MUST be classified to exactly one process code from its step kind and refusal code; anything not mapped is `unclassified` with its raw code kept.
 - **FR-006**: Every fault the loop logs MUST carry its taxonomy code in the decision log record (MG-762 schema, `fault.code`), so the counts per code per run can be computed from the log alone.
@@ -102,7 +103,7 @@ A reader of the decision log or of `studio auto faults` looks up any code in one
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the non-refused seeded-fault pairs (up to 120: 24 songs x 5 classes) are located with the key's code and location (exact match).
+- **SC-001**: 100% of the non-refused seeded-fault pairs (up to 120: 24 songs x 5 classes) are located with the key's code and location (exact match, or for recurrence the indistinguishable extension of Clarifications 2026-12-06, counted and reported separately), and 0 of the 24 unfaulted inputs gets a fault of the five planted codes.
 - **SC-002**: 100% of the nine planted process faults in the mock scripts get their expected code (9/9); the unknown-failure probe gets `unclassified` (1/1).
 - **SC-003**: In 100% of test runs the per-code counts sum to the number of faults and failure steps (no drop).
 - **SC-004**: The contract table, the library list and the frozen hash agree; a planted rename is detected (1/1).

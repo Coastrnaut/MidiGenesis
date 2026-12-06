@@ -1377,6 +1377,37 @@ class api:
         return client.call("audit export", *words, **given(locals()))
 
     @staticmethod
+    def auto_album(client, *words, album_brief: str = None, album_patience: int = None, budget: str = None,
+                   passes: int = None, provider: str = None, scripts: str = None, stop: str = None, **host) -> Result:
+        return client.call("auto album", *words, **given(locals()))
+
+    @staticmethod
+    def auto_curve(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto curve", *words, **given(locals()))
+
+    @staticmethod
+    def auto_faults(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto faults", *words, **given(locals()))
+
+    @staticmethod
+    def auto_log(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto log", *words, **given(locals()))
+
+    @staticmethod
+    def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
+                 mock_script: str = None, n: int = None, plan: str = None, provider: str = None, stop: str = None,
+                 **host) -> Result:
+        return client.call("auto run", *words, **given(locals()))
+
+    @staticmethod
+    def auto_status(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto status", *words, **given(locals()))
+
+    @staticmethod
+    def auto_stop(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto stop", *words, **given(locals()))
+
+    @staticmethod
     def bench_run(client, *words, grid: str = None, iterations: int = None, merge: list = None, out: str = None,
                   overwrite: bool = None, warmup: int = None, **host) -> Result:
         return client.call("bench run", *words, **given(locals()))
@@ -1431,6 +1462,20 @@ class api:
         return client.call("consent show", *words, **given(locals()))
 
     @staticmethod
+    def critique_check(client, *words, branch: str = None, critique: str = None, facts: str = None,
+                       facts_song: str = None, **host) -> Result:
+        return client.call("critique check", *words, **given(locals()))
+
+    @staticmethod
+    def critique_consistency(client, *words, branch: str = None, seeds: str = None, **host) -> Result:
+        return client.call("critique consistency", *words, **given(locals()))
+
+    @staticmethod
+    def critique_counterfactual(client, *words, arms: str = None, branch: str = None, classes: str = None,
+                                mapping: str = None, sizes: str = None, song_id: str = None, **host) -> Result:
+        return client.call("critique counterfactual", *words, **given(locals()))
+
+    @staticmethod
     def critique_list(client, *words, critic: str = None, **host) -> Result:
         return client.call("critique list", *words, **given(locals()))
 
@@ -1452,8 +1497,8 @@ class api:
         return client.call("edit apply", *words, **given(locals()))
 
     @staticmethod
-    def export(client, *words, branch: str = None, format: str = None, out: str = None, overwrite: bool = None,
-               revision: str = None, **host) -> Result:
+    def export(client, *words, branch: str = None, format: str = None, originality_screen: bool = None, out: str = None,
+               overwrite: bool = None, revision: str = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod
@@ -1490,8 +1535,9 @@ class api:
 
     @staticmethod
     def lab_arm(client, *words, arm: str = None, branch: str = None, budget: str = None, genre_hint: str = None,
-                out: str = None, overwrite: bool = None, prompt: str = None, prompt_id: str = None, prompts: str = None,
-                replay: str = None, tempo_hint: str = None, **host) -> Result:
+                key_report: bool = None, out: str = None, overwrite: bool = None, prompt: str = None,
+                prompt_id: str = None, prompts: str = None, replay: str = None, tempo_hint: str = None,
+                **host) -> Result:
         return client.call("lab arm", *words, **given(locals()))
 
     @staticmethod
@@ -1637,8 +1683,8 @@ class api:
         return client.call("replay", *words, **given(locals()))
 
     @staticmethod
-    def reproduce(client, *words, branch: str = None, expect_sha256: str = None, mgl: str = None, recorded: str = None,
-                  revision: str = None, **host) -> Result:
+    def reproduce(client, *words, branch: str = None, engine_mode: str = None, expect_sha256: str = None,
+                  mgl: str = None, recorded: str = None, revision: str = None, **host) -> Result:
         return client.call("reproduce", *words, **given(locals()))
 
     @staticmethod
