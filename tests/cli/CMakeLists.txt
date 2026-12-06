@@ -256,6 +256,17 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-755 (R6-248, RP-168 N9): the top-level `midigenesis_ws` usage lists every album verb of the album usage, and each
+# listed verb answers `album <verb> --help` with exit 0 (C++ check program driving the real CLI; offline, no workspace).
+if(TARGET midigenesis_ws)
+    mg_test_program(mg_core_tests r6_ws_album_usage_verbs_check ${PROJECT_SOURCE_DIR}/tests/r6/claims_code/ws_album_usage_verbs_check.cpp)
+    target_link_libraries(r6_ws_album_usage_verbs_check PRIVATE mg_core)
+    mg_apply_flags(r6_ws_album_usage_verbs_check)
+    add_test(NAME cli.r6_ws_album_usage_verbs COMMAND mg_core_tests r6_ws_album_usage_verbs_check $<TARGET_FILE:midigenesis_ws>)
+    set_tests_properties(cli.r6_ws_album_usage_verbs PROPERTIES PASS_REGULAR_EXPRESSION "r6_ws_album_usage_verbs_check: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
 # midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
 add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
