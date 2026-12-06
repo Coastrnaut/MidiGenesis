@@ -9,12 +9,12 @@ main (`git log main --oneline --grep MG-740` shows its merge with implement done
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the client section (Client, StudioError, Result dataclass; calls through `run_child` and the `studio` template; FR-005 provider arguments only `mock:`/`replay:`, any other refused before a child starts; FR-013 no retry) to scripts/experiments/studio.py
+- [ ] T002 Add the client section (Client, StudioError, Result dataclass; calls through `run_child` and the `studio` template; FR-005 provider arguments only `offline`/`mock`/`mock:`/`replay:`, any other refused before a child starts; FR-013 no retry) to scripts/experiments/studio.py
 - [ ] T003 Add `client-api write|check` and the generated block markers `# BEGIN generated studio api` / `# END generated studio api` (sorted command ids) to scripts/experiments/studio.py
 
 ## Phase 3: User Story 1 - typed client calls (P1)
 
-- [ ] T004 [US1] Request validation against the live catalog entry's closed schema; `rejected` transcript record with `client.unknown_command` / `client.schema` and field, no child (scripts/experiments/studio.py)
+- [ ] T004 [US1] Request validation against the live catalog entry's closed schema; `rejected` transcript record with `op.usage.unknown_request` / `op.validation.params` (StudioError names the field), no child (scripts/experiments/studio.py)
 - [ ] T005 [US1] Client call record fields command_id, args_sha256, exit, envelope_sha256, revision_content_hash in the transcript child record (scripts/experiments/studio.py)
 - [ ] T006 [P] [US1] tests/r6/operator/client/client.cmake: governance.r6_studio_client_catalog (block equals fresh generation, one wrapper per command), governance.r6_studio_client_schema (planted unknown command, invalid field and a non-mock provider, no child), cli.r6_studio_client_smoke (mock: session on a scratch R6-004 song); skip line plus OK line without midigenesis_ws; include from tests/CMakeLists.txt
 

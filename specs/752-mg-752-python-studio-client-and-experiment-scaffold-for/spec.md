@@ -28,7 +28,18 @@ generation from the catalog" applies to the generated wrapper block.
 
 ## Clarifications
 
-### Session 2026-12-06
+### Session 2026-12-06 (implement, after MG-740 passed)
+
+Reversible lead decisions taken at implement (coordinator notes and live-catalog findings):
+
+- Q: Which exit does schema-invalid input get? → A: The catalog's `invalid_params` exit (2, class `usage`), the same as the CLI; the client's StudioError carries that exit and the wrapper's code `op.validation.params`.
+- Q: Which provider forms does FR-005 allow? → A: The catalog's own offline forms: `offline`, `mock`, `mock:<script>`, `replay:<transcript>`.
+- Q: How are client calls recorded, given the closed transcript schema? → A: As `studio` child records (no new verb) with one optional closed `client` object (command_id, args_sha256, envelope_sha256, revision_content_hash) added to the `child` definition of transcript.schema.json; rejected client calls reuse the wrapper's codes (`op.usage.unknown_request`, `op.validation.params`, `op.validation.provider`, `op.validation.secret_like`), which fit the existing `rejected` code pattern, so the planned names `client.unknown_command`/`client.schema` are not used.
+- Q: The wrapper refused several catalog examples before they ran (global `--dry-run`, positional words of `do` and `bench run`). → A: `--dry-run` becomes a host option and positional words fill `args`, else the first unset required property, else the property whose enum holds the word; this aligns `op studio` and the client with the catalog (finding reported to engineering).
+- Q: How is the authored-replay set sized? → A: Per R6-004 song one authored script built from the cookbook families that take a single song (inspect: info and analyze; calibration: lab plant; persistence: a `studio run --script` step), deduplicated by the song's content hash, plus 3 planted hazard scripts; an unrecorded call is a program start the client counted (child log `children.log`) with no matching transcript record.
+- Q: Which catalog examples does parity skip? → A: None; examples the client refuses by its offline rules (a non-offline provider) are compared on the error class only (both `refused`).
+
+### Session 2026-12-06 (specify)
 
 Autonomous run: each answer is the recommended option, a reversible lead decision.
 
@@ -125,13 +136,15 @@ direct `midigenesis_ws studio` call.
 
 1. **Given** each catalog example and refusal case, **When** run both ways on equal scratch copies, **Then** envelopes,
    revision content hashes and error classes are 100% identical. Schema-invalid input is refused by the client before
-   any process starts and by the CLI with exit 5; both are classed as validation errors.
+   any process starts and by the CLI with the catalog's `invalid_params` exit (2, `studio.usage.params`); the error
+   class is the exit-code key of the catalog table, so both are classed `usage`.
 
 ### Edge Cases
 
 - `midigenesis_ws` absent from the build: the tests that need it print `skip: midigenesis_ws not built` plus their OK
   line (lead chore rule).
-- A provider argument other than `mock:` or `replay:` is refused by the client (operator evidence is offline).
+- A provider argument other than `offline`, `mock`, `mock:<script>` or `replay:<transcript>` is refused by the client
+  (operator evidence is offline).
 - The catalog changes (a new command): the wrapper block check fails until the block is regenerated.
 - A script that reads its own fixture by a path not listed in `fixtures.json`: lint finding, not a refusal.
 - An experiment name that is not `[a-z0-9-]+` or already exists: refused, nothing written.
@@ -151,7 +164,9 @@ direct `midigenesis_ws studio` call.
 - **FR-004**: The generated wrapper block MUST hold one typed function per catalogued command, results as dataclasses
   over the `mg.studio.cli/1` envelope and errors as a StudioError with exit code and diagnostic code; a regeneration
   check MUST compare it to a fresh generation.
-- **FR-005**: Provider arguments MUST be limited to `mock:` and `replay:` forms.
+- **FR-005**: Provider arguments MUST be limited to the offline forms the catalog itself uses: `offline`, `mock`,
+  `mock:<script>` and `replay:<transcript>`; any other value is refused by the client before a child starts
+  (`op.validation.provider`, class `refused`, exit 7).
 - **FR-006**: Every client call MUST append a transcript record with command id, arguments digest, exit code, envelope
   sha256 and revision content hash (transcript version 1 of MG-737; no model text).
 - **FR-007**: `op new-experiment <name>` MUST create `docs/lab/experiments/<name>/` in the calling worktree with
