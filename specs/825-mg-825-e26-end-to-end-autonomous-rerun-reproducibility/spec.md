@@ -119,7 +119,8 @@ planted `not_run` count that differs between arms is reported.
 - **FR-004**: Every mismatch MUST be listed with its path, the entry and stage that wrote it (from the lineage records)
   and the offset of the first differing byte; none is excluded.
 - **FR-005**: The volatile fields frozen in E26 (start and end UTC, durations, host name, absolute paths, process ids,
-  executable and build-tree sha256) are compared descriptively only and never change the outcome.
+  executable and build-tree sha256) are compared descriptively only and never change the outcome; the wall time per
+  stage of each arm (an E26 secondary) is reported the same way, descriptively, from each arm's journal.
 - **FR-006**: A positive-control stage, enabled only for the control comparison, writes a random token into one content
   file; it MUST be the only mismatch reported for the control pair, and it MUST never appear in a release bundle.
 - **FR-007**: Outcome classes: `support` when the content roots of A, B and A' are equal and the positive control was

@@ -26,7 +26,7 @@ every other registered entry, and T017-T020 stay unticked until then.
 
 - [ ] T005 [US1] Write the failing cases in tests/r6/e26/test_e26.py: three identical bundles -> support with equal roots and identity rate 1.0 (SC-001); one changed content file in B -> contrary listing exactly that path with entry `E-02`, stage (file name) and offset (US1/AC2); a file only in A' -> contrary (pair A-A_repeat); environment-only differences (run.log, timestamps) -> support with the fields listed (US1/AC3, SC-003)
 - [ ] T006 [US1] Implement `compare_arms(a, a_repeat, b)` and `census(...)` in scripts/experiments/e26/analysis.py on evidence.compare_bundles: per pair content_files (union of content paths), identical, identity_rate, mismatches with `classify(path)` (entry from `E-NN/`, stage from the file name, lineage when present, else `lineage: absent`) (FR-003, FR-004)
-- [ ] T007 [US1] Implement `outcome(...)` per FR-007 and the result fields of data-model.md: primary estimate = identity rate A vs B, `mde` "not_applicable (census)", `content_roots`, no p; `family: null`, `moves: []`; census.json (`mg.r6.e26.census/1`) written to the run folder
+- [ ] T007 [US1] Implement `outcome(...)` per FR-007 and the result fields of data-model.md: primary estimate = identity rate A vs B, `mde` "not_applicable (census)", `content_roots`, no p; `family: null`, `moves: []`; secondaries incl. wall time per stage per arm from the journal (`stage_times`, descriptive, FR-005); census.json (`mg.r6.e26.census/1`) written to the run folder
 
 ## Phase 4: User Story 2 - positive control (P1)
 

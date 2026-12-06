@@ -9,4 +9,4 @@
 - **Control**: `{token_path: "control/e26-token.txt", detected: bool, differences: [paths]}`.
 - **Result** `result.json`: `outcome` (support | contrary | not_estimable), `primary: {metric: "file identity rate A vs
   B", estimate, mde: "not_applicable (census)", content_roots}` with no p, `secondary: {repeat_identity_rate,
-  environment_fields, not_run_counts, control}`, `coverage` (one row per arm), `family: null`, `moves: []`.
+  environment_fields, stage_seconds (per arm and stage, from the journal), not_run_counts, control}`, `coverage` (one row per arm), `family: null`, `moves: []`.
