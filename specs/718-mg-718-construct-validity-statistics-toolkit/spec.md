@@ -147,7 +147,9 @@ different implementation of Holm, a bootstrap, Spearman or a rank test.
 - **FR-009**: Resampling, Holm and Spearman come from the one statistics package; no statistics function is defined
   twice across scripts/experiments/, which a test checks (including a planted duplicate).
 - **FR-010**: Offline only: zero outbound connections, no provider, 0 USD; runs with `python -I`; deterministic (fixed
-  seed 20261203 for every bootstrap).
+  seed 20261203 for every bootstrap). The toolkit consists of functions (no command, so no exit code); an undefined statistic is returned as a
+  value marked not estimable with its reason, never as an error. Its outputs and evidence hold no credentials and no
+  personal paths.
 - **FR-011**: The tests governance.r6_construct_stats and governance.r6_mtmm_stats compare every function with the
   hand-computed values of tests/r6/metamorphic/stats/ and write their self-test record under
   `.autonomy/evidence/MG-718/`.
