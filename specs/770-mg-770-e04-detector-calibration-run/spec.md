@@ -50,8 +50,8 @@ unrelated music (false positives), so the paper can state measured rates with in
   span) by a reported non-source match. The detectors report only matches at their shipped thresholds, so the primary
   uses the shipped threshold with no tuning.
 - Q: What are the negatives? → A: (lead decision, reversible) one negative per song x transform per source: the case's
-  level-1 labels (its source motif) run against a song that does not contain that motif. (a) R6-004 songs: for song s
-  and transform index t the negative song is song ((s + t) mod 24) + 1 (never s itself); (b) engine-generated songs:
+  level-1 labels (its source motif) run against a song that does not contain that motif. (a) R6-004 songs: for song number s (1..24)
+  and transform index t (0..6) the negative song is song ((s + t) mod 24) + 1 (never s itself); (b) engine-generated songs:
   the 5 genre-preset plans tests/fixtures/mgl/genres/*.mgl in name order, file index (7 s + t) mod 5; (c) the MG-286
   stored MGL files read through the R6-220 corpus loader (accepted plans with a matching hash), in loader order, index
   (7 s + t) mod count. 168 per source, 504 in total (the entry asks for at least 112 per source). A negative flags when

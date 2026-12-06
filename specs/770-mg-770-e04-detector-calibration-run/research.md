@@ -32,3 +32,11 @@
 ## R6 MG-721
 - `cluster_mean_t` is on feat/mg-721-741-stats-critique, not on main; the test injects a labelled stand-in. The runner
   refuses the contrast entry until validated_methods.json exists.
+
+## R7 Bounded development run (slot Release build, 2026-12-06; never of record)
+- 2 songs (main-02, main-13) x 2 transforms x levels 1-2: motif, development and screen recall 1.0 on the 8 cases.
+- The main-02 transpose motif matched inside main-03 with both detectors (negative `a-main-02-transpose`), which is the
+  research rule's related-by-construction pair: it is named and left out of the primary-view false-positive rate.
+- The planted dry run needs E04's recorded frozen hash: E04 was frozen before MG-708, and a fresh freeze refuses it
+  because its null branch names no equivalence margin. The repository's frozen.json already records it, so the run of
+  record is not blocked; the preregistration gap is reported to the lead (research-owned text, not edited here).
