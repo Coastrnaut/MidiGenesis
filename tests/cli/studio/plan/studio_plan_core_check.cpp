@@ -402,10 +402,10 @@ void lintAndDiff() {
 }
 
 void show() {
-    project("show-fresh", Fixture::Fresh);
+    project("show-fresh", Fixture::Hand);  // notes and no plan, as a MIDI import
     auto none = plan("show", "show-fresh");
     EXPECT(none.code == 0 && none.env["result"]["plan_state"].asString() == "none" && !none.env["result"].contains("plan_text"),
-           "fresh song has no plan" + why(none));
+           "song without a plan (as a MIDI import) shows none" + why(none));
     project("show", Fixture::Compiled);
     auto att = plan("show", "show");
     EXPECT(att.code == 0 && att.env["result"]["plan_state"].asString() == "attached" && !att.env["result"]["plan_text"].asString().empty(),
