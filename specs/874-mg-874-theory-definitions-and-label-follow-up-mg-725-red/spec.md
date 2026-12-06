@@ -49,6 +49,10 @@ experiment runners that score checkers on fixtures, and the research red team th
   labels and fixtures; implementing the new rules in the reference and product checkers is later work (each a new MG
   id), recorded in the change log as "implementation: pending".
 - Q: Provider or network use? -> A: None. Offline, 0 USD.
+- Q: Which voice pairs does the new rule `vl.dim_to_perfect_fifth` check? -> A: Every pair, like
+  `vl.parallel_fifths` (recommended; the outer-pair-only reading is a later version if research asks). Applied in FR-013.
+- Q: Do the 108 hard-negative labels also get `rules_not_applicable` recomputed? -> A: No: they keep their version 1
+  `rules_not_applicable` (already filled by construction); only the double listing is removed. Applied in FR-004.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,7 +143,8 @@ names only version 2 rules, and each change-log entry that names fixtures has th
   the location-level reason `unknown_chord`.
 - **FR-004** (label content, C2; MG-742 B1, MG-728 B4, MG-753 M5): version 2 labels of the 31 worked examples get
   `expected_absent` = their checker family minus the rules in `expected`, and `rules_not_applicable` per FR-003; the 108
-  hard-negative labels drop every rule from `expected_absent` that is also in `expected`.
+  hard-negative labels drop every rule from `expected_absent` that is also in `expected` and keep their
+  version 1 `rules_not_applicable`.
 - **FR-005** (we-10c bass, C3; MG-753 m3a, MG-728 M2): the version 2 `we-10c` notes file sets each chord's `bass_pc` to
   the sounding bass pitch class at the span onset.
 - **FR-006** (fixture naming, C4; MG-753 m1): the version 2 labels of the two `cd.pac_appoggiatura` passages carry
@@ -165,7 +170,7 @@ names only version 2 rules, and each change-log entry that names fixtures has th
   change at beat 2.5), `hn.fifths_ornamented` and `multi.octaves_and_fifths` (S-B octaves and A-T fifths at one tick).
   The Albrecht-Shanahan Euclidean example waits for MG-876 (values unverified) and is listed as deferred.
 - **FR-013** (new rule, C11; finding 18): rule id `vl.dim_to_perfect_fifth`: a pair transition from interval class 6 to
-  class 7 in similar motion, severity warning; fixtures `dp.similar` (positive) and `hn.dp_contrary` (negative).
+  class 7 in similar motion, checked on every voice pair, severity warning; fixtures `dp.similar` (positive) and `hn.dp_contrary` (negative).
 - **FR-014** (spacing runs, C12; finding 22): version 2 states that a rest in either voice does not end a spacing run;
   fixture `sp.rest_in_run`.
 - **FR-015** (performed MIDI, C13; finding 3): version 2 states the preprocessing requirement `pre/1` (onsets and ends
