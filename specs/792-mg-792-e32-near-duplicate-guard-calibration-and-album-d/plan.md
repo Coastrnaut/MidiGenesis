@@ -137,6 +137,9 @@ docs/lab/engineering/rounds/round6/results/E-32/   # run of record (after MG-768
 - The route names are this feature's proposal; when the product steps land under other names, the one `ROUTE` table
   changes (a wording-level change, recorded as a deviation if after the freeze).
 
+- Analyze round 1 (LOW F1): the entry says "Holm across secondaries" while the multiplicity registry declares
+  `E32:exploratory` with BH; the analysis records raw secondary p only, and the adjustment is R6-090's.
+
 ## Complexity Tracking
 
 None.

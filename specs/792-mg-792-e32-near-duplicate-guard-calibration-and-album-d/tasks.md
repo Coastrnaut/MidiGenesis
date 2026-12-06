@@ -48,7 +48,8 @@ have landed; development runs use the simulated studio CLI only.
   point estimate > 0.1), not_estimable (fewer than 2 songs), all numbers to 1e-9
 - [ ] T010 [US1] Tests: technical exclusions (crash, timeout, refused plant, unmeasured pair) are excluded and listed,
   never scored; related-by-construction pairs never become negatives; result passes run_experiment.validate (raw p only,
-  secondary p values only in `secondaries` with `E32.secondary.*` ids)
+  secondary p values only in `secondaries` with `E32.secondary.*` ids); a song whose positives were all
+  excluded leaves the primary and is listed; the result holds no absolute path and no credential-like field (FR-013)
 - [ ] T011 [US1] Implement pair building and studio calls (plant, album create, add-track, duplicates) with
   exclusions in scripts/experiments/e32/analysis.py
 - [ ] T012 [US1] Implement scoring, calibration, cross-fit, primary (cluster_mean_t, limit p, sign-test fallback),
@@ -69,7 +70,8 @@ have landed; development runs use the simulated studio CLI only.
 - [ ] T015 Dry run `python -I scripts/experiments/run_experiment.py E32 --dry-run` on the evidence build: route complete
 - [ ] T016 Registered run `python -I scripts/experiments/run_experiment.py E32 --bin-root {main}/out/r6-evidence/<commit>`
   from a clean tree; result files under docs/lab/engineering/rounds/round6/results/E-32/ (outcome, estimate, interval,
-  raw p, MDE, weight contrast, family C18-R4, evidence build source commit); report the Back-to-the-paper field
+  raw p, MDE, weight contrast, family C18-R4, evidence build source commit); report the Back-to-the-paper field;
+  every intended difference goes to deviations.md, never into plan.md (FR-011)
 
 ## Phase 7: Polish
 
