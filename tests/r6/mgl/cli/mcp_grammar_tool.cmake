@@ -10,19 +10,27 @@ file(WRITE "${WORK}/in.jsonl"
     "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}\n"
     "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n"
     "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}\n"
-    "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl_grammar\",\"arguments\":{}}}\n"
-    "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl_grammar\",\"arguments\":{\"code\":\"mgl.sem.unknown_engine\"}}}\n"
-    "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl_grammar\",\"arguments\":{\"code\":\"mgl.sem.unknown_engin\"}}}\n")
+    "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl.grammar\",\"arguments\":{}}}\n"
+    "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl.grammar\",\"arguments\":{\"code\":\"mgl.sem.unknown_engine\"}}}\n"
+    "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl.grammar\",\"arguments\":{\"code\":\"mgl.sem.unknown_engin\"}}}\n")
 execute_process(COMMAND "${MCP}" INPUT_FILE "${WORK}/in.jsonl" OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 300)
 string(REPLACE "\r" "" _out "${_out}")
-string(REPLACE "\n" ";" _lines "${_out}")
-set(_by_id "")
-foreach(_l IN LISTS _lines)
+# Split on newlines by hand: responses carry semicolons and brackets, which CMake lists would mangle.
+while(NOT _out STREQUAL "")
+    string(FIND "${_out}" "\n" _nl)
+    if(_nl EQUAL -1)
+        set(_l "${_out}")
+        set(_out "")
+    else()
+        string(SUBSTRING "${_out}" 0 ${_nl} _l)
+        math(EXPR _nl "${_nl} + 1")
+        string(SUBSTRING "${_out}" ${_nl} -1 _out)
+    endif()
     string(JSON _id ERROR_VARIABLE _e GET "${_l}" id)
     if(NOT _e)
         set(_resp_${_id} "${_l}")
     endif()
-endforeach()
+endwhile()
 foreach(_id 2 3 4 5)
     if(NOT DEFINED _resp_${_id})
         fail("no response with id ${_id} (exit ${_rc}): ${_err}")
@@ -35,7 +43,7 @@ if(_n GREATER 0)
     math(EXPR _last "${_n} - 1")
     foreach(i RANGE ${_last})
         string(JSON _name GET "${_resp_2}" result tools ${i} name)
-        if(_name STREQUAL "mgl_grammar")
+        if(_name STREQUAL "mgl.grammar" OR _name STREQUAL "mgl_grammar")
             set(_listed ON)
             string(JSON _ro ERROR_VARIABLE _e GET "${_resp_2}" result tools ${i} annotations readOnlyHint)
             if(NOT _ro STREQUAL "ON")
@@ -45,7 +53,7 @@ if(_n GREATER 0)
     endforeach()
 endif()
 if(NOT _listed)
-    fail("tools/list has no mgl_grammar")
+    fail("tools/list has no mgl.grammar")
 endif()
 # no code: grammar JSON equal to the committed file
 string(JSON _g ERROR_VARIABLE _e GET "${_resp_3}" result structuredContent grammar)

@@ -352,7 +352,7 @@ void addRow(Registry& r, const char* name, const char* summary, std::vector<int>
 void addMglCommands(Registry& r) {
     addRow(r, "mgl grammar", "the MGL grammar bundle: EBNF or grammar JSON, byte-identical to docs/mgl/grammar (no song needed)", {0, 1, 2},
            cmdGrammar,
-           info(R"js("format": {"type": "string", "enum": ["ebnf", "json"], "description": "grammar form, default json"})js",
+           info(R"js("format": {"type": "string", "minLength": 1, "maxLength": 16, "description": "grammar form: ebnf or json (default json)"})js",
                 R"js({"type": "object", "required": ["format", "path", "sha256", "text"], "properties": {
                     "format": {"type": "string", "enum": ["ebnf", "json"]}, "path": {"type": "string"},
                     "sha256": {"type": "string"}, "text": {"type": "string"}}})js",
@@ -372,7 +372,7 @@ void addMglCommands(Registry& r) {
                       "an unregistered code is refused with studio.usage.mgl_code naming the nearest code"}}));
     addRow(r, "mgl fuzz", "MGL fuzzing: grammar-coverage or uniform sentence campaign, or the byte mutation fuzzer on --mgl (legacy mgl fuzz)",
            {0, 1, 2, 3}, cmdFuzz,
-           info(std::string(R"js("mode": {"type": "string", "enum": ["grammar", "uniform", "bytes"]},
+           info(std::string(R"js("mode": {"type": "string", "minLength": 1, "maxLength": 16, "description": "grammar, uniform or bytes"},
                      "seed": {"type": "string", "minLength": 1, "maxLength": 20, "description": "whole number seed"},
                      "cases": {"type": "string", "minLength": 1, "maxLength": 4, "description": "1..5000, default 200"}, )js") + kMglParam,
                 R"js({"type": "object", "required": ["mode", "seed", "cases_requested", "cases", "findings", "finding_list", "outcome"], "properties": {
@@ -400,7 +400,7 @@ void addMglCommands(Registry& r) {
     addRow(r, "mgl repair", "one offline repair turn on --mgl FILE at --info code|locator|hint|fix through the mock provider (--provider mock only)",
            {0, 1, 2, 3, 7}, cmdRepair,
            info(std::string(kMglParam) + R"js(, "provider": {"type": "string", "minLength": 1, "maxLength": 64, "description": "mock only; anything else exits 7"},
-                     "info": {"type": "string", "enum": ["code", "locator", "hint", "fix"], "description": "information level, default fix"})js",
+                     "info": {"type": "string", "minLength": 1, "maxLength": 16, "description": "information level: code, locator, hint or fix (default fix)"})js",
                 R"js({"type": "object", "required": ["info", "provider_class", "cost_usd", "errors_before", "errors_after", "outcome"], "properties": {
                     "info": {"type": "string"}, "provider_class": {"type": "string", "enum": ["mock"]}, "cost_usd": {"type": "number"},
                     "errors_before": {"type": "integer"}, "errors_after": {"type": "integer"}, "sent": {"type": "object"},

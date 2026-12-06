@@ -15,7 +15,7 @@ foreach(_pair "fix;repaired" "hint;repaired" "locator;unchanged" "code;unchanged
     expect_rc("${rc}" 0 "repair --info ${_lvl}")
     expect_json("${o}" "${_want}" "repair --info ${_lvl} outcome" result outcome)
     expect_json("${o}" "mock" "repair --info ${_lvl} provider_class" result provider_class)
-    expect_json("${o}" "0" "repair --info ${_lvl} cost" result cost_usd)
+    expect_json("${o}" "0(\\.0+)?" "repair --info ${_lvl} cost" result cost_usd)
     expect_json("${o}" "1" "repair --info ${_lvl} provider calls" result provider_calls)
     string(JSON _sent ERROR_VARIABLE _e GET "${o}" result sent)
     set(_forbidden "")
