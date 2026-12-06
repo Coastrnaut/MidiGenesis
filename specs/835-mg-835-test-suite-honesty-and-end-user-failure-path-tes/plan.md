@@ -30,7 +30,7 @@ runner, offscreen) and `cli.r6_end_user_failure_paths` (CMake script) hold the m
 3. **F7-02**: `QVERIFY2(row >= 0, "fixture staged no change")` at the five sites.
 4. **tools/repo_check/checks/test_honesty.cpp**: `mg_repo_check test-honesty --ctest-json FILE [--reasons FILE]`.
    Reads every test with a PASS_REGULAR_EXPRESSION property; a reason entry matches by `match` (ECMAScript regex on the
-   full test name) or `program` (file name of the first command word, case-insensitive). Each test must match exactly
+   full test name) or `programs` (program keys as defined in data-model.md). Each test must match exactly
    one entry; each entry must match at least one test; reasons non-empty. Prints `test honesty: OK tests=N reasons=R`.
    Self-test: planted list with an unlisted program, a stale entry, an empty reason, a doubly matched test.
    **tests/r6/end_user_paths/test_honesty.cmake** runs `ctest --show-only=json-v1` (with -C for multi-config) into the

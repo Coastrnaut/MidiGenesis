@@ -128,7 +128,7 @@ file. A test without a reason, or a reason that matches no test, fails the check
 
 ### Key Entities
 
-- **Reason entry**: `match` (test-name pattern) or `program` (program file name), `reason` (text), `count` (tests it
+- **Reason entry**: `match` (test-name pattern) or `programs` (program keys: the script for cmake and python commands, otherwise the executable), `reason` (text), `count` (tests it
   covers, recomputed by the check and reported).
 - **Exit case**: name, command, expected code, expected message pattern.
 
