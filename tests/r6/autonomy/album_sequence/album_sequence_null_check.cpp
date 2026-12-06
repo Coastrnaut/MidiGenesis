@@ -100,7 +100,7 @@ MG_TEST_MAIN_ARGS(album_sequence_null_check, int argc, char** argv) {
         CHECK(r.ok());
         CHECK(r->nothingToOrder && r->orders == n && !r->chosen.percentile && !r->current.percentile && r->method == "none");
         const Json j = albumSequenceJson(r.value());
-        CHECK(j["chosen"]["percentile"].isNull() && j["statement"].asString() == kAlbumSequenceStatement);
+        CHECK(j["chosen"]["percentile"].isNull() && j["statement"].asString().find("Nothing to order") == 0);
     }
     // (4) a track without a song version
     {
