@@ -10,6 +10,16 @@
 
 **Ledger scope**: Mine every stored redacted Round 5 attempt that carries MGL diagnostics (the records yielded by the R6-220 recorded-plan corpus loader, and only the sources its census lists, plus the two sources the scope names: the stored MG-624 refused plan stage and the refusal rows of the P1 pilot results) at 0 USD and with no provider call: per attempt the provider and recorded model id, stage, turn (first or repair), each diagnostic code with its R6-169 registry stage and grammar production, and whether the next turn removed it; output a per-code frequency table (first turn vs repair turn, per provider), a mapping of codes to productions and rule families, and the repair-turn removal rate per code; records without diagnostics are counted, not dropped; the tool reads only redacted fields and writes no MGL text into the report beyond the diagnostic line. Acceptance: `ctest --preset windows-msvc-release -R "^(governance\.r6_mgl_mine_diagnostics|governance\.r6_mgl_mine_diagnostics_redaction)"` passes. Predecessors MG-664, MG-735, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What happens when there are too few records for a code or provider? → A: Reported with n per cell; the table is observational and feeds the fix ranking only, never a rate claim on its own (FR-011).
+- Q: Why not scan the evidence tree directly? → A: One loader: the R6-220 corpus loader already enumerates and hashes every recorded source; this tool reads that list so counts agree with E13 and E58 (FR-001).
+- Q: How does this overlap with E13? → A: E13 counts refusal and repair rates overall; this counts per diagnostic code and maps codes to the grammar (FR-006).
+- Q: How are lint lines like `lint.range.role_gate | 33:1 | ...` handled? → A: Parsed into code and locator; free text is not stored (FR-003, FR-008).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Count the diagnostics recorded LLM plans actually hit (Priority: P1)
