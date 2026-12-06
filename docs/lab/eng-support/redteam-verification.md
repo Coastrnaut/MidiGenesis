@@ -53,3 +53,40 @@ label or definition needs an MG-874 (or MG-875) line.
 
 Result: MG-725 has 0 open blockers, 0 unverified fixed majors, 5 majors deferred to MG-874 with acceptable rulings.
 MG-725 can be recorded at the next gate from research's side.
+
+## MG-736 (2026-12-05)
+
+Table: specs/736-*/redteam-dispositions.md @ 2a19c109 (worktree agent-abcbf18bbc75a82b9, feat/mg-736-key-estimate).
+Cited commits 8c0359b1 (spec), d495888c (plan, research, data model, contract), 7d974140 (tasks), all ancestors of
+2a19c109. MG-736 is in its spec phase: research verified the spec text; the implementation is checked when it lands
+(the cited tests T006, T008, T009, T013, T015, T018, T019 must exist and pass at the merge commit).
+
+| finding | sev | engineering | research | commit checked | why |
+|---|---|---|---|---|---|
+| 2 | major | fixed | verified (spec) | 8c0359b1 | FR-002/003/009/016: `key` is the D7 key, `legacy_key`/`legacy_score` keep the argmax and are what the existing callers read; US1-3 is the augmented triad (key C major, tied [C, E, Ab major], legacy Ab major) |
+| 3 | major | fixed | verified (spec) | 8c0359b1 | FR-009/010: `key` null, score/runner_up/margin null on empty or flat input, not an error; FR-019: structure adherence `section.key_estimate` fails on a null key ("flat pitch-class distribution"), defined input unchanged |
+| 4 | major | fixed | verified (spec) | 8c0359b1 | FR-007 states the Bass-role rule, the no-op on the MG-725 .mid files, the null E52 ablation on .mid, and reference comparison at 1.0 with the input format; FR-018 repeats 1.0 for the oracle |
+| 1 | blocker | deferred (MG-876) | deferral accepted | 8c0359b1 | Lead decision B1: `as` not offered (FR-004), refused as an option (FR-010), FR-015 states the AS 2013 caveat for MG-876. E52 pre-run note research/paper ca53426c |
+| 5 | major | deferred (MG-876) | ruling (a) | 8c0359b1 | The hand values are Euclidean `as` only; with `as` out of scope there is nothing to test here. Pearson rotation is guarded by 12d, normalisation is not used by Pearson. MG-876 must add the 12a/12b/12d Euclidean values verbatim |
+
+Note on #6 (minor, fixed): the runner-up rule cites MG-728 RD8. The same rule and the 12b answer are in the research
+red-team finding 6 text, so the decision has a source other than RD8; see the exposure ruling below.
+
+## Exposure of MG-728's reading decisions (B5), ruling 2026-12-05
+
+Facts: MG-728 keeps its reading-decision table RD1-RD15 inside its spec.md (section "Reading decisions"). MG-753's spec
+agent saw the rows (disclosed, spec.md line 31). MG-736's spec agent read MG-728's spec.md at 695fa545 and cites RD8.
+MG-742's plan excludes the RD table explicitly and discloses no exposure.
+
+Ruling: the exposure matters for one measure only, and is handled by reporting, not by redoing the specs.
+- E51's falsifier and primary (precision and recall against construction labels) do not involve the reference, so
+  they are unaffected. Product-vs-reference kappa (E51) and estimator agreement with the reference (E52) are
+  descriptive; on points an RD settles, agreement is no longer independent evidence.
+- Required of MG-753 (and MG-736 for RD8, RD9, RD14): a decision table in the spec, one row per reading decision the
+  feature makes, with the frozen-text sentence (or red-team finding) it rests on and the matching RD number where one
+  exists. A decision with no frozen sentence and a matching RD is marked `rd-exposed`.
+- E51 and E52 report agreement with the reference split into candidate locations whose outcome depends on an
+  `rd-exposed` decision and the rest; any statement about independent agreement uses the rest only (pre-run note in
+  the paper v2 deviation log).
+- Prevention: later product-checker briefs read only MG-728's contracts/reference-cli.md and the FR text, never its
+  spec.md headings or full file.
