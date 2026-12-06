@@ -29,6 +29,19 @@ recorded LLM plans and the R6-004 songs go through compile, decompile, compile a
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is the MusicXML file re-imported? → A: No. No MusicXML reader exists on main and Round 6 adds none; the MusicXML
+  note F1 secondary is dropped as a logged pre-freeze deviation (RP-169 U1); the MusicXML export itself is still
+  exercised in every package export.
+- Q: Is a third-party reader part of the pass? → A: No. The two in-house methods are the registered analysis; a third-
+  party reader is an optional extension outside the pass (no download in Round 6).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; LLM evidence only from recorded data read through the R6-220 corpus loader, labelled with model
+  and date; the mock arm is a pipeline check only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export, re-import and compare the census (Priority: P1)
