@@ -35,3 +35,4 @@
   (Qt-free core, offline default) are not implementation details (CLAUDE.md). Internal function, class and file names
   are kept in plan.md.
 - Validation pass 1: all items pass; the error code ws.merge.semantic, the flag --accept-semantic and the checker rule ids are product-facing names.
+- Clarify (2026-12-06): the three prompt answers are recorded under Clarifications and applied in FR-002 (MG-742 checker only), FR-005..FR-008 (advisory hold, scripted approval) and FR-009 (offline); no further question; 16/16 -> 16/16.
