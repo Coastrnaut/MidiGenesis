@@ -1475,15 +1475,11 @@ int cmdCompose(Ctx& c, const Args& a) {
 // Plain-text form of the shared action's report (merge_action.h).
 void printStaged(std::ostream& o, const Json& r) {
     const Json& t = r["target"];
-    o << "target " << t["branch"].asString() << " at " << t["revision"].asString() << " (token " << t["token"].asString() << ")
-"
-      << "incoming " << r["incoming_revision"].asString() << ", common ancestor " << r["ancestor_revision"].asString() << "
-"
-      << r["taken"].size() << " change(s) taken, " << r["conflicts"].size() << " conflict(s)
-";
+    o << "target " << t["branch"].asString() << " at " << t["revision"].asString() << " (token " << t["token"].asString() << ")\n"
+      << "incoming " << r["incoming_revision"].asString() << ", common ancestor " << r["ancestor_revision"].asString() << "\n"
+      << r["taken"].size() << " change(s) taken, " << r["conflicts"].size() << " conflict(s)\n";
     for (const auto& cf : r["conflicts"].asArray())
-        o << "  conflict " << cf["kind"].asString() << " " << cf["identity"].asString() << ": " << cf["reason"].asString() << "
-";
+        o << "  conflict " << cf["kind"].asString() << " " << cf["identity"].asString() << ": " << cf["reason"].asString() << "\n";
 }
 
 bool isRevisionToken(const std::string& t) { return RevisionToken::parse(t).ok(); }
@@ -1547,8 +1543,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
             er["code"] = Json(act.error->code);
             er["message"] = Json(act.error->message);
             report["error"] = er;
-            c.out << report.dump(1) << "
-";
+            c.out << report.dump(1) << "\n";
             return exitCodeFor(act.error->code);
         }
         printStaged(c.out, report);
@@ -1556,21 +1551,17 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     }
     report["ok"] = Json(true);
     if (!apply) {
-        if (c.json) c.out << report.dump(1) << "
-";
+        if (c.json) c.out << report.dump(1) << "\n";
         else {
             printStaged(c.out, report);
-            c.out << "preview only; nothing was written. Apply with: --base " << report["target"]["token"].asString() << " --apply
-";
+            c.out << "preview only; nothing was written. Apply with: --base " << report["target"]["token"].asString() << " --apply\n";
         }
         return kExitOk;
     }
-    if (c.json) c.out << report.dump(1) << "
-";
+    if (c.json) c.out << report.dump(1) << "\n";
     else
         c.out << (promote ? "promoted candidate " : "merged ") << (promote ? report["candidate"]["revision"].asString() : a.get("from")) << " into "
-              << into << " as version #" << act.committed->sequence << " " << act.committed->revision.str() << "
-";
+              << into << " as version #" << act.committed->sequence << " " << act.committed->revision.str() << "\n";
     return kExitOk;
 }
 
