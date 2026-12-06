@@ -66,7 +66,7 @@ Contract: [contracts/keyword-theme.md](contracts/keyword-theme.md). Data model: 
 
 ## Known issues
 
-- None.
+- Analyze round 1 (2026-12-06): 0 critical, 0 high, 0 medium, 1 low (FR-007 Qt-free is structural, held by the configure-time mg_core link check and governance.qt_free_core); coverage 7/7 FR, 4/4 SC; no change needed.
 
 ## Complexity Tracking
 
