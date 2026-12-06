@@ -16,7 +16,7 @@ Boundary-aware output was produced only by these commands (2026-12-06, UTC, appr
   `cli.r6_engine_mode_flag` writes `boundary.mid` in the build tree and compares sha256 values.
 - About 07:25: one manual probe, `midigenesis_studio_core studio reproduce --mgl tests/r6/boundary_melody/songs/two_sections.mgl --seed 2 --engine-mode loud --json`.
   It reported SMF and track hashes only, and with the flag still unmapped it realised the default mode.
-- 07:55-08:16 and 08:55-08:50+: two full Release `ctest --preset agent-ninja-release` runs (at 34dde3310 and
+- about 07:55-08:16 and about 08:20-08:50: two full Release `ctest --preset agent-ninja-release` runs (at 34dde3310 and
   3abac8f0f). They run the three tests above, which never call seam metrics. The seam tests (`core.r6_seam_metrics`,
   `governance.r6_seam_contract_frozen`) run only on their own default-mode fixtures and the R6-004 songs; they never
   read boundary-aware output.
