@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Theory definitions version 2 label fixes (MG-882)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-882-809-theory-fixes-exp` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Amendment A1 to definitions version 2 (a new contracts file; the frozen version 2 file is not edited) fixes the
+reading of the last V6 sentence and records the B1/B2 relabels. The version 2 fixture generator
+(`validity.py theory write-v2`) applies an explicit table of constructed findings to the 21 passages, adds `A1` to
+their `changes`, and records the amendment sha256 in the manifest; `theory check-v2` verifies that sha256 (with a
+planted self-test). The reference test empties `KNOWN_LABEL_DEFECTS[2]`; the protocol gets a change-log row, B1/B2
+dispositions and a regenerated frozen-hash block. The pins manifest is refreshed.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I` (experiments pipeline; constitution and CLAUDE.md)
+**Primary Dependencies**: none
+**Storage**: JSON fixtures under tests/r6/theory/fixtures-v2 (rewritten only by `theory write-v2`); Markdown contracts
+**Testing**: CTest governance.r6_theory_definitions_v2, governance.r6_theory_reference(_selftest|_frozen),
+core.r6_theory_fixtures_v2_load (C++ loader, unchanged)
+**Target Platform**: Windows x64 developer machine and CI
+**Project Type**: fixture data + experiment-pipeline tooling + docs
+**Performance Goals**: each check under 60 s (TIMEOUT 300)
+**Constraints**: version 1 files and the version 2 definitions byte-identical; reference code unchanged; no product
+code; frozen theory C++ files untouched; no holdout access
+**Scale/Scope**: 21 label files, one manifest, about 60 lines in validity.py, one line block in the reference test,
+two Markdown files
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: no build change; Python only in scripts/experiments/ |
+| II Offline, deterministic core | pass: no network; generator output deterministic (sorted keys); mg_core untouched |
+| III Modular engines | pass: no engine touched |
+| IV Verified MIDI correctness | n/a (no MIDI written) |
+| V Test-first, evidence | pass: the check-v2 self-test plant is written with the check; dev must reach 0 exclusions |
+| VI Honest quality claims | pass: dev agreement stays "agreement between two implementations", not accuracy |
+| VII Provenance, privacy, license | pass: the amendment names its source rows; MIT unchanged |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/882-mg-882-theory-definitions-version-2-label-fixes-found-by/
+  spec.md plan.md research.md data-model.md quickstart.md contracts/amendment-a1.md checklists/ tasks.md
+docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md   # new (A1)
+docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md          # 12.2 row, 12.4 B1/B2, frozen hashes
+scripts/experiments/validity.py                                                    # LABEL_FIXES_A1, manifest, check-v2
+scripts/experiments/theory_reference/test_theory_reference.py                      # KNOWN_LABEL_DEFECTS[2] = {}
+tests/r6/theory/fixtures-v2/                                                       # regenerated (21 labels + manifest)
+tests/fixtures/pins-manifest.json                                                  # regenerated pins
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: existing files only plus the amendment document (owner rule: few readable Python files).
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Design notes
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- `LABEL_FIXES_A1 = {passage id: [(rule, voices, tick, severity, evidence), ...]}`; `relabelled()` applies it after
+  the C2 relabel: expected += constructed findings (definitions_sha256 = version 2), rule removed from
+  `expected_absent`, `changes` += `A1`. Findings are typed from V6/V8 and the note lists (B1/B2 rows), not imported
+  from the reference (the generator never imports the reference).
+- Manifest: `"amendments": {"A1": {"path": ..., "sha256": ...}}`; `v2_problems` reports
+  "amendment sha256 differs from the version 2 manifest: A1" and "amendment missing: A1"; self-test plants a changed
+  amendment byte.
+- Label `definitions_sha256` stays the version 2 sha256 (A1 changes no rule).
