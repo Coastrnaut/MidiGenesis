@@ -37,12 +37,12 @@ worked example exists, the published one), and every row they return holds the s
 1. **Given** paired differences, **When** the analysis asks for the Hodges-Lehmann shift and the matched-pairs
    rank-biserial, **Then** both rows carry the estimate, a percentile bootstrap interval, n units, n clusters, the
    zero count and the method, and the rank-biserial row's zero count equals the number of zero differences.
-2. **Given** two independent proportions, **Then** the risk difference row carries Newcombe's hybrid score interval
+2. **Given** two independent proportions, **When** the risk difference row is computed, **Then** the risk difference row carries Newcombe's hybrid score interval
    (1998 method 10), equal to the published Table II values of Newcombe 1998 for its four worked examples.
-3. **Given** paired binary outcomes, **Then** the paired risk difference carries Newcombe's paired score interval and
+3. **Given** paired binary outcomes, **When** the paired rows are computed, **Then** the paired risk difference carries Newcombe's paired score interval and
    the McNemar conditional odds ratio b/c carries an exact (Clopper-Pearson) interval.
-4. **Given** paired scores, **Then** Spearman rho and Kendall tau-b rows carry percentile bootstrap intervals.
-5. **Given** seeds nested in briefs, **Then** the ICC(1) row carries the between-brief and within-brief variance
+4. **Given** paired scores, **When** the correlation rows are computed, **Then** Spearman rho and Kendall tau-b rows carry percentile bootstrap intervals.
+5. **Given** seeds nested in briefs, **When** the ICC(1) row is computed, **Then** the ICC(1) row carries the between-brief and within-brief variance
    components, equal to the Shrout and Fleiss 1979 ICC(1,1) on their published six-target table (0.17).
 
 ---
@@ -61,7 +61,7 @@ case-level percentile interval of the same 80 values.
 
 1. **Given** the planted 8 x 10 table, **When** `cluster_bootstrap_ci` and `percentile_bootstrap_ci` run with the same
    seed, **Then** the clustered interval is strictly wider, and its row states n units 80 and n clusters 8.
-2. **Given** one unit per cluster, **Then** the clustered interval equals the case-level interval for the same seed
+2. **Given** one unit per cluster, **When** both intervals run with the same seed, **Then** the clustered interval equals the case-level interval for the same seed
    (the within-cluster draw of a one-unit cluster has one outcome).
 
 ---
@@ -81,7 +81,7 @@ every entry's `Methods (R6-127 ids)` field.
 
 1. **Given** a sample, **When** `bca_ci` runs, **Then** its row's method is `bca_ci (sensitivity only)` and
    bias-correction and acceleration are reported beside the interval.
-2. **Given** the frozen experiments file, **Then** no entry lists `bca_ci` or a Newcombe interval in its methods.
+2. **Given** the frozen experiments file, **When** its method fields are read, **Then** no entry lists `bca_ci` or a Newcombe interval in its methods.
 
 ### Edge Cases
 
@@ -119,8 +119,9 @@ every entry's `Methods (R6-127 ids)` field.
 
 ### Functional Requirements
 
-- **FR-001**: The package MUST give the Hodges-Lehmann shift for paired differences (median of the Walsh averages) and
-  for two independent samples (median of all pairwise differences).
+- **FR-001**: The package MUST give the Hodges-Lehmann shift for paired differences (median of the Walsh averages,
+  interval by percentile bootstrap over the pairs) and for two independent samples (median of all pairwise
+  differences, interval by percentile bootstrap that resamples each sample on its own).
 - **FR-002**: The matched-pairs rank-biserial row MUST carry the zero-difference count beside the value.
 - **FR-003**: The package MUST give the unpaired risk difference with Newcombe's hybrid score interval and the paired
   risk difference with Newcombe's paired score interval, both built on the package's Wilson limits.
@@ -135,7 +136,8 @@ every entry's `Methods (R6-127 ids)` field.
   applies the statistic to the flattened drawn units; percentiles use quantile7.
 - **FR-008**: `bca_ci` MUST be labelled sensitivity only; BCa and Newcombe ids MUST NOT be validated method ids of any
   entry.
-- **FR-009**: Defaults MUST be 10,000 resamples, seed 20261203, level 0.95.
+- **FR-009**: Defaults MUST be 10,000 resamples, seed 20261203, level 0.95; every interval is two-sided with equal
+  tails.
 - **FR-010**: Every effect row MUST state effect, estimate, interval, level, method, n units, n clusters and zeros.
 
 ### Key Entities
@@ -152,8 +154,8 @@ every entry's `Methods (R6-127 ids)` field.
   precision; every other effect matches an independent hand computation in the test (0 differences beyond 1e-9).
 - **SC-002**: The planted 8 x 10 clustered table gives a strictly wider clustered interval than the case-level one.
 - **SC-003**: 100% of rank-biserial rows carry the zero count; 100% of rows carry the eight fields.
-- **SC-004**: governance.r6_stats_effects passes and governance.r6_stats_parity still passes (bit-identical
-  intervals).
+- **SC-004**: governance.r6_stats_effects passes and writes `.autonomy/evidence/MG-710/effects-selftest.json`, and
+  governance.r6_stats_parity still passes (bit-identical intervals).
 
 ## Assumptions
 
