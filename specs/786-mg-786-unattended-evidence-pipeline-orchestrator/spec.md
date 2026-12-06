@@ -104,7 +104,8 @@ one of cost class `live-local` and checks that no process was started for them.
    the reason `cost_class_<class>: needs a new owner cap or LM Studio`, no process is started for it and its dependants
    are `blocked_by` it.
 2. **Given** a run in which every entry ran or was recorded, **When** the summary is read, **Then** every registered
-   entry has exactly one status (`reused`, `ran`, `not_run`, `failed` or `blocked_by`); none is missing.
+   entry has exactly one status (`reused`, `ran`, `not_run`, `failed`, `blocked_by` or `entry_hash_mismatch`); none is
+   missing.
 
 ---
 
@@ -159,13 +160,16 @@ manifest whose reuse key differs in one field.
   entries MUST still run; nothing is retried silently.
 - **FR-007**: Exit codes MUST be the R6-061 classes only: 0 (the command did its job; the verdict is in the summary's
   `outcome`: `complete`, `run_failed`, `entry_hash_mismatch` or `selfcheck_failed`), 2 usage, 3 io, 5 validation
-  (malformed registry). No new exit code.
+  (malformed registry). No new exit code. When several verdicts apply, `selfcheck_failed` (nothing runs) wins over
+  `entry_hash_mismatch`, which wins over `run_failed`, which wins over `complete`.
 - **FR-008**: The run id MUST be the driving commit's short hash plus a counter; no timestamp inside summary content
   that is compared (timestamps go to the run log only).
 - **FR-009**: `--only E-NN` MUST run one entry and its dependencies; `--jobs N` (at most 4) MAY run independent entries
   in parallel with output order fixed by entry id; sequential is the default.
 - **FR-010**: Every song an entry produces MUST stay kept by the runner under out/experiments/E-NN/<run>/songs with
   its index.csv; the pipeline summary MUST list each entry's songs folder and index sha256 (never the MIDI bytes).
+- **FR-012**: The plan, summary and run log MUST hold no credential, no home-directory path (paths relative to the
+  root) and no prompt or reply text; they record ids, statuses, exit codes and sha256 values only.
 - **FR-011**: The pipeline MUST be offline: zero outbound connections, 0 USD, no provider; mg_core is untouched and
   stays Qt-free.
 
