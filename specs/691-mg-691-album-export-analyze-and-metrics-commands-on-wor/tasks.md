@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add trailing `ws::StoreOpener storeOpener;` to `studio::Host` and declare `void addAlbumExportCommands(Registry& r);` in src/cli/studio_core.h
+- [ ] T002 Add trailing `ws::StoreOpener storeOpener;` to `studio::Host`, trailing `ws::WorkspaceStore* store = nullptr;` and `const Host* host = nullptr;` to `studio::Invocation` (set in `run()`; analyze finding U1) and declare `void addAlbumExportCommands(Registry& r);` in src/cli/studio_core.h
 - [ ] T003 Forward the MG-691 options in one block of `run()` in src/cli/studio_core.cpp: flags `all`, `apply`; values `seeds`, `mgl`, `file`, `title`, `keys`, `id`, `slot`, `reason`, `album-base` -> `album_base`, `album-revision` -> `album_revision`; `--mgl FILE` opens the song like `--spec` when neither `--project` nor `--input` is given, and `--mgl` with `--project`/`--input` is `studio.usage.song`
 - [ ] T004 Set `h.storeOpener = ws::sqliteStoreOpener();` in src/cli_ws/studio_host.cpp and call `addAlbumExportCommands(r)` from `addBuiltinCommands` in src/cli/studio_commands.cpp
 - [ ] T005 Create src/cli/studio_album_export.cpp with the revision addressing helper (`--revision` via `snapshotAt`, else head of `--branch`, both together `studio.usage.snapshot`), the export-manifest writer (`mg.studio.export_manifest/1`, sorted keys, no time, no path, files sorted by name) and the `--seeds` parser ("comma-separated whole numbers 1..18446744073709551615 without spaces, unique, 1 to 100 of them", else `studio.usage.seeds`)
