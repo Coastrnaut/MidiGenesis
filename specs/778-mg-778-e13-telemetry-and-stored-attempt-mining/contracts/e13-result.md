@@ -5,7 +5,7 @@ Run: `python -I scripts/experiments/run_experiment.py E13 [--dev-bin DIR | --bin
 result.json (runner schema) holds:
 
 - `outcome`: support | null | contrary | not_estimable
-- `reason` (null/contrary/not_estimable), `coverage` (not_estimable: [{source, path, present}] and the audit arm row)
+- `reason` (null/contrary/not_estimable), `coverage` (not_estimable: [{source_path, present}] per absent source and an {arm: audit_export, ran, detail} row)
 - `primary`: {metric, estimate (pooled cap-hit share over call records with a result), mde: "not_applicable: census
   of a frozen set (no interval, no p)", cap_stops, n_calls_with_result, by_provider_class: [{provider, class, calls,
   with_result, cap_stops, cap_share, refusals, malformed, usage_incomplete, stop_reasons{}, labels[], by_source{}}]}
