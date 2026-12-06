@@ -114,7 +114,8 @@ planted `not_run` count that differs between arms is reported.
   fresh run folder) and A' (A repeated in the same build tree); every arm reruns every registered offline entry (no
   committed result reused); entries of another cost class are `not_run` in every arm and compared as records.
 - **FR-003**: The comparison covers every content file of the bundles (a census); the primary metrics are content root
-  hash identity A vs B and the file-level identity rate A vs B; no test and no interval.
+  hash identity A vs B and the file-level identity rate A vs B (byte-identical content files divided by the union of
+  the two bundles' content paths; a file present in one bundle only counts as not identical); no test and no interval.
 - **FR-004**: Every mismatch MUST be listed with its path, the entry and stage that wrote it (from the lineage records)
   and the offset of the first differing byte; none is excluded.
 - **FR-005**: The volatile fields frozen in E26 (start and end UTC, durations, host name, absolute paths, process ids,
