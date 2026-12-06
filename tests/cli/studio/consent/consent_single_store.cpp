@@ -1,0 +1,411 @@
+// MG-896: one consent store for the studio CLI and the studio window (cli.r6_consent_single_store).
+//   r6_consent_single_store <mode> <provider fixtures dir> <scratch dir>
+// Modes: store (file rules), concurrent (parallel recorders, stale lock), path (location order), cross (CLI <-> window),
+// migrate (version 1 rows and legacy settings keys), narrow (no widening across songs or models), all (every mode).
+// Offline: in-process mock provider only, in-memory songs, a scratch store file; never the person's real store.
+// Prints "r6_consent_single_store: OK <mode>" on success.
+#include "mg_test_main.h"
+
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QSettings>
+#include <QString>
+
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/workspace/consent_store.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+#include "studio_core.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+#define CHECK_MSG(x, msg) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s [%s] (%s:%d)\n", #x, std::string(msg).c_str(), __FILE__, __LINE__); return 1; } } while (0)
+
+namespace fs = std::filesystem;
+using mg::Json;
+namespace st = mg::studio;
+namespace ws = mg::ws;
+
+namespace {
+
+struct Projects {
+    std::map<std::string, std::shared_ptr<ws::MemoryWorkspaceStore>> stores;
+};
+
+st::Host testHost(const std::shared_ptr<Projects>& projects) {
+    st::Host h;
+    h.program = "r6_consent_single_store";
+    h.openProject = [projects](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
+        auto& s = projects->stores[dir];
+        if (!s) {
+            s = std::make_shared<ws::MemoryWorkspaceStore>();
+            auto created = ws::WorkspaceService::create(*s, "consent check");
+            if (!created.ok()) return created.error();
+        }
+        st::ProjectAccess a;
+        a.store = s;
+        return a;
+    };
+    return h;
+}
+
+struct RunOut {
+    int code = -1;
+    std::string out, err;
+    Json env;
+    std::string errCode() const { return env["error"]["code"].asString(); }
+    const Json& result() const { return env["result"]; }
+};
+
+RunOut runStudio(std::vector<std::string> args, const st::Host& host) {
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    args.push_back("--json");
+    r.code = st::run(args, host, out, err, in);
+    r.out = out.str();
+    r.err = err.str();
+    if (auto j = Json::parse(r.out); j.ok()) r.env = j.value();
+    return r;
+}
+
+std::string describe(const RunOut& r) { return "exit " + std::to_string(r.code) + " " + r.out.substr(0, 600) + " " + r.err.substr(0, 300); }
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+void writeFile(const fs::path& p, const std::string& s) {
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+
+void setEnv(const char* name, const std::string& value) {
+#ifdef _WIN32
+    _putenv_s(name, value.c_str());
+#else
+    setenv(name, value.c_str(), 1);
+#endif
+}
+
+ws::UtcTime at(const char* text) { return ws::parseUtc(text).value(); }
+
+// The song the host serves for a project name.
+ws::WorkspaceService songOf(const std::shared_ptr<Projects>& projects, const std::string& name) {
+    return ws::WorkspaceService::open(*projects->stores.at(name)).take();
+}
+
+bool recorded(const RunOut& show, const std::string& scope) {
+    for (const auto& c : show.result()["consents"].asArray())
+        if (c["scope"].asString() == scope) return c["recorded"].asBool();
+    return false;
+}
+
+mg::qt::ConsentRequest request(const QString& model) {
+    mg::qt::ConsentRequest r;
+    r.providerName = "claude@api.anthropic.com";
+    r.destination = "https://api.anthropic.com:443";
+    r.model = model;
+    return r;
+}
+
+// A fresh scratch folder per mode; the CLI store comes from MIDIGENESIS_CONSENT_STORE (set here to a scratch file).
+fs::path freshDir(const fs::path& scratch, const std::string& mode) {
+    const fs::path d = scratch / mode;
+    std::error_code ec;
+    fs::remove_all(d, ec);
+    fs::create_directories(d);
+    return d;
+}
+
+// ---------------- store ----------------
+int modeStore(const fs::path&, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "store");
+    ws::ConsentStoreFile store(d / "consent-store.json");
+    CHECK(store.load().ok() && store.load().value().grants.empty());  // missing file: empty store, no grant
+    CHECK(store.recordProvider("p", "https://h:443", "m1", "studio", at("2026-12-06T10:00:00Z")).ok());
+    CHECK(store.recordProvider("a", "https://h:443", "m1", "studio", at("2026-12-06T10:00:01Z")).ok());
+    auto pg = store.providerGrants();
+    CHECK(pg.ok() && pg.value().size() == 2 && pg.value()[0].provider == "a");  // sorted
+    // Only data-model fields: no secret, prompt or path.
+    const Json file = Json::parse(readFile(store.path())).value();
+    CHECK(file["schema"].asString() == ws::kConsentStoreSchema);
+    for (const auto& g : file["grants"].asArray())
+        for (const auto& [k, v] : g.asObject())
+            CHECK_MSG(k == "kind" || k == "provider" || k == "destination" || k == "model" || k == "project" || k == "anchor" ||
+                          k == "scope" || k == "actor" || k == "recorded_at" || k == "source",
+                      k);
+    // A grant with an invalid field is ignored.
+    Json bad = file;
+    Json g = Json::object();
+    g["kind"] = "provider";
+    g["provider"] = "x";
+    g["destination"] = "https://x:443";
+    g["model"] = "m";
+    g["actor"] = "somebody";
+    g["recorded_at"] = "2026-12-06T10:00:00Z";
+    g["source"] = "recorded";
+    bad["grants"].push(g);
+    writeFile(store.path(), bad.dump());
+    CHECK(!store.findProvider("x", "https://x:443", "m").value().has_value());
+    // A damaged store: no grant, record refused, file untouched.
+    writeFile(store.path(), "{not json");
+    CHECK(!store.findProvider("p", "https://h:443", "m1").ok());
+    auto rec = store.recordProvider("q", "https://h:443", "m", "studio", at("2026-12-06T10:00:02Z"));
+    CHECK(!rec.ok() && rec.error().code == "ws.consent.store_damaged");
+    CHECK(readFile(store.path()) == "{not json");
+    writeFile(store.path(), R"({"schema":"mg.consent.store/0","grants":[],"imports":[]})");
+    CHECK(!store.providerGrants().ok());
+    std::printf("r6_consent_single_store: OK store\n");
+    return 0;
+}
+
+// ---------------- concurrent ----------------
+int modeConcurrent(const fs::path&, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "concurrent");
+    const fs::path path = d / "consent-store.json";
+    std::vector<std::thread> threads;
+    std::vector<int> failures(2, 0);
+    for (int t = 0; t < 2; ++t)
+        threads.emplace_back([&, t] {
+            ws::ConsentStoreFile store(path, ws::ConsentStoreOptions{std::chrono::milliseconds(20000)});
+            for (int i = 0; i < 20; ++i)
+                if (!store.recordProvider("p" + std::to_string(t), "https://h:443", "m" + std::to_string(i), "studio", ws::utcNow()).ok())
+                    ++failures[t];
+        });
+    for (auto& th : threads) th.join();
+    CHECK(failures[0] == 0 && failures[1] == 0);
+    ws::ConsentStoreFile store(path);
+    CHECK_MSG(store.providerGrants().value().size() == 40, std::to_string(store.providerGrants().value().size()));
+    // A busy lock: bounded wait, nothing written.
+    fs::path lock = path;
+    lock += ".lock";
+    writeFile(lock, "1\n");
+    ws::ConsentStoreFile quick(path, ws::ConsentStoreOptions{std::chrono::milliseconds(100)});
+    auto busy = quick.recordProvider("late", "https://h:443", "m", "studio", ws::utcNow());
+    CHECK(!busy.ok() && busy.error().code == "ws.consent.store_busy");
+    CHECK(quick.providerGrants().value().size() == 40);
+    // A stale lock (writer killed) is removed.
+    fs::last_write_time(lock, fs::file_time_type::clock::now() - std::chrono::minutes(5));
+    CHECK(quick.recordProvider("late", "https://h:443", "m", "studio", ws::utcNow()).ok());
+    CHECK(!fs::exists(lock));
+    std::printf("r6_consent_single_store: OK concurrent\n");
+    return 0;
+}
+
+// ---------------- path ----------------
+int modePath(const fs::path&, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "path");
+    const std::string env = (d / "env-store.json").generic_string();
+    setEnv(ws::kConsentStoreEnv, env);
+    CHECK(ws::resolveConsentStorePath() == mg::pathFromUtf8(env));
+    CHECK(ws::resolveConsentStorePath((d / "settings.ini").generic_string()) == d / ws::kConsentStoreFileName);
+    setEnv(ws::kConsentStoreEnv, "");
+    const fs::path def = ws::resolveConsentStorePath();
+    CHECK_MSG(def.filename() == ws::kConsentStoreFileName && def.parent_path().filename() == "MidiGenesis", mg::pathToUtf8(def));
+    std::printf("r6_consent_single_store: OK path\n");
+    return 0;
+}
+
+// ---------------- cross ----------------
+int modeCross(const fs::path&, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "cross");
+    const fs::path storePath = d / "consent-store.json";
+    setEnv(ws::kConsentStoreEnv, mg::pathToUtf8(storePath));
+    const QString settings = QString::fromStdWString((d / "settings.ini").wstring());  // its store is consent-store.json beside it
+    auto projects = std::make_shared<Projects>();
+    const st::Host host = testHost(projects);
+
+    // CLI -> window.
+    auto rec = runStudio({"studio", "consent", "record", "--project", "a", "--scope", "mock", "--i-agree"}, host);
+    CHECK_MSG(rec.code == 0, describe(rec));
+    auto song = songOf(projects, "a");
+    mg::qt::ConsentStore window(settings);
+    CHECK(window.storePath() == QString::fromStdWString(storePath.wstring()));
+    CHECK(window.songGrant(song, "mock"));
+    CHECK(!window.songGrant(song, "replay"));
+    // The song holds the anchor only, never a consent row.
+    CHECK(song.viewPreference(ws::kSongConsentScope, ws::kSongConsentAnchorKey).value().has_value());
+    CHECK(!song.viewPreference(ws::kSongConsentScope, "mock").value().has_value());
+
+    // Window -> CLI: a persistent grant is listed; a session grant is not.
+    window.grant(request("opus"), mg::qt::ConsentScope::Persistent);
+    window.grant(request("sonnet"), mg::qt::ConsentScope::Session);
+    auto show = runStudio({"studio", "consent", "show", "--project", "a"}, host);
+    CHECK_MSG(show.code == 0 && recorded(show, "mock") && !recorded(show, "replay"), describe(show));
+    const auto& pg = show.result()["provider_grants"].asArray();
+    CHECK_MSG(pg.size() == 1 && pg[0]["model"].asString() == "opus" && pg[0]["actor"].asString() == "studio", describe(show));
+    // A second window on the same store sees the persistent grant, not the session one.
+    mg::qt::ConsentStore other(settings);
+    CHECK(other.grantFor(request("opus")) == mg::qt::ConsentScope::Persistent);
+    CHECK(other.grantFor(request("sonnet")) == mg::qt::ConsentScope::None);
+    // Revoke in the window: gone for the CLI too.
+    other.revoke(request("opus"));
+    auto after = runStudio({"studio", "consent", "show", "--project", "a"}, host);
+    CHECK_MSG(after.result()["provider_grants"].asArray().empty(), describe(after));
+    // Dry run records nothing.
+    auto dry = runStudio({"studio", "consent", "record", "--project", "a", "--scope", "replay", "--i-agree", "--dry-run"}, host);
+    CHECK_MSG(dry.code == 0, describe(dry));
+    CHECK(!window.songGrant(song, "replay"));
+    std::printf("r6_consent_single_store: OK cross\n");
+    return 0;
+}
+
+// ---------------- migrate ----------------
+int modeMigrate(const fs::path&, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "migrate");
+    setEnv(ws::kConsentStoreEnv, mg::pathToUtf8(d / "consent-store.json"));
+    auto projects = std::make_shared<Projects>();
+    const st::Host host = testHost(projects);
+
+    // A version 1 replay row of an older build.
+    CHECK(runStudio({"studio", "consent", "show", "--project", "legacy"}, host).code == 0);  // creates the song
+    auto song = songOf(projects, "legacy");
+    Json row = Json::object();
+    row["format"] = ws::kLegacySongConsentFormat;
+    row["version"] = 1;
+    row["scope"] = "replay";
+    row["flag"] = "--i-agree";
+    row["actor"] = "cli";
+    row["recorded_at"] = "2026-12-01T08:00:00Z";
+    CHECK(song.setViewPreference(ws::kSongConsentScope, "replay", row.dump()).ok());
+    // A damaged mock row (no --i-agree) of the same song.
+    Json damaged = row;
+    damaged["scope"] = "mock";
+    damaged["flag"] = "--yes";
+    CHECK(song.setViewPreference(ws::kSongConsentScope, "mock", damaged.dump()).ok());
+
+    auto show = runStudio({"studio", "consent", "show", "--project", "legacy"}, host);
+    CHECK_MSG(show.code == 0 && recorded(show, "replay") && !recorded(show, "mock"), describe(show));
+    for (const auto& c : show.result()["consents"].asArray())
+        if (c["scope"].asString() == "replay") CHECK(c["recorded_at"].asString() == "2026-12-01T08:00:00Z" && c["actor"].asString() == "cli");
+    CHECK(song.viewPreference(ws::kSongConsentScope, "replay").value().has_value());  // the row stays
+    ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+    auto snap = store.load().value();
+    CHECK(snap.grants.size() == 1 && snap.grants[0].source == "imported" && snap.imports.size() == 1);
+    // Read again: imported once only.
+    CHECK(runStudio({"studio", "consent", "show", "--project", "legacy"}, host).code == 0);
+    CHECK(store.load().value().imports.size() == 1 && store.load().value().grants.size() == 1);
+    // Revoked (all): the row is not imported again.
+    CHECK(store.revokeAll().ok());
+    auto revoked = runStudio({"studio", "consent", "show", "--project", "legacy"}, host);
+    CHECK_MSG(!recorded(revoked, "replay"), describe(revoked));
+    // A planted song without consent rows stays without consent.
+    auto none = runStudio({"studio", "consent", "show", "--project", "planted"}, host);
+    CHECK_MSG(none.code == 0 && !recorded(none, "mock") && !recorded(none, "replay"), describe(none));
+    CHECK(!songOf(projects, "planted").viewPreference(ws::kSongConsentScope, ws::kSongConsentAnchorKey).value().has_value());
+
+    // Legacy settings key of the window: imported once (actor studio), key kept until revoke.
+    const fs::path ini = d / "window.ini";
+    const QString legacyValue = "claude@api.anthropic.com|https://api.anthropic.com:443|opus";
+    const QString legacyKey = "consent/" + QString::fromLatin1(QCryptographicHash::hash(legacyValue.toUtf8(), QCryptographicHash::Sha256).toHex().left(32));
+    {
+        QSettings s(QString::fromStdWString(ini.wstring()), QSettings::IniFormat);
+        s.setValue(legacyKey, legacyValue);
+        s.setValue("consent/0123456789abcdef0123456789abcdef", "damaged-without-parts");
+        s.sync();
+    }
+    {
+        mg::qt::ConsentStore window(QString::fromStdWString(ini.wstring()));
+        CHECK(window.grantFor(request("opus")) == mg::qt::ConsentScope::Persistent);
+        ws::ConsentStoreFile beside(d / ws::kConsentStoreFileName);
+        auto pg = beside.providerGrants().value();
+        CHECK(pg.size() == 1 && pg[0].source == "imported" && pg[0].actor == "studio");
+        QSettings s(QString::fromStdWString(ini.wstring()), QSettings::IniFormat);
+        CHECK(s.contains(legacyKey));
+        window.revoke(request("opus"));
+        QSettings s2(QString::fromStdWString(ini.wstring()), QSettings::IniFormat);
+        CHECK(!s2.contains(legacyKey));
+    }
+    {
+        // Put the legacy key back (an older build): the marker keeps the revoked grant revoked.
+        QSettings s(QString::fromStdWString(ini.wstring()), QSettings::IniFormat);
+        s.setValue(legacyKey, legacyValue);
+        s.sync();
+    }
+    mg::qt::ConsentStore again(QString::fromStdWString(ini.wstring()));
+    CHECK(again.grantFor(request("opus")) == mg::qt::ConsentScope::None);
+    std::printf("r6_consent_single_store: OK migrate\n");
+    return 0;
+}
+
+// ---------------- narrow ----------------
+int modeNarrow(const fs::path& fx, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "narrow");
+    setEnv(ws::kConsentStoreEnv, mg::pathToUtf8(d / "consent-store.json"));
+    auto projects = std::make_shared<Projects>();
+    const st::Host host = testHost(projects);
+    const std::string mock = "mock:" + (fx / "ok.mock.json").generic_string();
+    CHECK(runStudio({"studio", "consent", "record", "--project", "A", "--scope", "mock", "--i-agree"}, host).code == 0);
+    // Song B: another project.
+    auto b = runStudio({"studio", "provider", "send", "--project", "B", "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(b.code == 8 && b.errCode() == "studio.consent.required", describe(b));
+    // Song C carries A's project id (a pinned run minting it again) but no anchor: still no consent.
+    {
+        auto a = songOf(projects, "A");
+        ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+        auto snap = store.load().value();
+        CHECK(snap.grants.size() == 1 && snap.grants[0].project == a.info().id.str());
+        // Plant a grant for project C's id with a foreign anchor: C has no anchor, so it is not C's grant.
+        CHECK(runStudio({"studio", "consent", "show", "--project", "C"}, host).code == 0);
+        auto c = songOf(projects, "C");
+        CHECK(store.update([&](ws::ConsentSnapshot& s) {
+                       ws::ConsentGrant g = snap.grants[0];
+                       g.project = c.info().id.str();
+                       s.grants.push_back(g);
+                       return mg::okStatus();
+                   }).ok());
+    }
+    auto c = runStudio({"studio", "provider", "send", "--project", "C", "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(c.code == 8 && c.errCode() == "studio.consent.required", describe(c));
+    // A grant for model M does not cover M2.
+    const fs::path ini = d / "window.ini";
+    mg::qt::ConsentStore window(QString::fromStdWString(ini.wstring()));
+    window.grant(request("opus"), mg::qt::ConsentScope::Persistent);
+    CHECK(window.grantFor(request("opus")) == mg::qt::ConsentScope::Persistent);
+    CHECK(window.grantFor(request("opus-2")) == mg::qt::ConsentScope::None);
+    std::printf("r6_consent_single_store: OK narrow\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_consent_single_store, int argc, char** argv) {
+    if (argc != 4) {
+        std::fprintf(stderr, "usage: r6_consent_single_store store|concurrent|path|cross|migrate|narrow|all <fixtures> <scratch>\n");
+        return 2;
+    }
+    QCoreApplication app(argc, argv);
+    const std::string mode = argv[1];
+    const fs::path fx = mg::pathFromUtf8(argv[2]);
+    const fs::path scratch = mg::pathFromUtf8(argv[3]);
+    std::error_code ec;
+    fs::create_directories(scratch, ec);
+    using Fn = int (*)(const fs::path&, const fs::path&);
+    const std::vector<std::pair<std::string, Fn>> modes = {{"store", modeStore},     {"concurrent", modeConcurrent}, {"path", modePath},
+                                                           {"cross", modeCross},     {"migrate", modeMigrate},       {"narrow", modeNarrow}};
+    int rc = 0;
+    bool found = false;
+    for (const auto& [name, fn] : modes)
+        if (mode == "all" || mode == name) {
+            found = true;
+            if (fn(fx, scratch) != 0) rc = 1;
+        }
+    if (!found) return 2;
+    if (rc == 0 && mode == "all") std::printf("r6_consent_single_store: OK all\n");
+    return rc;
+}

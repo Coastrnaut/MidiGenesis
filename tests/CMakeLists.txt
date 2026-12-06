@@ -40,6 +40,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog/catalog.cmake")
 # MG-685 (R6-063): provider, consent and budget studio commands.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/consent.cmake")  # MG-896
 # MG-692 (R6-113): tool contract audit.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
 # MG-871: multi-key Claude key ring and announced key rollover.
@@ -196,6 +197,12 @@ mg_finalize_test_runners()
 get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
 if(_mg_all_tests)
     set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+    # MG-896: every test gets its own consent store file, so no test reads or writes the person's real store (and tests
+    # do not see each other's grants). Song grants are bound to a random per-song anchor, so repeated runs are independent.
+    foreach(_mg_t IN LISTS _mg_all_tests)
+        string(MAKE_C_IDENTIFIER "${_mg_t}" _mg_t_file)
+        set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_CONSENT_STORE=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}.json")
+    endforeach()
 endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
