@@ -67,13 +67,15 @@ CatalogInfo arcCatalog() {
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "arc", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["scored", "no_profile_chosen"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
-        "tracks": {"type": "array", "items": {"type": "object", "required": ["id", "measured"]}},
+        "tracks": {"type": "array", "items": {"type": "object", "required": ["id", "measured"],
+            "properties": {"id": {"type": "string"}, "measured": {"type": "boolean"}}}},
         "album_order_profile": {"type": "string"},
-        "arc": {"type": "object", "required": ["statement"], "properties": {"statement": {"type": "string"},
+        "arc": {"type": "object", "description": "percentile (number, null when no order was compared) besides the typed fields",
+            "required": ["statement"], "properties": {"statement": {"type": "string"},
             "profile": {"type": "string"}, "rule": {"type": "string"}, "observed_score": {"type": "integer", "minimum": 0},
             "orders": {"type": "integer", "minimum": 0}, "method": {"type": "string", "enum": ["exhaustive", "sampled"]},
             "seed": {"type": "integer", "minimum": 0}, "distribution": {"type": "object"},
-            "percentile": {"description": "number; null when no order was compared"}, "best_score": {"type": "integer", "minimum": 0},
+            "best_score": {"type": "integer", "minimum": 0},
             "worst_score": {"type": "integer", "minimum": 0}}},
         "note": {"type": "string"}}})js");
     c.outcomes = {"scored", "no_profile_chosen"};

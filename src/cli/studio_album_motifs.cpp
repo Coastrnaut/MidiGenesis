@@ -90,10 +90,10 @@ CatalogInfo motifMapCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
-    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "map", "note"], "properties": {
+    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "note"],
+        "description": "map: mg.album.motif_map/1, null when the bible declares no motif", "properties": {
         "outcome": {"type": "string", "enum": ["mapped", "no_motifs"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
-        "map": {"description": "mg.album.motif_map/1 (null when the bible declares no motif)"},
         "statement": {"type": "string"}, "note": {"type": "string"}}})js");
     c.outcomes = {"mapped", "no_motifs"};
     c.sideEffect = "read";

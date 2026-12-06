@@ -9054,6 +9054,7 @@ Output schema (`result`):
       "type": "string"
     },
     "arc": {
+      "description": "percentile (number, null when no order was compared) besides the typed fields",
       "properties": {
         "best_score": {
           "minimum": 0,
@@ -9076,9 +9077,6 @@ Output schema (`result`):
         "orders": {
           "minimum": 0,
           "type": "integer"
-        },
-        "percentile": {
-          "description": "number; null when no order was compared"
         },
         "profile": {
           "type": "string"
@@ -9176,12 +9174,10 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "map: mg.album.motif_map/1, null when the bible declares no motif",
   "properties": {
     "album": {
       "type": "object"
-    },
-    "map": {
-      "description": "mg.album.motif_map/1 (null when the bible declares no motif)"
     },
     "note": {
       "type": "string"
@@ -9207,7 +9203,6 @@ Output schema (`result`):
     "outcome",
     "album",
     "order",
-    "map",
     "note"
   ],
   "type": "object"
