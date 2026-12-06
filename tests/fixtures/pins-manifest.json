@@ -1823,6 +1823,52 @@
       "why": "MG-672: content hashes of the stored critique sources and census (input integrity)"
     },
     {
+      "path": "tests/r6/critique/validation_set/facts.json",
+      "class": "determinism",
+      "count": 25,
+      "values": [
+        "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
+        "1210644440be4e3db20555c996e19695ed45a8c5f99e2f4ec846bf4358632d7c",
+        "213138ee5f7ccbbe9523214120a155cf3ab411aec0d3b4cfbdc4525c5c5604dd",
+        "24325b55a0fda5667fd69016f5f7e36280b38707f8a6a2b1ae0bdd58b2c447b9",
+        "281ff337a79c3e454d77dae5874d3a0e6cc0f751d8fe14c006fc64b44fe56d58",
+        "293ba78f089bbb485a89df394a4ff18a9d972cc17b30a8303ef074385754bd2b",
+        "29a10d0a5b501a71e7edb5149538b7f7b47c200e068ddeda7433a792e0433b71",
+        "2b090ed8ca713c5204fbba00a7848577999eea8704bf30270ac130c3274bc617",
+        "35e6d69972e35843f9a9578bdabb868cf6e1f9bdfe1229a61b113d9afe90ed1c",
+        "4354d7b128953eb2ba1eb223fe2a939dea46862029a20395be8d22dc740b3a4b",
+        "52932e80033c708544701b7fe923cb9d97afe559a38ab8351ed574932a3b35a8",
+        "60f5c846feb70bb773c6e9f33958a9ab4dd5545d951de2d6b8fdfb38e3c8a8e6",
+        "6d76219dacec2267f370abe558fb3d4c4c659110206afe44e1e334e6d3b0cce0",
+        "6d8a3176d64c9b9bd5eceb0151ee45177f868c7099a3365d7ee93789f1a6fb28",
+        "82e30438c7ed18046600a5b4897daf5c123929ec7ccc638274415f2b1b6d092a",
+        "8f64ce93b42bedc865e3719aa9b82abca7b99d289fa89e94ca66018d07f1d31c",
+        "959dc91b6e9d148a0da565587237702e1b106dd1becda5c77525bc31facc1658",
+        "99ee495d8302e4672ef137b4d205cbe05f44be8a2669378c41ec693b6c8c58a3",
+        "a63cb8c72b35ec9e80ffb493c45517bd06d471eccadac43b4fa19f31e5b6b18a",
+        "adac89f8ffe74bfd0364791a259795d62d55b84a839ecded18f66f686eb35fab",
+        "d6de63b72c3b85488e5df991aa7d33601d3f488279bb1fa1fb292abf97bfa8e7",
+        "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+        "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+        "f5d17e4cfcbadd490886b171fec3de736b39f06c53555ac63c290c6746387d35",
+        "fca3ce8ab45f7b83444dd414b4432ae19161dc172b27d0f86a7f23270653bb1e"
+      ],
+      "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
+    },
+    {
+      "path": "tests/r6/critique/validation_set/manifest.json",
+      "class": "determinism",
+      "count": 5,
+      "values": [
+        "27c515a9c6a251f7b1afb280f46046471b100e5bcfa129cc631a7e4cc7fbc388",
+        "a9ad89fa47b28055500bf92433fc69cc3e1248426d20c546dede079343ad56e0",
+        "b2d82facff252cb7e435f333e3499c0e81d81052aeefdc4fd635c720a4a596a6",
+        "b3c334dee15c4555de514c7da1d8eb84d0168c2e42bf264a636c8b56590ee3c8",
+        "f98c9c51fc02e9b2467174569090b59138e7d97c6c50b48c54f1010d1cbbef5d"
+      ],
+      "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
+    },
+    {
       "path": "tests/r6/faults/answer-key.json",
       "class": "determinism",
       "count": 214,
