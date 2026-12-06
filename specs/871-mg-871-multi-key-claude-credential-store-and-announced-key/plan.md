@@ -91,7 +91,7 @@ mg_qtsupport. No new CMake target; the new core sources are picked up by the exi
    after the active one (wrapping once) that covers worst → Rollover reason `key_cap_reached`; none → Stop
    `all_keys_exhausted`. CreditExhausted: mark active exhausted, next usable key (any remaining cap) → Rollover
    `credit_exhausted`, none → Stop `all_keys_exhausted`. Every other failure kind maps to no trigger.
-3. **KeyRingSession** (thread-safe, mutex): ledger + `persist` (Status(ledger)), `journal` sink, `notices` sink,
+3. **KeyRingSession** (thread-safe, mutex; `removeKey(label, KeyVault&)` deletes the credential, then marks the key removed): ledger + `persist` (Status(ledger)), `journal` sink, `notices` sink,
    `vaultHas(label)` (skip keys whose credential is missing, with a notice). `reserve`, `settle`, `rollover` each
    persist before returning; a persist failure refuses the send (`keyring.ledger_write`, spend limit kind, nothing sent).
 4. **KeyRolloverProvider** (ModelProvider decorator): send(req): worst = preflightEstimate(req, prices, model).cost in
@@ -138,6 +138,11 @@ revision) and `redaction-scan.json` (written by governance.r6_multikey_redaction
 - The ledger file location is chosen by the host; it is never inside a workspace or archive.
 
 ## Known issues
+
+- Terminology: the spec's "request journal" entry for a rollover is the workspace event `provider.key_rollover` in the
+  same event log as the MG-340 request journal (analyze I1).
+- A cancelled request is always treated as uncertain (worst case stays charged), as a cancel before dispatch cannot be
+  told apart from one after it at this layer (analyze A1, conservative).
 
 - Concurrent processes on one ledger file are not locked (single-user desktop assumption); MG-872 documents it.
 - Cap enforcement is estimate-based (person's prices), not provider billing.

@@ -25,7 +25,7 @@
 
 **Independent test**: core.r6_multikey_caps
 
-- [ ] T008 [US2] Write mode `caps` of tests/r6/multikey/multikey_check.cpp: default cap 200 USD; cap above default refused without override; cap <= 0 refused; sixth key and duplicate label refused; combined cap stop with offline notice and spend <= 491.711733 USD; all keys exhausted stop; save/load round trip equal; damaged file refused; removed key spend still counts; removing the active key -> next key with a `key_removed` record; ledger write failure -> nothing sent
+- [ ] T008 [US2] Write mode `caps` of tests/r6/multikey/multikey_check.cpp: default cap 200 USD; cap above default refused without override; cap <= 0 refused; sixth key and duplicate label refused; combined cap stop with offline notice and spend <= 491.711733 USD; all keys exhausted stop; save/load round trip equal; damaged file refused; removed key spend still counts; removing the active key -> next key with a `key_removed` record; `KeyRingSession::removeKey(label, KeyVault&)` deletes the credential first and keeps the spend (fake in-memory vault); ledger write failure -> nothing sent
 - [ ] T009 [US2] Complete cap and stop handling in src/ai/key_ring.cpp until mode `caps` passes
 
 ## Phase 5: User Story 3 - No automatic resend (P1)
