@@ -47,7 +47,7 @@ an independent reader written in the test.
    index are found and returned; each render's size and SHA-256 equal the archive manifest.
 4. **Given** an export with renders turned off, **When** the archive is inspected, **Then** it holds no render entries
    and is otherwise the archive the previous build wrote (old archives without renders still open).
-5. **Given** an archive whose render entry was altered after export, **When** it is inspected, **Then** inspection
+5. **Given** an archive whose render entry was altered and repacked after export (sizes and checksums of the container consistent), **When** it is inspected, **Then** inspection
    fails with `ws.archive.hash` and nothing is accepted.
 6. **Given** an archive that holds a render entry with a name outside the render rules, or a render entry not listed in
    its manifest, **When** it is inspected, **Then** inspection fails with `ws.archive.entries`.
@@ -76,8 +76,8 @@ archive written before it.
    only), **Then** the imported head score re-rendered by the current build gives MIDI and note-list bytes equal to the
    archived renders. In a core-only build (no project store) scenarios 1, 2 and 4 run and scenario 3 is skipped and
    says so in the test output.
-4. **Given** a copy of the fixture with one render byte changed, **When** it is opened, **Then** the test fails with
-   `ws.archive.hash` (a detectable failure, never a silent pass).
+4. **Given** a copy of the fixture with one render byte changed in place, **When** it is opened, **Then** the open fails with
+   `ws.archive.crc` (the container checksum) or `ws.archive.hash` (a detectable failure, never a silent pass).
 
 ### Edge Cases
 

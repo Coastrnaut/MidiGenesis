@@ -86,7 +86,7 @@ src/workspace/archive.cpp, archive_container.cpp, archive_import.cpp, archive_re
 tests/core/r6_archive/ (r6_archive_checks.h, r6_archive_check.cpp, r6_archive_sqlite_check.cpp, README.md)
 tests/core/CMakeLists.txt (registration)
 tests/fixtures/r6/archive/ (v1-main-01.mgarchive, expected.json, README.md)
-specs/353-mg-353-portable-archive/contracts/archive.md (render entries note)
+(the MG-353 contract is not edited; contracts/archive-renders.md of this feature extends it)
 ```
 
 **Structure Decision**: renders are built in a new archive_renders.cpp (not inside archive.cpp) so the note-list and

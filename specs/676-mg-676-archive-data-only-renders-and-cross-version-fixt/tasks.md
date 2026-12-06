@@ -35,7 +35,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T013 Update specs/353-mg-353-portable-archive/contracts/archive.md with the render entries note and tests/core/r6_archive/README.md
+- [ ] T013 Write tests/core/r6_archive/README.md (the MG-353 contract stays unchanged: a gated feature's spec is never edited; the render entries are specified in this feature's contracts/archive-renders.md)
 - [ ] T014 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_archive_data_only|core\.r6_archive_cross_version)$"` reports 2; run the named tests
 - [ ] T015 Write the evidence under .autonomy/evidence/MG-676/ (command, exit code, log sha256, revision); checklists 0 unchecked
 
