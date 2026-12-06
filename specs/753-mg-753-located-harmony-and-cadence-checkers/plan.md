@@ -211,6 +211,13 @@ summary and the checklist count.
 
 - The realised mode with the `notes_only` key may estimate a different key on short minor-mode passages; those
   passages are reported, not counted as passes or failures (spec US1 scenario 7). (Recorded at plan time.)
+- Analyze round 1 (2026-12-05): 1 HIGH (realised `unknown_chord` untested) and 4 MEDIUM (realised edge cases, dev
+  determinism, privacy scan, modes self-test) fixed in tasks.md T009, T015, T024. Round 2: 0 CRITICAL, 0 HIGH.
+- LOW (open): the chord-map side of the tick-0 edge case (`unknown_chord`) has no dedicated test step; it follows from
+  the same span lookup tested by T009 (e).
+- LOW (open): the 50 ms per-song timing goal is informational and logged only (T024), not a gate.
+- LOW (open): the realised mode's voices come from the declared order or mean pitch; product songs with crossing
+  parts may name another track as the highest voice (recorded by `voice_order`; A3 reversible).
 
 ## Project Structure
 
