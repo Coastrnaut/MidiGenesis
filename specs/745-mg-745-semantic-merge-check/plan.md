@@ -115,6 +115,10 @@ and the first keys); accepted -> `DocumentBridge::merge(..., scope)` with scope 
 
 ## Known issues
 
+- Analyze pass 1 (2026-12-06): 0 CRITICAL, 0 HIGH; MEDIUM: the studio CLI exit 7 / `--accept-semantic` path (US2
+  scenario 4) has no named automated test; T010 runs the quickstart commands and logs exit codes in the evidence, and the
+  action path is covered by T007. LOW: FR-009 relies on the existing Qt-free guards (configure link check,
+  `governance.qt_free_core`).
 - Parallels come from the sonority-rank reading of the metric checker, which pairs pitch ranks, not declared parts:
   a crossing pair can be reported as both a collision and a parallel (both are listed).
 
