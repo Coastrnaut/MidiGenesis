@@ -217,6 +217,11 @@
       "why": "MG-648: project header contentSha256 of the planted fixture body (input file integrity)"
     },
     {
+      "glob": "tests/fixtures/r6/archive/expected.json",
+      "class": "determinism",
+      "why": "MG-676: cross-version archive fixture (archive, song, render MIDI and note-list SHA-256 of v1-main-01.mgarchive written once); a format change adds a v2 fixture with a reason, never an in-place change"
+    },
+    {
       "glob": "tests/ledger_cpp/expected/*/*.txt",
       "class": "behaviour",
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)",
