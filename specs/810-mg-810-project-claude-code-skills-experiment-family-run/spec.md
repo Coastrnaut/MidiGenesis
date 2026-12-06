@@ -118,9 +118,9 @@ covered through the sha256 list in its skill's SKILL.md.
   one runbook.
 - **FR-007**: `governance.r6_operator_skills_lint` MUST check frontmatter, the families sha256 table and, with a built
   studio host, that a recorded transcript header lists the r6-* skills with their on-disk sha256.
-- **FR-009**: The skills MUST link the cookbook for background only and MUST NOT ask the agent to judge a result.
 - **FR-008**: Offline only: the skills use only offline, `mock` or `replay` providers, record no consent, raise no
   budget and need no network; 0 USD. No product code change.
+- **FR-009**: The skills MUST link the cookbook for background only and MUST NOT ask the agent to judge a result.
 
 ### Key Entities
 

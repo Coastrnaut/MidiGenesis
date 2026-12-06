@@ -82,8 +82,8 @@ record.
 
 | Kind | Name | Status | Source |
 |---|---|---|---|
-| op.py verb | new-experiment | planned: MG-752 | op-cli.md |
-| op.py verb | freeze | planned: MG-752 | op-cli.md |
+| op.py verb | new-experiment | exists | op-cli.md (MG-752) |
+| op.py verb | freeze | exists | op-cli.md (MG-752) |
 | op.py verb | plan | exists | op-cli.md |
 | op.py verb | run | exists | op-cli.md |
 | op.py verb | verify | exists | op-cli.md (`--chain` from MG-737) |
@@ -92,7 +92,7 @@ record.
 | studio command | info | exists | R6-062 catalog |
 | studio command | provider select | exists | R6-062 catalog |
 | studio command | replay | exists | R6-062 catalog |
-| skill | r6-new-experiment | planned: MG-752 | .claude/skills/ |
+| skill | r6-new-experiment | exists | .claude/skills/ (MG-752) |
 | skill | r6-plan-experiment | planned: MG-810 | .claude/skills/ |
 | skill | r6-run-experiment | planned: MG-810 | .claude/skills/ |
 | skill | r6-replay-verify | planned: MG-810 | .claude/skills/ |
