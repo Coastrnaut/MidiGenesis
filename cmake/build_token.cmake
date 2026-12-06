@@ -24,6 +24,14 @@
 # whose text starts a bare .cmd or .bat file with `start` (no `cmd /c` between them). Commands without `start`, and
 # `start` of a program such as cmake or ctest, run unchanged.
 #
+# Orphans (chore C6): CMake starts the command in a job object that lets grandchildren break away, so when `timeout` or
+# a stopped agent killed this wrapper, a ctest or cmake started through `cmd /c start /b` kept running and collided with
+# the next run. On Windows the wrapper therefore runs the command through mg_job_run (tools/job_run), which keeps the
+# whole tree in a kill-on-close job: killing the wrapper (or any process above it) ends the tree. The runner is taken
+# from -DJOB_RUNNER=<exe>, else MG_JOB_RUNNER, else build/windows-msvc-ninja/Release or build/windows-msvc/Release of
+# this checkout and then of the main checkout; it runs from a copy <TOKEN_DIR>/job-run-<token>.exe. -DJOB_RUNNER=OFF,
+# or no runner built yet, runs the command directly as before (with a status line).
+#
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
 #
@@ -118,7 +126,46 @@ while(TRUE)
 endwhile()
 
 message(STATUS "build_token: token ${_token}/${SLOTS} taken")
-execute_process(COMMAND ${_args} RESULT_VARIABLE _rc)
+
+# Chore C6: run the command under mg_job_run (see the header) from a per-token copy, so a build that relinks the
+# runner never finds it in use. No runner found or the copy failed: the command runs directly, as before.
+set(_run ${_args})
+if(CMAKE_HOST_WIN32 AND NOT JOB_RUNNER STREQUAL "OFF")
+    set(_runner "${JOB_RUNNER}")
+    if(_runner STREQUAL "")
+        set(_runner "$ENV{MG_JOB_RUNNER}")
+    endif()
+    if(_runner STREQUAL "")
+        get_filename_component(_src "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+        set(_roots "${_src}")
+        execute_process(COMMAND git -C "${_src}" rev-parse --path-format=absolute --git-common-dir
+                        OUTPUT_VARIABLE _common OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _grc ERROR_QUIET)
+        if(_grc EQUAL 0 AND NOT _common STREQUAL "")
+            get_filename_component(_mainroot "${_common}/.." ABSOLUTE)
+            list(APPEND _roots "${_mainroot}")
+        endif()
+        foreach(_root IN LISTS _roots)
+            foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
+                if(_runner STREQUAL "" AND EXISTS "${_root}/build/${_tree}/mg_job_run.exe")
+                    set(_runner "${_root}/build/${_tree}/mg_job_run.exe")
+                endif()
+            endforeach()
+        endforeach()
+    endif()
+    if(NOT _runner STREQUAL "" AND EXISTS "${_runner}")
+        set(_copy "${TOKEN_DIR}/job-run-${_token}.exe")
+        file(COPY_FILE "${_runner}" "${_copy}" ONLY_IF_DIFFERENT RESULT _crc)
+        if(_crc STREQUAL "0")
+            set(_run "${_copy}" ${_args})
+        else()
+            message(STATUS "build_token: could not copy the job runner (${_crc}); running without it")
+        endif()
+    else()
+        message(STATUS "build_token: no mg_job_run found (build it, or set JOB_RUNNER); a kill may leave orphans")
+    endif()
+endif()
+
+execute_process(COMMAND ${_run} RESULT_VARIABLE _rc)
 message(STATUS "build_token: token ${_token}/${SLOTS} released (exit ${_rc})")
 if(NOT _rc MATCHES "^[0-9]+$")
     message(STATUS "build_token: command did not run: ${_rc}")
