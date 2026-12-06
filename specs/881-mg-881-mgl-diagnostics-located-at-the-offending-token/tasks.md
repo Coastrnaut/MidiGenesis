@@ -30,7 +30,7 @@
 ## Phase 5: Polish
 
 - [x] T010 Pins-manifest check for locator-baseline.json (`cmake -DREASON=... -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree: 0 changed, the file is not a pinned class); results recorded in plan.md Known issues
-- [ ] T011 Full Release ctest at the group end (shared with the other features of the branch)
+- [x] T011 Full Release ctest at the group end (shared with the other features of the branch) (1574/1574 after merging main bf0bdf189)
 
 ## Dependencies
 

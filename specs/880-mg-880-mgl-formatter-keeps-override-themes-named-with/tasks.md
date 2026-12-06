@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Run the MGL suites (`^(mgl\.|cli\.mgl_|core\.r6_mgl_)`) to show the formatter goldens are byte-identical; full Release ctest at the group end
+- [x] T007 Run the MGL suites (`^(mgl\.|cli\.mgl_|core\.r6_mgl_)`) to show the formatter goldens are byte-identical; full Release ctest at the group end
 
 ## Dependencies
 
