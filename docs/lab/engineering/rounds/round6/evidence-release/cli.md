@@ -347,11 +347,11 @@ the studio's export of one revision (--format mid|musicxml|mgproj|archive|packag
 
 ### studio analyze
 
-registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE); diagnostic, not quality
+registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `interpretation`, `report`, `schema`, `scope`, `seeds`, `source`, `unknown_count`
+- Answer fields: `composite`, `interpretation`, `report`, `schema`, `scope`, `seeds`, `source`, `unknown_count`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio metrics

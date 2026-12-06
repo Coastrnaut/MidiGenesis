@@ -232,6 +232,16 @@
       "why": "MG-653: pre-feature drum engine fingerprints at the default energy 0.7 (fixed song, seed 7); must stay byte-exact"
     },
     {
+      "glob": "tests/core_standalone/r6_energy_velocity_monotone_check.cpp",
+      "class": "determinism",
+      "why": "MG-894: composition hashes of the hand-built energy grid with no ENERGY, ENERGY 0.5 and ENERGY 0.5 TO 0.8, taken from the build before MG-894; must stay byte-exact"
+    },
+    {
+      "glob": "tests/cli/studio/album_export/r6_studio_analyze_composite.cmake",
+      "class": "determinism",
+      "why": "MG-895: studio analyze report bytes (baseline and --all) and legacy midigenesis analyze output, taken from the build before MG-895; must stay byte-exact without --composite"
+    },
+    {
       "glob": "tests/core_standalone/r6_tension_realised_check.cpp",
       "class": "determinism",
       "why": "MG-673: pre-feature MIDI hashes of the 24 R6-004 songs with TENSION/CADENCE removed (seed 1); songs without these fields must stay byte-exact"

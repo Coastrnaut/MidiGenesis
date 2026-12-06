@@ -4237,7 +4237,7 @@ Output schema (`result`):
 
 ## studio analyze
 
-registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE); diagnostic, not quality
+registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -4248,6 +4248,7 @@ Examples:
 
 - `studio analyze --all --input {song} --json` -> exit 0: every registered metric of the head (diagnostic, not quality; unknown values null)
 - `studio analyze --all --input {song} --seeds 1,2 --json` -> exit 0: seed statistics of every metric over seeds 1 and 2 of the attached plan
+- `studio analyze --composite --input {song} --json` -> exit 0: the baseline report plus the MG-086 composite of the head (explained estimate, not a judgement of quality)
 - `studio analyze --input {song} --seeds 0 --json` -> exit 2: seed 0 is a usage error
 
 Parameter schema:
@@ -4265,6 +4266,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "composite": {
+      "description": "add the MG-086 composite, as legacy midigenesis analyze (explained estimate, not a judgement of quality)",
+      "type": "boolean"
     },
     "mgl": {
       "description": "an MGL plan outside any workspace (opens like --input)",
@@ -4284,6 +4289,12 @@ Parameter schema:
       "minLength": 1,
       "pattern": "^[0-9]+(,[0-9]+)*$",
       "type": "string"
+    },
+    "weights": {
+      "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -4295,6 +4306,67 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "composite": {
+      "description": "with --composite: the MG-086 composite, equal to legacy midigenesis analyze",
+      "properties": {
+        "basis": {
+          "enum": [
+            "authored",
+            "derived",
+            "neutral"
+          ],
+          "type": "string"
+        },
+        "coverage": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "excluded": {
+          "description": "unknown metrics left out, never scored as 0",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "interpretation": {
+          "enum": [
+            "explained estimate, not a judgement of quality"
+          ],
+          "type": "string"
+        },
+        "note": {
+          "description": "why the default profile was used (legacy profileNote)",
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "source": {
+          "enum": [
+            "explicit",
+            "project",
+            "default"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "score",
+        "coverage",
+        "basis",
+        "source",
+        "excluded",
+        "interpretation"
+      ],
+      "type": "object"
+    },
     "interpretation": {
       "enum": [
         "diagnostic, not quality"
@@ -4407,6 +4479,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "composite": {
+      "description": "add the MG-086 composite, as legacy midigenesis analyze (explained estimate, not a judgement of quality)",
+      "type": "boolean"
+    },
     "mgl": {
       "description": "an MGL plan outside any workspace (opens like --input)",
       "maxLength": 4096,
@@ -4424,6 +4500,12 @@ Parameter schema:
       "maxLength": 2200,
       "minLength": 1,
       "pattern": "^[0-9]+(,[0-9]+)*$",
+      "type": "string"
+    },
+    "weights": {
+      "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)",
+      "maxLength": 64,
+      "minLength": 1,
       "type": "string"
     }
   },
