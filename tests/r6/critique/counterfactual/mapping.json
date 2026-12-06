@@ -1,0 +1,17 @@
+{
+  "schema": "midigenesis.r6.critique_fault_mapping.v1",
+  "fault_list_version": 1,
+  "classes": [
+    {"class": "register_collision", "metrics": ["arrangement.register_collisions", "texture.register_occupancy", "harmony.dissonance_rate"], "guard_facts": ["register_overlap"]},
+    {"class": "off_key_notes", "metrics": ["harmony.scale_alignment", "harmony.chord_tone_ratio", "harmony.dissonance_rate", "harmony.chromaticism"], "guard_facts": ["strong_beat_chord_tones"]},
+    {"class": "leap_insertion", "metrics": ["melody.stepwise_ratio", "melody.leap_recovery", "interval.gap_fill", "interval.leap_ratio", "interval.mean_abs"], "guard_facts": ["stepwise_share"]},
+    {"class": "density_spike", "metrics": ["rhythm.density_consistency", "texture.density_arc", "rhythm.ioi_median", "rhythm.accent_alignment"], "guard_facts": []},
+    {"class": "flattened_velocity", "metrics": ["expression.velocity_range", "expression.velocity_arc", "expression.dynamic_arc_fit", "rhythm.accent_alignment"], "guard_facts": []},
+    {"class": "bass_non_chord_tones", "metrics": ["harmony.chord_tone_ratio", "harmony.dissonance_rate", "harmony.chord_tone_duration"], "guard_facts": ["strong_beat_chord_tones"]}
+  ],
+  "guard_bands": [
+    {"fact": "stepwise_share", "min": 0.30, "max": 0.90},
+    {"fact": "strong_beat_chord_tones", "min": 0.5},
+    {"fact": "register_overlap", "max": 0.5}
+  ]
+}

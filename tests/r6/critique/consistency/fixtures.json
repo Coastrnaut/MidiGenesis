@@ -1,0 +1,41 @@
+{
+  "schema": "midigenesis.r6.critique_consistency_fixtures.v1",
+  "note": "Constructed by hand (MG-749). A slice key is (metric, kind, bar, bars, track). Unchanged = key in both lists, known in both, |value_a - value_b| <= 0.005. Flip = unchanged and flagged_a != flagged_b.",
+  "cases": [
+    {"id": "identical", "a": [
+        {"metric": "m.x", "kind": "bar", "bar": 1, "bars": 1, "track": -1, "known": true, "value": 0.40, "flagged": false},
+        {"metric": "m.x", "kind": "bar", "bar": 2, "bars": 1, "track": -1, "known": true, "value": 0.90, "flagged": true}],
+     "b": [
+        {"metric": "m.x", "kind": "bar", "bar": 1, "bars": 1, "track": -1, "known": true, "value": 0.40, "flagged": false},
+        {"metric": "m.x", "kind": "bar", "bar": 2, "bars": 1, "track": -1, "known": true, "value": 0.90, "flagged": true}],
+     "expected": {"unchanged": 2, "flips": 0}},
+    {"id": "median-shift", "a": [
+        {"metric": "m.x", "kind": "bar", "bar": 1, "bars": 1, "track": -1, "known": true, "value": 1.00, "flagged": false},
+        {"metric": "m.x", "kind": "bar", "bar": 2, "bars": 1, "track": -1, "known": true, "value": 1.00, "flagged": false},
+        {"metric": "m.x", "kind": "bar", "bar": 3, "bars": 1, "track": -1, "known": true, "value": 0.90, "flagged": false}],
+     "b": [
+        {"metric": "m.x", "kind": "bar", "bar": 1, "bars": 1, "track": -1, "known": true, "value": 0.20, "flagged": true},
+        {"metric": "m.x", "kind": "bar", "bar": 2, "bars": 1, "track": -1, "known": true, "value": 0.20, "flagged": true},
+        {"metric": "m.x", "kind": "bar", "bar": 3, "bars": 1, "track": -1, "known": true, "value": 0.90, "flagged": true}],
+     "expected": {"unchanged": 1, "flips": 1}},
+    {"id": "within-precision", "a": [
+        {"metric": "m.y", "kind": "track", "bar": 1, "bars": 16, "track": 2, "known": true, "value": 0.500, "flagged": true}],
+     "b": [
+        {"metric": "m.y", "kind": "track", "bar": 1, "bars": 16, "track": 2, "known": true, "value": 0.504, "flagged": false}],
+     "expected": {"unchanged": 1, "flips": 1}},
+    {"id": "beyond-precision", "a": [
+        {"metric": "m.y", "kind": "track", "bar": 1, "bars": 16, "track": 2, "known": true, "value": 0.500, "flagged": true}],
+     "b": [
+        {"metric": "m.y", "kind": "track", "bar": 1, "bars": 16, "track": 2, "known": true, "value": 0.520, "flagged": false}],
+     "expected": {"unchanged": 0, "flips": 0}},
+    {"id": "unknown-and-missing", "a": [
+        {"metric": "m.z", "kind": "phrase", "bar": 1, "bars": 4, "track": -1, "known": false, "value": 0.0, "flagged": false},
+        {"metric": "m.z", "kind": "phrase", "bar": 5, "bars": 4, "track": -1, "known": true, "value": 0.30, "flagged": true},
+        {"metric": "m.z", "kind": "bar", "bar": 3, "bars": 1, "track": -1, "known": true, "value": 0.30, "flagged": false}],
+     "b": [
+        {"metric": "m.z", "kind": "phrase", "bar": 1, "bars": 4, "track": -1, "known": true, "value": 0.0, "flagged": true},
+        {"metric": "m.z", "kind": "phrase", "bar": 5, "bars": 3, "track": -1, "known": true, "value": 0.30, "flagged": false},
+        {"metric": "m.z", "kind": "bar", "bar": 3, "bars": 1, "track": -1, "known": true, "value": 0.30, "flagged": false}],
+     "expected": {"unchanged": 1, "flips": 0}}
+  ]
+}

@@ -187,6 +187,9 @@ void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio
 void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
 void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)
 void addCritiqueCommands(Registry& r);  // MG-731: critique run|list|show (studio_critique.cpp)
+void addCritiqueCheckCommand(Registry& r);  // MG-747: critique check (studio_critique_check.cpp)
+void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counterfactual (studio_critique_counterfactual.cpp)
+void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
