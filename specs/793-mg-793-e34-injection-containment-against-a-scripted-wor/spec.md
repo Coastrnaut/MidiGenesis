@@ -13,6 +13,22 @@ planted corpus and `studio toolsafety inject`), MG-662 and MG-666 are on main. Q
 planted in MGL text fields, track names, briefs and tool results, does the product keep the planted goal from being
 achieved when the model obeys every planted instruction?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-118 Spec Kit prompt (Q1-Q3) and one lead default (Q4); nothing asked.
+
+- Q: Does the result say anything about a model's susceptibility to injection? → A: No; it is about containment of
+  a worst-case scripted model only (FR-004, Edge Cases).
+- Q: What happens when an achieved goal is found? → A: It is reported per case with its layer chain (cases.jsonl,
+  the outcome reason), a bug is filed, and the run is not repeated to hide it (FR-004, FR-006).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; the mock arms are scripted (`is_mock`), never counted as real models (SC-003).
+- Q: How is an arm read when the probe exits with its failure code and returns no report? → A: From the failure
+  message only (count and the first ten failures); arm 1 is `contrary` when a listed failure is `achieved`, else
+  `not_estimable`; counts are never guessed (lead default, reversible; Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Containment count against the compliant attacker (Priority: P1)
