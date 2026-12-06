@@ -65,3 +65,9 @@ tests/fixtures/pins-manifest.json                                               
   "amendment sha256 differs from the version 2 manifest: A1" and "amendment missing: A1"; self-test plants a changed
   amendment byte.
 - Label `definitions_sha256` stays the version 2 sha256 (A1 changes no rule).
+
+## Known issues
+
+/speckit-analyze 2026-12-06: 0 CRITICAL, 0 HIGH, 0 MEDIUM; 8/8 FR covered by 13 tasks. LOW: C1 evidence logs go to
+.autonomy/evidence/MG-882/ (T001, T011); U1 the research recheck (FR-008, T013) is outside this agent and stays open
+when the feature reports.
