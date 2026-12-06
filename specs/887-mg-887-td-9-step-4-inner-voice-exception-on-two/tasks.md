@@ -28,3 +28,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004; T005 after T002; T006 after T005; T007 after T004 and T006; T008 last. US1 and US2 change together (labels and reference), so both before T008.
+
+## Phase 6: Convergence
+
+- [X] T009 Pin docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-2.md to LF in .gitattributes like amendment 1 (a CRLF checkout changed its sha256 and check-v2 reported A2 and manifest.json as changed) per SC-002 (partial)
