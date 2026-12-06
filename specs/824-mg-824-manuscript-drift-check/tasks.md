@@ -34,7 +34,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Add the `drift-check` row to scripts/experiments/README.md; build and run the three tests plus `^(governance|docs)\.` through the build token
+- [X] T008 Add the `drift-check` row to scripts/experiments/README.md; build and run the three tests plus `^(governance|docs)\.` through the build token (done: full Release ctest on e5a1977ea after merging main 6547fe969: 1641 of 1643 passed, every feature test and every governance and docs test among them; test_professional_mode and research.r6_e15 failed outside this group and are rerun alone)
 - [ ] T009 Real-manuscript run with markers (after MG-826 renders the tables of record and the research lead adds markers): `evidence.py drift-check` on docs/lab/paper/manuscript.md, report to .autonomy/evidence/MG-824/drift-report.json (open until then)
 
 ## Dependencies
