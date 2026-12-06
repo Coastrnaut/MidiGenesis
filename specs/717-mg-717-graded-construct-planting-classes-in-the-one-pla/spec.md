@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-717 (R6-145) Graded construct planting classes in the one planted-fixture generator (level set frozen by hash). Why: theme T25 (Metric construct validity); informs paper reasons C13-R1, C15-R3, C17-R2, C15-R2 (moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: sensitivity tests run on known groups and graded levels whose truth comes from construction by a frozen generator, not from a metric (C13-R1, C15-R3). Basis: Yang & Lerch 2020, doi:10.1007/s00521-018-3849-7; Campbell & Fiske 1959, doi:10.1037/h0046016; Cronbach & Meehl 1955, doi:10.1037/h0040957. Acceptance scenarios: each level is reproducible from (song, construct, level, seed); the planted quantity measured directly on the output equals its label (e.g. 40% planted gives 40% repeated bars); level 0 is byte-identical to the input; the committed manifest hash matches a regeneration; the generator source includes no metric header (checked). Failure that must be detectable: a level's directly counted quantity differs from its label, the level set changes after its hash was frozen without a deviation entry, or the generator reads a metric."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which constructs? → A: Repetition, loop vs form, motif recurrence, pitch order, onset regularity, chord fit, register separation, dynamics, density; one planted quantity each.
+- Q: Levels? → A: 6 graded levels per construct, 0 = untouched; 3 seeds per level.
+- Q: Relation to R6-018 planted transforms? → A: Same library and label schema; R6-018's classes label detector targets (motif variants), these classes label metric constructs; the seeded-edit and seeded-fault features add their classes to the same library where they plant faults.
+- Q: Who may change the level set later? → A: Nobody silently: a change needs a new manifest hash and a deviation entry in E43.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Graded levels with known truth (Priority: P1)
@@ -100,7 +110,8 @@ hash record and checks the generator sources' includes.
   `motif_recurrence` plants `min(L, eligible)` occurrences. Level 0 plants nothing and returns the input unchanged.
 - **FR-003**: A planting MUST be a pure function of (song, construct, level, seed): no clock, no global random state,
   integer arithmetic and the portable seeded random stream only.
-- **FR-004**: Each planting MUST return a label (schema `midigenesis.r6.construct_label.v1`) with song id, construct,
+- **FR-004**: Each planting MUST return a label in the one MG-675 label schema `midigenesis.r6.planted_labels.v1`,
+  marked `class: construct` (MG-675's transform labels are the `transform` class), with song id, construct,
   level, seed, eligible, planted (and `changed` for pitch order, `existing` for motif recurrence), the planted units
   (bar, block, chord or note indices) and the input and output composition hashes.
 - **FR-005**: Labels MUST come from construction only; the generator sources MUST include no metric, evaluation,
@@ -112,7 +123,8 @@ hash record and checks the generator sources' includes.
   `midigenesis.r6.construct_levels.v1`: per song and construct the input hash, the planted counts per level and seed
   and one hash over the outputs) and its sha256 MUST be recorded in `tests/r6/metamorphic/levels/frozen.json`.
 - **FR-008**: A change of the manifest after the freeze MUST be refused by the governance check unless `frozen.json`
-  holds a deviation entry (date, reason, old hash, new hash) whose new hash is the current one.
+  holds a deviation entry (date, reason, old hash, new hash, the E43 deviation reference) whose new hash is the
+  current one; nobody changes the level set silently.
 - **FR-009**: Errors: `construct.unknown`, `construct.bad_level`. No exit code or diagnostic is added elsewhere.
 - **FR-010**: Offline only, zero outbound connections, 0 USD, Qt-free core; constructed variants of the repository's
   own MGL songs only (no copied music); manifest and labels hold no user paths (song ids only).
@@ -143,6 +155,7 @@ hash record and checks the generator sources' includes.
 - The 24 R6-004 main-set songs are `tests/fixtures/r6/main/songs/main-01..24.mgl`; levels of the sealed holdout songs
   are generated later by the same library on the R6-230 evidence build (out of scope here; out/r6-holdout is not read).
 - "Top voice" and "bass" follow MG-675's definitions (lead track, else highest mean pitch; lowest mean pitch).
+- Later seeded-edit and seeded-fault features add their classes to this same library and label schema.
 - The E43 entry that freezes this hash for its stratum is written by the experiment feature, not here.
 - A `studio validity levels` command is out of scope for this feature (reachable through the library and the test
   program's `--write` mode); it is a reversible lead decision and can be added as a follow-up.
