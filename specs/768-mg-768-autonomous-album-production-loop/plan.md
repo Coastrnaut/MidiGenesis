@@ -84,7 +84,15 @@ Contract: [contracts/auto-album.md](contracts/auto-album.md). Data model: [data-
 
 ## Known issues
 
-- None yet.
+- Analyze 2026-12-06 (preamble S6): 0 CRITICAL, 0 HIGH. MEDIUM, handled in implement:
+  - FR-006 album records (check results and located fault codes per pass) have no task of their own; T007 and T009
+    write them and T006/T008 assert them.
+  - FR-010 offline: the CLI test (T012) also runs under `mg_repo_check offline-probe` and requires 0 outbound
+    connections, as in MG-767.
+  - The seam case "later track locked, earlier repaired" is added to the locality test (T008) beside the `lock` case.
+  - held-break.json needs a deterministic planted repair that breaks a held constraint (mock script whose repair plan
+    copies a neighbouring track, so the duplicate guard that held fails); designed in T004.
+- LOW: the 120 s performance goal is checked by the ctest TIMEOUT (120) of the two core tests, not a separate task.
 
 ## Complexity Tracking
 
