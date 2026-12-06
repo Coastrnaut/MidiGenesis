@@ -364,8 +364,10 @@ void addMglCommands(Registry& r) {
                      "explain": {"type": "string", "minLength": 1, "maxLength": 128, "description": "one code's registry entry"})js",
                 R"js({"type": "object", "required": ["registry_schema"], "properties": {
                     "registry_schema": {"type": "string"}, "count": {"type": "integer", "minimum": 0},
-                    "codes": {"type": "array", "items": {"type": "object", "required": ["code", "stage", "severity"]}},
-                    "entry": {"type": "object", "required": ["code", "fixable"]}}})js",
+                    "codes": {"type": "array", "items": {"type": "object", "required": ["code", "stage", "severity"], "properties": {
+                        "code": {"type": "string"}, "stage": {"type": "string"}, "severity": {"type": "string"}}}},
+                    "entry": {"type": "object", "required": ["code", "fixable"], "properties": {
+                        "code": {"type": "string"}, "fixable": {"type": "boolean"}}}}})js",
                 {}, {{{"studio", "mgl", "diagnostics", "--explain", "mgl.sem.unknown_engine", "--json"}, 0,
                       "the registry entry of mgl.sem.unknown_engine, fixable true"},
                      {{"studio", "mgl", "diagnostics", "--explain", "mgl.sem.unknown_engin", "--json"}, 2,
@@ -377,7 +379,8 @@ void addMglCommands(Registry& r) {
                      "cases": {"type": "string", "minLength": 1, "maxLength": 4, "description": "1..5000, default 200"}, )js") + kMglParam,
                 R"js({"type": "object", "required": ["mode", "seed", "cases_requested", "cases", "findings", "finding_list", "outcome"], "properties": {
                     "mode": {"type": "string"}, "seed": {"type": "integer"}, "cases_requested": {"type": "integer"},
-                    "cases": {"type": "integer"}, "findings": {"type": "integer"}, "finding_list": {"type": "array"},
+                    "cases": {"type": "integer"}, "findings": {"type": "integer"}, "finding_list": {"type": "array", "items": {"type": "object", "required": ["kind", "stage", "index"], "properties": {
+                        "kind": {"type": "string"}, "stage": {"type": "string"}, "index": {"type": "integer", "minimum": 0}}}},
                     "outcome": {"type": "string", "enum": ["clean", "findings"]}}})js",
                 {"clean", "findings"},
                 {{{"studio", "mgl", "fuzz", "--mode", "bytes", "--mgl", "{song}", "--seed", "7", "--cases", "20", "--json"}, 0,
@@ -387,7 +390,9 @@ void addMglCommands(Registry& r) {
            {0, 1, 2, 3, 4}, cmdRoundtrip,
            info(kMglParam,
                 R"js({"type": "object", "required": ["properties", "outcome"], "properties": {
-                    "properties": {"type": "array", "items": {"type": "object", "required": ["id", "outcome", "reason"]}},
+                    "properties": {"type": "array", "items": {"type": "object", "required": ["id", "outcome", "reason"], "properties": {
+                        "id": {"type": "string"}, "outcome": {"type": "string", "enum": ["held", "failed", "skipped"]},
+                        "reason": {"type": "string"}}}},
                     "outcome": {"type": "string", "enum": ["holds", "fails"]}}})js",
                 {"holds", "fails"},
                 {{{"studio", "mgl", "roundtrip", "--mgl", "{song}", "--json"}, 0, "P1..P5 on the song"}}));
@@ -395,7 +400,11 @@ void addMglCommands(Registry& r) {
            {0, 1, 2, 3, 4, 5}, cmdValidate,
            info(std::string(kMglParam) + R"js(, "fixes": {"type": "boolean", "description": "add the MG-750 machine-applicable fixes"})js",
                 R"js({"type": "object", "required": ["ok", "errors", "diagnostics"], "properties": {
-                    "ok": {"type": "boolean"}, "errors": {"type": "integer"}, "diagnostics": {"type": "array"}}})js",
+                    "ok": {"type": "boolean"}, "errors": {"type": "integer"}, "diagnostics": {"type": "array", "items": {"type": "object", "required": ["severity", "code", "message", "path", "line", "column"],
+                        "properties": {"severity": {"type": "string"}, "code": {"type": "string"}, "message": {"type": "string"},
+                        "path": {"type": "string"}, "line": {"type": "integer"}, "column": {"type": "integer"}, "hint": {"type": "string"},
+                        "fixes": {"type": "array", "items": {"type": "object", "required": ["rationale", "edits"], "properties": {
+                            "rationale": {"type": "string"}, "edits": {"type": "array", "items": {"type": "object"}}}}}}}}}})js",
                 {}, {{{"studio", "mgl", "validate", "--mgl", "{song}", "--fixes", "--json"}, 0, "a valid plan: no diagnostics of error severity"}}));
     addRow(r, "mgl repair", "one offline repair turn on --mgl FILE at --info code|locator|hint|fix through the mock provider (--provider mock only)",
            {0, 1, 2, 3, 7}, cmdRepair,

@@ -3482,6 +3482,27 @@ Output schema (`result`):
     },
     "pairs": {
       "items": {
+        "properties": {
+          "key": {
+            "type": "object"
+          },
+          "pair": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "tempo": {
+            "type": "object"
+          },
+          "tracks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
         "required": [
           "pair",
           "tracks",
@@ -3511,6 +3532,30 @@ Output schema (`result`):
     },
     "seams": {
       "items": {
+        "properties": {
+          "cadence_subtype": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "pair": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "tracks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "windows": {
+            "type": "object"
+          }
+        },
         "required": [
           "pair",
           "tracks",
@@ -5518,6 +5563,24 @@ Output schema (`result`):
           },
           "fixes": {
             "description": "MG-750 machine-applicable fixes (offered, never applied), present when one exists",
+            "items": {
+              "properties": {
+                "edits": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rationale",
+                "edits"
+              ],
+              "type": "object"
+            },
             "type": "array"
           },
           "hint": {
@@ -9234,6 +9297,17 @@ Output schema (`result`):
   "properties": {
     "codes": {
       "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          }
+        },
         "required": [
           "code",
           "stage",
@@ -9248,6 +9322,14 @@ Output schema (`result`):
       "type": "integer"
     },
     "entry": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "fixable": {
+          "type": "boolean"
+        }
+      },
       "required": [
         "code",
         "fixable"
@@ -9326,6 +9408,26 @@ Output schema (`result`):
       "type": "integer"
     },
     "finding_list": {
+      "items": {
+        "properties": {
+          "index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "stage",
+          "index"
+        ],
+        "type": "object"
+      },
       "type": "array"
     },
     "findings": {
@@ -9402,6 +9504,22 @@ Output schema (`result`):
     },
     "properties": {
       "items": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "held",
+              "failed",
+              "skipped"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
         "required": [
           "id",
           "outcome",
@@ -9460,6 +9578,61 @@ Output schema (`result`):
 {
   "properties": {
     "diagnostics": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "column": {
+            "type": "integer"
+          },
+          "fixes": {
+            "items": {
+              "properties": {
+                "edits": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rationale",
+                "edits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message",
+          "path",
+          "line",
+          "column"
+        ],
+        "type": "object"
+      },
       "type": "array"
     },
     "errors": {

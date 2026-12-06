@@ -103,8 +103,12 @@ void addAlbumRelationsCommand(Registry& r) {
         "plan_source": {"type": "string", "enum": ["file", "album", "default"]},
         "outcome": {"type": "string", "enum": ["pass", "fail", "measured", "not_applicable"]},
         "reason": {"type": "string"}, "window_bars": {"type": "integer"}, "key_evidence": {"type": "string"},
-        "pairs": {"type": "array", "items": {"type": "object", "required": ["pair", "tracks", "key", "tempo"]}},
-        "seams": {"type": "array", "items": {"type": "object", "required": ["pair", "tracks", "windows", "metrics", "cadence_subtype"]}},
+        "pairs": {"type": "array", "items": {"type": "object", "required": ["pair", "tracks", "key", "tempo"], "properties": {
+            "pair": {"type": "array", "items": {"type": "integer", "minimum": 1}}, "tracks": {"type": "array", "items": {"type": "string"}},
+            "key": {"type": "object"}, "tempo": {"type": "object"}}}},
+        "seams": {"type": "array", "items": {"type": "object", "required": ["pair", "tracks", "windows", "metrics", "cadence_subtype"], "properties": {
+            "pair": {"type": "array", "items": {"type": "integer", "minimum": 1}}, "tracks": {"type": "array", "items": {"type": "string"}},
+            "windows": {"type": "object"}, "metrics": {"type": "object"}, "cadence_subtype": {"type": "string"}}}},
         "album": {"type": "object"}, "note": {"type": "string"}}})js");
     c.outcomes = {"pass", "fail", "measured", "not_applicable"};
     c.sideEffect = "read";

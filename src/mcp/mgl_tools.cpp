@@ -307,15 +307,9 @@ ToolOutcome runGrammar(const Json& args, ToolContext&) {
         return o;
     }
     const auto near = mgl::nearestName(code, names);
-    Json err = Json::object();
-    err["path"] = Json("/code");
-    err["message"] = Json("'" + code + "' is not a registered diagnostic code" + (near ? "; did you mean " + *near + "?" : std::string()));
-    Json errs = Json::array();
-    errs.push(err);
-    o.structured = Json::object();
-    o.structured["errors"] = errs;
-    o.isError = true;
-    return o;
+    return errorOutcome("mgl.grammar.unknown_code: '" + code + "' is not a registered diagnostic code" +
+                            (near ? "; did you mean " + *near + "?" : std::string()),
+                        "/code");
 }
 
 }  // namespace

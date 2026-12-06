@@ -396,7 +396,9 @@ const char* kDiagnosticItems = R"js({"type": "object", "required": ["source", "c
     "properties": {"source": {"type": "string", "enum": ["parse", "validation", "lint", "compile"]}, "code": {"type": "string"},
     "severity": {"type": "string", "enum": ["error", "warning", "note"]}, "line": {"type": "integer"}, "column": {"type": "integer"},
     "path": {"type": "string"}, "message": {"type": "string"}, "hint": {"type": "string"},
-    "fixes": {"type": "array", "description": "MG-750 machine-applicable fixes (offered, never applied), present when one exists"}}})js";
+    "fixes": {"type": "array", "description": "MG-750 machine-applicable fixes (offered, never applied), present when one exists",
+        "items": {"type": "object", "required": ["rationale", "edits"], "properties": {"rationale": {"type": "string"},
+            "edits": {"type": "array", "items": {"type": "object"}}}}}}})js";
 
 const char* kCountsProps = R"js("added": {"type": "integer"}, "removed": {"type": "integer"}, "modified": {"type": "integer"}, "moved": {"type": "integer"})js";
 
