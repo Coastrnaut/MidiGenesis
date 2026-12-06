@@ -39,7 +39,7 @@ QString describeConsentRequest(const ConsentRequest& r);
 
 // MG-896: a facade over the one per-user consent store shared with the studio CLI (midigenesis/workspace/consent_store.h).
 // Session grants stay in this object's memory; persistent grants live in the shared store (consent-store.json beside an
-// explicit settings file, else MIDIGENESIS_CONSENT_STORE or the per-user default). The legacy settings keys consent/...
+// explicit settings file, else MIDIGENESIS_CONSENT_STORE, else the per-user default). The legacy settings keys consent/...
 // of older builds are imported once on construction (an import marker keeps a revoked grant revoked) and are removed
 // on revoke. A damaged or busy store is not consent (fail closed).
 class ConsentStore {

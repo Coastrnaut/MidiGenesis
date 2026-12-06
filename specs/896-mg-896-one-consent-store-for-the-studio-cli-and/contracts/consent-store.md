@@ -1,12 +1,13 @@
 # Contract: consent store and CLI outputs (MG-896)
 
 ## Store file
-See [../data-model.md](../data-model.md). Location: `MIDIGENESIS_CONSENT_STORE`; else `consent-store.json` beside the
-studio window's explicit settings file; else `%APPDATA%/MidiGenesis/consent-store.json`.
+See [../data-model.md](../data-model.md). Location: `consent-store.json` beside the studio window's explicit settings
+file; else `MIDIGENESIS_CONSENT_STORE`; else `%APPDATA%/MidiGenesis/consent-store.json`.
 
 ## `studio consent record --scope mock|replay --i-agree`
 Unchanged result keys (`outcome`, `scope`, `flag`, `actor`, `recorded_at`). New errors:
-`studio.consent.store_damaged` (exit 3, nothing written), `studio.consent.store_busy` (exit 3, nothing written).
+`studio.consent.store_damaged`, `studio.consent.store_busy`, `studio.consent.store_io` (exit 8, the consent family of
+the exit table; nothing written).
 `--dry-run`: nothing written, no anchor made, no import.
 
 ## `studio consent show --json`

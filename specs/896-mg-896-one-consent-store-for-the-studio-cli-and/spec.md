@@ -176,9 +176,10 @@ the two consent dialogs naming the seam command.
   destination, model, actor and time.
 - **FR-012**: The store MUST NOT be written inside a song workspace or a portable archive; the only consent-related
   value in a song is the non-secret consent anchor.
-- **FR-013**: The store location MUST be the `MIDIGENESIS_CONSENT_STORE` environment variable when set, else the
-  studio window's settings directory (`consent-store.json` beside an explicit settings file), else the per-user
-  application data folder (`MidiGenesis/consent-store.json`).
+- **FR-013**: The store location MUST be `consent-store.json` beside an explicit settings file of the studio window
+  when one is given, else the `MIDIGENESIS_CONSENT_STORE` environment variable when set, else the per-user application
+  data folder (`MidiGenesis/consent-store.json`). The studio CLI has no settings file, so it uses the variable or the
+  per-user default, the same file as a studio window started without an explicit settings file.
 - **FR-014**: Writes MUST be atomic (write a temporary file, then replace) and serialised by a lock file with a bounded
   wait of at most 5 seconds (a lock file older than 60 seconds is stale and removed, so a killed writer cannot block
   consent), so concurrent recorders cannot lose a grant.

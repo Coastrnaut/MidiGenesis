@@ -77,7 +77,8 @@ docs/cli/provider-state.md                      # consent section: where consent
 - Damaged store: every read returns no grant; record returns `studio.consent.store_damaged`; the file is not touched.
 - Lock: create `<store>.lock` exclusively; retry every 25 ms up to 5 s; delete when done. A lock older than 60 s is
   treated as stale and removed (a killed writer cannot block consent forever).
-- Path: `MIDIGENESIS_CONSENT_STORE`, else the window's `consent-store.json` beside its explicit settings file, else
+- Path: the window's `consent-store.json` beside its explicit settings file (so window tests with their own settings
+  files stay isolated), else `MIDIGENESIS_CONSENT_STORE`, else
   `%APPDATA%/MidiGenesis/consent-store.json` (`LOCALAPPDATA`/home fallbacks only if APPDATA is unset).
 - The window: `grant(Persistent)` → `recordProviderGrant`; `grantFor` → session map, else `findProviderGrant`;
   `revoke` → store revoke + legacy QSettings key removal; `revokeAll` → store revokeAll (markers kept) + legacy group
