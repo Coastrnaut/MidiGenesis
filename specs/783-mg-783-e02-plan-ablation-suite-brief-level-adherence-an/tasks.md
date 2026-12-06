@@ -30,8 +30,8 @@
 ## Phase 6: Polish
 
 - [X] T009 Add the E02 row to scripts/experiments/README.md
-- [ ] T010 Run `ctest -R "^research\.r6_e02$"` through the build token; fix until green; test-count check gives 1; full Release ctest after merging main
-- [ ] T011 Evidence of the dev test run under .autonomy/evidence/MG-783/ (command, exit code, log sha256, revision; local only)
+- [X] T010 Run `ctest -R "^research\.r6_e02$"` through the build token; fix until green; test-count check gives 1; full Release ctest after merging main
+- [X] T011 Evidence of the dev test run under .autonomy/evidence/MG-783/ (command, exit code, log sha256, revision; local only)
 - [ ] T012 RUN OF RECORD (open until MG-769; outside ctest): `python -I scripts/experiments/run_experiment.py E02 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, ablations.json, realisations.json, pairs.json, offtarget.json, redteam.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-02/
 
 ## Dependencies
