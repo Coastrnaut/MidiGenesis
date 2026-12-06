@@ -109,3 +109,27 @@ finding with evidence, proposed change, acceptance test, suggested predecessors.
 - **Finding** (lead): `research.r6_e03` exceeds its 300 s TIMEOUT under load (about 205 s alone); it timed out at
   300.08 s in this slot's full Release run of 2026-12-06 as well.
 - **Handling**: part of chore C8 in slot 1; recorded here for the window's flaky list only, no new id proposed.
+
+## Classification proposal (slot-2 agent for the lead and PM, 2026-12-06 evening)
+
+Per the owner-approved steering of 2026-12-06 (docs/lab/agents/steering/2026-12-06.md, Phase A: no extra feature
+wave; new findings are classified freeze-critical, deferred with owner-approved scope, or advisory; the PM
+reconciles), the 2026-12-06 amendment window is not run and no ids are created for items (a)-(g). Proposed classes
+below; the PM records the final disposition. "R6-004 inputs" means the 24 registered R6-004 songs; nothing here was
+measured on them (no new measurement before the freeze), so where the effect on them is unknown the entry says so.
+
+| item | proposed class | reason (one line) | registered experiment(s) affected | changes realised notes / checker output / key estimates on R6-004 inputs? |
+|---|---|---|---|---|
+| (a) minor-plan realisation keeps the mode | deferred (Round 7, owner-approved scope) | A product behaviour finding from a development trace (P001 of tuning.json, not R6-004); fixing it before the freeze would change the system under test to suit an E57 endpoint, so it is reported as an observed result and limitation, not tuned away | E57 (A1/A2 lab arms on the 30 tuning prompts, notes-only key adherence); E63 indirectly (compares with the E57 tuning rate) | Realised notes: yes on the A1/A2 `viaMgl` path for minor plans; whether R6-004 minor songs realised through MGL are affected is not determined (needs a trace on R6-004, not run). Checker output: no. Key estimates: only through the changed notes |
+| (b) notes-only key estimate reports undecided | deferred (Round 7, new instrument outcome) | It changes a validated instrument (MG-736 notes-only estimate) whose accuracy E52 measures as registered; steering 5B keeps Round 6 to already permitted instruments. E57 reports the third-poor A0 case as an estimator limitation, descriptively, with the MG-889 trace as evidence | E52 (key-estimation accuracy, the instrument under test); E57 and E63 (notes-only key adherence) | Realised notes: no. Checker output: no. Key estimates: yes, for any third-poor R6-004 or R6-176 passage (count unknown; not measured) |
+| (c) E44 engine-family factor (480 realisations) | deferred (owner decision if the run of record must have 480) | A new studio option (`--engine-family`) is a new feature; MG-801 already records preregistration mismatch 1 (120 realisations instead of 480), so E44 runs as specified and reports the mismatch as a limitation, nothing silently dropped | E44 (and MG-807 metric cards that read its result) | Realised notes: no change to existing outputs (the option would add new realisations; default outputs byte-identical by its acceptance test). Checker output: no. Key estimates: no |
+| (d) flaky follow-ups | advisory (test reliability; chore track, no id) | Test isolation and timing only; no product or measurement input changes | none | No / no / no |
+| (e) `studio album links` and the album record | deferred (Round 7, new instrument) | A new measurement command (cross-track link rate against a chance baseline) is a new instrument; steering 10B: if the album result is insufficient, report it as a limitation. E31's primary is reported not_estimable with its reason (no such measure; arms B and C identical by construction on R6-004) | E31 (MG-788 T014/T015 stay blocked; result not_estimable) | Realised notes: no (album record is new output only). Checker output: no. Key estimates: no |
+| (f) MG-887 A2 inner-voice exception in the v2 tendency branch | advisory for Round 6 (deferred product fix, Round 7) | The two differing development passages are already disclosed as known-label defects under MG-877 FR-018; changing the product checker before the freeze changes the instrument E51 measures. E51 reports the product-reference disagreement as categorised inter-implementation disagreement, as registered. Lead may instead rule it freeze-critical if MG-877 FR-018 requires zero known defects at the freeze; then it is a ~5-line change under MG-877's own scope, not a new id | E51 (product-reference agreement and per-rule precision/recall of `vl.unresolved_leading_tone`); E47/E48 only if they read that rule | Realised notes: no. Checker output: yes, `vl.unresolved_leading_tone` can drop on R6-004 passages with an inner-voice held seventh (count unknown; not measured). Key estimates: no |
+| (g) research.r6_e03 timeout | advisory (chore C8, no id) | Test timeout under load only | none (E03 test harness only) | No / no / no |
+
+Freeze relevance summary: none of (a)-(g) is proposed as freeze-critical. (a), (b) and (f) would change realised
+notes, key estimates or checker output if applied, which is exactly why they are proposed for after the evidence
+window rather than before it; (c) and (e) add capability without changing existing outputs and are recorded as
+limitations (E44 mismatch 1, E31 not_estimable). If the PM or owner classifies any of them freeze-critical, it must
+land and be re-verified before the MG-769 freeze (steering Phase B: changed inputs need a full re-review).
