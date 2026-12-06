@@ -75,6 +75,17 @@ tests/r6/theory/fixtures/**/*.mid binary
 docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md text eol=lf
 tests/r6/theory/fixtures-v2/** -text
 scripts/experiments/validity.py text eol=lf
+# MG-676 cross-version archive fixture: committed bytes are the reference (SHA-256 in expected.json); expected.json is compared as text
+tests/fixtures/r6/archive/*.mgarchive binary
+tests/fixtures/r6/archive/expected.json -text
+# MG-679 results registry: evidence.py results check compares the exact LF bytes with a fresh build
+docs/lab/engineering/rounds/round6/results/registry.json text eol=lf
+docs/lab/engineering/rounds/round6/results/registry.md text eol=lf
+# MG-727 MGL version corpus: documents are byte-exact copies (SHA-256 in manifest.json); the frozen grammar copies and the manifest are compared as bytes
+tests/r6/mgl/versions/docs/** -text
+tests/r6/mgl/versions/grammar/** -text
+tests/r6/mgl/versions/manifest.json -text
+tests/r6/end_user_paths/edge/*.mid binary
 # MG-717 construct level set: manifest.json and frozen.json are hashed byte for byte
 tests/r6/metamorphic/levels/*.json -text
 # MG-728 frozen reference theory checkers: sha256 in theory-reference-protocol.md over the exact LF bytes

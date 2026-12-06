@@ -1,0 +1,417 @@
+// MG-691 (R6-069) Qt-free checks of `studio export` and `studio album ...` (mg_studio_cli, in process), every preset:
+//   r6_studio_album_export_check export <song.mgl> <scratch dir>          core.r6_studio_export_manifest
+//   r6_studio_album_export_check album  <songs dir (main-01..03.mgl)> <scratch dir>   core.r6_studio_album
+// A test host keeps one MemoryWorkspaceStore across calls, so the commands run as on a persistent project. Byte identity
+// is checked against direct calls of the mg_core functions the studio calls for the same revision. Prints
+// "r6_studio_album_export_check: OK <mode>". Offline, 0 USD.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <optional>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/composer/album.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/album_store.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/store.h"
+#include "studio_core.h"
+
+namespace fs = std::filesystem;
+using mg::Json;
+namespace st = mg::studio;
+namespace ws = mg::ws;
+
+namespace {
+
+int g_failures = 0;
+#define EXPECT(cond, what)                                                                         \
+    do {                                                                                           \
+        if (!(cond)) {                                                                             \
+            ++g_failures;                                                                          \
+            std::fprintf(stderr, "FAIL %s (%s:%d)\n", std::string(what).c_str(), __FILE__, __LINE__); \
+        }                                                                                          \
+    } while (0)
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+struct RunOut {
+    int code = -1;
+    std::string out, err;
+    Json env;
+};
+
+RunOut runStudio(const std::vector<std::string>& args, const st::Host& host) {
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    r.code = st::run(args, host, out, err, in);
+    r.out = out.str();
+    r.err = err.str();
+    auto j = Json::parse(r.out);
+    if (j.ok()) r.env = j.value();
+    return r;
+}
+
+std::string errCode(const RunOut& r) { return r.env["error"]["code"].asString(); }
+
+// A persistent-looking host over one in-memory store.
+struct TestProject {
+    std::unique_ptr<ws::MemoryWorkspaceStore> store = std::make_unique<ws::MemoryWorkspaceStore>();
+    fs::path dir;
+    st::Host host() {
+        st::Host h;
+        h.program = "r6_studio_album_export_check";
+        ws::MemoryWorkspaceStore* s = store.get();
+        h.openProject = [s](const std::string&, bool, bool) -> mg::Result<st::ProjectAccess> {
+            st::ProjectAccess a;
+            a.store = std::shared_ptr<ws::WorkspaceStore>(std::shared_ptr<void>(), s);  // non-owning
+            return a;
+        };
+        return h;
+    }
+};
+
+std::vector<std::string> cmd(std::initializer_list<std::string> words, const fs::path& project) {
+    std::vector<std::string> v = {"studio"};
+    v.insert(v.end(), words);
+    v.push_back("--project");
+    v.push_back(project.generic_string());
+    v.push_back("--json");
+    return v;
+}
+
+// ---------------- export ----------------
+int modeExport(const std::string& song, const fs::path& work) {
+    TestProject proj;
+    proj.dir = work / "project";
+    fs::create_directories(proj.dir);
+    auto created = ws::WorkspaceService::create(*proj.store, "export check");
+    if (!created.ok()) return std::fprintf(stderr, "create: %s\n", created.error().message.c_str()), 1;
+    ws::WorkspaceService svc = std::move(created).take();
+    auto read = ws::readLegacy(song, ws::LegacyFormat::Mgl, 1);
+    if (!read.ok()) return std::fprintf(stderr, "read: %s\n", read.error().message.c_str()), 1;
+    auto imported = ws::importLegacy(svc, read.value(), std::nullopt, ws::hostActor(ws::Host::Cli));
+    if (!imported.ok()) return std::fprintf(stderr, "import: %s\n", imported.error().message.c_str()), 1;
+    const ws::Snapshot first = svc.snapshot("main").value();
+    // A second version: one note fewer (a manual edit), so the head differs from the first revision.
+    mg::Composition edited = first.envelope.score;
+    for (auto& t : edited.tracks)
+        if (!t.notes.empty() && !t.locked) {
+            t.notes.pop_back();
+            break;
+        }
+    auto env2 = ws::applyManualEdit(first.envelope, edited, "drop one note");
+    if (!env2.ok()) return std::fprintf(stderr, "edit: %s\n", env2.error().message.c_str()), 1;
+    ws::ChangeRequest change;
+    change.branch = "main";
+    change.baseToken = first.token.str();
+    change.proposed = env2.value();
+    change.reason = "drop one note";
+    auto committed = svc.commit(change, ws::hostActor(ws::Host::Cli));
+    if (!committed.ok()) return std::fprintf(stderr, "commit: %s\n", committed.error().message.c_str()), 1;
+    const ws::Snapshot head = svc.snapshot("main").value();
+    EXPECT(head.revision.id.str() != first.revision.id.str(), "two revisions");
+
+    const mg::Composition& c = first.envelope.score;
+    const std::string firstId = first.revision.id.str();
+    st::Host host = proj.host();
+    const fs::path out = work / "out1";
+    fs::create_directories(out);
+
+    // Expected studio bytes of the FIRST revision.
+    const auto smf = mg::midi::writeSmf(mg::midi::compositionToSmf(c));
+    const std::string wantMid(smf.begin(), smf.end());
+    const std::string wantXml = mg::exporter::toMusicXml(c).value().xml;
+    const std::string wantProj = mg::projectText(c);
+    const auto headSmf = mg::midi::writeSmf(mg::midi::compositionToSmf(head.envelope.score));
+    EXPECT(std::string(headSmf.begin(), headSmf.end()) != wantMid, "the head's MIDI differs from the first revision's");
+
+    struct Case {
+        std::string format, file, want;
+    };
+    for (const Case& k : {Case{"mid", "song.mid", wantMid}, Case{"musicxml", "song.musicxml", wantXml}, Case{"mgproj", "song.mgproj", wantProj}}) {
+        auto r = runStudio(cmd({"export", "--format", k.format, "--revision", firstId, "--out", out.generic_string()}, proj.dir), host);
+        EXPECT(r.code == 0 && r.env["ok"].asBool(), "export " + k.format + " ok: " + r.err);
+        EXPECT(readFile(out / k.file) == k.want, k.format + " byte-identical to the studio export of the revision");
+        const auto manifestText = readFile(out / ("song." + k.format + ".manifest.json"));
+        auto m = Json::parse(manifestText);
+        EXPECT(m.ok(), k.format + " manifest parses");
+        if (!m.ok()) continue;
+        const Json& mj = m.value();
+        EXPECT(mj["schema"].asString() == "mg.studio.export_manifest/1", "manifest schema");
+        EXPECT(mj["revision"]["id"].asString() == firstId, "manifest names the addressed revision");
+        EXPECT(mj["revision"]["content_hash"].asString() == first.revision.envelopeHash, "manifest content hash");
+        EXPECT(mj["revision"]["token"].asString() == first.token.str(), "manifest token");
+        EXPECT(mj["engine_version"].asString() == std::string(ws::kEngineVersion), "manifest engine version");
+        EXPECT(mj["files"].size() == 1 && mj["files"].asArray()[0]["sha256"].asString() == mg::sha256Hex(k.want), "manifest file hash");
+        EXPECT(manifestText.find(work.generic_string()) == std::string::npos && manifestText.find(":\\") == std::string::npos,
+               "manifest has no path");
+        EXPECT(r.env["revision"].asString() == head.revision.id.str(), "envelope still reports the branch head");
+        // Same revision again: byte-identical files and manifest.
+        const fs::path out2 = work / ("again-" + k.format);
+        fs::create_directories(out2);
+        auto r2 = runStudio(cmd({"export", "--format", k.format, "--revision", firstId, "--out", out2.generic_string()}, proj.dir), host);
+        EXPECT(r2.code == 0, "second export ok");
+        EXPECT(readFile(out2 / k.file) == k.want && readFile(out2 / ("song." + k.format + ".manifest.json")) == manifestText,
+               k.format + " rerun byte-identical");
+    }
+
+    // Package: every file equal to the studio bundle of the same revision.
+    {
+        const fs::path want = work / "want-package";
+        fs::create_directories(want);
+        auto b = mg::exporter::exportBundle(c, nullptr, want.string(), "song", mg::exporter::BundleOptions{});
+        EXPECT(b.ok(), "reference bundle");
+        auto r = runStudio(cmd({"export", "--format", "package", "--revision", firstId, "--out", out.generic_string()}, proj.dir), host);
+        EXPECT(r.code == 0, "export package ok: " + r.err);
+        std::size_t compared = 0;
+        if (b.ok())
+            for (const auto& rel : b->files) {
+                EXPECT(readFile(out / "song" / rel) == readFile(want / "song" / rel), "package file " + rel + " byte-identical");
+                ++compared;
+            }
+        EXPECT(compared >= 5, "package compared");
+        auto m = Json::parse(readFile(out / "song.package.manifest.json"));
+        EXPECT(m.ok() && m.value()["files"].size() == compared, "package manifest lists every bundle file");
+        EXPECT(m.ok() && m.value()["reproducible"].asBool(), "package reproducible");
+    }
+
+    // Head by default; refusals.
+    {
+        const fs::path out3 = work / "head";
+        fs::create_directories(out3);
+        auto r = runStudio(cmd({"export", "--format", "mid", "--out", out3.generic_string()}, proj.dir), host);
+        EXPECT(r.code == 0 && readFile(out3 / "song.mid") == std::string(headSmf.begin(), headSmf.end()), "default is the branch head");
+        auto again = runStudio(cmd({"export", "--format", "mid", "--out", out3.generic_string()}, proj.dir), host);
+        EXPECT(again.code == 7 && errCode(again) == "studio.output.exists", "existing output refused (7)");
+        auto ow = runStudio(cmd({"export", "--format", "mid", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
+        EXPECT(ow.code == 0, "--overwrite replaces");
+        auto inside = runStudio(cmd({"export", "--format", "mid", "--out", proj.dir.generic_string()}, proj.dir), host);
+        EXPECT(inside.code == 7 && errCode(inside) == "studio.output.inside_project", "output inside the project refused (7)");
+        auto badFormat = runStudio(cmd({"export", "--format", "wav", "--out", out3.generic_string()}, proj.dir), host);
+        EXPECT(badFormat.code == 2, "unknown format is a usage error");
+        std::string missing = firstId;
+        missing.back() = missing.back() == '0' ? '1' : '0';  // well-formed id of no revision
+        auto malformed = runStudio(cmd({"export", "--format", "mid", "--revision", "rev_bad", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
+        EXPECT(malformed.code == 2, "a malformed revision id is a usage error (2), got " + std::to_string(malformed.code) + " " + errCode(malformed));
+        auto badRev = runStudio(cmd({"export", "--format", "mid", "--revision", missing, "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
+        EXPECT(badRev.code == 2 && !badRev.env["ok"].asBool(), "unknown revision is a usage error (2), got " + std::to_string(badRev.code) + " " + errCode(badRev));
+        auto both = runStudio(cmd({"export", "--format", "mid", "--revision", firstId, "--branch", "main", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
+        EXPECT(both.code == 2, "--revision with --branch is a usage error");
+        auto noOut = runStudio(cmd({"export", "--format", "mid", "--out", (work / "missing").generic_string()}, proj.dir), host);
+        EXPECT(noOut.code == 3, "missing output folder is an I/O error (3)");
+        auto archive = runStudio(cmd({"export", "--format", "archive", "--out", out3.generic_string()}, proj.dir), host);
+        EXPECT(archive.code == 7 && errCode(archive) == "studio.host.no_persistent_store", "archive without a store opener refused (7)");
+        auto archiveInput = runStudio({"studio", "export", "--input", song, "--format", "archive", "--out", out3.generic_string(), "--json"}, host);
+        EXPECT(archiveInput.code == 7, "archive from --input refused (7)");
+        const fs::path dry = work / "dry";
+        fs::create_directories(dry);
+        for (const char* f : {"mid", "package"}) {
+            auto d = runStudio(cmd({"export", "--format", f, "--out", dry.generic_string(), "--dry-run"}, proj.dir), host);
+            EXPECT(d.code == 0 && !d.env["result"]["written"].asBool(), std::string("dry run ") + f);
+        }
+        EXPECT(fs::is_empty(dry), "a dry run writes nothing");
+    }
+    // The Qt-free host (no persistent store) exports an --input file the same way.
+    {
+        st::Host core;
+        core.program = "core";
+        const fs::path out4 = work / "core";
+        fs::create_directories(out4);
+        auto r = runStudio({"studio", "export", "--input", song, "--format", "mid", "--out", out4.generic_string(), "--json"}, core);
+        EXPECT(r.code == 0 && readFile(out4 / "song.mid") == wantMid, "Qt-free host: --input export equals the imported revision's bytes");
+    }
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("r6_studio_album_export_check: OK export\n");
+    return 0;
+}
+
+// ---------------- album ----------------
+struct SongInfo {
+    std::string path, key;
+    std::set<int> programs;
+};
+
+SongInfo songInfo(const fs::path& p) {
+    SongInfo s;
+    s.path = p.generic_string();
+    auto r = ws::readLegacy(s.path, ws::LegacyFormat::Mgl, 1);
+    if (!r.ok()) return s;
+    if (r->envelope.plan && r->envelope.plan->key) s.key = mg::album::albumKeyName(*r->envelope.plan->key);
+    for (const auto& t : r->envelope.score.tracks)
+        if (t.role != mg::TrackRole::Drums && t.channel != mg::kPercussionChannel && !t.notes.empty()) s.programs.insert(t.program);
+    return s;
+}
+
+void writeAlbumFile(const fs::path& file, const std::vector<SongInfo>& songs, std::optional<int> dropProgram) {
+    mg::album::Album a;
+    a.title = "Check album";
+    std::set<std::string> keys;
+    std::set<int> programs;
+    for (const auto& s : songs) {
+        keys.insert(s.key);
+        programs.insert(s.programs.begin(), s.programs.end());
+    }
+    a.bible.keys.assign(keys.begin(), keys.end());
+    int n = 0;
+    for (int p : programs)
+        if (!dropProgram || p != *dropProgram) a.bible.palette.push_back({"part-" + std::to_string(n++), p});
+    a.bible.palette.push_back({"unused-part", 127});  // no fixture song uses program 127 (checked below)
+    std::ofstream(file, std::ios::binary) << mg::album::albumToJson(a).dump(1);
+}
+
+int modeAlbum(const fs::path& songsDir, const fs::path& work) {
+    std::vector<SongInfo> songs;
+    for (const char* n : {"main-01.mgl", "main-02.mgl", "main-03.mgl"}) songs.push_back(songInfo(songsDir / n));
+    for (const auto& s : songs) EXPECT(!s.key.empty() && !s.programs.empty() && !s.programs.count(127), "fixture song " + s.path);
+    if (g_failures) return 1;
+
+    TestProject proj;
+    proj.dir = work / "project";
+    fs::create_directories(proj.dir);
+    {
+        auto created = ws::WorkspaceService::create(*proj.store, "album check");
+        if (!created.ok()) return 1;
+    }
+    st::Host host = proj.host();
+    const fs::path albumFile = work / "album.json";
+    writeAlbumFile(albumFile, songs, std::nullopt);
+
+    auto none = runStudio(cmd({"album", "check"}, proj.dir), host);
+    EXPECT(none.code == 7 && errCode(none) == "ws.album.none", "check without an album refused (7)");
+    auto c1 = runStudio(cmd({"album", "create", "--file", albumFile.generic_string()}, proj.dir), host);
+    EXPECT(c1.code == 0 && c1.env["result"]["album"]["number"].asInt() == 1, "album create from a file: " + c1.err);
+    const std::string token1 = c1.env["result"]["album"]["token"].asString();
+    auto c2 = runStudio(cmd({"album", "create", "--title", "Again", "--keys", "C_major"}, proj.dir), host);
+    EXPECT(c2.code == 7, "a second create is refused (7)");
+
+    const char* ids[] = {"one", "two", "three"};
+    for (std::size_t i = 0; i < songs.size(); ++i) {
+        auto a = runStudio(cmd({"album", "add-track", "--mgl", songs[i].path, "--id", ids[i]}, proj.dir), host);
+        EXPECT(a.code == 0 && a.env["result"]["album"]["number"].asInt() == static_cast<std::int64_t>(i + 2), std::string("add-track ") + ids[i] + ": " + a.err);
+        EXPECT(a.env["result"]["branch"].asString().rfind("album-", 0) == 0, "track branch");
+    }
+    auto stale = runStudio(cmd({"album", "add-track", "--mgl", songs[0].path, "--id", "four", "--album-base", token1}, proj.dir), host);
+    EXPECT(stale.code == 7 && errCode(stale) == "ws.album.stale", "stale --album-base refused (7), got " + errCode(stale));
+
+    auto preview = runStudio(cmd({"album", "order"}, proj.dir), host);
+    EXPECT(preview.code == 0 && !preview.env["result"]["applied"].asBool() && preview.env["result"]["album"]["number"].asInt() == 4,
+           "order preview changes nothing");
+    auto applied = runStudio(cmd({"album", "order", "--apply"}, proj.dir), host);
+    const bool changed = applied.code == 0 && applied.env["result"]["applied"].asBool();
+    const bool noop = applied.code == 7 && errCode(applied) == "ws.album.noop";  // already in the proposed order
+    EXPECT(changed || noop, "order --apply stores the order (or reports it unchanged): " + applied.err);
+
+    auto check = runStudio(cmd({"album", "check"}, proj.dir), host);
+    const Json& cr = check.env["result"];
+    EXPECT(check.code == 0, "album check ok: " + check.err);
+    EXPECT(cr["outcome"].asString() == "pass" || cr["outcome"].asString() == "fail", "check outcome");
+    EXPECT(cr["order"]["rules"].isArray() && cr["order"]["rules"].size() > 0, "order results reported");
+    EXPECT(cr["palette"]["status"].asString() == "checked" && cr["palette"]["tracks"].size() == 3, "palette results reported");
+    for (const auto& t : cr["palette"]["tracks"].asArray()) EXPECT(t["outcome"].asString() == "pass", "palette pass for " + t["id"].asString());
+    EXPECT(cr["palette"]["unused_parts"].size() == 1 && cr["palette"]["unused_parts"].asArray()[0].asString() == "unused-part", "unused palette part");
+    const bool orderPass = cr["order"]["pass"].asBool();
+    EXPECT((cr["outcome"].asString() == "pass") == orderPass, "outcome follows the order result when the palette passes");
+
+    auto early = runStudio(cmd({"album", "check", "--album-revision", token1}, proj.dir), host);
+    EXPECT(early.code == 0 && early.env["result"]["album"]["number"].asInt() == 1 && early.env["result"]["palette"]["tracks"].size() == 0,
+           "--album-revision checks revision 1");
+
+    // Export: byte-identical to the album store export of the same album revision.
+    const fs::path out = work / "album-out";
+    fs::create_directories(out);
+    auto ex = runStudio(cmd({"album", "export", "--out", out.generic_string()}, proj.dir), host);
+    EXPECT(ex.code == 0, "album export ok: " + ex.err);
+    {
+        auto svc = ws::WorkspaceService::open(*proj.store);
+        ws::AlbumService albums(svc.value());
+        const auto head = albums.head().value().value();
+        auto readings = albums.readings(head.album).value();
+        auto inputs = albums.exportInputs(head.album).value();
+        auto bundle = mg::album::exportBundle(head.album, head.token(), inputs, mg::album::checkArc(head.album, readings));
+        EXPECT(bundle.ok() && bundle->size() == 7, "reference album bundle (3 x .mid, 3 x .mgl, manifest.json)");
+        if (bundle.ok())
+            for (const auto& f : bundle.value()) EXPECT(readFile(out / f.name) == f.bytes, "album file " + f.name + " byte-identical");
+        auto m = Json::parse(readFile(out / "album.export.manifest.json"));
+        EXPECT(m.ok() && m.value()["album"]["token"].asString() == head.token(), "album manifest token");
+        EXPECT(m.ok() && m.value()["engine_version"].asString() == std::string(ws::kEngineVersion), "album manifest engine version");
+        EXPECT(m.ok() && m.value()["album"]["track_sources"].size() == 3, "album manifest track sources");
+        for (const auto& t : m.value()["album"]["track_sources"].asArray())
+            EXPECT(t["song_revision"].isString() && !t["song_revision"].asString().empty(), "track song revision named");
+    }
+    auto exAgain = runStudio(cmd({"album", "export", "--out", out.generic_string()}, proj.dir), host);
+    EXPECT(exAgain.code == 7, "album export onto existing files refused (7)");
+
+    // Planted palette failure: a second workspace whose palette misses the first program of song one.
+    {
+        TestProject bad;
+        bad.dir = work / "bad-project";
+        fs::create_directories(bad.dir);
+        (void)ws::WorkspaceService::create(*bad.store, "palette fail");
+        st::Host bh = bad.host();
+        const int dropped = *songs[0].programs.begin();
+        bool sharedByOthers = false;
+        for (std::size_t i = 1; i < songs.size(); ++i) sharedByOthers = sharedByOthers || songs[i].programs.count(dropped) > 0;
+        const fs::path badFile = work / "album-bad.json";
+        writeAlbumFile(badFile, songs, dropped);
+        EXPECT(runStudio(cmd({"album", "create", "--file", badFile.generic_string()}, bad.dir), bh).code == 0, "bad album created");
+        EXPECT(runStudio(cmd({"album", "add-track", "--mgl", songs[0].path, "--id", "one"}, bad.dir), bh).code == 0, "bad album track");
+        auto bc = runStudio(cmd({"album", "check"}, bad.dir), bh);
+        const Json& t0 = bc.env["result"]["palette"]["tracks"].asArray()[0];
+        EXPECT(bc.code == 0 && bc.env["result"]["outcome"].asString() == "fail", "palette failure makes the outcome fail");
+        EXPECT(t0["outcome"].asString() == "fail" && t0["off_palette"].size() >= 1 &&
+                   t0["off_palette"].asArray()[0].asInt() == dropped,
+               "the dropped program is reported off palette");
+        (void)sharedByOthers;
+    }
+
+    // Hosts without a persistent store refuse every album command.
+    {
+        st::Host core;
+        core.program = "core";
+        auto r = runStudio({"studio", "album", "check", "--input", songs[0].path, "--json"}, core);
+        EXPECT(r.code == 7 && errCode(r) == "studio.host.no_persistent_store", "Qt-free host refuses album commands (7)");
+    }
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("r6_studio_album_export_check: OK album\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_studio_album_export_check, int argc, char** argv) {
+    if (argc != 4) {
+        std::fprintf(stderr, "usage: r6_studio_album_export_check export|album ARG SCRATCH\n");
+        return 2;
+    }
+    const std::string mode = argv[1];
+    try {
+        std::error_code ec;
+        fs::remove_all(argv[3], ec);
+        fs::create_directories(argv[3]);
+        if (mode == "export") return modeExport(argv[2], argv[3]);
+        if (mode == "album") return modeAlbum(argv[2], argv[3]);
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "exception: %s\n", e.what());
+        return 1;
+    }
+    std::fprintf(stderr, "unknown mode\n");
+    return 2;
+}
