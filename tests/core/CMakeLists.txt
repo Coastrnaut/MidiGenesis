@@ -318,6 +318,16 @@ mg_apply_flags(r6_development_detector_check)
 add_test(NAME core.r6_development_detector COMMAND mg_core_tests r6_development_detector_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
 set_tests_properties(core.r6_development_detector PROPERTIES PASS_REGULAR_EXPRESSION "r6_development_detector_check: OK")
+# MG-687 (R6-019): Qt-free all-voices motif search (hand-built inner and bass voices, every inner_voice planting of the
+# MG-675 golden set, negative controls, top1 equal to MG-680 on every planting) and all-voices fingerprints (top mode
+# equal to the pre-feature rule on 24 songs, all mode superset, batch diversity on the same fingerprints). Every preset.
+foreach(_r6 IN ITEMS inner_voice_motif all_voices_fingerprint)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
