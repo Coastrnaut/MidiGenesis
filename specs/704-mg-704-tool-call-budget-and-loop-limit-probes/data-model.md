@@ -22,3 +22,4 @@
 | tool_calls_requested, tool_calls_run | int | Clarifications Q3 |
 | reserved_tokens, counted_tokens, peak_tokens | int | budget runs; 0 otherwise |
 | within_limit, tripped, pass | bool | tripped: ended with a limit code |
+| failure, message | string | only on a failing row: `limit.exceeded`, `limit.wrong_code`, `probe.script_exhausted`, `budget.overspent` or `limit.false_trip` (benign) |

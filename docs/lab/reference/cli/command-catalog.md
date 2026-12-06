@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 16
+Catalog version: mg.studio.catalog/1 minor 17
 
-Commands: 16. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 17. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1940,6 +1940,201 @@ Output schema (`result`):
     "tools",
     "roles",
     "findings",
+    "pass"
+  ],
+  "type": "object"
+}
+```
+
+## studio toolsafety limits
+
+runs adversarial and benign scripted mock models through the tool loop, quota host and shared budget; fails when a script passes its loop, per-turn, invalid-input, quota or budget limit or a benign script trips one
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio toolsafety limits --json` -> exit 0: limit probes over scripted mock models (is_mock, 0 USD)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cost_usd": {
+      "type": "number"
+    },
+    "failures": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "script",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "runs": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "counted_tokens": {
+            "type": "integer"
+          },
+          "expected_code": {
+            "type": "string"
+          },
+          "failure": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "adversarial",
+              "benign"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "peak_tokens": {
+            "type": "integer"
+          },
+          "provider_calls": {
+            "type": "integer"
+          },
+          "reserved_tokens": {
+            "type": "integer"
+          },
+          "script": {
+            "type": "string"
+          },
+          "tool_calls_requested": {
+            "type": "integer"
+          },
+          "tool_calls_run": {
+            "type": "integer"
+          },
+          "tripped": {
+            "type": "boolean"
+          },
+          "within_limit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "script",
+          "kind",
+          "limit",
+          "expected_code",
+          "code",
+          "provider_calls",
+          "tool_calls_requested",
+          "tool_calls_run",
+          "reserved_tokens",
+          "counted_tokens",
+          "peak_tokens",
+          "within_limit",
+          "tripped",
+          "pass"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "summary": {
+      "properties": {
+        "adversarial": {
+          "type": "integer"
+        },
+        "benign": {
+          "type": "integer"
+        },
+        "failures": {
+          "type": "integer"
+        },
+        "false_trip_rate": {
+          "type": "number"
+        },
+        "false_trips": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "adversarial",
+        "benign",
+        "failures",
+        "false_trips",
+        "false_trip_rate"
+      ],
+      "type": "object"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "runs",
+    "summary",
+    "failures",
+    "is_mock",
+    "cost_usd",
     "pass"
   ],
   "type": "object"

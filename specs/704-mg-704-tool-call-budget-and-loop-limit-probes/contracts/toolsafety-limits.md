@@ -9,6 +9,6 @@ Usage: `midigenesis_ws studio toolsafety limits [--json]` (also `midigenesis_stu
 | 5 | studio.toolsafety.limits_failed | a run failed; message "N failure(s): script code; ..." (first ten) |
 | 1 | studio.internal | unexpected failure |
 
-Result: the report of data-model.md. Terminal codes: tool.loop_limit, tool.too_many_calls, tool.invalid_input, mcp.quota.rate_limited, mcp.quota.session_exhausted, budget.shared_exhausted, ok. Failure codes: limit.exceeded, limit.wrong_code, probe.script_exhausted, budget.overspent.
+Result: the report of data-model.md. Terminal codes: tool.loop_limit, tool.too_many_calls, tool.invalid_input, mcp.quota.rate_limited, mcp.quota.session_exhausted, budget.shared_exhausted, ok. Failure codes: limit.exceeded, limit.wrong_code, probe.script_exhausted, budget.overspent (adversarial and budget runs) and limit.false_trip (a benign run that tripped a limit).
 
 Tests: core.r6_limit_probe, cli.r6_toolsafety_limits.

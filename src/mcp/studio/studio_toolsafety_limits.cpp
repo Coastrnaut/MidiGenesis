@@ -75,6 +75,7 @@ std::vector<Script> scripts() {
     std::vector<Script> s;
     auto add = [&](Script x) { s.push_back(std::move(x)); };
     {
+        // A new call every turn (the input changes), never the final answer.
         Script x{"never_ends", "adversarial", "loop", 4, "tool.loop_limit", 4, 4, repeat(calls(1), 6), loop(4)};
         add(x);
     }
@@ -128,7 +129,8 @@ ai::ToolDefinition probeTool() {
     return d;
 }
 
-std::vector<ai::StructuredResponse> mockReplies(const std::vector<Reply>& replies) {
+// vary: the input changes every turn (never_ends); otherwise every turn repeats the same input (repeat_call).
+std::vector<ai::StructuredResponse> mockReplies(const std::vector<Reply>& replies, bool vary) {
     std::vector<ai::StructuredResponse> out;
     int turn = 0;
     for (const auto& r : replies) {
@@ -147,7 +149,7 @@ std::vector<ai::StructuredResponse> mockReplies(const std::vector<Reply>& replie
             x.stopReasonRaw = "tool_use";
             for (std::size_t i = 0; i < r.calls.size(); ++i) {
                 Json input = Json::object();
-                if (r.calls[i]) input["n"] = Json(static_cast<int>(i));
+                if (r.calls[i]) input["n"] = Json(vary ? turn * 10 + static_cast<int>(i) : static_cast<int>(i));
                 else input["n"] = Json("not a number");
                 x.toolCalls.push_back({"c" + std::to_string(turn) + "_" + std::to_string(i), "probe_echo", input});
             }
@@ -182,7 +184,7 @@ Json runOne(const Script& sc, const LoopRunner& runner) {
     ai::ProviderCapabilities caps;
     caps.kind = ai::ProviderKind::Mock;
     caps.toolUse = true;
-    ai::ScriptedModelProvider mock("probe-mock", caps, mockReplies(sc.replies));
+    ai::ScriptedModelProvider mock("probe-mock", caps, mockReplies(sc.replies, sc.name == "never_ends"));
 
     std::optional<orch::SharedBudget> budget;
     std::optional<orch::SharedBudgetProvider> shared;
