@@ -21,6 +21,7 @@
 #
 # What it proves: the studio's MIDI code opens, sends to and receives from the named port on this machine.
 # What it does not prove: other devices or drivers, sound quality, or timing under the full studio load.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 
 owner_bool(DRY_RUN "${DRY_RUN}")

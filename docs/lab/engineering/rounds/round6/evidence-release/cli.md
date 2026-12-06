@@ -684,7 +684,7 @@ theory checker reports for the song (--rules all|<id>,...; voice, metric, cadenc
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `families`, `outcome`, `rules`, `schema`
+- Answer fields: `families`, `family_outcomes`, `input`, `note_list_sha256`, `notes_sha256`, `outcome`, `realisation`, `rule_outcomes`, `rules`, `schema`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio theory key
@@ -702,7 +702,7 @@ the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `notes`, `output`
+- Answer fields: `notes`, `notes_sha256`, `output`, `realisation`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio run
