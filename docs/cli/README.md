@@ -227,6 +227,11 @@ built-in planner, and the result, a warning and the plan's provenance say so. A 
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
 refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
+When the brief has no structured tempo the plan reads one from the prose: `N bpm` (also `NBPM`, `N-bpm`, `bpm N`,
+`BPM: N`), `N beats per minute`, `N beats a minute` and `tempo N` (`tempo: N`, `tempo of N`), N from 20 to 300. A
+tempo phrase outside that range is announced, never dropped silently: `tempo phrase 'tempo 2' not used (outside
+20..300 BPM); the plan uses 120 BPM` (MG-886 change: before it, `beats per minute` and `tempo N` were not read and
+the plan used its default without a word).
 `song status [--brief FILE | --branch song-...]` shows the step a flow reached, its plan and draft head (read-only).
 
 `studio --help --json` lists every command and its contract in machine form; `studio <group> --help --json` lists one
