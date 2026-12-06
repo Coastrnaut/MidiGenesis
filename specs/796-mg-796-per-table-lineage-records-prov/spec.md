@@ -42,6 +42,15 @@ something a reader can verify, not just read.
 - **Verdict** (`outcome`): `lineage_ok` (every record complete and every hash equal) or `lineage_broken` (each broken
   table or number named with the reason).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which PROV serialisation? → A: PROV-JSON (W3C member submission layout) written with the standard library; no PROV library dependency.
+- Q: Granularity? → A: Per table and per inline number marker; figures (if any) like tables.
+- Q: Where is lineage stored? → A: In the bundle content part (no volatile fields) and copied to docs/lab/engineering/rounds/round6/evidence-release/lineage/ by the release.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every table has a complete chain (Priority: P1)
@@ -124,7 +133,10 @@ every relation's endpoints defined), and plants structural defects that `check` 
 ### Functional Requirements
 
 - **FR-001**: `evidence.py lineage write BUNDLE --tables LIST [--out DIR]` MUST write one PROV-JSON record per table
-  and inline number of LIST into DIR (default `lineage/` beside the bundle), deterministically (sorted keys, LF).
+  and inline number (figures like tables) of LIST into DIR, deterministically (sorted keys, LF). The default DIR is
+  `lineage/` in the run folder that holds the bundle, so the next bundle of that run carries the records in its content
+  part (no volatile field reaches the content part); the release (MG-826) copies them to
+  `docs/lab/engineering/rounds/round6/evidence-release/lineage/`. No PROV library is used.
 - **FR-002**: Each record MUST contain the complete chain (Definitions) with the sha256 of every result file, run
   manifest, frozen entry, fixture manifest and executable, the executables' `--version --json` fields, the seeds and
   the studio CLI command lines, all read from the bundle only.
