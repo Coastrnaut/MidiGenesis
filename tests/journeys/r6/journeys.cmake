@@ -423,9 +423,10 @@ endforeach()
 
 # ---- self-test: one planted changed golden value must be reported naming its step and field ----
 set(_self 0)
-if(DEFINED GOLDEN_cli)
+# The planted copy is made from this run's own lines, so the self-test does not depend on the golden being current.
+block(PROPAGATE _errors)
     get_property(_lines GLOBAL PROPERTY JR_cli_LINES)
-    set(_planted "${GOLDEN_cli}")
+    set(_planted "${_lines}")
     list(FIND _planted "a-reproduce result.outcome=reproduced" _at)
     if(_at GREATER_EQUAL 0)
         list(REMOVE_AT _planted ${_at})
@@ -439,7 +440,7 @@ if(DEFINED GOLDEN_cli)
         message(STATUS "error: self-test: the planted golden change was not reported as expected (${_diffs})")
         math(EXPR _errors "${_errors} + 1")
     endif()
-endif()
+endblock()
 
 if(_errors GREATER 0)
     message(FATAL_ERROR "r6_journeys: FAILED (${_errors})")
