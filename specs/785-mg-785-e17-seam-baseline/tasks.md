@@ -45,6 +45,13 @@
 - [X] T015 Run `research.r6_e17` and `^(governance|docs)\.` on the slot build; record the result in this file (done: research.r6_e17 passed (48 checks, simulated CLI only, no product binary run) and ^(governance|docs). green on the slot build after the governance fixes (347409276, c9f949b1f, 7f0829cee, 579115e11); full Release ctest 1637/1637 at 579115e11, .autonomy/evidence/MG-785/slot8-full-suite.txt)
 - [ ] T016 Run of record, only after MG-769, MG-890 and MG-891 pass (OPEN until then; stays unticked so `mg_ledger set pass` refuses MG-785 before that): `run_experiment.py E17` on the frozen build (MG-769 evidence freeze), with MG-890 `sep/1` and the MG-891 studio route; re-check `studio_route` on it; record the result
 
+## Phase 8: Convergence (MG-891 route adaptation, lead decision 2026-12-06; research rulings research/paper 2089d8077)
+
+- [X] T017 Treat `--input` and `--seed` as global studio options in `studio_route()` (GLOBAL_OPTIONS; SNAPSHOT_PARAMS and ANALYZE_PARAMS list only per-command keys) and pass `--seed S` on every call, so `seams` and `realisation` are the seed-S song (scripts/experiments/e17/analysis.py); route adaptation only, no analysis choice changes
+- [X] T018 Remove the `--humanize on` path: the scored analyze passes `--humanize off --groove 0`; the step-6 identity call is the default user realisation (no humanize/groove options) and is reported as `identity_check: holds by construction` when its realisation shows humanize off and groove 0 (computed otherwise, never skipped) (scripts/experiments/e17/analysis.py)
+- [X] T019 Per-call assertions: `realisation` = seed S, humanize off/false, groove 0 on the snapshot and the scored analyze (seed S on the default call) -> else `m4a_assertion_missing`; analyze `seams.scored_notes.notes_sha256` equals the notes sha256 of the snapshot SMF read back with `studio analyze --all --input <snapshot>.mid` -> else `notes_sha256_mismatch` (scripts/experiments/e17/analysis.py)
+- [X] T020 Keep the simulated CLI in step with the real options (catalog without input/seed, `--seed` only, realisation on snapshot and analyze, the SMF read-back envelope) and add planted cases for a wrong-seed snapshot realisation, a notes mismatch and the `holds by construction` report (tests/r6/e17/test_e17.py; research.r6_e17 stays simulated: 53 checks, no product binary run)
+
 ## Dependencies
 
 T001 → T003 → T004 → US1 (T005-T007) → US2, US3, US4 (any order) → T014-T015; T016 waits on MG-769, MG-890, MG-891.
