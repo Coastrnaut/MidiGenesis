@@ -17,12 +17,12 @@ no artist. This is a provenance statement, not an originality guarantee. Work wa
 | Path | What | Provenance |
 |---|---|---|
 | `main/briefs/main-01.md` .. `main-24.md` | 24 prose briefs, 8 genres x 3 stacked-constraint levels | line 1 is a provenance comment; the brief text is every following line; prose written by the agent session for this project, paraphrased brief by brief (no shared sentence of six or more words) |
-| `main/sidecars/main-NN.targets.json` | checkable targets of brief NN (tempo, metre, key, length, ordered sections, each with `stated_in_text`), valid against `brief-targets.schema.json` | drawn by `tests/r6/fixture_manifest/draw_targets.py` from seed 20261203 (below); `hints.genre` names the genre |
+| `main/sidecars/main-NN.targets.json` | checkable targets of brief NN (tempo, metre, key, length, ordered sections, each with `stated_in_text`), valid against `brief-targets.schema.json` | drawn by `tests/r6/fixture_manifest/draw_targets.py` (since MG-866 `mg_repo_check draw-targets`, byte-identical redraw; the manifest keeps the recorded script name) from seed 20261203 (below); `hints.genre` names the genre |
 | `main/songs/main-NN.mgl` | 24 MGL 1 songs; song NN realises brief NN's key, tempo, metre, total bars and section plan | written by hand in MGL by the agent session: original themes plus the product's offline engines; the `//` header lines name author, model, date, MG-659 and the brief; validated with `midigenesis mgl validate --lint` and compiled with seed 20261203 (24/24 exit 0, record in `.autonomy/evidence/MG-659/mgl-validate.json`) |
 | `main/planted-transform-seeds.json` | one seed per (song, transform) for the planted-transform suite (R6-018): 7 transforms x 24 songs | rule below |
 | `brief-targets.schema.json` | sidecar schema | R6-245 (MG-649); listed by hash, unchanged |
 | `holdout/sealed.sha256` | seal of the independent sealed holdout (30 briefs, 30 sidecars, 12 MGL songs) | R6-245 (MG-649); listed by its sha256 and set hash; the sealed files are kept outside the repository and were not read by MG-659; R6-235 unseals them after the R6-230 evidence build freeze |
-| `manifest.json` | sha256 and size per listed file, set hash, seeds, authorship, the seal reference | written by `check_fixture_manifest.py --write-manifest` |
+| `manifest.json` | sha256 and size per listed file, set hash, seeds, authorship, the seal reference | written by `mg_repo_check fixture-manifest --write-manifest` (formerly `check_fixture_manifest.py`, ported by MG-866) |
 
 ## Brief levels
 
@@ -57,4 +57,4 @@ length in bars; level 3 adds the ordered section plan. The sidecar always holds 
 2. State that the briefs and songs are LLM-written plans (`authorship` in the manifest).
 3. Never open the sealed holdout files; use them only after R6-235 has unsealed them.
 
-Check: `python -I tests/r6/fixture_manifest/check_fixture_manifest.py --all` (CTest `governance.r6_fixture_manifest`).
+Check: `mg_repo_check fixture-manifest --all` (CTest `governance.r6_fixture_manifest`; the Python check was ported by MG-866).
