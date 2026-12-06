@@ -143,6 +143,11 @@ prints its skip line for the process journey plus its OK line, as before.
 - Checks that call `git` (repository file list, staged blob ids, the commit of the soft-tempo amendment) get those
   results from the CTest driver, not from a process start inside the program.
 - Local-only evidence absent (fresh clone, CI): the same skip behaviour as the Python check.
+- The journey-record hygiene check regenerates the process journey through `tests/scripts/round5_cli_journey.py`, a
+  harness outside these folders that MG-869c ports (temporary allowlist entry "MG-869c (port)"). The ported check keeps
+  calling it as a program run through CMake until MG-869c replaces it; when Python or `midigenesis_ws` is absent it prints
+  its skip for the process journey plus its OK line, as before. This is the only Python program a ported check still
+  starts, and it is owned by MG-869c, not by this feature.
 
 ## Requirements *(mandatory)*
 
@@ -156,7 +161,7 @@ prints its skip line for the process journey plus its OK line, as before.
   after MUST list the same names (diff recorded).
 - **FR-003**: Every planted negative case of the Python checks and harnesses MUST remain a planted case of the port
   (self-test case, fixture file plus `WILL_FAIL`/`PASS_REGULAR_EXPRESSION` test, or `cmake -P` driver step); no harness
-  stays in Python.
+  stays in Python (the one Python program still started, the MG-869c harness of the process journey, is named under Edge Cases).
 - **FR-004**: Before an old file is deleted its replacement MUST be run beside it on the current tree and on every
   planted negative; both verdicts (exit code and defect lines) MUST be recorded in `.autonomy/evidence/MG-866/parity.md`
   and summarised in `tests/repo_check/parity/mg-866.json`; the old file MUST be deleted in the same commit that switches
