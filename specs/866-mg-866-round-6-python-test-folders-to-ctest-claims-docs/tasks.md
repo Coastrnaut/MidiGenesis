@@ -13,7 +13,7 @@
 
 ## Phase 3: User Story 1 + 2 - ports with parity (P1)
 
-Each port: subcommand file, self-test cases equal to the Python planted cases, parity run (current tree + planted), registration switch and deletion in one commit.
+Each port: subcommand file, self-test cases equal to the Python planted cases, parity run (current tree + planted) BEFORE the deletion (FR-004; analyze F1), then registration switch and deletion in one commit.
 
 - [ ] T004 [P] [US1] Port tests/r6/claims_docs/check_claims_docs.py to tools/repo_check/checks/claims_docs.cpp (`claims-docs readme-status|loopback|engines|spec215|evidence`); register the four names in tests/repo_check/batches/mg-866.cmake; delete tests/r6/claims_docs/check_claims_docs.py and tests/r6/claims_docs/claims_docs.cmake and its include
 - [ ] T005 [P] [US1] Port tests/r6/style_bands/check_style_band_sources.py to tools/repo_check/checks/style_band_sources.cpp; switch governance.r6_style_band_sources in tests/governance/CMakeLists.txt to the batch list; delete the .py
@@ -24,7 +24,7 @@ Each port: subcommand file, self-test cases equal to the Python planted cases, p
 - [ ] T010 [P] [US1] Port tests/r6/hardening/derive_known_answers.py to tools/repo_check/checks/known_answers.cpp (`--check|--write`; selfTest checks tests/fixtures/r6/hardening/expressive_known_answers.json and groove_known_answers.json); delete the folder's .py files
 - [ ] T011 [P] [US4] Port tests/cli/studio/core/studio_cli_check.py to tools/repo_check/checks/studio_cli.cpp (job protocol); register cli.r6_studio_core, cli.r6_studio_deterministic, cli.r6_studio_core_host_parity; remove the Python registration in tests/cli/CMakeLists.txt
 - [ ] T012 [US1] Move tests/r6/critique/stored/stored_subset.py and test_critique_stored_corpus.py to tests/r6/corpus/critique_stored/ (paths to manifest.json unchanged) and repoint governance.r6_critique_stored_corpus
-- [ ] T013 [US2] Fill tests/repo_check/parity/mg-866.json and .autonomy/evidence/MG-866/parity.md from the parity runs of T004-T011
+- [ ] T013 [US2] Collect the parity results recorded by T004-T011 (each run before its deletion) into tests/repo_check/parity/mg-866.json and .autonomy/evidence/MG-866/parity.md
 
 ## Phase 4: Polish
 
