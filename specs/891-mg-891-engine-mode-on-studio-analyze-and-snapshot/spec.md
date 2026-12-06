@@ -14,7 +14,7 @@ melody engine, pending: its `--engine-mode` contract is fixed on its branch), MG
 
 ## Divergence note
 
-MG-760 is not on main yet. Specify..tasks run against MG-760's fixed contract (the mode values `default` and
+MG-760 reached main at 3a49baf50 during planning (merged into this branch at 45727bbd1). Specify..tasks ran against MG-760's fixed contract (the mode values `default` and
 `boundary-aware`, the realisation of an MGL plan for a seed and a mode, the usage error for any other value). The seams
 block and the seam-guard entries do not depend on MG-760 and are implemented first; `--engine-mode` is wired when
 MG-760 reaches main (pipelined Spec Kit, schedule rule 2).
@@ -113,6 +113,7 @@ does.
 - A song with no section boundary: the seams block is the seam report of zero boundaries (as legacy prints it).
 - `--engine-mode` given twice or empty: usage error.
 - `--seeds LIST` with `--engine-mode`: each seed is realised in the given mode.
+- `--humanize on`, or a non-zero `--groove`: usage error; no MGL realisation can honour it.
 
 ## Requirements *(mandatory)*
 
@@ -137,6 +138,11 @@ does.
 - **FR-007** (research condition 5, no peek): until seam deviation 3 (MG-890) is recorded, MG-891's tests run
   `--engine-mode boundary-aware` only on hand-built or planted fixtures, never on the R6-004 songs, the E17 variants or
   any MG-760/MG-766 output; no seam metric or analyze runs on MG-760/MG-766 output; every test log names its inputs.
+- **FR-009**: `studio analyze` and `studio snapshot` MUST accept `--humanize off` and `--groove 0` as assertions of the
+  unhumanised realisation of an MGL plan (an MGL realisation never humanises and applies no groove). Any other value is
+  a usage error (`studio.usage.humanize`, `studio.usage.groove`), and so is either option with a non-MGL input. When the
+  input is an MGL plan, `analyze --all` and snapshot report a `realisation` object (source, seed, engine mode, humanize,
+  groove). These are the option names the E17 runner (MG-785) uses (lead request 2026-12-06).
 - **FR-008**: default-mode outputs of analyze and snapshot are unchanged apart from the new `seams` block; the studio
   catalog documents the option and the block.
 
@@ -153,6 +159,8 @@ does.
 - **SC-003**: 0 boundary-aware runs on R6-004 songs, E17 variants or MG-760/MG-766 output in MG-891's tests (logs name
   every input).
 - **SC-004**: `ctest --preset windows-msvc-release -R "^(governance\.r6_seam_contract_frozen|cli\.r6_seam_metrics_in_analyze|cli\.r6_studio_analyze_engine_mode|cli\.r6_studio_analyze_seams_block)$"` passes.
+- **SC-005**: `--humanize off --groove 0` is accepted with an MGL input on both commands; `--humanize on` and
+  `--groove 1` are refused with exit 2 (2 of 2 cases per command).
 
 ## Assumptions
 

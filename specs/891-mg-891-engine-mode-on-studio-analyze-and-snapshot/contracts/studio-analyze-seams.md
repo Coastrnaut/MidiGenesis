@@ -11,6 +11,12 @@
 - `studio snapshot --input PLAN.mgl --out FILE [--engine-mode default|boundary-aware]`: FILE is the realisation of
   PLAN in that mode. In default mode the output is byte-identical to the output before this feature.
 
+## Realisation assertions (FR-009)
+- `--humanize off` and `--groove 0` are accepted with an MGL input; the output gains `realisation`
+  {source "mgl_plan", seed, engine_mode, humanize "off", groove 0}.
+- `--humanize` other than off: `studio.usage.humanize`; `--groove` other than 0: `studio.usage.groove`; either with a
+  non-MGL input: `studio.realisation_unknown`-style refusal `studio.usage.humanize`/`studio.usage.groove`, exit 2.
+
 ## Errors
 - `--engine-mode` with a value other than `default|boundary-aware`: `studio.usage.engine_mode`, exit 2, message lists
   `default|boundary-aware`.

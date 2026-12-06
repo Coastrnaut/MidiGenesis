@@ -95,6 +95,9 @@ The function is declared locally in the analyze source, so no new header is need
   (`readLegacy` → MGL compile options, and the `--seeds` realisation); `cli.r6_studio_analyze_engine_mode` on planted
   fixtures only.
 
+- FR-009 (`--humanize off`, `--groove 0`, `realisation`) is added in Phase B, with the option names the E17 runner
+  uses. The shared realisation description stays in the theory command, and a small studio-core helper is used by both.
+
 ## Complexity Tracking
 
 Two allow entries instead of the one line in research condition 1: the guard counts each pattern per file, and the
