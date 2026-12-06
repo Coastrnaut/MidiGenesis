@@ -19,7 +19,7 @@
 ## Phase 4: Polish
 
 - [X] T006 Add the E03 row to scripts/experiments/README.md
-- [ ] T007 Build through the build token and run `ctest -R "^research\.r6_e03$"` plus governance.r6_no_python_tooling, governance.r6_test_honesty and governance.r6_repo_check_helpers; fix until green
+- [X] T007 Build through the build token and run `ctest -R "^research\.r6_e03$"` plus governance.r6_no_python_tooling, governance.r6_test_honesty and governance.r6_repo_check_helpers; fix until green
 - [ ] T008 Run of record: waits on MG-769 (evidence build freeze); pass needs the frozen-build run. `python -I scripts/experiments/run_experiment.py E03 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree writes result.md, result.json, per-song.json, manifest and attempts.jsonl under docs/lab/engineering/rounds/round6/results/E-03/ (outcome, estimate, interval, raw p, MDE; the Back-to-the-paper field quoted in converge)
 
 ## Dependencies

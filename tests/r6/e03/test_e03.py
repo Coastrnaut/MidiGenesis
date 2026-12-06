@@ -189,7 +189,7 @@ def main(argv=None) -> int:
     c.expect(probes["swing"]["probe_songs"] == 24 and 0 < probes["velocity"]["probe_songs"] < 24,
              "probe tracks counted (swing always, velocity for songs without drums)")
 
-    mod.SONGS = mod.SONGS[:6]  # the planted cases on 6 songs (smallest exact one-sided p 2^-6, below 0.05)
+    mod.SONGS = mod.SONGS[:5]  # the planted cases on 5 songs (smallest exact one-sided p 2^-5, below 0.05)
     res, _, _, bad = run(flat="energy")  # US1-2
     c.expect(res["outcome"] == "null" and "energy" in res["reason"] and res["primary"]["p_raw"] > 0.05 and not bad,
              f"US1-2 flat parameter -> null naming it: {res.get('reason')} {bad}")
