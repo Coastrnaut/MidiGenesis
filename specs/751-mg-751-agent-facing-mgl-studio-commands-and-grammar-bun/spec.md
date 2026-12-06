@@ -49,7 +49,7 @@ An experiment runs the fuzzers, the round-trip property check and validation wit
 
 **Acceptance Scenarios**:
 
-1. **Given** a seed and a case count, **When** `studio mgl fuzz --mode bytes --seed S --cases N --json` runs, **Then** the per-case results (case index, outcome, diagnostic codes) are identical to those of the legacy `midigenesis mgl fuzz` on the same seed and count.
+1. **Given** a seed and a case count, **When** `studio mgl fuzz --mode bytes --seed S --cases N --json` runs, **Then** the case results (cases, parsed, compiled, refused, and each finding's kind, stage and case index) are identical to those of the legacy `midigenesis mgl fuzz` on the same seed, seed file and count.
 2. **Given** a seed, **When** `studio mgl fuzz --mode grammar` and `--mode uniform` run, **Then** each returns per-mode counts (cases, accepted, refused with a diagnostic, crashes = 0) deterministically for the seed.
 3. **Given** an MGL file, **When** `studio mgl roundtrip --mgl FILE --json` runs, **Then** the result lists the five properties (P1..P5) each with `holds`, `fails` or `skipped` and a reason; a failing property is an `outcome`, the exit code stays 0.
 4. **Given** an MGL file with a fixable diagnostic, **When** `studio mgl validate --mgl FILE --fixes --json` runs, **Then** the diagnostics carry the MG-750 `fixes` fields; without `--fixes` they do not; an invalid plan exits 5 (validation) or 4 (parse).
@@ -86,7 +86,7 @@ A Claude Code session connected over MCP calls the read-only tool `mgl_grammar` 
 
 1. **Given** the MCP server, **When** `mgl_grammar` is called without a code, **Then** it returns the grammar JSON byte-identical to docs/mgl/grammar/mgl-1.grammar.json.
 2. **Given** a registered code, **When** `mgl_grammar` is called with it, **Then** it returns that code's registry entry; an unknown code returns a tool error, not a protocol error.
-3. **Given** the tool definition, **When** listed, **Then** it is read-only, offline, and part of the curated role subsets without any subset exceeding 20 tools.
+3. **Given** the tool definition, **When** listed, **Then** it is annotated read-only and offline, and no in-app role subset changes (each stays at 20 tools or fewer).
 
 ### Edge Cases
 
@@ -104,13 +104,13 @@ A Claude Code session connected over MCP calls the read-only tool `mgl_grammar` 
 - **FR-001**: The studio MUST offer the group `mgl` with the verbs `grammar`, `diagnostics`, `fuzz`, `roundtrip`, `validate` and `repair`, each catalogued in the studio command table with its options, exit codes and side effect (all read-only; none writes the workspace).
 - **FR-002**: `grammar --format ebnf|json` MUST return the generated grammar byte-identical to the committed docs/mgl/grammar files and its sha256.
 - **FR-003**: `diagnostics --list` MUST list every registered code; `--explain <code>` MUST return the registry entry of every registered code plus whether a machine-applicable fix exists; an unknown code exits 2 with the nearest registered code.
-- **FR-004**: `fuzz --mode grammar|uniform|bytes --seed S --cases N` (N in 1..5000, default 200) MUST run the existing generators and harnesses; `bytes` MUST give per-case results identical to the legacy `midigenesis mgl fuzz` on the same seed and count.
+- **FR-004**: `fuzz --mode grammar|uniform|bytes --seed S --cases N` (N in 1..5000, default 200) MUST run the existing generators and harnesses; for `bytes` N is the number of mutated cases and the results (cases, parsed, compiled, refused, findings with kind, stage and case index) MUST be identical to the legacy `midigenesis mgl fuzz` on the same seed, seed file and count; for `grammar` and `uniform` N caps the valid generated cases (each production at least once where reachable) and the 10 invalid mutation classes run once each.
 - **FR-005**: `roundtrip --mgl FILE` MUST report the five round-trip properties of MG-734 for that file; property failures are outcomes, not exit codes.
 - **FR-006**: `validate --mgl FILE [--fixes]` MUST return the validation diagnostics, with the MG-750 fix fields only when `--fixes` is given.
-- **FR-007**: `repair --mgl FILE --provider mock --info code|locator|hint|fix` MUST run one offline repair turn through the frozen mechanical repairer behind the mock provider: the diagnostics are reduced to the information level, the reply is validated and scored (repaired, improved, unchanged, worse; not_applicable without errors); the repairer rules per level are those of the Clarifications; any other provider value exits 7 with no provider call.
+- **FR-007**: `repair --mgl FILE --provider mock --info code|locator|hint|fix` MUST run one offline repair turn through the frozen mechanical repairer behind the mock provider: the diagnostics are reduced to the information level, the reply is validated and scored (repaired, improved, unchanged, worse; not_applicable without errors) and labelled `provider_class: mock` with cost 0 USD, so it is never counted as a real model; the repairer rules per level are those of the Clarifications; any other provider value exits 7 with no provider call.
 - **FR-008**: Every command MUST use the studio JSON envelope and only the studio exit classes (0, 2, 3, 4, 5, 7, 8, 9, 10); verdicts are `outcome` fields.
 - **FR-009**: Every `mgl` command MUST run inside `studio run --script` batches with its result recorded in the run manifest.
-- **FR-010**: The MCP server MUST offer one read-only offline tool `mgl_grammar` (grammar JSON, or one code's registry entry); every curated role subset stays at 20 tools or fewer.
+- **FR-010**: The MCP server MUST offer one read-only offline tool `mgl_grammar` (grammar JSON, or one code's registry entry; an unknown code is a tool error naming the nearest code). It is not added to the in-app role subsets, which stay unchanged at 20 tools or fewer.
 - **FR-011**: docs/mgl/README.md MUST point to the grammar bundle (EBNF, grammar JSON, diagnostic registry) and to the studio and MCP commands that serve it.
 - **FR-012**: Offline only: zero outbound connections, 0 USD; no live provider is reachable from these commands.
 
