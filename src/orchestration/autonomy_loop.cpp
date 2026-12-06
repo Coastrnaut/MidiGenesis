@@ -116,6 +116,13 @@ Json seamValues(const Composition& c) {
 
 }  // namespace
 
+bool isHeldOutGuardMetric(std::string_view id) {
+    if (id.rfind("seam.", 0) == 0 || id.rfind("seam_", 0) == 0) return true;
+    for (const char* m : {"cadence_at_boundary", "closing_tonic", "closing_long_note", "pitch_jump", "density_step", "harmonic_continuity"})
+        if (id == m) return true;
+    return false;
+}
+
 std::string loopArmName(LoopArm a) { return a == LoopArm::LocatedRepair ? "located_repair" : "resample"; }
 std::optional<LoopArm> loopArmFromName(std::string_view n) {
     if (n == "located_repair") return LoopArm::LocatedRepair;
@@ -277,6 +284,9 @@ std::optional<std::string> validateLoopOptions(const LoopOptions& o) {
         if (auto bad = o.stop->invalid()) return "stop rules: " + *bad;
     if (o.selector)
         if (auto bad = o.selector->invalid()) return "selector: " + *bad;
+    for (const auto& lc : o.located)
+        if (isHeldOutGuardMetric(lc.kind))
+            return "located constraint " + lc.kind + " names a seam metric; seam metrics are E26 held-out guards and are never optimised";
     if (!o.planText.empty() && o.provider && !o.providerRepairs)
         return "with a frozen plan the mock provider is used only for repairs (provider repairs)";
     if (o.providerRepairs && !o.provider) return "provider repairs need the mock provider";

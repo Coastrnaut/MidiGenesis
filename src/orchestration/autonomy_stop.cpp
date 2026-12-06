@@ -17,7 +17,8 @@ LoopObjective loopObjective(const LoopEvaluation& e) {
     o.satisfied = e.satisfiedHard;
     o.guardViolations = e.guardFlagged ? 1 : 0;
     std::vector<std::optional<double>> values;
-    for (const auto& c : e.checks) values.emplace_back(c.satisfied ? 1.0 : 1.0 / (1.0 + c.distance));
+    for (const auto& c : e.checks)
+        if (!isHeldOutGuardMetric(c.id)) values.emplace_back(c.satisfied ? 1.0 : 1.0 / (1.0 + c.distance));  // never seams (M3)
     const std::vector<double> weights(values.size(), 1.0);
     const auto s = values.empty() ? std::nullopt : analysis::chebyshevScore(values, weights);
     o.chebyshev = s ? round6(*s) : 0.0;

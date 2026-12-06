@@ -98,6 +98,13 @@ MG_TEST_MAIN_ARGS(r6_auto_select_archive_check, int argc, char** argv) {
         }
         std::printf("shuffled: 20/20 identical archives\n");
     }
+    {  // red-team M3: seam values (E26 held-out guards) never change the archive
+        auto p = poolA;
+        for (std::size_t k = 0; k < p.size(); ++k)
+            p[k].evaluation.seams = Json(JsonObject{{"pitch_jump", Json(static_cast<double>(k % 3) / 2.0)}, {"closing_tonic", Json(k % 2 ? 1.0 : 0.0)}});
+        CHECK(buildArchive(p, defaults).toJson().dump() == rA.toJson().dump());
+        std::printf("seam values changed: archive unchanged\n");
+    }
     {  // greedy flag: exactly the best
         ArchiveSettings g;
         g.greedy = true;

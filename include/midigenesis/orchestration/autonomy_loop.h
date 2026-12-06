@@ -40,6 +40,11 @@ inline constexpr int kDefaultLoopIterations = 8;
 inline constexpr int kMaxLoopIterations = 64;
 inline constexpr const char* kLoopRecurrenceCode = "orch.auto.loop.recurrence";
 
+// Red-team M3 (2026-12-06, reversible lead decision): the seam metrics (MG-756, ids `seam.*`) are E26 held-out guards.
+// The loop records them (LoopEvaluation::seams) but never optimises them: no check, objective, selection or stop rule
+// reads them, and a located constraint or check naming one is refused (orch.auto.loop.options).
+bool isHeldOutGuardMetric(std::string_view id);  // true for `seam.*` and the bare seam metric names
+
 enum class LoopArm { LocatedRepair, Resample };
 std::string loopArmName(LoopArm a);  // located_repair | resample
 std::optional<LoopArm> loopArmFromName(std::string_view n);

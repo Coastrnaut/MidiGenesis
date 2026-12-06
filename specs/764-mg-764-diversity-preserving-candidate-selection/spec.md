@@ -126,6 +126,8 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
   `not_better`, or `guard` when every pool candidate was rejected), and report the remaining archive songs as fallbacks.
 - **FR-009**: Results MUST be deterministic: the same pool in any order gives the same archive.
 - **FR-010**: The feature MUST work offline: no provider call, no network, 0 USD; it is part of the Qt-free core.
+- **FR-012**: The selection MUST NOT read the seam metrics (E26 held-out guards, MG-758 FR-013): changing a candidate's
+  recorded seam values never changes the archive (red-team M3, reversible lead decision 2026-12-06).
 - **FR-011**: The admission step reuses the MMR idea of the GUI variant ranking (MG-506); that ranking and the default greedy selection of the loop MUST stay unchanged.
 
 ### Key Entities

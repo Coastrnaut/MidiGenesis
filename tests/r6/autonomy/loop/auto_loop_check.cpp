@@ -5,7 +5,8 @@
 // iteration limit 1 ends max_iterations; refused sessions and options write nothing; the same seed in two fresh
 // workspaces gives byte-identical staged revisions and step records; a different seed is attributable through the
 // recorded seeds; the resample arm runs; locked and excluded tracks are refused; a session paused mid-run ends
-// not_admitted.
+// not_admitted; seam metrics (E26 held-out guards) are recorded only: a located constraint naming one is refused and
+// the objective ignores them (red-team M3), and the recorded values are not all 1 (M5).
 //   mg_core_tests r6_auto_loop_check ROOT [EVIDENCE_JSONL]
 // mg_core only (Qt-free), offline, writes only the optional evidence file.
 #include "mg_test_main.h"
@@ -230,7 +231,37 @@ MG_TEST_MAIN_ARGS(r6_auto_loop_check, int argc, char** argv) {
         CHECK(w.loop->run(w.session, o).error().code == "orch.auto.loop.options");
         LoopOptions none;
         CHECK(w.loop->run(w.session, none).error().code == "orch.auto.loop.options");
+        // red-team M3: seam metrics are E26 held-out guards, never optimised; a located constraint naming one is refused
+        for (const char* seam : {"seam.cadence_at_boundary", "closing_tonic", "pitch_jump"}) {
+            auto so = frozenOptions(c);
+            so.located[0].kind = seam;
+            auto r = w.loop->run(w.session, so);
+            CHECK(!r.ok() && r.error().code == "orch.auto.loop.options" && r.error().message.find("held-out") != std::string::npos);
+        }
         CHECK(w.song->history("draft-auto", 1000).take().size() == v0);
+    }
+    {  // red-team M3/M5: recorded seam values do not move the objective, and they are not all 1 on the frozen songs
+        int notOne = 0, values = 0;
+        for (const auto& s : frozenSongs(root)) {
+            auto parsed = mgl::parseText(s.text);
+            if (!parsed.ok()) continue;
+            auto r1 = mgl::compile(*parsed.document, mgl::CompileOptions{});
+            if (!r1.ok()) continue;
+            auto e = evaluateLoopSong(mgl::Project{*parsed.document, *r1.composition}, s.brief, {}, std::nullopt);
+            CHECK(e.ok());
+            for (const auto& [id, v] : e.value().seams.asObject())
+                if (v.isNumber()) {
+                    ++values;
+                    if (v.asDouble() != 1.0) ++notOne;
+                }
+            LoopEvaluation other = e.value();
+            other.seams = Json(JsonObject{{"pitch_jump", Json(0.0)}, {"closing_tonic", Json(1.0)}});
+            CHECK(loopObjective(other) == loopObjective(e.value()) && !betterLexicographic(other, e.value()) && !betterLexicographic(e.value(), other));
+            for (const auto& ch : e.value().checks) CHECK(!isHeldOutGuardMetric(ch.id));
+        }
+        CHECK(values > 0 && notOne > 0);
+        std::printf("seam values recorded only: %d values on the frozen songs, %d not 1; objective unchanged by seams
+", values, notOne);
     }
     std::printf("r6_auto_loop_check: OK (%zu cases, %d satisfied)\n", cases.size(), satisfiedRuns);
     return 0;
