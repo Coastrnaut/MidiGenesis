@@ -7,8 +7,12 @@ stderr, and only the R6-061 exit codes (table EXIT); a negative verdict is exit 
 verb records consent, raises a budget, selects a provider or opens a network connection. Children run one at a time
 (the plan allows at most 4), with an argv list (no shell), below-normal priority, the session scratch folder as
 working directory and the build tree's Qt bin folder first on PATH; a failed step is never retried.
-Documentation: docs/lab/engineering/rounds/round6/operator/op-cli.md. MG-737 adds the hash chain, MG-740 agent-free
-replay and MG-752 the typed client and the verbs for new experiments.
+Documentation: docs/lab/engineering/rounds/round6/operator/op-cli.md. MG-737 (R6-184): transcript version 1 is a
+hash chain (each record holds the previous record's sha256 and its own; chain-head.txt keeps the last), records the
+provenance a replay needs (operator guide, skills, build identity, per step env digest, output files, studio revision
+and content hash, runner result) and no model text; secret-like arguments are refused before anything runs or is
+recorded; `op verify [--chain] [--schema]` checks it against operator/schema/transcript.schema.json. MG-740 adds
+agent-free replay and MG-752 the typed client and the verbs for new experiments.
 """
 import hashlib
 import json
@@ -19,11 +23,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-WRAPPER_VERSION = "mg.r6.operator/0 (MG-729)"
+WRAPPER_VERSION = "mg.r6.operator/0 (MG-729; transcript/1 MG-737)"
 OUTPUT_SCHEMA = "mg.r6.operator/0"
-TRANSCRIPT_SCHEMA = "mg.r6.operator.transcript/0"
+TRANSCRIPT_SCHEMA = "mg.r6.operator.transcript/1"
+TRANSCRIPT_SCHEMA_V0 = "mg.r6.operator.transcript/0"  # MG-729 transcripts: no chain
 PLAN_SCHEMA = "mg.r6.operator.plan/0"
 REPO = Path(__file__).resolve().parents[2]
+OPERATOR = "docs/lab/engineering/rounds/round6/operator"
+GUIDE = OPERATOR + "/operator-contract.md"  # the operator guide (MG-693)
+SCHEMA_FILE = OPERATOR + "/schema/transcript.schema.json"
+ZERO = "0" * 64  # prev_sha256 of the header
+KINDS = ("header", "child", "rejected", "verdict")  # record kinds of transcript version 1
 
 # The R6-061 exit codes the wrapper uses (the one table; no number appears anywhere else in this file).
 EXIT = {"ok": 0, "internal": 1, "usage": 2, "io": 3, "validation": 5, "refused": 7}
@@ -40,12 +50,19 @@ TEMPLATES = {
                        "--root", "{root}"],
     "runner": ["{python}", "-I", RUNNER, "{entry}", "{build}", "--out", "{scratch}/run", "--root", "{root}"],
 }
-OUTCOMES = ("completed", "step_unexpected_exit", "verified", "chain_broken", "replayed", "replay_mismatch")
+OUTCOMES = ("completed", "step_unexpected_exit", "verified", "chain_broken", "schema_invalid", "replayed",
+            "replay_mismatch")
 SESSION_NAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 HOST_OPTIONS = ("input", "project", "score", "clock", "seed", "base-revision")  # studio host options, not params
 PROGRAMS = ("midigenesis_ws", "midigenesis_studio_core")
 MAX_CHILDREN = 4  # the plan's cap; the wrapper runs one child at a time
 CHILD_TIMEOUT = 900
+
+# Secret-like arguments (MG-737, redaction rather than access control): refused before anything runs or is recorded.
+SECRET_TEXT = (re.compile(r"sk-ant-"), re.compile(r"sk-[A-Za-z0-9_-]{20,}"), re.compile(r"(?i)\bbearer\s+\S"),
+               re.compile(r"AKIA[A-Z0-9]{16}"))
+SECRET_OPTION = re.compile(r"(?i)(^|-)(api-key|access-key|secret-key|token|password|secret)$")
+SECRET_RUN = re.compile(r"[A-Za-z0-9+=_-]{40,}")
 
 
 class OpError(Exception):
@@ -156,11 +173,17 @@ class Session:
         return [json.loads(line) for line in self.transcript.read_text(encoding="utf-8").splitlines() if line.strip()]
 
     def append(self, recs):
-        seq = len(self.records()) if self.exists() else 0
+        """Append records to the hash chain: prev_sha256 links each record to the one before, sha256 hashes the
+        record's canonical form without itself; chain-head.txt keeps the last sha256."""
+        old = self.records() if self.exists() else []
+        seq, prev = len(old), (old[-1].get("sha256") or ZERO) if old else ZERO
         with self.transcript.open("ab") as f:
             for r in recs:
                 seq += 1
-                f.write(canonical(dict(r, seq=seq)) + b"\n")
+                rec = {k: v for k, v in dict(r, seq=seq, prev_sha256=prev).items() if k != "sha256"}
+                rec["sha256"] = prev = sha256(canonical(rec))
+                f.write(canonical(rec) + b"\n")
+        (self.dir / "chain-head.txt").write_text(prev, encoding="ascii")
 
     def create(self, header, pending, local):
         """Write session.json, then the header (seq 1) followed by the children already run for it."""
@@ -168,12 +191,44 @@ class Session:
         (self.dir / "session.json").write_text(json.dumps(local, indent=2, sort_keys=True), encoding="utf-8")
         self.local = local
         self.append([dict(header, kind="header", schema=TRANSCRIPT_SCHEMA, session=self.name,
-                          wrapper_version=WRAPPER_VERSION)] + pending)
+                          wrapper_version=WRAPPER_VERSION, operator_guide_sha256=file_sha(REPO / GUIDE),
+                          skills=skill_hashes())] + pending)
+
+
+def file_sha(path: Path):
+    return sha256(path.read_bytes()) if path.is_file() else None
+
+
+def skill_hashes():
+    """sha256 of the operator skill files in use (.claude/skills/r6-*/SKILL.md; none exist yet)."""
+    return [{"path": p.relative_to(REPO).as_posix(), "sha256": file_sha(p)}
+            for p in sorted((REPO / ".claude" / "skills").glob("r6-*/SKILL.md"))]
+
+
+def preset_for(bin_dir: Path):
+    """The configure preset whose binaryDir holds the binary folder, else None."""
+    try:
+        presets = json.loads((REPO / "CMakePresets.json").read_text(encoding="utf-8")).get("configurePresets", [])
+    except (OSError, ValueError):
+        return None
+    for p in presets:
+        d = p.get("binaryDir")
+        if d:
+            d = Path(d.replace("${sourceDir}", str(REPO))).resolve()
+            if bin_dir == d or d in bin_dir.parents:
+                return p.get("name")
+    return None
+
+
+def files_in(folder: Path):
+    return {p.relative_to(folder).as_posix(): (p.stat().st_size, p.stat().st_mtime_ns)
+            for p in folder.rglob("*") if p.is_file()} if folder.is_dir() else {}
 
 
 # ------------------------------------------------------------------------------------------------ children
-def qt_env(bin_dir: Path):
-    """Environment with the build tree's Qt bin folder first on PATH (preamble P5); unchanged when no cache names Qt."""
+def qt_env(bin_dir: Path, settings=None):
+    """Environment with the build tree's Qt bin folder first on PATH (preamble P5); unchanged when no cache names Qt.
+    `settings` (a dict) receives what the wrapper set, for the record's environment digest."""
     env = dict(os.environ)
     for folder in (bin_dir, bin_dir.parent, bin_dir.parent.parent):
         cache = folder / "CMakeCache.txt"
@@ -182,6 +237,8 @@ def qt_env(bin_dir: Path):
                 if line.startswith("Qt6_DIR:"):
                     qt_bin = Path(line.split("=", 1)[1].strip()).parents[2] / "bin"
                     env["PATH"] = str(qt_bin) + os.pathsep + env.get("PATH", "")
+                    if settings is not None:
+                        settings["PATH+"] = str(qt_bin)
                     return env
     return env
 
@@ -209,17 +266,30 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
     flags = 0
     if os.name == "nt":
         flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+    settings, before = {}, files_in(cwd)
+    env = qt_env(Path(bin_dir), settings)
     try:
-        proc = subprocess.run(argv, capture_output=True, cwd=str(cwd), env=qt_env(Path(bin_dir)), timeout=CHILD_TIMEOUT,
+        proc = subprocess.run(argv, capture_output=True, cwd=str(cwd), env=env, timeout=CHILD_TIMEOUT,
                               creationflags=flags, shell=False)
         code, out, err = proc.returncode, proc.stdout, proc.stderr
     except FileNotFoundError as e:
         raise OpError("io", "op.io.no_binary", f"cannot start {Path(argv[0]).name}: {e.strerror}")
     except subprocess.TimeoutExpired as e:
         code, out, err = None, e.stdout or b"", e.stderr or b""
+    after = files_in(cwd)
+    files = [{"path": k, "sha256": file_sha(cwd / k), "bytes": after[k][0]} for k in sorted(after)
+             if before.get(k) != after[k]]
+    doc = json_out(out) or {}
+    result_sha = None
+    if template_id.startswith("runner") and "--out" in argv[:-1]:
+        result_sha = file_sha(cwd / argv[argv.index("--out") + 1] / "result.json")
     rec = {"kind": "child", "verb": verb, "template": template_id, "argv": recorded,
            "cwd": session.anchor(str(cwd), bin_dir), "exit": code, "stdout_sha256": sha256(out), "stdout_bytes": len(out),
-           "stderr_sha256": sha256(err), "stderr_bytes": len(err)}
+           "stderr_sha256": sha256(err), "stderr_bytes": len(err),
+           "env_sha256": sha256(canonical({k: session.anchor(v, bin_dir) for k, v in settings.items()})),
+           "files": files, "runner_result_sha256": result_sha,
+           "envelope_revision": doc.get("revision") if isinstance(doc.get("revision"), str) else None,
+           "envelope_content_hash": doc.get("content_hash") if isinstance(doc.get("content_hash"), str) else None}
     return rec, out
 
 
@@ -300,7 +370,9 @@ def version_records(session, verb, bin_dir, programs):
         rec, out = run_child(session, verb, "version", fill("version", {"bin": str(bin_dir), "program": exe(p)}), bin_dir)
         recs.append(rec)
         doc = json_out(out.strip().splitlines()[-1] if out.strip() else b"") or {}
-        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": doc.get("sourceCommit")}
+        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": doc.get("sourceCommit"),
+                    "build_type": doc.get("buildType"), "compiler": doc.get("compiler"), "preset": preset_for(bin_dir),
+                    "binary_sha256_info": file_sha(bin_dir / exe(p))}  # informational: MSVC binaries embed paths
     return recs, build
 
 
@@ -458,22 +530,118 @@ REQUIRED = {"header": ("seq", "schema", "session", "wrapper_version", "plan_sha2
 
 
 def op_verify(tokens):
-    opts, _ = parse_options(tokens, dict(COMMON))
+    opts, _ = parse_options(tokens, dict(COMMON, chain="flag", schema="flag"))
     s = Session(opts)
-    lines = s.transcript.read_text(encoding="utf-8").splitlines()
+    lines = s.transcript.read_bytes().decode("utf-8", errors="replace").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    if not lines:
+        return broken(None, "op.chain.empty")
+    try:
+        first = json.loads(lines[0])
+    except ValueError:
+        return broken(1, "op.chain.not_json")
+    if not isinstance(first, dict) or first.get("schema") != TRANSCRIPT_SCHEMA:
+        if opts.get("chain") or opts.get("schema"):
+            return broken(1, "op.chain.unchained")
+        return verify_v0(lines)
+    schema = json.loads((REPO / SCHEMA_FILE).read_text(encoding="utf-8"))
+    prev = ZERO
     for n, line in enumerate(lines, start=1):
         try:
             rec = json.loads(line)
         except ValueError:
-            return {"outcome": "chain_broken", "step": n, "reason": "not JSON"}
+            return broken(n, "op.chain.not_json")
+        if (not isinstance(rec, dict) or rec.get("seq") != n or (n == 1) != (rec.get("kind") == "header")
+                or rec.get("kind") not in KINDS):
+            return broken(n, "op.chain.malformed")
+        if canonical(rec) != line.encode("utf-8"):
+            return broken(n, "op.chain.not_canonical")
+        if sha256(canonical({k: v for k, v in rec.items() if k != "sha256"})) != rec.get("sha256"):
+            return broken(n, "op.chain.record_hash")
+        if rec.get("prev_sha256") != prev:
+            return broken(n, "op.chain.prev_link")
+        problem = schema_problem(rec, schema)
+        if problem:
+            return {"outcome": "schema_invalid", "step": n, "reason": "op.schema." + problem[0], "field": problem[1]}
+        prev = rec["sha256"]
+    head = s.dir / "chain-head.txt"
+    if not head.is_file() or head.read_text(encoding="ascii", errors="replace").strip() != prev:
+        return broken(len(lines), "op.chain.head")
+    return {"outcome": "verified", "step": None, "records": len(lines), "head": prev}
+
+
+def broken(step, reason):
+    return {"outcome": "chain_broken", "step": step, "reason": reason}
+
+
+def verify_v0(lines):
+    """The MG-729 structure check of an unchained (version 0) transcript."""
+    for n, line in enumerate(lines, start=1):
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            return broken(n, "op.chain.not_json")
         kind = rec.get("kind")
         bad = (rec.get("seq") != n or kind not in REQUIRED or (n == 1) != (kind == "header")
                or any(k not in rec for k in REQUIRED.get(kind, ()))
                or (kind == "child" and rec.get("template") not in TEMPLATES)
                or (kind == "verdict" and rec.get("outcome") not in OUTCOMES))
         if bad:
-            return {"outcome": "chain_broken", "step": n, "reason": f"record {n} is out of order or malformed"}
+            return broken(n, "op.chain.malformed")
     return {"outcome": "verified", "step": None, "records": len(lines)}
+
+
+# A JSON Schema 2020-12 subset (type, const, enum, pattern, minimum, required, properties, additionalProperties, items,
+# local $ref); a record is checked against $defs[<kind>]. Returns (keyword, field) for the first problem, else None.
+def schema_problem(rec, root):
+    sch = root.get("$defs", {}).get(rec.get("kind"))
+    return ("kind", "kind") if sch is None else value_problem(rec, sch, root, "")
+
+
+TYPES = {"string": lambda v: isinstance(v, str), "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+         "null": lambda v: v is None, "array": lambda v: isinstance(v, list), "object": lambda v: isinstance(v, dict),
+         "boolean": lambda v: isinstance(v, bool)}
+
+
+def value_problem(v, sch, root, path):
+    if "$ref" in sch:
+        sch = root["$defs"][sch["$ref"].rsplit("/", 1)[-1]]
+    types = sch.get("type")
+    if types and not any(TYPES[t](v) for t in ([types] if isinstance(types, str) else types)):
+        return "type", path
+    if "const" in sch and v != sch["const"]:
+        return "const", path
+    if "enum" in sch and v not in sch["enum"]:
+        return "enum", path
+    if isinstance(v, str) and "pattern" in sch and not re.search(sch["pattern"], v):
+        return "pattern", path
+    if TYPES["integer"](v) and v < sch.get("minimum", v):
+        return "minimum", path
+    if isinstance(v, dict):
+        props = sch.get("properties", {})
+        for name in sch.get("required", []):
+            if name not in v:
+                return "required", (path + "." + name).lstrip(".")
+        for name, item in v.items():
+            field = (path + "." + name).lstrip(".")
+            if name not in props:
+                if sch.get("additionalProperties") is False:
+                    return "additionalProperties", field
+                if isinstance(sch.get("additionalProperties"), dict):
+                    p = value_problem(item, sch["additionalProperties"], root, field)
+                    if p:
+                        return p
+                continue
+            p = value_problem(item, props[name], root, field)
+            if p:
+                return p
+    if isinstance(v, list) and "items" in sch:
+        for k, item in enumerate(v):
+            p = value_problem(item, sch["items"], root, f"{path}[{k}]")
+            if p:
+                return p
+    return None
 
 
 def op_replay(tokens):
@@ -529,6 +697,37 @@ VERBS = {"plan": op_plan, "run": op_run, "studio": op_studio, "status": op_statu
          "replay": op_replay, "report": op_report}
 
 
+def secret_like(argv):
+    """Position (in the `op ...` arguments) of the first secret-like argument, else None (research R3 patterns)."""
+    for i, t in enumerate(argv):
+        if any(p.search(t) for p in SECRET_TEXT):
+            return i
+        if i > 0 and argv[i - 1].startswith("--") and SECRET_OPTION.search(argv[i - 1][2:]):
+            return i
+        for run in SECRET_RUN.findall(t):
+            if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", run):
+                continue
+            if re.search(r"[A-Z]", run) and re.search(r"[a-z]", run) and re.search(r"[0-9]", run):
+                return i
+    return None
+
+
+def record_rejection(tokens, verb, code, position):
+    """A refused request on an existing session gets a `rejected` record (verb, code, position; nothing else)."""
+    opts = {}
+    for i, t in enumerate(tokens[:-1]):
+        if t[2:] in COMMON and t.startswith("--"):
+            opts[t[2:]] = tokens[i + 1]
+    if not SESSION_NAME.match(opts.get("session") or ""):
+        return
+    try:
+        s = Session(opts, need=False)
+        if s.exists():
+            s.append([{"kind": "rejected", "verb": verb if verb in VERBS else None, "code": code, "arg_index": position}])
+    except (OpError, OSError, ValueError):
+        pass
+
+
 def emit(doc, stream=sys.stdout):
     stream.write(json.dumps(doc, sort_keys=True) + "\n")
 
@@ -540,10 +739,15 @@ def main(argv):
         return EXIT["usage"]
     verb = argv[1]
     try:
+        position = secret_like(argv)
+        if position is not None:
+            raise OpError("validation", "op.validation.secret_like",
+                          f"argument {position} looks like a credential; nothing was started and its value was not recorded")
         if verb not in VERBS:
             raise OpError("usage", "op.usage.unknown_verb", f"unknown verb {verb}; verbs: {', '.join(VERBS)}")
         result = VERBS[verb](argv[2:])
     except OpError as e:
+        record_rejection(argv[2:], verb, e.code, position if e.code == "op.validation.secret_like" else None)
         print(f"error: {e.message}", file=sys.stderr)
         emit({"schema": OUTPUT_SCHEMA, "verb": verb, "ok": False, "error": {"code": e.code, "message": e.message}})
         return EXIT[e.key]
