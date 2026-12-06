@@ -55,3 +55,7 @@ T009 (fixtures) beside US1; T014 (doc) beside T013.
 ## Implementation strategy
 
 MVP is US1 (located musical faults for the loop's repair); US2 adds counts; US3 freezes the table before E29.
+
+## Phase 7: Convergence
+
+- [ ] T017 Extend fault_locator_check.cpp: run a process script whose loop locates faults with a DecisionLog attached, read the records back and require every record whose step carries a fault to have `fault.code` from the taxonomy, and per-code counts rebuilt from the log records alone to equal countFaults of the run per FR-006 (partial)
