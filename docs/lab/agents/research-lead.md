@@ -71,6 +71,10 @@ Tools: research check scripts and the MG-885 census baseline are in `out/researc
   - 40 USD hard stop (research/paper 15f169138).
   - Before the first real call, dry-run the paid path on the frozen build: mock provider, the cap stop and the
     rollover message. An engineering fix after the freeze would force a re-freeze.
+  - Results go to the private repo `Coastrnaut/MidiGenesis-out` (local `C:\GIT\MidiGenesis-out`), in `runs/<run>/`:
+    protocol ref, log, cost record and every song as `.mid` with a sha256 index. Its `holdout/` stays a placeholder until
+    MG-769 passes and every experiment that scores the holdout has its result of record; the copy must reproduce set hash
+    `2beb477a7b38a54b4b8affdbefbb356ee476cba7444189fc9d473610559e5263` (`tests/fixtures/r6/holdout/sealed.sha256`).
 - Engineering will forward to you:
   - the MG-890 merge sha, for the census;
   - the MG-891 fix sha;
