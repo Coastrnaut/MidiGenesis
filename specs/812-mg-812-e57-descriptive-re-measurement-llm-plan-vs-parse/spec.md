@@ -129,7 +129,7 @@ reported as by-construction checks, and genre for the stand-ins only.
   stated attributes met (derangement: a single-cycle permutation of the 30 prompts drawn with seed 20261203); random
   valid-plan baseline: per seed of the Claude cells (2026, 7), 30 plans sampled from the R6-166 grammar export
   (docs/mgl/grammar/mgl-1.grammar.json) by a standard-library sampler, kept when `studio reproduce` compiles them,
-  each judged against every prompt: chance-level satisfaction per attribute; stand-in key misses classified (FR in
+  each judged against every prompt: chance-level satisfaction per attribute; stand-in key misses classified (the four classes of
   US2-4); genre for the stand-ins (parsed genre equal to the stated genre), not estimable for LLM arms.
 - **FR-006**: X8 rows stated before the run (seed 2026): P-text met the stated key in 20 of 30 prompts; P-hint in 20 of
   30; claude-direct-mgl vs P-text key discordants b = 10, c = 2; P-hint's key outcomes equal P-text's (the hint never
