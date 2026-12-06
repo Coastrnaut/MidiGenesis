@@ -33,8 +33,8 @@
 
 - [X] T012 Regenerate docs/lab/reference/cli/command-catalog.md (`mg_core_tests r6_studio_catalog_check docs ... --write`) and the studio action audit (tests/cli/studio/audit/studio_action_audit.cmake MODE=write); add honesty-reasons entries if required (tests/r6/end_user_paths/honesty-reasons.json)
 - [X] T013 Test-count check: `ctest --preset agent-ninja-release -N -R "^(cli\.r6_studio_album_arc|governance\.r6_order_profiles_frozen)"` gives Total Tests: 2; run both tests green
-- [ ] T014 Write evidence under .autonomy/evidence/MG-702/ (command, exit code, log sha256, revision, catalogue sha256)
-- [ ] T015 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final report
+- [X] T014 Write evidence under .autonomy/evidence/MG-702/ (command, exit code, log sha256, revision, catalogue sha256)
+- [X] T015 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final report
 
 ## Dependencies
 

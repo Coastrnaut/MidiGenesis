@@ -41,7 +41,7 @@
 
 - [X] T014 Regenerate docs/lab/reference/cli/command-catalog.md and the studio action audit; honesty-reasons entry for r6_album_duplicates.cmake; pins-manifest entry for the unknown-token case (cmake -DCLASS=pins -P cmake/goldens_update.cmake)
 - [X] T015 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_album_dup_guard|core\.r6_album_dup_mask|cli\.r6_album_duplicates)$"` gives 3; run them green (the core-release build and core tests run in the lead's gate; agents never build windows-msvc-core*)
-- [ ] T016 Evidence under .autonomy/evidence/MG-746/ (command, exit code, log sha256, revision); checklist count 0; final report
+- [X] T016 Evidence under .autonomy/evidence/MG-746/ (command, exit code, log sha256, revision); checklist count 0; final report
 
 ## Dependencies
 

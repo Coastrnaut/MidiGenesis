@@ -32,7 +32,7 @@
 
 - [X] T011 Regenerate docs/lab/reference/cli/command-catalog.md and the studio action audit; pins-manifest and honesty-reasons entries (tests/fixtures/pins-manifest.json, tests/r6/end_user_paths/honesty-reasons.json) as their checks require
 - [X] T012 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_album_motif_map|core\.r6_album_motif_chance|cli\.r6_album_motif_map)$"` gives 3; run them green (the core-release build and core tests run in the lead's gate; agents never build windows-msvc-core*)
-- [ ] T013 Evidence under .autonomy/evidence/MG-703/ (command, exit code, log sha256, revision); checklist count 0; final report
+- [X] T013 Evidence under .autonomy/evidence/MG-703/ (command, exit code, log sha256, revision); checklist count 0; final report
 
 ## Dependencies
 
