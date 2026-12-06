@@ -336,6 +336,16 @@ foreach(_mg678 IN ITEMS cap_hits plan_budget_precheck requested_form)
     add_test(NAME core.r6_${_mg678} COMMAND mg_core_tests r6_${_mg678}_check)
     set_tests_properties(core.r6_${_mg678} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg678}_check: OK")
 endforeach()
+# MG-726 (R6-167): grammar-based sentence generator and fuzz harness over the MG-724 table (coverage at k = 50, labelled
+# invalid mutation classes, determinism, planted parse fault). Generated text only; every preset incl. core-only.
+foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_fuzz_planted)
+    string(REPLACE "mgl_" "" _mg726_src "${_mg726}")
+    mg_test_program(mg_core_tests r6_${_mg726}_check ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fuzz/${_mg726_src}_check.cpp)
+    target_link_libraries(r6_${_mg726}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg726}_check)
+    add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
+    set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
+endforeach()
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
