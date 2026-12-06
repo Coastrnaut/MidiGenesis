@@ -99,7 +99,8 @@ Post-design re-check: Pass.
 
 ## Known issues
 
-- None yet.
+- The 8-track exhaustive boundary (40,320 orders) is covered by MG-695's `core.r6_album_arc_shuffle`, not by
+  this feature's CLI test (analyze C3, LOW).
 
 ## Project Structure
 

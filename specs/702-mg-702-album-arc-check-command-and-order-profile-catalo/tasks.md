@@ -20,7 +20,7 @@
 
 ## Phase 4: User Story 2 - no profile chosen (P1)
 
-- [ ] T007 [US2] Extend r6_studio_album_arc.cmake: no option -> exit 0, outcome no_profile_chosen, text `no profile chosen`, no score/percentile/distribution/orders; stored-profile album -> still no_profile_chosen with album_order_profile arch-v1; unknown profile -> ws.album.order_profile with its table exit; empty project -> ws.album.none exit 7; midigenesis_studio_core --input refused
+- [ ] T007 [US2] Extend r6_studio_album_arc.cmake: no option -> exit 0, outcome no_profile_chosen, text `no profile chosen`, no score/percentile/distribution/orders; stored-profile album -> still no_profile_chosen with album_order_profile arch-v1; unknown profile -> ws.album.order_profile with its table exit; empty project -> ws.album.none exit 7; unknown --album token -> ws.album.token; an album with no tracks (fixture tests/r6/album_arc/fixtures/empty.json) -> orders 0 and percentile null; midigenesis_studio_core --input refused
 - [ ] T008 [US2] Handler: clear the stored profile before calling the baseline, report album_order_profile, percentile null for 0 orders in src/cli/studio_album_arc.cpp
 
 ## Phase 5: User Story 3 - frozen catalogue (P1)
