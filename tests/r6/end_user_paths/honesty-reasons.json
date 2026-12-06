@@ -154,6 +154,7 @@
         "test_refuses_changed_hash.py",
         "test_runner.py",
         "test_stats_parity.py",
+        "test_theory_reference.py",
         "test_workspace_envelope.py",
         "test_workspace_fault_oracle.py",
         "test_workspace_schema.py",
