@@ -385,6 +385,13 @@ foreach(_mg842_t cmake refusals)
                          FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 endforeach()
 
+# Empty default MSVC flags guard (lead chore 2026-12-06): agent_slot and gate configure steps refuse such a cache.
+add_test(NAME governance.msvc_flags_guard
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/msvc_flags_guard"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard_test.cmake")
+set_tests_properties(governance.msvc_flags_guard PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "msvc_flags_guard: OK [(]13 checks[)]"
+                     FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 # Machine-wide build token wrapper (owner approval C, 2026-12-05): exit codes pass through, try/wait/busy/release.
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"

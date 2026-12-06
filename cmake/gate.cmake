@@ -21,6 +21,7 @@
 # cmake_minimum_required in the script-mode section came too late for CMake 3.x (CMP0054/CMP0057 stayed OLD on CI).
 cmake_minimum_required(VERSION 3.25)
 set(_GATE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}")
+include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
 set(_GATE_DEFAULT_STEPS configure build-release test-release core-configure core-build-release core-test-release)
 set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release core-configure core-build core-test
     core-build-release core-test-release install stage cpack preflight repro ledger package-check zip-check
@@ -705,6 +706,20 @@ macro(_gate_do_step _step)
         else()
             set(_gate_rc 1)
             file(APPEND "${_gate_log}" "\ngate: ${_gate_res}\n")
+        endif()
+        # A configure step that left a cache with empty default MSVC flags fails here (cmake/msvc_flags_guard.cmake).
+        if(_gate_rc EQUAL 0 AND "${_step}" MATCHES "^(core-)?configure$")
+            if("${_step}" STREQUAL "configure")
+                set(_gate_bdir "${GATE_EXEC_REPO}/build/windows-msvc")
+            else()
+                set(_gate_bdir "${GATE_EXEC_REPO}/build/windows-msvc-core")
+            endif()
+            mg_msvc_flags_problem("${_gate_bdir}" _gate_flags_problem)
+            if(_gate_flags_problem)
+                file(APPEND "${_gate_log}" "\ngate: ${_gate_flags_problem}\n")
+                message("gate: ${_gate_flags_problem}")
+                set(_gate_rc 1)
+            endif()
         endif()
         _gate_redact_home("${_gate_log}")
         set(_GS_${_step}_command "${_gate_disp}")
