@@ -1,113 +1,115 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Headless performance benchmark suite for engines, analysis and the song pipeline
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-674-755-checks-and-bench` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/719-mg-719-headless-performance-benchmark-suite-for-engines/spec.md` (MG-719, R6-151)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new studio command `bench run` (mg_studio_cli, Qt-free, both hosts) builds a deterministic synthetic song per grid
+cell, times six song stages plus every registered engine with a steady clock around the existing mg_core calls,
+summarises each timing (median, nearest-rank p95, seeded bootstrap CI of the median, sample count), records the peak
+working set, host and build metadata without paths, and merges earlier invocation reports into invocation-level
+summaries. A C++ governance check validates the committed smoke report against the published schema and catches
+doctored defects; a CLI test runs the smoke grid three times and merges. No timing is asserted.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: mgl (compileMgl / plan compile), analysis (registryReport), orchestration
+(independent critic), midi (compositionToSmf, writeSmf), export (toMusicXml), generators (GeneratorRegistry, composeSong),
+shell (simpleRequest), core (build provenance, json, sha256); Windows API in the handler only: K32GetProcessMemoryInfo,
+GlobalMemoryStatusEx, GetLogicalProcessorInformation-free `GetActiveProcessorCount`, `RtlGetVersion`-free
+`GetVersionEx`-free OS read via the registry-free `__cpuid` brand string and the kernel32 build number
+(see research R3).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: report JSON written only with `--out` (Invocation::writeOutput: refuses inside a project and existing files)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `cli.r6_bench_smoke` (midigenesis_ws, RUN_SERIAL, LABELS bench) and
+`governance.r6_bench_report_schema` (mg_core_tests program, deterministic)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI command + test tools
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the smoke grid (4 cells, small iteration counts in the test) finishes in well under a minute;
+the full grid is for experiment runs, not the suite
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free; offline; no process launches; mg_core unchanged; mg_studio_cli links only mg_core and
+mg_mcp (configure-time check) plus kernel32 system calls; no timing assertions; no path, user or machine name in output
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 7 bar values x 5 track values (35 cells) in `full`, 4 cells in `smoke`; 7 stages; about 40 engines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I toolchain (C++/CMake, MSVC, no pin) PASS; II offline, deterministic inputs (seeded synthetic songs, seeded
+  bootstrap), timings are measurements and kept as such PASS; III engines untouched (only called) PASS; IV locks
+  untouched (no song writes) PASS; V test-first: two named tests registered before the command PASS; VI honest claims:
+  no single-iteration result, Debug labelled not comparable, load not measured and said so PASS; VII provenance/MIT:
+  synthetic songs only PASS. Post-design re-check: PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+Contract: [contracts/bench.md](contracts/bench.md). Data model: [data-model.md](data-model.md). Research: [research.md](research.md).
+
+- `src/cli/studio_bench.cpp`: `addBenchCommand(Registry&)` (declared in studio_core.h, called from addBuiltinCommands);
+  row `bench run`, songOptional, writes nothing to the workspace, exit codes {0,1,2,3,5,7}; catalog record with a closed
+  params schema (grid, warmup, iterations, merge, out, overwrite) and output schema; examples: an unknown grid (exit 2)
+  and a merge file that does not exist (exit 3), so the catalog sufficiency test stays fast.
+- Synthetic song per cell: MGL text built in the handler (`MGL 1`, tempo 120, 4/4, C major, sections of 8 bars named
+  S1..Sn, a 4-chord HARMONY loop C Am F G, T tracks cycling over bass_octave, comp_block, arp_up, pad_voice_led,
+  contour_arch with fixed roles), compiled once outside the timed loop for the other stages; the note count is that
+  song's.
+- Stages: `mgl_compile` (text to composition), `analyze_all` (analysis::registryReport), `critic` (orch::critique with
+  default options), `export_smf` (compositionToSmf + writeSmf to bytes), `export_musicxml` (toMusicXml to a string),
+  `pipeline` (shell::simpleRequest of a fixed brief with the cell's bars and tracks, gen::composeSong, registryReport,
+  SMF and MusicXML bytes). `engines`: each GeneratorRegistry::builtin() engine on catalogFixtureInput with the catalog
+  fixture seed. A stage that throws or returns an error gets ok false with its error code; other stages still run.
+- Statistics: samples in milliseconds (double); median; nearest-rank p95; bootstrap CI: 1000 resamples with a
+  RandomStream seeded 20261203, percentile 2.5/97.5 of resample medians.
+- Metadata: host {cpu (brand string via __cpuid), logical_processors, ram_bytes (GlobalMemoryStatusEx), os ("Windows"
+  + build number from the kernel32 file version or `RtlGetNtVersionNumbers`; see research R3)}; build from
+  mg::thisBuild() plus `preset` from a compile definition MG_BUILD_PRESET (the build tree's directory name: Release,
+  Debug..., never a path); `comparable` = build type Release; Debug adds a warning. `load`: {"recorded": false,
+  "note": "..."}.
+- Merge: read each file (<= 4 MiB), parse, check schema id, grid, warmup, iterations and build identity
+  (compiler, build type, source commit); a mismatch is `studio.validation.bench_merge` (exit 5), an unreadable file
+  `studio.io.bench_merge` (exit 3). Summary per cell/stage and per engine: median of the invocation medians, min, max,
+  count; invocation index = merged + 1.
+- `governance.r6_bench_report_schema`: C++ program `r6_bench_report_schema_check` in mg_core_tests reading the
+  committed `tests/r6/bench/smoke-report.json` and the published JSON Schema
+  `docs/lab/engineering/rounds/round6/bench/bench-report.schema.json`, validated with the repository's schema subset
+  checker where it is reachable from mg_core tests, else with an explicit structural check in the program (research R4),
+  plus semantic rules: all 7 stages per cell, host fields present, samples >= 2, Debug implies comparable false and a
+  warning, no path pattern (drive letter, backslash, `/Users/`, `/home/`); each doctored copy must fail.
+- `cli.r6_bench_smoke`: C++ test program in tests/cli (pattern of the other cli tests) that runs `midigenesis_ws studio
+  bench run --params {"grid":"smoke","warmup":1,"iterations":3} --out <tmp>/inv1.json --json` twice, then a third run
+  with merge of the two files; checks exit 0, outcome ok, every stage per cell, engine table, host metadata,
+  invocations 3 and a summary per cell/stage, no path; also exit 2 for iterations 1 and for an unknown grid, exit 5 for a
+  merge of a report of another grid. RUN_SERIAL, LABELS "bench", TIMEOUT 900.
+
+## Assumptions
+
+- The test uses 1 warm-up and 3 iterations to keep the suite short; defaults stay 2 and 10 (recorded in the report).
+- Evidence: the two test logs under `.autonomy/evidence/MG-719/`. Agents build Release only (B6).
+
+## Known issues
+
+- K1: agents build Release only and never the core preset (B6); mg_studio_cli's link rule is checked at configure time.
+- K2 (reversible lead decision): the prompt suggests Python aggregation of invocations; following the owner's C++-first
+  rule the merge is in the command itself (`merge` param), and the schema check is a C++ program, not Python.
+- K3 (reversible lead decision): `studio run --script` (MG-697) is not shipped; the three invocations are three
+  command runs; batching comes free once MG-697 lands.
+- K4: analyze-all uses analysis::registryReport (every registered metric) because the `analyze --all` command (MG-691)
+  is not shipped; the stage is the same computation.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/cli/studio_bench.cpp, src/cli/studio_core.h, src/cli/studio_commands.cpp, src/CMakeLists.txt (MG_BUILD_PRESET)
+tests/r6/bench/{bench_report_schema_check.cpp, bench_smoke_check.cpp, smoke-report.json}
+tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt
+docs/lab/engineering/rounds/round6/bench/{schema.md, bench-report.schema.json}
+docs/lab/reference/cli/command-catalog.md (regenerated)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
