@@ -365,8 +365,14 @@ MG_TEST_MAIN_ARGS(r6_mt_engines_check, int argc, char** argv) {
                 moved.low = baseIn.low + k;
                 moved.high = baseIn.high + k;
                 const auto out = runEngine(reg, info.id, moved);
-                if (!out.ok()) eq.appliedCase(false, "k " + std::to_string(k) + ": error " + out.error().code);
-                else {
+                if (!out.ok()) {
+                    eq.appliedCase(false, "k " + std::to_string(k) + ": error " + out.error().code);
+                    if (exemptionFor(info.id)) {  // an exemption never covers an error (MG-884 Edge Cases)
+                        ++boundCases[info.id];
+                        auto& v = boundViolations[info.id];
+                        if (v.empty()) v = info.id + " k " + std::to_string(k) + ": engine error " + out.error().code;
+                    }
+                } else {
                     const std::string mm = equivarianceMismatch(base.value(), out.value(), k);
                     eq.appliedCase(mm.empty(), mm);
                     if (const Exemption* ex = exemptionFor(info.id)) {
