@@ -6,6 +6,7 @@
 # the reason and leave the slot unchanged. The default pre-merge command is `mg_ledger premerge` (MG-869); without
 # MG_LEDGER the default pre-merge case cannot run: every other case runs and the test then exits 77 (CTest
 # SKIP_RETURN_CODE: reported as skipped, never as passed).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/slot_common.cmake")
 
 file(REMOVE_RECURSE "${WORK}")

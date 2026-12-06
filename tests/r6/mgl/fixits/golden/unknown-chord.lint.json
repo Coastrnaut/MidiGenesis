@@ -36,7 +36,7 @@
   "validation": [
     {
       "code": "mgl.sem.unknown_chord",
-      "column": 1,
+      "column": 16,
       "hint": "use a quality from the theory library, e.g. m, 7, maj7, m7b5, sus4, dim",
       "line": 3,
       "message": "chord 'Dzz' is not a known chord quality",

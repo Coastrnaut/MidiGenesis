@@ -1,4 +1,5 @@
-"""MG-666 governance.r6_runner: a dry run of a planted census entry through the studio CLI writes manifest.json with
+"""MG-666 governance.r6_runner (and, chore 2026-12-06, the harness turns off Windows error dialogs for itself and
+its children: check_error_mode): a dry run of a planted census entry through the studio CLI writes manifest.json with
 every reuse-key and provenance field, attempts.jsonl with one line per studio call, deviations.md ('none'),
 result.json and result.md; runs under `python -I` from another working directory; copies the run files to
 --evidence-dir with their sha256; writes no home-directory path; records a missing fixture manifest as null; keeps
@@ -9,6 +10,7 @@ import csv
 import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -52,10 +54,31 @@ def check_songs(pl, man, run):
     return f
 
 
+def check_error_mode():
+    """Windows: each harness module turns off system error dialogs (a child failing with 0xc0000142 must exit nonzero,
+    never show a modal box). A child started with the default error mode imports the module and starts a grandchild
+    that reports GetErrorMode; FAILCRITICALERRORS, NOGPFAULTERRORBOX and NOOPENFILEERRORBOX must be inherited."""
+    if sys.platform != "win32":
+        return []
+    f = []
+    probe = "import ctypes; print(ctypes.windll.kernel32.GetErrorMode())"
+    for mod in ("json", "freeze", "run_experiment", "evidence", "studio", "corpus"):  # json: control, mode not set
+        code = (f"import subprocess, sys; sys.path.insert(0, {str(P.REPO / 'scripts' / 'experiments')!r}); "
+                f"import {mod}; r = subprocess.run([sys.executable, '-I', '-c', {probe!r}], capture_output=True, "
+                "text=True); print(r.stdout.strip())")
+        r = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=120,
+                           creationflags=0x04000000)  # CREATE_DEFAULT_ERROR_MODE: the child starts without our mode
+        mode = int(r.stdout.split()[-1]) if r.returncode == 0 and r.stdout.split() else None
+        if mode is None or (mode & 0x8003 == 0x8003) != (mod != "json"):
+            f.append(f"{mod}: a grandchild's error mode is {mode} (want 0x8003 {'clear' if mod == 'json' else 'set'})"
+                     f": {r.stderr[-300:]}")
+    return f
+
+
 def main():
     bins = P.bins_from_args()
     dev = str(Path(bins["midigenesis_studio_core"]).resolve().parent)
-    f = []
+    f = check_error_mode()
     with P.Planted() as pl:
         ev = pl.tmp / "evidence"
         other = pl.tmp / "elsewhere"
