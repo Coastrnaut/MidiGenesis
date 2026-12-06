@@ -85,8 +85,8 @@ manifest (both hashes checked), splits them, derives the references from the cit
   its own claim stays with its sentence.
 - Percent numbers ("71.9%") are stated as fractions (0.719) with precision from the written decimals (0.0005).
 - Hedges ("it looks like", "roughly") are recorded as a hedge flag and do not change the number.
-- Non-English text (detected by the share of letters outside ASCII words in the English rule lists) is one statement
-  marked not checkable with reason `language`.
+- Non-English text (more than 30% of its letters outside ASCII) is one statement marked not checkable with reason
+  `language`.
 - A metric phrase that is neither a registry id nor a known alias is recorded as an unrecognised metric phrase, not
   matched to any metric.
 
@@ -117,6 +117,10 @@ manifest (both hashes checked), splits them, derives the references from the cit
   its n and write `tests/r6/critique/splitter/real-text-recall.json`; with the recorded sources absent it MUST print
   `skip: recorded critique sources not available (...)` naming them and its OK line, and write nothing.
 - **FR-009**: Offline only, zero outbound connections, 0 USD; recorded data carry their model and date label.
+- **FR-010**: The recall report and the test logs MUST NOT copy stored reply text: they hold item ids, hashes, model
+  and date labels, cited fact ids, counts and the matched fact ids per item.
+- **FR-011**: The test logs of both checks are the evidence (`.autonomy/evidence/MG-723/`, written by the gate), plus
+  the committed recall report when the recorded sources exist.
 
 ### Key Entities
 
