@@ -63,3 +63,8 @@ part of T013) wait for MG-800's result contract on main. No result of record is 
 
 MVP: E41 relations into the cards with the chain check (T001-T009, T011). Then the summary, then E43 when its contract
 lands. Results of record are folded only after MG-769.
+
+## Phase 7: Convergence
+
+- [ ] T019 Refuse an entry whose side file (pairs.json, metrics.json, matrix.json) is malformed (missing keys, wrong types) with a reason naming the file, instead of a traceback, and add a planted malformed-side case to `validity test` in scripts/experiments/evidence.py per FR-001 and contract exit codes (partial)
+- [ ] T020 Add the planted null E41 case of T015 (outcome null, listed in the Entries table like a supporting result) to `validity test` in scripts/experiments/evidence.py per FR-006 / US3 (partial)
