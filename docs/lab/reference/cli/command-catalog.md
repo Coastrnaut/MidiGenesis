@@ -2772,6 +2772,9 @@ Output schema (`result`):
     "report": {
       "type": "object"
     },
+    "report_hash": {
+      "type": "string"
+    },
     "revision": {
       "type": "string"
     },
@@ -2993,6 +2996,9 @@ Output schema (`result`):
     },
     "report": {
       "type": "object"
+    },
+    "report_hash": {
+      "type": "string"
     },
     "revision": {
       "type": "string"

@@ -8,7 +8,8 @@
 // findings stay the offline measured ones. Offline is the default: a role critic without a provider is refused
 // (studio.critique.provider_required, 7), never silently. A provider failure exits 10 and is never resent or switched.
 // Nothing is committed: every non-dry-run critique is one workspace event `studio.critique.recorded` (payload schema
-// mg.studio.critique/1; a role critique has state `staged`). Records hold ids, hashes, labels, thresholds and the
+// mg.studio.critique/1; a role critique has state `staged`); the report itself is a content-addressed blob (kind
+// diagnostic) named by the record's report_hash, since an event payload holds at most 16 KiB. Records hold ids, hashes, labels, thresholds and the
 // report; never transcripts, prompts or credentials. Later verbs of the group (check, counterfactual, consistency)
 // are registered by other features in their own files. Qt-free, network-free.
 #include <string>
@@ -64,7 +65,7 @@ std::string providerFailureCode(const orch::Provenance& p) {
     return {};
 }
 
-Result<std::vector<Json>> loadCritiques(ws::WorkspaceService& service) {
+Result<std::vector<Json>> loadCritiques(ws::WorkspaceService& service, bool withReports) {
     using RV = Result<std::vector<Json>>;
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
@@ -75,7 +76,15 @@ Result<std::vector<Json>> loadCritiques(ws::WorkspaceService& service) {
         if (it->kind != kCritiqueEvent) continue;
         auto j = Json::parse(it->payload);
         if (!j.ok() || !j.value().isObject() || str(j.value(), "schema") != kCritiqueSchema || str(j.value(), "id").empty()) continue;
-        out.push_back(j.value());
+        Json rec = j.value();
+        if (withReports) {
+            auto blob = rd.value()->blobs().get(str(rec, "report_hash"), ws::BlobKind::Diagnostic);
+            if (!blob.ok()) return blob.error();
+            auto report = Json::parse(blob.value());
+            if (!report.ok()) return Result<std::vector<Json>>::fail("studio.parse.critique", "the stored report of critique " + str(rec, "id") + " does not parse");
+            rec["report"] = report.value();
+        }
+        out.push_back(std::move(rec));
     }
     return RV(std::move(out));
 }
@@ -166,12 +175,19 @@ R cmdCritiqueRun(Invocation& inv) {
         auto eid = ids.next<ws::IdKind::Event>();
         if (!eid.ok()) return eid.error();
         out["id"] = eid.value().str();
-        Json payload = out;
+        Json payload = Json::object();
+        for (const auto& [k, v] : out.asObject())
+            if (k != "report") payload[k] = v;
         payload["schema"] = kCritiqueSchema;
         payload["at"] = ws::formatUtc(at);
         auto tx = inv.service.store().write();
         if (!tx.ok()) return tx.error();
         auto& w = *tx.value();
+        // The report goes to a content-addressed blob (kind diagnostic): an event payload holds at most 16 KiB.
+        auto put = w.writeBlobs().put(ws::BlobKind::Diagnostic, out["report"].dump());
+        if (!put.ok()) return put.error();
+        payload["report_hash"] = put.value().ref.hash;
+        out["report_hash"] = put.value().ref.hash;
         if (auto s = w.appendEvent(ws::EventRecord{eid.value(), kCritiqueEvent, snap->revision.id.str(), payload.dump(), at}); !s.ok()) return s.error();
         if (auto s = w.commit(); !s.ok()) return s.error();
         out["at"] = payload["at"];
@@ -188,7 +204,7 @@ R cmdCritiqueList(Invocation& inv) {
     const std::string critic = str(inv.params, "critic");
     if (!critic.empty() && critic != "independent" && critic != "role")
         return R::fail("studio.usage.critic", "--critic must be independent or role (got '" + critic + "')");
-    auto all = loadCritiques(inv.service);
+    auto all = loadCritiques(inv.service, false);
     if (!all.ok()) return all.error();
     Json list = Json::array();
     for (const auto& c : all.value()) {
@@ -205,7 +221,7 @@ R cmdCritiqueList(Invocation& inv) {
 
 R cmdCritiqueShow(Invocation& inv) {
     const std::string id = argWord(inv.params, 0);
-    auto all = loadCritiques(inv.service);
+    auto all = loadCritiques(inv.service, true);
     if (!all.ok()) return all.error();
     for (const auto& c : all.value())
         if (str(c, "id") == id) return c;
@@ -249,7 +265,7 @@ constexpr const char* kRecord =
         "basis": {"type": "string"}, "thresholds": {"type": "object", "required": ["flag_threshold", "max_findings", "metrics"],
         "properties": {"flag_threshold": {"type": "number"}, "max_findings": {"type": "integer"}, "metrics": {"type": "array", "items": {"type": "string"}}}},
         "findings": {"type": "integer"}, "report": {"type": "object"}, "provenance": {"type": "object"}, "at": {"type": "string"},
-        "schema": {"type": "string"}, "recorded": {"type": "boolean"}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"}}})J";
+        "schema": {"type": "string"}, "report_hash": {"type": "string"}, "recorded": {"type": "boolean"}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"}}})J";
 
 }  // namespace
 

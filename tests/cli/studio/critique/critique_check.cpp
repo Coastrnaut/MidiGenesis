@@ -242,6 +242,28 @@ int modeRun(const fs::path& dir) {
         EXPECT(e.result()["report"].dump() == studioReport(empty.head().envelope.score), "empty-song report equals the studio's");
     }
 
+    // A large report (more than an event payload's 16 KiB) is stored as a blob and shown whole.
+    {
+        Song big;
+        mg::Composition c = seed(0);
+        for (int bar = 8; bar < 96; ++bar)
+            for (int i = 0; i < 8; ++i) {
+                mg::Note n;
+                n.id = c.allocateId();
+                n.start = bar * 1920 + i * 240;
+                n.duration = 240;
+                n.pitch = 48 + ((bar * 7 + i * 5) % 31);
+                n.velocity = 30 + ((bar * 13 + i * 11) % 97);
+                c.tracks[0].notes.push_back(n);
+            }
+        big.commit(c, "long");
+        RunOut l = runStudio({"studio", "critique", "run", "--project", "p"}, big.host);
+        EXPECT(l.code == 0 && l.result()["report"].dump().size() > 16384, "a report over 16 KiB is recorded " + describe(l).substr(0, 300) + " size " +
+                                                                               std::to_string(l.result()["report"].dump().size()));
+        RunOut ls = runStudio({"studio", "critique", "show", l.result()["id"].asString(), "--project", "p"}, big.host);
+        EXPECT(ls.code == 0 && ls.result()["report"].dump() == l.result()["report"].dump(), "the large report is shown whole");
+    }
+
     // US2: the role critic on the mock provider.
     const auto before = song.head();
     RunOut r = runStudio({"studio", "critique", "run", "--critic", "role", "--project", "p"}, song.host);
