@@ -777,42 +777,6 @@ registered metric values of the song head (per piece and per song)
 - Answer fields: `columns`, `manifest`, `outcome`, `pieces`, `schema`, `skipped`, `song`, `song_id`, `unknown`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
-### studio album arc
-
-album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)
-
-- Side effect: read
-- Needs: song folder, base revision optional
-- Answer fields: `album`, `album_order_profile`, `arc`, `note`, `order`, `outcome`, `tracks`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
-
-### studio album motif-map
-
-where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure
-
-- Side effect: read
-- Needs: song folder, base revision optional
-- Answer fields: `album`, `note`, `order`, `outcome`, `statement`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
-
-### studio album duplicates
-
-near-duplicate passages between the album's songs in three representations, declared motif uses masked
-
-- Side effect: read
-- Needs: song folder, base revision optional
-- Answer fields: `album`, `note`, `order`, `outcome`, `report`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
-
-### studio album sequence
-
-best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality)
-
-- Side effect: read
-- Needs: song folder, base revision optional
-- Answer fields: `album`, `note`, `outcome`, `sequence`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
-
 ### studio mgl grammar
 
 the MGL grammar bundle: EBNF or grammar JSON, byte-identical to docs/mgl/grammar (no song needed)
@@ -866,3 +830,39 @@ one offline repair turn on --mgl FILE at --info code|locator|hint|fix through th
 - Needs: base revision none
 - Answer fields: `cost_usd`, `errors_after`, `errors_before`, `info`, `outcome`, `provider_class`, `sent`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
+
+### studio album arc
+
+album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)
+
+- Side effect: read
+- Needs: song folder, base revision optional
+- Answer fields: `album`, `album_order_profile`, `arc`, `note`, `order`, `outcome`, `tracks`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
+### studio album motif-map
+
+where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure
+
+- Side effect: read
+- Needs: song folder, base revision optional
+- Answer fields: `album`, `note`, `order`, `outcome`, `statement`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
+### studio album duplicates
+
+near-duplicate passages between the album's songs in three representations, declared motif uses masked
+
+- Side effect: read
+- Needs: song folder, base revision optional
+- Answer fields: `album`, `note`, `order`, `outcome`, `report`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
+### studio album sequence
+
+best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality)
+
+- Side effect: read
+- Needs: song folder, base revision optional
+- Answer fields: `album`, `note`, `outcome`, `sequence`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
