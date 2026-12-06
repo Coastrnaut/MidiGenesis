@@ -41,8 +41,8 @@
 ## Phase 6: Polish
 
 - [X] T013 [P] Write docs/lab/engineering/rounds/round6/operator/replay.md (deliverable) and update the replay row of docs/lab/engineering/rounds/round6/operator/op-cli.md
-- [ ] T014 Regenerate pins (goldens_update CLASS=pins); test-count check gives Total Tests: 3; run the three tests
-- [ ] T015 Write evidence under .autonomy/evidence/MG-740/ (command, exit code, log sha256, revision); checklists 0 unchecked
+- [X] T014 Regenerate pins (goldens_update CLASS=pins); test-count check gives Total Tests: 3; run the three tests
+- [X] T015 Write evidence under .autonomy/evidence/MG-740/ (command, exit code, log sha256, revision); checklists 0 unchecked
 
 ## Dependencies
 
