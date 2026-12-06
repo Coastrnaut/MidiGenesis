@@ -16,9 +16,13 @@
     {
       "id": "MG-895",
       "why": "the studio composite equals the legacy MG-086 composite"
+    },
+    {
+      "id": "MG-897",
+      "why": "the E44 engine-family factor (owner decision 2026-12-06: E44 at its planned 480 realisations), freeze-critical"
     }
   ],
   "note": "Later freeze preconditions besides the ledger predecessors of MG-769 (the ledger validator cannot list later ids as predecessors). Read at the freeze commit by `evidence.py build-freeze` and by governance.r6_evidence_build_after_products. Ids may be added before the freeze, never removed without a deviation note.",
   "schema": "midigenesis.r6.evidence_build_preconditions.v1",
-  "source": "amendment 2026-12-06 Part A"
+  "source": "amendment 2026-12-06 Part A; MG-897 added 2026-12-06 (owner decision on E44)"
 }
