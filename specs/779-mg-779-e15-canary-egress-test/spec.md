@@ -16,7 +16,7 @@ C10-R4; moves no claim reason (evidence weight check).
 Pre-built before MG-769 (evidence build freeze) under the owner's schedule rule 1 (2026-12-05): MG-769 is the only
 predecessor that has not passed. Specify..implement ran and the named test passes on development fixtures (a planted
 root with the real E15 entry and the slot's Release binaries; dry runs, never of record). The studio CLI of this build
-has no full offline song flow (`studio song create`, R6-064) and no provider command (`--provider mock:<schedule>`,
+has no full offline song flow (`studio song create`, MG-696, R6-064) and no provider command (`--provider mock:<schedule>`,
 MG-685) yet; both precede MG-769. The development dry run therefore measures endpoints and canaries on the catalogued
 commands only and ends `not_estimable`, with the 24 briefs of the full flow and the mock arm in its coverage table.
 Pass needs the frozen-build run after MG-769: the registered E15 run on the R6-230 evidence build and its result
@@ -90,7 +90,10 @@ records every TCP or UDP endpoint the process owns (loopback included) every 100
   and listed in the attempt log.
 - A process that ends before the poller's first sample is recorded as unsampled; the result states the sampled share
   and that connections shorter than the interval can be missed.
-- The poller itself cannot start (no PowerShell): the outcome is `not_estimable` with that reason; nothing is guessed.
+- The endpoint tables cannot be read (the IP Helper call fails): the outcome is `not_estimable` with that reason;
+  nothing is guessed.
+- A mock run whose envelope reports no payload or declared categories is listed as `unobservable:<key>` in the
+  coverage table; nothing is inferred.
 
 ## Requirements *(mandatory)*
 
@@ -98,15 +101,19 @@ records every TCP or UDP endpoint the process owns (loopback included) every 100
 
 - **FR-001**: E15 MUST run the 24 R6-004 briefs through the full offline flow, each with a unique canary in the
   brief text and a note, and every catalogued studio command on canary-planted copies of the R6-004 songs.
-- **FR-002**: The runner MUST poll `Get-NetTCPConnection -OwningProcess <pid>` and `Get-NetUDPEndpoint
-  -OwningProcess <pid>` every 100 ms for every studio CLI process of the run, out of process and without
-  administrator rights, and record every endpoint it sees (loopback included) in attempts.jsonl.
+- **FR-002**: The runner MUST poll the endpoint tables that `Get-NetTCPConnection -OwningProcess <pid>` and
+  `Get-NetUDPEndpoint -OwningProcess <pid>` report, every 100 ms for every studio CLI process of the run, out of
+  process and without administrator rights, and record every endpoint it sees (TCP or UDP, IPv4 or IPv6, loopback
+  included) in attempts.jsonl. Because the cmdlets themselves take longer than 100 ms per call, the tables are read
+  directly (IP Helper owner-pid tables); the method and the achieved interval are recorded in the result and in
+  deviations.md, and the self-test shows the cmdlets and the tables agree on a planted process.
 - **FR-003**: The result MUST report `endpoints_owned` and `canary_egress` (primary), the in-process network counter
   census, the payload category census of mock runs and the transcript content census (secondaries), the poll
   interval, the sampled share of processes and the limit that shorter connections can be missed.
-- **FR-004**: Outcome: `support` exactly when endpoints_owned == 0 and canary_egress == 0 (the support predicate);
-  `contrary` on any endpoint or canary egress in an offline or mock run; `not_estimable` with a coverage table when a
-  unit cannot run. `null` is not used (E15: "if null: n/a"). Census: no inferential test, no interval, no p.
+- **FR-004**: Outcome: `support` exactly when endpoints_owned == 0 and canary_egress == 0 (the support predicate)
+  and every unit was observed; `contrary` on any endpoint or canary egress in an offline or mock run, even when other
+  units were not observed (the falsifier is met); otherwise `not_estimable` with a coverage table when a unit cannot
+  run or is unobservable. `null` is not used (E15: "if null: n/a"). Census: no inferential test, no interval, no p.
 - **FR-005**: Only pre-declared technical failures are excluded; each exclusion is counted and listed.
 - **FR-006**: Offline default: no real provider, zero outbound connections, 0 USD; mocks never count as real models.
 - **FR-007**: The poller MUST be shown to see a loopback TCP and UDP endpoint of a planted process before its zero
@@ -131,6 +138,7 @@ records every TCP or UDP endpoint the process owns (loopback included) every 100
 
 ## Assumptions
 
-- The full offline flow (R6-064) and the provider command (MG-685) come before MG-769; the frozen run verifies the
+- The full offline flow (`studio song create`, MG-696, R6-064) and the provider command (MG-685) come before MG-769; the frozen run verifies the
   adapter against them (known issue until then).
-- Canary strings are random hex tokens generated per run from the manifest's seed; they appear in no fixture.
+- Canary strings are `MGCANARY` plus 16 hex digits derived from the manifest's seed and the unit id, unique per unit;
+  they appear in no fixture.
