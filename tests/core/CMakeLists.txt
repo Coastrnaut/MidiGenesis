@@ -926,3 +926,11 @@ target_link_libraries(r6_commentary_guard_check PRIVATE mg_core)
 mg_apply_flags(r6_commentary_guard_check)
 add_test(NAME core.r6_commentary_guard COMMAND mg_core_tests r6_commentary_guard_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_commentary_guard PROPERTIES PASS_REGULAR_EXPRESSION "r6_commentary_guard_check: OK")
+# MG-748 (R6-161): counterfactual planted-fault critique harness: hand-built answer key scored exactly, frozen mapping
+# table by sha256 (a changed table refused), every class and size planted twice byte-identically, skip reasons, arms
+# offline or mock at 0 USD.
+mg_test_program(mg_core_tests r6_critique_counterfactual_check r6/critique/counterfactual/counterfactual_check.cpp)
+target_link_libraries(r6_critique_counterfactual_check PRIVATE mg_core)
+mg_apply_flags(r6_critique_counterfactual_check)
+add_test(NAME core.r6_critique_counterfactual COMMAND mg_core_tests r6_critique_counterfactual_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_critique_counterfactual PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_counterfactual_check: OK" TIMEOUT 900)
