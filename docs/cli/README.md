@@ -332,6 +332,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio auto curve` | anytime-quality points of autonomous run N | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-curve) |
 | `studio auto faults` | fault counts per taxonomy code (mg-763/1) of autonomous run N | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-faults) |
 | `studio auto stop` | record the person's stop on autonomous run N; later runs on it are refused | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-stop) |
+| `studio auto album` | autonomous album run on draft branches auto-album/run-N: a song loop per track, the album checks, located single-track repairs (--album-brief FILE, --provider offline, or --scripts FILE --provider mock); never promotes | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-album) |
 | `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-bench-run) |
 | `studio metrics card` | the validity card of a registered metric (<id> or --all; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-metrics-card) |
 | `studio screen` | near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-screen) |

@@ -17,6 +17,7 @@ depends on mg_core; mg_core never includes the CLI (`governance.r6_auto_dependen
 | curve | read | `--run N` | {run, points[] (MG-761 anytime points), final_revision} | none |
 | faults | read | `--run N` | {run, taxonomy_version (mg-763/1), counts {code: n}, total} | none |
 | stop | write: the session's cancel record | `--run N` | {run, stopped: true, outcome} | stopped |
+| album (MG-768) | write: draft branches `auto-album/run-N` (album session), `auto-album/run-N/<id>` (tracks) and `auto-album/run-N/<id>/p<pass>` (repairs), decision records | `--album-brief FILE` (mg.auto.album_brief/1), `--scripts FILE` (mg.auto.album_scripts/1, with `--provider mock`), `--provider offline\|mock`, `--budget JSON` (whole album), `--stop JSON` (each track loop), `--passes 1..10` (default 3), `--album-patience 1..10` (default 1), `--seed` | mg.auto.album_run/1 {outcome, passes, track_runs, track_branches, budget_split, checks, held, repairs, branch, final_revision, log_run, evaluations, provider_requests, cost_micros (0)} plus provider, main_unchanged | satisfied, patience, max_album_passes, budget_requests, budget_seconds, budget_cost, budget_evaluations, cancelled, no_tracks |
 
 Arms: `loop` is the check, repair and select loop with the MG-764 archive selector. `greedy` uses the greedy selector.
 `resample` re-realises with a new seed instead of repairing. `single` realises, checks and stages once. `best-of-n`
@@ -38,14 +39,16 @@ that run or when the run hit a limit.
 | exit | codes |
 |---|---|
 | 0 | every outcome (the verdict is `result.outcome`) |
-| 2 | `studio.usage.*` (plan source, arm, n, run number, provider pairing, unknown flag) |
+| 2 | `studio.usage.*` (plan source, arm, n, run number, provider pairing, passes, album_patience, unknown flag) |
 | 3 | `studio.io.*` (plan, brief or mock-script file unreadable), `ws.store.*` I/O |
-| 4 | `studio.parse.*` (brief, budget, stop, mock script) |
+| 4 | `studio.parse.*` (brief, budget, stop, mock script, album_brief, scripts) |
 | 5 | `orch.auto.run_unknown`, `orch.auto.loop.*`, `orch.auto.log.*`, `orch.session.corrupt` |
-| 7 | `orch.auto.provider_refused`, `orch.auto.limit`, `orch.auto.not_started`, `orch.session.*`, `orch.controls.*`, `orch.cancel.*`, `studio.host.no_persistent_store`, `ws.*` refusals |
+| 7 | `orch.auto.provider_refused`, `orch.auto.limit`, `orch.auto.album.options`, `orch.auto.not_started`, `orch.session.*`, `orch.controls.*`, `orch.cancel.*`, `studio.host.no_persistent_store`, `ws.*` refusals |
 | 9 | `orch.auto.budget_cap` |
 
 Exits 8 and 10 never occur, because no provider is contacted. A failing loop step keeps the code of its own family.
 There is no catch-all `orch.auto.internal`. Tests: `cli.r6_auto_run`, `cli.r6_auto_exit_codes`, `cli.r6_auto_batch`
 (10 requests in `tests/r6/autonomy/cli/batch-10.jsonl` through `studio run --script`, run twice with byte-identical
-results, under `mg_repo_check offline-probe watch`), `cli.r6_auto_no_promote`, `governance.r6_auto_dependency_direction`.
+results, under `mg_repo_check offline-probe watch`), `cli.r6_auto_no_promote`, `governance.r6_auto_dependency_direction`; `studio auto album`: `cli.r6_auto_album`,
+`core.r6_auto_album_loop`, `core.r6_auto_album_locality` (contract
+`specs/768-mg-768-autonomous-album-production-loop/contracts/auto-album.md`).
