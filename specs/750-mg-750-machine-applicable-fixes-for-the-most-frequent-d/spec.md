@@ -14,7 +14,7 @@
 
 ### Session 2026-12-06
 
-- Q: What closeness rule decides whether a nearest-name fix is offered? → A: Case-insensitive Damerau-Levenshtein distance at most max(1, floor(length / 3)), never more than 3; ties broken by sorted candidate order (FR-007).
+- Q: What closeness rule decides whether a nearest-name fix is offered? → A: The product's one nearest-name rule (the one the existing "did you mean" hints use): case-insensitive edit distance at most max(2, floor(length / 3)); ties broken by lexical candidate order (FR-007; aligned at plan time).
 - Q: What are text edit offsets measured in? → A: UTF-8 byte offsets into the exact input text (BOM included), half-open [start, end) (FR-001).
 - Q: How many fixes does one diagnostic offer? → A: At most one (the best candidate); the field stays an array for later fixers (FR-001).
 - Q: What is the seeded set per code? → A: At least 20 plans per covered code: the MG-735 registry example plus generated variants at fixed seeds, stored as a committed fixture (FR-004).
@@ -89,7 +89,7 @@ An agent reads the diagnostics from `midigenesis mgl validate --json`, from the 
 - **FR-004**: Each covered code has at least 20 seeded plans (registry example plus generated variants at fixed seeds, a committed fixture); for each covered code at least 95% of seeded instances receive a fix; applying an offered fix removes that diagnostic and introduces no new error code.
 - **FR-005**: Existing diagnostic codes, messages, hints, locations and their order are unchanged; JSON outputs only add the `fixes` field, and only when a diagnostic has at least one fix.
 - **FR-006**: `midigenesis mgl validate --json`, MCP `mgl_validate` and the studio plan commands (`studio plan show|lint` diagnostics, sources parse and validation) serialise fixes through one shared core function, so the three outputs are byte-identical for the fix field.
-- **FR-007**: Fixes are deterministic: the same document gives the same fixes byte for byte; nearest-name ties break by sorted candidate order; a candidate must be within case-insensitive Damerau-Levenshtein distance max(1, floor(length / 3)) (at most 3) or no fix is offered.
+- **FR-007**: Fixes are deterministic: the same document gives the same fixes byte for byte; nearest-name ties break by sorted candidate order; a candidate must be within the product's nearest-name rule (case-insensitive edit distance at most max(2, floor(length / 3))) or no fix is offered; where the diagnostic already suggests a name, the fix uses that suggestion.
 - **FR-008**: A shared apply function applies a fix to a text document; it refuses overlapping or out-of-range edits and leaves the document unchanged.
 - **FR-009**: Offline only, zero outbound connections, 0 USD; the fixer stays in the Qt-free core.
 
