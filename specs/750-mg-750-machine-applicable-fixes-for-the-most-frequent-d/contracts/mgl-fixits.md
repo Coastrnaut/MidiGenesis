@@ -17,4 +17,9 @@ MCP `mgl_validate` and the studio plan diagnostics:
 
 JSON input: `"edits": [{"pointer": "/tracks/0/engine", "value": "bass_octave"}]`.
 
-Fixes are offered only: no surface applies them. Covered codes and strategies: plan.md §Design 2.
+Fixes are offered only: no surface applies them. Strategies: plan.md §Design 2.
+
+Covered codes, in ranking order (research R1): taxonomy codes `mgl.sem.duplicate_name`, `mgl.sem.unknown_engine`,
+`mgl.sem.unknown_param`, `mgl.arr.unknown_instrument`; then `mgl.sem.unknown_reference`, `mgl.parse.unclosed_block`,
+`mgl.sem.param_range`, `mgl.sem.range`, `mgl.arr.channel_conflict`, `mgl.sem.unknown_role`, `mgl.sem.unknown_scale`,
+`mgl.parse.missing_header`, `mgl.parse.duplicate_statement`, `mgl.parse.bad_enum` (14).
