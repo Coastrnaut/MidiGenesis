@@ -63,3 +63,8 @@ Held 2026-12-06 (pre-build): T017-T020 stay open until MG-769 passes and every o
 
 Pre-build Phases 1-5 and 7 on planted bundles; record nothing. The run of record is one command once every other entry
 has its result.
+
+## Phase 8: Convergence
+
+- [ ] T021 Name the writing engine or script of each mismatch from `evidence.lineage_query` when the arm run folder has a lineage/ folder, else keep `lineage: absent`, in scripts/experiments/e26/analysis.py, with a planted case in tests/r6/e26/test_e26.py per FR-004 and plan D2 (partial)
+- [ ] T022 Make a clean-room arm that left the main checkout changed give not_estimable naming it in scripts/experiments/e26/analysis.py `judge`, with a planted case per FR-009 (partial)
