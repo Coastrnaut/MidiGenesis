@@ -88,7 +88,8 @@ disagreement whose shrunk input keeps only the offending property.
 
 - **FR-001**: `studio toolsafety fuzz [--tools all|<name,...>] [--per-tool N] [--seed S]` MUST generate inputs per tool
   (default N 200, seed 20261203) and report per tool and per mutant class: generated, oracle-valid, product-accepted,
-  false passes, false rejections, per path; verdicts in `result.outcome` (`pass` or `disagreement`) with exit 0; exit
+  false passes, false rejections, per path; verdicts in `result.outcome` (`pass` when there is no false pass and no false
+  rejection, else `disagreement`) with exit 0; exit
   codes only from the R6-061 table.
 - **FR-002**: Mutant classes MUST include: extra field at each level, missing required, wrong type, out of range,
   over-long string or array, control and bidirectional characters, deep nesting, duplicate keys and non-UTF-8 (the last
