@@ -42,6 +42,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog/catalog.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
 # MG-692 (R6-113): tool contract audit.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
+# MG-871: multi-key Claude key ring and announced key rollover.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey/multikey.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys/keys.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles/roles.cmake")  # MG-688
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/propose_only/propose_only.cmake")  # MG-699
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/fuzz/fuzz.cmake")  # MG-698
 # MG-835 (R6-259): exact CLI exit codes, test-suite honesty and end-user failure paths.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/end_user_paths/end_user_paths.cmake")
 

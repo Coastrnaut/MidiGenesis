@@ -817,6 +817,18 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `providerStreaming` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerStudio` | control | Provider studio dock content | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 |  |
 | `providerStudioInspectPayload` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-487: off by default |
+| `studioClaudeKeys` | control | Provider studio dock: Claude keys... button | Global | Both | Header provider status > Provider studio > Claude keys... | 2 | Opens the Claude keys panel; sends nothing (MG-872) |
+| `keysPanel` | control | Claude keys panel | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: labels, caps and spend only; key text never shown |
+| `keysTable` | control | Claude keys panel: key list | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: label, active (by text), spent, remaining, cap, state |
+| `keysCombined` | control | Claude keys panel: combined cap and spend | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872 |
+| `keysLabel` | control | Claude keys panel: label of the key to add | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: never the key itself |
+| `keysCap` | control | Claude keys panel: per-key cap in USD | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: 0.000001..200 USD |
+| `keysRefresh` | control | Claude keys panel: Refresh | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: F5 |
+| `keysAdd` | control | Claude keys panel: Add from clipboard | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: Ctrl+Shift+V; the clipboard text is wiped after storing |
+| `keysRemove` | control | Claude keys panel: Remove | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: Delete; spend history kept |
+| `keysSetCap` | control | Claude keys panel: Set cap | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: Ctrl+Shift+C |
+| `keysRolloverLog` | control | Claude keys panel: rollover log | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: time, from, to, reason, spent; announced rollovers only |
+| `keysStatus` | control | Claude keys panel: status line | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: never echoes key text |
 | `agentFiltersPanel` | control | Studio 2.0 shell, Roles dock (agent filters panel, MG-477) | Compose | Both | View > Roles > Filters | 2 | MG-477 Role task filters panel (read only) |
 | `agentFiltersRole` | control | Studio 2.0 shell, Roles dock (agent filters panel, MG-477) | Compose | Both | View > Roles > Filters | 2 | MG-477 filter by role with counts (Space toggles) |
 | `agentFiltersSection` | control | Studio 2.0 shell, Roles dock (agent filters panel, MG-477) | Compose | Both | View > Roles > Filters | 2 | MG-477 filter by section with counts |
