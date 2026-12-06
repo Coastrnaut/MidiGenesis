@@ -341,8 +341,7 @@ def analyze(ctx):
                      "brief_file": ctx.root / SIDECARS / f"{b}.targets.json", "arms": {}}
                 for arm in ARMS:
                     c["arms"][arm] = run_cell(c, arm, 1 if arm == "S" else BUDGET, STOP_D, "main")
-                if c["arms"]["L"]["status"].startswith("refused: studio.usage") or \
-                        c["arms"]["L"]["status"].startswith("refused: studio.unknown"):
+                if c["arms"]["L"]["status"] == "refused: studio.usage.unknown_command":
                     return {"outcome": "not_estimable", "reason": "the build has no `studio auto run` "
                             f"({c['arms']['L']['status']})", "coverage": [{"brief": b, "seed": s, "status": "no_command"}]}
                 c["arms"]["O"] = singles_trace(c, run_cell)
