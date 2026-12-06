@@ -34,7 +34,8 @@ ROSTER and the spec notes.
 ## State at 2026-12-06 ~5 PM EST
 
 - Recorded today: gates BG, BH (MG-882 re-recorded after the owner's reopen), BI (MG-866) and BJ2 (MG-885, MG-760,
-  MG-766). Gate BK is running on ba5430d21 for MG-747/748/749 and MG-887/888/889/892/893.
+  MG-766). Gate BK failed on one load-sensitive test (test_studio, fixed in d87adee1d); gate BK2 runs on d87adee1d
+  for MG-747/748/749, MG-887/888/889/892/893, MG-752/810/814 and MG-821. Test regexes for each are in the ROSTER.
 - Freeze path. MG-769 is the evidence freeze, with 47 features waiting on it.
   - Its spec is merged (f92d25fa1).
   - Its T015 freeze gate stays unticked until MG-890, MG-891, MG-894 and MG-895 and every ledger predecessor pass.
@@ -42,12 +43,16 @@ ROSTER and the spec notes.
     pre-freeze list lands first.
 - Slots:
   - slot-1: chore/load-robust-tests (C8-C10, plus C11, the temp-folder leak fix the owner asked for).
-  - slot-2: MG-896 consent store (list b: may hold its merge until after the frozen-build runs).
+  - slot-2: MG-896 consent store (list b: may hold its merge until after the frozen-build runs), plus the draft
+    amendment queue in docs/lab/engineering/rounds/round6/amendment-queue.md (items a-e) for the next window.
   - slot-3: feat/mg-769-evidence-freeze. It carries the reported MG-763/767/768/787/788 work (0ea5948eb); the merge
     to main is pending after regenerating the docs. Then MG-769 implement.
-  - slot-4: MG-894 ENERGY fix and MG-895 studio composite.
+  - slot-4: MG-894 ENERGY fix and MG-895 studio composite. Lead decision: the R6-004 determinism sets MG-894
+    changes get versioned v2 paths (v1 kept byte-identical), never an in-place re-pin; the E43 frozen-set
+    deviation goes to research when slot-4 reports.
   - slot-5: MG-792 group.
-  - slot-6: MG-807..826 evidence pack.
+  - slot-6: MG-822 implement on planted tables, MG-807 implement (MG-800 is on main), MG-825/826 specify..analyze,
+    chore C7 (client-api catalog regenerates with the other studio catalogs).
   - slot-7: MG-775, MG-891 analyze route and the E17 runner.
   - slot-8: MG-877 checkers v2 and MG-890 sep/1.
 - Owner seam deviations 1, 2 and 3 are all approved and recorded.
