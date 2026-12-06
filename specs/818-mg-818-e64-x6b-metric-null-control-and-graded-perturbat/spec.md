@@ -29,6 +29,26 @@ three perturbation kinds, with the metrics expected to move listed before the ru
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Why R6-004 songs and not the recorded plans? → A: The recorded plans are units X8 already analysed; the R6-004
+  songs are varied, new material and avoid the fallback-preset concentration of X6.
+- Q: Where are the expected metrics listed? → A: Per perturbation kind, frozen in the analysis before the run and
+  written to perturbations.json with the run; a later edit changes the frozen analysis hash.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; no LLM data are read (the R6-004 songs are fixtures); no mock or paid arm.
+- Q: Which re-serialisation is the null control? → A: (lead decision, reversible) both round trips the studio offers
+  without edits: the project format (the whole song, plan included) compared with the song, and the SMF format (export,
+  re-import, export again) compared with the first SMF. The first crossing from plan text to SMF drops the chord map and
+  section plan, which SMF cannot carry; that is a content loss of the format, so it is described (metrics turned unknown,
+  named) and never counted as a null violation. Both round trips form the one null control per song (24 null cells).
+- Q: What are the three strengths? → A: (lead decision, reversible) note displacement: 5%, 15%, 30% of pitched
+  non-drum notes moved by +-1 or +-2 semitones; voice transposition: the highest pitched track up 1, 3 and 6 semitones;
+  rhythmic jitter: every onset shifted by a uniform random amount of at most 1/24, 1/12 and 1/6 of a quarter note,
+  durations kept. Random draws use seed 20261203 + song number.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Null control: re-serialisation moves no metric (Priority: P1)
