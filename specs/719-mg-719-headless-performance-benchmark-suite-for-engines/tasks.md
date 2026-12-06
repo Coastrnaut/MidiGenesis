@@ -5,30 +5,30 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `governance.r6_bench_report_schema` (program r6_bench_report_schema_check, mg_core_tests) in tests/core/CMakeLists.txt and `cli.r6_bench_smoke` (RUN_SERIAL, LABELS bench, TIMEOUT 900) in tests/cli/CMakeLists.txt; add MG_BUILD_PRESET compile definition to mg_studio_cli in src/CMakeLists.txt
+- [x] T001 Register `governance.r6_bench_report_schema` (program r6_bench_report_schema_check, mg_core_tests) in tests/core/CMakeLists.txt and `cli.r6_bench_smoke` (RUN_SERIAL, LABELS bench, TIMEOUT 900) in tests/cli/CMakeLists.txt; add MG_BUILD_PRESET compile definition to mg_studio_cli in src/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Publish the report schema docs/lab/engineering/rounds/round6/bench/schema.md and bench-report.schema.json (`mg.bench.v1`: "samples >= 2; warmup 0..10; iterations 2..100; build_type other than Release => comparable false and a warning")
+- [x] T002 Publish the report schema docs/lab/engineering/rounds/round6/bench/schema.md and bench-report.schema.json (`mg.bench.v1`: "samples >= 2; warmup 0..10; iterations 2..100; build_type other than Release => comparable false and a warning")
 
 ## Phase 3: User Story 1 - Benchmark the stages (P1)
 
 **Independent test**: `cli.r6_bench_smoke`
 
-- [ ] T003 [US1] Write tests/r6/bench/bench_smoke_check.cpp (runs midigenesis_ws three times, checks stages, engines, host, exit codes 2/3/5, merge summary, no path; no timing assertion)
-- [ ] T004 [US1] Implement src/cli/studio_bench.cpp: synthetic song per cell, the 6 stages and the engine table, statistics (median, nearest-rank p95, 1000-resample bootstrap CI seeded 20261203), outcome ok|stage_failed; declare addBenchCommand in src/cli/studio_core.h and call it from src/cli/studio_commands.cpp
-- [ ] T005 [US1] Catalog record (closed params schema, output schema, fast examples) and regenerate docs/lab/reference/cli/command-catalog.md
+- [x] T003 [US1] Write tests/r6/bench/bench_smoke_check.cpp (runs midigenesis_ws three times, checks stages, engines, host, exit codes 2/3/5, merge summary, no path; no timing assertion)
+- [x] T004 [US1] Implement src/cli/studio_bench.cpp: synthetic song per cell, the 6 stages and the engine table, statistics (median, nearest-rank p95, 1000-resample bootstrap CI seeded 20261203), outcome ok|stage_failed; declare addBenchCommand in src/cli/studio_core.h and call it from src/cli/studio_commands.cpp
+- [x] T005 [US1] Catalog record (closed params schema, output schema, fast examples) and regenerate docs/lab/reference/cli/command-catalog.md
 
 ## Phase 4: User Story 2 - Invocation-level medians (P1)
 
-- [ ] T006 [US2] Merge in src/cli/studio_bench.cpp: read and check earlier reports (studio.io.bench_merge 3, studio.validation.bench_merge 5), summary per cell/stage and per engine
+- [x] T006 [US2] Merge in src/cli/studio_bench.cpp: read and check earlier reports (studio.io.bench_merge 3, studio.validation.bench_merge 5), summary per cell/stage and per engine
 
 ## Phase 5: User Story 3 - Labelling and privacy (P1)
 
 **Independent test**: `governance.r6_bench_report_schema`
 
-- [ ] T007 [US3] Host/build metadata, comparable, Debug warning, load note, peak working set in src/cli/studio_bench.cpp
-- [ ] T008 [US3] Write tests/r6/bench/bench_report_schema_check.cpp (committed report valid; doctored copies: missing stage, missing host, one sample, Debug comparable, a path, each fails) and commit tests/r6/bench/smoke-report.json from a Release smoke run
+- [x] T007 [US3] Host/build metadata, comparable, Debug warning, load note, peak working set in src/cli/studio_bench.cpp
+- [x] T008 [US3] Write tests/r6/bench/bench_report_schema_check.cpp (committed report valid; doctored copies: missing stage, missing host, one sample, Debug comparable, a path, each fails) and commit tests/r6/bench/smoke-report.json from a Release smoke run
 
 ## Phase 6: Polish
 

@@ -115,3 +115,9 @@ docs/lab/reference/cli/command-catalog.md (regenerated)
 
 - Analyze 2026-12-05: 0 CRITICAL/HIGH; FR-001 T004/T005, FR-002 T005, FR-003 T004, FR-004 T004/T007, FR-005 T007,
   FR-006 T006, FR-007 T004/T006, FR-008 T002/T008, FR-009 T004/T007; SC-001..SC-005 covered by T003/T008/T010.
+- Implement note 2026-12-05: smoke run (1 warm-up, 3 iterations) of 4 cells and 292 engines takes about 4 s per
+  invocation in Release; the committed report is a default run (2 warm-ups, 10 iterations). Catalog examples are the
+  early refusals (existing output 7, missing output folder 3, positional words 2) because the catalog forbids JSON
+  braces in example arguments and the examples must stay fast; the output file is therefore checked before timing.
+- K5 (implement): the pipeline stage's instrumentation comes from the planner preset (the brief has no track count), so
+  it varies with bars only; its length is 2 s per bar clamped to the planner's 60..1200 s.

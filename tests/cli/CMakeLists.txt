@@ -267,6 +267,20 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-719 (R6-151): `studio bench run` smoke grid, three invocations (the third merges the first two), schema and rules
+# per report, refusals 2/3/5. Timings are printed, never asserted; RUN_SERIAL and label `bench` so other tests do not
+# disturb (or get disturbed by) the measurements.
+if(TARGET midigenesis_ws)
+    mg_test_program(mg_core_tests r6_bench_smoke_check ${PROJECT_SOURCE_DIR}/tests/r6/bench/bench_smoke_check.cpp)
+    target_link_libraries(r6_bench_smoke_check PRIVATE mg_core mg_mcp)
+    mg_apply_flags(r6_bench_smoke_check)
+    add_test(NAME cli.r6_bench_smoke COMMAND mg_core_tests r6_bench_smoke_check $<TARGET_FILE:midigenesis_ws>
+             ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+             ${CMAKE_CURRENT_BINARY_DIR}/r6_bench_smoke)
+    set_tests_properties(cli.r6_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_smoke_check: OK" TIMEOUT 900 RUN_SERIAL TRUE
+        LABELS "bench" ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
 # midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
 add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"

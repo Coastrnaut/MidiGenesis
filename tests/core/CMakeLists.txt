@@ -291,6 +291,16 @@ mg_apply_flags(r6_cadence_realised_check)
 add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
 set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")
 
+# MG-719 (R6-151): the published mg.bench.v1 report schema and the committed smoke report (schema plus the rules in
+# tests/r6/bench/bench_rules.h); doctored copies must fail. Deterministic, no timings measured.
+mg_test_program(mg_core_tests r6_bench_report_schema_check ${PROJECT_SOURCE_DIR}/tests/r6/bench/bench_report_schema_check.cpp)
+target_link_libraries(r6_bench_report_schema_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(r6_bench_report_schema_check)
+add_test(NAME governance.r6_bench_report_schema COMMAND mg_core_tests r6_bench_report_schema_check
+         ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+         ${PROJECT_SOURCE_DIR}/tests/r6/bench/smoke-report.json)
+set_tests_properties(governance.r6_bench_report_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_report_schema_check: OK" TIMEOUT 300)
+
 # MG-675 (R6-018): planted-transform suite: 7 transforms x 4 levels on the 24 frozen R6-004 songs with frozen seeds,
 # byte-identical reruns, labels that match the planted notes, the verifier, refusals, locks and the committed golden
 # planted set tests/r6/transforms/labels (Qt-free; every preset incl. core-only).
