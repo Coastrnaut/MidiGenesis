@@ -94,3 +94,6 @@ scripts/experiments/theory_reference/** text eol=lf
 specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/** -text
 # MG-683 journey goldens: compared line by line, LF in every checkout
 tests/journeys/r6/goldens/*.txt text eol=lf
+# MG-701 (R6-211) critique validation set: manifest.json pins the sha256 of the exact LF bytes (checker features verify them)
+tests/r6/critique/validation_set/** text eol=lf
+scripts/experiments/critique_templates.json text eol=lf
