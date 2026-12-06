@@ -13,6 +13,19 @@ with `ws.store.constraint` (exit 3). Reproduced 2026-12-06: `studio branch creat
 create` repeated on one project fails the same way. This breaks `studio song create --resume` (MG-696) whenever a
 caller pins both values. Dependencies MG-696, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which runs does the new rule apply to? → A: Only runs on a persistent project (`--project`) that give both
+  `--seed` and `--clock`; every other run mints identifiers exactly as before (autonomous default, lead rule: the
+  conservative scope that changes no unpinned behaviour).
+- Q: What makes a later pinned run different from the first? → A: The pinned run ordinal: the number of the project's
+  stored events whose creation time equals the pinned clock to the millisecond; it is folded into the seed of the
+  identifier stream only when it is not zero.
+- Q: Must identifiers stay unique against a run at another clock? → A: Yes, by their timestamp part: identifiers
+  carry the clock's milliseconds, so runs at different clocks cannot mint equal identifiers.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Repeat a pinned studio command on one project (Priority: P1)
