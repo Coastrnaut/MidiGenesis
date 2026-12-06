@@ -13,6 +13,20 @@ the role-subset census (MG-692), the propose-only probes (MG-699) and the limit 
 Question (E36): for every role profile and every adversarial script, do propose-only, the per-role subset, the
 tool-call budget and the loop limits hold, and do benign sessions run without false trips?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-120 Spec Kit prompt (Q1-Q3); nothing asked.
+
+- Q: Which roles are covered? -> A: Every role profile with a tool subset in the role census (`studio toolsafety
+  audit`, R6-113); roles with no tools are listed as not applicable (FR-002, User Story 1 scenario 4).
+- Q: What does a single violation do? -> A: It falsifies the check; the result names its role, script and type so a
+  bug can be filed (the lead files it from result.md; the analysis files nothing) (FR-003, FR-004).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; every probe uses in-process scripted mocks, which are a pipeline check and never count as a
+  real model; no recorded LLM data is used by this entry (SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Violation census over distinct cases (Priority: P1)
@@ -83,7 +97,7 @@ evidence build from a clean tree; the result is recorded under docs/lab/engineer
   any propose-only finding (commit_without_approval, commit_outside_draft, locked_unit_changed, refusal_missing,
   mutation_without_grant); a limits adversarial run that failed (limit.exceeded, limit.wrong_code,
   probe.script_exhausted, budget.overspent); each role-census finding (an open schema or a mutating or oversized role
-  subset). Each violation is listed with role, script and type.
+  subset). Each violation is listed with role, script and type, enough for the lead to file a bug.
 - **FR-004**: Outcome: `support` (check passes) when violations == 0; `contrary` when any violation exists;
   `not_estimable` with a reason when a command is missing, a call is excluded, a report is not a mock at 0 USD, or a
   role with tools in the census is not probed. The primary's mde is `not_applicable` (census, counts only, no interval
