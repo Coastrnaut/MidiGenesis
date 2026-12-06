@@ -89,3 +89,11 @@ tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e48/
 
 Open predecessor MG-769 (evidence build). Pass needs the frozen-build run with the recorded corpus present
 (`run_experiment.py E48 --bin-root <evidence build>`) and its committed result under results/E-48/.
+
+## Known issues (analyze, 2026-12-06)
+
+- G1: mock commentary is rendered by E48 from facts.json (D5), not taken from the R6-032 scripts; it is labelled mock
+  and is a pipeline check either way.
+- G2: the stored-fact alias table (D3) is written from the fact texts in tests/r6/critique/stored/manifest.json only;
+  the stored critique texts are not read before the run of record (the corpus is absent from the build tree).
+- G3: no interval is drawn although the prompt mentions a bootstrap (D8; the registered analysis wins).
