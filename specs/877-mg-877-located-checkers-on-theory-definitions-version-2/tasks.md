@@ -14,7 +14,7 @@ deviation entry (FR-008) and T019 stays unticked until it exists.
 ## Phase 1: Setup
 
 - [ ] T001 Confirm definitions version 2 and fixtures-v2 are on main and frozen (docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md, tests/r6/theory/fixtures-v2/), and record the version 2 file sha256 used for `definitions_sha256` in specs/877-mg-877-located-checkers-on-theory-definitions-version-2/research.md
-- [ ] T002 Register CTest `core.r6_theory_v2_checkers` (label core, Qt-free) for the new executable tests/r6/theory/v2/v2_checkers_check.cpp in tests/core/CMakeLists.txt, printing `r6_theory_v2_checkers_check: OK (12/12 labels, reference agrees N/N)` or `reference skipped` without Python (plan decision 4)
+- [ ] T002 Register CTest `core.r6_theory_v2_checkers` (label core, Qt-free) for the new executable tests/r6/theory/v2/v2_checkers_check.cpp in tests/core/CMakeLists.txt, printing `r6_theory_v2_checkers_check: OK (12/12 labels, reference agrees N/N) reference=ran`; pass `--python`/`--reference` only when find_package(Python3) finds one and require `reference=ran` in PASS_REGULAR_EXPRESSION, so a run without Python fails (plan decision 4, MG-742 oracle precedent)
 
 ## Phase 2: Foundational (blocks all stories)
 
@@ -41,7 +41,7 @@ deviation entry (FR-008) and T019 stays unticked until it exists.
 **Independent test**: core.r6_theory_v2_checkers plants a performed input with and without `pre/1`.
 
 - [ ] T013 [US3] Write the failing cases in tests/r6/theory/v2/v2_checkers_check.cpp: performed without preprocessing is refused naming `preprocessing` (SC-003); with `pre/1` onsets and ends within 30 ticks (PPQ 480) of a PPQ/4 or PPQ/6 grid point snap (PPQ/4 first on a tie), rests shorter than 120 ticks inside a line are bridged, residue is diagnostic only, report records `preprocessing: "pre/1"`
-- [ ] T014 [US3] Implement `pre/1` in the new src/theory/checkers_preprocess.cpp (Qt-free, no I/O, deterministic) and add it to the mg_core sources in src/CMakeLists.txt
+- [ ] T014 [US3] Implement `pre/1` in the new src/theory/checkers_preprocess.cpp (Qt-free, no I/O, deterministic) (mg_core collects src/ sources by glob, so re-run `cmake --preset windows-msvc-ninja` after adding the file)
 - [ ] T015 [US3] Apply the performed-input rule and `pre/1` in the voice checker entry point in src/theory/checkers_voice.cpp; score input needs no preprocessing
 - [ ] T016 [US3] Run core.r6_theory_v2_checkers through the build token; the V13 cases pass
 
@@ -61,7 +61,7 @@ deviation entry (FR-008) and T019 stays unticked until it exists.
 **Goal**: product and reference agree on all 12 version 2 labels.
 **Independent test**: governance.r6_theory_reference and governance.r6_theory_definitions_v2.
 
-- [ ] T022 [US4] Add the reference comparison to tests/r6/theory/v2/v2_checkers_check.cpp: run `python -I scripts/experiments/theory_reference/theory_reference.py check --definitions 2` per fixture when Python is present, compare match keys, fail naming the fixture and both findings on disagreement (Clarifications Q4); print `reference skipped` without Python
+- [ ] T022 [US4] Add the reference comparison to tests/r6/theory/v2/v2_checkers_check.cpp: run `python -I scripts/experiments/theory_reference/theory_reference.py check --definitions 2` per fixture when Python is present, compare match keys, fail naming the fixture and both findings on disagreement (Clarifications Q4); without Python print `reference=skipped` and exit nonzero
 - [ ] T023 [US4] For a disagreement traced to the reference, fix it only under a reference version bump with a change-log entry (MG-875 process) in scripts/experiments/theory_reference/; never edit product sources from the reference side (FR-005)
 - [ ] T024 [US4] Run governance.r6_theory_reference and governance.r6_theory_definitions_v2; both pass
 

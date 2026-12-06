@@ -39,7 +39,7 @@ mean the implementation is done. Reviewed by the group agent on 2026-12-06 (auto
 ## Scenario and Edge Case Coverage
 
 - [x] CHK017 Is the product/reference disagreement path specified (the test fails and names the fixture and both findings)? [Exception Flow, Clarifications Q4]
-- [x] CHK018 Is the behaviour without Python for the reference comparison specified (labels only, `reference skipped`, reference held by governance.r6_theory_reference)? [Edge Case, Spec §Edge Cases, Plan §Design 4]
+- [x] CHK018 Is the behaviour without Python for the reference comparison specified (labels still checked, `reference=skipped` and a failure, as in the MG-742 oracle rule)? [Edge Case, Spec §Edge Cases, Plan §Design 4]
 - [x] CHK019 Are the V5-V11 boundary cases covered (held tone before the span, crossing ended by a stopped voice, non-polyphonic track, several notes before resolution, rest between t1 and t2)? [Edge Case, Spec §Edge Cases]
 
 ## Dependencies and Non-Functional
@@ -52,4 +52,6 @@ mean the implementation is done. Reviewed by the group agent on 2026-12-06 (auto
 
 - Review fix: CHK018 was unmet (no rule for a core test run without Python); the spec gained an edge case and plan
   decision 4 the matching text.
+- Analyze fix (A1): the first wording let the test pass without Python, against the MG-742 precedent that the
+  reference oracle is required; the spec, plan and CHK018 now say the run fails without it.
 - `/speckit-implement` reads this checklist; it does not change its markers.
