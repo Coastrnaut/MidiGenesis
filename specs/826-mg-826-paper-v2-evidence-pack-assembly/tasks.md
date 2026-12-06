@@ -63,3 +63,8 @@ T011 alongside T007-T010 (different files). Test cases T004, T007, T009 are in o
 
 MVP = US1 (assemble + manifest + README). Then US2 (check) and US3 (reuse rows). The release of record is a separate,
 held step.
+
+## Phase 8: Convergence
+
+- [ ] T016 Assert in the reuse case of tests/r6/release/test_release.py that a --bin-root assembly on the planted evidence build is `of_record` true and that the re-run E82 result files in results/ equal the run folder's per FR-011 (partial)
+- [ ] T017 Replace the root path with `<root>` in the step error lines recorded in release-manifest.json (scripts/experiments/evidence.py) per FR-008 (partial)
