@@ -89,7 +89,10 @@ committed ones. When everything agrees it says `reproduced` and exits 0.
   the results are still compared.
 - E46's timing values (its primary is a wall-time slope): every difference in E46's numbers is timing class, listed,
   never failing.
-- Bad arguments: exit 2.
+- Bad arguments: exit 2. A run folder that exists and is not empty, or a re-run that the pipeline itself could not do
+  (run-all exits non-zero): exit 3 with run-all's error.
+- A committed rendered file whose re-render differs only in lines that name E46 (its table row or its inline numbers):
+  timing, listed.
 
 ## Requirements *(mandatory)*
 
@@ -112,7 +115,9 @@ committed ones. When everything agrees it says `reproduced` and exits 0.
   `stages` ending in `_s` or `_ms`) and every value of E46; listed with both values, never failing).
 - **FR-006**: Outcomes: `reproduced` (exit 0) when no exact difference; `differs` (exit 5) with the first exact
   difference (entry folder or rendered file, field path or line, committed and rebuilt value) and the full list;
-  `wrong_build` (exit 5). Tool failures use the other R6-061 classes: 2 usage, 3 io.
+  `wrong_build` (exit 5). Tool failures use the other R6-061 classes: 2 usage, 3 io. Comparison order (which fixes
+  the first difference): entries in experiments-file order (result.json, then manifest.json, JSON keys sorted), then
+  claim-table.md, then tables/*.md by file name, lines in order.
 - **FR-007**: Output: a JSON summary on stdout and `reproduce-report.json` in the run folder (outcome, first
   difference, differences, timing list, volatile count, compared counts, the frozen class lists, the build check).
 - **FR-008**: Offline: no provider and no network connection, 0 USD; LLM evidence only from recorded data; never
