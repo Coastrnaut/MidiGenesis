@@ -220,6 +220,7 @@ void addBuiltinCommands(Registry& r) {
     addSongCommands(r);      // MG-696
     addValidityCommands(r);  // MG-722
     addAlbumArcCommand(r);   // MG-702
+    addAlbumMotifMapCommand(r);  // MG-703
 }
 
 }  // namespace mg::studio

@@ -605,3 +605,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r6_studio_album_arc PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_album_arc: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-703 (R6-099): `studio album motif-map` (mapped with coverage, band and verdict; occurrences with place; no_motifs;
+# refusals; byte-identical rerun); midigenesis_ws only.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_album_motif_map
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_motif_map"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/r6_album_motif_map.cmake")
+    set_tests_properties(cli.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_motif_map: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
