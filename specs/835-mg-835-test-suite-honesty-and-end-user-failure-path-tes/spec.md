@@ -84,8 +84,9 @@ file. A test without a reason, or a reason that matches no test, fails the check
    chooses Edit > Undo in the window, **Then** the song is exactly as before the approval (W7-20).
 2. **Given** a song workspace open in the main window, **When** the person chooses the window's AI Vary action, **Then**
    the preview dialog opens saying nothing has been stored or sent, and main is unchanged (W7-44).
-3. **Given** an empty folder, **When** the person runs `midigenesis_ws compose` on it, **Then** the command exits 3 with
-   `ws.cli.not_workspace`, the folder stays empty, and `create` afterwards succeeds (F8-01).
+3. **Given** an empty folder, **When** the person runs a song command that reads a workspace (`midigenesis_ws info`,
+   `history`) on it, **Then** the command exits 3 with `ws.cli.not_workspace`, the folder stays empty, and `create`
+   afterwards succeeds.
 4. **Given** each SMF edge file (SysEx, unsupported meta, unmatched note-off, dangling note-on, zero tempo), **When**
    the person validates it, **Then** the named import warning is printed and the command exits 0.
 5. **Given** a planted defect for each of these (the step withheld, a different exit code, a missing warning),
@@ -98,6 +99,10 @@ file. A test without a reason, or a reason that matches no test, fails the check
   any other change.
 - Paths already covered by tests of other features (close after a failed save: test_studio_shutdown; File > New with a
   workspace open: test_document_workspace) are mapped in the evidence, not duplicated.
+- `midigenesis_ws compose` on an empty folder (RP-178 F8-01) still exits 3 with `ws.service.no_workspace` and leaves
+  `workspace.lock` and `workspace.sqlite` behind, so `create` then refuses (observed 2026-12-06 on this build). The
+  product fix is outside this feature (Q1); it is reported to the lead as an open defect, and the read-only commands
+  that already refuse cleanly are tested instead.
 - Implausible SMF values (RP-178 F3-09) produce no warning in the product today; testing them needs a product change
   and is out of scope (follow-up).
 
@@ -137,6 +142,5 @@ file. A test without a reason, or a reason that matches no test, fails the check
 ## Assumptions
 
 - The approval fixtures stage changes today (the audit ran them with 0 skipped).
-- RP-178 F8-01 (compose on an empty folder) and the import warnings are fixed in the product; this feature only holds
-  them with tests.
+- The import warnings and the read-only refusals are in the product today; this feature only holds them with tests.
 - The honesty check is a C++ repository check (owner tooling rule), not a Python script as the prompt's file list says.
