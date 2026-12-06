@@ -34,7 +34,7 @@ An experiment runner (or an agent scripting the studio command line) takes a fro
 
 1. **Given** the frozen brief main-01 (brief, targets sidecar and plan), **When** the journey runs plan check, plan apply, song export, adherence, screen and reproduce, **Then** each step exits with its expected code, the adherence outcome is `pass`, the screen outcome is `clear`, the reproduce outcome is `reproduced`, and each step summary equals the golden.
 2. **Given** the song of story 1, **When** the export step writes the song's export report, **Then** the report exists and its summary (item count and item kinds) equals the golden.
-3. **Given** a fresh workspace with an offline-composed draft, **When** the journey previews the promotion and then promotes the draft into main against the reviewed main head, **Then** the preview leaves main unchanged, the promotion changes main to the draft's music (the main head's content hash equals the draft hash), and the composition reports zero provider calls.
+3. **Given** a fresh workspace with an offline-composed draft, **When** the journey previews the promotion and then promotes the draft into main against the reviewed main head, **Then** the preview leaves main unchanged, the promotion changes main to the draft's music (the main head's content hash after the promotion equals the content hash the preview predicted), and the composition reports zero provider calls.
 
 ---
 
@@ -48,7 +48,7 @@ An agent drives the song workspace through the local MCP server (stdio): reads t
 
 **Acceptance Scenarios**:
 
-1. **Given** a fresh workspace and the server started with the propose grant and the merge grant for main, **When** the journey lints and replays the plan main-01, **Then** lint reports 0 errors and the replay's plan and MIDI hashes equal the command line's reproduce hashes for the same plan and seed.
+1. **Given** a fresh workspace and the server started with the propose grant and the merge grant for main, **When** the journey lints and replays the plan main-01, **Then** lint reports 0 errors, the replay's MIDI hash equals the command line's reproduce MIDI hash and its plan hash is the plan file's sha256.
 2. **Given** an offline-composed draft, **When** the journey previews and then applies its promotion into main, **Then** the preview does not change main, the applied promotion does, and every tool reports no error.
 
 ---
@@ -78,11 +78,11 @@ The lead verifying evidence needs a failing journey to name the journey, the ste
 ### Functional Requirements
 
 - **FR-001**: The command-line journey MUST run, on a fresh song workspace and the frozen brief main-01: plan lint, plan apply (against the reviewed head), song export to MIDI, adherence (plan, brief targets), originality screen (labelled reference fixture), reproduce (stored plan), export report of the song, offline compose, promotion preview and promotion apply into main.
-- **FR-002**: The MCP journey MUST run, on a fresh workspace through the local stdio MCP server: song.info, mgl.lint, plan.replay, song.compose_draft, song.promote preview, song.promote apply into main, song.info.
+- **FR-002**: The MCP journey MUST run, on a fresh workspace through the local stdio MCP server: song.info, mgl.lint, plan.replay, song.compose_draft, song.promote preview, song.promote apply into main (against the target token the preview reported), song.info.
 - **FR-003**: Each step MUST be reduced to a summary of deterministic fields (exit code or error flag, ok, error code, outcome, content/music/plan/MIDI hashes, counts) and compared with a committed golden under tests/journeys/r6/goldens/; a difference fails naming journey, step and field.
 - **FR-004**: The journeys MUST be offline with zero outbound connections: no step selects or configures a provider, every step that reports provider calls reports 0, and the journeys use only local executables on fresh workspaces under the test build folder.
 - **FR-005**: Goldens MUST change only through one documented update switch; a run without it never writes them; every run self-tests the comparison with one planted changed value.
-- **FR-006**: Cross-path agreement: the MCP plan replay hashes MUST equal the command-line reproduce hashes for the same plan and seed, and both paths' composed draft hashes MUST be equal for the same seed.
+- **FR-006**: Cross-path agreement: the MCP plan replay MIDI hash MUST equal the command-line reproduce MIDI hash and its plan hash the plan file's sha256 for the same plan and seed; both paths' composed draft hashes MUST be equal for the same seed; both paths' promoted main content hashes MUST be equal.
 - **FR-007**: One test, `cli.r6_journeys`, runs both journeys and the self-test, offline, as a CMake script (no Python, owner C++/CMake-first rule), and writes the journey transcript (one line per step: journey, step, command, exit, summary) to its work folder as evidence.
 - **FR-008**: No product code change (tests and docs only); the Qt-free core is untouched.
 
@@ -97,7 +97,7 @@ The lead verifying evidence needs a failing journey to name the journey, the ste
 
 ### Measurable Outcomes
 
-- **SC-001**: Both journeys pass: 17 command-line steps (10 on the brief workspace, 7 on the promotion workspace) and 8 MCP tool calls, each equal to its golden, plus 3 of 3 cross-path equalities (replay plan hash, replay MIDI hash, composed draft hash).
+- **SC-001**: Both journeys pass: 17 command-line steps (10 on the brief workspace, 7 on the promotion workspace) and 9 MCP steps (workspace creation and 8 tool calls), each equal to its golden, plus 4 of 4 cross-path equalities (replay plan hash, replay MIDI hash, composed draft hash, promoted main hash).
 - **SC-002**: The self-test rejects 1 of 1 planted golden change, naming the step and field.
 - **SC-003**: Every step that reports provider calls reports 0; zero provider selections are made.
 - **SC-004**: The test finishes within its 600 s bound on an ordinary loaded build machine.

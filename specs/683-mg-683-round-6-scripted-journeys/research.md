@@ -18,8 +18,8 @@
 
 ## R4 MCP over stdio from CMake
 
-- Decision: fixed JSON-lines request files, one server run per phase (3 runs); later phases are written after reading earlier answers.
-- Rationale: `execute_process` cannot hold an interactive pipe; the server answers all requests on stdin and exits at end of input. `song.compose_draft` with `critique_rounds` 0 stays inside the tool time budget (1 critique round exceeded it in the probe).
+- Decision: fixed JSON-lines request files, one server run per phase (4 runs); later phases are written after reading earlier answers.
+- Rationale: the promote apply names the target token (`w1-<sequence>-<hash>`) that only the preview reports, and the candidate revision comes from song.info after the compose. `execute_process` cannot hold an interactive pipe; the server answers all requests on stdin and exits at end of input. `song.compose_draft` with `critique_rounds` 0 stays inside the tool time budget (1 critique round exceeded it in the probe).
 
 ## R5 Zero outbound connections
 

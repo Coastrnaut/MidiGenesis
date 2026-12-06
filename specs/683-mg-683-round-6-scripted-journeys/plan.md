@@ -10,9 +10,9 @@ One CMake script test, `cli.r6_journeys` (tests/journeys/r6/journeys.cmake), dri
 `midigenesis_ws_mcp` and `midigenesis` executables offline through two journeys on fresh workspaces under the test
 build folder: the command-line journey (brief main-01 to plan, song, adherence, screen, reproduce, export report; then
 an offline-composed draft promoted into main on a second workspace) and the MCP journey (song.info, mgl.lint,
-plan.replay, song.compose_draft, song.promote preview and apply, song.info, over stdio in three server runs). Each step
+plan.replay, song.compose_draft, song.promote preview and apply, song.info, over stdio in four server runs). Each step
 is reduced to a line summary of deterministic fields and compared with the committed goldens
-tests/journeys/r6/goldens/{cli,mcp}.txt; cross-path equalities (replay hashes, composed draft hash) and provider calls 0
+tests/journeys/r6/goldens/{cli,mcp}.txt; cross-path equalities (replay hashes, composed draft hash, promoted main hash) and provider calls 0
 are asserted; a planted golden change is rejected on every run. The run writes journey transcripts as evidence. Tests
 only: no src/ change.
 
@@ -77,7 +77,7 @@ Workspace B (`create B --title J2`):
 | b-info | `studio info` | exit ok content_hash (main head read) |
 | b-promote-preview | `studio branch promote --candidate REV --hash H --promote --branch main --base-revision MAIN --dry-run` | exit ok |
 | b-promote | same without `--dry-run` | exit ok |
-| b-info-after | `studio info` | exit ok content_hash (asserted equal to the proposal hash) |
+| b-info-after | `studio info` | exit ok content_hash (asserted equal to the envelope hash the preview predicted) |
 
 ### MCP journey (golden mcp.txt)
 
@@ -88,10 +88,13 @@ files (initialize, notifications/initialized, tools/call ...), one server run pe
 |---|---|---|
 | 1 | m-info `song.info`; m-lint `mgl.lint`; m-replay `plan.replay` (seed 20261203); m-compose `song.compose_draft` (seed 7, critique_rounds 0) | isError; errors; outcome plan_sha256 smf_sha256; proposal_hash provider_calls |
 | 2 | m-branches `song.info` | isError (proposal head and main head read) |
-| 3 | m-promote-preview `song.promote` (apply false); m-promote `song.promote` (apply true, base_revision main head); m-info-after `song.info` | isError; main head hash equal to the proposal hash |
+| 3 | m-promote-preview `song.promote` (apply false) | isError applied operation candidate.hash target.branch target.token conflicts.count |
+| 4 | m-promote `song.promote` (apply true, base_revision = the preview's target token); m-info-after `song.info` | isError applied result.envelope_hash result.score_hash; main head changed |
 
-Cross-path assertions: m-replay smf_sha256 and plan_sha256 equal a-reproduce's; m-compose proposal_hash equals
-b-compose's proposal hash. Every reported provider_calls is 0.
+Cross-path assertions (4): m-replay smf_sha256 equals a-reproduce's; m-replay plan_sha256 equals the plan file's sha256
+(a-reproduce reports the stored plan's own hash); m-compose proposal_hash equals b-compose's; m-promote envelope hash
+equals b-info-after's main content hash. Every reported provider_calls is 0. The step m-create (workspace creation)
+opens the MCP journey.
 
 ### Goldens and update path
 

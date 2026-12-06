@@ -18,7 +18,7 @@
 - [x] CHK007 Is "zero outbound connections" defined by a checkable condition rather than an unmeasured claim? [Clarity, Spec FR-004, Clarifications, Research R5]
 - [x] CHK008 Is the golden format specified precisely enough to compare line by line? [Clarity, Plan Goldens and update path]
 - [x] CHK009 Is the failure message content (journey, step, field) specified? [Clarity, Spec US3/AC1, Contract]
-- [x] CHK010 Are the step counts in the success criteria consistent with the plan's step tables (17 CLI, 8 MCP)? [Consistency, Spec SC-001, Plan Design]
+- [x] CHK010 Are the step counts in the success criteria consistent with the plan's step tables (17 CLI, 9 MCP)? [Consistency, Spec SC-001, Plan Design]
 
 ## Requirement Consistency
 
