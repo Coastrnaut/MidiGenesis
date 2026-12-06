@@ -7567,13 +7567,14 @@ theory checker reports for the song (--rules all|<id>,...; voice, metric, cadenc
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `findings`, `clean`
+- Outcomes (`result.outcome`): `findings`, `refused`, `classified`, `clean`, `not_applicable`
 
 Examples:
 
 - `studio theory check --input {song} --rules all --json` -> exit 0: every theory checker's report for the song (voice, metric, cadence)
 - `studio theory check --input {song} --rules vl.parallel_fifths,cad.type --json` -> exit 0: only the parallel-fifths rule and the cadence checker
 - `studio theory check --input {song} --rules vl.no_such_rule --json` -> exit 2: an unknown rule id is refused with studio.usage.rules
+- `studio theory check --notes {outdir}/missing.notes.json --rules vl.range --json` -> exit 3: a note list (mg.theory.notes/1) is checked with its declared ranges; a missing file is studio.io.notes
 
 Parameter schema:
 
@@ -7584,6 +7585,19 @@ Parameter schema:
     "branch": {
       "description": "branch whose head is checked (--project)",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "humanize": {
+      "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused",
+      "enum": [
+        "off"
+      ],
+      "type": "string"
+    },
+    "notes": {
+      "description": "check a mg.theory.notes/1 note list file instead of a song (declared voices, ranges, key, chords, phrase ends); the vl.* rules run, metric.voice.* and cad.type are not_applicable",
+      "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
@@ -7604,15 +7618,55 @@ Output schema (`result`):
 {
   "properties": {
     "families": {
-      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses; families with no selected rule are omitted",
+      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
       "type": "object"
     },
-    "outcome": {
+    "family_outcomes": {
+      "description": "per family: findings | clean | refused | not_applicable | classified (cadence)",
+      "type": "object"
+    },
+    "input": {
       "enum": [
-        "findings",
-        "clean"
+        "song",
+        "notes"
       ],
       "type": "string"
+    },
+    "note_list_sha256": {
+      "description": "with --notes: sha256 of the parsed note list (canonical JSON)",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes_sha256": {
+      "description": "sha256 of the song's notes (the same value theory export-notes reports); with --notes the note list's own notes_sha256 or null",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome": {
+      "description": "findings if any family has findings, else refused if any family refused, else classified, else clean, else not_applicable (every family n/a)",
+      "enum": [
+        "findings",
+        "refused",
+        "classified",
+        "clean",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "realisation": {
+      "description": "source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "rule_outcomes": {
+      "description": "per selected rule id: findings | clean | refused | not_applicable | classified (cad.type)",
+      "type": "object"
     },
     "rules": {
       "items": {
@@ -7631,7 +7685,13 @@ Output schema (`result`):
     "schema",
     "rules",
     "families",
-    "outcome"
+    "family_outcomes",
+    "rule_outcomes",
+    "outcome",
+    "input",
+    "notes_sha256",
+    "note_list_sha256",
+    "realisation"
   ],
   "type": "object"
 }
@@ -7750,6 +7810,13 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "humanize": {
+      "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused",
+      "enum": [
+        "off"
+      ],
+      "type": "string"
+    },
     "out": {
       "description": "also write the note list (canonical JSON, final LF) to this file",
       "maxLength": 4096,
@@ -7777,11 +7844,14 @@ Output schema (`result`):
 {
   "properties": {
     "notes": {
-      "description": "mg.theory.notes/1 plus not_carried (fields the song does not carry, left empty or null); key is {tonic_pc, mode} or null",
+      "description": "mg.theory.notes/1 from what the product adapter scores: voices in the product's median-pitch order with instrument ranges, recomputed romans, the single key (null when it changes or is not major/minor), the chord-map phrase ends; not_carried names what the list cannot hold and reference says whether the reference runs or refuses",
       "properties": {
         "bars": {
           "minimum": 0,
           "type": "integer"
+        },
+        "checker_version": {
+          "type": "string"
         },
         "chords": {
           "items": {
@@ -7802,6 +7872,9 @@ Output schema (`result`):
           },
           "type": "array"
         },
+        "notes_sha256": {
+          "type": "string"
+        },
         "passage_id": {
           "type": "string"
         },
@@ -7815,15 +7888,32 @@ Output schema (`result`):
           "minimum": 1,
           "type": "integer"
         },
+        "product_voice_scope": {
+          "description": "status in_scope | out_of_scope | refused, detail",
+          "type": "object"
+        },
+        "realisation": {
+          "type": "object"
+        },
+        "reference": {
+          "description": "outcome runs | refused, refused_because [reasons, each also in not_carried]",
+          "type": "object"
+        },
         "schema": {
           "enum": [
             "mg.theory.notes/1"
           ],
           "type": "string"
         },
+        "voice_order": {
+          "enum": [
+            "median_pitch"
+          ],
+          "type": "string"
+        },
         "voices": {
           "items": {
-            "description": "name, rank, profile, range, notes [{tick, dur, pitch}]",
+            "description": "name, rank, profile, range, track, notes [{tick, dur, pitch}]",
             "type": "object"
           },
           "type": "array"
@@ -7836,19 +7926,35 @@ Output schema (`result`):
         "meter",
         "bars",
         "voices",
+        "voice_order",
         "chords",
         "phrase_ends",
-        "not_carried"
+        "not_carried",
+        "reference",
+        "product_voice_scope",
+        "notes_sha256",
+        "realisation",
+        "checker_version"
       ],
       "type": "object"
+    },
+    "notes_sha256": {
+      "description": "sha256 of the song's notes (the same value theory check reports)",
+      "type": "string"
     },
     "output": {
       "description": "with --out: {format, bytes, sha256, written}",
       "type": "object"
+    },
+    "realisation": {
+      "description": "source, seed, humanize, groove",
+      "type": "object"
     }
   },
   "required": [
-    "notes"
+    "notes",
+    "notes_sha256",
+    "realisation"
   ],
   "type": "object"
 }
