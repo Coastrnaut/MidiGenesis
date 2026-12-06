@@ -129,6 +129,7 @@ Result<ResolvedProvider> resolveMock(const std::string& path) {
     }
     ai::ProviderCapabilities caps;
     caps.kind = ai::ProviderKind::Mock;
+    caps.toolUse = true;  // MG-688: authored replies may call tools (role run); a plain send offers none
     caps.systemPrompt = true;
     caps.maxOutputTokens = kMaxMaxTokens;
     ResolvedProvider r;

@@ -165,6 +165,8 @@ void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
+void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
+void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
@@ -190,6 +192,8 @@ public:
     // MG-872: the host that runs the command (key ring port) and the standard input (keys add --key-from stdin).
     const Host* host = nullptr;
     std::istream* in = nullptr;
+    // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
+    std::ostream* err = nullptr;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".

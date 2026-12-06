@@ -80,6 +80,20 @@ tests/cli/studio/audit/coverage-map.json, docs/lab/reference/cli/* regenerated
 - Files: role commands live in src/mcp/studio/studio_roles.cpp because they include tool-service headers (MG-692 rule);
   the prompt named src/cli/studio_roles.cpp (deviation recorded).
 
+## Implementation decisions (2026-12-06, reversible lead decisions)
+- A model call the tool loop refuses (a tool outside the role's subset, an invalid input, the turn limit: `tool.*`)
+  exits 7 with the exact row `studio.role.tool_refused`; the result printed beside the error lists what ran (0 handlers
+  for an unknown tool) and nothing is resent. Provider failures keep the MG-685 mapping `studio.provider.<kind>` (10).
+- `role run` does not pass the MG-685 consent gate or budget ledger: it runs only the in-process mock and replay
+  providers (0 USD, no outbound connection), and the contract's exit list has no 8 or 9. A real provider stays refused
+  (`studio.provider.unavailable_in_cli`, 7). Conservative: nothing is sent anywhere.
+- The studio mock (`mock:<script>`) now declares tool use, so authored replies may call tools; a plain `provider send`
+  offers no tools, so its behaviour is unchanged.
+- `role run --dry-run` resolves the provider and builds the tools but sends nothing (outcome `would_run`, 0 calls).
+- The studio action audit maps the R6-065 studio items: candidate decisions to `proposals accept`, make variations and
+  regenerate to `role run`, remove candidates to `proposals reject`, take review to `proposals show`, the MCP
+  `candidate.*` tools to `proposals list`, and the "Reset choices" confirmation to `none:confirm`.
+
 ## Evidence
 
 `.autonomy/evidence/MG-688/`: named-tests.log and the `cli.r6_studio_roles` transcript.

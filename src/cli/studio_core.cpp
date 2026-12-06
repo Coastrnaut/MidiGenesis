@@ -4,6 +4,7 @@
 
 #include "studio_catalog.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <istream>
 #include <iterator>
@@ -92,6 +93,9 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.host.no_key_store", kExitRefused},           // MG-872
         {"studio.keys.combined_cap_fixed", kExitRefused},     // MG-872
         {"studio.keys.key_on_command_line", kExitUsage},      // MG-872
+        {"studio.role.provider_required", kExitRefused},      // MG-688
+        {"studio.role.tool_refused", kExitRefused},           // MG-688
+        {"studio.proposals.not_staged", kExitRefused},        // MG-688
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
@@ -110,7 +114,8 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
-            code == "studio.provider.unavailable_in_cli" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed")
+            code == "studio.provider.unavailable_in_cli" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
+            code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged")
             return kExitRefused;
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.usage.")) return kExitUsage;
@@ -279,7 +284,7 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                      "replace", "all", "i-agree", "owner-override", "clear-exhausted"};  // MG-690: promote; MG-686: replace; MG-730: all; MG-685: i-agree
+                                      "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events"};  // MG-690: promote; MG-686: replace; MG-730: all; MG-685: i-agree; MG-688: events
 
 struct Parsed {
     std::vector<std::string> words;
@@ -444,9 +449,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (args.empty() || args[0] != "studio") return fail("studio.usage.command", "the first word must be 'studio'");
         // MG-872: a key is never taken from the command line; refused before anything else, without repeating the value.
         for (std::size_t i = 1; i < args.size(); ++i)
-            if (args[i] == "--key" || args[i].rfind("--key=", 0) == 0)
-                return fail("studio.keys.key_on_command_line",
-                            "a key is never given on the command line; use --key-from stdin or --key-from clipboard (nothing was stored)");
+            if (args[i] == "--key" || args[i].rfind("--key=", 0) == 0) {
+                // The parser may have stopped at the --key=VALUE form, so --json is looked up in the raw words.
+                o.error = Error{"studio.keys.key_on_command_line",
+                                "a key is never given on the command line; use --key-from stdin or --key-from clipboard (nothing was stored)"};
+                return emit(o, json || std::find(args.begin(), args.end(), std::string("--json")) != args.end(), out, err);
+            }
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
         if (p.has("help")) {
             if (!json) {
@@ -550,6 +558,13 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
             addKeyOptions(p.opts, params);       // MG-872
+            for (const char* k : {"task", "base", "state"})  // MG-688: role run, proposals
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("max-turns")) {
+                auto j = Json::parse(p.get("max-turns"));
+                params["max_turns"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("max-turns"));
+            }
+            if (p.has("events")) params["events"] = true;
         }
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
@@ -652,6 +667,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.projectDir = projectDir;
         inv.host = &host;  // MG-872
         inv.in = &in;
+        inv.err = &err;  // MG-688
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {
