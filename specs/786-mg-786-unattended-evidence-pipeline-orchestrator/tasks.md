@@ -54,3 +54,7 @@ Setup -> Foundational -> US1 -> US2 -> US3 and US4 (US3 and US4 touch the same e
 ## Implementation strategy
 
 MVP is US1 + US2 (registry check and ordered runs); US3 and US4 complete the scope.
+
+## Phase 9: Convergence
+
+- [ ] T019 Write the development evidence under .autonomy/evidence/MG-786/dev/ (ctest count check `-N` = 4, test log sha256, exit code, revision; never of record) per T016/T017 (partial)
