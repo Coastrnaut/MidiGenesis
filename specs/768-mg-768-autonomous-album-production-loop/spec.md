@@ -18,6 +18,7 @@
 - Q: Palette check? → A: Calls the R6-056 palette check (MG-695); this feature does not reimplement it (FR-003).
 - Q: Provider calls? → A: None: plans come from frozen MGL files (R6-004 songs or recorded LLM plans), the deterministic mock provider (R6-032, label mock) is a test fixture only, 0 USD, zero outbound connections; offline-engine outputs are mechanism results, never model results; a paid or live-local arm is an optional extension (not part of pass; needs a new owner cap) (FR-010).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-010).
+- Q: What counts as album-level improvement for patience? → A: More album checks satisfied after a pass (ties: fewer located album faults); default album patience 1 pass (lead default, reversible) (FR-005).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,7 +85,7 @@ An album run stops by the MG-761 rules applied at album level (album budget spli
 - **FR-002**: The loop MUST run the MG-758 song loop for each track in plan order with the bible and relation plan as context, then the album checks, then repairs; at most 3 album passes by default (1..10).
 - **FR-003**: Album checks MUST call the existing functions: motif map coverage over chance (MG-703), relations and seams (MG-759), palette and harmonic signature (MG-695), near-duplicate guard (MG-746), sequencing percentile (MG-765); none is reimplemented.
 - **FR-004**: Each failed album check MUST be located by the MG-763 album codes to one track or one seam; the repair MUST change only the located track (all other tracks locked for the repair) and MUST be rejected if any constraint that held before fails afterwards (`held_broken`).
-- **FR-005**: Stop rules MUST be the MG-761 rules at album level: album budget (evaluations, requests, seconds, cost) split per track in plan order (equal shares, remainder to the last) and recorded; album patience; maximum album passes; cancellation; the rule name is the outcome (`satisfied`, `patience`, `max_album_passes`, `budget_*`, `cancelled`, `no_tracks`).
+- **FR-005**: Stop rules MUST be the MG-761 rules at album level: album budget (evaluations, requests, seconds, cost) split per track in plan order (equal shares, remainder to the last) and recorded; album patience (default 1 pass without more album checks satisfied, ties broken by fewer located album faults); maximum album passes; cancellation; the rule name is the outcome (`satisfied`, `patience`, `max_album_passes`, `budget_*`, `cancelled`, `no_tracks`).
 - **FR-006**: One MG-762 decision log MUST cover the album (album run number; track runs referenced), with album check results and located faults (codes) per pass.
 - **FR-007**: Runs MUST be deterministic: identical inputs give byte-identical result JSON and decision log.
 - **FR-008**: `midigenesis_ws studio auto album --project P --album-brief <json> [--scripts <json>] --provider offline|mock --budget <json> --stop <json> --seed N --json` MUST be in the `auto` group (handler src/cli/studio_auto_album.cpp), R6-061 exit classes only, verdict in `result.outcome` with exit 0; provider and budget refusals as in MG-767.
