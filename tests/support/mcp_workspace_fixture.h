@@ -12,6 +12,7 @@
 #include <thread>
 #include <utility>
 
+#include "mg_temp_dir.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -64,8 +65,7 @@ public:
     }
     ~McpWorkspaceFixture() {
         ws_.reset();
-        std::error_code ec;
-        std::filesystem::remove_all(base_, ec);
+        cleanupTemp(base_);  // chore C11: read-only files and brief holds no longer leave the folder behind
     }
     McpWorkspaceFixture(const McpWorkspaceFixture&) = delete;
     McpWorkspaceFixture& operator=(const McpWorkspaceFixture&) = delete;

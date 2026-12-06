@@ -8,6 +8,7 @@
 // Mode `locks`: add, list and remove each lock kind (lock_change versions), the lock-override rule, refusals.
 // Offline: no provider, no network. Prints "r6_studio_edit_check: OK".
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -604,8 +605,7 @@ MG_TEST_MAIN_ARGS(r6_studio_edit_check, int argc, char** argv) {
     } else {
         locks();
     }
-    std::error_code ec;
-    fs::remove_all(g_tmp, ec);
+    mgtest::cleanupTemp(g_tmp);  // chore C11: read-only files and brief holds no longer leave the folder behind
     if (g_failures) {
         std::printf("r6_studio_edit_check: FAIL %d check(s)\n", g_failures);
         return 1;
