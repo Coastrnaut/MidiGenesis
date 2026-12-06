@@ -106,3 +106,19 @@ later experiment code), the MCP tool beside the other MGL tools.
 
 - Grammar/uniform fuzz map `--cases` to the valid-case cap with k = 1 (the MG-726 campaign is coverage-driven, not
   count-driven); the invalid cases (10 classes x k) are added on top.
+
+## Implementation decisions (reversible, lead, 2026-12-06)
+
+- `--format`, `--mode` and `--info` are plain strings in the catalog schemas (no `enum`), so an unknown value reaches the
+  handler and is refused with the contract's own code (`studio.usage.mgl_format`, `studio.usage.mgl_fuzz`,
+  `studio.usage.mgl_info`, exit 2) instead of the generic `studio.usage.params`; the allowed values are in each
+  description.
+- The legacy `midigenesis mgl fuzz` report prints counts only (cases, parsed, compiled, refused, findings as a count), so
+  cli.r6_mgl_fuzz_modes compares those five fields; the studio `finding_list` comes from the same `fuzzInputs` call.
+  FR-004 and US2-1 were worded to say so (no FR/SC id changed).
+- `--seed` is parsed once by the studio runner (`Invocation::seed`); `mgl fuzz` uses it when the params carry no `seed`
+  (a script envelope may still pass `params.seed`).
+- `cost_usd` is the number 0 (printed `0.0`).
+- The MCP wire name is `mgl.grammar`, as for the other MGL tools; Claude Code shows it as `mcp__midigenesis__mgl_grammar`.
+- `midigenesis_mcp` does not link studio_mgl.cpp; the goldens front end judged it stale by file times after a no-op
+  Ninja build, so its time stamp was refreshed before `cmake -DCLASS=mcp,pins -P cmake/goldens_update.cmake`.
