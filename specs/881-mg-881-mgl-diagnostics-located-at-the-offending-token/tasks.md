@@ -5,12 +5,12 @@
 ## Phase 1: Setup
 
 - [x] T001 Bind the feature (`mg_ledger bind MG-881`) and create the spec directory
-- [ ] T002 Generate tests/r6/mgl/diagnostics/locator-baseline.json from the current census (per code and per stage hits Q1..Q4, errors) before any product change
+- [x] T002 Generate tests/r6/mgl/diagnostics/locator-baseline.json from the current census (per code and per stage hits Q1..Q4, errors) before any product change
 
 ## Phase 2: Foundational
 
-- [ ] T003 Write tests/r6/mgl/diagnostics/locators_check.cpp (`core.r6_mgl_diag_locators`): run the census; every code (errors and warnings) and stage at least its baseline hits; every error code of the six stages except mgl.motif.too_deep has Q2 hits > 0; overall error Q2 >= 0.90; each of harmony, time, patch, arrangement, motif, semantic >= 0.80; for every text seed of those stages the same plan as JSON (toJson then loadJson) gives the same (code, path) pairs from validateSemantics as the text form; register it in tests/core/CMakeLists.txt (PASS_REGULAR_EXPRESSION "r6_mgl_diag_locators: OK", TIMEOUT 900); expected to fail before T004..T008
-- [ ] T004 Add `Document::spans` and `Document::nameSpans` ("text input only; not serialized; ignored by sameAst") and `tokenSpan`, `nameSpan`, `locateAtTokens` to include/midigenesis/mgl/ast.h with definitions in src/mgl/ast_json.cpp
+- [x] T003 Write tests/r6/mgl/diagnostics/locators_check.cpp (`core.r6_mgl_diag_locators`): run the census; every code (errors and warnings) and stage at least its baseline hits; every error code of the six stages except mgl.motif.too_deep has Q2 hits > 0; overall error Q2 >= 0.90; each of harmony, time, patch, arrangement, motif, semantic >= 0.80; for every text seed of those stages the same plan as JSON (toJson then loadJson) gives the same (code, path) pairs from validateSemantics as the text form; register it in tests/core/CMakeLists.txt (PASS_REGULAR_EXPRESSION "r6_mgl_diag_locators: OK", TIMEOUT 900); expected to fail before T004..T008
+- [x] T004 Add `Document::spans` and `Document::nameSpans` ("text input only; not serialized; ignored by sameAst") and `tokenSpan`, `nameSpan`, `locateAtTokens` to include/midigenesis/mgl/ast.h with definitions in src/mgl/ast_json.cpp
 
 ## Phase 3: User Story 1 - diagnostics point at the word (P1)
 

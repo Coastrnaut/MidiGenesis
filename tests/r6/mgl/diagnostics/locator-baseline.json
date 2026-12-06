@@ -1,0 +1,958 @@
+{
+  "codes": {
+    "lint.channels.budget": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "lint.names.duplicate": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "lint.range.role_gate": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "lint.register.engine_minimum": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.arr.duplicate_override": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.arr.energy_to_without_energy": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.arr.inactive_section": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.arr.unknown_instrument": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.decompile.midi": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.harm.bar_range": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.harm.cadence_mismatch": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.harm.duplicate_modulation": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.harm.inexact_split": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.harm.lock_range": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.harm.roman_without_key": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.harm.too_long": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.harm.unknown_roman": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.jsonschema.additional": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.jsonschema.const": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.jsonschema.enum": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.jsonschema.length": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.jsonschema.min_items": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.jsonschema.one_of": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.jsonschema.pattern": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.jsonschema.range": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.jsonschema.required": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.jsonschema.type": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.lex.control_char": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.lex.invalid_escape": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.lex.invalid_utf8": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.lex.malformed_number": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.lex.non_ascii": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.lex.number_too_long": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.lex.string_too_long": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.lex.unexpected_char": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.lex.unterminated_comment": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.lex.unterminated_string": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.lex.word_too_long": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.migrate.bad_version": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.migrate.newer_version": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.migrate.unknown_format": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.migrate.unsupported_version": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.motif.argument": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.motif.contradiction": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.motif.cycle": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.motif.duplicate_name": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.motif.factor": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.motif.fragment_range": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.motif.range": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.motif.too_deep": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.parse.bad_beat": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.bad_chord": [
+      25,
+      25,
+      20,
+      25
+    ],
+    "mgl.parse.bad_duration": [
+      30,
+      30,
+      25,
+      30
+    ],
+    "mgl.parse.bad_enum": [
+      25,
+      25,
+      6,
+      25
+    ],
+    "mgl.parse.bad_identifier": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.bad_interval": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.bad_key": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.bad_meter": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.bad_pitch": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.bad_repeat": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.duplicate_item": [
+      27,
+      27,
+      25,
+      27
+    ],
+    "mgl.parse.duplicate_statement": [
+      28,
+      28,
+      25,
+      28
+    ],
+    "mgl.parse.expected": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.missing_header": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.too_deep": [
+      30,
+      30,
+      0,
+      30
+    ],
+    "mgl.parse.unclosed_block": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.parse.unexpected_token": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.parse.unsupported_version": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.patch.argument": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.patch.outside_region": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.patch.overlap": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.patch.region": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.patch.unknown_track": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.schema.beat": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.schema.chord": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.schema.duration": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.schema.empty": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.schema.enum": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.schema.identifier": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.schema.json_parse": [
+      25,
+      0,
+      0,
+      0
+    ],
+    "mgl.schema.missing_field": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.schema.missing_version": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.schema.not_object": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.schema.null_value": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.schema.pitch": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.schema.string_length": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.schema.type": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.schema.unknown_field": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.schema.unsupported_version": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.sem.contradiction": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.sem.cycle": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.duplicate_name": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.sem.param_integer": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.param_range": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.params_without_engine": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.sem.range": [
+      30,
+      30,
+      25,
+      30
+    ],
+    "mgl.sem.unknown_chord": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.unknown_engine": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.unknown_param": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.unknown_reference": [
+      30,
+      5,
+      25,
+      30
+    ],
+    "mgl.sem.unknown_role": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.unknown_scale": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.time.bar_range": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.time.beat_out_of_bar": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.time.before_start": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.time.beyond_end": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.time.inexact": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.time.pickup_too_long": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.time.pickup_unrepresentable": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.time.ppq_indivisible": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.too_many_diagnostics": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.tx.schema.empty": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.tx.schema.json_parse": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.tx.schema.missing_field": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.tx.schema.not_object": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.tx.schema.too_many_ops": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.tx.schema.type": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.tx.schema.unknown_field": [
+      25,
+      25,
+      25,
+      0
+    ],
+    "mgl.tx.schema.version": [
+      25,
+      25,
+      0,
+      0
+    ]
+  },
+  "note": "MG-735 census hits Q1..Q4 before MG-881 (errors per code and stage, warnings and notes per code)",
+  "schema": "midigenesis.mgl.locator_baseline.v1",
+  "stages": {
+    "arrangement": [
+      100,
+      25,
+      50,
+      100
+    ],
+    "decompile": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "harmony": [
+      200,
+      0,
+      100,
+      200
+    ],
+    "jsonschema": [
+      250,
+      250,
+      50,
+      0
+    ],
+    "lex": [
+      275,
+      275,
+      75,
+      200
+    ],
+    "limit": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "lint": [
+      100,
+      100,
+      75,
+      100
+    ],
+    "migrate": [
+      100,
+      100,
+      50,
+      100
+    ],
+    "motif": [
+      200,
+      50,
+      125,
+      200
+    ],
+    "parse": [
+      465,
+      465,
+      376,
+      465
+    ],
+    "patch": [
+      125,
+      25,
+      75,
+      125
+    ],
+    "schema": [
+      400,
+      375,
+      300,
+      225
+    ],
+    "semantic": [
+      335,
+      110,
+      250,
+      335
+    ],
+    "time": [
+      200,
+      25,
+      175,
+      200
+    ],
+    "transaction": [
+      200,
+      200,
+      25,
+      0
+    ]
+  },
+  "warnings": {
+    "lint.band.sustained_overlap": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "lint.directive.no_effect": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "lint.register.missing": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "lint.theme.bar_sum": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "lint.theme.barline_crossing": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "lint.theme.loop_length": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "lint.theme.section_length": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "lint.theme.strong_beat_chord": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "lint.too_many_findings": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.arr.channel_conflict": [
+      25,
+      25,
+      0,
+      25
+    ],
+    "mgl.arr.instrument_role": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.arr.too_many_tracks": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.compile.density_strong_beats": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.compile.empty_track": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.compile.engine_fallback": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "mgl.compile.no_sections": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.compile.pickup_empty": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.compile.theme_loop": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.compile.unrealized": [
+      25,
+      25,
+      0,
+      0
+    ],
+    "mgl.fmt.comments_dropped": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.patch.boundary_note": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.sem.density_mode_unused": [
+      25,
+      0,
+      0,
+      25
+    ],
+    "mgl.sem.param_truncated": [
+      25,
+      0,
+      25,
+      25
+    ],
+    "mgl.sem.role_mismatch": [
+      25,
+      0,
+      25,
+      25
+    ]
+  }
+}
