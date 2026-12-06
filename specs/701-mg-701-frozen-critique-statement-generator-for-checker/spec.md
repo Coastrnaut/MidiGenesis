@@ -12,6 +12,23 @@ Informs paper reasons C04-R3, C06-R4 (inventory.md; moves no claim reason). Cons
 validation) through the statement splitter R6-158 (MG-723) and the fact matcher R6-210 (MG-741). Basis: Jacovi and
 Goldberg 2020 (doi:10.18653/v1/2020.acl-main.386); Min et al. 2023, FActScore (doi:10.18653/v1/2023.emnlp-main.741).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Why a separate feature? → A: So the agent that writes the checker never writes the statements it is scored on
+  (User Story 2, FR-007).
+- Q: What are the limits of a template set? → A: Template statements are cleaner than free model prose; E48 therefore
+  also reports the splitter's recall on real stored text (R6-158) and treats stored critiques descriptively (FR-008
+  README limits).
+- Q: Which language and runtime? → A: English; `python -I`, standard library only, explicit sys.path insert for
+  scripts/experiments/ (FR-009).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-009).
+- Q: How are the 200 contradicted or unsupported statements split over the four classes? → A: 50 each of altered
+  number, wrong bar, wrong direction (label contradicted) and invented metric (label unsupported); all 200 supported
+  statements are "true with the stated precision" and all 200 not checkable are "taste or advice" (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A labelled statement set the checker author did not write (Priority: P1)
@@ -93,7 +110,8 @@ sentence order, number format, metric alias, locator phrasing and hedges.
   200 not checkable, deterministically (byte-identical on regeneration) and with no model.
 - **FR-002**: Every statement MUST belong to one of six construction classes, which fix its label: true with the
   stated precision (supported); altered number, wrong bar, wrong direction (contradicted); invented metric
-  (unsupported); taste or advice (not checkable).
+  (unsupported); taste or advice (not checkable). Class counts: 200 true with the stated precision; 50 each of
+  altered number, wrong bar, wrong direction and invented metric; 200 taste or advice.
 - **FR-003**: Every statement record MUST carry: statement id, song id, text, construction class, label, surface-form
   tags, template id and the source fact id; the source fact MUST exist in the committed facts.
 - **FR-004**: The facts MUST be measured facts of the 24 R6-004 songs taken from `midigenesis_ws studio analyze --all`
