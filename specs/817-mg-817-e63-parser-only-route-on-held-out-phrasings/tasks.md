@@ -29,7 +29,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build the slot and run `ctest -R "^research\.r6_e63$"` through the build token; fix failures
+- [X] T009 Build the slot and run `ctest -R "^research\.r6_e63$"` through the build token; fix failures (done: full Release ctest on e5a1977ea after merging main 6547fe969: 1641 of 1643 passed, every feature test and every governance and docs test among them; test_professional_mode and research.r6_e15 failed outside this group and are rerun alone)
 - [ ] T010 Run of record (after MG-769 evidence build and MG-776 unseal only): `python -I scripts/experiments/run_experiment.py E63 --bin-root <main>/out/r6-evidence/<commit>`; commit docs/lab/engineering/rounds/round6/results/E-63/
 
 ## Dependencies
