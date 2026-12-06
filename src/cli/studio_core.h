@@ -18,6 +18,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/service.h"
 
@@ -215,6 +216,10 @@ public:
     const Registry* registry = nullptr;
     std::optional<std::string> clock;
     std::string inputPath;
+    // MG-891: analyze and snapshot of an MGL plan: the realisation mode (--engine-mode) and whether the song is the
+    // realisation of an MGL plan (so the output reports `realisation`).
+    gen::EngineMode engineMode = gen::EngineMode::Default;
+    bool mglRealisation = false;
     // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
     ws::WorkspaceStore* store = nullptr;
     const Host* host = nullptr;
@@ -231,6 +236,10 @@ public:
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
     Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format);
 };
+
+// MG-891: how analyze --all and snapshot realised an MGL plan: source mgl_plan, the seed (1 when --seed is absent),
+// the engine mode, humanize off and groove 0 (the MGL compiler never humanises and applies no groove).
+Json realisationJson(const Invocation& inv);
 
 // MG-697 (R6-070): executes ONE request envelope {command, params?, base_revision?} against an already opened song,
 // exactly as run() does after opening it: catalog parameter check, base-revision check against the head of the
