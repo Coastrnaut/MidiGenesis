@@ -220,8 +220,18 @@ def main(argv=None) -> int:
         r, res = p.run(dev_bin=a.dev_bin)
         c.expect(res is not None and res.get("outcome") == "not_run" and "method_not_validated" in
                  str(res.get("reason")), f"method gate: no validated methods -> not_run: {res and res.get('reason')}")
+        # MG-721's registry (main): cluster_bootstrap_ci is validated from 12 clusters; E52's seed clusters are the 10
+        # variants (and this bounded run has fewer), so the runner withholds the result: a finding for the run of record.
+        real = EP.REPO / "scripts" / "experiments" / "validated_methods.json"
+        if real.is_file():
+            p.write("scripts/experiments/validated_methods.json", real.read_bytes())
+            r, res = p.run(dev_bin=a.dev_bin)
+            c.expect(res is not None and res.get("outcome") == "not_run" and "below 12 clusters" in
+                     str(res.get("reason")), f"MG-721 registry: 10 seed clusters are below the validated minimum 12: "
+                     f"{res and res.get('reason')}")
         validated = {"schema": "midigenesis.r6.validated_methods.v1", "methods": {
             m: {"status": "validated", "evidence": "planted (test only)"} for m in entry.methods}}
+        validated["methods"]["cluster_bootstrap_ci"]["min_clusters"] = 1  # planted (test only): the bounded run has few clusters
         p.write("scripts/experiments/validated_methods.json", json.dumps(validated).encode("utf-8"))
         r, res = p.run(dev_bin=a.dev_bin)
         c.expect(res is not None and res.get("outcome") in ("support", "null", "contrary", "not_estimable"),
