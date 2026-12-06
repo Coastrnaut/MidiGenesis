@@ -49,7 +49,8 @@ Post-design: unchanged.
   reader (`voicedPassageFromNotes`, ppq 480 and 4/4) and runs the vl.* rules; metric and cadence are not_applicable;
   with `--input`: `studio.usage.input` (2); unreadable `studio.io.notes` (3); bad JSON `studio.parse.notes`.
   `--humanize off` (red team M1) is accepted for an MGL plan (the MGL compiler never humanises) and refused with
-  `studio.theory.realisation_unknown` (7) for a recorded song; any other value is `studio.usage.humanize` (2).
+  `studio.theory.realisation_unknown` (7) for a recorded song; any other value fails the catalog parameter schema (`studio.usage.params`, 2); `--humanize` with `--notes` is
+  `studio.usage.humanize` (2).
 - `theory key [--mode shipped|notes_only] [--profile kk|temperley] [--bass-weight W]`: options JSON from the flags
   (bass weight parsed as a number; non-number -> `key.invalid_option`), `keyOptionsFromJson`, `estimateKeyWith`,
   `toJson`. Result `{schema: "mg.studio.theory_key/1", options: {...as given}, key: <module JSON>, outcome: "defined" |

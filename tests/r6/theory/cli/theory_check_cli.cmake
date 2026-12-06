@@ -253,7 +253,10 @@ endif()
 file(GLOB _mids "${FIXTURES}/*.mid")
 list(GET _mids 0 _mid)
 check_error("--humanize off on a recorded SMF" 7 studio.theory.realisation_unknown theory check --input "${_mid}" --rules vl.range --humanize off --json)
-check_error("--humanize on" 2 studio.usage.humanize theory check --input "${_s3}" --rules vl.range --humanize on --json)
+# a value other than off fails the catalog's parameter schema (enum ["off"]) before the handler runs
+check_error("--humanize on" 2 studio.usage.params theory check --input "${_s3}" --rules vl.range --humanize on --json)
+string(REGEX REPLACE "[.]mid$" ".notes.json" _midNotes "${_mid}")
+check_error("--notes with --humanize" 2 studio.usage.humanize theory check --notes "${_midNotes}" --rules vl.range --humanize off --json)
 
 # ---- --notes on the dev split (B3) ----
 file(GLOB _labels "${FIXTURES}/*.label.json")

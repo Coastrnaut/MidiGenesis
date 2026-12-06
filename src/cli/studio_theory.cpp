@@ -419,8 +419,11 @@ Json noteList(const Composition& c, const std::string& passageId, const Json& re
                     ev = &e;
                     break;
                 }
+            // pitch classes upward from the root (the fixtures' order: root, third, fifth, seventh)
+            std::vector<int> up(s.pcs.begin(), s.pcs.end());
+            std::sort(up.begin(), up.end(), [&](int x, int y) { return ((x - s.rootPc) % 12 + 12) % 12 < ((y - s.rootPc) % 12 + 12) % 12; });
             Json pcs = Json::array();
-            for (int pc : s.pcs) pcs.push(Json(static_cast<std::int64_t>(pc)));
+            for (int pc : up) pcs.push(Json(static_cast<std::int64_t>(pc)));
             Json cj = Json::object();
             cj["tick"] = Json(static_cast<std::int64_t>(s.tick));
             cj["dur"] = Json(static_cast<std::int64_t>(s.duration));
