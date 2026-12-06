@@ -3889,6 +3889,12 @@
       "why": "MG-725 theory fixture manifest: the frozen definitions sha256 and the hashes of every development file and test-split group; rewritten only by validity.py theory write-manifest from the frozen definitions"
     },
     {
+      "path": "tests/r6/theory/reference/theory_reference.py",
+      "class": "input",
+      "count": 1,
+      "why": "MG-728 frozen reference theory checkers: DEFINITIONS_SHA256 is the provenance of the frozen theory-definitions.md the reference was written from, not an output pin; the files themselves are frozen by governance.r6_theory_reference_frozen"
+    },
+    {
       "path": "tests/r6/transforms/labels/main-01.json",
       "class": "determinism",
       "count": 57,
