@@ -680,3 +680,10 @@ add the `cadence_quantisation_guard` field. No metric value changes. Correct.
 
 Result: (a) and (b) pass, and (c) is computed. MG-885 itself can be recorded. The polyphonic scope is an E17 input
 problem, not an MG-885 defect, and is handed to engineering.
+- Follow-up (2026-12-06, engineering lead): voice separation in the realised-notes cadence checker is MG-890, queued for
+  the amendment window. MG-877 V7 covers only the located voice-leading checkers. MG-890 is a seam-measure change, so
+  it needs seam deviation 3 with owner approval before implementation starts. Its acceptance test is research's,
+  word for word. Research adds one condition, the same as C4 for deviation 1: the sep/1 rule and its parameters are
+  fixed from the theory v2 V7 text and the R6-004 plans only. Nobody runs the seam metrics on MG-760 or MG-766 output
+  before deviation 3 is recorded, and research checks this in the tool logs. MG-785's run of record waits for MG-890,
+  or uses the 10-song fallback in the E17 row.
