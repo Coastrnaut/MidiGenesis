@@ -24,6 +24,18 @@ for MG-800's contract on main. The E41 and E44 parts may be implemented first in
 exists for any of the three entries before MG-769 (evidence freeze), so every development run uses planted result
 files only.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers from docs/lab/round6/prompts.md#r6-150 (Q1-Q4) and one reversible lead decision (Q5).
+
+- Q: May a card be edited by hand? -> A: Never; cards are regenerated from results (FR-004, FR-007).
+- Q: Who changes the paper's wording? -> A: The bridge supplies numbers; wording changes go through the research session (FR-008).
+- Q: How are contrary results shown? -> A: On the card and in the summary with the same prominence as passes (FR-006).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound connections, 0 USD; it reads stored result files only, and recorded LLM data enters only as already stored in those results (FR-009).
+- Q: Where does the fold live? -> A: As a `validity` command of the existing scripts/experiments/evidence.py, which already holds the R6-058 results registry, instead of a new validity.py (CLAUDE.md: add to an existing experiments file unless a new one is clearly needed). Lead decision, reversible.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cards show validity verdicts that trace to result files (Priority: P1)
