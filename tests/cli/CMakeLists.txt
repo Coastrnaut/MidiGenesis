@@ -324,3 +324,9 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_export_report_every_path PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_every_path: OK" TIMEOUT 900
         ENVIRONMENT "QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-671 (R6-012): --guard on|off on the legacy campaign command (default on; off is the unguarded arm of E10).
+add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6_campaign_guard.json"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_campaign_guard_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_campaign_guard_flag.cmake")
+set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
