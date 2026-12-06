@@ -191,6 +191,12 @@ plan entry names (tests/r6/theory/key/), registered like the other R6 core check
   equivalence loader reads MG-725 fixtures under tests/r6/theory/fixtures/, which are not MG-728 reference files
   (FR-018 not affected). LOW L2: FR-001 names cadence and theory checks that do not exist yet in the product; the
   source scan guards them.
+- Analyze round 2 (after the red-team fold-in, 2026-12-05): 0 CRITICAL, 0 HIGH; coverage FR-001..FR-020 and
+  SC-001..SC-005 all mapped to tasks. MEDIUM M3: FR-019 changes structure adherence for flat sections while FR-013
+  forbids golden changes; accepted because no existing golden holds a flat section (plan A4), proven by the existing
+  structure-adherence suites staying green in T020/T023; a failure there stops implement for a lead decision. LOW L3:
+  SC-003 counts the augmented triad as a "worked example" run although it checks key, ties and legacy key, not a stated
+  score.
 - Research red team (2026-12-05, 1 blocker, 4 majors, 7 minors, 1 research-owned): folded in or deferred to MG-876 per
   [redteam-dispositions.md](redteam-dispositions.md).
 
