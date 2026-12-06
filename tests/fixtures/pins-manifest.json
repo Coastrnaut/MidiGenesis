@@ -8,6 +8,16 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/metric_cards/results/*.json",
+      "class": "input",
+      "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"
+    },
+    {
+      "glob": "tests/cli/studio/metric_card/r6_metric_cards_results.cmake",
+      "class": "input",
+      "why": "MG-733 cli.r6_metric_cards_results: the entry hashes of the planted results files it expects in each citation (test input), not an output pin"
+    },
+    {
       "glob": "tests/r6/theory/cli/goldens/*.json",
       "class": "input",
       "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
