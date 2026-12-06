@@ -64,8 +64,10 @@ unrelated music (false positives), so the paper can state measured rates with in
   reported as such; the screen's informative figure is its false-positive rate.
 - Q: Which folds does the calibrated-threshold secondary use? → A: (lead decision, reversible) the 24 songs shuffled by
   `random.Random(20261203)`; the first 12 are the calibration fold, the other 12 the test fold. E32 must use the same
-  two folds (named in the result for E32 to import). On the calibration fold the threshold on the case score (largest
-  overlapping match score for a positive, largest match score for a negative) is the one that maximises recall minus
+  two folds (named in the result for E32 to import). The case score of a detector is, for a positive, the smallest
+  over the planted occurrences of the largest score of a non-source match overlapping it (0 when an occurrence is
+  missed) and, for a negative, the largest score of any reported match (0 with none); for the screen it is
+  `max_overlap` in both. On the calibration fold the threshold on the case score is the one that maximises recall minus
   false-positive rate (ties: the higher threshold); its recall and false-positive rate on the test fold are reported.
 - Q: How are support, contrary and null decided? → A: support when the raw one-sided p of the cluster-level t test of
   per-song recall against 0.8 is below 0.05 and the mean per-song recall is above 0.8 (the support predicate on the
@@ -83,6 +85,9 @@ unrelated music (false positives), so the paper can state measured rates with in
 - Q: When is the pre-named fallback (sign test on per-song recall above 0.8) used? → A: never automatically: a refused
   `cluster_mean_t` is the runner's `not_run: method_not_validated` blocker until MG-721 validates it; a fallback run is a
   logged deviation decided by the lead.
+- Q: What is the primary p when every song has the same recall (the t test has no variance)? → A: (lead decision,
+  reversible) when all per-song recalls are equal and above 0.8, the limit p = 0 is used (the t statistic tends to
+  infinity); when equal and at or below 0.8, p = 1; the result names the case. The interval is then a single point.
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD, no product change; recorded MGL is read only through the corpus loader, no model is called.
 
@@ -132,6 +137,7 @@ and the calibrated threshold with its test-fold recall and false-positive rate, 
 - A crash or timeout of a plant or detect call excludes that case (counted and listed); a song with no observed case
   has no recall and is listed; when fewer than 2 songs have a recall the primary is `not_estimable`.
 - A plant that yields no occurrence label is excluded as a technical failure with that reason.
+- Every song with the same recall: the primary p follows the limit rule in Clarifications.
 - Related pairs appear in source (a) only (main-02 motifs against main-03 and the reverse; main-13 against main-15
   and the reverse when the rotation pairs them).
 
