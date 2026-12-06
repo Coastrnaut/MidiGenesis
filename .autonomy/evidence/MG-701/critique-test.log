@@ -1,0 +1,14 @@
+self-test: planted changed label -> S-0005: label contradicted disagrees with its construction class true_precision
+self-test: planted edited text -> statements.jsonl differs from a fresh regeneration at line 1 (statement S-0001)
+self-test: planted removed statement -> statement count 599 != 600
+self-test: planted altered number inside its precision -> S-0017: altered number 0.46 is within reach of fact 0.2643743863109071
+self-test: planted wrong_bar at the true section -> S-0003: wrong_bar statement names the true or an unknown section HEAD_1
+self-test: planted wrong_direction equal to the fact -> S-0002: wrong_direction statement states the measured direction
+self-test: planted invented name that is a registry id -> S-0001: invented metric arrangement.density_balance is a registry id or alias
+self-test: planted one form family in a class -> class taste_advice uses 1 surface-form families (< 3)
+self-test: planted changed listed file -> manifest: tests/r6/critique/validation_set/facts.json does not match its sha256
+self-test: planted checker import -> generator imports checker module critique_check (line 3390)
+self-test: planted checker path literal -> generator names checker path tests/r6/critique/splitter (line 3390)
+freeze order: no checker code yet
+critique validation set: labels {'contradicted': 150, 'not_checkable': 200, 'supported': 200, 'unsupported': 50}, set 27c515a9c6a251f7b1afb280f46046471b100e5bcfa129cc631a7e4cc7fbc388
+r6_critique_validation_set: OK
