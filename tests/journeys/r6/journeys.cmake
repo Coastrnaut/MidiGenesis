@@ -72,11 +72,23 @@ function(_jr_stop journey step text)
     message(FATAL_ERROR "error: journey ${journey} step ${step}: ${text}\nr6_journeys: FAILED (journey ${journey} stopped at ${step})")
 endfunction()
 
+# Windows start failures under machine load (chore C8, 2026-12-06): a child that ends with 0xC0000142
+# (STATUS_DLL_INIT_FAILED) or 0xC000012D (STATUS_COMMITMENT_LIMIT) and printed nothing never ran its own code, so it
+# is started again, at most 3 starts in all (as tests/scripts/mg_unittest_parallel.py does). cli.r6_journeys failed
+# under parallel ctest and build load and passed alone. Any other exit, or a start failure after output, is kept.
+set(_JR_START_FAILURE "^Exit code 0[xX][cC]000(0142|012[dD])$")
+
 # Runs one command; records `exit` and stops the journey on an unexpected exit code. Sets <out_var> to stdout.
 function(_jr_run journey step expect out_var)
     list(JOIN ARGN " " _cmd)
     _jr_note(${journey} "${step}: ${_cmd}")
-    execute_process(COMMAND ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    foreach(_start 1 2 3)
+        execute_process(COMMAND ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+        if(NOT "${_rc}" MATCHES "${_JR_START_FAILURE}" OR NOT "${_out}${_err}" STREQUAL "")
+            break()
+        endif()
+        message("[start failure] journey ${journey} step ${step}: ${_rc} on start ${_start}")
+    endforeach()
     string(REPLACE "\r\n" "\n" _out "${_out}")
     _jr_line(${journey} ${step} exit "${_rc}")
     if(NOT "${_rc}" STREQUAL "${expect}")
@@ -186,8 +198,14 @@ function(_jr_mcp_phase phase project requests out_var)
     set(_init "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"r6-journeys\",\"version\":\"1\"}}}\n{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
     file(WRITE "${WORK}/mcp-phase${phase}-requests.jsonl" "${_init}${requests}")
     _jr_note(mcp "phase ${phase}: midigenesis_ws_mcp --workspace <work>/C --grant-propose --grant-merge main < mcp-phase${phase}-requests.jsonl")
-    execute_process(COMMAND "${MCP}" --workspace "${project}" --grant-propose --grant-merge main
-        INPUT_FILE "${WORK}/mcp-phase${phase}-requests.jsonl" OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    foreach(_start 1 2 3)  # start failures only, see _JR_START_FAILURE
+        execute_process(COMMAND "${MCP}" --workspace "${project}" --grant-propose --grant-merge main
+            INPUT_FILE "${WORK}/mcp-phase${phase}-requests.jsonl" OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+        if(NOT "${_rc}" MATCHES "${_JR_START_FAILURE}" OR NOT "${_out}${_err}" STREQUAL "")
+            break()
+        endif()
+        message("[start failure] mcp phase ${phase}: ${_rc} on start ${_start}")
+    endforeach()
     file(WRITE "${WORK}/mcp-phase${phase}-responses.jsonl" "${_out}")
     if(NOT _rc EQUAL 0)
         _jr_stop(mcp phase${phase} "server exit ${_rc}: ${_err}")
