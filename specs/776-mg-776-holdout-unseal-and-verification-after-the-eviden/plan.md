@@ -50,7 +50,7 @@ exit codes; no C++ change
   the listed paths and unseal.json are allowed in the holdout folder; equality with a sealed hash is reported only for
   other paths.
 - Unseal record `midigenesis.r6.holdout_unseal.v1`: files, set_sha256, evidence_source_commit, evidence_build_sha256,
-  songs_checked, excluded [{file, code}], users [E43, E63, R6-148].
+  songs_checked, excluded [{file, code}], users [E43, E63].
 
 ## Files
 
@@ -70,6 +70,8 @@ post-MG-769 unseal.
   subcommand exists); exit 0 valid, otherwise excluded with the diagnostic code.
 - Reversible decision: the holdout commands use the R6-061 exit classes, while corpus.py's older commands keep their
   0/1/2 codes; the docstring states both.
+- Reversible decision: the code lives in scripts/experiments/corpus.py (the ledger proposal's
+  scripts/r6/corpus/unseal_holdout.py predates the owner's 2026-12-05 experiments-folder and few-files rules).
 - The unseal commit is the commit that adds unseal.json (`git log --diff-filter=A`).
 - The MG-649 test reads {main}/out/r6-holdout when it exists (its own check 6, unchanged); this feature adds no reader.
 

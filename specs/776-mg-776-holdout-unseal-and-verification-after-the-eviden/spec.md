@@ -78,7 +78,8 @@ sealed.sha256.
    from the evidence build's source commit and the record's evidence source commit equals the evidence-build record's;
    a planted record naming another commit, or an unseal commit that does not descend from it, is reported.
 3. **Given** the ledger, **When** the check runs, **Then** no product or instrument feature lists MG-776 as a
-   predecessor; only experiment features (the users E43, E63 and R6-148) may.
+   predecessor; only experiment features (today E43 = R6-148/MG-800 and E63 = R6-226/MG-817) and the Round 6
+   integration feature (R6-060) may.
 4. **Given** no unseal record yet (before MG-769), **When** the checks run, **Then** they report the set as still
    sealed and require that no holdout file other than sealed.sha256 is in tests/fixtures/r6/holdout/.
 
@@ -104,7 +105,7 @@ sealed.sha256.
 - **FR-005**: The unseal record MUST name the file count, set hash, evidence source commit, evidence-build record
   sha256, the checks run and the excluded songs; no file content, prompt text or home-directory path.
 - **FR-006**: `governance.r6_holdout_after_freeze` MUST check that the commit adding the unseal record descends from the
-  evidence source commit and that no product or instrument feature depends on MG-776.
+  evidence source commit and that only experiment features and the Round 6 integration feature depend on MG-776.
 - **FR-007**: Exit codes MUST be the R6-061 classes (0, 2 usage, 3 io, 5 validation, 7 refused); verdicts go in
   `outcome`.
 - **FR-008**: Offline, 0 USD, no provider; mg_core untouched (no C++ change).
@@ -124,4 +125,5 @@ sealed.sha256.
 ## Assumptions
 
 - The real unseal reads {main}/out/r6-holdout/ only after MG-769; before that no code or test of this feature reads it.
-- Users of the set: E63, R6-148 and E43; no instrument or engine feature depends on this feature.
+- Users of the set: E43 (R6-148) and E63 (R6-226); no instrument or engine feature depends on this feature (the Round 6
+  integration feature R6-060 lists every feature and is allowed).
