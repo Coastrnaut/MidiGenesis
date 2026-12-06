@@ -21,6 +21,7 @@ Result (`mg.critique.counterfactual/1`), exit 0:
 | cost_usd | 0 |
 | basis | `support and sensitivity of located findings to planted faults; not musical judgement` |
 
-Errors (R6-061): `studio.usage.critique_counterfactual` 2 (unknown class, size or arm, positional words, no song);
+Errors (R6-061): `studio.usage.critique_counterfactual` 2 (unknown class, size or arm, no song; positional words get
+the shared `studio.usage.params` 2);
 `studio.io.mapping` 3; `studio.validation.mapping_changed` 5; song errors keep their codes (3, 4, 5).
 Read-only; never commits; no clock, path or machine data in the result.

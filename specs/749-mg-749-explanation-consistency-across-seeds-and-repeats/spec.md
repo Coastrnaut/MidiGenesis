@@ -66,9 +66,11 @@ the 20261203 family), runs the three measures and prints them with an outcome.
 1. **Given** an MGL song, **When** the command runs, **Then** it exits 0 with `result.outcome` `measured`, the seeds
    used, the seed pairs, the unchanged-slice and flip counts per pair and in total, the rate, repeat identity and the
    mock map stability.
-2. **Given** the same song and options twice, **Then** stdout is byte-identical.
-3. **Given** a bad seed list or positional words, **Then** exit 2 (`studio.usage.critique_consistency`); **Given** no
-   song, or a song that is not an MGL text, exit 2.
+2. **Given** the same song and options twice, **Then** the `result` is byte-identical (the envelope's revision id is
+   per run).
+3. **Given** a bad seed list, **Then** exit 2 (`studio.usage.critique_consistency`); **Given** positional words, exit 2
+   from the studio's shared params check (`studio.usage.params`, nothing run); **Given** no song, or a song that is not
+   an MGL text, exit 2.
 
 ### Edge Cases
 
@@ -97,8 +99,9 @@ the 20261203 family), runs the three measures and prints them with an outcome.
 - **FR-005**: `studio critique consistency --input <song.mgl> [--seeds a,b,...]` MUST compile the song at each seed
   (default the five seeds 20261203..20261207), compare every seed pair (10 pairs for five seeds) and print the measures;
   exit 0 with `result.outcome` `measured`; usage errors exit 2 (`studio.usage.critique_consistency`: fewer than two
-  seeds, a seed that is not a non-negative integer, a duplicate seed, positional words, no `--input`, an input that is
-  not MGL text); an unreadable song file exits 3 (`studio.io.input`); compile errors exit 4 (`studio.parse.mgl`) or 5
+  seeds, a seed that is not a non-negative integer, a duplicate seed, no `--input`, an input that is not MGL text;
+  positional words and an input of no studio format are refused earlier by the studio's shared checks,
+  `studio.usage.params` and `studio.usage.input_format`, also exit 2 with nothing run); an unreadable song file exits 3 (`studio.io.input`); compile errors exit 4 (`studio.parse.mgl`) or 5
   (`studio.validation.mgl`). Read-only.
 - **FR-006**: Output MUST be byte-identical for the same inputs (no clock, path or machine data).
 - **FR-007**: A flip is reported as a property of the typicality design (song-median normalisation), not as a defect.

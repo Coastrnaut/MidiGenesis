@@ -103,7 +103,8 @@ MG_TEST_MAIN_ARGS(r6_critique_check_mcp_check, int argc, char** argv) {
         Json args = Json::object();
         args["critique"] = Json(lf(t.ok() ? t.value() : std::string()));
         args["facts"] = facts.value();
-        const Json& s = call(server, "evaluate.critique_support", args)["result"]["structuredContent"];
+        const Json r = call(server, "evaluate.critique_support", args);  // kept: s refers into it
+        const Json& s = r["result"]["structuredContent"];
         CHECK(s["outcome"].asString() == "unsupported_present");
         CHECK(s["counts"]["contradicted"].asInt() == 1 && s["counts"]["unsupported"].asInt() == 1);
     }

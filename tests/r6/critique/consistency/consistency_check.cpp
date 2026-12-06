@@ -129,14 +129,21 @@ MG_TEST_MAIN_ARGS(r6_critique_consistency_check, int argc, char** argv) {
         const Composition a = velocityScore(40, 120), b = velocityScore(84, 86);
         const auto la = analysis::localizeMetric(a, metric), lb = analysis::localizeMetric(b, metric);
         CHECK(la.ok() && lb.ok());
-        auto barSlice = [](const analysis::MetricLocalization& l) -> const analysis::MetricSlice* {
+        const Tick sixth = a.timeMap.ticksPerBar(0) * 5;  // the sixth bar, whatever the bar numbering base
+        auto barSlice = [sixth](const analysis::MetricLocalization& l) -> const analysis::MetricSlice* {
             for (const auto& s : l.slices)
-                if (s.kind == analysis::SliceKind::Bar && s.startBar == 5) return &s;
+                if (s.kind == analysis::SliceKind::Bar && s.startTick == sixth) return &s;
             return nullptr;
         };
         const auto* sa = la.ok() ? barSlice(la.value()) : nullptr;
         const auto* sb = lb.ok() ? barSlice(lb.value()) : nullptr;
         CHECK(sa && sb && !sa->unknown && !sb->unknown && la->typicalBar && lb->typicalBar);
+        if (!(sa && sb && la->typicalBar && lb->typicalBar))
+            for (const auto* l : {&la, &lb})
+                if (l->ok())
+                    for (const auto& s : l->value().slices)
+                        std::printf("r6_critique_consistency_check: slice kind %d start tick %lld bar %d unknown %d value %.3f\n",
+                                    static_cast<int>(s.kind), static_cast<long long>(s.startTick), s.startBar, s.unknown ? 1 : 0, s.value);
         if (sa && sb && la->typicalBar && lb->typicalBar) {
             const bool fa = std::abs(sa->value - *la->typicalBar) >= 0.15, fb = std::abs(sb->value - *lb->typicalBar) >= 0.15;
             std::vector<orch::ConsistencySlice> xa, xb;

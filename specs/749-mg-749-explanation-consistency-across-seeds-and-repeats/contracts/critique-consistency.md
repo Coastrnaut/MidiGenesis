@@ -18,5 +18,6 @@ Result (`mg.critique.consistency/1`), exit 0, outcome `measured`:
 | note | flips are a property of the typicality design (song-median normalisation), not a defect |
 | basis | `stability of located findings when their local facts do not change; not musical judgement` |
 
-Errors (R6-061): `studio.usage.critique_consistency` 2; `studio.io.input` 3 (the MGL file cannot be read);
+Errors (R6-061): `studio.usage.critique_consistency` 2 (positional words: the shared `studio.usage.params` 2; an input
+of no studio format: the shared `studio.usage.input_format` 2); `studio.io.input` 3 (the MGL file cannot be read);
 `studio.parse.mgl` 4; `studio.validation.mgl` 5. Read-only.

@@ -2,9 +2,10 @@
 # executable (cmake -P, offline):
 #  - one class and size on an R6-004 song: exit 0, outcome scored, mapping_sha256 equals the committed table's sha256,
 #    one scored pair with every requested arm, cost 0, the mock arm labelled mock;
-#  - two runs give byte-identical stdout;
+#  - two runs give a byte-identical result (the envelope's revision id is per run);
 #  - a short song (4 bars) with size 8: exit 0, outcome incomplete, the pair skipped with reason too_short;
-#  - unknown class, size or arm, positional words, no song: exit 2 (studio.usage.critique_counterfactual);
+#  - unknown class, size or arm, no song: exit 2 (studio.usage.critique_counterfactual); positional words: exit 2 from
+#    the studio's shared params check (studio.usage.params);
 #  - a changed mapping table: exit 5 (studio.validation.mapping_changed); a missing mapping file: exit 3 (studio.io.mapping).
 # Inputs: -DWS= -DREPO=<source root> -DWORK=
 cmake_minimum_required(VERSION 3.25)
@@ -57,12 +58,14 @@ if(NOT _ra EQUAL 0 OR NOT _out STREQUAL "scored" OR NOT _sha STREQUAL "${_map_sh
    OR NOT _ml STREQUAL "mock" OR NOT _cost EQUAL 0 OR NOT _na EQUAL 6)
     fail("scored run: exit ${_ra}, outcome '${_out}', sha '${_sha}' (want ${_map_sha}), pairs ${_np}, status '${_st}', mock label '${_ml}', cost ${_cost}, summaries ${_na}: ${_a}")
 endif()
-if(NOT _a STREQUAL _b)
+string(JSON _ares ERROR_VARIABLE _e8 GET "${_a}" result)
+string(JSON _bres ERROR_VARIABLE _e9 GET "${_b}" result)
+if(_e8 OR _e9 OR NOT _ares STREQUAL _bres)
     fail("two runs differ")
 endif()
 
 # ---- a short song: incomplete ----
-file(WRITE "${WORK}/short.mgl" "MGL 1\nCOMPOSITION \"Short\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE }\nHARMONY h { C | G | Am | F }\nTRACK LEAD { ROLE LEAD; REGISTER C4..C6; FOLLOW HARMONY }\n")
+file(WRITE "${WORK}/short.mgl" "MGL 1\nCOMPOSITION \"Short\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE }\nHARMONY main { C | G | Am | F }\nTRACK LEAD { ROLE LEAD; REGISTER C4..C6; FOLLOW HARMONY }\n")
 run_cf(_s _rs --input "${WORK}/short.mgl" --classes flattened_velocity --sizes 8 --arms critic@0.15)
 string(JSON _so ERROR_VARIABLE _e GET "${_s}" result outcome)
 string(JSON _sr ERROR_VARIABLE _e2 GET "${_s}" result pairs 0 reason)
@@ -74,7 +77,7 @@ endif()
 expect_error(2 studio.usage.critique_counterfactual "unknown class" --input "${_song}" --classes wrong_class)
 expect_error(2 studio.usage.critique_counterfactual "unknown size" --input "${_song}" --sizes 3)
 expect_error(2 studio.usage.critique_counterfactual "unknown arm" --input "${_song}" --arms oracle)
-expect_error(2 studio.usage.critique_counterfactual "positional words" extra --input "${_song}")
+expect_error(2 studio.usage.params "positional words" extra --input "${_song}")
 expect_error(2 studio.usage.critique_counterfactual "no song")
 
 # ---- mapping ----

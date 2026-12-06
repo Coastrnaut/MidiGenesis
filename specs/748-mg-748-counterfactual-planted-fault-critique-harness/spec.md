@@ -110,7 +110,8 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
   (E47 analysis) states.
 - **FR-006**: `studio critique counterfactual` MUST follow the R6-061 table: exit 0 with `result.outcome`
   `scored` | `incomplete` (a skipped pair is a result, not an error); usage errors (unknown class, size or arm,
-  positional words, no song) `studio.usage.critique_counterfactual` exit 2; an unreadable mapping file `studio.io.mapping`
+  no song) `studio.usage.critique_counterfactual` exit 2 (positional words: the studio's shared params check,
+  `studio.usage.params`, exit 2, nothing run); an unreadable mapping file `studio.io.mapping`
   exit 3; a changed mapping `studio.validation.mapping_changed` exit 5; song errors keep their codes. Read-only. The seed
   is the studio `--seed` (default 0).
 - **FR-007**: Output MUST be byte-identical across runs for the same inputs (no clock, path or machine data).
