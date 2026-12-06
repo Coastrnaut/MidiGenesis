@@ -78,7 +78,8 @@ A person imports a MIDI file into a workspace (`midigenesis_ws import`, a studio
   `import.meter_denominator_out_of_range`, `import.too_long`.
 - **FR-002**: Thresholds: a tempo is plausible from 10 to 1000 BPM inclusive (6,000,000 to 60,000 microseconds per
   quarter); a meter numerator is plausible from 1; a denominator exponent from 0 to 6 (denominator 1 to 64); a song is
-  plausible up to 1024 bars inclusive (the MGL section limit). The thresholds MUST be stated in the user docs.
+  plausible up to 1024 bars inclusive (the MGL section limit). The thresholds and codes MUST be stated in
+  docs/cli/README.md.
 - **FR-003**: Import results MUST stay as today: no value is changed because of these checks.
 - **FR-004**: The warnings MUST be shown, one line each with location and value in the form fixed in the Clarifications, by `midigenesis validate`,
   `midigenesis_ws import` (text and `--json` warnings) and the studio command family when it imports a MIDI input.
@@ -90,9 +91,10 @@ A person imports a MIDI file into a workspace (`midigenesis_ws import`, a studio
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 4 planted files (absurd tempo, zero numerator, huge denominator, too long) give exactly 1 named warning
-  each, with location and value, in the CLI outputs.
-- **SC-002**: 0 plausibility warnings over every MIDI fixture in the repository.
+- **SC-001**: 4 planted files in tests/fixtures/r6/smf_plausibility/ (`tempo_1us.mid`, `meter_num0.mid`,
+  `meter_den9.mid`, `too_long.mid`) give exactly 1 named warning each, with location and value, in the CLI outputs.
+- **SC-002**: 0 plausibility warnings over every `.mid` file tracked in the repository outside
+  tests/fixtures/r6/smf_plausibility/ (456 files on 2026-12-06).
 - **SC-003**: Boundary values (10 and 1000 BPM, exponent 6, 1024 bars) give 0 warnings; one step beyond gives 1.
 - **SC-004**: `ctest --preset windows-msvc-release -R "^(core\.r6_smf_plausibility|cli\.r6_smf_plausibility_warnings)$"`
   reports 2 tests, all passing; the run log is kept under `.autonomy/evidence/MG-879/`.
