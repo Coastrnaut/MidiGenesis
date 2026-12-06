@@ -49,8 +49,25 @@ studio consent show --project DIR
 
 Consent is recorded only with `--i-agree`. Without the flag the command exits 2 and records nothing. The scopes are
 `mock` and `replay`. Both mock and replay need recorded consent before they are called. This is stricter than the
-studio's own rule, so scripts go through the same gate a real provider would. The record lives in the song workspace,
-holds the scope, the flag, the actor `cli` and the time, and never holds a credential.
+studio's own rule, so scripts go through the same gate a real provider would.
+
+Since MG-896 the studio CLI and the studio window share one consent store: a per-user file
+`consent-store.json` (schema `mg.consent.store/1`). The CLI and a window started without its own settings file use
+`MIDIGENESIS_CONSENT_STORE` when it is set, else `%APPDATA%\MidiGenesis\consent-store.json`; a window started with an
+explicit settings file uses `consent-store.json` beside it. A CLI grant holds the scope, the actor `cli` and the time,
+and is bound to the song: to its project id and to a random consent anchor that the first grant writes into the song.
+A grant for one song never covers another song, even one with the same project id minted again by a pinned run. The
+song keeps only the anchor, never the consent itself, so a copied or archived song carries no consent. `consent show`
+also lists the window's persistent provider grants (`provider_grants`); its session grants are never stored. Nothing
+in the store is a credential, a key or prompt text.
+
+A damaged store gives no consent (exit 8, `studio.consent.store_damaged`) and is not overwritten. A store that another
+program is writing for more than 5 seconds gives `studio.consent.store_busy` (exit 8); nothing is written.
+
+Consent recorded by an older build moves into the store once: a version 1 row in the song is imported by the first
+command that may write the song (a read-only open or a dry run imports nothing and reports no consent), and the old row
+stays. The window imports its old settings keys when it starts. An import marker keeps a grant revoked in the window
+from coming back; revoking in the window also removes the old settings key.
 
 ## Budget
 
