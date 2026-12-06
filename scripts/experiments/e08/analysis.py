@@ -206,22 +206,6 @@ def run_history(ctx, h, d):
     return row
 
 
-def mde(n, alpha=0.05, power=0.8):
-    """0.01 - p1, p1 the largest true rate the one-sided exact test detects with the given power at this n."""
-    def cdf(k, p):
-        return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
-    kc = -1
-    while cdf(kc + 1, P0) <= alpha:
-        kc += 1
-    if kc < 0:
-        return None
-    lo, hi = 0.0, P0
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if cdf(kc, mid) >= power else (lo, mid)
-    return round(P0 - lo, 6)
-
-
 def analyze(ctx):
     code, catalog = ctx.studio("release", "midigenesis_ws", ["--help"])
     ids = {c.get("id") for c in (catalog or {}).get("result", {}).get("commands", [])}
@@ -269,7 +253,7 @@ def analyze(ctx):
                        "estimate": k / n, "k": k, "n": n, "loss_count": loss_count, "interval": [lo, hi],
                        "interval_method": "wilson_ci", "p_raw": p,
                        "test": "exact_binomial one-sided (H1: rate < 0.01)", "p0": P0, "support_raw": support,
-                       "mde": mde(n), "rule_of_three": stats.rule_of_three(k, n)["upper"] if k == 0 else None,
+                       "mde": stats.binomial_mde(n, P0), "rule_of_three": stats.rule_of_three(k, n)["upper"] if k == 0 else None,
                        "lost": [{"history": r["id"], **x} for r in lost_rows for x in r["recovery"]["lost"]]},
            "secondary": secondary}
     if outcome == "contrary":

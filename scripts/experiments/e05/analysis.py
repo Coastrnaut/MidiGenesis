@@ -9,7 +9,6 @@ support (p < 0.05 and rate < 0.05), contrary (Wilson upper bound above 0.05, the
 """
 import hashlib
 import json
-import math
 import random
 import re
 
@@ -176,24 +175,6 @@ def classify(ctx, unit, code, env):
     return "passed" if code == 0 else "internal" if code == 1 else "rejected"
 
 
-def binom_cdf(k, n, p):
-    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
-
-
-def mde(n, alpha=0.05, power=0.8):
-    """0.05 - p1, p1 the largest true rate the one-sided exact test detects with the given power at this n."""
-    kc = -1
-    while binom_cdf(kc + 1, n, P0) <= alpha:
-        kc += 1
-    if kc < 0:
-        return None
-    lo, hi = 0.0, P0
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if binom_cdf(kc, n, mid) >= power else (lo, mid)
-    return round(P0 - lo, 6)
-
-
 def rate_row(k, n):
     lo, hi = stats.wilson(k, n) if n else (None, None)
     return {"k": k, "n": n, "rate": round(k / n, 6) if n else None,
@@ -260,7 +241,7 @@ def analyze(ctx):
            "primary": {"metric": "false-pass rate on invalid items (studio plan lint exit 0)", "estimate": rate,
                        "k": k, "n": n, "interval": [lo, hi], "interval_method": "wilson_ci",
                        "p_raw": p, "test": "exact_binomial one-sided (H1: rate < 0.05)", "p0": P0,
-                       "support_raw": support, "mde": mde(n),
+                       "support_raw": support, "mde": stats.binomial_mde(n, P0),
                        "false_passes": [it["id"] for it in inv if it["lint"] == "passed"]},
            "secondary": secondary}
     if outcome == "contrary":

@@ -979,6 +979,14 @@ def retrodesign(true_effect, se, alpha=0.05):
     return {"power": power, "type_s": type_s, "type_m": type_m, "true_effect": true_effect, "se": se, "alpha": alpha}
 
 
+def power_binomial_less(n, p1, p0, alpha=0.05):
+    """Exact power of the one-sided binomial test of H0 p >= p0 at level alpha when the true rate is p1 (< p0)."""
+    kc = -1
+    while kc + 1 <= n and _binom_cdf(kc + 1, n, p0) <= alpha:
+        kc += 1
+    return 0.0 if kc < 0 else _binom_cdf(kc, n, p1)
+
+
 def n_for_power(power_of_n, target=POWER_TARGET, n_max=5000):
     """Smallest n in 2..n_max with power_of_n(n) >= target (bisection; power taken as monotone in n); None if none."""
     lo, hi = 2, n_max
@@ -1005,6 +1013,14 @@ def mde(power_of_effect, target=POWER_TARGET, lo=0.0, hi=5.0, tol=0.005):
             lo = mid
     return hi
 
+
+
+def binomial_mde(n, p0, alpha=0.05, power=POWER_TARGET):
+    """p0 - p1, p1 the largest true rate the one-sided exact binomial test (H0 p >= p0) detects with the given power
+    at this n (E05, E08); None when no n-sized test can reject."""
+    if n <= 0 or power_binomial_less(n, 0.0, p0, alpha) < power:
+        return None
+    return round(mde(lambda e: power_binomial_less(n, p0 - e, p0, alpha), target=power, hi=p0, tol=1e-7), 6)
 
 # ---- sizing an experiment entry (`python -I scripts/experiments/stats.py E-NN`) ----
 SIZED_KINDS = ("wilcoxon_signed_rank", "sign", "mcnemar_exact")
