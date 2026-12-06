@@ -18,6 +18,18 @@ run on synthetic result sets that cover every evidence weight and outcome (tests
 committed tables/ fragments are rendered by MG-826 from the real result files; until then the release folder holds no
 rendered table.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Recorded from docs/lab/round6/prompts.md#r6-082 step 2 (no question asked).
+
+- Q: Who puts tables into the manuscript? → A: The research lead, by pasting the marked fragments; this feature never edits docs/lab/paper/.
+- Q: Rounding rule? → A: Declared per column in the spec; half to even; p values below 0.001 render as `< 0.001`.
+- Q: Mock-only results? → A: There are none in Round 6 entries (the readiness entries are removed); a mock pipeline check is never a table row.
+- Q: Where did the dashboard and update proposals go? → A: The claim table (R6-242) replaces them; no diff against the manuscript is generated (forking-path risk of a second analysis of the same data).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Render the Results v2 tables from result files (Priority: P1)
@@ -99,6 +111,8 @@ never edits docs/lab/paper/.
 - **FR-006**: Command `python -I scripts/experiments/evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]`
   prints a JSON summary (`outcome: tables_written`, table and number counts). Exit codes R6-061 only: 0 written, 2
   usage, 3 io (missing family table or spec folder), 5 validation (registry problem, unknown entry or field).
+- **FR-008**: No manuscript diff and no dashboard are generated (the claim table, R6-242, replaces them); no mock
+  pipeline check is ever a table row.
 - **FR-007**: Rendering is deterministic: same inputs, identical bytes (sorted keys, LF, no timestamps or paths).
 
 ### Key Entities
