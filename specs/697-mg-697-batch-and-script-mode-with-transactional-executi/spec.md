@@ -8,6 +8,23 @@
 
 **Input**: User description: "MG-697 (R6-070) Batch and script mode with transactional execution and transcript. Why: theme T15 (Scriptable studio CLI for experiments); informs paper reasons C20-R4, C20-R3, C07-R2 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: whole experiment procedures run as one recorded, re-executable script with all-or-nothing effect on the target branch (C20-R4, C07-R2), and the transcript is the trail the paper's negatives can point to (C20-R3). Basis: Sandve et al. 2013, doi:10.1371/journal.pcbi.1003285 (record every step that produced a result); Pimentel et al. 2021, doi:10.1007/s10664-021-09961-9 (execution order must be explicit). Acceptance scenarios: an atomic script with a planted failing line leaves the target branch unchanged; a passing script commits once; replay of a transcript on the same build reports 100% line identity on fixtures; the transcript validates against its schema; acceptance test cli.r6_studio_script_kill_census (formerly experiment E24): 24 authored scripts (one per R6-004 song) x seeded failing-line positions x seeded TerminateProcess kills at line boundaries and inside the commit call leave the target branch with every change or none in 100% of atomic runs, lose no accepted revision, reopen without integrity errors, and replay to identical revision hashes; the per-line baseline shows at least one partial state (sensitivity check). Failure that must be detectable: an atomic script leaves partial changes, a transcript line lacks its hashes or exit code, or replay differs on the same build."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: What is the script format? → A: JSON lines, one `mg.studio.cli/1` request envelope per line; comments are not
+  allowed; the schema is `docs/cli/schema/studio-script.schema.json`. (FR-002, FR-008.)
+- Q: Are provider lines allowed in atomic mode? → A: Yes, for the mock and replay providers only; consent and budget
+  needs of every line are checked before the first line runs, so a script never stops half-way on a consent refusal.
+  (FR-002, FR-012; edge case `studio.script.consent`.)
+- Q: What happens when the process is killed during a script? → A: The draft branch holds the partial work and the
+  target branch is unchanged; recovery is the workspace's existing startup recovery (reopen); checked by
+  `cli.r6_studio_script_kill_census`. (FR-005, US4.)
+- Q: Are nested scripts allowed? → A: No; a line naming `run` or `replay` is refused before any line runs, exit 2.
+  (Edge cases.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD. (FR-012.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run a whole procedure as one all-or-nothing script (Priority: P1)
