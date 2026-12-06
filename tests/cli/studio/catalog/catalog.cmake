@@ -28,7 +28,8 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     add_test(NAME cli.r6_studio_catalog_sufficiency COMMAND mg_core_tests r6_studio_catalog_check sufficiency
              $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:midigenesis_studio_core> "${MG_FIXTURE_DIR}/mgl/valid/reference_plan.json"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_catalog_sufficiency")
+    # MG-872: the keys commands run against an isolated credential prefix and a scratch ledger, never the person's.
     set_tests_properties(cli.r6_studio_help_json cli.r6_studio_catalog_sufficiency PROPERTIES
         PASS_REGULAR_EXPRESSION "r6_studio_catalog_check: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MIDIGENESIS_KEYRING_TEST_PREFIX=MidiGenesis/test/catalog-sufficiency/ring/;MIDIGENESIS_KEYRING_TEST_LEDGER=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_catalog_sufficiency_keyring.json")
 endif()

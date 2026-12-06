@@ -1,0 +1,58 @@
+#pragma once
+// MG-872 Claude keys panel: the MG-871 key ring with per-key spent, remaining and cap, the active key (marked by
+// text), the combined cap and the rollover log. Add (from the clipboard only; the key text is never shown), remove and
+// set a cap; the combined cap is never changed here. Every action has a shortcut and an accessible name:
+//   F5 refresh, Ctrl+Shift+V add from clipboard, Delete remove the selected key, Ctrl+Shift+C set the cap.
+// No network. Opened from the Provider studio ("Claude keys...").
+#include <QString>
+#include <QWidget>
+#include <functional>
+#include <memory>
+
+#include "midigenesis/ai/key_ring.h"
+
+class QDoubleSpinBox;
+class QLabel;
+class QLineEdit;
+class QListWidget;
+class QPushButton;
+class QTableWidget;
+
+namespace mg::gui {
+
+class KeysPanel : public QWidget {
+    Q_OBJECT
+public:
+    // `clipboard` returns the clipboard text (only read by "Add from clipboard").
+    KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath, std::function<QString()> clipboard, QWidget* parent = nullptr);
+
+    QString statusText() const;
+    QTableWidget* table() const { return table_; }
+    QListWidget* rolloverLog() const { return log_; }
+
+public slots:
+    void refresh();
+    void addFromClipboard();  // label from the label field, cap from the cap box
+    void removeSelected();
+    void setCapSelected();
+
+private:
+    QString selectedLabel() const;
+    void setStatus(const QString& text);
+
+    std::shared_ptr<mg::ai::KeyVault> vault_;
+    QString ledgerPath_;
+    std::function<QString()> clipboard_;
+    QTableWidget* table_ = nullptr;
+    QLabel* combined_ = nullptr;
+    QListWidget* log_ = nullptr;
+    QLineEdit* label_ = nullptr;
+    QDoubleSpinBox* cap_ = nullptr;
+    QPushButton* refresh_ = nullptr;
+    QPushButton* add_ = nullptr;
+    QPushButton* remove_ = nullptr;
+    QPushButton* setCap_ = nullptr;
+    QLabel* status_ = nullptr;
+};
+
+}  // namespace mg::gui
