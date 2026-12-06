@@ -106,7 +106,8 @@ void scanFile(const std::string& rel, Lang lang, const std::string& text, std::v
         for (std::size_t i = 0; i < lines.size() && !inTemp; ++i)
             if (!commentLine(lang, lines[i]) && has(lines[i], "mkdtemp(") && !has(lines[i], "dir=")) inTemp = int(i + 1);
         if (has(code, "mkdtemp(")) {
-            if (inTemp && !(has(code, "cleanup_temp(") || has(code, "remove_tree(") || has(code, "rmtree(") ||
+            // cleanup_temp / remove_tree also count when passed as a callable (addCleanup(cleanup_temp, tmp)).
+            if (inTemp && !(has(code, "cleanup_temp") || has(code, "remove_tree") || has(code, "rmtree(") ||
                             has(code, "rmtree, ")))
                 hits.push_back({rel, inTemp, "py-no-cleanup", "mkdtemp"});
             for (std::size_t i = 0; i < lines.size(); ++i)

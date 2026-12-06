@@ -7,9 +7,14 @@
 # MG_KEEP_TEMP=1 (keep temporary folders for debugging) skips the count. Commands come from
 # `ctest --show-only=json-v1`, so they are exactly the registered ones. cmake -P; CMake only (portable rule).
 #
-#   -DCTEST=<ctest> -DBUILD=<build dir> -DCONFIG=<config or empty> -DWORK=<dir> -DTESTS=<regex of test names>
+# One entry is expected and not counted: mg_ledger's git-answer cache for this checkout (mg-ledger-cpp-git-<first 16 hex
+# of sha256 of the lower-case native checkout path>.json, tools/ledger/validate.cpp). It is one file per real checkout,
+# rewritten on each run, so it does not pile up; planted test roots inside the temporary folder get no cache file.
+#
+#   -DCTEST=<ctest> -DBUILD=<build dir> -DCONFIG=<config or empty> -DWORK=<dir> -DROOT=<checkout>
+#   -DTESTS=<regex of test names>
 cmake_minimum_required(VERSION 3.28)
-foreach(_v CTEST BUILD WORK TESTS)
+foreach(_v CTEST BUILD WORK ROOT TESTS)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
         message(FATAL_ERROR "temp_leak.cmake: -D${_v}= is required")
     endif()
@@ -118,6 +123,15 @@ foreach(i RANGE ${last})
 endforeach()
 
 file(GLOB after LIST_DIRECTORIES true RELATIVE "${tmp}" "${tmp}/*")
+file(TO_NATIVE_PATH "${ROOT}" root_native)
+string(TOLOWER "${root_native}" root_native)
+string(SHA256 root_hash "${root_native}")
+string(SUBSTRING "${root_hash}" 0 16 root_hash)
+set(checkout_cache "mg-ledger-cpp-git-${root_hash}.json")
+if(checkout_cache IN_LIST after)
+    list(REMOVE_ITEM after "${checkout_cache}")
+    message("not counted: ${checkout_cache} (mg_ledger's git-answer cache for this checkout, one file per checkout)")
+endif()
 list(LENGTH after n_after)
 message("temp_leak: ${n_tests} tests; entries in the private temporary folder before ${n_before}, after ${n_after}")
 foreach(e IN LISTS after)
