@@ -70,7 +70,7 @@ tests/governance/CMakeLists.txt              # + governance.r6_critique_validati
 | `altered_number` | contradicted | 50 | a metric fact, number moved outside its stated precision |
 | `wrong_bar` | contradicted | 50 | a located fact stated at another section or bar span of the same song |
 | `wrong_direction` | contradicted | 50 | a direction fact stated with the opposite direction |
-| `invented_metric` | unsupported | 50 | a song; a metric name from the invented list (not an id, not an alias) |
+| `invented_metric` | unsupported | 50 | a section fact of the song (its source_fact); a metric name from the invented list (not an id, not an alias) |
 | `taste_advice` | not_checkable | 200 | a section fact of the song; taste or advice wording |
 
 ### Precision rule
@@ -128,6 +128,7 @@ and `facts.json`. Documented in the README and in contracts/validation-set.md.
 
 - Template statements are cleaner than free prose (README limit; E48 also measures splitter recall on real text).
 - The facts are tied to the capture build; a later metric change does not change the frozen set (by design).
+- Analyze round 1 (2026-12-06): 0 CRITICAL, 0 HIGH; U1 (invented-metric source fact) fixed; U2 (LOW, clamping wording) kept as is.
 
 ## Complexity Tracking
 
