@@ -313,6 +313,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/replay/replay.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/client/client.cmake")
 # MG-810 (R6-187) operator skills: frontmatter and runbook hashes, command lines, offline-entry coverage.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/skills/skills.cmake")
+# MG-814 (R6-197) desktop-app walkthrough: both forms per step, existing commands and skills, no install or settings edit.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/walkthrough/walkthrough.cmake")
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.

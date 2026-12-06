@@ -12,6 +12,8 @@ outcome, by the agent-free pipeline (section 6).
 Basis: complete, runnable procedures (Pineau et al. 2021, arXiv:2003.12206) and a record of every step (Sandve et al.
 2013, doi:10.1371/journal.pcbi.1003285).
 
+Step by step from the desktop app, with the terminal form beside each step: desktop-app.md (MG-814).
+
 Several commands below are delivered by later Round 6 features and do not exist yet. They are named as the plan states
 and marked `planned: MG-NNN` in the table at the end; `docs.r6_operator_guide_commands` fails once one of them lands
 and is still marked planned, so this page is updated with it.
