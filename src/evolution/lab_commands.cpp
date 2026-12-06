@@ -154,6 +154,7 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     const bool parserOnly = q.arm == "P-text" || q.arm == "P-hint";
     ai::ConstraintSet cs;
     Result<Composition> comp = Result<Composition>::fail("lab.arm", "not generated");
+    bench::Cell cell;
     std::optional<double> tempoUsed;
     std::optional<std::string> presetUsed;
     if (parserOnly) {
@@ -168,7 +169,7 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
         cs = bench::constraintsForPrompt(p);
         bench::BenchConfig cfg;
         cfg.critiqueBudget = q.budget;
-        comp = bench::generateArm(q.arm, p, q.seed, cfg);
+        comp = bench::generateArm(q.arm, p, q.seed, cfg, &cell);
     }
     if (!comp) return R::fail("lab.arm", "arm " + q.arm + " did not realise: " + comp.error().code + ": " + comp.error().message);
     ArmOutput out;
@@ -177,7 +178,12 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     j["arm"] = q.arm;
     j["constraint_set"] = constraintSetJson(cs);
     j["defaulted"] = defaultedJson(cs);
-    j["midi_sha256"] = sha256Hex(out.smf);
+    // midi_sha256 is comparable with the source it reproduces: the MG-286 cell hash (SMF export version 1) for A0-A3,
+    // the `midigenesis generate` file (SMF export version 3) for P-text and P-hint. smf_sha256 is always the V3 bytes
+    // that --out writes.
+    j["midi_sha256"] = parserOnly ? sha256Hex(out.smf) : cell.midiSha256;
+    j["midi_hash_basis"] = parserOnly ? "smf_v3 (midigenesis generate)" : "smf_v1 (MG-286 report cell)";
+    j["smf_sha256"] = sha256Hex(out.smf);
     j["bars"] = comp.value().totalBars();
     j["tracks"] = static_cast<std::uint64_t>(comp.value().tracks.size());
     j["notes"] = noteCount(comp.value());

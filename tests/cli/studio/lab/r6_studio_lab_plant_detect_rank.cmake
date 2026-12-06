@@ -94,7 +94,9 @@ string(JSON _mm ERROR_VARIABLE _e2 TYPE "${_dd}" result matches)
 if(NOT _th STREQUAL "OBJECT" OR NOT _mm STREQUAL "ARRAY")
     fail("detect development: matches and threshold missing: ${_dd}")
 endif()
-check_twice(_dw "detect window" detect --song "${_songs}/main-01.mgl" --detector motif --motif-track "${_ltrack}" --motif-bar 2 --motif-bars 1)
+string(JSON _sbar ERROR_VARIABLE _e GET "${_p1}" result label source bar)
+string(JSON _strack ERROR_VARIABLE _e GET "${_p1}" result label source track)
+check_twice(_dw "detect window" detect --song "${_songs}/main-01.mgl" --detector motif --motif-track "${_strack}" --motif-bar ${_sbar} --motif-bars 1)
 
 # ---- rank ----
 foreach(s main-01 main-02 main-03)
