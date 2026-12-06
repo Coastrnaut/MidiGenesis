@@ -111,7 +111,7 @@ A person measuring near-duplicates in a batch (MG-270 batch diversity, later the
 
 ## Assumptions
 
-- Voice separation by pitch rank is a deliberate, simple and documented rule; it is not a full voice-leading separation (stream segregation). Thresholds of the MG-680 detector are reused unchanged and calibrated later by E04.
+- Voice separation by pitch rank is a deliberate, simple and documented rule; it is not a full voice-leading separation (stream segregation). Its known limit: where two voices cross, each rank line follows the pitch rank, not the musical line, so a motif carried across a crossing is split; E04 measures the effect. Thresholds of the MG-680 detector are reused unchanged and calibrated later by E04.
 - Inner-voice plantings of the MG-675 set place the octave-shifted motif in another pitched track; the hand-built cases cover true inner voices of one chordal track.
 - The CLI and MCP exposure of the search (`studio lab detect`, MG-720) and the album motif map (MG-703) are later features that call this library; this feature adds no command.
 - The originality screen (MG-669) keeps its own rule; the shared representations come in MG-743.
