@@ -21,6 +21,18 @@ reports, and a planted root holding the real E35 entry run with the slot's Relea
 budget; dry runs, never of record). The registered run on the R6-230 evidence build and its result
 docs/lab/engineering/rounds/round6/results/E-35/result.md remain the only open task.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answered by the feature agent as reversible lead decisions (autonomous run; recommended option taken each time).
+
+- Q: Does a crash of the fuzz call make the check `contrary` or `not_estimable`? → A: `contrary`: the entry's falsifier names any crash; the crash is still counted and listed as a pre-declared technical exclusion. A timeout gives `not_estimable` (no report to read).
+- Q: Do false rejects of oracle-valid inputs decide the check? → A: No. The support predicate names false accepts, crashes and silently dropped extra fields only; false rejects are a secondary with their Wilson interval.
+- Q: What counts as "an extra field silently dropped with the call run"? → A: An `extra_field`-class input that the oracle labels invalid and the product accepts (an extra-field false pass); an extra field the schema allows is oracle-valid and is not counted.
+- Q: How is a class with no oracle-invalid inputs reported? → A: Its rate and interval are null and the row says `no units`; it never counts as 0 false accepts in the rate, while its counts stay in the overall totals.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; the in-app path runs with the fuzz command's scripted tool loop, never a provider.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - False-accept census on both tool paths (Priority: P1)
@@ -87,12 +99,14 @@ classes the generator could not produce per tool.
   oracle-valid) over every tool, class and path, with the Wilson 95% interval; the upper bound is the reported limit;
   the rule-of-three bound 3/n is reported beside it when false passes are 0.
 - **FR-004**: Secondaries: false-reject rate = false rejects / oracle-valid inputs with Wilson 95% interval; per class
-  and per path false-accept and false-reject rates with Wilson intervals; path disagreements (same matched tool and
+  and per path false-accept and false-reject rates with Wilson intervals (a class with no units has null rate and
+  interval and the note `no units`); path disagreements (same matched tool and
   class on both paths, equal generated and oracle-valid counts, different accepted counts); shrunk counterexamples (the
   report's disagreements); classes missing per tool and path; crashes and timeouts; typed-error coverage and MG-199
   baseline rates reported `not_estimable` with reasons.
 - **FR-005**: Check rule (support predicate): `support` when false passes = 0, crashes = 0 and extra-field false
-  passes = 0; `contrary` when any of them is non-zero, each counterexample and crash named; `not_estimable` when the
+  passes = 0 (an extra-field false pass is an `extra_field`-class input the oracle labels invalid that the product
+  accepts; false rejects never decide the check); `contrary` when any of them is non-zero, each counterexample and crash named; `not_estimable` when the
   census is incomplete (timeout, refused call, an audited tool absent from the fuzz report, no report); `null` is not
   used (a verification check). `not_run` (wrong build, entry hash mismatch) is a blocker, never a result. A check
   result never moves a claim reason (by_construction).
