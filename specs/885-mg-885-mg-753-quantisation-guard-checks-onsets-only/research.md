@@ -20,8 +20,10 @@
   records the new `fixture_reports_sha256`.
 
 ## R4 Deviation 2 record and self-tests
-- Decision: entry 2 chained from 0b3d19f9..., new = sha256 of the amended contract (CR removed, as the check computes),
-  full 9-file code map, fixture hash printed by `core.r6_seam_metrics`, e17_reference
-  docs/lab/engineering/rounds/round6/contracts/seam-metrics.md is NOT used; the reference names the deviation-log
-  (docs/lab/paper/v2/deviation-log.md, present on main). Self-tests: the real record has 2 entries and passes against
-  MG-760's start; stripping only entry 2's approval is refused.
+- Decision: entry 2 chained from deviation 1's new hash (0b3d19f9...); new = sha256 of the amended seam contract (CR
+  removed, as the check computes it); the full 9-file code map; the fixture report hash printed by
+  `core.r6_seam_metrics`; e17_reference = docs/lab/paper/v2/deviation-log.md (the research E17 rows, present on main);
+  approved_by = "owner, 2026-12-06: approved both seam deviations (...); deviation 2 = MG-885 onset-only guard".
+  Self-tests: the real record has 2 entries and passes against MG-760's start; stripping only entry 2's approval is
+  refused (51 -> 53 cases; the M8 rule itself is unchanged).
+- Alternatives: amend deviation 1 in place (breaks the chain rule and the recorded approval timing, rejected).
