@@ -118,3 +118,4 @@ The runner lists staged proposals, shows one, and either accepts it against an e
 - Bulk accept: no; one proposal per accept call, so every acceptance is an explicit, recorded person action.
 - Tests use the in-process mock (R6-032 authored replies, generated per run from the test song) and replay providers only.
 - The role's tool subset and call limits are the existing ones (MG-361/MG-611); this feature changes neither.
+- Privacy: proposal records and `--events` lines hold role, task text, tool names, revision ids and hashes only; never provider transcripts, prompts beyond the task, or credentials. Nothing is resent automatically and the provider is never switched.
