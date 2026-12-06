@@ -154,3 +154,36 @@ class Checks:
             return 1
         print(f"{self.name}: OK ({self.count} checks)")
         return 0
+
+
+def plant_unsealed(root: Path, files: dict, excluded=()):
+    """MG-800/MG-817 dry runs: make `root` (a planted entry root) a git repository whose holdout folder holds `files`
+    ({"songs/x.mgl" | "briefs/..." | "sidecars/...": bytes}, synthetic stand-ins only) as `corpus.py holdout verify`
+    accepts them: sealed.sha256, an evidence-build record naming the first commit, the copied files and an unseal
+    record committed after it. `excluded` lists unseal-record exclusions ({"file", "code"})."""
+    root = Path(root)
+
+    def put(rel, data: bytes):
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+
+    put(HASH_FILE, render_hash_file(files).encode())
+    git(root, "init", "-q")
+    git(root, "config", "user.email", "standin@example.invalid")
+    git(root, "config", "user.name", "standin")
+    git(root, "config", "core.autocrlf", "false")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "planted root before the freeze")
+    source = git(root, "rev-parse", "HEAD")
+    put(EVIDENCE_BUILD, (json.dumps({"schema": "midigenesis.r6.evidence_build.v1", "source_commit": source},
+                                    indent=1) + "\n").encode())
+    for rel, data in files.items():
+        put(f"{HOLDOUT}/{rel}", data)
+    set_hash = render_hash_file(files).split()[-1]
+    put(UNSEAL, (json.dumps({"schema": "midigenesis.r6.holdout_unseal.v1", "feature": "MG-776", "files": len(files),
+                             "set_sha256": set_hash, "evidence_source_commit": source, "excluded": list(excluded)},
+                            indent=1) + "\n").encode())
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "unseal the stand-in holdout")
+    return source
