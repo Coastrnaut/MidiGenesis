@@ -386,3 +386,20 @@ checks isAutoResendable before the policy and the retryable flag.
   identical columns are not read as a missing test.
 
 Verdict: grid accepted. One major (the automatic_resends definition) to fix before the run.
+
+### MG-713 correction verified (origin/main 79457caa; chore beed870e, merge ae12316f)
+
+- README and validity.py at generator version 2: `fw_filler` is the untyped scope form `filler_insertion`;
+  `fw_tempo_of`, `fw_key_of` and `vn_length` are `synonym_substitution`; the `voice_passive` modality note is in;
+  `function_word_variation` and `verb_noun_conversion` moved to the excluded list with the reason.
+- Texts unchanged: every non-template field of the 240 records in main-01..24.json is identical between 5d11ef85 and
+  79457caa (0 differences); only the class fields, the version and the hashes changed.
+- Hashes: the manifest keeps the version 1 set 8d816496... under `previous_versions` and gives the version 2 set
+  77c8ba40...; post-merge-correction.md lists both and cites 13d53346; the README change log cites it too.
+- Source register S1259: the locator, DOI and verification are right. Two wording nits, which do not block MG-713:
+  - S1259 `claim` says "lexical and structural classes". The paper presents all 25 from the lexical perspective
+    (section 2), so it should read "lexical classes".
+  - README line 56 still says "covered by verb/noun forms", but verb_noun_conversion is now excluded. It should read
+    "covered by synonym substitution (vn_length)".
+
+Result: the MG-713 findings of 13d53346 are fixed. Gate AX may record MG-713 on set 77c8ba40 from research's side.
