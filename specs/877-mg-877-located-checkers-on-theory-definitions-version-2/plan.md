@@ -72,7 +72,9 @@ docs/lab/engineering/rounds/round6/contracts/seam-metrics.md        # deviation 
    error naming the missing step; with it the report records `preprocessing: "pre/1"` and off-grid residue as
    diagnostics.
 4. Reference comparison: the new test runs `python -I theory_reference.py check --definitions 2` per fixture when
-   Python is present and compares match keys; a disagreement fails and names both findings.
+   Python is present and compares match keys; a disagreement fails and names both findings. Without Python it checks
+   the product against the fixtures-v2 labels only and prints `reference skipped` (spec edge case); the reference side
+   is held to the same labels by governance.r6_theory_reference.
 5. Order: voice-checker part first (files outside the seam map), cadence part only after the owner-approved deviation.
 
 ## Complexity Tracking

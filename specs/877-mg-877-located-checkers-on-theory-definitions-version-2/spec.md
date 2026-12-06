@@ -128,6 +128,9 @@ sources.
 - More than one note between the tendency tone and its resolution: not resolved (V8 item 1).
 - A rest between t1 and t2: no `vl.dim_to_perfect_fifth` transition (V11, D5).
 - A score input (not performed): `pre/1` is not required.
+- Python not available to the core test: `core.r6_theory_v2_checkers` checks the product checkers against the
+  fixtures-v2 labels only and prints `reference skipped`; agreement with the reference then follows from both matching
+  the same labels, because `governance.r6_theory_reference` (Release suite) checks the reference against them.
 
 ## Requirements *(mandatory)*
 
