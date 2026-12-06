@@ -193,6 +193,15 @@ add_test(NAME research.r6_e57 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e57 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e57: OK" TIMEOUT 900)
 
+# MG-800 (R6-148): E43 known-groups and graded sensitivity (scripts/experiments/e43/analysis.py) on a simulated studio
+# CLI answering `validity levels` over a synthetic stand-in holdout folder and placeholder main-set songs with a planted
+# level-set manifest (respond, contrary, mixed, sealed, void control, level-set mismatch, crash, fallback), and a dry
+# run of the real E43 entry on a planted root whose holdout is a synthetic stand-in unsealed in the MG-776 layout,
+# bounded to two songs, two constructs and one seed with the slot binaries. Never the real holdout; never of record.
+add_test(NAME research.r6_e43 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e43/test_e43.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e43 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e43: OK" TIMEOUT 900)
+
 # MG-808 (R6-179): E51 theory-checker precision, recall and disagreement (scripts/experiments/e51/analysis.py) on a
 # simulated studio CLI over the development split (planted misses, controls, product and reference errors) and a
 # bounded dry run of the real E51 entry on a planted root; offline only, never of record (pre-build: MG-769, MG-721).
