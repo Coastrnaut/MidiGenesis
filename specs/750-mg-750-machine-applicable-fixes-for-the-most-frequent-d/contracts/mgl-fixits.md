@@ -3,8 +3,8 @@
 Library (mg_core, Qt-free, include/midigenesis/mgl/fixits.h):
 - `fixedCodes()`: the 14 covered codes, sorted.
 - `computeFix(const Diagnostic&, std::string_view text) -> std::optional<Fix>`; `attachFixes(std::vector<Diagnostic>&, std::string_view text)`.
-- `applyFix(std::string_view text, const Fix&) -> Result<std::string>` (errors `mgl.fix.overlap`, `mgl.fix.range`,
-  `mgl.fix.form`); `applyFixJson(const Json&, const Fix&) -> Result<Json>`.
+- `applyFix(std::string_view text, const Fix&) -> Result<std::string>` (errors `fix.overlap`, `fix.range`,
+  `fix.form`); `applyFixJson(const Json&, const Fix&) -> Result<Json>`.
 - `fixesToJson(const Diagnostic&) -> Json` array.
 
 JSON (additive, written only when the list is non-empty), on every diagnostic of `midigenesis mgl validate --json`,
