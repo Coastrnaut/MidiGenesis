@@ -522,6 +522,14 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
 endif()
 
+# MG-747 (R6-159) mcp.r6_critique_check: the read-only MCP tool evaluate.critique_support through the real McpServer
+# equals the core guard on the tests/r6/critique/check fixtures; absent from every role tool set. Qt-free (mg_mcp, mg_core).
+mg_test_program(mg_core_tests r6_critique_check_mcp_check r6/critique/check/critique_check_mcp_check.cpp)
+target_link_libraries(r6_critique_check_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(r6_critique_check_mcp_check)
+add_test(NAME mcp.r6_critique_check COMMAND mg_core_tests r6_critique_check_mcp_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(mcp.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_check_mcp_check: OK" TIMEOUT 300)
+
 # MG-670 (R6-009) mcp.r6_plan_replay: Qt-free check (mg_mcp, mg_core) of the read-only MCP tool plan.replay against the
 # core replay for the R6-004 songs, with compareTracks and buildMatch units; runs in every preset including core-only.
 mg_test_program(mg_core_tests r6_plan_replay_check cli/studio/reproduce/plan_replay_mcp_check.cpp)

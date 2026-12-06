@@ -1,0 +1,156 @@
+// `studio critique check` (MG-747, R6-159). Contract:
+// specs/747-mg-747-critique-check-studio-command-mcp-tool-and-comme/contracts/critique-check.md.
+// Checks a critique (plain text, or JSON: a string, {text}, or [{text}] joined with one blank line) against measured
+// facts: --facts FILE (the MG-701 per-song shape {facts, sections}, or a full MG-701 facts.json with --facts-song ID)
+// or the opened song (studio --input / --project), whose facts are its registered metric values, its sections and the
+// independent critic's findings (default options). The result is the mg_core guard serialised: statements, matches,
+// counts, outcome (all_supported | unsupported_present, exit 0 either way) and the marked text. Read-only; never
+// commits; no provider, network, clock or path in the result. Qt-free.
+#include <string>
+
+#include "studio_core.h"
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/critique_check_guard.h"
+#include "midigenesis/orchestration/independent_critic.h"
+
+namespace mg::studio {
+
+namespace {
+
+using R = Result<Json>;
+constexpr std::size_t kMaxCritiqueBytes = 1024u * 1024u;
+constexpr std::size_t kMaxFactsBytes = 64u * 1024u * 1024u;
+
+R usage(const std::string& message) { return R::fail("studio.usage.critique_check", message); }
+
+// The critique text: plain text, or JSON (string, {text}, [{text}] joined by a blank line).
+Result<std::string> critiqueText(const std::string& raw) {
+    std::size_t i = 0;
+    while (i < raw.size() && (raw[i] == ' ' || raw[i] == '\t' || raw[i] == '\r' || raw[i] == '\n')) ++i;
+    if (i == raw.size() || (raw[i] != '{' && raw[i] != '[' && raw[i] != '"')) return raw;
+    auto j = Json::parse(raw);
+    if (!j.ok()) return Result<std::string>::fail("studio.parse.critique", "the critique looks like JSON but does not parse: " + j.error().message);
+    const Json& v = j.value();
+    if (v.isString()) return v.asString();
+    if (v.isObject() && v["text"].isString()) return v["text"].asString();
+    if (v.isArray()) {
+        std::string out;
+        for (const auto& e : v.asArray()) {
+            if (!e.isObject() || !e["text"].isString())
+                return Result<std::string>::fail("studio.parse.critique", "a critique list holds objects with a string 'text'");
+            if (!out.empty()) out += "\n\n";
+            out += e["text"].asString();
+        }
+        return out;
+    }
+    return Result<std::string>::fail("studio.parse.critique", "a JSON critique is a string, an object with 'text' or a list of such objects");
+}
+
+Result<orch::CritiqueFactSet> factsFromFile(const std::string& path, const Json& songParam) {
+    using RF = Result<orch::CritiqueFactSet>;
+    auto text = readText(path, kMaxFactsBytes);
+    if (!text.ok()) return RF::fail("studio.io.facts", "cannot read the facts file: " + text.error().message);
+    auto j = Json::parse(text.value());
+    if (!j.ok()) return RF::fail("studio.parse.facts", "the facts file is not valid JSON: " + j.error().message);
+    Json song = j.value();
+    if (song.isObject() && song["songs"].isArray()) {  // a full MG-701 facts.json: pick one song
+        if (!songParam.isString())
+            return RF::fail("studio.usage.critique_check", "the facts file holds several songs; name one with --facts-song");
+        Json found;
+        for (const auto& s : song["songs"].asArray())
+            if (s["song"].isString() && s["song"].asString() == songParam.asString()) found = s;
+        if (!found.isObject()) return RF::fail("studio.usage.critique_check", "no song '" + songParam.asString() + "' in the facts file");
+        song = found;
+    } else if (songParam.isString()) {
+        return RF::fail("studio.usage.critique_check", "--facts-song applies to a facts file with several songs");
+    }
+    if (!song.isObject() || !song["facts"].isArray() || (song.contains("sections") && !song["sections"].isArray()))
+        return RF::fail("studio.parse.facts", "the facts file must be an object with a 'facts' list (and an optional 'sections' list)");
+    for (const auto& f : song["facts"].asArray())
+        if (!f.isObject() || !f["id"].isString() || !f["kind"].isString() || !f["metric"].isString())
+            return RF::fail("studio.parse.facts", "every fact needs string 'id', 'kind' and 'metric'");
+    if (!song.contains("sections")) song["sections"] = Json::array();
+    return orch::critiqueFactSetFromJson(song);
+}
+
+R cmdCritiqueCheck(Invocation& inv) {
+    if (inv.params["args"].isArray() && inv.params["args"].size() > 0) return usage("critique check takes no positional words");
+    const bool songGiven = !inv.inputPath.empty() || !inv.projectDir.empty();
+    const bool factsGiven = inv.params["facts"].isString();
+    if (factsGiven == songGiven)
+        return usage(factsGiven ? "give one fact source: --facts FILE or a song (--input/--project), not both"
+                                : "no fact source: give --facts FILE or a song with --input/--project");
+    if (!inv.params["critique"].isString()) return usage("--critique FILE is required");
+    auto raw = readText(inv.params["critique"].asString(), kMaxCritiqueBytes + 1);
+    if (!raw.ok()) return R::fail("studio.io.critique", "cannot read the critique file: " + raw.error().message);
+    if (raw.value().size() > kMaxCritiqueBytes) return usage("the critique file is larger than 1 MiB");
+    auto text = critiqueText(raw.value());
+    if (!text.ok()) return R(text.error());
+
+    orch::CritiqueFactSet facts;
+    if (factsGiven) {
+        auto f = factsFromFile(inv.params["facts"].asString(), inv.params["facts_song"]);
+        if (!f.ok()) return R(f.error());
+        facts = std::move(f).take();
+    } else {
+        auto snap = inv.service.snapshot(inv.branch());
+        if (!snap.ok()) return R(snap.error());
+        orch::CriticInput input;
+        input.score = snap->envelope.score;
+        const orch::CriticReport report = orch::critique(input);  // the independent critic, offline, default options
+        facts = orch::critiqueFactsFromScore(input.score, report);
+    }
+    const orch::CritiqueCheck check = orch::checkCritique(text.value(), facts);
+    Json out = orch::critiqueCheckJson(check, text.value());
+    out["facts_source"] = factsGiven ? "file" : "song";
+    if (!factsGiven) out["facts"] = orch::critiqueFactSetJson(facts);
+    out["basis"] = "support of statements by measured facts; not musical judgement";
+    return out;
+}
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+CatalogInfo checkCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"J({"type": "object", "additionalProperties": false, "properties": {
+        "critique": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the critique file: plain text, or JSON (string, {text} or [{text}])"},
+        "facts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "facts file: MG-701 per-song shape {facts, sections} or a full facts.json with --facts-song"},
+        "facts_song": {"type": "string", "minLength": 1, "maxLength": 256, "description": "the song id inside a full MG-701 facts.json"},
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "song mode: the branch whose head is measured, default main"},
+        "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
+    c.output = schemaOf(R"J({"type": "object", "required": ["schema", "outcome", "counts", "statements", "matches", "marked", "facts_source", "basis"],
+        "properties": {"schema": {"type": "string", "enum": ["mg.critique.check/1"]},
+        "outcome": {"type": "string", "enum": ["all_supported", "unsupported_present"]},
+        "counts": {"type": "object", "required": ["supported", "contradicted", "unsupported", "not_checkable", "total"], "properties": {
+            "supported": {"type": "integer", "minimum": 0}, "contradicted": {"type": "integer", "minimum": 0}, "unsupported": {"type": "integer", "minimum": 0},
+            "not_checkable": {"type": "integer", "minimum": 0}, "total": {"type": "integer", "minimum": 0}}},
+        "statements": {"type": "array", "items": {"type": "object"}}, "matches": {"type": "array", "items": {"type": "object"}},
+        "marked": {"type": "string"}, "facts_source": {"type": "string", "enum": ["file", "song"]}, "facts": {"type": "object"},
+        "basis": {"type": "string"}}})J");
+    c.outcomes = {"all_supported", "unsupported_present"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "critique", "check", "--critique", "{outdir}/critique.txt", "--input", "{song}", "--json"}, 3,
+                   "a critique file that does not exist is studio.io.critique"},
+                  {{"studio", "critique", "check", "--critique", "{outdir}/critique.txt", "--json"}, 2,
+                   "no fact source (neither --facts nor a song) is studio.usage.critique_check"}};
+    return c;
+}
+
+}  // namespace
+
+void addCritiqueCheckCommand(Registry& r) {
+    CommandRow row{"critique check",
+                   "check a critique's statements against measured facts (--facts FILE or the song): supported, contradicted, unsupported or "
+                   "not checkable, marked never removed; outcome all_supported | unsupported_present",
+                   nullptr, false, {0, 1, 2, 3, 4, 5}, cmdCritiqueCheck};
+    row.catalog = checkCatalog();
+    row.songOptional = true;
+    r.add(std::move(row));
+}
+
+}  // namespace mg::studio
