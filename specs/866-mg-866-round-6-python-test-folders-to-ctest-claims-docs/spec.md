@@ -11,6 +11,18 @@ folders tests/r6/claims_docs, tests/r6/hardening, tests/r6/holdout_sealed, tests
 tests/r6/style_bands, tests/r6/critique/stored and tests/cli/studio/core/studio_cli_check.py to `mg_repo_check`
 subcommands and `cmake -P` drivers under the same CTest names, with parity before deletion."
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: each question was answered with the recommended option as a reversible lead decision.
+
+- Q: Should the stored critique subset be ported to C++ although it selects records through the Python R6-220 reader? → A: No; its two Python files move unchanged to `tests/r6/corpus/critique_stored/` (permanently allowed experiment-pipeline tests), data files stay, CTest name and pass line unchanged (FR-008).
+- Q: Does the development-only known-answer derivation get its own new CTest? → A: No; it becomes a subcommand (`--check`/`--write`) whose check of the two committed fixtures runs inside the helper self-test, so the test name list stays identical (FR-002).
+- Q: How is the sixth holdout check (real holdout comparison) proven equal without reading the holdout? → A: On planted holdout roots only (self-test cases and parity cases); the current-tree parity case passes an absent `--holdout-root` so the comparison is skipped for both; the gate runs the real comparison (FR-006, SC-004).
+- Q: Where do git results and product program output come from? → A: From CMake: the repository file list of `cmake/RepoCheckDriver.cmake` and the batch R6-277 job protocol (`r6-277-jobs.cmake`); `mg_repo_check` starts no process (FR-010).
+- Q: Does the feature contact a provider or spend? → A: No. Offline, zero outbound connections, 0 USD; scripted mock providers only in the journey and studio checks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same tests pass with no Python in the ported folders (Priority: P1)
