@@ -307,6 +307,20 @@
         "test": "governance.r6_theory_fixtures_manifest",
         "what": "regenerates the development and test splits from their seeds and requires every file, group and set hash and the definitions sha256 to match"
       }
+    },
+    {
+      "glob": "tests/r6/theory/fixtures-v2/dev/*.label.json",
+      "class": "input",
+      "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
+    },
+    {
+      "glob": "tests/r6/theory/fixtures-v2/manifest.json",
+      "class": "behaviour",
+      "why": "MG-874 version 2 theory fixture manifest: the version 1 and version 2 definitions sha256, the version 1 manifest sha256 and the hashes of every version 2 file; rewritten only by validity.py theory write-v2",
+      "property_check": {
+        "test": "governance.r6_theory_definitions_v2",
+        "what": "regenerates the version 2 set from the committed version 1 files and the version 2 definitions and requires every file and manifest hash to match"
+      }
     }
   ],
   "files": [
