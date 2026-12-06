@@ -11,10 +11,14 @@ struct LoopObjective { int satisfied = 0; int guardViolations = 0; double chebys
 LoopObjective loopObjective(const LoopEvaluation&);
 bool improves(const LoopObjective& candidate, const LoopObjective& best, double margin);
 class RuleStopPolicy : public StopPolicy {           // name "rules"
-public: RuleStopPolicy(StopRules, AutonomousMode&, ws::SessionId);
-        std::optional<std::string> stop(const LoopProgress&) override; };
+public: explicit RuleStopPolicy(StopRules);   // pure: budgets come from LoopProgress::usage and ::limits
+        std::optional<std::string> stop(const LoopProgress&) override;
+        std::optional<std::string> invalid() const override; };   // the loop refuses invalid rules (orch.auto.loop.options)
 Result<StateCheck> checkLoopState(ws::WorkspaceService&, std::string_view branch, const LoopRun&);
 ```
+
+`LoopObjective`, `loopObjective`, `improves`, `AnytimeRecord`, `StateCheck` and the `LoopProgress` fields `providerRepairs`,
+`usage`, `limits` are declared in `autonomy_loop.h` (the run record needs them); `autonomy_stop.h` includes it.
 
 Rule names, in check order: `satisfied`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`,
 `patience`, `max_iterations`, `cancelled`.

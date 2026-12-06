@@ -58,8 +58,8 @@ Contract: [contracts/stop-rules.md](contracts/stop-rules.md). Data model: [data-
 2. `LoopObjective{satisfied, guardViolations, chebyshev}` from an evaluation: chebyshev = chebyshevScore of the hard
    checks' values (satisfied 1, else 1/(1+distance)), equal weights; no hard check -> 0. `improves(new, old, m)`:
    more satisfied, or equal and fewer guard violations, or both equal and chebyshev lower by at least m.
-3. `RuleStopPolicy(rules, AutonomousMode&, session)` (name `rules`): on each call (before iteration i) in order:
-   `satisfied` (best satisfies every hard check); budget from `AutonomousMode::usage` (journal requests + the run's
+3. `RuleStopPolicy(rules)` (name `rules`; one policy object per run): on each call (before iteration i) in order:
+   `satisfied` (best satisfies every hard check); budget from the session usage the loop read for the previous anytime record and passes in `LoopProgress` (journal requests + the run's
    mock requests >= maxRequests and the run asks the provider for repairs -> `budget_requests`; elapsed >= maxSeconds
    -> `budget_seconds`; counted cost > maxCost -> `budget_cost`), evaluations >= budget -> `budget_evaluations`;
    patience: the objective of the best after iteration i-1 against the stored best objective; improvement resets the
@@ -85,6 +85,8 @@ Contract: [contracts/stop-rules.md](contracts/stop-rules.md). Data model: [data-
 ## Known issues
 
 - Wall time is the session clock's elapsed whole seconds; sub-second compute is not resolved.
+- `budget_cost` cannot be reached by an offline or mock run (cost 0, limit >= 0), so its loop-level stop is shown on
+  scripted progress only (part A of core.r6_auto_stop_rules); the other seven rules stop real loop runs.
 - Analyze round 1 (2026-12-06): 0 critical, 0 high, 3 low (FR-009 structural, T001 bind already done, scenario 3 vs FR-001 consistent); no change needed.
 
 ## Complexity Tracking
