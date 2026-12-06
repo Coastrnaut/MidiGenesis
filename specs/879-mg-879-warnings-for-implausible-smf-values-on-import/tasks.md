@@ -30,7 +30,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Build, run the SC-004 line plus existing MIDI import tests (test_midi, core.smf_*, cli.validate*), keep logs in .autonomy/evidence/MG-879/
+- [X] T010 Build, run the SC-004 line plus existing MIDI import tests (test_midi, core.smf_*, cli.validate*), keep logs in .autonomy/evidence/MG-879/
 
 ## Dependencies
 

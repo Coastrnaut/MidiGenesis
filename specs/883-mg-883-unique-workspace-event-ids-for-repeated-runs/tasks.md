@@ -25,12 +25,12 @@
 
 ## Phase 5: User Story 3 - First runs unchanged (P2)
 
-- [ ] T008 [US3] Run the existing studio golden and song tests (`ctest -R "^cli\.(r6_studio|r6_song)"`) and confirm no golden changed
+- [X] T008 [US3] Run the existing studio golden and song tests (`ctest -R "^cli\.(r6_studio|r6_song)"`) and confirm no golden changed
 
 ## Phase 6: Polish
 
 - [X] T009 [P] docs/cli/README.md: repeated pinned runs on a project (MG-883 change note)
-- [ ] T010 Build, run the anchored ctest line, write evidence under .autonomy/evidence/MG-883/
+- [X] T010 Build, run the anchored ctest line, write evidence under .autonomy/evidence/MG-883/
 
 ## Dependencies
 

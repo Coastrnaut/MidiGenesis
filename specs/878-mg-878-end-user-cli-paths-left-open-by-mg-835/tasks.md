@@ -38,7 +38,7 @@
 ## Phase 6: Polish
 
 - [X] T012 Add honesty-reasons entries for the two new drivers in tests/r6/end_user_paths/honesty-reasons.json if they use PASS_REGULAR_EXPRESSION (they do not: judged by exit code), else none
-- [ ] T013 Build, run the SC-004 ctest line and the existing `cli.ws_` / `cli.r6_album` / import tests; regenerate the command catalog and action audit and confirm they are unchanged or commit them; keep logs in .autonomy/evidence/MG-878/
+- [X] T013 Build, run the SC-004 ctest line and the existing `cli.ws_` / `cli.r6_album` / import tests; regenerate the command catalog and action audit and confirm they are unchanged or commit them; keep logs in .autonomy/evidence/MG-878/
 
 ## Dependencies
 
