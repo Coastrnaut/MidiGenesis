@@ -1,9 +1,6 @@
 ---
 name: "r6-new-experiment"
-description: "Scaffold, preregister, freeze and run a new offline research experiment with the Python studio client (MG-752)."
-argument-hint: "experiment name (letters a-z, digits, '-')"
-user-invocable: true
-disable-model-invocation: false
+description: "Scaffold, preregister, freeze and run a new offline research experiment with the Python studio client (MG-752). Argument: the experiment name (letters a-z, digits, -)."
 ---
 
 # New research experiment (MG-752)
