@@ -3626,13 +3626,15 @@ the validity card of a registered metric (<id> or --all; no song needed)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
 - Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
 - `studio metrics card harmony.scale_alignment --json` -> exit 0: the validity card of harmony.scale_alignment: status, construct, evidence, failure modes and relation declarations
 - `studio metrics card --all --json` -> exit 0: every registered metric's card in registry order
+- `studio metrics card --all --markdown {outdir} --json` -> exit 0: every card as a Markdown page plus index.md in an existing folder (results untested without --results)
+- `studio metrics card harmony.scale_alignment --markdown {outdir} --json` -> exit 2: --markdown without --all is refused with studio.usage.markdown
 - `studio metrics card --json` -> exit 2: without a metric id or --all the command is refused with studio.usage.metric_id
 - `studio metrics card no.such_metric --json` -> exit 5: an id that is not registered is refused with studio.validation.unknown_metric
 
@@ -3662,6 +3664,22 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "markdown": {
+      "description": "existing folder for one page per metric and index.md (--all only)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing pages",
+      "type": "boolean"
+    },
+    "results": {
+      "description": "validity-results files (midigenesis.r6.metric_card_results.v1), comma-separated, relative to the working folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -3672,7 +3690,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards}",
+  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations, definition, results) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards, pages}",
   "properties": {
     "card": {
       "properties": {
@@ -3719,6 +3737,9 @@ Output schema (`result`):
           "card": {
             "type": "object"
           },
+          "definition": {
+            "type": "object"
+          },
           "family": {
             "type": "string"
           },
@@ -3733,6 +3754,9 @@ Output schema (`result`):
               "type": "object"
             },
             "type": "array"
+          },
+          "results": {
+            "type": "object"
           },
           "schema": {
             "type": "string"
@@ -3754,6 +3778,37 @@ Output schema (`result`):
       "minimum": 0,
       "type": "integer"
     },
+    "definition": {
+      "properties": {
+        "direction": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "units": {
+          "type": "string"
+        },
+        "unknown_when": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "formula",
+        "units",
+        "scope",
+        "direction",
+        "unknown_when",
+        "source"
+      ],
+      "type": "object"
+    },
     "family": {
       "type": "string"
     },
@@ -3762,6 +3817,21 @@ Output schema (`result`):
     },
     "kind": {
       "type": "string"
+    },
+    "pages": {
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "written": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "folder",
+        "written"
+      ],
+      "type": "object"
     },
     "relations": {
       "items": {
@@ -3792,6 +3862,29 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "results": {
+      "properties": {
+        "known_groups": {
+          "type": "object"
+        },
+        "monotonicity": {
+          "type": "object"
+        },
+        "redundancy": {
+          "type": "object"
+        },
+        "relations": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "relations",
+        "known_groups",
+        "monotonicity",
+        "redundancy"
+      ],
+      "type": "object"
     },
     "schema": {
       "enum": [
