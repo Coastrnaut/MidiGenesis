@@ -43,7 +43,7 @@ function(new_repo dir)
     file(REMOVE_RECURSE "${dir}")
     file(MAKE_DIRECTORY "${dir}/cmake")
     if(EXISTS "${ROOT}/cmake/agent_slot.cmake")
-        file(COPY "${ROOT}/cmake/agent_slot.cmake" DESTINATION "${dir}/cmake")
+        file(COPY "${ROOT}/cmake/agent_slot.cmake" "${ROOT}/cmake/msvc_flags_guard.cmake" DESTINATION "${dir}/cmake")
     endif()
     file(WRITE "${dir}/CMakeLists.txt" "cmake_minimum_required(VERSION 3.25)\nproject(slotprobe NONE)\n")
     file(WRITE "${dir}/CMakePresets.json" [=[{

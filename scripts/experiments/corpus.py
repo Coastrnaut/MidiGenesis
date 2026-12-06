@@ -26,6 +26,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script directory off sys.path
+import freeze  # noqa: E402,F401  (no Windows error dialogs for this process and its children)
+
 REPO = Path(__file__).resolve().parents[2]
 HERE = "scripts/experiments"
 SOURCES_FILE = HERE + "/corpus_sources.json"

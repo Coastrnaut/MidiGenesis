@@ -1,4 +1,5 @@
 # cmake -P test for the Qt ABI policy (MG-002/MG-003). Fails (FATAL_ERROR) on any mismatch.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/MidiGenesisAbiCheck.cmake")
 set(cases
     "C:/Qt/6.11.1/msvc2022_64|6.11.1|OK"

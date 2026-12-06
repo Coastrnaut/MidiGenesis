@@ -9,6 +9,7 @@
 #
 # Script mode (used by the cli.r6_version_json test):
 #   cmake -DMG_PROVENANCE_DIR=<dir> -P cmake/MidiGenesisBuildProvenance.cmake   ->   prints MG_SOURCE_COMMIT=<value>
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 
 function(mg_capture_source_commit out_var dir)
     set(_commit "unknown")
