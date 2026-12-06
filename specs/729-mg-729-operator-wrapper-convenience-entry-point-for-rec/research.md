@@ -18,3 +18,12 @@
 
 ## R5 Replay depth
 - Decision: exit code (+ stdout sha256 for studio children, run with --clock/--seed); agent-free replay and per-file hashes are MG-740 and MG-737.
+
+## Decision (converge T016): the runner templates start this repository's runner
+
+- Decision: `runner-dry-run` and `runner` start `{repo}/scripts/experiments/run_experiment.py` (the wrapper's own
+  repository) with `--root {root}`, not `{root}/scripts/...` as the plan's template table first wrote.
+- Rationale: `--root` may name the runner's planted root (tests/r6/runner/plant.py), which holds the registry and
+  analyses but no runner. The runner itself already takes `--root` for that purpose (MG-666).
+- Alternatives: copying the runner into the planted root (rejected: a second copy of the runner under test).
+- Lead decision, reversible; documented in docs/lab/engineering/rounds/round6/operator/op-cli.md (Templates).

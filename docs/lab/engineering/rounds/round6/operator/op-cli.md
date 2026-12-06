@@ -44,9 +44,10 @@ a 900 s bound, and a failed child is never retried or resent.
 | `runner-dry-run` | `{python} -I {repo}/scripts/experiments/run_experiment.py <entry> --dry-run --dev-bin {bin} --out {scratch}/plan --root {root}` |
 | `runner` | `{python} -I {repo}/scripts/experiments/run_experiment.py <entry> (--bin-root DIR \| --dry-run --dev-bin {bin}) --out {scratch}/run --root {root}` |
 
-Recorded argv keep the anchors `{root}`, `{repo}`, `{sessions}`, `{scratch}`, `{bin}` and `{python}` in place of the
-local folders, so a transcript holds no home paths for those folders; session.json (local, not a record) keeps the
-real paths.
+Recorded argv keep the anchors `{scratch}`, `{bin}`, `{sessions}`, `{root}`, `{repo}`, `{home}` (checked in that
+order; `{home}` catches any other path under the user's home folder) and `{python}` in place of the local folders, so
+a transcript holds no home paths; session.json (local, not a record) keeps the real paths. A child is started with
+exactly the argv a replay rebuilds from its record (anchors expanded, forward slashes).
 
 ## Session folder and transcript
 

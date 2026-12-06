@@ -45,5 +45,5 @@ MVP = US1 (recorded studio calls with validation); then plan/run and the session
 
 ## Phase 7: Convergence
 
-- [ ] T015 Add a `{home}` anchor (the user's home folder, last in the anchor order) to `Session.anchors` in scripts/experiments/studio.py and list it in docs/lab/engineering/rounds/round6/operator/op-cli.md, so no recorded argv carries a home path per plan: constraints (partial)
-- [ ] T016 Record in specs/729-mg-729-operator-wrapper-convenience-entry-point-for-rec/research.md the lead decision that the runner templates start this repository's runner (`{repo}`), not `{root}`'s, because `--root` may name a planted root without the runner, per plan: template table (contradicts)
+- [X] T015 Add a `{home}` anchor (the user's home folder, last in the anchor order) to `Session.anchors` in scripts/experiments/studio.py and list it in docs/lab/engineering/rounds/round6/operator/op-cli.md, so no recorded argv carries a home path per plan: constraints (partial)
+- [X] T016 Record in specs/729-mg-729-operator-wrapper-convenience-entry-point-for-rec/research.md the lead decision that the runner templates start this repository's runner (`{repo}`), not `{root}`'s, because `--root` may name a planted root without the runner, per plan: template table (contradicts)

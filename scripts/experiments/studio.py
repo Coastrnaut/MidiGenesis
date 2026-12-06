@@ -29,7 +29,8 @@ REPO = Path(__file__).resolve().parents[2]
 EXIT = {"ok": 0, "internal": 1, "usage": 2, "io": 3, "validation": 5, "refused": 7}
 
 # Every child the wrapper starts comes from this table. Placeholders in braces are filled per call; a list value is
-# spliced in. Recorded argv keep the anchors {root}, {repo}, {sessions}, {scratch}, {bin} and {python} (no home paths).
+# spliced in. Recorded argv keep the anchors {root}, {repo}, {sessions}, {scratch}, {bin}, {home} and {python} (no home
+# paths).
 RUNNER = "{repo}/scripts/experiments/run_experiment.py"  # this repository's runner; --root may name a planted root
 TEMPLATES = {
     "catalog": ["{bin}/{program}", "studio", "--help", "--json"],
@@ -124,7 +125,8 @@ class Session:
         return self.transcript.is_file()
 
     def anchors(self, bin_dir=None):
-        a = [("{scratch}", self.scratch), ("{sessions}", self.sessions), ("{root}", self.root), ("{repo}", REPO)]
+        a = [("{scratch}", self.scratch), ("{sessions}", self.sessions), ("{root}", self.root), ("{repo}", REPO),
+             ("{home}", Path.home())]
         b = bin_dir or self.local.get("bin")
         if b:
             a.insert(1, ("{bin}", Path(b).resolve()))
@@ -132,11 +134,13 @@ class Session:
 
     def anchor(self, value: str, bin_dir=None) -> str:
         v = value.replace("\\", "/")
+        if v == sys.executable.replace("\\", "/"):
+            return "{python}"
         for token, path in self.anchors(bin_dir):
             p = str(path).replace("\\", "/")
             if v == p or v.startswith(p + "/"):
                 return token + v[len(p):]
-        return "{python}" if v == sys.executable.replace("\\", "/") else value
+        return value
 
     def expand(self, value: str, bin_dir=None, scratch=None) -> str:
         if value == "{python}":
