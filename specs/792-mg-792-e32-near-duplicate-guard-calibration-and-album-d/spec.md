@@ -28,6 +28,33 @@ unchanged and record its outcome. Pre-build: the run of record waits for MG-768 
   (evidence build freeze). Further studio steps the analysis needs are checked against the live command catalog at run
   time; any step the catalog does not offer refuses the run with the step named (see FR-002).
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run (preamble S2): Q1 and Q2 are the prompt's answers; Q3-Q5 are the recommended defaults, recorded as
+reversible lead decisions.
+
+- Q: How are the songs split for calibration and test? → A: By song, two folds of 12 songs fixed by the seed list before
+  the run (the same folds as E04); 2-fold cross-fit, so every song is a test song once, under the threshold frozen on
+  the other fold.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline
+  check.
+- Q: What single quantity does the calibration move, given that the guard has one provisional threshold per
+  representation and per whole-song or span comparison? → A: One scale factor k applied to all of the guard's
+  provisional thresholds at once: a pair's score is the largest ratio of a measured value (whole-song resemblance or
+  largest track-span value) to its provisional threshold, and a pair is flagged when its score is at least k (k = 1 is
+  the shipped guard). The calibration picks the smallest k whose intended-reuse false-flag rate on the calibration fold
+  is at most 0.05, which maximises recall because recall falls as k rises.
+- Q: When is the outcome `contrary` rather than `null`? → A: `contrary` when the frozen guard finds none of the test
+  copies of some planted type (recall 0 on that type over the 24 test songs) or its intended-reuse false-flag point
+  estimate exceeds 0.1 (the entry's "misses planted types or flags intended reuse"); otherwise a failed support
+  predicate is `null`.
+- Q: What happens when part 2 (album loop) cannot run but part 1 can? → A: The catalog check covers both parts, so a
+  missing album-loop step refuses the whole run (`not_run`, blocker); a technical failure of individual album runs is
+  an exclusion and part 2 reports what remains, never the primary.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registered E32 analysis is ready to run (Priority: P1)
@@ -127,7 +154,8 @@ statistic, the Hodges-Lehmann shift and the per-brief table.
   type: exact, transposed, re-rhythmed, re-voiced into an inner part, one section transplanted into another song) and
   100 intended-reuse negatives per fold, plus unrelated pairs, as the entry states.
 - **FR-004**: The threshold for each test fold MUST be chosen from the other fold only, by the registered rule (maximise
-  recall subject to an intended-reuse false-flag rate of at most 0.05 on the calibration fold), and frozen before the
+  recall subject to an intended-reuse false-flag rate of at most 0.05 on the calibration fold, applied as the
+  smallest feasible scale factor k over the guard's provisional thresholds, Clarifications Q3), and frozen before the
   test fold's scores are read.
 - **FR-005**: The primary MUST be the mean over the 24 test songs of each song's recall under the threshold frozen on
   the other fold, with a one-sided cluster-level t test against 0.8; the raw p is recorded and never adjusted in this
@@ -138,8 +166,9 @@ statistic, the Hodges-Lehmann shift and the per-brief table.
   part 2 (paired Wilcoxon with Hodges-Lehmann interval, guard off versus on, and arm C counts), and the red-team AUC of
   RT-C18-1; secondaries carry raw p only.
 - **FR-007**: The outcome MUST be `support` when the support predicate holds (raw p < 0.05, mean per-song recall > 0.8
-  and false-flag Wilson upper bound <= 0.1; the Holm step is the evidence pack's), `contrary` when the guard misses a
-  whole planted type (recall 0 on a type) or its false-flag point estimate exceeds 0.1, `not_estimable` with the reason
+  and false-flag Wilson upper bound <= 0.1; the Holm step is the evidence pack's), `contrary` when the frozen guard finds
+  none of the test copies of some planted type (recall 0 on that type) or its intended-reuse false-flag point estimate
+  exceeds 0.1, `not_estimable` with the reason
   when the primary cannot be computed, and `null` otherwise.
 - **FR-008**: Technical failures (crash with exit code, timeout, refusal of a single plant or guard call) MUST be
   excluded, counted and listed in the attempt log; nothing is excluded on a metric value.
