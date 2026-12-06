@@ -30,7 +30,7 @@ is altered. Tests: cli.r6_critique_check, mcp.r6_critique_check, core.r6_comment
 
 A person, an agent or an experiment script has a critique (provider commentary, an independent-critic text, a stored
 critique) and the measured facts it should rest on. They run `midigenesis_ws studio critique check --critique <file>
---facts <file>` (or `--song <mgl>`, which measures the song itself) and get, per atomic statement, its support label
+--facts <file>` (or give a song with the studio's `--input <mgl>` instead of `--facts`, which measures the song itself) and get, per atomic statement, its support label
 (supported, contradicted, unsupported, not checkable), the reason and the fact it was compared with, the counts per
 label, and an outcome: `all_supported` when no statement is contradicted or unsupported, else `unsupported_present`.
 
@@ -49,11 +49,11 @@ it the splitter and matcher are library code only.
    with reason `number`, and the contradicted count 1.
 3. **Given** a critique as JSON (`{"text": ...}` or a list of findings with `text`), **When** checked, **Then** the
    result equals the check of the same text given as plain text.
-4. **Given** `--song <mgl>` instead of `--facts`, **When** checked, **Then** the facts are measured from the song
+4. **Given** a song (`--input <mgl>`) instead of `--facts`, **When** checked, **Then** the facts are measured from the song
    (registered metric values and the independent critic's located findings with the song's sections) and the facts
    used are listed in the result.
 5. **Given** a missing critique file, **When** checked, **Then** exit 3 (io); **Given** a facts file that does not parse,
-   **Then** exit 4 (parse); **Given** neither or both of `--facts` and `--song`, **Then** exit 2 (usage).
+   **Then** exit 4 (parse); **Given** neither or both of `--facts` and a song (`--input`), **Then** exit 2 (usage).
 6. **Given** the same inputs twice, **When** checked, **Then** stdout is byte-identical.
 
 ---
@@ -114,7 +114,7 @@ critique record (the audit of the critique). Commentary that claims listening is
   fact in the section it names (or whose bars contain its bar span); only when none matches is the first located fact
   used (then `contradicted/locator`).
 - A critique file larger than 1 MiB: refused as usage (exit 2), nothing read further.
-- A `--song` that does not parse or validate: exit 4 or 5 per the R6-061 table.
+- A song input that does not parse or validate: exit 4 or 5 per the R6-061 table.
 - The guard never blocks a run: a guard failure leaves the commentary unmarked with the guard state `unchecked`, never
   drops it silently.
 
@@ -123,13 +123,18 @@ critique record (the audit of the critique). Commentary that claims listening is
 ### Functional Requirements
 
 - **FR-001**: `midigenesis_ws studio critique check` MUST take `--critique <file>` (plain text, or JSON: a string, an
-  object with `text`, or an array of objects with `text` joined in order) and exactly one of `--facts <file>` (the
-  MG-701 per-song facts shape `{facts: [...], sections: [...]}`) or `--song <mgl>`; output the studio envelope with
+  object with `text`, or an array of objects with `text` joined in order with one blank line) and exactly one fact
+  source: `--facts <file>` (the MG-701 per-song facts shape `{facts: [...], sections: [...]}`, or a full MG-701
+  facts.json with `--facts-song <id>`) or a song opened with the studio's global `--input <mgl>` / `--project` (the
+  plan's `--song <mgl>` is spelled with the global `--input`, as `studio theory check` does); output the studio envelope with
   `result` holding `schema` (`mg.critique.check/1`), `statements`, `matches`, `counts` (supported, contradicted,
   unsupported, not_checkable, total), `outcome` (`all_supported` | `unsupported_present`), `facts_source` (`file` |
-  `song`) and, for `--song`, the facts used.
-- **FR-002**: Exit codes follow the R6-061 table only: a completed check exits 0 whatever its outcome; usage errors 2
-  (`studio.usage.*`), unreadable files 3, unparsable JSON or MGL 4, an invalid song 5. No new numeric code.
+  `song`) and, in song mode, the facts used.
+- **FR-002**: Exit codes follow the R6-061 table only: a completed check exits 0 whatever its outcome (the verdict is
+  in `result.outcome`); `studio.usage.critique_check` 2 (no or two fact sources, a critique file over 1 MiB, an
+  unknown `--facts-song`), `studio.io.critique` / `studio.io.facts` 3 (unreadable file), `studio.parse.critique` /
+  `studio.parse.facts` 4 (JSON that does not parse or has the wrong shape); a song input keeps its own load codes (4
+  parse, 5 validation). No new numeric code.
 - **FR-003**: The check is batchable through `studio run --script` (it is a registered read-only studio command).
 - **FR-004**: The MCP tool `evaluate.critique_support` (shown to clients as `evaluate_critique_support`) MUST be
   read-only, take `critique` (string, required) and either `facts` (object) or an opened project/candidate target, and
@@ -139,15 +144,20 @@ critique record (the audit of the critique). Commentary that claims listening is
 - **FR-006**: The commentary guard MUST check provider commentary and critic-diff `expected` claims against the facts
   of the critique (registered metric values of the score, the critic's findings as located facts with the score's
   sections) and attach per statement its label, reason and fact; contradicted and unsupported statements are marked in
-  a marked copy of the commentary (`[contradicted: <reason>]` or `[unsupported: <reason>]` after the statement); the
-  commentary as received is kept unchanged beside it; nothing is removed.
-- **FR-007**: The critique record of `studio critique run` (the workspace event) MUST carry the guard counts when a
-  commentary was checked.
+  a marked copy of the commentary by inserting ` [contradicted: <reason>]` or ` [unsupported: <reason>]` right after
+  the statement's last character; every other byte of the commentary (supported and not-checkable statements
+  included) is identical in the marked copy; the commentary as received is kept unchanged beside it; nothing is
+  removed.
+- **FR-007**: The critique record of `studio critique run` (the workspace event) MUST carry
+  `commentary_check: {supported, contradicted, unsupported, not_checkable}` when a commentary was checked.
 - **FR-008**: Listening claims stay rejected exactly as before; the guard runs only on accepted commentary.
 - **FR-009**: The guard is advisory and never blocks or fails a run; a guard error leaves state `unchecked`.
 - **FR-010**: Offline only: zero outbound connections, 0 USD; the guard and both front ends contact no provider; mock
-  and replay providers in tests are labelled mock and never counted as real models. The core stays Qt-free (configure
-  link check and `governance.qt_free_core`).
+  and replay providers in tests are labelled mock and never counted as real models. The guard runs on an answer
+  already received: it never re-asks, resends or switches providers. The core stays Qt-free (configure link check and
+  `governance.qt_free_core`).
+- **FR-013**: Privacy: results, records and evidence hold statements of the critique, labels, fact ids and counts only;
+  no prompts, transcripts, credentials or file paths.
 - **FR-011**: Output MUST be byte-identical across runs for the same input (sorted keys, no clock or path).
 - **FR-012**: Evidence: the logs of `cli.r6_critique_check`, `mcp.r6_critique_check` and `core.r6_commentary_guard`,
   and the golden result `tests/r6/critique/check/golden-check.json` compared by `cli.r6_critique_check`.
@@ -175,5 +185,5 @@ critique record (the audit of the critique). Commentary that claims listening is
 - MG-723 (splitter) and MG-741 (matcher) are merged into this branch (from feat/mg-721-741-stats-critique) but not yet
   recorded on main; the feature builds on them with a divergence note.
 - MG-731 (`studio critique run|list|show`) is on main; this feature adds the `check` verb in its own file.
-- The facts of `--song` mode are product facts (registered metrics and critic findings); E48 uses `--facts` with the
+- The facts of song mode are product facts (registered metrics and critic findings); E48 uses `--facts` with the
   MG-701 facts file.
