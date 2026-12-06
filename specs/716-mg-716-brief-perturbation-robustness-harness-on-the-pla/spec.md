@@ -11,6 +11,19 @@ docs/lab/round6/prompts.md#r6-142. Predecessors MG-713 (R6-141 paraphrase set), 
 MG-685, MG-696 (R6-064 `studio song create`), MG-651, MG-652. Informs paper reasons C01-R1, C01-R3, C03-R3
 (inventory.md); moves no claim reason. Offline, 0 USD.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is there a replay arm? → A: None: no stored plan responses exist for these briefs; recorded LLM plans are studied
+  by the A10 block on their own prompts.
+- Q: Are live models part of this feature? → A: Optional extension (not part of pass; needs a new owner cap): the same
+  harness against a pinned paid or local model.
+- Q: How are fields compared? → A: Exact for tempo, metre and section count; key by pitch class and mode; length within
+  one bar; genre by catalog id.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Measure the plan step under meaning-preserving paraphrase (Priority: P1)
@@ -107,8 +120,8 @@ count as real models).
 - **FR-004**: The report MUST include totals per field (flips, silent defaults) and per template (flips among
   paraphrases that applied it), and the hash of the paraphrase set manifest it read.
 - **FR-005**: The mock arm MUST run with authored replies through `--provider mock:<script>`, and every mock row and
-  summary MUST carry the label `mock`; the offline arm's rows carry `offline`. No other arm exists (no replay arm, no
-  live model).
+  summary MUST carry the label `mock`; the offline arm's rows carry `offline`. No other arm exists in this feature (no
+  replay arm; a live paid or local model arm is an optional extension outside the pass that needs a new owner cap).
 - **FR-006**: The self-test MUST plant a defect (one named template's tempo form ignored) and pass only when the tempo
   flips reported equal exactly the paraphrases that applied that template and state a tempo; it MUST also run a control
   without the defect.
