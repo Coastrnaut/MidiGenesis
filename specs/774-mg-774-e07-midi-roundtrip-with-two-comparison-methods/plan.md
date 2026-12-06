@@ -99,3 +99,7 @@ tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/
 ## Complexity Tracking
 
 None.
+
+## Analyze (2026-12-06)
+
+/speckit-analyze: 0 CRITICAL, 0 HIGH, 0 MEDIUM; one LOW (tempo/metre drop items carry no track, compatible with FR-005).
