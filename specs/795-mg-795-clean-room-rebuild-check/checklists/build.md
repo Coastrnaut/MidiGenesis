@@ -10,39 +10,39 @@ implementation is done. `/speckit-implement` reads these markers and never chang
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does every user story have Given/When/Then acceptance scenarios, including the negative cases of the failure line (differing bundles reported as identical; leaked commits, branches or files)? [Completeness, Spec §User Scenarios]
-- [ ] CHK002 - Are requirements defined for both modes (compare two bundles; build the candidate in a clean room) and for the development mode without a build? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK003 - Is the behaviour defined when a clean-room step fails part-way (worktree removal, report, verdict)? [Completeness, Spec §FR-007, §FR-008, Edge Cases]
-- [ ] CHK004 - Are the report's required fields (outcome, roots, differences, steps, worktree state, main checkout state) specified? [Completeness, Spec §Key Entities, data-model.md]
+- [x] CHK001 - Does every user story have Given/When/Then acceptance scenarios, including the negative cases of the failure line (differing bundles reported as identical; leaked commits, branches or files)? [Completeness, Spec §User Scenarios]
+- [x] CHK002 - Are requirements defined for both modes (compare two bundles; build the candidate in a clean room) and for the development mode without a build? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK003 - Is the behaviour defined when a clean-room step fails part-way (worktree removal, report, verdict)? [Completeness, Spec §FR-007, §FR-008, Edge Cases]
+- [x] CHK004 - Are the report's required fields (outcome, roots, differences, steps, worktree state, main checkout state) specified? [Completeness, Spec §Key Entities, data-model.md]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Are "content difference" and "environment difference" defined precisely enough to classify every bundle entry? [Clarity, Spec §Definitions]
-- [ ] CHK006 - Is "first differing offset" defined unambiguously (which bytes, which origin)? [Clarity, Spec §Definitions, Plan §Assumptions]
-- [ ] CHK007 - Is "main checkout unchanged" measurable (which git state items are compared)? [Clarity, Spec §FR-007]
-- [ ] CHK008 - Are "committed presets" and "the Release targets the pipeline calls" defined (where the preset and target list come from)? [Clarity, Spec §FR-002, Plan §Design 4]
+- [x] CHK005 - Are "content difference" and "environment difference" defined precisely enough to classify every bundle entry? [Clarity, Spec §Definitions]
+- [x] CHK006 - Is "first differing offset" defined unambiguously (which bytes, which origin)? [Clarity, Spec §Definitions, Plan §Assumptions]
+- [x] CHK007 - Is "main checkout unchanged" measurable (which git state items are compared)? [Clarity, Spec §FR-007]
+- [x] CHK008 - Are "committed presets" and "the Release targets the pipeline calls" defined (where the preset and target list come from)? [Clarity, Spec §FR-002, Plan §Design 4]
 
 ## Requirement Consistency
 
-- [ ] CHK009 - Do the functional requirements agree with all five clarifications (detached worktree, same machine, Release-only build, binary hashes as environment, offline)? [Consistency, Spec §Clarifications]
-- [ ] CHK010 - Do the spec, plan and contract use the same verdict words and report file names? [Consistency, contracts/cleanroom.md]
-- [ ] CHK011 - Is the binary-hash-only scenario consistent with the MG-791 volatile key list (the field is outside the content part)? [Consistency, Spec §US1-2]
+- [x] CHK009 - Do the functional requirements agree with all five clarifications (detached worktree, same machine, Release-only build, binary hashes as environment, offline)? [Consistency, Spec §Clarifications]
+- [x] CHK010 - Do the spec, plan and contract use the same verdict words and report file names? [Consistency, contracts/cleanroom.md]
+- [x] CHK011 - Is the binary-hash-only scenario consistent with the MG-791 volatile key list (the field is outside the content part)? [Consistency, Spec §US1-2]
 
 ## Error and Exit-code Semantics
 
-- [ ] CHK012 - Are exit codes limited to the R6-061 classes (0, 2, 3, 5) with every verdict in `outcome` and no new code? [Exit codes, Spec §FR-008]
-- [ ] CHK013 - Is each usage, io and validation situation mapped to its exit code? [Exit codes, Spec §Edge Cases, contracts/cleanroom.md]
+- [x] CHK012 - Are exit codes limited to the R6-061 classes (0, 2, 3, 5) with every verdict in `outcome` and no new code? [Exit codes, Spec §FR-008]
+- [x] CHK013 - Is each usage, io and validation situation mapped to its exit code? [Exit codes, Spec §Edge Cases, contracts/cleanroom.md]
 
 ## Traceability
 
-- [ ] CHK014 - Does every acceptance scenario map to one of the named tests (governance.r6_cleanroom_compare, governance.r6_cleanroom_planted_diff) or explicitly to E26? [Traceability, Spec §User Scenarios]
-- [ ] CHK015 - Are the evidence files (test logs under `.autonomy/evidence/MG-795/`, compare-golden.json) named? [Traceability, Plan §Files]
+- [x] CHK014 - Does every acceptance scenario map to one of the named tests (governance.r6_cleanroom_compare, governance.r6_cleanroom_planted_diff) or explicitly to E26? [Traceability, Spec §User Scenarios]
+- [x] CHK015 - Are the evidence files (test logs under `.autonomy/evidence/MG-795/`, compare-golden.json) named? [Traceability, Plan §Files]
 
 ## Constraints
 
-- [ ] CHK016 - Are the Qt-free core, offline default, no provider, 0 USD and no out/r6-holdout read stated? [Constraints, Spec §FR-009, Plan §Constitution Check]
-- [ ] CHK017 - Is it stated that no credential and no home-directory path enters the report or committed fixtures? [Constraints, Spec §FR-009, Plan §Technical Context]
-- [ ] CHK018 - Is the divergence (pass needs the frozen-build run after MG-769) recorded with the open task named? [Assumption, Spec §Divergence note]
+- [x] CHK016 - Are the Qt-free core, offline default, no provider, 0 USD and no out/r6-holdout read stated? [Constraints, Spec §FR-009, Plan §Constitution Check]
+- [x] CHK017 - Is it stated that no credential and no home-directory path enters the report or committed fixtures? [Constraints, Spec §FR-009, Plan §Technical Context]
+- [x] CHK018 - Is the divergence (pass needs the frozen-build run after MG-769) recorded with the open task named? [Assumption, Spec §Divergence note]
 
 ## Notes
 

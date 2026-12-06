@@ -162,7 +162,7 @@ pipeline on that build, bundles and compares.
 - **FR-008**: Exit codes MUST be the R6-061 classes only: 0 (verdict in `outcome`), 2 usage, 3 io, 5 validation; a
   failed clean-room step is the verdict `cleanroom_failed` (exit 0) naming the step and its exit code.
 - **FR-009**: The check MUST be offline (no provider, no network, 0 USD), MUST never read `out/r6-holdout` and MUST put
-  no credential in the report.
+  no credential and no absolute path in the report (paths relative to the root, bundles by file name).
 
 ### Key Entities
 

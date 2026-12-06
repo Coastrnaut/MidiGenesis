@@ -76,6 +76,8 @@ See [contracts/cleanroom.md](contracts/cleanroom.md) for the command, the report
   compare-golden.json
 - tests/r6/experiments.cmake (registration), tests/fixtures/pins-manifest.json (pins regenerated),
   tests/r6/end_user_paths/honesty-reasons.json (the two PASS_REGULAR_EXPRESSION tests)
+- Evidence: `.autonomy/evidence/MG-795/` (test command, exit code, log sha256, revision) and
+  tests/r6/pipeline/cleanroom/compare-golden.json
 
 ## Assumptions
 
