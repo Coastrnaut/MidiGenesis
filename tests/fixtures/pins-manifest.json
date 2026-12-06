@@ -3153,6 +3153,12 @@
       "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
     },
     {
+      "path": "tests/r6/operator/transcript/transcript_dirty.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-888 dirty transcript check: 64 zeros is the genesis prev_sha256 of the planted chain it relinks (an input), not a pinned hash"
+    },
+    {
       "path": "tests/r6/operator/transcript/transcript_redaction.cmake",
       "class": "input",
       "count": 1,
