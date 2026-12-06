@@ -12,7 +12,7 @@
 - [x] CHK001 Is the frozen entry named with its sha256 and is running it unchanged required? [Completeness, Spec §FR-001]
 - [x] CHK002 Are the three arms (A, B, A') defined exactly as in the entry, including the rerun-all rule? [Clarity, Spec §FR-002]
 - [x] CHK003 Is the set of entries each arm runs defined (offline ones run, others compared as `not_run` records)? [Completeness, Clarifications Q1, Spec §FR-002]
-- [x] CHK004 Is every difference between the frozen design and the available tooling recorded as a deviation before any run? [Consistency, Plan §Deviations D1-D3]
+- [x] CHK004 Is every difference between the frozen design and the available tooling recorded as a deviation before any run? [Consistency, Plan §Deviations D1-D4]
 - [x] CHK005 Does the plan's registered-analysis table cover every E26 field (arms, control, volatile fields, census, classification, predicate, stopping, exclusions, weight)? [Traceability, Plan §Registered analysis]
 
 ## Outcome and falsifier
