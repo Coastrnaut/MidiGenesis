@@ -45,4 +45,4 @@ MVP is US1 (the checked map); golden and repeat tests follow in the same program
 
 ## Phase 7: Convergence
 
-- [ ] T011 Add an "Engineering follow-ups" note to specs/732-mg-732-cli-gui-service-seam-parity-map-golden-tests-and/plan.md listing the divergent commands (export among them) and the studio action audit disagreements found, pointing to docs/lab/reference/cli/parity-report.md, per FR-008 / T010 (partial)
+- [x] T011 Add an "Engineering follow-ups" note to specs/732-mg-732-cli-gui-service-seam-parity-map-golden-tests-and/plan.md listing the divergent commands (export among them) and the studio action audit disagreements found, pointing to docs/lab/reference/cli/parity-report.md, per FR-008 / T010 (partial)

@@ -82,3 +82,18 @@ tests/cli/studio/parity/scripts/*.jsonl      studio run script fixtures of the s
 ## Complexity Tracking
 
 None.
+
+## Engineering follow-ups (found by this feature, not fixed here)
+
+The generated [parity report](../../docs/lab/reference/cli/parity-report.md) is the full list; in short:
+
+- 11 divergent studio commands: `song create`, `role run`, `proposals accept|reject|list|show`, `consent record|show`,
+  `provider send`, `keys add` and `export`. Export calls the same `exporter::exportBundle` as the window, but the window
+  turns on the originality screen (`originality_screen.json`, listed in `manifest.json`) and the CLI does not; every
+  other bundle file is byte-equal (probed by `cli.r6_parity_golden`). Suggested follow-up: an `--originality-screen`
+  option (or the window's default) on `studio export`, then promote export to a seam command.
+- Consent is stored in two places (the CLI in the song's view preferences, the GUI in the qt ConsentStore); a shared
+  store would make `consent record|show` seam commands.
+- 11 rows of the studio action audit's coverage map disagree with the parity map (listed at the end of the report);
+  the audit should take its CLI coverage from the parity map.
+- GUI-only routes with no CLI counterpart: the export assistant, production MIDI export and the provider handoff dialog.
