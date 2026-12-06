@@ -24,6 +24,7 @@
 #include "midigenesis/generators/math.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/editor.h"
 
 namespace {
 using namespace mg;
