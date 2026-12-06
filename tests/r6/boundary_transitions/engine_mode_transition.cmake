@@ -6,6 +6,8 @@
 #   US2-3 reproduce reports engine_mode "boundary-aware" and its smf_sha256 equals the sha256 of the compile output;
 #   US2-4 `--engine-mode transitions` (no new value) exits 2 naming both values, on both commands.
 #   cmake -DMG=<midigenesis> -DCORE=<midigenesis_studio_core> -DSONG=<pickup_lead.mgl> -DWORK=<scratch dir> -P engine_mode_transition.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
+
 foreach(_v MG CORE SONG WORK)
     if(NOT ${_v})
         message(FATAL_ERROR "engine_mode_transition: pass -D${_v}=...")

@@ -5,6 +5,8 @@
 #   US2-3 an unknown value exits 2 naming both values, on both commands;
 #   US2-4 reproduce reports engine_mode and its smf_sha256 equals the sha256 of the compile output file.
 #   cmake -DMG=<midigenesis> -DCORE=<midigenesis_studio_core> -DSONG=<planted song> -DWORK=<scratch dir> -P engine_mode_flag.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
+
 foreach(_v MG CORE SONG WORK)
     if(NOT ${_v})
         message(FATAL_ERROR "engine_mode_flag: pass -D${_v}=...")

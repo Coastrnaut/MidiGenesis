@@ -12,6 +12,8 @@
 # US3-1 real sources; US3-2 one planted self-test per pattern (scratch files in the build tree) plus a no-call negative;
 # US3-3 every held-out function is still declared in a product header. Exit code decides (FATAL_ERROR on any failure).
 #   cmake -DROOT=<repo root> -DWORK=<scratch dir> -P heldout_check.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
+
 if(NOT ROOT OR NOT WORK)
     message(FATAL_ERROR "heldout_check: pass -DROOT=<repo root> -DWORK=<scratch dir>")
 endif()
