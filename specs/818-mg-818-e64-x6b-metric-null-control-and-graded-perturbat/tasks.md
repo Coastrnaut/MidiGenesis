@@ -13,17 +13,17 @@
 
 ## Phase 3: User Story 1 - null control (P1)
 
-- [ ] T004 [US1] Write research.r6_e64 test-first in tests/r6/e64/test_e64.py: simulated studio CLI (`--help`, `analyze`, `export`) over two songs with one planted perturbation each: support with 0 null movers; a planted null mover (value change, and a known->unknown change) named with its song -> contrary with `invalid_until_fixed`; plan-text -> SMF format loss described, not counted; no `analyze`/`export` -> not_estimable; crash excluded and listed -> not_estimable; writer identity that moves a metric -> `writer_moved`, not_estimable; no p or interval; no process/socket import. Register in tests/r6/experiments.cmake (LABELS research, PASS_REGULAR_EXPRESSION "r6_e64: OK", TIMEOUT 300)
-- [ ] T005 [US1] Implement scripts/experiments/e64/analysis.py: catalog discovery, base values, project and SMF round trips, moved-metric comparison (value or known/unknown state), format-loss description, coverage, outcome; keep every written song (ctx.keep_song)
+- [X] T004 [US1] Write research.r6_e64 test-first in tests/r6/e64/test_e64.py: simulated studio CLI (`--help`, `analyze`, `export`) over two songs with one planted perturbation each: support with 0 null movers; a planted null mover (value change, and a known->unknown change) named with its song -> contrary with `invalid_until_fixed`; plan-text -> SMF format loss described, not counted; no `analyze`/`export` -> not_estimable; crash excluded and listed -> not_estimable; writer identity that moves a metric -> `writer_moved`, not_estimable; no p or interval; no process/socket import. Register in tests/r6/experiments.cmake (LABELS research, PASS_REGULAR_EXPRESSION "r6_e64: OK", TIMEOUT 300)
+- [X] T005 [US1] Implement scripts/experiments/e64/analysis.py: catalog discovery, base values, project and SMF round trips, moved-metric comparison (value or known/unknown state), format-loss description, coverage, outcome; keep every written song (ctx.keep_song)
 
 ## Phase 4: User Story 2 - graded perturbations (P2)
 
-- [ ] T006 [US2] Extend the test: a planted monotone response gives monotone share 1 and positive Spearman; an unexpected mover is named per kind; an expected metric without change has monotone share 0; perturbations.json lists kinds, strengths, seed base and expected metrics
-- [ ] T007 [US2] Implement in scripts/experiments/e64/analysis.py: writer identity, the three kinds x three strengths (seed 20261203 + song number; drums keep pitches), graded secondaries via stats.spearman, unexpected movers, perturbations.json
+- [X] T006 [US2] Extend the test: a planted monotone response gives monotone share 1 and positive Spearman; an unexpected mover is named per kind; an expected metric without change has monotone share 0; perturbations.json lists kinds, strengths, seed base and expected metrics
+- [X] T007 [US2] Implement in scripts/experiments/e64/analysis.py: writer identity, the three kinds x three strengths (seed 20261203 + song number; drums keep pitches), graded secondaries via stats.spearman, unexpected movers, perturbations.json
 
 ## Phase 5: User Story 3 - not estimable and the dry run (P3)
 
-- [ ] T008 [US3] Bounded dry run of the real E64 entry on a planted root with tests/r6/runner/entry_plant.py and the slot's binaries (two songs, one perturbation cell each, by editing the planted copy of the analysis only); expects support or a named contrary result with the manifest fields, the result schema and the outcome word; skips cleanly without midigenesis_ws
+- [X] T008 [US3] Bounded dry run of the real E64 entry on a planted root with tests/r6/runner/entry_plant.py and the slot's binaries (two songs, one perturbation cell each, by editing the planted copy of the analysis only); expects support or a named contrary result with the manifest fields, the result schema and the outcome word; skips cleanly without midigenesis_ws
 - [ ] T009 [US3] Build Release through the build token and run `ctest -R "^research\.r6_e64$"`, governance.r6_no_python_tooling, governance.r6_test_honesty, governance.r6_repo_check_helpers; fix until green
 
 ## Phase 6: Polish
