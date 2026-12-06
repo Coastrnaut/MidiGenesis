@@ -10,6 +10,14 @@
 
 **Ledger scope**: Detect developed (varied, transposed, re-rhythmed) motif occurrences, not only exact recurrence; report occurrence type. Acceptance: planted developments in fixtures are found by type; error rates are left to E04; `ctest --preset windows-msvc-release -R "^(core\.r6_development_detector)"` passes. Predecessors MG-644 (R6-001), MG-675 (R6-018, planted-transform suite and its golden planted set `tests/r6/transforms/labels`).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: How are the detector thresholds set? → A: Fixed in code with a documented default (FR-004); calibrated by E04, not tuned here.
+- Q: Which voices does the detector scan? → A: Top voice now; all voices via R6-019 (inner-voice plantings are out of scope in this feature's test).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find developed occurrences of a motif and name their type (Priority: P1)
