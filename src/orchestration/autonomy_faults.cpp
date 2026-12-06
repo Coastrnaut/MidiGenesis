@@ -3,6 +3,7 @@
 #include "midigenesis/orchestration/autonomy_faults.h"
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 #include <tuple>
 
@@ -178,9 +179,10 @@ FaultLocation bars(const Composition& c, const std::string& track, int bar0, int
     return w;
 }
 
-// chord fit: a bar of a pitched non-bass track whose starting notes (at least two, with a chord sounding) hold no chord
-// tone, on a track whose other bars hold chord tones in at least kChordBarShare of their notes.
-constexpr double kChordTrackShare = 0.9;
+// chord fit: a bar of a pitched non-bass track whose starting notes (with a chord sounding) hold no chord tone, when
+// that is unlikely under the track's own chord-tone rate p over its other bars: (1 - p)^n < kChordSurprise for the
+// bar's n notes (a bar of passing tones on a track that often plays them is not a fault).
+constexpr double kChordSurprise = 0.2;
 std::vector<TaxonomyFault> scanChordFit(const Composition& c) {
     std::vector<TaxonomyFault> out;
     if (c.chords.empty()) return out;
@@ -204,9 +206,11 @@ std::vector<TaxonomyFault> scanChordFit(const Composition& c) {
         }
         for (int b = 0; b < nb; ++b) {
             const int n = total[static_cast<std::size_t>(b)];
-            if (n < 2 || tones[static_cast<std::size_t>(b)] != 0) continue;
-            const int restTotal = allTotal - n, restTones = allTones;
-            if (restTotal <= 0 || static_cast<double>(restTones) < kChordTrackShare * static_cast<double>(restTotal)) continue;
+            if (n < 1 || tones[static_cast<std::size_t>(b)] != 0) continue;
+            const int restTotal = allTotal - n;
+            if (restTotal <= 0) continue;
+            const double p = static_cast<double>(allTones) / static_cast<double>(restTotal);
+            if (std::pow(1.0 - p, n) >= kChordSurprise) continue;
             out.push_back(makeFault("auto.music.chord_fit", bars(c, t.name, b, b), "scan"));
         }
     }
@@ -214,8 +218,9 @@ std::vector<TaxonomyFault> scanChordFit(const Composition& c) {
 }
 
 // register collision: in a 2-bar window, at least two notes of one non-bass pitched track start at or below the
-// highest bass note sounding in the window; consecutive flagged windows of one track are one fault, located to its
-// first window.
+// highest bass note sounding in the window and below the lowest note the track plays outside the window (notes pushed
+// out of the track's own register). Flagged windows of one track that touch form one fault, located to the window
+// holding the most such notes (ties: the earliest whose first bar holds one of them).
 std::vector<TaxonomyFault> scanRegister(const Composition& c) {
     std::vector<TaxonomyFault> out;
     const int bi = bassTrack(c);
@@ -225,19 +230,35 @@ std::vector<TaxonomyFault> scanRegister(const Composition& c) {
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         const Track& t = c.tracks[i];
         if (static_cast<int>(i) == bi || !pitched(t) || t.role == TrackRole::Bass) continue;
-        int prev = -10;
+        struct Win { int bar, count, first; };
+        std::vector<Win> flagged;
         for (int b = 0; b + 2 <= nb; ++b) {
-            const Tick a = c.timeMap.barToTick(b), e = c.timeMap.barToTick(b + 2);
+            const Tick a = c.timeMap.barToTick(b), m = c.timeMap.barToTick(b + 1), e = c.timeMap.barToTick(b + 2);
             int high = -1;
             for (const auto& n : bass.notes)
                 if (n.start < e && n.end() > a) high = std::max(high, n.pitch);
             if (high < 0) continue;
-            int low = 0;
+            int outsideLow = 128;
             for (const auto& n : t.notes)
-                if (n.start >= a && n.start < e && n.pitch <= high) ++low;
-            if (low < 2) continue;
-            if (b != prev + 1) out.push_back(makeFault("auto.music.register_collision", bars(c, t.name, b, b + 1), "scan"));
-            prev = b;
+                if (n.start < a || n.start >= e) outsideLow = std::min(outsideLow, n.pitch);
+            int count = 0, first = 0;
+            for (const auto& n : t.notes)
+                if (n.start >= a && n.start < e && n.pitch <= high && n.pitch < outsideLow) {
+                    ++count;
+                    if (n.start < m) ++first;
+                }
+            if (count >= 2) flagged.push_back(Win{b, count, first});
+        }
+        for (std::size_t k = 0; k < flagged.size();) {
+            std::size_t end = k + 1;
+            while (end < flagged.size() && flagged[end].bar <= flagged[end - 1].bar + 2) ++end;
+            const Win* best = nullptr;
+            for (std::size_t q = k; q < end; ++q) {
+                const Win& w = flagged[q];
+                if (!best || w.count > best->count || (w.count == best->count && best->first == 0 && w.first > 0)) best = &w;
+            }
+            out.push_back(makeFault("auto.music.register_collision", bars(c, t.name, best->bar, best->bar + 1), "scan"));
+            k = end;
         }
     }
     return out;

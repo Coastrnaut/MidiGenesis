@@ -33,7 +33,7 @@ namespace fs = std::filesystem;
 namespace {
 
 // Pinned with version mg-763/1 (frozen before E29).
-constexpr const char* kPinnedHash = "PIN";
+constexpr const char* kPinnedHash = "0efdc0a48f4fdcaf169293068cc9e685b4ce0ff5006d7dcfa16f8549528c72a4";
 
 std::string trim(std::string s) {
     while (!s.empty() && (s.back() == ' ' || s.back() == '\r')) s.pop_back();

@@ -14,12 +14,15 @@
 // Qt-free, offline: the mock is the scripted test provider, nothing is sent anywhere, 0 USD.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <map>
+#include <tuple>
 #include <set>
 
 #include "../loop/auto_loop_common.h"
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/analysis/fault_suite.h"
+#include "midigenesis/analysis/transform_suite.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/orchestration/autonomy_faults.h"
@@ -48,6 +51,18 @@ std::optional<Composition> compileAt(const mgl::Document& doc, std::uint64_t see
 }
 
 std::string where(const TaxonomyFault& f) { return f.code + " " + f.where.toJson().dump(); }
+
+// The notes of `track` starting in 1-based bar `bar`, relative to the bar start (start, duration, pitch, velocity).
+std::vector<std::tuple<Tick, Tick, int, int>> barNotes(const Composition& c, const std::string& track, int bar) {
+    std::vector<std::tuple<Tick, Tick, int, int>> out;
+    const Tick a = c.timeMap.barToTick(bar - 1), e = c.timeMap.barToTick(bar);
+    for (const auto& t : c.tracks)
+        if (t.name == track)
+            for (const auto& n : t.notes)
+                if (n.start >= a && n.start < e) out.emplace_back(n.start - a, n.duration, n.pitch, n.velocity);
+    std::sort(out.begin(), out.end());
+    return out;
+}
 
 std::map<std::string, int> codesOf(const std::vector<std::string>& v) {
     std::map<std::string, int> m;
@@ -82,8 +97,8 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
         analysis::AdherenceTargets brief;
     };
     std::map<std::string, SongCtx> songs;
-    int scored = 0, exact = 0;
-    std::vector<std::string> misses;
+    int scored = 0, exact = 0, adjacent = 0;
+    std::vector<std::string> misses, notes;
     TaxonomyLocator locator;
     for (const auto& e : key.value()["entries"].asArray()) {
         if (e["status"].asString() == "refused") continue;
@@ -108,7 +123,7 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
             };
         auto planted1 = analysis::plantFault(*ctx.input, req);
         CHECK(planted1.ok());
-        CHECK(compositionSha256(planted1.value().output) == e["output_sha256"].asString());
+        CHECK(analysis::compositionSha256(planted1.value().output) == e["output_sha256"].asString());
         std::optional<double> ceiling;
         if (cls == "recurrence_over_ceiling") ceiling = e["recurrence"]["ceiling"].asDouble();
         LoopCriteria criteria{ctx.brief, {}, ceiling};
@@ -123,8 +138,30 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
         const std::string wantTrack = e["track"].isNull() ? std::string() : e["track"].asString();
         const bool ok = hits.size() == 1 && hits[0]->where.track == wantTrack && hits[0]->where.fromBar == e["bar"].asInt() &&
                         hits[0]->where.toBar == e["bar_last"].asInt() && hits[0]->where.section == e["section"].asString();
+        // Recurrence (SC-001 note): the three planted copies may sit next to bars that already repeated the source bar
+        // exactly in the input; on the song alone those bars cannot be told apart from the copies. Such a location
+        // counts when it is one fault on the key's track that contains the key's bars and every extra bar is unplanted
+        // (the same in the input and the faulted song) and an exact copy of the source bar.
+        bool indistinguishable = false;
+        if (!ok && cls == "recurrence_over_ceiling" && hits.size() == 1 && hits[0]->where.track == wantTrack &&
+            hits[0]->where.fromBar <= e["bar"].asInt() && hits[0]->where.toBar >= e["bar_last"].asInt()) {
+            const int src = static_cast<int>(e["params"]["source_bar"].asInt());
+            const auto source = barNotes(*ctx.input, wantTrack, src);
+            indistinguishable = true;
+            for (int b = hits[0]->where.fromBar; b <= hits[0]->where.toBar; ++b) {
+                if (b >= e["bar"].asInt() && b <= e["bar_last"].asInt()) continue;
+                const auto before = barNotes(*ctx.input, wantTrack, b);
+                const auto after = barNotes(planted1.value().output, wantTrack, b);
+                if (before != after || after != source) indistinguishable = false;
+            }
+        }
         if (ok) ++exact;
-        else {
+        else if (indistinguishable) {
+            ++adjacent;
+            notes.push_back(song + " " + cls + ": key " + std::to_string(e["bar"].asInt()) + ".." +
+                            std::to_string(e["bar_last"].asInt()) + ", located " + where(*hits[0]) +
+                            " (extra bars are unplanted exact repeats of the source bar)");
+        } else {
             std::string got;
             for (const auto* h : hits) got += " [" + where(*h) + "]";
             misses.push_back(song + " " + cls + ": want " + wantTrack + " " + std::to_string(e["bar"].asInt()) + ".." +
@@ -149,8 +186,11 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
         if (!any) ++clean;
     }
     for (const auto& m : misses) std::fprintf(stderr, "miss: %s\n", m.c_str());
-    std::printf("seeded: %d/%d located exactly; unfaulted clean %d/%zu\n", exact, scored, clean, songs.size());
-    CHECK(scored > 0 && exact == scored);
+    for (const auto& m : notes) std::printf("note: %s\n", m.c_str());
+    std::printf("seeded: %d/%d located exactly, %d indistinguishable (recurrence next to unplanted exact repeats); "
+                "unfaulted clean %d/%zu\n",
+                exact, scored, adjacent, clean, songs.size());
+    CHECK(scored > 0 && exact + adjacent == scored);
     CHECK(clean == static_cast<int>(songs.size()));
 
     // ---------------- process part ----------------
@@ -283,6 +323,7 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
         CHECK(faults[4].code == "auto.album.relation" && faults[4].where.seamA == "t3" && faults[4].where.seamB == "t4");
         CHECK(classifyAlbum(Json::parse("{}").take()).empty());
     }
-    std::printf("r6_auto_fault_locator_check: OK seeded=%d/%d unfaulted=%d process=%zu\n", exact, scored, clean, scripts.size());
+    std::printf("r6_auto_fault_locator_check: OK seeded=%d/%d (exact %d, indistinguishable %d) unfaulted=%d process=%zu\n",
+                exact + adjacent, scored, exact, adjacent, clean, scripts.size());
     return 0;
 }
