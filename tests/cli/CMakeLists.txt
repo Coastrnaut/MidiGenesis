@@ -307,6 +307,22 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-750 (R6-170): offered fixes on `mgl validate --json`, `--lint --json`, MCP mgl.validate (stdio) and `studio plan lint`
+# (one serialiser), and the pre-MG-750 goldens of plans without a fixable diagnostic stay byte-identical. The script fails
+# with FATAL_ERROR on any failed check (exit code is the verdict); studio surface skipped when midigenesis_ws is absent.
+if(TARGET midigenesis AND TARGET midigenesis_mcp)
+    set(_fixit_ws "")
+    if(TARGET midigenesis_ws)
+        set(_fixit_ws "$<TARGET_FILE:midigenesis_ws>")
+    endif()
+    add_test(NAME cli.r6_mgl_validate_fix_json
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>" "-DWS=${_fixit_ws}"
+                "-DGOLDEN=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits/golden" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_validate_fix_json"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits/validate_fix_json.cmake")
+    set_tests_properties(cli.r6_mgl_validate_fix_json PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-669 (R6-008): `studio screen` on both studio hosts (golden report, hit/clear/threshold, negative cases, no legacy
 # alias).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)

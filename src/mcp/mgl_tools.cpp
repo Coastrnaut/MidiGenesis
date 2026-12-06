@@ -9,6 +9,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
@@ -37,7 +38,13 @@ const char* kDiagnosticsSchema = R"({"type":"array","maxItems":101,"items":{"typ
     "required":["severity","code","message","path","line","column"],"properties":{
     "severity":{"type":"string","enum":["error","warning","note"]},"code":{"type":"string"},"message":{"type":"string"},
     "path":{"type":"string"},"line":{"type":"integer","minimum":0},"column":{"type":"integer","minimum":0},
-    "hint":{"type":"string","description":"fix suggestion, present when the checker has one"}}}})";
+    "hint":{"type":"string","description":"fix suggestion, present when the checker has one"},
+    "fixes":{"type":"array","maxItems":1,"description":"MG-750 machine-applicable fixes, offered only (never applied); present when one exists",
+      "items":{"type":"object","additionalProperties":false,"required":["rationale","edits"],"properties":{
+        "rationale":{"type":"string"},
+        "edits":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{
+          "start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":0},"replacement":{"type":"string"},
+          "pointer":{"type":"string"},"value":{"type":"string"}}}}}}}}}})";
 
 Json validateOutputSchema() {
     Json s = Json::parse(R"({"type":"object","additionalProperties":false,"required":["ok","diagnostics"],"properties":{
@@ -65,6 +72,7 @@ Json diagnosticsJson(std::vector<mgl::Diagnostic> ds) {
         e["line"] = Json(d.location.line);
         e["column"] = Json(d.location.column);
         if (!d.hint.empty()) e["hint"] = Json(d.hint);  // MG-831 (RP-178 F4-06): the CLI's fix hint
+        if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
         a.push_back(std::move(e));
     }
     return Json(std::move(a));

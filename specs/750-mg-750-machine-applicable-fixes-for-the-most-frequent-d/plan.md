@@ -135,3 +135,13 @@ parser, semantic or arrangement stages changes (existing text and codes stay byt
 - `lint.range.role_gate` (taxonomy) is a lint finding, not a validation diagnostic: follow-up.
 - `mgl.parse.unexpected_token`, `mgl.compile.engine_failed`, `mgl.patch.overlap` (taxonomy) have no single mechanical
   edit: no fixer.
+
+## Implementation decisions (reversible, lead, 2026-12-06)
+
+- Plain `midigenesis mgl validate PLAN --json` (without `--lint`) now prints `{ok, diagnostics}` on stdout (the MCP
+  `mgl.validate` shape with the CLI's diagnostic fields and the offered `fixes`); the stderr text and the exit code are
+  unchanged. Before MG-750 `--json` was accepted and ignored there, so no earlier consumer read JSON from it.
+- `checkPlan` attaches fixes to its bounded list and to the preview report's own copy (the `--lint --json` path prints
+  the preview's diagnostics).
+- The studio plan diagnostic schema documents the optional `fixes` array (no required field added; FR-005).
+- Byte-compared goldens are LF in the repository (`.gitattributes`), and the tests compare with CR removed.

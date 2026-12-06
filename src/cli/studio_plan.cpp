@@ -19,6 +19,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/exit_codes.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/content_hash.h"
@@ -99,7 +100,9 @@ PlanChecked checkPlanFile(PlanFile file) {
     std::size_t errors = 0, warnings = 0;
     const char* source = check.document ? "validation" : "parse";
     for (const auto& d : check.diagnostics) {
-        diags.push(diagnosticJson(source, d.code, d.severity, d.location, d.path, d.message, d.hint));
+        Json dj = diagnosticJson(source, d.code, d.severity, d.location, d.path, d.message, d.hint);
+        if (!d.fixes.empty()) dj["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
+        diags.push(std::move(dj));
         errors += d.severity == mgl::Severity::Error;
         if (d.severity == mgl::Severity::Warning) {
             ++warnings;
@@ -392,7 +395,8 @@ const char* kBranchProp = R"js("branch": {"type": "string", "minLength": 1, "max
 const char* kDiagnosticItems = R"js({"type": "object", "required": ["source", "code", "severity", "line", "column", "path", "message", "hint"],
     "properties": {"source": {"type": "string", "enum": ["parse", "validation", "lint", "compile"]}, "code": {"type": "string"},
     "severity": {"type": "string", "enum": ["error", "warning", "note"]}, "line": {"type": "integer"}, "column": {"type": "integer"},
-    "path": {"type": "string"}, "message": {"type": "string"}, "hint": {"type": "string"}}})js";
+    "path": {"type": "string"}, "message": {"type": "string"}, "hint": {"type": "string"},
+    "fixes": {"type": "array", "description": "MG-750 machine-applicable fixes (offered, never applied), present when one exists"}}})js";
 
 const char* kCountsProps = R"js("added": {"type": "integer"}, "removed": {"type": "integer"}, "modified": {"type": "integer"}, "moved": {"type": "integer"})js";
 
