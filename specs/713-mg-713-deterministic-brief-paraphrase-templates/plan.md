@@ -1,113 +1,54 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Deterministic brief paraphrase templates
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-669-originality-screen` (group branch) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/713-mg-713-deterministic-brief-paraphrase-templates/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a `paraphrase` area to `scripts/experiments/validity.py` (standard library, `python -I`): a table of rewrite
+templates, each tagged with exactly one Bhagat-Hovy 2013 quasi-paraphrase class from a frozen used-class list, applied
+1 to 3 at a time by a seeded draw (RandomStream, 20261203 family) to the 24 R6-004 briefs until each has 10 distinct
+paraphrases. Each paraphrase record keeps the brief's sidecar targets and lists its templates. An audit that does not
+use any parser compares canonical mentions (numbers, metres, keys, genre and section words) between original and
+paraphrase. Files under `tests/r6/metamorphic/briefs/` (24 JSON files, README, manifest). Three governance CTests.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library (`python -I`), in the experiment pipeline folder (owner rule 2026-12-05)
+**Primary Dependencies**: `scripts/experiments/stats.py` RandomStream (xoshiro256**, same draws as mg::RandomStream)
+**Storage**: committed JSON and Markdown under tests/r6/metamorphic/briefs/
+**Testing**: CTest `governance.r6_paraphrase_set`, `governance.r6_paraphrase_targets`, `governance.r6_paraphrase_typology`
+**Target Platform**: any (Windows CI); LF bytes, sorted keys
+**Project Type**: experiment fixture generator plus checks
+**Performance Goals**: each check under 10 s
+**Constraints**: offline, no model, no parser source read (src/ai/ excluded), deterministic bytes
+**Scale/Scope**: 24 briefs x 10 = 240 paraphrases
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core untouched: no src/ change; only a CMake test registration. PASS
+- Python only in scripts/experiments, `python -I`, added to an existing file. PASS
+- Offline, 0 USD, no model; mocks not involved. PASS
+- No copied music or text: inputs are the project's own R6-004 briefs. PASS
+- Research independence: templates written from the typology and sidecar fields only; no parser source read. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/713-mg-713-deterministic-brief-paraphrase-templates/  plan, research, data-model, quickstart, contracts/, checklists/
+scripts/experiments/validity.py          # + paraphrase area (generate, write, check set|targets|typology)
+tests/governance/CMakeLists.txt          # + the three CTests
+tests/r6/metamorphic/briefs/README.md    # used classes, every excluded class with its reason, template list
+tests/r6/metamorphic/briefs/main-NN.json # 10 paraphrase records per brief
+tests/r6/metamorphic/briefs/manifest.json
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: one new section in validity.py (as MG-725 did for theory fixtures); no new Python file.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Known issues / decisions
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- "Clause and constraint reorder" from the R6-141 scope has no class in the Bhagat-Hovy list, so it is not used and is
+  listed in the README under scope forms without a typology class (every template must carry a typology tag; lead
+  decision, reversible). Numeral spelling is tagged synonym substitution (a numeral and its spelled form denote the same
+  number); filler insertion is tagged function word variation, as the scope pairs them.
