@@ -126,6 +126,7 @@ workspace album.
 - A song or section whose masked notes leave no window for a representation gives an `unknown` comparison for that
   representation, never a flag and never a silent zero.
 - Songs without declared sections are compared in consecutive 8-bar spans in place of sections.
+- A track span is one pitched track inside one section; a track with no notes in a section gives no span.
 - Drum and percussion tracks take part in no representation (as in the shared library).
 - One pair flagged by several representations or several section pairs lists every flag; the pair verdict is
   `flagged` once.
@@ -141,13 +142,15 @@ workspace album.
   and MUST report each masked span as song, track, voice, first bar and last bar, plus the motif name.
 - **FR-003**: For each pair and each representation (interval, contour, onset; default sizes of the shared library) the
   guard MUST report whole-song resemblance and both containments of the masked songs over all voices, and, for every
-  section of one song against every section of the other (consecutive 8-bar spans when a song declares no sections),
+  pitched track within a section of one song against every pitched track within a section of the other (a track span;
+  consecutive 8-bar spans when a song declares no sections; a copy usually sits on one or a few tracks, so a whole
+  section of all tracks would dilute it),
   the span containment: the larger of the two containments (first span's set in the second's, and the reverse), with
   its direction.
 - **FR-004**: A flag MUST be raised when a whole-song resemblance reaches the representation's whole-song threshold or a
   span containment reaches the representation's span threshold (both inclusive). Each flag MUST name pair, kind
   (`whole` or `span`), representation, n, unit, threshold, threshold status, measured value and, for span flags, the
-  span of each song (section label or bar range).
+  span of each song (track name plus section label or bar range).
 - **FR-005**: The thresholds MUST be provisional defaults fixed in code, one whole-song and one span threshold per
   representation, reported in every report with status `provisional`; the frozen values come from the E32 calibration
   split and are recorded later as a versioned change. The guard MUST NOT accept caller-supplied thresholds in this

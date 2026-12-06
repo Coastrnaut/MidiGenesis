@@ -73,7 +73,7 @@ Post-design re-check: Pass.
 - **Whole comparison**: per pair and representation, `representation(masked, repr)` of each song (all voices, every
   pitched track) and `compareRepresentations`; flag kind `whole` when known and resemblance >= whole threshold.
 - **Span comparison**: per pair, representation, span a of song A and span b of song B: sets with
-  `ReprSelection{track=-1, spanStart, spanEnd}`; `known` requires both sets to hold at least `kDupMinSpanSet` (8)
+  `ReprSelection{track=t, spanStart, spanEnd}` per pitched track t (a track span: one track inside one section); `known` requires both sets to hold at least `kDupMinSpanSet` (8)
   distinct elements (else `too_small`, counted, not flagged); value = max(containment a in b, containment b in a), the
   direction reported; flag kind `span` when value >= span threshold. All flags are listed (sorted by pair, kind,
   representation, span a, span b).

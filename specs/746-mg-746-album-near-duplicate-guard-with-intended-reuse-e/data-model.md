@@ -5,7 +5,7 @@
 - **MaskedSpan**: song (album track id), motif, track, voice, bar, barLast (1-based), notes (removed, >= 1).
 - **ReprPairComparison**: representation, n, known, sizeA, sizeB, shared, resemblance, containment a in b, b in a
   (ratios absent when not known).
-- **SpanRef**: label (section label, else type, else `bars A-B`), bar, barLast.
+- **SpanRef**: track (name), label (section label, else type, else `bars A-B`), bar, barLast.
 - **DupFlag**: kind (`whole`|`span`), representation, n, threshold, value, direction (`a_in_b`|`b_in_a`, span only),
   spanA, spanB (span only).
 - **ReferenceScreen**: detector name, version, threshold, per direction outcome (`hit`|`clear`) and max overlap.
