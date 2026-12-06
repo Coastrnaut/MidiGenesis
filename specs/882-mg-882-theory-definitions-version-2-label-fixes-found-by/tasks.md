@@ -27,12 +27,12 @@
 - [X] T007 [US3] Record `amendments.A1` {path, sha256} in the manifest of `build_v2()` and add the checks "amendment missing: A1" / "amendment sha256 differs from the version 2 manifest: A1" plus a planted self-test case to `v2_problems`/`check_v2` in scripts/experiments/validity.py
 - [X] T008 [US3] Regenerate tests/r6/theory/fixtures-v2 with `python -I scripts/experiments/validity.py theory write-v2`; confirm exactly 21 label files and the manifest changed (git diff --stat)
 - [X] T009 [US3] Update docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md: 12.2 row R2-11 (MG-882, KNOWN_LABEL_DEFECTS[2] emptied, reference version unchanged), 12.4 dev counts (0 excluded) and B1/B2 verdict "fixed by MG-882 (amendment A1)", Frozen hashes block from `test_theory_reference.py hashes`
-- [ ] T010 [US3] Refresh pins with `cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree (tests/fixtures/pins-manifest.json)
+- [X] T010 [US3] Refresh pins with `cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree (tests/fixtures/pins-manifest.json)
 
 ## Phase 5: Polish
 
-- [ ] T011 Run quickstart steps 2-4 and the anchored ctest line of SC-004; logs to .autonomy/evidence/MG-882/
-- [ ] T012 Compare against T001: every version 1 file, the version 2 definitions and all 158 notes files byte-identical (SC-002)
+- [X] T011 Run quickstart steps 2-4 and the anchored ctest line of SC-004; logs to .autonomy/evidence/MG-882/
+- [X] T012 Compare against T001: every version 1 file, the version 2 definitions and all 158 notes files byte-identical (SC-002)
 - [ ] T013 Research recheck of the corrected labels, the V6 reading and the inner-voice question (FR-008): OPEN, owned by the research session; the lead forwards the request in amendment A1; record the outcome in the amendment status line
 
 ## Dependencies
