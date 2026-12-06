@@ -36,7 +36,7 @@ P = docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md.
 ## Phase 5: User Story 3 - Fixture notes and dispositions (P2)
 
 - [ ] T014 [P] [US3] Per-version fixture notes in scripts/experiments/theory_reference/test_theory_reference.py: version 2 drops we-10c bass_pc and the hn.cadence_* double listing (MG-874 C3, C2); version 1 keeps them marked "fixed in version 2"
-- [ ] T015 [P] [US3] specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/redteam-dispositions.md: confirm no row deferred to MG-875; update the closing paragraph with MG-875's result and the two MG-725 defects fixed by MG-874
+- [ ] T015 [P] [US3] Write specs/875-mg-875-reference-theory-checkers-follow-up-mg-728-red/mg728-dispositions-check.md: every row of MG-728's redteam-dispositions.md (read only; that spec is frozen at its gate) with its disposition and whether it was deferred to MG-875; fixed/rejected for each deferred row
 
 ## Phase 6: User Story 4 - Protocol and frozen set (P2)
 

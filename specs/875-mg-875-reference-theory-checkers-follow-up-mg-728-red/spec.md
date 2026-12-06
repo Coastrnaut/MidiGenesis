@@ -79,8 +79,9 @@ A reader of the reference's known-fixture notes and of MG-728's dispositions see
 1. **Given** MG-874 fixed the we-10c `bass_pc` (C3) and the 12 doubly listed `hn.cadence_*` labels (C2), **When**
    `dev` runs, **Then** the version 2 notes list neither (they stay recorded for the version 1 fixtures, whose files
    are frozen and still carry the defects).
-2. **Given** MG-728's dispositions table, **When** it is read, **Then** every row deferred to MG-875 has `fixed` or
-   `rejected` with evidence, and the closing paragraph names MG-875's result.
+2. **Given** MG-728's dispositions table, **When** `mg728-dispositions-check.md` is read, **Then** every row of the
+   table is listed with whether it was deferred to MG-875, and every deferred row has `fixed` or `rejected` with
+   evidence.
 
 ---
 
@@ -141,8 +142,10 @@ set hash a317540b... as reference version 1 and the new set as reference version
   `a317540b...`, v2 set), the change-log rows (quoted definitions sentence, rule, files, reason) for every change, the
   reading decisions RD-V2-n, the dev counts of version 2, the opened-file list of this feature and the statement that
   no product checker source was opened.
-- **FR-010**: MG-728's redteam-dispositions.md MUST carry, for every row deferred to MG-875, a `fixed` or `rejected`
-  disposition with evidence; when none is deferred, its closing paragraph MUST say so and name MG-875's result.
+- **FR-010**: Every row of MG-728's redteam-dispositions.md deferred to MG-875 MUST get a `fixed` or `rejected`
+  disposition with evidence, recorded in this feature's `mg728-dispositions-check.md` and protocol section 12. MG-728's
+  spec directory is frozen at its gate (CTest `governance.r6_spec_frozen_at_gate`, FROZEN-DRIFT), so its file is not
+  edited; when no row is deferred, the record says so row by row.
 - **FR-011**: The protocol's Frozen hashes block MUST be the output of `test_theory_reference.py hashes` after the
   last change of the two files, and `frozen` MUST pass.
 - **FR-012**: Independence (B5): this feature reads only the MG-728 contract and protocol, theory definitions v1 and
