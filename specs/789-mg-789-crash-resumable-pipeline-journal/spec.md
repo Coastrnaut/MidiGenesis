@@ -57,6 +57,8 @@ was produced; write-ahead logging practice: a record is complete only when its c
 - Q: What decides that a stage is reused on resume? → A: Its `done` record verifies, its inputs hash equals the recomputed one, and every listed output exists with the recorded sha256 (an entry folder holds no unlisted file); otherwise that stage and every later stage re-run. Reused stages keep their recorded status, so the summary of a resumed run equals the uninterrupted one.
 - Q: What about a damaged record that is not the last one? → A: The journal cannot be trusted: exit 0 with outcome `stale_journal`, nothing is run or removed.
 - Q: Where are the torn record and the resume decisions recorded? → A: In `resume.json` and the run log (both environment files of the bundle, MG-791), never in content files, so the content root of a resumed run equals the uninterrupted run's.
+- Q: Is "everything downstream" the dependency graph or the stage order? → A: The stage order (every later stage), the conservative choice: a later stage's inputs hash covers all earlier outputs, so an independent entry after a re-run stage also re-runs.
+- Q: How are the 60 kill points chosen? → A: The reference run lists every kill point in order; one point of each kind (stage start, stage completion, atomic write, bundling) is always taken, the rest are drawn with fixed seeds 1..60 from all points, so the set is the same on every run of the test.
 - Q: Can a resume contact a provider? → A: No. The pipeline runs offline entries only; a re-run stage starts again from its frozen inputs, never mid-call, and no request is ever resent.
 
 ## User Scenarios & Testing *(mandatory)*
