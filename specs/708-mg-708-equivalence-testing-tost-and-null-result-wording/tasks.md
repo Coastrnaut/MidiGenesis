@@ -34,3 +34,9 @@
 ## Dependencies
 
 T002, T003 before T008/T009; T004 before T005; T006 before T007/T008. MVP: Phases 1-4.
+
+## Constraints (from analyze)
+
+- run_experiment.py and evidence.py stay free of statistics imports (governance.r6_runner_raw_p_only); the guard in T006
+  is pure text. freeze.py (T003) parses the margin with a regex and calls no new statistics function.
+- Analyze 2026-12-06: 8/8 FR and 5/5 SC covered; 0 critical, 0 high; 1 low (this constraint note).
