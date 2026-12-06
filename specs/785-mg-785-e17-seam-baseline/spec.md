@@ -37,15 +37,17 @@ pairs, MG-766-off SMF equality, polyphonic scope, exploratory transition seconda
 Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
 
 - Q: When is the E17 outcome support, contrary or null? → A: support = raw one-sided exact Wilcoxon p < 0.05 and HL
-  shift > 0 (Holm is applied once in R6-090), and the definability and `sep/1` rules pass; contrary = HL shift < 0 and
-  the lower-tail exact Wilcoxon p < 0.05 (worse seams); null otherwise.
+  shift > 0 (Holm is applied once in R6-090), and the definability and `sep/1` rules pass; contrary = HL shift < 0 with
+  its 95% bootstrap CI entirely below 0 (worse seams; no second primary p, since the runner records exactly one); null
+  otherwise.
 - Q: Which bootstrap settings do the primary and the secondaries use? → A: the shared stats defaults: 10,000
   resamples, seed 20261203, 95% percentile interval, songs resampled.
 - Q: How is a song valued when some seeds fail technically in one arm? → A: per arm, the song value is the mean over the
   seeds where both arms completed (paired seeds); a song with no paired seed is excluded as technical, listed, and n is
   reported.
-- Q: When is the pre-named sign-test fallback used? → A: the exact two-sided and one-sided sign test is always reported
-  beside the primary; it grades the outcome only if the exact Wilcoxon cannot be computed (reported with the reason).
+- Q: When is the pre-named sign-test fallback used? → A: its sign counts are always reported beside the primary; it
+  grades the outcome (its one-sided p becomes the primary p) only if the exact Wilcoxon cannot be computed, with the
+  reason.
 - Q: How are per-boundary secondary values aggregated and which metrics form the secondary Holm family? → A: per song
   and seed, the mean over boundaries with a defined value (unknown values skipped and counted), then the seed mean; the
   Holm family is pitch jump, density step signed, density step absolute and harmonic continuity (4 members).
@@ -176,8 +178,8 @@ is restricted to entry, fixture and refusal checks.
   over all boundaries (undefined = 0, kept), compared by the exact one-sided Wilcoxon signed-rank test (boundary-aware
   above current) with raw p, HL shift and percentile bootstrap CI (10,000 resamples, seed 20261203, 95%); Holm is never
   applied by the runner (R6-090). Outcome: support when p < 0.05 and HL > 0 (and FR-005/FR-009 allow grading); contrary
-  when HL < 0 and the lower-tail p < 0.05; null otherwise. The paired sign test is always reported as the pre-named
-  fallback and grades only when the exact Wilcoxon cannot be computed.
+  when HL < 0 and its 95% CI lies entirely below 0; null otherwise. The paired sign test's counts are always reported as
+  the pre-named fallback; it grades (its p becomes the primary p) only when the exact Wilcoxon cannot be computed.
 - **FR-005**: The analysis MUST report per song and arm the undefined share and reasons, the paired HL shift of the
   undefined share with its bootstrap CI, the defined-only secondary, and the worst/best-case bounds; it MUST apply the
   definability rule of User Story 2, scenario 1, to the outcome.
