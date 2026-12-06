@@ -115,6 +115,21 @@ assistant candidate saved with `saveCandidate` on its own draft branch) and Hist
 candidate). The core test builds each fixture twice with a seeded IdGenerator so revision ids agree between copies; the
 cli test builds each once on disk and copies the files byte for byte.
 
+## Test mapping and evidence
+
+| Scenario | Test |
+|---|---|
+| US1 sc. 1, 2 (same revisions as R6-025 and studio path) | cli.r6_studio_branch (persistent copies: studio family vs `midigenesis_ws merge/promote` vs studio path); core.r6_studio_branch (in memory: studio family vs studio path) |
+| US1 sc. 3 (no flag / no branch), 4 (conflicts, locked), 5 (stale), 6 (no base), 7 (dry run) | core.r6_studio_branch and cli.r6_studio_branch (byte-identical workspace) |
+| US2 sc. 1-5 (restore, show) | core.r6_studio_branch (restore equals studio restore path; history intact); cli.r6_studio_branch (persistent) |
+| US3 sc. 1-5 (create, list, switch, diff) | core.r6_studio_branch |
+| US4 sc. 1-3 (history list, search) | core.r6_studio_branch |
+| FR-011 catalog | existing core.r6_studio_catalog_* / cli.r6_studio_catalog_sufficiency / governance.r6_studio_catalog_docs |
+| FR-006 existing callers unchanged | cli.r6_ws_promote_merge, mcp.r6_promote_merge |
+
+Evidence: `.autonomy/evidence/MG-690/` holds the cli.r6_studio_branch transcript (the test writes it next to its work
+folder; copied with command, exit code, log sha256 and revision), the named-test run log and the full Release ctest log.
+
 ## Assumptions
 
 - `--base-revision` is the revision id of the target head (R6-061 compare-and-run); merge/promote convert it to the

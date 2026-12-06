@@ -28,7 +28,7 @@ REF = revision id, branch name or id (its head) or named version.
 | merge/promote without `--branch` | studio.usage.branch | 2 |
 | merge/promote without `--base-revision` (no dry run) | studio.usage.base_revision | 2 |
 | missing required option / wrong type | studio.usage.params | 2 |
-| unknown source / target / branch | ws.merge.unknown, ws.service.branch, ws.restore.unknown, ws.switch.unknown, ws.diff.unknown, ws.version.unknown | 2 |
+| unknown source / target / branch / revision | ws.merge.unknown, ws.service.branch, ws.service.revision, ws.restore.unknown, ws.switch.unknown, ws.diff.unknown, ws.version.unknown | 2 |
 | invalid or duplicate branch name | ws.service.name | 2 |
 | invalid search filter | ws.search.query | 2 |
 | no common ancestor | ws.merge.no_ancestor | 5 |
@@ -47,5 +47,14 @@ REF = revision id, branch name or id (its head) or named version.
   score_hash} when stored; on `ws.merge.conflicts` the same report is the envelope `result` beside `error`.
 - restore: {branch, revision, sequence, token, content_hash, score_hash, restored_from {revision, content_hash},
   summary}.
+- create: the branch record (data-model.md Branch JSON).
+- list: {branches: [Branch JSON + head_sequence]}.
+- diff: {from, to, from_hash, to_hash, empty, counts {notes_added, notes_removed, notes_modified, notes_moved, tracks,
+  chords, sections, constraints, locks, plan, song}, summary}.
+- show / history list: Revision JSON (data-model.md); history list {branch, revisions: [...]}.
+- history search: {entries: [History entry JSON], next: cursor | null, examined}.
 - switch: {branch, head {revision, sequence, content_hash}, undo {can_undo, can_redo, undo_depth, redo_depth},
   pending {sessions, tasks, proposals, checkpoint, draft_keys}, written: false}.
+
+No command of this feature reports a verdict: `result.outcome` is not used. A refused write (stale base, conflicts,
+locked region, nothing to merge or restore) is an error with its exit code, as in R6-025.

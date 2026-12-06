@@ -164,7 +164,8 @@ compare with the stored version records.
   answering with one `mg.studio.cli/1` envelope and exit codes from the R6-061 table only (no new code).
 - **FR-002**: `branch promote` MUST refuse with exit 2 and write nothing unless the command names the target branch
   (`--branch <name>`) and the promotion (`--promote`) explicitly; the target is never defaulted; the stored version
-  records the person as author of the promotion (never autonomous).
+  records the person as author of the promotion (never autonomous). Merge and restore are likewise committed as the
+  person's actions, never as an assistant's.
 - **FR-003**: `branch merge` MUST require the target branch named explicitly (`--branch`) and the source (`--from`);
   missing options exit 2 and write nothing.
 - **FR-004**: `branch merge` and `branch promote` MUST require `--base-revision` (the revision id of the target branch
