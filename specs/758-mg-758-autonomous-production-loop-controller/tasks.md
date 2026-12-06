@@ -67,3 +67,8 @@ Setup -> Foundational -> US1 -> (US2, US3, US4 in any order) -> US5 -> Polish. T
 
 MVP = US1 (the loop on a frozen song). US2 and US3 add the guards that make the result safe to keep; US4 pins process
 faults; US5 is the determinism proof.
+
+## Phase 9: Convergence
+
+- [ ] T024 Align spec FR-004 with the plan decision that the realised key is reported, not repaired (not attributable to one track; key faults are handled by the person or a later plan revision) per FR-004 (contradicts)
+- [ ] T025 Add a locked-section and a locked-note case (person locks them on the draft mid-run; later repairs refused `lock`) to tests/r6/autonomy/loop/auto_loop_check.cpp per FR-007 (partial)

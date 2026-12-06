@@ -150,6 +150,44 @@ MG_TEST_MAIN_ARGS(r6_auto_loop_check, int argc, char** argv) {
         CHECK(lockRefusals == 2);
         CHECK(run.value().outcome == "max_iterations");
     }
+    // (g) a locked section over the located bars, and a locked note of the located track inside them
+    for (const char* what : {"section", "note"}) {
+        World w;
+        CHECK(w.ok);
+        auto o = frozenOptions(c);
+        o.located[0].bound = 0;
+        o.maxIterations = 3;
+        const std::string mode = what;
+        bool lockedOne = false;
+        o.candidateHook = [&, mode](mgl::Project& p, int iteration) {
+            p.score.timeMap.setTempo(0, 200.0);  // nothing is staged, so the person's lock stays on the draft head
+            if (iteration != 1) return;
+            auto person = ws::DocumentBridge::attach(*w.song, "draft-auto").take();
+            Composition locked = person.score();
+            auto tl = mgl::buildTimeline(p.plan);
+            if (!tl.ok()) return;
+            const Tick from = tl.timeline->barStart(c.constraint.fromBar).value(), to = tl.timeline->barStart(c.constraint.toBar + 1).value();
+            bool done = false;
+            if (mode == "section") {
+                for (auto& s : locked.sections)
+                    if (s.startBar < c.constraint.toBar && s.startBar + s.bars > c.constraint.fromBar - 1) s.locked = done = true;
+            } else {
+                for (auto& t : locked.tracks)
+                    if (t.name == c.constraint.track)
+                        for (auto& n : t.notes)
+                            if (!done && n.start >= from && n.start < to) n.locked = done = true;
+            }
+            if (done) lockedOne = person.edit(std::move(locked), "lock a " + mode).ok();
+        };
+        auto run = w.loop->run(w.session, o);
+        CHECK(run.ok());
+        int lockRefusals = 0;
+        for (const auto& s : run.value().steps)
+            if (s.kind == "repair" && s.code == "lock") ++lockRefusals;
+        CHECK(lockedOne);
+        std::printf("locked %s: %d later repairs refused\n", what, lockRefusals);
+        CHECK(lockRefusals == 2);
+    }
     {  // a session paused mid-run ends not_admitted
         World w;
         CHECK(w.ok);
