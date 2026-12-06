@@ -188,6 +188,7 @@
         "test_e14.py",
         "test_e15.py",
         "test_e46.py",
+        "test_e58.py",
         "test_e65.py",
         "test_effects.py",
         "test_family_holm_once.py",

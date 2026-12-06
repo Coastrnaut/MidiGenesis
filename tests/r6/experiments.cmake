@@ -132,3 +132,10 @@ set_tests_properties(research.r6_e07 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e46 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e46/test_e46.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e46 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e46: OK" TIMEOUT 600)
+
+# MG-813 (R6-222): E58 recorded-plan re-analysis (scripts/experiments/e58/analysis.py) on a simulated studio CLI with a
+# synthetic recorded corpus (drift causes, constructs, funnel, variance split, absent sources) and a dry run of the real
+# E58 entry with one engine seed and the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e58 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e58/test_e58.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e58: OK" TIMEOUT 600)
