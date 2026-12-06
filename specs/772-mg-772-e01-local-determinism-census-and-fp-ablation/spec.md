@@ -27,6 +27,18 @@ toolchain on this machine, and reports whether the /fp:fast floating-point mode 
 
 **Who**: the engineering agent running the experiment and the research lead reading its result.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is a second toolchain or machine part of the pass? → A: No. Pass = the local census (same-build repeat and the
+  core-release build) plus the /fp ablation; a second toolchain or machine is an optional extension outside the pass
+  (needs network, CI minutes or an install, so a separate owner decision).
+- Q: Does the feature change a workflow? → A: No; no GitHub Actions job, no artefact download, no `gh` call.
+- Q: How are results labelled? → A: Per build configuration and toolchain version; nothing is called cross-machine.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; the mock arm is a pipeline check only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Census of byte identity across arms (Priority: P1)
@@ -94,7 +106,9 @@ extra environment variables, another locale setting, a single-processor thread s
 - **FR-006**: A hash table per build configuration (unit, seed, SMF sha256) is written beside the result.
 - **FR-007**: RT-C20-1 is evaluated on every census item and reported upheld or not, with every counterexample.
 - **FR-008**: Only pre-declared technical failures are excluded; each is counted and listed.
-- **FR-009**: Offline only: no provider, no network, 0 USD.
+- **FR-009**: Offline only: no provider, no network, 0 USD; no GitHub Actions job, artefact download or `gh` call.
+- **FR-010**: Every hash table and result row is labelled with its build configuration and the toolchain version
+  (compiler full version from `--version --json`); nothing is described as cross-machine.
 
 ### Key Entities
 
