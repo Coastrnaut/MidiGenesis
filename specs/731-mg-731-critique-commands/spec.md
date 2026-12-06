@@ -90,7 +90,7 @@ The runner lists the critiques of a song and shows one by id.
 - **FR-004**: A role critic MUST use only the in-process mock or replay provider selected with `--provider`; without it MUST exit 7 (`studio.critique.provider_required`); a provider failure MUST exit 10 and is never resent or switched.
 - **FR-005**: A role critic MUST NOT change the song: its findings are the offline measured ones, only the provider's commentary is added (dropped when it claims listening), and its record has state `staged`; the main head MUST be unchanged.
 - **FR-006**: Every non-dry-run critique MUST be stored as one `studio.critique.recorded` workspace event (schema `mg.studio.critique/1`) holding id, critic, role, revision, content hash, thresholds, report and provenance label; never transcripts, prompts or credentials.
-- **FR-007**: `critique list` and `critique show <id>` MUST return the stored records; an unknown id exits 2 (`studio.usage.critique`).
+- **FR-007**: `critique list [--critic independent|role]` and `critique show <id>` MUST return the stored records in recording order; an unknown id exits 2 (`studio.usage.critique`).
 - **FR-008**: Every new command MUST be listed in the command catalog, the studio action audit and the regenerated catalog documents.
 
 ### Key Entities
