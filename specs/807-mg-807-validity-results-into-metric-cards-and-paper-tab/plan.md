@@ -56,7 +56,9 @@ tests/r6/metric_cards/metric_cards_check.cpp             # freshness check rende
    disk and the registry lists no problem for it; otherwise its fields stay `untested` and the refusal is reported.
 2. Mapping (FR-003): E41 `pairs.json` rows with state `held` -> `holds`, `violated` -> `fails`, any other state ->
    omitted (`untested`). E43 -> `known_groups` and `monotonicity` per MG-800's result contract (held). E44 -> per-metric
-   `redundancy` {cluster, partners with rho} from the primary matrix block; the effective number and interval go to
+   `redundancy` {cluster, partners with rho} from matrix.json (the primary block, without the duplicated-metric control
+   column, which is not a registered metric); the cluster label is the cluster's alphabetically first metric id, and a
+   metric in the matrix but in no multi-metric cluster gets `{cluster: "none", partners: []}` (tested, not redundant); the effective number and interval go to
    the summary only (the card format has no field for it).
 3. Card-results files: one per entry, `entry` = E-NN id, `entry_hash` = the frozen entry sha256; index.json lists for
    each file its sha256, the source result.json sha256 and the registry row id.
