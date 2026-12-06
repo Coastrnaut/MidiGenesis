@@ -122,11 +122,10 @@ std::vector<int> ints(const Json& a) {
 
 int pcOf(int p) { return ((p % 12) + 12) % 12; }
 
-// Top note per onset of a track (pitched, duration > 0), onset order.
+// Top note per onset of a track (every stored note), onset order.
 std::vector<Note> skyline(const Track& t) {
     std::map<Tick, Note> top;
     for (const auto& n : t.notes) {
-        if (n.duration <= 0) continue;
         auto it = top.find(n.start);
         if (it == top.end() || n.pitch > it->second.pitch) top[n.start] = n;
     }
