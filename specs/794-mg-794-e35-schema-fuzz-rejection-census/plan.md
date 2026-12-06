@@ -1,113 +1,93 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E35 schema fuzz rejection census
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-783-812-experiment-prebuild2` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Run E35 through the R6-002 runner (`python -I scripts/experiments/run_experiment.py E35 --bin-root
+<main>/out/r6-evidence/<commit>`, outside ctest): a new registered analysis scripts/experiments/e35/analysis.py reads
+the audited tool census (`studio toolsafety audit`), runs `studio toolsafety fuzz --tools all --per-tool 200 --seed
+20261203` once (both paths, the MG-698 independent oracle labels every input), and turns the `mg.toolsafety.fuzz` v1
+report into the false-accept census: overall rate with Wilson 95% interval (upper bound reported; rule of three beside
+it at zero), false-reject rate, per class and per path tables, path disagreements, counterexamples, coverage of the
+audited tools and the check verdict. Pre-built before MG-769: the test drives the analysis on a simulated studio CLI
+with planted reports and dry-runs the real entry on a planted root with the slot binaries at a reduced per-tool budget
+(never of record).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I` (scripts/experiments only)
+**Primary Dependencies**: run_experiment.py Context (`ctx.studio`, `ctx.exclude`, `ctx.seeds`); stats.py `wilson`;
+`studio toolsafety audit` (R6-113 census), `studio toolsafety fuzz` (MG-698)
+**Storage**: results/E-35/ (result.md, per-class.json, counterexamples.json, coverage.json, deviations.md)
+**Testing**: `research.r6_e35` (tests/r6/e35/test_e35.py, registered in tests/r6/experiments.cmake)
+**Target Platform**: Windows x64
+**Project Type**: experiment analysis
+**Performance Goals**: registered run: one fuzz call (98 tool schemas x 2 paths x 200 inputs, in process); the dry
+run uses a reduced per-tool budget and finishes in seconds
+**Constraints**: no src/ change; offline; no process/socket module in the analysis
+**Scale/Scope**: about 150 lines of analysis, 180 lines of test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: PASS (no product change). Offline, 0 USD, no provider: PASS. Python only in scripts/experiments and
+  tests: PASS.
+- No fabricated evidence: PASS (dry runs never of record; run of record open until MG-769; method notes for the
+  oracle language, typed-error coverage and MG-199 baseline).
 
-[Gates determined based on constitution file]
+## Registered analysis (copied unchanged from E35, entry sha256 `225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54`)
+
+- **Primary metric**: False-accept rate: share of oracle-invalid inputs whose handler executes, overall, Wilson 95%
+  upper bound.
+- **Secondary metrics**: False-reject rate on oracle-valid inputs; per mutant class rates; typed-error coverage;
+  crashes and timeouts; path disagreements (MCP vs tool loop); shrunk minimal counterexamples; MG-199 baseline rates.
+- **Analysis plan**: Wilson intervals over the generator sample; per-class and per-path tables; no hypothesis test.
+  Weight by_construction: a verification of the product's validator, reported as a check, never counted as claim
+  support.
+- **Methods**: wilson_ci, rule_of_three. **Fallback**: descriptive.
+- **Support predicate**: check passes when false accepts == 0, crashes == 0 and no extra field is silently dropped
+  (by_construction; never moves a claim).
+- **Stopping rule**: Fixed generation budget; no early stop.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded;
+  every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+
+Cited from the entry (not restated): design, units (every audited tool x 200 inputs x 2 paths, seed 20261203), seeds
+and pinning, falsifier, Back-to-the-paper fields.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e35/analysis.py     registered analysis (new); DEVIATIONS: oracle language, typed errors, MG-199
+scripts/experiments/README.md           E35 row
+tests/r6/e35/test_e35.py                research.r6_e35 (new)
+tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/repo_check/checks/no_python_tooling.cpp
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. `studio toolsafety audit`: census tool names (`result.tools[].name`); a failed call -> `not_estimable`.
+2. `studio toolsafety fuzz --tools all --per-tool PER_TOOL --seed <ctx.seeds[0]>` (PER_TOOL = 200): timeout ->
+   exclusion, `not_estimable`; exit 1 or abnormal termination (no envelope) -> exclusion and `contrary` (crash);
+   exit 2/5 or a report of another format -> `not_estimable`.
+3. Name matching: `norm(n) = n.split('#')[0].replace('_', '.')` on both sides; coverage row per audited tool with
+   `mcp`/`in_app` presence; a tool missing on either path -> incomplete census.
+4. Totals over tools x classes x paths: generated, oracle_valid, invalid = generated - oracle_valid, accepted,
+   false_pass, false_reject; Wilson 95% (stats.wilson) for false_pass/invalid and false_reject/oracle_valid; rule of
+   three 3/invalid at zero false passes; per class and per path the same, `no units` rows null.
+5. Path disagreements: matched tool and class present on both paths with equal generated and oracle_valid but
+   different accepted. Counterexamples: report `disagreements` (tool, path, class, oracle, accepted, input, shrunk).
+6. Verdict: crash or false_pass > 0 or extra_field false_pass > 0 -> `contrary` (named); incomplete -> `not_estimable`;
+   else `support`. Primary: estimate = false-accept rate, interval (Wilson 95%), upper bound, false passes, n invalid,
+   rule_of_three, mde "not_applicable: verification check (by_construction)". typed_errors and mg199_baseline
+   `not_estimable` with reasons.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- The entry names an "independent Python oracle"; the MG-698 oracle is C++ inside the studio build, written from the
+  schema keywords only and self-tested (method note).
+- Typed-error coverage and the MG-199 baseline are not reported by a studio command (`not_estimable`, method notes).
+- Tool names differ across paths (`song.notes` / `song_notes`, `#2` second schemas); matched by the normalisation rule.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
