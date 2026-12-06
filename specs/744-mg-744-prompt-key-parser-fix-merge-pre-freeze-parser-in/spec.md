@@ -1,131 +1,86 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Prompt key-parser fix merge (pre-freeze parser input)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-669-originality-screen` (group branch; lead rule 2026-12-05: about 5 related features per slot branch)
 
-**Created**: [DATE]
+**Created**: 2026-12-05
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-744 (R6-246), theme T31 (Recorded LLM plans); Spec Kit prompts docs/lab/round6/prompts.md#r6-246.
+Predecessors MG-644, MG-651, MG-652 (all pass).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The evidence build reads the stated key of every tuning prompt (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner builds the Round 6 evidence binaries (R6-230). The prompt compiler in that build must read the
+stated key of all 30 MG-286 tuning prompts (the MG-064 fix of branch fix/r5-prompt-key-parser, commit 4effd7d0), and
+the freeze must be able to prove it with a plain ancestry check, without a person merging anything.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: E-entries that compare prompts depend on the key being read; a missing fix silently weakens them.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the four named tests `core.prompt_key`, `cli.prompt_key_bare`, `cli.prompt_key_default`,
+`cli.prompt_key_flat` pass on the branch, and `git merge-base --is-ancestor 4effd7d0 HEAD` succeeds.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the feature branch, **When** the ancestry of 4effd7d0 is checked, **Then** 4effd7d0 is an ancestor.
+2. **Given** the prompt "Driving rock verse in E ...", **When** `midigenesis generate --prompt` runs, **Then** it prints
+   `prompt key: E major (stated "in E")` (a bare tonic is major).
+3. **Given** "... in B-flat minor ...", **When** it runs, **Then** it prints `prompt key: Bb minor (stated "in B-flat minor")`.
+4. **Given** a prompt with no key, **When** it runs, **Then** it prints the notice
+   `key not stated; using <key> (default of preset <preset>)` (never silent).
+5. **Given** the MG-286 comparative benchmark, **When** its tests run, **Then** they still pass unchanged (they stay
+   pinned to the Round 1 key grammar).
 
----
+### User Story 2 - The parser inputs are recorded for the freeze (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+R6-230 copies the decision for both prompt-parser branches from one record. The record names, for the key branch,
+`merged` with the merge commit, and for the tempo branch (fix/r5-prompt-tempo-parser) either `merged` with its merge
+commit or `excluded` with the commit checked, so the freeze never waits for a person.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the record exists, parses, and every commit it names exists and is an ancestor of the branch
+(for `merged`).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the record, **When** it is read, **Then** `prompt_key_parser_fix` is `merged` with the commit that merged
+   4effd7d0 into main, and that commit is an ancestor of the branch.
+2. **Given** the record, **When** it is read, **Then** `prompt_tempo_parser_fix` states `merged` or `excluded` with the
+   commit checked and a one-line reason.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The branch was already merged into main before this feature started: no new merge commit is made; the record names
+  the existing merge commit (a second merge of an ancestor is a no-op).
+- A later change to the key grammar after the freeze needs a new freeze (R6-230 rule), not an edit of this record.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: 4effd7d0 MUST be an ancestor of the feature branch (and so of the freeze commit once merged).
+- **FR-002**: The four named tests MUST pass; the existing prompt and benchmark suites (prefixes `core.prompt_`,
+  `cli.prompt_`, the MG-286 benchmark tests) MUST stay green and unchanged.
+- **FR-003**: docs/lab/engineering/rounds/round6/parser-inputs.json MUST record both branches: name, tip commit
+  checked, decision (`merged` | `excluded`), merge commit (for `merged`) and reason.
+- **FR-004**: The record MUST state facts that `git merge-base --is-ancestor` can confirm; no decision is left open.
+- **FR-005**: Offline only, zero outbound connections, 0 USD; mg_core stays Qt-free.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Parser-inputs record** (`midigenesis.r6.parser_inputs/1`): prompt_key_parser_fix, prompt_tempo_parser_fix, each
+  {branch, commit_checked, decision, merge_commit?, reason}.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: `ctest --preset windows-msvc-release -R "^(core\.prompt_key|cli\.prompt_key_bare|cli\.prompt_key_default|cli\.prompt_key_flat)"` lists 4 tests and all pass.
+- **SC-002**: 2 of 2 parser branches have a recorded decision whose commits are confirmed by ancestry checks.
+- **SC-003**: 0 changes to the MG-286 benchmark tests or their pinned grammar.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Facts found at the start (2026-12-05): 4effd7d0 is already an ancestor of main through merge commit 1fe09d72
+  (2026-12-03, "prompt compiler reads stated keys and tempi"), which also merged the tempo branch with its
+  implementation 68d69280 after the red phase e0ccb5c0. The prompt text assumed the tempo branch held only the red
+  phase; the record therefore states the facts found (see Clarifications).
