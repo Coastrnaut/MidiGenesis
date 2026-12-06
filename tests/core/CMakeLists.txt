@@ -386,6 +386,16 @@ mg_apply_flags(r6_development_detector_check)
 add_test(NAME core.r6_development_detector COMMAND mg_core_tests r6_development_detector_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
 set_tests_properties(core.r6_development_detector PROPERTIES PASS_REGULAR_EXPRESSION "r6_development_detector_check: OK")
+# MG-687 (R6-019): Qt-free all-voices motif search (hand-built inner and bass voices, every inner_voice planting of the
+# MG-675 golden set, negative controls, top1 equal to MG-680 on every planting) and all-voices fingerprints (top mode
+# equal to the pre-feature rule on 24 songs, all mode superset, batch diversity on the same fingerprints). Every preset.
+foreach(_r6 IN ITEMS inner_voice_motif all_voices_fingerprint)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
 # MG-674 (R6-017): brief-constraint re-check gate (a revision that breaks a satisfied brief field is refused naming it;
 # the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
 # default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.
@@ -438,6 +448,59 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-691 (R6-069): `studio export` (byte identity with the studio export of a revision, export manifest) and `studio
+# album ...` (album store, palette and order results, album export) in process on an in-memory persistent host (Qt-free,
+# every preset; sources and README in tests/cli/studio/album_export).
+mg_test_program(mg_core_tests r6_studio_album_export_check cli/studio/album_export/studio_album_export_check.cpp)
+target_link_libraries(r6_studio_album_export_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_album_export_check)
+add_test(NAME core.r6_studio_export_manifest COMMAND mg_core_tests r6_studio_album_export_check export
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_export_manifest")
+add_test(NAME core.r6_studio_album COMMAND mg_core_tests r6_studio_album_export_check album
+         "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album")
+set_tests_properties(core.r6_studio_export_manifest core.r6_studio_album PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK" TIMEOUT 600)
+# MG-676 (R6-023): data-only renders of portable archives (an SMF and a JSON note list per branch head, read from the
+# archive file without the project database, checked by an independent SMF reader) and the committed cross-version
+# fixture archive tests/fixtures/r6/archive. Full builds run the program with the SQLite project store (real exports
+# with renders on and off, import, re-render of the archived snapshot); core-only builds run the Qt-free one. Sources
+# and README in tests/core/r6_archive.
+set(_mg_r6_archive_fixture "${MG_FIXTURE_DIR}/r6/archive")
+if(TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests r6_archive_sqlite_check core/r6_archive/r6_archive_sqlite_check.cpp)
+    target_link_libraries(r6_archive_sqlite_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(r6_archive_sqlite_check)
+    add_test(NAME core.r6_archive_data_only COMMAND mg_qt_tests r6_archive_sqlite_check data_only
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
+    add_test(NAME core.r6_archive_cross_version COMMAND mg_qt_tests r6_archive_sqlite_check cross_version
+             "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+    set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+else()
+    mg_test_program(mg_core_tests r6_archive_check core/r6_archive/r6_archive_check.cpp)
+    target_link_libraries(r6_archive_check PRIVATE mg_core)
+    mg_apply_flags(r6_archive_check)
+    add_test(NAME core.r6_archive_data_only COMMAND mg_core_tests r6_archive_check data_only
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
+    add_test(NAME core.r6_archive_cross_version COMMAND mg_core_tests r6_archive_check cross_version
+             "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+endif()
+set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_archive_check: OK" TIMEOUT 600)
+# MG-727 (R6-171): MGL version corpus and migration registry (Qt-free program, mg_core only; every preset). The frozen
+# corpus, its recorded outcomes and the grammar revision records live in tests/r6/mgl/versions (contract
+# docs/mgl/grammar/versioning.md); `r6_mgl_versions record <dir>` rewrites the recorded outcomes (never run by a test).
+set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions")
+mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
+target_link_libraries(r6_mgl_versions PRIVATE mg_core)
+mg_apply_flags(r6_mgl_versions)
+add_test(NAME core.r6_mgl_version_corpus COMMAND mg_core_tests r6_mgl_versions corpus "${_mg_r6_mgl_versions}"
+         "${PROJECT_SOURCE_DIR}/docs/mgl/grammar/versioning.md")
+set_tests_properties(core.r6_mgl_version_corpus PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_version_corpus: OK" TIMEOUT 600)
+add_test(NAME core.r6_mgl_migration_registry COMMAND mg_core_tests r6_mgl_versions registry "${_mg_r6_mgl_versions}"
+         "${PROJECT_SOURCE_DIR}/docs/mgl/grammar/versioning.md")
+set_tests_properties(core.r6_mgl_migration_registry PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_migration_registry: OK"
+                     TIMEOUT 600)
 # MG-690 (R6-068): studio branch, revision and history commands on in-memory workspaces: equality with the studio's own
 # merge, promotion and restore paths on deterministic fixture copies, explicit promotion, base revision, conflict report,
 # refusals that write nothing (Qt-free; every preset incl. core-only).

@@ -118,7 +118,7 @@ void TestComposerSession::staleApprovalAndUndo() {
     QVERIFY(status == orch::ProposalStatus::Restaged || status == orch::ProposalStatus::Withdrawn);
     // a panel approval adds exactly one undo step
     const int again = firstRow(p, orch::ProposalStatus::Restaged);
-    if (again < 0) QSKIP("no re-staged change to approve on this fixture");
+    QVERIFY2(again >= 0, "fixture staged no change");
     const auto before = mg::toJson(doc.comp()).dump();
     QVERIFY(p.approveRow(again));
     WAIT_IDLE(p);
