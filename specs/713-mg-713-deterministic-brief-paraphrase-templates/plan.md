@@ -52,3 +52,9 @@ tests/r6/metamorphic/briefs/manifest.json
   listed in the README under scope forms without a typology class (every template must carry a typology tag; lead
   decision, reversible). Numeral spelling is tagged synonym substitution (a numeral and its spelled form denote the same
   number); filler insertion is tagged function word variation, as the scope pairs them.
+- Measured (generator version 1): 240 paraphrases; template uses fw_filler 87, syn_metre 65, syn_tempo_unit 53,
+  syn_bar_numerals 52, fw_key_of 47, fw_tempo_of 47, syn_tempo_words 45, voice_passive 19, syn_lex_melody 17,
+  syn_key_spelling 13, vn_length 13, syn_lex_hip_hop 11, syn_lex_piece 6, syn_lex_gentle 4, syn_lex_relaxed 3,
+  syn_lex_calm 2, syn_lex_song 1. All four used classes occur. The class list is transcribed from the paper; research
+  may verify the names against the published table (a rename changes no template).
+- Lexicon fix during implement: relaxed -> laid-back instead of easygoing (kept the article "a" grammatical).
