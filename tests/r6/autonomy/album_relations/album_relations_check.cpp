@@ -187,7 +187,8 @@ MG_TEST_MAIN_ARGS(album_relations_check, int argc, char** argv) {
         EXPECT(aj.ok(), "album fixture parses");
         if (aj.ok()) {
             auto al = album::albumFromJson(aj.value());
-            EXPECT(al.ok() && al->relations && al->relations->pairs.size() == 2, "album JSON carries its relations");
+            EXPECT(al.ok() && al->relations && al->relations->pairs.size() == 2,
+                   "album JSON carries its relations" + (al.ok() ? std::string() : ": " + al.error().code + " " + al.error().message));
             if (al.ok()) {
                 EXPECT(album::validateAlbum(al.value()).ok(), "album with relations validates");
                 auto back = album::albumFromJson(album::albumToJson(al.value()));
@@ -229,7 +230,9 @@ MG_TEST_MAIN_ARGS(album_relations_check, int argc, char** argv) {
         if (a.songs.size() >= 3) {
             auto in = a.inputs();
             in[1].score = nullptr;
-            auto r = relationsReport(album::defaultRelationPlan(3), "default", in);
+            auto twoMissing = in;
+            twoMissing[2].score = nullptr;
+            auto r = relationsReport(album::defaultRelationPlan(3), "default", twoMissing);
             EXPECT(r.ok() && r->outcome == "not_applicable", "two of three tracks without music: not_applicable");
             Composition extra = a.songs[2];
             in.push_back({"d", &extra});

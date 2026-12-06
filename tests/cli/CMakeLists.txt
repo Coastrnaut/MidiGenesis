@@ -295,6 +295,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-759 (R6-100): `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
+# a stored plan, a one-track album). The script fails with FATAL_ERROR on any failed check (exit code is the verdict).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_album_relations
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DPLANS=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations/albums"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_relations"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations/cli_relations.cmake")
+    set_tests_properties(cli.r6_album_relations PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-669 (R6-008): `studio screen` on both studio hosts (golden report, hit/clear/threshold, negative cases, no legacy
 # alias).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 66
+Catalog version: mg.studio.catalog/1 minor 67
 
-Commands: 66. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 67. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3416,6 +3416,126 @@ Output schema (`result`):
     "manifest",
     "engine_version",
     "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio album relations
+
+song-to-song key, tempo and seam relations of the album (keys from the notes; outcome pass|fail|measured|not_applicable; guards, not quality)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `fail`, `measured`, `not_applicable`
+
+Examples:
+
+- `studio album relations --project {project} --json` -> exit 7: without an album there are no song-to-song relations to report
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_revision": {
+      "description": "an earlier album revision token",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "plan": {
+      "description": "mg.album.relations/1 JSON file (default: the album's stored relations, else all free)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "key_evidence": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "measured",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "pairs": {
+      "items": {
+        "required": [
+          "pair",
+          "tracks",
+          "key",
+          "tempo"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "plan_source": {
+      "enum": [
+        "file",
+        "album",
+        "default"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.album.relations_report/1"
+      ],
+      "type": "string"
+    },
+    "seams": {
+      "items": {
+        "required": [
+          "pair",
+          "tracks",
+          "windows",
+          "metrics",
+          "cadence_subtype"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "window_bars": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "plan_source",
+    "outcome",
+    "window_bars",
+    "key_evidence",
+    "pairs",
+    "seams",
+    "album",
+    "note"
   ],
   "type": "object"
 }
