@@ -150,6 +150,7 @@ void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
+void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

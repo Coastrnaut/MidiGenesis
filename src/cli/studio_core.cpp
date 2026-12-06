@@ -91,6 +91,9 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.host.no_persistent_store", kExitRefused},
         {"studio.replay.start", kExitRefused},  // MG-697: the song does not start where the transcript started
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
+        {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
+        {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
+        {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -108,8 +111,10 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
-            code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli")
+            code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
+            code == "studio.song.exists")
             return kExitRefused;
+        if (code == "studio.song.plan") return kExitValidation;  // MG-696
         if (startsWith(code, "studio.usage.")) return kExitUsage;
         if (startsWith(code, "studio.io.")) return kExitIo;
         if (startsWith(code, "studio.parse.")) return kExitParse;
@@ -270,7 +275,8 @@ namespace {
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree",  // MG-690: promote; MG-686: replace; MG-730: all; MG-685: i-agree
-                                      "atomic", "continue-on-error"};  // MG-697: studio run
+                                      "atomic", "continue-on-error",  // MG-697: studio run
+                                      "approve", "resume", "abandon-uncertain"};  // MG-696: song create
 
 struct Parsed {
     std::vector<std::string> words;
@@ -517,6 +523,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("atomic")) params["atomic"] = true;
             if (p.has("continue-on-error")) params["continue_on_error"] = true;
+            if (p.has("fallback")) params["fallback"] = p.get("fallback");  // MG-696: song create
+            if (p.has("plan-out")) params["plan_out"] = p.get("plan-out");
+            if (p.has("approve")) params["approve"] = true;
+            if (p.has("resume")) params["resume"] = true;
+            if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
         }
