@@ -134,8 +134,8 @@ MG_TEST_MAIN_ARGS(r6_critique_consistency_check, int argc, char** argv) {
                 if (s.kind == analysis::SliceKind::Bar && s.startBar == 5) return &s;
             return nullptr;
         };
-        const auto* sa = la.ok() ? barSlice(*la) : nullptr;
-        const auto* sb = lb.ok() ? barSlice(*lb) : nullptr;
+        const auto* sa = la.ok() ? barSlice(la.value()) : nullptr;
+        const auto* sb = lb.ok() ? barSlice(lb.value()) : nullptr;
         CHECK(sa && sb && !sa->unknown && !sb->unknown && la->typicalBar && lb->typicalBar);
         if (sa && sb && la->typicalBar && lb->typicalBar) {
             const bool fa = std::abs(sa->value - *la->typicalBar) >= 0.15, fb = std::abs(sb->value - *lb->typicalBar) >= 0.15;

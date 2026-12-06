@@ -155,3 +155,10 @@ set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e51 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e51/test_e51.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600)
+
+# MG-803 (R6-163): E47 critique counterfactual fault recall (scripts/experiments/e47/analysis.py) on a simulated studio
+# CLI (perfect, chance-level and blind critics, a blind class, RT-C05-1, changed mapping, missing command) and a bounded
+# dry run of the real E47 entry on two songs; offline only, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e47 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e47/test_e47.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e47 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e47: OK" TIMEOUT 600)
