@@ -1,113 +1,84 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Per-table lineage records (PROV)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-795-820-provenance` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/796-mg-796-per-table-lineage-records-prov/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Three new commands of the MG-786 orchestrator: `python -I scripts/experiments/evidence.py lineage write BUNDLE --tables
+LIST [--out DIR]`, `lineage query ID [--lineage DIR]` and `lineage check BUNDLE [--lineage DIR]`. `write` reads only the
+bundle (MG-791) and the table list and writes one PROV-JSON record per table and inline number; `check` validates the
+PROV-JSON structure, walks every chain for completeness and compares every recorded hash with the bundle. Pre-built
+before MG-769: tests on a committed synthetic run folder only.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 (`python -I`, standard library only: json, zipfile, hashlib)
+**Primary Dependencies**: scripts/experiments/evidence.py (MG-791 bundle layout: `content/`, `environment/raw/`)
+**Storage**: records in `lineage/` of the run folder (default) or `--out DIR`; the release (MG-826) copies them to
+docs/lab/engineering/rounds/round6/evidence-release/lineage/
+**Testing**: CTest, three Python governance tests in tests/r6/paper/lineage/ on a committed synthetic run folder with
+two entries (tests/r6/paper/lineage/fixtures/run/) and a synthetic table list (fixtures/tables.json)
+**Target Platform**: native Windows x64
+**Project Type**: research tooling in a desktop application repository
+**Performance Goals**: each named test under 120 s
+**Constraints**: offline, 0 USD, R6-061 exit classes only (0, 2, 3, 5), deterministic bytes, no timestamp or absolute
+path in a record, docs/lab/paper/ never written, mg_core untouched
+**Scale/Scope**: one script extended (about 250 lines), three tests, one fixture folder, one golden file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: Python is the owner's experiment-pipeline exception. PASS
+- II Local-first, offline, deterministic: no socket; sorted keys, fixed relation ids. PASS
+- III Safe optional integrations: not touched. PASS
+- V Test-first: the three named tests are written and seen failing before the commands exist. PASS
+- VI Honest quality: an incomplete chain or a differing hash is always `lineage_broken`, named per table. PASS
+- VII Provenance: this feature is provenance; no credentials; MIT unchanged. PASS
+- Round 6: no new exit code; verdicts in `outcome`; docs/lab/paper/ read-only. PASS
 
-[Gates determined based on constitution file]
+## Design
 
-## Project Structure
+See [contracts/lineage.md](contracts/lineage.md) and [data-model.md](data-model.md).
 
-### Documentation (this feature)
+1. Table list (`midigenesis.r6.table_list.v1`): `tables` (id, results: bundle-relative result paths) and `numbers`
+   (id `E-NN/<field>`, result, field). MG-821 writes the real list.
+2. For each entry `E-NN` a table uses, read from the bundle: `content/E-NN/result.json` (sha256 of the canonical
+   bytes), `content/E-NN/manifest.json` (sha256; entry_sha256, fixture_manifest_sha256, fixture_set_sha256, seeds,
+   configurations.*.clis.*.version_json), `environment/raw/E-NN/manifest.json` (binary_sha256_informational; content copy
+   when no raw copy exists) and the `kind: call` records of `attempts.jsonl` (raw copy preferred) as command lines
+   `[program, *args]`.
+3. Record (PROV-JSON): prefix `r6` = `urn:midigenesis:r6:`; entities `r6:table/<id>` (or number), `r6:result/E-NN`,
+   `r6:manifest/E-NN`, `r6:entry/ENN`, `r6:fixture/E-NN`, `r6:exe/<config>/<program>`, `r6:seeds/E-NN`; activities
+   `r6:render/<id>` and `r6:run/E-NN` (attribute `r6:commands`); relations `wasGeneratedBy` (table by render, result and
+   manifest by run), `used` (render used each result; run used entry, fixture, executables, seeds), `wasDerivedFrom`
+   (table from each result, result from entry), with ids `_:g1..`, `_:u1..`, `_:d1..` in construction order. Every
+   entity carries `prov:type` (`r6:Table`, `r6:Number`, `r6:Result`, `r6:RunManifest`, `r6:Entry`, `r6:FixtureSet`,
+   `r6:Executable`, `r6:Seeds`), activities `r6:Render` and `r6:Run`. The binary hash is stored under the key
+   `binary_sha256_informational` (the MG-791 volatile key), so it never enters a later bundle's content part.
+4. `check`: (a) structure: only PROV-JSON sections, every relation endpoint defined; (b) completeness walk from the
+   table: render, at least one result, each result generated by a run that used an entry, a fixture set, at least one
+   executable and the seeds and has at least one command line; (c) hashes: every `r6:sha256`, entry, fixture and binary
+   value equals the bundle's current value; a missing bundle file is named (`missing E-NN/manifest.json`).
+5. `query ID`: the record's chain in walk order as JSON (`{"id", "chain": [{"id", "type", ...}]}`).
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+## Files
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+- scripts/experiments/evidence.py (`lineage write|query|check`), scripts/experiments/README.md
+- tests/r6/paper/lineage/: lineage_common.py, test_lineage_chain.py, test_lineage_check.py,
+  test_lineage_prov_schema.py, golden-lineage.json, fixtures/run/ (synthetic run folder, two entries), fixtures/tables.json
+- tests/r6/experiments.cmake (registration), tests/r6/end_user_paths/honesty-reasons.json, .gitattributes
+  (fixtures/run byte-exact), tests/fixtures/pins-manifest.json (pins regenerated)
+- Evidence: `.autonomy/evidence/MG-796/` (test command, exit code, log sha256, revision)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Assumptions
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+- Reversible lead decision: commands of evidence.py instead of a new lineage.py (owner 2026-12-05 few-files rule).
+- Reversible lead decision: the table list is a small JSON file that MG-821 will write; until then a synthetic list.
+- Reversible lead decision: the command lines come from the runner's `attempts.jsonl` call records (program and args),
+  the executables from the run manifest's `configurations.*.clis` block.
+- Reversible lead decision: number records use the file name `<entry>__<field>.prov.json` (no `/` in file names).
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Known issues
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Pass needs the frozen-build run after MG-769 (divergence note in spec.md).
