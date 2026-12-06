@@ -26,6 +26,16 @@ struct Measured {
     IterationMeasure measure;
 };
 
+// MG-674: the instrument's verdict per brief field on one song (brief targets as the plan, the song as realised plan).
+bool stated(const analysis::AdherenceTargets& b, const std::string& field) {
+    if (field == "tempo") return b.tempo.has_value();
+    if (field == "metre") return b.metre.has_value();
+    if (field == "key") return b.key.has_value();
+    if (field == "length") return b.lengthBars.has_value();
+    if (field == "sections") return b.sections.has_value();
+    return false;
+}
+
 std::string fmt(double v) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "%.4f", v);
@@ -74,6 +84,67 @@ std::optional<std::string> validateIterationOptions(const IterationOptions& o) {
     if (o.revision.maxFindings < 1 || o.revision.maxFindings > kMaxRevisionFindings) return "revision.maxFindings must be 1..16";
     if (!std::isfinite(o.critic.flagThreshold) || o.critic.flagThreshold <= 0 || o.critic.flagThreshold > 1) return "critic.flagThreshold must be in (0, 1]";
     return std::nullopt;
+}
+
+std::string RecheckResult::message() const {
+    std::string list;
+    for (const auto& f : broken) list += (list.empty() ? "" : ", ") + f;
+    return "the revision breaks satisfied brief constraint(s): " + list + "; nothing was committed";
+}
+
+Json RecheckResult::toJson() const {
+    Json j = Json::object();
+    Json fs = Json::array();
+    for (const auto& f : fields) {
+        Json o = Json::object();
+        o["field"] = f.field;
+        o["status"] = f.status;
+        o["requested"] = f.requested;
+        o["before"] = f.before;
+        o["after"] = f.after;
+        fs.push(o);
+    }
+    j["fields"] = fs;
+    Json b = Json::array();
+    for (const auto& f : broken) b.push(Json(f));
+    j["broken"] = b;
+    j["refused"] = refused();
+    return j;
+}
+
+Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after) {
+    auto b = analysis::scoreVsTargets(brief, before);
+    if (!b.ok()) return b.error();
+    auto a = analysis::scoreVsTargets(brief, after);
+    if (!a.ok()) return a.error();
+    const Json& sb = b.value();
+    const Json& sa = a.value();
+    RecheckResult out;
+    for (const char* field : {"tempo", "metre", "key", "length", "sections"}) {
+        BriefFieldStatus s;
+        s.field = field;
+        const Json& fb = sb[std::string_view(field)];
+        const Json& fa = sa[std::string_view(field)];
+        s.requested = fb["requested"].isString() ? fb["requested"].asString() : "";
+        s.before = fb["actual"].isString() ? fb["actual"].asString() : "";
+        s.after = fa["actual"].isString() ? fa["actual"].asString() : "";
+        if (!stated(brief, field) || !fb["pass"].isBool() || !fa["pass"].isBool()) {
+            s.status = "not_stated";
+        } else {
+            const bool was = fb["pass"].asBool(), is = fa["pass"].asBool();
+            s.status = was ? (is ? "kept" : "broken") : (is ? "fixed" : "unsatisfied_before");
+        }
+        if (s.status == "broken") out.broken.push_back(s.field);
+        out.fields.push_back(std::move(s));
+    }
+    return out;
+}
+
+Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after) {
+    auto r = recheckBriefConstraints(brief, before, after);
+    if (!r.ok()) return r.error();
+    if (r.value().refused()) return Error{kRecheckBrokenCode, r.value().message()};
+    return okStatus();
 }
 
 IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions& o, const std::atomic<bool>* cancel) {
@@ -181,10 +252,23 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
         } else {
             Measured after = measure(next);
             round.after = after.measure;
+            std::string broken;  // MG-674: the re-check gate runs before a round can be accepted
+            if (o.brief) {
+                auto rc = recheckBriefConstraints(*o.brief, current.score, next.score);
+                if (rc.ok()) {
+                    round.recheck = rc.value().toJson();
+                    for (const auto& f : rc.value().broken) broken += (broken.empty() ? "" : ", ") + f;
+                } else {
+                    broken = "re-check failed (" + rc.error().code + ")";
+                }
+            }
             const double drop = cur.measure.load - after.measure.load;
             const std::string loads = "finding load " + fmt(cur.measure.load) + " -> " + fmt(after.measure.load) + ", findings " +
                                       std::to_string(cur.measure.findings) + " -> " + std::to_string(after.measure.findings);
-            if (after.report.error.empty() && after.measure.load <= cur.measure.load - o.margin && after.measure.findings <= cur.measure.findings) {
+            if (!broken.empty()) {
+                round.reason = "rejected, rolled back: recheck: breaks " + broken;
+                ++stagnant;
+            } else if (after.report.error.empty() && after.measure.load <= cur.measure.load - o.margin && after.measure.findings <= cur.measure.findings) {
                 round.accepted = true;
                 round.reason = "accepted: " + loads + " (drop " + fmt(drop) + " >= margin " + fmt(o.margin) + ")";
                 current = std::move(next);
@@ -277,6 +361,7 @@ Json iterationResultToJson(const IterationResult& r) {
         o["transaction"] = mgl::transactionToJson(x.transaction);
         o["accepted"] = x.accepted;
         o["reason"] = x.reason;
+        if (!x.recheck.isNull()) o["recheck"] = x.recheck;
         rounds.push(o);
     }
     j["rounds"] = rounds;

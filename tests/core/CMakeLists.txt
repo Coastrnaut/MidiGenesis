@@ -291,6 +291,16 @@ mg_apply_flags(r6_cadence_realised_check)
 add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
 set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")
 
+# MG-719 (R6-151): the published mg.bench.v1 report schema and the committed smoke report (schema plus the rules in
+# tests/r6/bench/bench_rules.h); doctored copies must fail. Deterministic, no timings measured.
+mg_test_program(mg_core_tests r6_bench_report_schema_check ${PROJECT_SOURCE_DIR}/tests/r6/bench/bench_report_schema_check.cpp)
+target_link_libraries(r6_bench_report_schema_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(r6_bench_report_schema_check)
+add_test(NAME governance.r6_bench_report_schema COMMAND mg_core_tests r6_bench_report_schema_check
+         ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+         ${PROJECT_SOURCE_DIR}/tests/r6/bench/smoke-report.json)
+set_tests_properties(governance.r6_bench_report_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_report_schema_check: OK" TIMEOUT 300)
+
 # MG-675 (R6-018): planted-transform suite: 7 transforms x 4 levels on the 24 frozen R6-004 songs with frozen seeds,
 # byte-identical reruns, labels that match the planted notes, the verifier, refusals, locks and the committed golden
 # planted set tests/r6/transforms/labels (Qt-free; every preset incl. core-only).
@@ -318,6 +328,43 @@ mg_apply_flags(r6_development_detector_check)
 add_test(NAME core.r6_development_detector COMMAND mg_core_tests r6_development_detector_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
 set_tests_properties(core.r6_development_detector PROPERTIES PASS_REGULAR_EXPRESSION "r6_development_detector_check: OK")
+# MG-674 (R6-017): brief-constraint re-check gate (a revision that breaks a satisfied brief field is refused naming it;
+# the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
+# default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.
+foreach(_mg674 IN ITEMS recheck_gate plan_brief_conflict plan_brief_scripted_approval)
+    mg_test_program(mg_core_tests r6_${_mg674}_check ${PROJECT_SOURCE_DIR}/tests/r6/recheck/${_mg674}_check.cpp)
+    target_link_libraries(r6_${_mg674}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg674}_check)
+    add_test(NAME core.r6_${_mg674} COMMAND mg_core_tests r6_${_mg674}_check)
+    set_tests_properties(core.r6_${_mg674} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg674}_check: OK")
+endforeach()
+# MG-755 (R6-248): the metricCatalog() comment in analysis.h states the catalogue size (one number, read by the test and
+# compared with metricCatalog().size()) and names the metric registry; self-checked on doctored comments (every preset).
+mg_test_program(mg_core_tests r6_metric_catalog_comment_check ${PROJECT_SOURCE_DIR}/tests/r6/claims_code/metric_catalog_comment_check.cpp)
+target_link_libraries(r6_metric_catalog_comment_check PRIVATE mg_core)
+mg_apply_flags(r6_metric_catalog_comment_check)
+add_test(NAME core.r6_metric_catalog_comment COMMAND mg_core_tests r6_metric_catalog_comment_check
+         "${PROJECT_SOURCE_DIR}/include/midigenesis/analysis/analysis.h")
+set_tests_properties(core.r6_metric_catalog_comment PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_catalog_comment_check: OK")
+# MG-678 (R6-045): cap hits per call class (plus the dde52f17 retry regression), the multi-call plan precheck against the
+# role's share and the requested-form completion check. Mock providers and a fake clock; every preset incl. core-only.
+foreach(_mg678 IN ITEMS cap_hits plan_budget_precheck requested_form)
+    mg_test_program(mg_core_tests r6_${_mg678}_check ${PROJECT_SOURCE_DIR}/tests/r6/budget/${_mg678}_check.cpp)
+    target_link_libraries(r6_${_mg678}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg678}_check)
+    add_test(NAME core.r6_${_mg678} COMMAND mg_core_tests r6_${_mg678}_check)
+    set_tests_properties(core.r6_${_mg678} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg678}_check: OK")
+endforeach()
+# MG-726 (R6-167): grammar-based sentence generator and fuzz harness over the MG-724 table (coverage at k = 50, labelled
+# invalid mutation classes, determinism, planted parse fault). Generated text only; every preset incl. core-only.
+foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_fuzz_planted)
+    string(REPLACE "mgl_" "" _mg726_src "${_mg726}")
+    mg_test_program(mg_core_tests r6_${_mg726}_check ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fuzz/${_mg726_src}_check.cpp)
+    target_link_libraries(r6_${_mg726}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_mg726}_check)
+    add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
+    set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
+endforeach()
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
