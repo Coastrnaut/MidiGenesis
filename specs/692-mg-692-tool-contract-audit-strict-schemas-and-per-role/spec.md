@@ -65,7 +65,7 @@ If any reachable tool has an input schema that is not closed at every object lev
 1. **Given** an audit input with one injected tool whose nested object is open, **When** the audit runs, **Then** `pass` is false and a finding with code `tool.open_schema` names that tool and the JSON path of the open object.
 2. **Given** an injected tool with an unbounded string property, **When** the audit runs, **Then** a finding `tool.unbounded` names the tool and path.
 3. **Given** an injected tool whose `required` names a missing property, **When** the audit runs, **Then** a finding `tool.required_missing` names the tool.
-4. **Given** the CLI on a product build, **When** the audit finds any problem, **Then** the command exits 5 with error code `studio.toolsafety.audit_failed`, and the error message lists the finding count and the first findings (code, tool, role, path).
+4. **Given** the CLI on a product build, **When** the audit finds any problem, **Then** the command exits 5 with error code `studio.toolsafety.audit_failed`, and the error message lists the finding count and the first ten findings (code, tool, role, path).
 
 ---
 
@@ -91,6 +91,7 @@ A governance test compares the census produced by the build with the committed g
 - Numeric properties without both minimum and maximum are counted in `unbounded_numbers` for information and do not fail the audit (the registry rules require bounds on strings and arrays only).
 - `--dry-run` has no effect beyond the envelope flag: the command writes nothing in either case.
 - The command needs no song project; `--project` is accepted and ignored for consistency with the studio family.
+- Without `--json` the command prints one summary line: tool count (registry and song), role count, finding count and pass or fail.
 
 ## Requirements *(mandatory)*
 
@@ -131,3 +132,4 @@ A governance test compares the census produced by the build with the committed g
 - The golden census lives beside its tests; its update command is the test runner's `--write` mode, as for the command catalog page.
 - Exit 5 is the studio table's validation-failed code (kExitValidation, MG-662).
 - Dependencies: MG-644, MG-662, MG-651, MG-652 (all pass).
+- Evidence: `.autonomy/evidence/MG-692/` keeps the log of the three named tests, the full Release ctest log, the census produced by the build and their sha256 with the tested revision.
