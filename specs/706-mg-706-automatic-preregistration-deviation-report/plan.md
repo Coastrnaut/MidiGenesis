@@ -132,4 +132,12 @@ tests/governance/CMakeLists.txt         # two add_test lines
 
 ## Known issues
 
-(filled by /speckit-analyze)
+/speckit-analyze 2026-12-05: 0 critical, 0 high; coverage FR-001..012 and SC-001..004 100%.
+
+- U1 (medium, accepted): X3 applies to every entry. A census or check that declares `none` and still calls a logged
+  method is flagged, because a method it did not declare is a deviation. Descriptive helpers are not logged.
+- U2 (low, accepted): declared arms with no `achieved` block give D1 for every arm (spec Assumptions, the conservative
+  reading). Analyses that declare arms must report them.
+- I1 (low, lead decision): the R6-126 prompt lists stats.py as the file; the checker is in the runner (Placement above).
+- C1 (low, accepted): only an unreadable folder (manifest.json missing or not JSON) exits 3. Other missing or malformed
+  files are named in the section and give no finding.
