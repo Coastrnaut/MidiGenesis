@@ -1,0 +1,6 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-144: predecessor MG-999 unknown
+ERROR MG-144: predecessors ['MG-999'] differ from plan ['MG-143']
+2 violation(s)

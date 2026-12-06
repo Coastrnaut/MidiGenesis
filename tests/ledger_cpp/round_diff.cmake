@@ -1,33 +1,29 @@
-# Differential harness for the Round 6 bootstrap and amendment commands (MG-840, R6-264; CTest
-# governance.round6_bootstrap). Every case runs its steps with `python -I scripts/round6_bootstrap.py ...` (or
-# `ledger.py amend-round6` through tests/ledger_cpp/fixed_now.py) and with `mg_ledger round ...` / `mg_ledger
-# amend-round6` on separate scratch copies of the proposal, id map, round6-plan.md, autocreator.md and ledger, and
-# compares the exit codes, stdout (the side folder written as @SIDE@, CRLF and LF equal) and every file under the two
-# side folders byte for byte (SHA-256; the file lists must be equal too). The inputs are the repository files and
+# Harness for the Round 6 bootstrap and amendment commands of mg_ledger (MG-840, R6-264; CTest
+# governance.round6_bootstrap): `mg_ledger round ...` and `mg_ledger amend-round6` run on scratch copies of the
+# proposal, id map, round6-plan.md, autocreator.md and ledger, and each case checks the exit codes and a key line of
+# stdout. Until MG-870 it also ran scripts/round6_bootstrap.py and the ledger tool on separate copies and compared
+# stdout and every written file byte for byte (last all-equal run: the MG-870 parity record in
+# specs/870-mg-870-retire-ledger-py-and-feature-evidence-py/parity.md); MG-870 retired that side with the ledger tool
+# (round6_bootstrap.py runs it), and MG-873 retires round6_bootstrap.py. The inputs are the repository files and
 # historical versions read with `git show` (the id map and plans before the cpptools and before the rp178 amendment,
 # the proposal before the cpptools R6 ids, the ledger before Round 6 and before the cpptools amendment, the latter with
-# its plan-derived identity fields following the current ledger, see _mg_identity_follows_current). Without
-# -DPYTHON only mg_ledger runs and the expected exit codes and key lines are checked. Covers what the former
-# tests/scripts/test_round6_bootstrap.py checked: mg_order mapping and batches, R6-order refusal, bad mg_order and
-# counts, plan grammar refusals, plan-section, dry-run (validates, repository untouched), amendment mode (frozen ids
-# kept, amended ids fixed, deferred predecessors, later-predecessor and gap refusals, second-apply refusal, apply on
-# pre-amendment copies). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# its plan-derived identity fields following the current ledger, see _mg_identity_follows_current). Covers what the
+# former tests/scripts/test_round6_bootstrap.py checked: mg_order mapping and batches, R6-order refusal, bad mg_order
+# and counts, plan grammar refusals, plan-section, dry-run (validates, repository untouched), amendment mode (frozen
+# ids kept, amended ids fixed, deferred predecessors, later-predecessor and gap refusals, second-apply refusal, apply
+# on pre-amendment copies). cmake -P; CMake only (portable rule, owner 2026-12-04).
 # Re-render robustness (chore/plan-render-robust-checks, 2026-12-05): no case compares a committed plan or ledger with
-# a fresh render; the byte comparisons are between the two tools on identical inputs. The historical inputs follow the
-# current ledger's source_revision and plan-derived identity (a fixture record missing from the current ledger is
-# fatal), and amend_apply_rerendered_pre_cpptools shows a whitespace-only re-render of the plans amends like the original.
+# a fresh render; each case checks exit codes and key lines. The historical inputs follow the current ledger's
+# source_revision and plan-derived identity (a fixture record missing from the current ledger is fatal), and
+# amend_apply_rerendered_pre_cpptools shows a whitespace-only re-render of the plans amends like the original.
 #
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>] [-DREPORT=<markdown file>]
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DREPORT=<markdown file>]
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
         message(FATAL_ERROR "round_diff.cmake: -D${_v}= is required")
     endif()
 endforeach()
-set(_have_py OFF)
-if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT "${PYTHON}" MATCHES "NOTFOUND$")
-    set(_have_py ON)
-endif()
 set(FIXED_NOW "2026-12-04T12:00:00+00:00")
 file(REMOVE_RECURSE "${SCRATCH}")
 set(IN "${SCRATCH}/inputs")
@@ -63,7 +59,7 @@ function(_mg_before text path out_var)
     set(${out_var} "${parent}" PARENT_SCOPE)
 endfunction()
 
-# the platform newline form (ledger.py writes the ledger with it; mg_ledger keeps the input's form)
+# the platform newline form (the retired Python tool wrote the ledger with it; mg_ledger keeps the input's form)
 function(_mg_native src dest)
     file(READ "${src}" t)
     string(REPLACE "\r\n" "\n" t "${t}")
@@ -320,35 +316,16 @@ set(_rows "")
 set(_failures "")
 set(_ncases 0)
 
-function(_mg_lines text out)
-    string(REPLACE "\r\n" "\n" text "${text}")
-    string(REPLACE ";" "<semicolon>" text "${text}")
-    string(REPLACE "[" "<lb>" text "${text}")
-    string(REPLACE "]" "<rb>" text "${text}")
-    string(REGEX REPLACE "\n$" "" text "${text}")
-    string(REPLACE "\n" ";" text "${text}")
-    set(${out} "${text}" PARENT_SCOPE)
-endfunction()
-
-# top-level "updated_utc" of a ledger text (the time ledger.py's save() writes) replaced by a placeholder
-function(_mg_normalized file out)
-    file(READ "${file}" t)
-    string(REGEX REPLACE "\n  \"updated_utc\": \"[^\"]*\"" "\n  \"updated_utc\": \"@NOW@\"" t "${t}")
-    set(${out} "${t}" PARENT_SCOPE)
-endfunction()
-
 # _mg_case(NAME n TOOL bootstrap|ledger STEPS step... EXITS exit... [EXPECT text] [SETUP src=dst...] [ENV k=v...]
 #          [NORMALIZE file...])
-# A step is the Python command line after the script (words joined with ^); @SIDE@ is the side folder, @IN@ the input
-# folder. SETUP copies inputs into each side folder first. EXPECT must appear in the last step's stdout.
+# A step is the command line after the tool name in the retired script's form (words joined with ^; mapped to
+# `mg_ledger round bootstrap|amend ...` or, for TOOL ledger, `mg_ledger ...`); @SIDE@ is the side folder, @IN@ the
+# input folder. NORMALIZE is kept for the case list (it named files compared with updated_utc normalized). SETUP copies inputs into each side folder first. EXPECT must appear in the last step's stdout.
 function(_mg_case)
     cmake_parse_arguments(C "" "NAME;TOOL;EXPECT" "STEPS;EXITS;SETUP;ENV;NORMALIZE" ${ARGN})
     math(EXPR n "${_ncases} + 1")
     set(_ncases ${n} PARENT_SCOPE)
     set(sides cpp)
-    if(_have_py)
-        set(sides py cpp)
-    endif()
     set(problems "")
     foreach(side IN LISTS sides)
         set(dir "${SCRATCH}/${C_NAME}/${side}")
@@ -373,22 +350,14 @@ function(_mg_case)
             string(REPLACE "@SIDE@" "${dir}" step "${step}")
             string(REPLACE "@IN@" "${IN}" step "${step}")
             string(REPLACE "^" ";" args "${step}")
-            if(side STREQUAL "py")
-                if(C_TOOL STREQUAL "ledger")
-                    set(cmd "${PYTHON}" -I "${REPO}/tests/ledger_cpp/fixed_now.py" "${REPO}/scripts/ledger.py" ${args})
-                else()
-                    set(cmd "${PYTHON}" -I "${REPO}/scripts/round6_bootstrap.py" ${args})
-                endif()
+            list(GET args 0 w)
+            list(REMOVE_AT args 0)
+            if(C_TOOL STREQUAL "ledger")
+                set(cmd "${MG_LEDGER}" --root "${REPO}" "${w}" ${args})
+            elseif(w MATCHES "^amend-(.*)$")
+                set(cmd "${MG_LEDGER}" --root "${REPO}" round amend "${CMAKE_MATCH_1}" ${args})
             else()
-                list(GET args 0 w)
-                list(REMOVE_AT args 0)
-                if(C_TOOL STREQUAL "ledger")
-                    set(cmd "${MG_LEDGER}" --root "${REPO}" "${w}" ${args})
-                elseif(w MATCHES "^amend-(.*)$")
-                    set(cmd "${MG_LEDGER}" --root "${REPO}" round amend "${CMAKE_MATCH_1}" ${args})
-                else()
-                    set(cmd "${MG_LEDGER}" --root "${REPO}" round bootstrap "${w}" ${args})
-                endif()
+                set(cmd "${MG_LEDGER}" --root "${REPO}" round bootstrap "${w}" ${args})
             endif()
             execute_process(COMMAND "${CMAKE_COMMAND}" -E env ${envs} ${cmd} WORKING_DIRECTORY "${REPO}"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 600)
@@ -416,83 +385,9 @@ function(_mg_case)
             endif()
         endif()
     endforeach()
-    set(files "-")
-    if(_have_py)
-        list(LENGTH C_STEPS ns)
-        math(EXPR last "${ns} - 1")
-        foreach(k RANGE ${last})
-            _mg_lines("${py_out_${k}}" a)
-            _mg_lines("${cpp_out_${k}}" b)
-            if(NOT a STREQUAL b)
-                list(LENGTH a na)
-                list(LENGTH b nb)
-                set(i 0)
-                while(i LESS na OR i LESS nb)
-                    set(x "<missing>")
-                    set(y "<missing>")
-                    if(i LESS na)
-                        list(GET a ${i} x)
-                    endif()
-                    if(i LESS nb)
-                        list(GET b ${i} y)
-                    endif()
-                    if(NOT x STREQUAL y)
-                        math(EXPR ln "${i} + 1")
-                        list(APPEND problems "step ${k} stdout differs at line ${ln}: py=${x} cpp=${y}")
-                        break()
-                    endif()
-                    math(EXPR i "${i} + 1")
-                endwhile()
-            endif()
-        endforeach()
-        file(GLOB_RECURSE fa RELATIVE "${SCRATCH}/${C_NAME}/py" "${SCRATCH}/${C_NAME}/py/*")
-        file(GLOB_RECURSE fb RELATIVE "${SCRATCH}/${C_NAME}/cpp" "${SCRATCH}/${C_NAME}/cpp/*")
-        list(SORT fa)
-        list(SORT fb)
-        if(NOT fa STREQUAL fb)
-            list(APPEND problems "written file lists differ: py=[${fa}] cpp=[${fb}]")
-        endif()
-        set(cmp "")
-        foreach(f IN LISTS fa)
-            if(NOT EXISTS "${SCRATCH}/${C_NAME}/cpp/${f}")
-                continue()
-            endif()
-            list(FIND C_NORMALIZE "${f}" norm)
-            if(norm EQUAL -1)
-                file(SHA256 "${SCRATCH}/${C_NAME}/py/${f}" ha)
-                file(SHA256 "${SCRATCH}/${C_NAME}/cpp/${f}" hb)
-                set(same OFF)
-                if(ha STREQUAL hb)
-                    set(same ON)
-                endif()
-            else()
-                _mg_normalized("${SCRATCH}/${C_NAME}/py/${f}" ta)
-                _mg_normalized("${SCRATCH}/${C_NAME}/cpp/${f}" tb)
-                set(same OFF)
-                if(ta STREQUAL tb)
-                    set(same ON)
-                endif()
-                set(f "${f} (updated_utc normalized)")
-            endif()
-            if(NOT same)
-                list(APPEND problems "file ${f} differs")
-            endif()
-            list(APPEND cmp "${f}")
-        endforeach()
-        list(JOIN cmp ", " files)
-        if(NOT py_rcs STREQUAL cpp_rcs)
-            list(APPEND problems "exit codes py=${py_rcs} cpp=${cpp_rcs}")
-        endif()
-    endif()
     list(JOIN C_EXITS "," want_txt)
     list(JOIN cpp_rcs "," cpp_txt)
-    set(py_txt "-")
-    if(_have_py)
-        list(JOIN py_rcs "," py_txt)
-        set(verdict SAME)
-    else()
-        set(verdict CHECKED)
-    endif()
+    set(verdict CHECKED)
     if(problems)
         set(verdict DIFF)
         list(JOIN problems "; " p)
@@ -501,8 +396,7 @@ function(_mg_case)
     else()
         message(STATUS "CASE ${C_NAME}: ${verdict} (exit ${cpp_txt})")
     endif()
-    string(REPLACE "|" "\\|" files "${files}")
-    set(_rows "${_rows}| ${C_NAME} | ${want_txt} | ${cpp_txt} | ${py_txt} | ${verdict} | ${files} |\n" PARENT_SCOPE)
+    set(_rows "${_rows}| ${C_NAME} | ${want_txt} | ${cpp_txt} | ${verdict} |\n" PARENT_SCOPE)
 endfunction()
 
 set(P "--proposal^@SIDE@/proposal.json")
@@ -567,7 +461,7 @@ _mg_case(NAME amend_apply_pre_rp178_pending_refused TOOL bootstrap SETUP ${REAL}
 _mg_case(NAME amend_apply_out_of_order_refused TOOL bootstrap SETUP ${REAL} ${PRE_RP}
     STEPS "${APPLY}^--amendment^cpptools" EXITS 1 EXPECT "amendment rp178 is not applied; amendments apply in order")
 _mg_case(NAME amend_apply_unknown_refused TOOL bootstrap SETUP ${PRE_CPP} STEPS "${APPLY}^--amendment=nope" EXITS 1
-    EXPECT "amendment nope is not declared in round6_bootstrap.AMENDMENTS (rp178, cpptools)")
+    EXPECT "amendment nope is not declared in round6_bootstrap.AMENDMENTS (rp178, cpptools")
 _mg_case(NAME amend_map_later_predecessor_refused TOOL bootstrap SETUP "proposal-laterpred.json=proposal.json"
     "id-map-current.json=id-map.json" STEPS "amend-map^${PI}" EXITS 1
     EXPECT "R6-253 (MG-829): predecessor R6-254 (MG-830) is not an existing or earlier amended MG id")
@@ -581,7 +475,7 @@ _mg_case(NAME amend_dry_run_current_refused TOOL bootstrap SETUP "ledger-current
     STEPS "amend-dry-run^--ledger^@SIDE@/ledger.json^--workdir^@SIDE@/wd^--amendment^cpptools" EXITS 1
     EXPECT "Round 6 amendment cpptools already applied")
 
-# --- ledger.py amend-round6 (fixed clock, ledger copies in the platform newline form)
+# --- mg_ledger amend-round6 (fixed clock, ledger copies in the platform newline form)
 set(LENV "MG_LEDGER_PATH=@SIDE@/ledger.json")
 _mg_case(NAME amend_round6_apply TOOL ledger SETUP "ledger-pre-cpptools.json=ledger.json" ENV ${LENV}
     STEPS "amend-round6" EXITS 0 EXPECT "amended round 6: ")
@@ -606,16 +500,11 @@ _mg_case(NAME amend_round6_write_manifest_default_refused TOOL ledger SETUP "led
 
 list(LENGTH _failures _nf)
 if(DEFINED REPORT AND NOT REPORT STREQUAL "")
-    file(WRITE "${REPORT}" "## round_diff.cmake: round6_bootstrap.py / ledger.py amend-round6 vs mg_ledger\n\n"
-        "| Case | Expected exit(s) | mg_ledger exit(s) | Python exit(s) | Verdict | Files compared |\n"
-        "|---|---|---|---|---|---|\n${_rows}\n")
+    file(WRITE "${REPORT}" "## round_diff.cmake: mg_ledger round and amend-round6 cases\n\n"
+        "| Case | Expected exit(s) | mg_ledger exit(s) | Verdict |\n|---|---|---|---|\n${_rows}\n")
 endif()
-message(STATUS "round_diff.cmake: ${_ncases} case(s)\n| Case | Expected exit(s) | mg_ledger exit(s) | Python exit(s) | Verdict | Files compared |\n${_rows}")
+message(STATUS "round_diff.cmake: ${_ncases} case(s)\n| Case | Expected exit(s) | mg_ledger exit(s) | Verdict |\n${_rows}")
 if(NOT _nf EQUAL 0)
     message(FATAL_ERROR "round_diff.cmake: ${_nf} case(s) differ: ${_failures}")
 endif()
-if(_have_py)
-    message(STATUS "round_diff.cmake: all cases SAME")
-else()
-    message(STATUS "round_diff.cmake: all cases CHECKED (no Python: mg_ledger exit codes and key lines only)")
-endif()
+message(STATUS "round_diff.cmake: all cases CHECKED (mg_ledger exit codes and key lines)")

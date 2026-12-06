@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR feature IDs must be exactly MG-001..MG-610 in order
+1 violation(s)

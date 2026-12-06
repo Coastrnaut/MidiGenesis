@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-002: evidence hash mismatch for @CASE@/present.log
+1 violation(s)

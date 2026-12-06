@@ -1,0 +1,16 @@
+exit 1
+ledger unchanged
+--- stdout
+NO-REVISION MG-828 specs/828-mg-828-start-screen-connection-explain-local-detection (pass without source_revision or spec_path)
+NO-REVISION MG-829 specs/829-mg-829-locks-by-track-identity-not-track-name (gated revision 0000000000 not found)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/checklists/build.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/checklists/requirements.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/contracts/cli.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/data-model.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/plan.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/quickstart.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/research.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/spec.md (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/started.json (added after gated revision e452217092)
+FROZEN-DRIFT MG-836 specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and/tasks.md (added after gated revision e452217092)
+ledger lint: FAIL (12 finding(s))

@@ -414,6 +414,7 @@ struct Scope {
     vector<string> appliedNames;
     vector<Am> amendments;
     vector<string> amended, errors;
+    std::set<string> engineering;  // MG ids of engineering amendments: ledger records without an R6 plan entry
     long long newAll = NEW, totalAll = TOTAL;
 };
 
@@ -429,6 +430,8 @@ Scope scope(const Value& idMap, const Value& proposal) {
         m.date = a.date;
         m.provenance = a.provenance;
         for (const auto& [r6, id] : a.pairs) m.ids.push_back(id);
+        m.ids.insert(m.ids.end(), a.mgOnly.begin(), a.mgOnly.end());  // MG-870: engineering amendment MG ids
+        s.engineering.insert(a.mgOnly.begin(), a.mgOnly.end());
         m.pairs = a.pairs;
         m.baseCount = base;
         m.manifest = string(ROUND6_DIR) + "/ledger-amend-" + a.name + ".json";
@@ -437,7 +440,7 @@ Scope scope(const Value& idMap, const Value& proposal) {
         s.amendments.push_back(m);
     }
     for (const auto& a : s.amendments) s.amended.insert(s.amended.end(), a.ids.begin(), a.ids.end());
-    s.newAll = NEW + static_cast<long long>(s.amended.size());
+    s.newAll = NEW + static_cast<long long>(s.amended.size() - s.engineering.size());
     s.totalAll = TOTAL + static_cast<long long>(s.amended.size());
     return s;
 }
@@ -617,7 +620,8 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
             }
     }
     for (const auto* e : r6)
-        if (!ownIds.count(e->id) && FIRST <= num(e->id) && num(e->id) <= S.totalAll)
+        if (!ownIds.count(e->id) && FIRST <= num(e->id) && num(e->id) <= S.totalAll &&
+            !S.engineering.count(e->id))
             r.problems.push_back(e->id + " plan: not in " + ROUND6_PLAN);
     if (static_cast<long long>(ownIds.size()) != S.newAll)
         r.problems.push_back(string(ROUND6_PLAN) + ": " + std::to_string(ownIds.size()) + " entries, expected " +
@@ -643,7 +647,7 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
             r.info.push_back("plan section: " + std::to_string(rr.entries) +
                              " entries equal a fresh render of the proposal in structure (ids and order, titles, "
                              "phases, predecessors, spec slugs, research ids; frozen id map, " +
-                             std::to_string(S.amended.size()) + " amended; " + std::to_string(phaseOrder.size()) +
+                             std::to_string(S.amended.size() - S.engineering.size()) + " amended; " + std::to_string(phaseOrder.size()) +
                              " phases)");
         }
     }
@@ -825,7 +829,7 @@ Notes auditIdMap(const Inputs& x, Report& r, const Scope& S) {
                              sha + "); the preregistration freeze reference does not match");
     if (r.problems.size() == before)
         r.info.push_back("id map: " + std::to_string(r6s.size()) + " R6 ids <-> " + std::to_string(mgs.size()) + " MG ids (" +
-                         std::to_string(NEW) + " frozen, " + std::to_string(S.amended.size()) +
+                         std::to_string(NEW) + " frozen, " + std::to_string(S.amended.size() - S.engineering.size()) +
                          " amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 " +
                          sha.substr(0, 12));
     Notes notes;
@@ -1108,7 +1112,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
     if (!block || block->isNull()) {
         if (checkIds(ids, 1, HIST, "ledger (pre-extend)", r))
             r.info.push_back("state: pre-extend (643 records MG-001..MG-643; MG-644..MG-827 planned, appended by the lead "
-                             "with `python scripts/ledger.py extend --round 6`, then " + span(S.amended) +
+                             "with `mg_ledger extend --round 6`, then " + span(S.amended) +
                              " with `amend-round6`)");
         return "pre-extend";
     }
@@ -1139,7 +1143,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
         const string got = mgledger::pySliceTo(str(amendsV), 200);
         if (!amendsV.isArray() || entries.empty())
             r.problems.push_back("round6_amendments: " + span(present) +
-                                 " present but no amendment is recorded (`ledger.py amend-round6`), got " + got);
+                                 " present but no amendment is recorded (`mg_ledger amend-round6`), got " + got);
         vector<Value> names;
         for (const auto& e : entries) names.push_back(e.isObject() ? get(e, "name") : Value{});
         bool same = names.size() <= ams.size();
@@ -1148,7 +1152,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
             vector<string> all;
             for (const auto& a : ams) all.push_back(a.name);
             r.problems.push_back("round6_amendments: expected the amendments " + repr(strList(all)) +
-                                 " in order (`ledger.py amend-round6`), got " + got);
+                                 " in order (`mg_ledger amend-round6`), got " + got);
         } else {
             for (size_t i = 0; i < names.size(); ++i) done.push_back(&ams[i]);
             for (size_t i = 0; i < done.size(); ++i) {
@@ -1177,11 +1181,11 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
                              ")" +
                              (planned.empty() ? string()
                                               : "; " + span(planned) +
-                                                    " planned, appended by the lead with `python scripts/ledger.py amend-round6`"));
+                                                    " planned, appended by the lead with `mg_ledger amend-round6`"));
         }
     } else if (checkIds(ids, 1, TOTAL, "ledger (round6 declared)", r)) {
         r.info.push_back("state: extended (827 records MG-001..MG-827; " + span(S.amended) +
-                         " planned, appended by the lead with `python scripts/ledger.py amend-round6`)");
+                         " planned, appended by the lead with `mg_ledger amend-round6`)");
     }
     std::map<string, Value> cur;
     for (const auto& f : feats) cur.emplace(str(get(f, "id")), f);
@@ -1727,7 +1731,8 @@ void selfTest(Cases& c, const Context& ctx) {
     F.base.baseline.reset();
     F.base.rewriteBaseline.reset();
     const Scope S0 = scope(F.base.idMap, F.base.proposal);
-    const long long last = S0.totalAll, n6 = last - HIST, na = last - TOTAL;
+    // MG-870: r6n and na count R6-mapped ids only (an engineering amendment adds ledger records, not R6 ids)
+    const long long last = S0.totalAll, n6 = last - HIST, r6n = S0.newAll, na = S0.newAll - NEW;
     const string first6 = S0.amendments.empty() || S0.amendments[0].ids.empty() ? string() : S0.amendments[0].ids.front();
     string firstPass = "MG-001";  // the first historical record in state pass
     for (const auto& f : items(get(F.pre, "features")))
@@ -1811,7 +1816,7 @@ void selfTest(Cases& c, const Context& ctx) {
          },
          {"MG-620"}, {}},
         {"id_map_bijection_passes", [](Inputs&, const Fixture&) {}, {},
-         {"id map: " + std::to_string(n6) + " R6 ids <-> " + std::to_string(n6) + " MG ids (184 frozen, " +
+         {"id map: " + std::to_string(r6n) + " R6 ids <-> " + std::to_string(r6n) + " MG ids (184 frozen, " +
           std::to_string(na) + " amended)"}},
         {"id_map_duplicate_mg", [&](Inputs& x, const Fixture&) { idFeat(x, 5).set("mg", get(idFeat(x, 4), "mg")); },
          {"id map", str(get(F.base.idMap.find("features")->arr.at(4), "mg"))}, {}},
@@ -1925,7 +1930,7 @@ void selfTest(Cases& c, const Context& ctx) {
          },
          {"MG-827"}, {}},
         {"plan_render_uses_frozen_id_map_not_mg_order", [](Inputs&, const Fixture&) {}, {},
-         {std::to_string(n6) + " entries equal a fresh render of the proposal in structure",
+         {std::to_string(r6n) + " entries equal a fresh render of the proposal in structure",
           "frozen id map, " + std::to_string(na) + " amended;",
           "deferred:", "MG-769, MG-827"}},
         {"amended_passes", amended, {},

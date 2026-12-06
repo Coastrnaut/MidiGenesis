@@ -63,6 +63,7 @@ struct R6Amend {
     std::vector<std::string> ids;
     long long baseCount = 0;
     std::string manifest, note;
+    bool engineering = false;  // MG-870: header "research": "none" (no R6 ids, no id-map feature entries)
     const std::string& first() const { return ids.front(); }
     const std::string& last() const { return ids.back(); }
 };
@@ -96,6 +97,7 @@ std::vector<R6Amend> round6AmendmentList(const fs::path& p) {
         if (const Value* d = h.find("date")) a.date = *d;
         if (const Value* pv = h.find("provenance")) a.provenance = *pv;
         a.ids = ids;
+        if (const Value* rs = h.find("research")) a.engineering = pyEq(*rs, Value::str("none"));
         a.baseCount = base;
         a.manifest = std::string(ROUND6_DIR) + "/ledger-amend-" + a.name + ".json";
         a.note = "R6 amendment " + a.name + ": " + pyStr(a.provenance);
@@ -239,8 +241,12 @@ std::pair<std::vector<Value>, std::vector<std::string>> amend6Records(const std:
     }
     if (!errs.empty()) return {{}, errs};
     RoundCfg cfg{6, 0, 0, 0, "", "", "", "", "", "", "", "", idMapStr, {}};
-    auto [notes, nerrs] = roundIdMapNotes(cfg, a.ids, P);
-    if (!nerrs.empty()) return {{}, nerrs};
+    std::map<std::string, std::vector<std::string>> notes;
+    if (!a.engineering) {  // MG-870: an engineering amendment has no id-map entries, only the amendment note
+        auto [n, nerrs] = roundIdMapNotes(cfg, a.ids, P);
+        if (!nerrs.empty()) return {{}, nerrs};
+        notes = std::move(n);
+    }
     std::vector<Value> records;
     for (const auto* e : entries) {
         Value r = buildPlanRecord(*e);
@@ -463,7 +469,7 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
                 continue;
             }
             if (canon(*cur) != canon(parse(*text))) {
-                lines.push_back("STALE " + manShown + " differs from the plan; run `ledger.py amend-round6 --amendment " +
+                lines.push_back("STALE " + manShown + " differs from the plan; run `mg_ledger amend-round6 --amendment " +
                                 am->name + " --write-manifest`");
                 rc = 1;
                 continue;
@@ -517,7 +523,7 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
     saveLedger(P.ledger, *out, L.crlf, nowIso());
     lines.push_back("amended round 6: " + n + " records appended pending (" + span + ", amendment " + am->name + "); " +
                     std::to_string(am->baseCount) + " prior records unchanged");
-    lines.push_back("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
+    lines.push_back("next: mg_ledger evidence; mg_ledger owner-review --write; "
                     "ctest --preset windows-msvc-release -R governance.round6_migration");
     return 0;
 }

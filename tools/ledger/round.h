@@ -30,6 +30,7 @@ std::pair<int, std::string> validateText(const Paths& paths);
 struct R6Amendment {
     std::string name, date, provenance;
     std::vector<std::pair<std::string, std::string>> pairs;  // R6 id -> MG id ("map")
+    std::vector<std::string> mgOnly;  // MG-870: the MG ids of an engineering amendment (no R6 ids, no pairs)
 };
 struct R6Scope {
     std::vector<std::string> appliedNames;  // applied_amendments(id_map) names, in order

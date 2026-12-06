@@ -1,0 +1,4 @@
+exit 0
+ledger changed: 155512 diff lines, sha256 b88b732de60d2a14a7e65498b4da590add56a4ba9b6de089b5e23304388fd168
+--- stdout
+recorded 6 checks for MG-838

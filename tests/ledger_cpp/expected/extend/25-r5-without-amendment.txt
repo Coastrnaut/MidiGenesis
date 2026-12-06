@@ -1,0 +1,6 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED prior ledger is not MG-001..MG-611 in order (610 records)
+REFUSED the ledger declares 610 records, expected 611 before Round 5
+extend refused (2 problem(s)); nothing written
