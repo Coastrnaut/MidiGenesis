@@ -33,11 +33,11 @@
 
 ## Phase 5: Polish and evidence
 
-- [ ] T013 Build agent-ninja-release (build token, below-normal, -j 8)
-- [ ] T014 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_development_detector)"` gives Total Tests: 1; run the named test and record its runtime (plan target under 60 s)
-- [ ] T015 Merge main, rebuild, run the full Release ctest (`--timeout 900`); the core-release build and tests are the lead gate's (B6)
-- [ ] T016 Write evidence (command, exit code, log sha256, revision) under .autonomy/evidence/MG-680/
-- [ ] T017 Confirm `grep -c "\- \[ \]" specs/680-mg-680-development-detector/checklists/*.md` prints 0 per file; final report (P9)
+- [X] T013 Build agent-ninja-release (build token, below-normal, -j 8)
+- [X] T014 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_development_detector)"` gives Total Tests: 1; run the named test and record its runtime (plan target under 60 s)
+- [X] T015 Merge main, rebuild, run the full Release ctest (`--timeout 900`); the core-release build and tests are the lead gate's (B6)
+- [X] T016 Write evidence (command, exit code, log sha256, revision) under .autonomy/evidence/MG-680/
+- [X] T017 Confirm `grep -c "\- \[ \]" specs/680-mg-680-development-detector/checklists/*.md` prints 0 per file; final report (P9)
 
 ## Dependencies
 
