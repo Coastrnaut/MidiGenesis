@@ -9,6 +9,7 @@
 #include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/version_diff.h"
 
 namespace mg::ws {
@@ -455,10 +456,25 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     return out;
 }
 
-Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label) {
+Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label, const MergeCommitOptions& options) {
     if (!staged.clean())
         return Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) + " conflict(s) must be resolved before merging"};
-    return person.merge(staged.proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id);
+    // MG-745: semantic findings hold the merge unless the caller approves them explicitly (never prompted).
+    const auto findings = semanticFindings(staged);
+    std::string scope = "merge";
+    if (!findings.empty()) {
+        std::string keys;
+        for (std::size_t i = 0; i < findings.size(); ++i) keys += (i ? ", " : "") + findings[i].key;
+        if (!options.acceptSemantic) {
+            std::string msg = std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): " + keys;
+            if (msg.size() > kMaxReasonBytes) msg.resize(kMaxReasonBytes);
+            return Error{"ws.merge.semantic", msg};
+        }
+        scope = "merge; accept_semantic=" + std::to_string(findings.size()) + ": " + keys;
+        if (scope.size() > kMaxScopeBytes) scope.resize(kMaxScopeBytes);
+    }
+    return person.merge(staged.proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id,
+                        std::move(scope));
 }
 
 }  // namespace mg::ws

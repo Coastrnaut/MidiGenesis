@@ -230,10 +230,11 @@ Result<Json> mergeOrPromote(Invocation& inv, bool promote) {
     } else {
         req.from = str(inv.params, "from");
         req.label = "Merge from " + req.from + " (studio cli)";
+        req.acceptSemantic = inv.params["accept_semantic"].asBool(false);  // MG-745: --accept-semantic
     }
     MergeActionOutcome act = runMergeAction(inv.service, req);
     if (act.error) {
-        if (act.report && !act.committed) inv.errorResult = *act.report;  // the conflict report (nothing was committed)
+        if (act.report && !act.committed) inv.errorResult = *act.report;  // the conflict or semantic report (nothing was committed)
         return Result<Json>(*act.error);
     }
     return *act.report;
@@ -442,6 +443,12 @@ const char* kMergeReportOutput = R"({"type": "object", "required": ["operation",
     "conflicts": {"type": "array", "items": {"type": "object", "required": ["kind", "identity", "reason"], "properties": {
         "kind": {"type": "string"}, "identity": {"type": "string"}, "reason": {"type": "string"}}}},
     "renumbered": {"type": "array", "items": {"type": "object", "properties": {"from": {"type": "integer"}, "to": {"type": "integer"}}}},
+    "semantic": {"type": "array", "items": {"type": "object", "required": ["kind", "rule", "key", "tick", "bar", "beat", "tracks", "track_names", "evidence"],
+        "properties": {"kind": {"type": "string", "enum": ["register_collision", "parallel_fifths", "parallel_octaves", "chord_fit_drop"]},
+        "rule": {"type": "string"}, "key": {"type": "string"}, "tick": {"type": "integer"}, "bar": {"type": "integer"}, "beat": {"type": "number"},
+        "tracks": {"type": "array", "items": {"type": "integer"}}, "track_names": {"type": "array", "items": {"type": "string"}},
+        "evidence": {"type": "object"}}}},
+    "accept_semantic": {"type": "boolean"},
     "candidate": {"type": "object", "properties": {"revision": {"type": "string"}, "hash": {"type": "string"}, "author": {"type": "string"}}},
     "result": {"type": "object", "required": ["revision", "token", "sequence", "envelope_hash", "score_hash"], "properties": {
         "revision": {"type": "string"}, "token": {"type": "string"}, "sequence": {"type": "integer"},
@@ -500,9 +507,14 @@ void addBranchCommands(Registry& r) {
                 "empty": {"type": "boolean"}, "counts": {"type": "object"}, "summary": {"type": "string"}}})",
              "read", {{{"studio", "branch", "diff", "--from", "main", "--to", "main", "--input", "{song}", "--json"}, 0, "identical versions give an empty diff"}}));
 
-    add(r, "branch merge", "merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed)",
+    add(r, "branch merge",
+        "merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; "
+        "musical clashes: exit 7 unless --accept-semantic)",
         true, {0, 1, 2, 3, 4, 5, 7}, cmdBranchMerge,
-        info(closed(branch + ", " + strProp("from", 256, kRefDesc), "\"from\""), kMergeReportOutput, "write",
+        info(closed(branch + ", " + strProp("from", 256, kRefDesc) +
+                        R"js(, "accept_semantic": {"type": "boolean", "description": "explicit approval of the merge's semantic findings (--accept-semantic)"})js",
+                    "\"from\""),
+             kMergeReportOutput, "write",
              {{{"studio", "branch", "merge", "--branch", "main", "--from", "main", "--input", "{song}", "--dry-run", "--json"}, 7,
                "a source already contained in the target is refused with ws.merge.nothing"}},
              "required"));

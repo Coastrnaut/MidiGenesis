@@ -8,6 +8,11 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/theory/cli/goldens/*.json",
+      "class": "input",
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
       "glob": "tests/r6/metamorphic/levels/*.json",
       "class": "determinism",
       "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
@@ -2834,6 +2839,24 @@
       "class": "input",
       "count": 1,
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-01.check.json",
+      "class": "input",
+      "count": 8,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-03.check.json",
+      "class": "input",
+      "count": 9,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-06.check.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/cd.pac_appoggiatura-chorale-k00min-0193.label.json",

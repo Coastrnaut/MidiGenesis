@@ -70,8 +70,9 @@ public:
     // MG-384: the person's merge commit of a prepared envelope (kind merge; `parents` are the additional parents, the
     // merged-in versions), prepared against `baseToken`, with a merge decision. `origin` is the branch the merge was
     // staged for (MG-382 guard). Errors: ws.bridge.branch, ws.bridge.token, ws.bridge.noop, ws.service.*.
+    // MG-745: `scope` is the revision record scope (default "merge"; bounded to kMaxScopeBytes).
     Result<CommitResult> merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents, std::string label,
-                               const std::optional<BranchId>& origin = std::nullopt);
+                               const std::optional<BranchId>& origin = std::nullopt, std::string scope = "merge");
     // MG-388: the person's acceptance of a staged candidate promotion: like merge (kind merge, the candidate version as
     // the additional parent) but recorded with a `promote` decision whose rationale names the candidate's content hash.
     Result<CommitResult> promote(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& candidate,

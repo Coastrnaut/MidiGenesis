@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 48
+Catalog version: mg.studio.catalog/1 minor 51
 
-Commands: 48. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 51. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -4327,7 +4327,7 @@ Output schema (`result`):
 
 ## studio branch merge
 
-merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed)
+merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -4344,6 +4344,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "accept_semantic": {
+      "description": "explicit approval of the merge's semantic findings (--accept-semantic)",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch name or id, default main",
       "maxLength": 256,
@@ -4369,6 +4373,9 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "accept_semantic": {
+      "type": "boolean"
+    },
     "ancestor_revision": {
       "type": "string"
     },
@@ -4461,6 +4468,64 @@ Output schema (`result`):
         "score_hash"
       ],
       "type": "object"
+    },
+    "semantic": {
+      "items": {
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "number"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "register_collision",
+              "parallel_fifths",
+              "parallel_octaves",
+              "chord_fit_drop"
+            ],
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "tick": {
+            "type": "integer"
+          },
+          "track_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tracks": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "rule",
+          "key",
+          "tick",
+          "bar",
+          "beat",
+          "tracks",
+          "track_names",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "taken": {
       "items": {
@@ -4561,6 +4626,9 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "accept_semantic": {
+      "type": "boolean"
+    },
     "ancestor_revision": {
       "type": "string"
     },
@@ -4653,6 +4721,64 @@ Output schema (`result`):
         "score_hash"
       ],
       "type": "object"
+    },
+    "semantic": {
+      "items": {
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "number"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "register_collision",
+              "parallel_fifths",
+              "parallel_octaves",
+              "chord_fit_drop"
+            ],
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "tick": {
+            "type": "integer"
+          },
+          "track_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tracks": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "rule",
+          "key",
+          "tick",
+          "bar",
+          "beat",
+          "tracks",
+          "track_names",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "taken": {
       "items": {
@@ -6546,6 +6672,300 @@ Output schema (`result`):
     "expected",
     "outcome",
     "mismatches"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory check
+
+theory checker reports for the song (--rules all|<id>,...; voice, metric, cadence)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `findings`, `clean`
+
+Examples:
+
+- `studio theory check --input {song} --rules all --json` -> exit 0: every theory checker's report for the song (voice, metric, cadence)
+- `studio theory check --input {song} --rules vl.parallel_fifths,cad.type --json` -> exit 0: only the parallel-fifths rule and the cadence checker
+- `studio theory check --input {song} --rules vl.no_such_rule --json` -> exit 2: an unknown rule id is refused with studio.usage.rules
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is checked (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "rules": {
+      "description": "all (default) or comma-separated rule ids: the eight vl.* ids, the six metric.voice.* ids, cad.type",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "families": {
+      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses; families with no selected rule are omitted",
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "findings",
+        "clean"
+      ],
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_check/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "rules",
+    "families",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory key
+
+key estimate with a chosen mode, profile and bass weight (MG-736 key module)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `defined`, `undefined`
+
+Examples:
+
+- `studio theory key --input {song} --mode notes_only --profile temperley --json` -> exit 0: the key estimated from the notes only with the Temperley profile
+- `studio theory key --input {song} --profile as --json` -> exit 2: the as profile is not verified (MG-876) and is refused with key.unknown_option
+- `studio theory key --input {song} --bass-weight 0 --json` -> exit 2: a bass weight that is not a number > 0 is refused with key.invalid_option
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "bass_weight": {
+      "description": "multiplier of bass-role notes, a number > 0 (default 2)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mode": {
+      "description": "shipped (default) | notes_only",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "profile": {
+      "description": "kk (default) | temperley (as is refused until MG-876)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "key": {
+      "description": "the key module's canonical result (MG-736)",
+      "type": "object"
+    },
+    "options": {
+      "description": "the options as given (mode, profile, bass_weight)",
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "defined",
+        "undefined"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_key/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "options",
+    "key",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory export-notes
+
+the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio theory export-notes --input {song} --passage-id p1 --json` -> exit 0: the song's plain note list (mg.theory.notes/1) for the reference checkers
+- `studio theory export-notes --input {song} --out {outdir}/notes.json --json` -> exit 0: also writes the note list to a file
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is exported (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "also write the note list (canonical JSON, final LF) to this file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --out file",
+      "type": "boolean"
+    },
+    "passage_id": {
+      "description": "passage id written to the note list (default: the song title)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "notes": {
+      "description": "mg.theory.notes/1 plus not_carried (fields the song does not carry, left empty or null); key is {tonic_pc, mode} or null",
+      "properties": {
+        "bars": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "chords": {
+          "items": {
+            "description": "tick, dur, roman, symbol, root_pc, pcs, bass_pc, seventh_pc",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "meter": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "not_carried": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "phrase_ends": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "ppq": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "schema": {
+          "enum": [
+            "mg.theory.notes/1"
+          ],
+          "type": "string"
+        },
+        "voices": {
+          "items": {
+            "description": "name, rank, profile, range, notes [{tick, dur, pitch}]",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema",
+        "passage_id",
+        "ppq",
+        "meter",
+        "bars",
+        "voices",
+        "chords",
+        "phrase_ends",
+        "not_carried"
+      ],
+      "type": "object"
+    },
+    "output": {
+      "description": "with --out: {format, bytes, sha256, written}",
+      "type": "object"
+    }
+  },
+  "required": [
+    "notes"
   ],
   "type": "object"
 }
