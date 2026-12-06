@@ -1,0 +1,12 @@
+{
+ "facts": [
+  {"id": "F-M1", "kind": "metric", "metric": "harmony.chord_tone_ratio", "value": 0.96},
+  {"id": "F-M2", "kind": "metric", "metric": "melody.range_usage", "value": 0.62},
+  {"id": "F-L1", "kind": "located", "metric": "song.hook_recurrence", "section": "VERSE_1", "value": 0.42},
+  {"id": "F-L2", "kind": "located", "metric": "song.hook_recurrence", "section": "CHORUS_1", "value": 0.75}
+ ],
+ "sections": [
+  {"id": "S-VERSE_1", "name": "VERSE_1", "start_bar": 1, "end_bar": 8},
+  {"id": "S-CHORUS_1", "name": "CHORUS_1", "start_bar": 9, "end_bar": 16}
+ ]
+}

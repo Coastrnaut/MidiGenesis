@@ -125,7 +125,13 @@
             "string",
             "null"
           ],
-          "pattern": "^[0-9a-f]{7,64}$"
+          "pattern": "^[0-9a-f]{7,64}(-dirty)?$"
+        },
+        "source_dirty": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "build_type": {
           "type": [

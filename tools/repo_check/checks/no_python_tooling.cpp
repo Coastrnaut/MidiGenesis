@@ -110,6 +110,8 @@ const std::vector<Entry>& realAllowlist() {
             // selfcheck/, bundle/), so the whole pipeline test folder is allowed.
             {"tests/r6/pipeline/", Kind::Permanent, "",
              "tests of the evidence pipeline in scripts/experiments/evidence.py (orchestrator, journal, self-check, bundle)"},
+            {"tests/r6/e47/", Kind::Permanent, "", "tests of the E47 analysis in scripts/experiments/"},
+            {"tests/r6/e48/", Kind::Permanent, "", "tests of the E48 analysis in scripts/experiments/"},
             {"tests/r6/e51/", Kind::Permanent, "", "tests of the E51 analysis in scripts/experiments/"},
             {"tests/r6/e64/", Kind::Permanent, "", "tests of the E64 analysis in scripts/experiments/"},
             {"tests/r6/e65/", Kind::Permanent, "", "tests of the E65 analysis in scripts/experiments/"},

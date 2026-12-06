@@ -162,6 +162,20 @@ showing the reference was wrong, and is made without reading the C++ checkers. T
 kept; E51 reports agreement with them as the pre-registered result and agreement with any later version as secondary
 (red-team M10).
 
+Entries:
+
+- **MG-887 (2026-12-06), reference version 3.** Deciding text, TD 9 step 4: "*Inner-voice exception*: no finding
+  when the voice is neither the highest nor the lowest in role order, the span starting at tc is I (i), and r.pitch =
+  n.pitch - 4 (scale degree 5)." With V8 item 3 ("step 4 (inner-voice exception) [is] unchanged"), step 4 tests r in
+  its TD 9 step 3 meaning (amendment A2, theory-definitions-v2-amendment-2.md, from the research recheck ea165f0f7).
+  Reference version 2 tested degree 5 only as a V8 item 1 target, which needs at most one non-chord tone between n and
+  the target, so it reported a finding on `hn.seventh_held_chord_tone-chorale-k00maj-0180` and `-k01min-0183` (an inner
+  voice leaves the leading tone for degree 5 inside V7 and strikes degree 5 again at tc over I (i)): wrong by the
+  quoted sentence. Change: `check_tendency_tones_v2` skips the finding when that r is n - 4 in an inner voice over I
+  (i); three selftest cases; the two labels relabelled with it (dev split only). Made without reading the C++ checkers
+  (the files opened are those of section 12.5 plus the amendment files and scripts/experiments/validity.py). Version
+  1 unchanged; reference version 2's frozen hashes stay in the history of this file (set f3856f79...).
+
 ## 10. Evidence at the freeze
 
 - `selftest`: the 31 rule worked-example passages (3a-11g, including the 3b contrary alternative), typed from the
@@ -216,7 +230,8 @@ contracts/reference-cli-v2.md). Written by the MG-875 feature agent (2026-12-06,
 | reference version | definitions | definitions sha256 | set hash | how to run |
 |---|---|---|---|---|
 | 1 (MG-728) | theory-definitions.md | c89e75d8...a9a8 | a317540b2e5f237cb521b49ad644ac4ca7cd8eaf6181f5d163743c4345172bf7 | `check NOTES.json` (default) or `--definitions 1` |
-| 2 (MG-875) | theory-definitions-v2.md | 202eeebd...4760 | the Frozen hashes block below | `check NOTES.json --definitions 2 [--performed]` |
+| 2 (MG-875) | theory-definitions-v2.md | 202eeebd...4760 | f3856f7994dd4bb383f5b8e620c68c24beac9097d8eedf37e3177cf3c76ce6ce | `check NOTES.json --definitions 2 [--performed]` (until MG-887) |
+| 3 (MG-887) | theory-definitions-v2.md with amendments A1 and A2 | 202eeebd...4760 | the Frozen hashes block below | `check NOTES.json --definitions 2 [--performed]` |
 
 The version 2 files also run version 1: on all 415 version 1 development note lists the `check` output (no options) is
 byte-identical before and after MG-875 (sha256 over the 415 output hashes 38d60bee...2975 both times). E51 names the
@@ -237,6 +252,7 @@ version it used; the version 1 agreement stays the pre-registered result (FR-011
 | R2-9 | (contract M7, B5) the scan refuses other experiments paths | clean-room scan | test_theory_reference.py `ESCAPE`, `scan_problems`, `frozen` | a `..` segment after the own folder escaped the allowance (lead brief 2026-12-06) |
 | R2-10 | fixture notes (section 8) | dev | `KNOWN_FIXTURE_NOTES` per version | MG-874 fixed the two version 1 notes in version 2 |
 | R2-11 | amendment A1 (theory-definitions-v2-amendment-1.md, MG-882): V6 reading and the V8 relabels of rows B1 and B2 | vl.voice_crossing, vl.unresolved_leading_tone, vl.unresolved_seventh (labels only) | test_theory_reference.py `KNOWN_LABEL_DEFECTS[2]` emptied | MG-882 relabelled the 21 pairs; reference version and theory_reference.py unchanged |
+| R3-1 | TD 9 step 4 "the span starting at tc is I (i), and r.pitch = n.pitch - 4" with V8 item 3; amendment A2 (theory-definitions-v2-amendment-2.md, MG-887) | vl.unresolved_leading_tone | theory_reference.py `check_tendency_tones_v2`; test_theory_reference.py three A2 cases | reference version 3 (section 9 entry MG-887); the two A2 labels relabelled with it |
 
 No version 1 rule was changed: every version 2 change is behind `version == 2`.
 
@@ -261,7 +277,9 @@ vl.parallel_octaves_unisons 135, vl.range 134, vl.spacing_upper 108, vl.unresolv
 vl.unresolved_seventh 109, vl.voice_crossing 131) and on all 158 not-applicable dicts; 21 (passage, rule) pairs
 excluded as known label defects (rows B1 and B2). After MG-882 (amendment A1 relabelled those 21 pairs): 0 excluded and
 0 mismatches on every rule (vl.unresolved_leading_tone 113 checks, vl.unresolved_seventh 110, vl.voice_crossing 137,
-the others as above). The 415 version 1 passages keep the section 7 counts (0 mismatches).
+the others as above). After MG-887 (amendment A2, reference version 3): 0 excluded and 0 mismatches on every rule;
+the two A2 passages now agree with no leading-tone finding. The 415 version 1 passages keep the section 7 counts (0
+mismatches).
 `dev` fails when an excluded pair agrees with its label again (stale entry).
 
 | row | passages | rule | reference (version 2) | label (MG-874) | deciding text | verdict |
@@ -286,11 +304,11 @@ refusing `..` escapes) passes on the version 2 files.
 
 ## Frozen hashes
 
-Reference version 2 (MG-875; version 1 was set a317540b..., section 12.1); the test file changed with MG-882 (row R2-11). `<sha256>  <path>` per file, then `set` =
+Reference version 3 (MG-887, row R3-1; version 2 was set f3856f79..., version 1 set a317540b..., section 12.1). `<sha256>  <path>` per file, then `set` =
 sha256 of the sorted `<path> <sha256>\n` lines.
 
 ```text
-5b7581bb5a8be9f444ee579003b4a0dc408c94d4522b46c7e14abb76610180a5  scripts/experiments/theory_reference/test_theory_reference.py
-a4cc2717f751af820d47f9a1c6384902ea0a3767daa386a55c28f29a678d6c29  scripts/experiments/theory_reference/theory_reference.py
-set f3856f7994dd4bb383f5b8e620c68c24beac9097d8eedf37e3177cf3c76ce6ce
+3c61e2b20ab803fe9a527a204e380b45888cde61d0d9e79e8a68d57a8d77f234  scripts/experiments/theory_reference/test_theory_reference.py
+283b40eea2a546328f1d2bdc806b319cd85a57ef238462bee3d2791f28462568  scripts/experiments/theory_reference/theory_reference.py
+set 689cf745cecdc83a12497f002e48b7eff3363566022a788d03c4638e23cc1d97
 ```

@@ -1,0 +1,6 @@
+{
+  "note": "MG-803 (E47): the fault-to-metric mapping frozen with the entry; never edited after data are seen. The file is the MG-748 mapping; the product refuses a changed mapping and the E47 analysis returns not_estimable when the product reports another sha256.",
+  "path": "tests/r6/critique/counterfactual/mapping.json",
+  "sha256": "fa00a4e39484b63074d96ecf38a8ffee705990789ac4f40747c15fe0a47ea247",
+  "fault_list_version": 1
+}

@@ -1,0 +1,96 @@
+# MG-888 governance.r6_operator_transcript_dirty: a build configured on a dirty tree stamps its source commit as
+# `<sha>-dirty`; the transcript header keeps that value and states the dirty state in `source_dirty` (true, false, or
+# null when the commit is unknown), and such a transcript verifies. The test plants the values itself, so it never
+# depends on whether the real working tree is clean or dirty. Planted cases: dirty, clean, unknown (null/null), a header
+# without `source_dirty` (recorded before MG-888), and a `<sha>-modified` commit (schema_invalid on source_commit).
+# `cmake -P` with -DPYTHON -DREPO -DBIN -DWORK; offline.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
+include("${CMAKE_CURRENT_LIST_DIR}/transcript_common.cmake")
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+mg_tr_session(base)
+set(D "${WORK}/sessions")
+mg_tr_verify(ok base verified - - "op verify --chain --schema of the recorded session" --chain --schema)
+mg_tr_lines(lines "${D}/base/transcript.jsonl")
+list(GET lines 0 h)
+
+# A fresh header: every program states source_dirty, consistent with its source_commit.
+string(JSON n_prog LENGTH "${h}" build)
+math(EXPR last "${n_prog} - 1")
+foreach(i RANGE ${last})
+    string(JSON p MEMBER "${h}" build ${i})
+    string(JSON ct TYPE "${h}" build ${p} source_commit)
+    string(JSON dt ERROR_VARIABLE derr TYPE "${h}" build ${p} source_dirty)
+    if(derr)
+        mg_op_fail("build ${p} has no source_dirty")
+        continue()
+    endif()
+    if(ct STREQUAL "NULL")
+        set(want NULL)
+    else()
+        string(JSON c GET "${h}" build ${p} source_commit)
+        if(c MATCHES "-dirty$")
+            set(want BOOLEAN:ON)
+        else()
+            set(want BOOLEAN:OFF)
+        endif()
+    endif()
+    if(dt STREQUAL "BOOLEAN")
+        string(JSON d GET "${h}" build ${p} source_dirty)
+        set(dt "BOOLEAN:${d}")
+    endif()
+    if(NOT dt STREQUAL want)
+        mg_op_fail("build ${p}: source_dirty ${dt} does not match source_commit (expected ${want})")
+    endif()
+endforeach()
+
+# The first program's "source_commit":...,"source_dirty":... fragment as recorded (keys are sorted, so the two are
+# adjacent).
+string(JSON p0 MEMBER "${h}" build 0)
+if(NOT h MATCHES "\"${p0}\":{[^}]*(\"source_commit\":(null|\"[0-9a-f]+(-dirty)?\"),\"source_dirty\":(null|true|false))")
+    mg_op_fail("the header of ${p0} has no adjacent source_commit and source_dirty to plant")
+endif()
+set(frag "${CMAKE_MATCH_1}")
+
+# plant(<name> <replacement fragment> <outcome> <reason> <field>): the header with the fragment replaced, chain re-linked
+# (every record rehashed and linked, chain-head rewritten), so only the schema can tell.
+function(plant name repl outcome reason want_field)
+    string(REPLACE "${frag}" "${repl}" h2 "${h}")
+    mg_tr_copy(base ${name})
+    set(l ${lines})
+    list(REMOVE_AT l 0)
+    list(INSERT l 0 "${h2}")
+    set(prev "0000000000000000000000000000000000000000000000000000000000000000")
+    set(out "")
+    foreach(r IN LISTS l)
+        string(JSON old GET "${r}" prev_sha256)
+        string(REPLACE "\"prev_sha256\":\"${old}\"" "\"prev_sha256\":\"${prev}\"" r "${r}")
+        mg_tr_rehash(r "${r}")
+        string(JSON prev GET "${r}" sha256)
+        list(APPEND out "${r}")
+    endforeach()
+    mg_tr_write("${D}/${name}" ${out})
+    file(WRITE "${D}/${name}/chain-head.txt" "${prev}")
+    if(outcome STREQUAL "verified")
+        mg_tr_verify(v ${name} verified - - "planted ${name}" --chain --schema)
+    else()
+        mg_tr_verify(v ${name} ${outcome} 1 ${reason} "planted ${name}" --chain --schema)
+        string(JSON field ERROR_VARIABLE ferr GET "${v_OUT}" result field)
+        if(NOT field STREQUAL "build.${p0}.${want_field}")
+            list(APPEND MG_OP_FAILURES "planted ${name}: field '${field}', expected build.${p0}.${want_field}")
+        endif()
+    endif()
+    set(MG_OP_FAILURES "${MG_OP_FAILURES}" PARENT_SCOPE)
+endfunction()
+
+set(sha "0123456789abcdef0123456789abcdef01234567")
+plant(dirty "\"source_commit\":\"${sha}-dirty\",\"source_dirty\":true" verified - -)
+plant(clean "\"source_commit\":\"${sha}\",\"source_dirty\":false" verified - -)
+plant(unknown "\"source_commit\":null,\"source_dirty\":null" verified - -)
+plant(before_mg888 "\"source_commit\":\"${sha}\"" verified - -)
+plant(modified "\"source_commit\":\"${sha}-modified\",\"source_dirty\":true" schema_invalid op.schema.pattern source_commit)
+plant(dirty_type "\"source_commit\":\"${sha}-dirty\",\"source_dirty\":\"yes\"" schema_invalid op.schema.type source_dirty)
+
+list(LENGTH lines n)
+mg_op_report(r6_operator_transcript_dirty
+    "${n_prog} programs state source_dirty; dirty, clean, unknown and pre-MG-888 headers verify; 2 planted forms refused")

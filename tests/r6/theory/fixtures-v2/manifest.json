@@ -3,6 +3,10 @@
   "A1": {
    "path": "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md",
    "sha256": "7a3da721941a33a4893829579ffe1abe6084fba46f8f9c5c6569cd020797f7e1"
+  },
+  "A2": {
+   "path": "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-2.md",
+   "sha256": "6b18812e45ba6ce554ac8b5fa0136692345aa56c3998bbf7b5d48bc1ed99f089"
   }
  },
  "base_manifest_sha256": "970ddce905b75e92d78b0433014241fe49676b4934d6c3542c6f7d80776df1b5",
@@ -188,9 +192,9 @@
   "dev/hn.range_on_bound-two_voice-k03maj-0138.notes.json": "0843f01ae50763f44a1500fca4c6825e76caa431ef794a7c3d256fb9086477b7",
   "dev/hn.range_on_bound-two_voice-k05maj-0141.label.json": "b6695b05ca4f4f81a5501163d51a8d8c5e686cd7d1430635e3cb3e78008f0698",
   "dev/hn.range_on_bound-two_voice-k05maj-0141.notes.json": "71cdc6b798bdf4ef960569e2c3cbcf535d4ae9c1dc8fa369b4f92b210fab208b",
-  "dev/hn.seventh_held_chord_tone-chorale-k00maj-0180.label.json": "059a695f531b29643b334aa5c5035cd348b411b1a23add2cfdc00065e5865bd7",
+  "dev/hn.seventh_held_chord_tone-chorale-k00maj-0180.label.json": "d6120d95f673d725dfd2d163638c1f7d551f0e9e88d95e8843683e50a220d7bb",
   "dev/hn.seventh_held_chord_tone-chorale-k00maj-0180.notes.json": "390ccae1f49f16b1b5b900b9da5c7cc80a55ab761cbec2a5a273a695b3cdd5d9",
-  "dev/hn.seventh_held_chord_tone-chorale-k01min-0183.label.json": "565271707bf644b4e14eb42ef5c4c33b5269f5296f278115837c06386e77c9be",
+  "dev/hn.seventh_held_chord_tone-chorale-k01min-0183.label.json": "df992b0c7dbd545f218995ca5a60d030ecde7e03335a8281cd130de537dc6bd3",
   "dev/hn.seventh_held_chord_tone-chorale-k01min-0183.notes.json": "a3b8b30a9ab2ce8aa70c7defd78cc83cff7ab45bbf9f2d28fd17bb33f3a45ea6",
   "dev/hn.seventh_held_chord_tone-chorale-k03maj-0186.label.json": "e7263f2ed3abec080d2c5b45d973367356160625ef1360eee9175fc1c268a256",
   "dev/hn.seventh_held_chord_tone-chorale-k03maj-0186.notes.json": "f119655323242979a2c4043341483006cad94d0807aa27344f18ad8ef7ac5505",
@@ -346,5 +350,5 @@
   "path": "scripts/experiments/validity.py"
  },
  "schema": "mg.theory.fixture_manifest/2",
- "set_sha256": "17f8022f150150a7c8aeee8516d42e44942c2b0d9dda6e2df638a762ec4ba632"
+ "set_sha256": "c41c5874ede1ee17f783d35ae933f2fefa8d275fc1125bed987cce6bee36439c"
 }

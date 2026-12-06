@@ -158,6 +158,15 @@ R cmdCritiqueRun(Invocation& inv) {
     out["findings"] = Json(static_cast<std::uint64_t>(report.findings.size()));
     out["report"] = orch::criticReportToJson(report);
     out["provenance"] = prov;
+    if (report.commentaryCheck.state == "checked") {  // MG-747: the guard counts of the commentary (the audit of the critique)
+        const auto& n = report.commentaryCheck.check.counts;
+        Json cc = Json::object();
+        cc["supported"] = static_cast<std::int64_t>(n.supported);
+        cc["contradicted"] = static_cast<std::int64_t>(n.contradicted);
+        cc["unsupported"] = static_cast<std::int64_t>(n.unsupported);
+        cc["not_checkable"] = static_cast<std::int64_t>(n.notCheckable);
+        out["commentary_check"] = cc;
+    }
 
     if (critic == "role" && !inv.dryRun) {
         if (const std::string code = providerFailureCode(report.provenance); !code.empty()) {
@@ -265,7 +274,9 @@ constexpr const char* kRecord =
         "basis": {"type": "string"}, "thresholds": {"type": "object", "required": ["flag_threshold", "max_findings", "metrics"],
         "properties": {"flag_threshold": {"type": "number"}, "max_findings": {"type": "integer"}, "metrics": {"type": "array", "items": {"type": "string"}}}},
         "findings": {"type": "integer"}, "report": {"type": "object"}, "provenance": {"type": "object"}, "at": {"type": "string"},
-        "schema": {"type": "string"}, "report_hash": {"type": "string"}, "recorded": {"type": "boolean"}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"}}})J";
+        "schema": {"type": "string"}, "report_hash": {"type": "string"}, "recorded": {"type": "boolean"}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"},
+        "commentary_check": {"type": "object", "required": ["supported", "contradicted", "unsupported", "not_checkable"], "properties": {
+        "supported": {"type": "integer"}, "contradicted": {"type": "integer"}, "unsupported": {"type": "integer"}, "not_checkable": {"type": "integer"}}}}})J";
 
 }  // namespace
 

@@ -14,6 +14,7 @@ and content hash, runner result) and no model text; secret-like arguments are re
 recorded; `op verify [--chain] [--schema]` checks it against operator/schema/transcript.schema.json. MG-740 adds
 agent-free replay and MG-752 the typed client and the verbs for new experiments.
 """
+import datetime
 import hashlib
 import json
 import os
@@ -26,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script directory off sys.path
 import freeze  # noqa: E402,F401  (no Windows error dialogs for this process and its children)
 
-WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740)"
+WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740, dirty MG-888, clock MG-892)"
 OUTPUT_SCHEMA = "mg.r6.operator/0"
 TRANSCRIPT_SCHEMA = "mg.r6.operator.transcript/1"
 TRANSCRIPT_SCHEMA_V0 = "mg.r6.operator.transcript/0"  # MG-729 transcripts: no chain
@@ -50,8 +51,8 @@ TEMPLATES = {
     "version": ["{bin}/{program}", "--version", "--json"],
     "studio": ["{bin}/{program}", "studio", "{words}", "{options}", "--json"],
     "runner-dry-run": ["{python}", "-I", RUNNER, "{entry}", "--dry-run", "--dev-bin", "{bin}", "--out", "{scratch}/plan",
-                       "--root", "{root}"],
-    "runner": ["{python}", "-I", RUNNER, "{entry}", "{build}", "--out", "{scratch}/run", "--root", "{root}"],
+                       "--root", "{root}", "{clock}"],
+    "runner": ["{python}", "-I", RUNNER, "{entry}", "{build}", "--out", "{scratch}/run", "--root", "{root}", "{clock}"],
 }
 OUTCOMES = ("completed", "step_unexpected_exit", "verified", "chain_broken", "schema_invalid", "replayed",
             "replay_mismatch")
@@ -118,7 +119,8 @@ def parse_options(tokens, allowed):
 
 COMMON = {"session": "value", "sessions": "value", "root": "value"}
 # The options of each verb (op studio passes everything else on to the studio command).
-VERB_OPTIONS = {"plan": dict(COMMON, **{"dev-bin": "value"}), "run": dict(COMMON, **{"bin-root": "value"}),
+VERB_OPTIONS = {"plan": dict(COMMON, clock="value", **{"dev-bin": "value"}),
+                "run": dict(COMMON, clock="value", **{"bin-root": "value"}),
                 "verify": dict(COMMON, chain="flag", schema="flag"), "status": dict(COMMON), "report": dict(COMMON),
                 "replay": dict(COMMON, bin="value", fresh="value", **{"cross-build": "flag"})}
 
@@ -253,8 +255,8 @@ def qt_env(bin_dir: Path, settings=None):
 def fill(template_id, values):
     argv = []
     for part in TEMPLATES[template_id]:
-        if part in ("{words}", "{options}", "{build}"):
-            argv += values[part[1:-1]]
+        if part in ("{words}", "{options}", "{build}", "{clock}"):
+            argv += values.get(part[1:-1], [])
             continue
         for key, val in dict(values, repo=str(REPO)).items():
             if isinstance(val, str):
@@ -415,13 +417,23 @@ def verdict(session, verb, outcome, step=None, extra=None):
     return dict(extra or {}, outcome=outcome, step=step)
 
 
+def source_state(commit):
+    """MG-888: the build's source commit as it reports it and its dirty state. A build configured on a tree with
+    uncommitted changes stamps `<sha>-dirty` (kept as is, never normalised away): dirty true; a plain commit: false;
+    `unknown` or missing (no git, not a checkout): commit and dirty state both null, never "clean"."""
+    if not isinstance(commit, str) or commit in ("", "unknown"):
+        return None, None
+    return commit, commit.endswith("-dirty")
+
+
 def version_records(session, verb, bin_dir, programs):
     recs, build = [], {}
     for p in programs:
         rec, out = run_child(session, verb, "version", fill("version", {"bin": str(bin_dir), "program": exe(p)}), bin_dir)
         recs.append(rec)
         doc = json_out(out.strip().splitlines()[-1] if out.strip() else b"") or {}
-        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": doc.get("sourceCommit"),
+        commit, dirty = source_state(doc.get("sourceCommit"))
+        build[p] = {"version_sha256": rec["stdout_sha256"], "source_commit": commit, "source_dirty": dirty,
                     "build_type": doc.get("buildType"), "compiler": doc.get("compiler"), "preset": preset_for(bin_dir),
                     "binary_sha256_info": file_sha(bin_dir / exe(p))}  # informational: MSVC binaries embed paths
     return recs, build
@@ -526,8 +538,30 @@ def plan_steps(attempts: Path):
     return steps
 
 
+# MG-892: the studio host's --clock format (whole or millisecond seconds, UTC).
+CLOCK = re.compile(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{3})?Z$")
+
+
+def clock_args(opts):
+    """MG-892: `--clock T` for the runner, checked before any session change or child start; [] without the option
+    (no clock is passed and nothing changes). Each verb uses only its own option."""
+    t = opts.get("clock")
+    if t is None:
+        return []
+    m = CLOCK.match(t)
+    try:
+        if not m:
+            raise ValueError
+        datetime.datetime(*(int(g) for g in m.groups()[:6]))
+    except ValueError:
+        raise OpError("validation", "op.validation.clock",
+                      "field clock: a UTC time like 2026-01-01T00:00:00Z or 2026-01-01T00:00:00.000Z") from None
+    return ["--clock", t]
+
+
 def op_plan(tokens):
     opts, pos = parse_options(tokens, VERB_OPTIONS["plan"])
+    clock = clock_args(opts)
     if len(pos) != 1:
         raise OpError("usage", "op.usage.entry", "op plan takes one entry id (Exx)")
     if not opts.get("dev-bin"):
@@ -536,14 +570,14 @@ def op_plan(tokens):
     bin_dir = Path(opts["dev-bin"]).resolve()
     entry = pos[0].upper()
     argv = fill("runner-dry-run", {"python": sys.executable, "root": str(s.root), "entry": entry, "bin": str(bin_dir),
-                                   "scratch": str(s.scratch)})
+                                   "scratch": str(s.scratch), "clock": clock})
     s.dir.mkdir(parents=True, exist_ok=True)
     rec, _ = run_child(s, "plan", "runner-dry-run", argv, bin_dir)
     steps = plan_steps(s.scratch / "plan" / "attempts.jsonl")
     ver_recs, build = version_records(s, "plan", bin_dir, sorted({st["program"] for st in steps}))
     run_argv = [s.anchor(a, bin_dir) for a in fill("runner", {"python": sys.executable, "root": str(s.root), "entry": entry,
                                                               "build": ["--dry-run", "--dev-bin", str(bin_dir)],
-                                                              "scratch": str(s.scratch)})]
+                                                              "scratch": str(s.scratch), "clock": clock})]
     plan = {"schema": PLAN_SCHEMA, "entry": entry, "runner_exit": rec["exit"], "runner_argv": run_argv, "steps": steps,
             "binaries": build}
     plan_sha = sha256(canonical(plan))
@@ -557,6 +591,7 @@ def op_plan(tokens):
 
 def op_run(tokens):
     opts, pos = parse_options(tokens, VERB_OPTIONS["run"])
+    clock = clock_args(opts)
     if pos:
         raise OpError("usage", "op.usage.positional", f"unexpected word {pos[0]}")
     s = Session(opts)
@@ -567,7 +602,7 @@ def op_run(tokens):
     registered = bool(opts.get("bin-root"))
     build = ["--bin-root", str(Path(opts["bin-root"]).resolve())] if registered else ["--dry-run", "--dev-bin", str(bin_dir)]
     argv = fill("runner", {"python": sys.executable, "root": str(s.root), "entry": plan["entry"], "build": build,
-                           "scratch": str(s.scratch)})
+                           "scratch": str(s.scratch), "clock": clock})
     rec, _ = run_child(s, "run", "runner", argv, bin_dir)
     s.append([rec])
     out_dir = (s.root / "docs/lab/engineering/rounds/round6/results" / f"E-{plan['entry'][1:]}") if registered \

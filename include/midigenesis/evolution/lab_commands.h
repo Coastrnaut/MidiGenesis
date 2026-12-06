@@ -38,9 +38,10 @@ struct ArmRequest {
     std::optional<double> tempoHint;
     std::optional<std::string> genreHint;
     int budget = kDefaultArmBudget;  // A1 and A3 refinement proposals (1..10000)
+    bool keyReport = false;          // MG-889: add key_report (opt-in; without it the result is unchanged)
 };
 struct ArmOutput {
-    Json result;      // arm, constraint_set, defaulted, midi_sha256, bars, tracks, notes, manifest
+    Json result;      // arm, constraint_set, defaulted, midi_sha256, bars, tracks, notes, manifest [, key_report]
     std::string smf;  // the realised SMF V3 bytes
 };
 // Errors: lab.usage.arm, lab.usage.budget, lab.arm (generation failed; the library message is kept).
