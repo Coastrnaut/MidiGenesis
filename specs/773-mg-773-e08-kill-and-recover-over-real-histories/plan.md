@@ -1,113 +1,64 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E08 kill-and-recover over real histories
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-765-781-album-seq-exp` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Run E08 through the R6-002 runner (`python -I scripts/experiments/run_experiment.py E08`): a new registered analysis
+scripts/experiments/e08/analysis.py runs 20 calibration histories and then 1,000 scripted histories, each on a fresh
+song workspace, stops one write operation per history at a moment uniform in time (the call's timeout ends the
+process), reopens the workspace and reads every accepted revision back. The runner's Context gains `setup_project`,
+which runs the catalog's published `{project}` setup step (`midigenesis_ws create DIR --title T --json`) and records it
+in attempts.jsonl. Pre-built before MG-769: the test drives the analysis on a simulated CLI and runs it bounded on the
+slot's binaries; the real-entry dry run is refused `not_run: method_not_validated` until MG-721.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I` (scripts/experiments only)
+**Primary Dependencies**: run_experiment.py Context (`studio`, new `setup_project`); stats.py (`wilson`; MG-721
+`binomial_exact`, `rule_of_three`); studio CLI (`info`, `plan apply`, `branch create`, `branch merge`, `revision show`)
+**Storage**: results/E-08/ (result.md, histories.json) on the run of record; workspaces under the run's out folder
+**Testing**: `research.r6_e08` (tests/r6/e08/test_e08.py); the runner's own tests stay green
+**Target Platform**: Windows x64
+**Project Type**: experiment analysis plus one runner method
+**Performance Goals**: run of record about 1,000 x 8 calls (about 15 minutes); test within 600 s
+**Constraints**: no src/ change; offline; no process or socket module in the analysis
+**Scale/Scope**: about 200 lines of analysis, 20 lines of runner, about 200 lines of test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: PASS (no product change). Offline, 0 USD: PASS. Python only in scripts/experiments and its tests: PASS.
+- No fabricated evidence: PASS (dry runs never of record; autosave and promote reported as unreachable, never invented).
+- The product only through its CLI: PASS (studio commands plus the catalog's own setup step, recorded).
 
-[Gates determined based on constitution file]
+## Registered analysis (E08, entry sha256 `814c6f18…0fa5`)
+
+Primary: accepted-revision loss count over n = 1,000 kills; loss rate with Wilson 95% interval; raw one-sided exact
+binomial p against 0.01; rule of three when no loss. Support `holm_p < 0.05 and loss_count == 0`; falsifier any loss.
+Secondaries: recovery time, partial-write detection rate. Exclusions: crash and timeout of non-stop calls only.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/run_experiment.py    (Context.setup_project)
+scripts/experiments/e08/analysis.py
+scripts/experiments/README.md            (E08 row)
+tests/r6/e08/test_e08.py
+tests/r6/experiments.cmake               (research.r6_e08)
+tests/r6/end_user_paths/honesty-reasons.json (test_e08.py)
+specs/773-mg-773-e08-kill-and-recover-over-real-histories/contracts/e08-histories.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+1. `discover`: `info`, `plan apply`, `branch create`, `branch merge`, `revision show` in the catalog, else
+   not_estimable; `ctx.setup_project` present, else not_estimable ("runner without setup_project").
+2. `script(h)`: seeded generator gives the 4 steps after the first commit and the stopped step (contract table).
+3. `run_step`: `plan apply --project P --mgl SONG --replace --base-revision TOKEN [--branch B]`; `branch create --name
+   d1 --project P`; `branch merge --branch main --from d1 --base-revision TOKEN --accept-semantic`. Exit 0 with a
+   revision -> accepted (revision, content_hash, score_hash from `revision show`).
+4. Calibration: 20 histories with no stop record durations per operation type (analysis wall clock); d = median.
+5. Stop: the stopped step runs with timeout uniform(0, d); exit None -> real stop, exit 0 -> missed kill.
+6. Recovery: `info` up to 3 tries 1 s apart (time to first success = recovery time); `revision show --revision R` for
+   every accepted revision; state classification (consistent, detected, undetected) per spec.
+7. Statistics and outcome per spec; histories.json beside the result.
