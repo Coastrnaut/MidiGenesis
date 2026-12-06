@@ -1,113 +1,86 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Paper v2 claim table with Holm computed once per family
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-795-820-provenance` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/820-mg-820-paper-v2-claim-table-with-holm-computed-once-per/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two new commands of the MG-786 orchestrator: `python -I scripts/experiments/evidence.py claims holm [--root DIR]
+[--out DIR]` writes family-table.json (Holm once per family over the preregistered members, plus the round-level Holm
+over all registered primaries), and `claims table [--root DIR] [--out DIR]` writes claim-table.md and claim-table.json
+from the family table, the frozen claim-table rules and the inventory. Both refuse when the rules hash differs from the
+frozen one or the results registry (MG-679) reports a problem. Pre-built before MG-769: tests on synthetic planted
+roots only; the files of record are written by the release (MG-826).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 (`python -I`, standard library only: json, re, hashlib)
+**Primary Dependencies**: scripts/experiments/stats.py (`holm`, the one implementation), scripts/experiments/freeze.py
+(`load`, `rules_sha256`, `read_frozen`), evidence.py `results_build` (MG-679 registry rows and problems)
+**Storage**: default output docs/lab/engineering/rounds/round6/evidence-release/ (family-table.json, claim-table.md,
+claim-table.json); results are read from docs/lab/engineering/rounds/round6/results/E-NN/ and never written
+**Testing**: CTest, four Python governance tests in tests/r6/paper/claims/ on planted roots built by a shared helper
+(claims_common.py): synthetic experiments file, results, inventory, rules file and frozen.json
+**Target Platform**: native Windows x64
+**Project Type**: research tooling in a desktop application repository
+**Performance Goals**: each named test under 60 s
+**Constraints**: offline, 0 USD, R6-061 exit classes only (0, 2, 3, 5), deterministic bytes (sorted keys, LF, p
+printed with `repr` of the float), docs/lab/paper/ never written, mg_core untouched
+**Scale/Scope**: one script extended (about 250 lines), four tests, one helper module
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: Python is the owner's experiment-pipeline exception. PASS
+- II Local-first, offline, deterministic: no socket; fixed orders (entry order, reason order). PASS
+- III Safe optional integrations: not touched. PASS
+- V Test-first: the four named tests are written and seen failing before the commands exist. PASS
+- VI Honest quality: a reason is newly backed only with a rule-holding contrast member of its family; unrun members
+  are named, null/contrary/not_estimable rows are shown with the same columns. PASS
+- VII Provenance: the rules hash is checked against frozen.json; the family table records it. PASS
+- Round 6: no new exit code; verdicts in `outcome`; docs/lab/paper/ read-only. PASS
 
-[Gates determined based on constitution file]
+## Design
 
-## Project Structure
+See [contracts/claims.md](contracts/claims.md) and [data-model.md](data-model.md).
 
-### Documentation (this feature)
+1. Inputs: `freeze.load(root)` entries (weight, family, moves, support_rule), `results_build(root)` rows (outcome,
+   p_raw, reason) and problems, `freeze.rules_sha256(root)` vs `read_frozen(root)["claim_table_rules"]["sha256"]`.
+   A rules mismatch, a missing rules file or frozen.json, or any registry problem: exit 5, nothing written.
+2. Families: every reason that is the family of at least one `contrast` entry. Members: those contrast entries in entry
+   order. p used: `p_raw` when the outcome is support/null/contrary and p_raw is a number; otherwise None (stats.holm
+   counts it as p = 1 and `run: false`). One `stats.holm` call per family, m = len(members).
+3. Threshold: `holm_p < X` (or `<=`) parsed from the support predicate; 0.05 when none. Rule holds: outcome `support`
+   and adjusted p < threshold.
+4. Round level: one `stats.holm` call over all members of all families (entry order), threshold 6 (R4).
+5. Claim table: inventory reasons parsed from `### CNN - title` sections and `| RN | ... |` rows, column (e) as the
+   before status. Per reason: every entry whose `moves` lists it (role `family member` when its family is the reason and
+   weight contrast; `description or check` otherwise); after status by R2 from the family members only. Unknown reasons
+   (in some entry's moves or family but not in the inventory) listed apart.
+6. Round-level count: reasons whose family has a member whose rule holds on the round-level adjusted p and no contrary;
+   printed with the threshold and `met`.
+7. Output: JSON with `indent 2, sort_keys`, Markdown from the JSON only; atomic writes; stdout one JSON summary with
+   `outcome` (`family_table_written` / `claim_table_written`).
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+## Files
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+- scripts/experiments/evidence.py (`claims holm|table`), scripts/experiments/README.md
+- tests/r6/paper/claims/: claims_common.py, test_family_holm_once.py, test_claim_table_rules.py,
+  test_claim_table_no_instrument_backing.py, test_claim_table_weights.py
+- tests/r6/experiments.cmake (registration), tests/r6/end_user_paths/honesty-reasons.json,
+  tests/fixtures/pins-manifest.json (pins regenerated)
+- Evidence: `.autonomy/evidence/MG-820/` (test command, exit code, log sha256, revision)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Assumptions
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+- Reversible lead decision: commands of evidence.py instead of family_holm.py and claim_table.py (owner 2026-12-05
+  few-files rule); the prompt's script names are historical.
+- Reversible lead decision: the before status is the inventory's column (e) gap type.
+- Reversible lead decision: the after-status precedence is contrary > newly backed > null > not backed after Holm >
+  untested (spec Definitions).
+- Reversible lead decision: the predicate's effect condition is taken from the recorded outcome (`support` means the
+  runner found the effect condition held on the raw data, R1); only the p part is re-evaluated on the adjusted p.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Known issues
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Pass needs the frozen-build run after MG-769 (divergence note in spec.md); the files of record are MG-826's.
