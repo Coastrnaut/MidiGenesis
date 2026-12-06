@@ -72,3 +72,6 @@ docs/lab/engineering/rounds/round6/contracts/theory-definitions.md text eol=lf
 tests/r6/theory/fixtures/** -text
 tests/r6/theory/fixtures/**/*.mid binary
 scripts/experiments/validity.py text eol=lf
+# MG-676 cross-version archive fixture: committed bytes are the reference (SHA-256 in expected.json); expected.json is compared as text
+tests/fixtures/r6/archive/*.mgarchive binary
+tests/fixtures/r6/archive/expected.json -text

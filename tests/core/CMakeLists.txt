@@ -336,6 +336,33 @@ add_test(NAME core.r6_studio_album COMMAND mg_core_tests r6_studio_album_export_
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album")
 set_tests_properties(core.r6_studio_export_manifest core.r6_studio_album PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK" TIMEOUT 600)
+# MG-676 (R6-023): data-only renders of portable archives (an SMF and a JSON note list per branch head, read from the
+# archive file without the project database, checked by an independent SMF reader) and the committed cross-version
+# fixture archive tests/fixtures/r6/archive. Full builds run the program with the SQLite project store (real exports
+# with renders on and off, import, re-render of the archived snapshot); core-only builds run the Qt-free one. Sources
+# and README in tests/core/r6_archive.
+set(_mg_r6_archive_fixture "${MG_FIXTURE_DIR}/r6/archive")
+if(TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests r6_archive_sqlite_check core/r6_archive/r6_archive_sqlite_check.cpp)
+    target_link_libraries(r6_archive_sqlite_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(r6_archive_sqlite_check)
+    add_test(NAME core.r6_archive_data_only COMMAND mg_qt_tests r6_archive_sqlite_check data_only
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
+    add_test(NAME core.r6_archive_cross_version COMMAND mg_qt_tests r6_archive_sqlite_check cross_version
+             "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+    set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+else()
+    mg_test_program(mg_core_tests r6_archive_check core/r6_archive/r6_archive_check.cpp)
+    target_link_libraries(r6_archive_check PRIVATE mg_core)
+    mg_apply_flags(r6_archive_check)
+    add_test(NAME core.r6_archive_data_only COMMAND mg_core_tests r6_archive_check data_only
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
+    add_test(NAME core.r6_archive_cross_version COMMAND mg_core_tests r6_archive_check cross_version
+             "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+endif()
+set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_archive_check: OK" TIMEOUT 600)
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
 # examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)
