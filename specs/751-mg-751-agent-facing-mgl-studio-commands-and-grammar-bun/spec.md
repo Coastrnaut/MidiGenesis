@@ -10,6 +10,15 @@
 
 **Ledger scope**: as above. Acceptance: outputs byte-identical to the committed docs/mgl/grammar files; `--explain` covers every registered code; `fuzz --mode bytes` gives the same case results as the legacy `midigenesis mgl fuzz` on the same seed; `repair` refuses any provider other than mock (exit 7); the MCP tool is read-only and offline; every outcome maps to a studio exit class; no outbound connection; `ctest --preset windows-msvc-release -R "^(cli\.r6_mgl_grammar|cli\.r6_mgl_diagnostics_explain|cli\.r6_mgl_fuzz_modes|cli\.r6_mgl_repair_offline|mcp\.r6_mgl_grammar_tool)"` passes. Predecessors MG-656, MG-662, MG-724, MG-726, MG-734, MG-735, MG-750, MG-651, MG-652. Paper reasons C05-R1, C01-R2, C03-R3; theme T28.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What may the frozen mechanical repairer do at each information level? → A: `code`: only edits that need neither a location nor the offending text (insert a missing header, close an unclosed block at the end), else the document comes back unchanged; `locator`: additionally delete the whole line the diagnostic points at when the code is a duplicate or unknown statement; `hint`: additionally replace the offending quoted word with the hint's suggested name at its first occurrence (no location used); `fix`: apply the offered MG-750 fix. One diagnostic is repaired per turn (the first error) (FR-007).
+- Q: How is a repair turn scored? → A: By error counts before and after: `repaired` (0 errors after), `improved` (fewer), `unchanged` (equal), `worse` (more); `not_applicable` when the plan has no error (FR-007).
+- Q: What bounds the fuzz case count? → A: 1..5000 cases per call, default 200; outside the range exits 2 (FR-004).
+- Q: What does `validate` print without `--fixes`? → A: The same diagnostics with the `fixes` field removed, so the default output is the pre-MG-750 diagnostic shape (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An agent reads the MGL grammar and the meaning of every diagnostic from one tool surface (Priority: P1)
@@ -82,7 +91,7 @@ A Claude Code session connected over MCP calls the read-only tool `mgl_grammar` 
 ### Edge Cases
 
 - A grammar file changed in the repository without regenerating: the studio output follows the generator, and the existing grammar freshness test reports the stale file (no second source of truth).
-- `fuzz` with a case count above the bound: exit 2 (usage) naming the bound.
+- `fuzz` with a case count outside 1..5000: exit 2 (usage) naming the bound.
 - `roundtrip` on a file that does not parse: exit 4, no property results.
 - `repair` on a parse failure: the repair turn runs (the reply may parse); the score compares error counts.
 - `diagnostics --explain` of a code marked unreachable: the entry carries the unreachable note.
@@ -95,10 +104,10 @@ A Claude Code session connected over MCP calls the read-only tool `mgl_grammar` 
 - **FR-001**: The studio MUST offer the group `mgl` with the verbs `grammar`, `diagnostics`, `fuzz`, `roundtrip`, `validate` and `repair`, each catalogued in the studio command table with its options, exit codes and side effect (all read-only; none writes the workspace).
 - **FR-002**: `grammar --format ebnf|json` MUST return the generated grammar byte-identical to the committed docs/mgl/grammar files and its sha256.
 - **FR-003**: `diagnostics --list` MUST list every registered code; `--explain <code>` MUST return the registry entry of every registered code plus whether a machine-applicable fix exists; an unknown code exits 2 with the nearest registered code.
-- **FR-004**: `fuzz --mode grammar|uniform|bytes --seed S --cases N` MUST run the existing generators and harnesses; `bytes` MUST give per-case results identical to the legacy `midigenesis mgl fuzz` on the same seed and count.
+- **FR-004**: `fuzz --mode grammar|uniform|bytes --seed S --cases N` (N in 1..5000, default 200) MUST run the existing generators and harnesses; `bytes` MUST give per-case results identical to the legacy `midigenesis mgl fuzz` on the same seed and count.
 - **FR-005**: `roundtrip --mgl FILE` MUST report the five round-trip properties of MG-734 for that file; property failures are outcomes, not exit codes.
 - **FR-006**: `validate --mgl FILE [--fixes]` MUST return the validation diagnostics, with the MG-750 fix fields only when `--fixes` is given.
-- **FR-007**: `repair --mgl FILE --provider mock --info code|locator|hint|fix` MUST run one offline repair turn through the frozen mechanical repairer behind the mock provider: the diagnostics are reduced to the information level, the reply is validated and scored; any other provider value exits 7 with no provider call.
+- **FR-007**: `repair --mgl FILE --provider mock --info code|locator|hint|fix` MUST run one offline repair turn through the frozen mechanical repairer behind the mock provider: the diagnostics are reduced to the information level, the reply is validated and scored (repaired, improved, unchanged, worse; not_applicable without errors); the repairer rules per level are those of the Clarifications; any other provider value exits 7 with no provider call.
 - **FR-008**: Every command MUST use the studio JSON envelope and only the studio exit classes (0, 2, 3, 4, 5, 7, 8, 9, 10); verdicts are `outcome` fields.
 - **FR-009**: Every `mgl` command MUST run inside `studio run --script` batches with its result recorded in the run manifest.
 - **FR-010**: The MCP server MUST offer one read-only offline tool `mgl_grammar` (grammar JSON, or one code's registry entry); every curated role subset stays at 20 tools or fewer.
