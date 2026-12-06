@@ -1,113 +1,58 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio analyze` reports the MG-086 composite scores
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-894-895-energy-composite` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add an opt-in `--composite` (and `--weights NAME`) to `studio analyze`. The profile choice the legacy `midigenesis analyze` makes inline (src/cli/main.cpp, MG-634) moves into one Qt-free core function, `analysis::chooseCompositeProfile`, that both commands call; the score itself stays `analysis::compositeScore` over `analysis::computeMetrics`. Legacy output stays byte-identical; studio output without the option stays byte-identical.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Windows x64)
+**Primary Dependencies**: mg_core (analysis), mg_studio_cli (studio command table), legacy CLI (src/cli/main.cpp)
+**Storage**: N/A
+**Testing**: CTest; one CMake-script CLI test over `midigenesis`, `midigenesis_ws` and `midigenesis_studio_core`; existing catalog, parity and CLI reference governance checks
+**Target Platform**: Windows x64
+**Project Type**: desktop application, Qt-free core plus CLI hosts
+**Performance Goals**: one extra metric pass (computeMetrics) only when `--composite` is given
+**Constraints**: byte-identical outputs without the option; one implementation; offline; core Qt-free
+**Scale/Scope**: about 40 lines of core and CLI code, catalog/doc regeneration, one test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | Note |
+|---|---|---|
+| II. Local-first, deterministic core | Pass | read-only analysis; Qt-free helper in src/analysis |
+| V. Test-first | Pass | cli.r6_studio_analyze_composite written first (fails: unknown option) |
+| VI. Honest quality | Pass | block labelled "explained estimate, not a judgement of quality"; unknown metrics listed, never scored zero |
+| Fixture hashes | Pass | no output changes without the option (tested with a pinned pre-feature hash) |
 
-[Gates determined based on constitution file]
+## Design
+
+1. `include/midigenesis/analysis/analysis.h`, `src/analysis/analysis.cpp`: 
+   `struct CompositeChoice { std::string profile; std::string source; std::string note; };`
+   `CompositeChoice chooseCompositeProfile(const Composition& c, const std::optional<std::string>& explicitWeights);`
+   Rule (moved verbatim from main.cpp): explicit → (name, "explicit", ""); else metadata "preset" with a profile → (preset, "project", ""); else (kPromptFallbackPreset, "default", the legacy profileNote text for "no preset recorded" or "preset without profile").
+2. `src/cli/main.cpp` cmdAnalyze: replace the inline choice with the helper; JSON construction unchanged (profileNote only when note non-empty, same order of assignments) → byte-identical.
+3. `src/cli/studio_album_export.cpp` cmdAnalyze: params `composite` (boolean) and `weights` (string 1..64). `weights` without `composite` → `studio.usage.weights` (exit 2). With `composite`: choice = helper(score, weights); `weightProfileFor(choice.profile)` failing → `studio.usage.weights`; else `s = compositeScore(computeMetrics(score), profile)`; `j["composite"] = {profile, score, coverage, basis, source, excluded[], interpretation, note?}` added after the existing keys only when requested. Catalog: params schema adds both; output schema adds optional `composite`; one example `studio analyze --composite --input {song} --json`.
+4. Generated docs: docs/lab/reference/cli/command-catalog.md (`mg_core_tests r6_studio_catalog_check docs <file> --write`), the CLI reference (docs/lab/engineering/rounds/round6/evidence-release/cli.md via `evidence.py cli-reference`), docs/cli/README.md row text; parity map `analyze` row adds the shared call `analysis::chooseCompositeProfile(` if the parity check requires listed calls to exist.
+5. Test `tests/cli/studio/album_export/r6_studio_analyze_composite.cmake` → `cli.r6_studio_analyze_composite` (registered beside cli.r6_studio_analyze): fixtures per spec Clarifications; equality of the five fields and note; both studio hosts equal; refusals; byte identity of `studio analyze --json` / `--all --json` against sha256 pins taken from the pre-feature build on the generated preset song (generated by `midigenesis generate`, unaffected by MG-894).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/analysis/analysis.h      # CompositeChoice, chooseCompositeProfile
+src/analysis/analysis.cpp                    # chooseCompositeProfile
+src/cli/main.cpp                             # legacy analyze uses the helper (output unchanged)
+src/cli/studio_album_export.cpp              # --composite, --weights, catalog
+docs/lab/reference/cli/command-catalog.md    # regenerated
+docs/lab/engineering/rounds/round6/evidence-release/cli.md  # regenerated if it lists options
+docs/cli/README.md                           # analyze row text
+docs/lab/reference/cli/parity-map.json       # analyze row (if needed)
+tests/cli/studio/album_export/r6_studio_analyze_composite.cmake
+tests/cli/CMakeLists.txt (or the album_export include)  # registration
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
