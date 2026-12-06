@@ -5,7 +5,8 @@
 //     least one seam violation; the 130-bpm song first is 1.81 band widths out, last 2.5 -> 130 first, then the two
 //     100-bpm songs in input order.
 // (4) An all-free plan without a profile: every order ties, the input order is chosen.
-// (5) Profile rise-v1 with an all-free plan and planned energies 0.8, 0.2, 0.5, 0.35 -> the rising order; with
+// (5) Profile rise-v1 with an all-free plan and planned energies 0.8, 0.2, 0.5, 0.35 -> the rising order; arch-v1
+//     with 0.9, 0.2, 0.5, 0.35 -> p1 p0 p2 p3 (first order in input rank with score 0); with
 //     profile none the profile has no effect (input order).
 // (6) Profile none: changing the planned energies changes neither the chosen order nor any objective (SC-004).
 // (7) Eight songs, `dominant` declared and a tempo_ratio seam band at every step: exhaustive (40,320 orders) in under
@@ -135,6 +136,24 @@ MG_TEST_MAIN(album_sequence_check) {
         CHECK(r->chosen.profile == 0 && r->current.profile > 0 && r->profile == "rise-v1");
         auto none = albumSequence(tracksOf(pids, psongs, energies), seqfix::plan(3), nullptr, {});
         CHECK(none.ok() && joined(none->chosen.order) == "p0 p1 p2 p3" && none->profile == "none");
+        // arch-v1 with energies 0.9, 0.2, 0.5, 0.35: every order starting with p0 has its peak first (score >= 1); the
+        // first order in input rank with score 0 is p1 p0 p2 p3 (rise to the peak, then falls only)
+        const std::vector<double> archE = {0.9, 0.2, 0.5, 0.35};
+        std::vector<album::TrackReadings> archR = readings;
+        for (std::size_t i = 0; i < archR.size(); ++i) archR[i].energy = archE[i];
+        const ProfileScorer arch = [&](const std::vector<std::size_t>& order) {
+            std::vector<album::TrackReadings> ordered;
+            for (auto i : order) ordered.push_back(archR[i]);
+            return album::orderProfileScore("arch-v1", ordered, album::kDefaultMargin);
+        };
+        SeqOptions ao;
+        ao.profile = "arch-v1";
+        auto ar = albumSequence(tracksOf(pids, psongs, archE), seqfix::plan(3), &arch, ao);
+        CHECK(ar.ok());
+        std::printf("arch-v1: chosen %s, profile %zu, current profile %zu\n", joined(ar->chosen.order).c_str(), ar->chosen.profile,
+                    ar->current.profile);
+        CHECK_MSG(joined(ar->chosen.order) == "p1 p0 p2 p3", joined(ar->chosen.order));
+        CHECK(ar->chosen.profile == 0 && ar->current.profile > 0);
         // an unknown profile is refused
         const ProfileScorer unknown = [](const std::vector<std::size_t>&) { return std::optional<std::size_t>(); };
         auto bad = albumSequence(tracksOf(pids, psongs, energies), seqfix::plan(3), &unknown, {});

@@ -57,5 +57,5 @@ MVP = US1 (exhaustive best order); then the baseline (US2); then the CLI (US3).
 
 ## Phase 7: Convergence
 
-- [ ] T016 Add an `arch-v1` order-profile case with a known best order (all-free plan) to tests/r6/autonomy/album_sequence/album_sequence_check.cpp per US1/AC5 (partial)
-- [ ] T017 Cover `--seed N` in tests/r6/autonomy/album_sequence/r6_album_sequence.cmake or record why the CLI case is omitted, per FR-006 (partial)
+- [X] T016 Add an `arch-v1` order-profile case with a known best order (all-free plan) to tests/r6/autonomy/album_sequence/album_sequence_check.cpp per US1/AC5 (partial)
+- [X] T017 Cover `--seed N` in tests/r6/autonomy/album_sequence/r6_album_sequence.cmake or record why the CLI case is omitted, per FR-006 (partial)
