@@ -46,3 +46,7 @@ The four test files are independent once T001 exists.
 ## MVP
 
 User Story 1.
+
+## Phase 7: Convergence
+
+- [x] T015 Add a registry change before a resume to tests/r6/pipeline/resume/test_journal_resume.py: the plan stage re-runs (inputs differ) with every later stage (the summary records the new registry sha256), per spec Edge Cases (partial)

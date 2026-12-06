@@ -68,7 +68,20 @@ def main():
                 again = p.run("bundle", str(out), "--out", str(p.tmp / "noverify.zip")).doc or {}
                 if again.get("content_root") in (None, root):
                     f.append("--test-no-verify: re-bundled content root unchanged although an altered output was reused")
-        # 5. usage and io errors
+        # 5. a registry change since the run: the plan stage's inputs differ, so every stage re-runs
+        changed = p.tmp / "registry" / "run"
+        shutil.copytree(ref, changed)
+        reg = p.root / "scripts/experiments/evidence_registry.json"
+        saved = reg.read_bytes()
+        reg.write_bytes(saved.replace(b'"depends_reason": "planted"', b'"depends_reason": "planted again"', 1))
+        try:
+            r = RC.resume(p, bins, changed)
+        finally:
+            reg.write_bytes(saved)
+        rec = RC.resume_doc(changed)
+        if r.returncode or (rec.get("first_rerun") or {}) != {"stage": "plan", "reason": "inputs differ"} or                 rec.get("rerun") != STAGES or rec.get("reused"):
+            f.append(f"registry change: exit {r.returncode} first_rerun {rec.get('first_rerun')} rerun {rec.get('rerun')}")
+        # 6. usage and io errors
         for args, want in ((["--out", str(p.tmp / "x")], 2), (["--dry-run"], 2), (["--rerun-all"], 2)):
             if RC.resume(p, bins, ref, *args).returncode != want:
                 f.append(f"--resume with {args[0]}: not exit {want}")
