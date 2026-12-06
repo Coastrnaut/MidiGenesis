@@ -206,6 +206,7 @@ void addBuiltinCommands(Registry& r) {
     addAdherenceCommand(r);  // MG-668
     addBranchCommands(r);    // MG-690
     addPlanCommands(r);      // MG-686
+    addEditCommands(r);      // MG-689
 }
 
 }  // namespace mg::studio

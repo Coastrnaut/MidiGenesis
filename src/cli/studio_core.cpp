@@ -471,6 +471,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("promote")) params["promote"] = true;
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
+            for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
+            if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
         }
 

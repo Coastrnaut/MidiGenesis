@@ -22,7 +22,7 @@ Goal: `edit apply` commits the op file atomically with the piano roll's rules. I
 
 ## Phase 4: User Story 2 - Locks (P2)
 
-- [ ] T007 [P] [US2] core tests (mode `locks`): add and list each kind (track, section, region, note, chord), each version is `lock_change`; remove without `--allow-lock-override` -> 7 `ws.service.lock_override_required` and the lock stays; with it -> 0 and the lock is gone; unknown unit, lock already set, nothing to remove, unknown kind -> 5 `studio.validation.lock`, store unchanged; missing base -> 2; malformed revision on list -> 2
+- [ ] T007 [P] [US2] core tests (mode `locks`): add and list each kind (track, section, region, note, chord), each version is `lock_change`; remove without `--allow-lock-override` -> 7 `ws.service.lock_override_required` and the lock stays; with it -> 0 and the lock is gone; unknown unit, lock already set, nothing to remove -> 5 `studio.validation.lock`, unknown kind -> 2 `studio.usage.params`, store unchanged; missing base -> 2; malformed revision on list -> 2
 - [ ] T008 [US2] Implement `lock add`, `lock remove`, `lock list` with catalog records in src/cli/studio_edit.cpp
 
 ## Phase 5: Polish

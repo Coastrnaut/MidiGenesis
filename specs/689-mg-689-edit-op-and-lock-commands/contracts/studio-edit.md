@@ -32,7 +32,8 @@ Result: `{kind, lock, revision, token, sequence, content_hash, score_hash}` (`lo
 | op touches a locked track, note, section or region | ws.service.locked (lock named) | 7 |
 | base revision missing (not dry run) | studio.usage.base_revision | 2 |
 | base revision not the head | ws.service.stale | 7 |
-| unknown kind, unit or lock; lock already set; nothing to remove | studio.validation.lock | 5 |
+| unknown unit or lock; lock already set; nothing to remove | studio.validation.lock | 5 |
+| unknown --kind or a parameter outside its schema (MG-684 parameter check) | studio.usage.params | 2 |
 | lock removal without --allow-lock-override | ws.service.lock_override_required | 7 |
 | malformed revision id (lock list) | ws.service.revision | 2 |
 

@@ -314,6 +314,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     set_tests_properties(cli.r6_studio_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_PLAN_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_plan_transcript.txt")
 endif()
+# MG-689 (R6-067) cli.r6_studio_edit: `midigenesis_ws studio edit apply` equals the studio's document-bridge edit on an
+# identical imported R6-004 song (content and score hash); a track locked with `studio lock add` refuses an op through
+# the real executable and leaves the database bytes unchanged; writes the evidence transcript r6_studio_edit_transcript.txt.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests r6_studio_edit cli/studio/edit/test_r6_studio_edit.cpp)
+    target_link_libraries(r6_studio_edit PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_studio_edit PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(r6_studio_edit PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_studio_edit)
+    add_dependencies(r6_studio_edit midigenesis_ws)
+    add_test(NAME cli.r6_studio_edit COMMAND mg_qt_tests r6_studio_edit)
+    set_tests_properties(cli.r6_studio_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
+endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
 if(Python3_EXECUTABLE)
