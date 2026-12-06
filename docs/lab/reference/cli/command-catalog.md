@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 58
+Catalog version: mg.studio.catalog/1 minor 66
 
-Commands: 58. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 66. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -6672,6 +6672,889 @@ Output schema (`result`):
     "expected",
     "outcome",
     "mismatches"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab arm
+
+experimental research command: an MG-286 offline arm (A0-A3) or a parser-only stand-in (P-text, P-hint) for a prompt and seed, or --replay of a recorded report's A0 cells
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `match`, `drift`, `not_available`
+
+Examples:
+
+- `studio lab arm --arm A0 --prompt A calm piano piece in D minor at 80 bpm --seed 7 --json` -> exit 0: the A0 arm: constraint set, MIDI sha256 and manifest
+- `studio lab arm --arm Z9 --prompt x --seed 1 --json` -> exit 2: an unknown arm is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "arm": {
+      "enum": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "P-text",
+        "P-hint"
+      ],
+      "type": "string"
+    },
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "budget": {
+      "description": "A1/A3 refinement proposals, 1..10000 (default 24)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "genre_hint": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "SMF output file (.mid)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "prompt": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "prompt_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "prompts": {
+      "description": "prompt set of the report (midigenesis.prompts JSON)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "replay": {
+      "description": "recorded MG-286 comparative report (JSON); a missing file reports not_available",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tempo_hint": {
+      "description": "BPM",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "arm": {
+      "type": "string"
+    },
+    "cells": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "constraint_set": {
+      "type": "object"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "defaulted": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "midi_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "match",
+        "drift",
+        "not_available"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+## studio lab plant
+
+experimental research command: plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab plant --song {song} --transform nosuch --level 1 --seed 1 --json` -> exit 2: an unknown transform is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "compile_seed": {
+      "description": "MGL compile seed (default 20261203, the R6-004 freeze)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "labels_out": {
+      "description": "label document output (JSON)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "level": {
+      "description": "1..4",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "out": {
+      "description": "output song (.mgproj or .mid)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "song": {
+      "description": "song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "song_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "transform": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "song",
+    "transform",
+    "level"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "label": {
+      "type": "object"
+    },
+    "labels": {
+      "items": {
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "track",
+          "bar",
+          "beat"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "level": {
+      "type": "integer"
+    },
+    "output_sha256": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "transform": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "transform",
+    "level",
+    "seed",
+    "output_sha256",
+    "labels",
+    "label"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab detect
+
+experimental research command: run the R6-019 all-voices motif finder or the R6-016 development detector on a song for a motif (planted labels or a track window)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab detect --song {song} --detector nosuch --json` -> exit 2: an unknown detector is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "compile_seed": {
+      "description": "MGL compile seed (default 20261203, the R6-004 freeze)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "detector": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "labels": {
+      "description": "planted-label document (JSON)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "motif_bar": {
+      "description": "1-based bar",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "motif_bars": {
+      "description": "bars, 1..64",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "motif_track": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "song": {
+      "description": "song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "song",
+    "detector"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "detector": {
+      "type": "string"
+    },
+    "matches": {
+      "items": {
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "number"
+          },
+          "span_ticks": {
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "track",
+          "voice",
+          "type",
+          "bar",
+          "beat",
+          "span_ticks",
+          "score"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "motif": {
+      "type": "object"
+    },
+    "report": {
+      "type": "object"
+    },
+    "threshold": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "detector",
+    "motif",
+    "matches",
+    "threshold",
+    "report"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab rank
+
+experimental research command: rank the .mgl candidate songs of a directory with an R6-010 ranker (--pool DIR --ranker pareto|composite|chebyshev|sweep)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab rank --pool {outdir} --ranker nosuch --json` -> exit 2: an unknown ranker is a usage error
+- `studio lab rank --pool {outdir} --ranker pareto --json` -> exit 5: a pool without candidate songs is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "compile_seed": {
+      "description": "MGL compile seed (default 20261203)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "objectives": {
+      "description": "id[:more|less][:weight],...",
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "pool": {
+      "description": "directory of candidate .mgl songs",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "ranker": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "pool",
+    "ranker"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "candidates": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "missing_objectives": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "objectives": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ranker": {
+      "type": "string"
+    },
+    "ranking": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "ranker",
+    "objectives",
+    "candidates",
+    "ranking",
+    "missing_objectives"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab critic-ablation
+
+experimental research command: MG-281 critic ablation: critique-guided versus random search from a song with equal budgets
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab critic-ablation --song {song} --seed 1 --budget 4 --json` -> exit 0: guided versus random search, 4 proposals
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "budget": {
+      "description": "proposals per run, 1..100000 (default 24)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "compile_seed": {
+      "description": "MGL compile seed (default 20261203, the R6-004 freeze)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "seeds": {
+      "description": "ablation seeds from --seed, 1..64 (default 1)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "song": {
+      "description": "song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "song"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "ablation": {
+      "type": "object"
+    },
+    "manifest": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "ablation",
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab critique-loop
+
+experimental research command: the offline critique iteration (--mode loop) or the MG-281 A1 refinement (--mode a1) on an MGL song
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab critique-loop --song {song} --seed 1 --mode a1 --budget 4 --json` -> exit 0: the A1 refinement, 4 proposals
+- `studio lab critique-loop --song {song} --seed 1 --mode nosuch --json` -> exit 2: an unknown mode is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "budget": {
+      "description": "a1 proposals, 1..100000 (default 24)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "compile_seed": {
+      "description": "MGL compile seed (default 20261203, the R6-004 freeze)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "mode": {
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "rounds": {
+      "description": "1..8 (default 3)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "song": {
+      "description": "song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "song"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "iteration": {
+      "type": "object"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "refinement": {
+      "type": "object"
+    },
+    "seed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "mode",
+    "seed"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab qd
+
+experimental research command: quality-diversity (or novelty, crowding) search from a song with a fixed seed
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab qd --song {song} --seed 1 --evaluations 6 --json` -> exit 0: a 6-evaluation QD search
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "compile_seed": {
+      "description": "MGL compile seed (default 20261203, the R6-004 freeze)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "evaluations": {
+      "description": "1..100000 (default 64)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "method": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "song": {
+      "description": "song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "song"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "evaluations": {
+      "type": "integer"
+    },
+    "final_set": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "method": {
+      "type": "string"
+    },
+    "report": {
+      "type": "object"
+    },
+    "seed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "method",
+    "evaluations",
+    "seed",
+    "report",
+    "final_set"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab retry
+
+experimental research command: the retry runner over the scripted fault-injection mock (mg.mock_script v1); never a real provider, 0 USD
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): `succeeded`, `exhausted`, `stopped`, `paused`, `failed`
+
+Examples:
+
+- `studio lab retry --script {song} --json` -> exit 5: a file that is not a mock script is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "automatic": {
+      "description": "automatic attempts, 1..10 (default 3)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "max": {
+      "description": "maximum attempts, 1..10 (default 6)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "script": {
+      "description": "mock script (mg.mock_script v1: replies and an optional fault schedule)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "script"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cost_usd": {
+      "type": "number"
+    },
+    "is_mock": {
+      "enum": [
+        true
+      ],
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "succeeded",
+        "exhausted",
+        "stopped",
+        "paused",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "requests_sent": {
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "outcome",
+    "requests_sent",
+    "steps",
+    "is_mock",
+    "cost_usd"
   ],
   "type": "object"
 }
