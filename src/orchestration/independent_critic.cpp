@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <exception>
 #include <set>
 
 #include "midigenesis/analysis/localization.h"
@@ -198,7 +199,10 @@ CriticReport critique(const CriticInput& input, const CriticOptions& options, co
                 chk.ok = false;
                 chk.reasons.push_back("a change claims listening to audio");
             }
-            if (chk.ok) rp.diff = std::move(chk.changes);
+            if (chk.ok) {
+                rp.diff = std::move(chk.changes);
+                rp.diffCheck = checkCriticDiffClaims(rp.diff, critiqueFactsFromScore(input.score, rp));  // MG-747
+            }
             else {
                 rp.diffReasons = chk.reasons;
                 why = "critic diff not used: " + (chk.reasons.empty() ? std::string("invalid") : chk.reasons.front());
@@ -236,6 +240,18 @@ CriticReport critique(const CriticInput& input, const CriticOptions& options, co
             rp.provenance.fallbackReason = "commentary claims listening to audio";
         }
         rp.commentary = text;
+        if (!text.empty()) {  // MG-747: the guard marks contradicted and unsupported statements; it never removes any
+            try {
+                rp.commentaryCheck.check = checkCritique(text, critiqueFactsFromScore(input.score, rp));
+                rp.commentaryCheck.marked = markCritique(text, rp.commentaryCheck.check);
+                rp.commentaryCheck.state = "checked";
+            } catch (const std::exception& e) {  // advisory: a guard failure never blocks or drops the commentary
+                rp.commentaryCheck = CommentaryCheck{};
+                rp.commentaryCheck.state = "unchecked";
+                rp.commentaryCheck.marked = text;
+                rp.commentaryCheck.reason = e.what();
+            }
+        }
     }
     return rp;
 }
@@ -263,6 +279,31 @@ Json criticReportToJson(const CriticReport& r) {
         Json why = Json::array();
         for (const auto& s : r.diffReasons) why.push(s);
         j["diffReasons"] = why;
+        if (!r.diffCheck.empty()) {  // MG-747: only when a diff was accepted
+            Json dc = Json::array();
+            for (std::size_t i = 0; i < r.diffCheck.size(); ++i) {
+                Json o = Json::object();
+                o["change"] = static_cast<std::int64_t>(i);
+                o["outcome"] = r.diffCheck[i].outcome;
+                o["counts"] = critiqueCountsJson(r.diffCheck[i].counts);
+                Json labels = Json::array();
+                for (const auto& m : r.diffCheck[i].matches) labels.push(m.label);
+                o["labels"] = labels;
+                dc.push(o);
+            }
+            j["diff_check"] = dc;
+        }
+    }
+    if (!r.commentaryCheck.state.empty()) {  // MG-747: only with commentary, so earlier reports serialise the same
+        Json cc = Json::object();
+        cc["state"] = r.commentaryCheck.state;
+        cc["outcome"] = r.commentaryCheck.check.outcome;
+        cc["counts"] = critiqueCountsJson(r.commentaryCheck.check.counts);
+        auto ms = Json::parse(critiqueMatchesJson(r.commentaryCheck.check.matches));
+        cc["matches"] = ms.ok() ? ms.value() : Json::array();
+        cc["marked"] = r.commentaryCheck.marked;
+        cc["reason"] = r.commentaryCheck.reason;
+        j["commentary_check"] = cc;
     }
     j["truncated"] = r.truncated;
     j["provenance"] = provenanceToJson(r.provenance);

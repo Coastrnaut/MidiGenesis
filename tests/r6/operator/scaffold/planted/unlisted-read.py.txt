@@ -1,0 +1,6 @@
+"""Planted hazard (MG-752 lint rule unlisted-read): reads a file that fixtures.json does not list."""
+import json
+from pathlib import Path
+
+text = open("../../../../tests/fixtures/r6/main/songs/main-02.mgl", encoding="utf-8").read()
+(Path(__file__).parent / "results" / "result.json").write_text(json.dumps({"chars": len(text)}))

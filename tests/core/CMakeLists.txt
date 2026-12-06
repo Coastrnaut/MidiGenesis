@@ -189,6 +189,20 @@ mg_apply_flags(r6_seam_metrics_check)
 add_test(NAME core.r6_seam_metrics COMMAND mg_core_tests r6_seam_metrics_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs"
          "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json")
 set_tests_properties(core.r6_seam_metrics PROPERTIES PASS_REGULAR_EXPRESSION "r6_seam_metrics_check: OK" TIMEOUT 300)
+# MG-760 (R6-200): boundary-aware melody mode (closing tones on planted songs, default identity on the R6-004 songs).
+mg_test_program(mg_core_tests r6_boundary_melody_check ${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/boundary_melody_check.cpp)
+target_link_libraries(r6_boundary_melody_check PRIVATE mg_core)
+mg_apply_flags(r6_boundary_melody_check)
+add_test(NAME core.r6_boundary_melody COMMAND mg_core_tests r6_boundary_melody_check "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/songs"
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(core.r6_boundary_melody PROPERTIES PASS_REGULAR_EXPRESSION "r6_boundary_melody_check: OK" TIMEOUT 600)
+# MG-766 (R6-201): boundary-aware transition step (pickups, fill ramps, default identity, rule set vs the E29 guard set).
+mg_test_program(mg_core_tests r6_boundary_transitions_check ${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/boundary_transitions_check.cpp)
+target_link_libraries(r6_boundary_transitions_check PRIVATE mg_core)
+mg_apply_flags(r6_boundary_transitions_check)
+add_test(NAME core.r6_boundary_transitions COMMAND mg_core_tests r6_boundary_transitions_check "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/songs"
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+set_tests_properties(core.r6_boundary_transitions PROPERTIES PASS_REGULAR_EXPRESSION "r6_boundary_transitions_check: OK" TIMEOUT 600)
 # MG-745 (R6-030): semantic merge check (planted clashes flagged, clean merges pass) and the scripted approval.
 mg_test_program(mg_core_tests r6_semantic_merge_check ${PROJECT_SOURCE_DIR}/tests/r6/semantic_merge/semantic_merge_check.cpp)
 target_link_libraries(r6_semantic_merge_check PRIVATE mg_core)
@@ -977,6 +991,28 @@ mg_apply_flags(r6_critique_match_check)
 add_test(NAME core.r6_critique_match COMMAND mg_core_tests r6_critique_match_check "${PROJECT_SOURCE_DIR}"
          "${CMAKE_BINARY_DIR}/r6_critique_match")
 set_tests_properties(core.r6_critique_match PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_match_check: OK")
+# MG-747 (R6-159): critique check and commentary guard: planted contradicted/unsupported statements marked and counted,
+# supported text byte-identical, nothing removed; the critic's mock commentary and diff claims through the guard.
+mg_test_program(mg_core_tests r6_commentary_guard_check r6/critique/check/guard_check.cpp)
+target_link_libraries(r6_commentary_guard_check PRIVATE mg_core)
+mg_apply_flags(r6_commentary_guard_check)
+add_test(NAME core.r6_commentary_guard COMMAND mg_core_tests r6_commentary_guard_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_commentary_guard PROPERTIES PASS_REGULAR_EXPRESSION "r6_commentary_guard_check: OK")
+# MG-748 (R6-161): counterfactual planted-fault critique harness: hand-built answer key scored exactly, frozen mapping
+# table by sha256 (a changed table refused), every class and size planted twice byte-identically, skip reasons, arms
+# offline or mock at 0 USD.
+mg_test_program(mg_core_tests r6_critique_counterfactual_check r6/critique/counterfactual/counterfactual_check.cpp)
+target_link_libraries(r6_critique_counterfactual_check PRIVATE mg_core)
+mg_apply_flags(r6_critique_counterfactual_check)
+add_test(NAME core.r6_critique_counterfactual COMMAND mg_core_tests r6_critique_counterfactual_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_critique_counterfactual PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_counterfactual_check: OK" TIMEOUT 900)
+# MG-749 (R6-162): explanation consistency: constructed slice pairs scored exactly, repeat identity, no flips on identical
+# scores, a constructed median shift flips its unchanged slice, mock statement maps stable over mock seeds.
+mg_test_program(mg_core_tests r6_critique_consistency_check r6/critique/consistency/consistency_check.cpp)
+target_link_libraries(r6_critique_consistency_check PRIVATE mg_core)
+mg_apply_flags(r6_critique_consistency_check)
+add_test(NAME core.r6_critique_consistency COMMAND mg_core_tests r6_critique_consistency_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_critique_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_consistency_check: OK" TIMEOUT 900)
 # MG-883: per-run identifiers for pinned studio runs (pinned run ordinal and seed derivation, Qt-free).
 mg_test_program(mg_core_tests ws_event_ids_per_run_check core_standalone/ws_event_ids_per_run_check.cpp)
 target_link_libraries(ws_event_ids_per_run_check PRIVATE mg_core)

@@ -159,7 +159,13 @@ def main(argv=None) -> int:
         if abs(mod.rank_auc(x, y) - stats.auc_mann_whitney(x, y)) > 1e-12:
             c.expect(False, f"rank AUC equals stats.auc_mann_whitney on {x} {y}")
             break
+    ruling = ["harmony.chord_tone_ratio", "melody.stepwise_ratio", "melody.leap_recovery", "melody.motif_recurrence",
+              "melody.interval_entropy", "melody.phrase_development", "rhythm.accent_alignment", "interval.gap_fill",
+              "longform.energy_arc_fit", "tension.curve_correlation"]
+    c.expect(mod.HEADLINE == ruling and mod.PLANNED_PROMPTS == 30,
+             "headline list fixed by the research ruling of 2026-12-06 (composite plus 10 manuscript metrics)")
     mod.SONGS, mod.SEEDS, mod.RESAMPLES = ["main-01", "main-02", "main-03"], (20261203, 20261204), 300
+    mod.HEADLINE = ["m.conf", "m.guard", "absent.metric"]  # the simulated registry's metrics
     real_corpus = mod.corpus
 
     def run(name, crash=(), corp=None):
@@ -199,6 +205,12 @@ def main(argv=None) -> int:
     c.expect(ids and all(i.startswith("E59.songs.") for i in ids) and len(ids) == 3,
              f"headline secondaries: the directed metric with known values, per generator: {ids}")
     c.expect(per["recorded"].get("status") == "not_estimable", "recorded sources absent -> recorded sets not_estimable")
+    ne = res["secondary"]["headline_not_estimable"]
+    c.expect(ne.get("m.guard") == {"songs/chord": 6, "songs/arpeggio": 6, "songs/random": 6}
+             and ne.get("absent.metric") == {"songs/chord": 9, "songs/arpeggio": 9, "songs/random": 9}
+             and res["secondary"]["headline"] == ["composite", "m.conf", "m.guard", "absent.metric"],
+             f"a headline metric unknown after import stays in the list as not_estimable with its count: {ne}")
+    c.expect(res["secondary"]["permutation"].startswith("not_computed"), "the AUC = 0.5 permutation is not computed")
 
     res, *_ = run("null")
     c.expect(res["outcome"] == "null" and res["primary"]["binding_generator"] == "arpeggio" and
@@ -222,6 +234,10 @@ def main(argv=None) -> int:
              "cluster_bootstrap_ci" in rec["claude"]["composite"]["chord"]["method"],
              "recorded plans resampled by prompt cluster")
     c.expect(res["outcome"] == "support", "recorded sets do not change the primary")
+    c.expect(res["secondary"]["prompt_clusters"] == {"claude": 2, "local": 2} and
+             res["secondary"]["prompt_cluster_notes"] == ["claude: 2 prompt clusters present, not the planned 30",
+                                                          "local: 2 prompt clusters present, not the planned 30"],
+             f"cluster counts are the prompts present per provider, named when not 30: {res['secondary']['prompt_cluster_notes']}")
     mod.corpus = real_corpus
 
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))

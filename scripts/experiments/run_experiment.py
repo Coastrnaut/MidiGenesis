@@ -19,6 +19,8 @@ declaration file scripts/experiments/eNN/declared.json compared with what the ru
 major); it never changes the outcome or the exit code. `run_experiment.py deviations <run_dir> [--write]` regenerates
 it (text outside the markers is kept) and `run_experiment.py deviation-summary <run_dir>... [--out FILE]` writes the
 round summary.
+`run_experiment.py --entry docs/lab/experiments/<name>/prereg.md [--bin DIR]` (MG-752) runs a research experiment
+frozen by `studio.py op freeze` after checking its lock (freeze_mismatch, fixture_mismatch, exit 7).
 Contract: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md.
 """
 import argparse
@@ -529,6 +531,74 @@ class Context:
                       "error_code": ((envelope or {}).get("error") or {}).get("code"),
                       "envelope_sha256": sha256(stdout) if stdout else None})
         return code, envelope
+
+    def mcp(self, config, workspace, calls, grants=("--grant-propose", "--grant-merge", "main"), timeout=300):
+        """Call tools of the local stdio MCP host bound to one workspace (E06's MCP principal): ONE
+        `midigenesis_ws_mcp --workspace W <grants> --quiet` process per batch, fed initialize, initialized and one
+        tools/call per (tool, arguments) in `calls`. The grants are the person's launch decision and are recorded.
+        Returns (exit code or None on timeout, [{ok, data, error_code, text} per call; None when unanswered]); one
+        attempt line of kind `mcp` per call (tool, grants, exit, ok, error_code, sha256 of the answer)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                 "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                            "clientInfo": {"name": "r6-runner", "version": RUNNER_VERSION}}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"}]
+        msgs += [{"jsonrpc": "2.0", "id": i + 2, "method": "tools/call", "params": {"name": t, "arguments": a}}
+                 for i, (t, a) in enumerate(calls)]
+        data = ("\n".join(json.dumps(m, sort_keys=True) for m in msgs) + "\n").encode("utf-8")
+        cmd = [str(exe(folder, "midigenesis_ws_mcp")), "--workspace", str(workspace), *grants, "--quiet"]
+        try:  # not counted in studio_calls (the count of `call` lines, deviation check D7)
+            proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        answers = {}
+        for line in stdout.decode("utf-8", errors="replace").splitlines():
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(msg, dict) and isinstance(msg.get("id"), int) and msg["id"] >= 2:
+                answers[msg["id"] - 2] = (msg, line.encode("utf-8"))
+        out = []
+        for i, (tool, _) in enumerate(calls):
+            msg, raw = answers.get(i, (None, b""))
+            res = None
+            if msg is not None:
+                r = msg.get("result") or {}
+                text = " ".join(c.get("text", "") for c in r.get("content") or [] if isinstance(c, dict))
+                if "error" in msg:  # a protocol error (unknown tool, bad arguments)
+                    text = str((msg["error"] or {}).get("message", ""))
+                ok = "error" not in msg and not r.get("isError")
+                code_word = None if ok else (text.split(":", 1)[0].strip() if ":" in text else "mcp.protocol")
+                res = {"ok": ok, "data": r.get("structuredContent") if ok else None, "error_code": code_word,
+                       "text": text}
+            self._append({"kind": "mcp", "program": "midigenesis_ws_mcp", "config": config, "tool": tool,
+                          "grants": list(grants), "exit": code if code is not None else "timeout",
+                          "ok": res["ok"] if res else None, "error_code": res["error_code"] if res else None,
+                          "answer_sha256": sha256(raw) if raw else None})
+            out.append(res)
+        return code, out
+
+    def legacy(self, config, args, timeout=900):
+        """Run the legacy `midigenesis <args>` (E10: `campaign FILE --dir DIR --guard on|off`, the only command with
+        the MG-671 guard switch) from the configuration's folder; returns (exit code or None on timeout, stdout text).
+        One attempt line of kind `legacy`; not a studio call, so studio_calls stays the count of `call` lines (D7)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(folder, "midigenesis")), *[str(a) for a in args]]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        self._append({"kind": "legacy", "program": "midigenesis", "config": config,
+                      "args": [self.short(str(a)) for a in args], "exit": code if code is not None else "timeout",
+                      "stdout_sha256": sha256(stdout) if stdout else None})
+        return code, stdout.decode("utf-8", errors="replace")
 
 
 # ---------------------------------------------------------------------------------------------------------- result
@@ -1243,9 +1313,55 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+ENTRY_RUN_SCHEMA = "mg.r6.experiment.run/1"
+LOCKED = (("prereg_sha256", "prereg.md"), ("run_sha256", "run.py"), ("fixtures_sha256", "fixtures.json"))
+
+
+def entry_main(argv) -> int:
+    """MG-752: `--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR]` runs a frozen research
+    experiment: the three sha256 in prereg.lock.json (written by `studio.py op freeze`) must still match, as an E-NN
+    entry hash must (refusal freeze_mismatch, exit 7, nothing run); then `python -I run.py [--bin DIR]` runs once in
+    the experiment folder and results/run.json records the lock, the exit and the outcome."""
+    ap = argparse.ArgumentParser(prog="run_experiment.py --entry")
+    for opt in ("--entry", "--bin", "--root"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    prereg = (root / a.entry).resolve()
+    folder = prereg.parent
+    if prereg.name != "prereg.md" or folder.parent != (root / "docs/lab/experiments").resolve() or not prereg.is_file():
+        print("error: --entry names docs/lab/experiments/<name>/prereg.md", file=sys.stderr)
+        return EXIT_USAGE
+    lock = read_json(folder / "prereg.lock.json")
+    if not isinstance(lock, dict):
+        print(f"error: not_frozen: {folder.name} has no prereg.lock.json (run studio.py op freeze first)", file=sys.stderr)
+        return EXIT_REFUSED
+    changed = [name for key, name in LOCKED if not (folder / name).is_file() or sha256_path(folder / name) != lock.get(key)]
+    if changed:
+        print(f"error: freeze_mismatch: {', '.join(changed)} changed after freeze; a frozen entry never changes",
+              file=sys.stderr)
+        return EXIT_REFUSED
+    for fx in (read_json(folder / "fixtures.json") or {}).get("fixtures", []):
+        if not (root / fx["path"]).is_file() or sha256_path(root / fx["path"]) != fx.get("sha256"):
+            print(f"error: fixture_mismatch: {fx['path']} differs from its frozen sha256", file=sys.stderr)
+            return EXIT_REFUSED
+    cmd = [sys.executable, "-I", str(folder / "run.py")] + (["--bin", str(Path(a.bin).resolve())] if a.bin else [])
+    proc = subprocess.run(cmd, cwd=str(folder), timeout=3600)
+    (folder / "results").mkdir(exist_ok=True)
+    write_json(folder / "results" / "run.json", {"schema": ENTRY_RUN_SCHEMA, "name": folder.name, "lock": lock,
+                                                 "exit": proc.returncode,
+                                                 "outcome": "completed" if proc.returncode == 0 else "failed"})
+    return EXIT_OK if proc.returncode == 0 else EXIT_VALIDATION
+
+
 def main(argv) -> int:
     if argv and argv[0] in ("deviations", "deviation-summary"):
         return deviation_main(argv[0], argv[1:])
+    if "--entry" in argv:
+        return entry_main(argv)
     ap = argparse.ArgumentParser(prog="run_experiment.py")
     ap.add_argument("entry")
     for opt in ("--bin-root", "--dev-bin", "--dry-run", "--mock", "--use-fallback", "--seeds", "--out",

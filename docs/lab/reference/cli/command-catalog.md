@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 93
+Catalog version: mg.studio.catalog/1 minor 96
 
-Commands: 93. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 96. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2741,6 +2741,29 @@ Output schema (`result`):
     "basis": {
       "type": "string"
     },
+    "commentary_check": {
+      "properties": {
+        "contradicted": {
+          "type": "integer"
+        },
+        "not_checkable": {
+          "type": "integer"
+        },
+        "supported": {
+          "type": "integer"
+        },
+        "unsupported": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "supported",
+        "contradicted",
+        "unsupported",
+        "not_checkable"
+      ],
+      "type": "object"
+    },
     "content_hash": {
       "type": "string"
     },
@@ -2966,6 +2989,29 @@ Output schema (`result`):
     "basis": {
       "type": "string"
     },
+    "commentary_check": {
+      "properties": {
+        "contradicted": {
+          "type": "integer"
+        },
+        "not_checkable": {
+          "type": "integer"
+        },
+        "supported": {
+          "type": "integer"
+        },
+        "unsupported": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "supported",
+        "contradicted",
+        "unsupported",
+        "not_checkable"
+      ],
+      "type": "object"
+    },
     "content_hash": {
       "type": "string"
     },
@@ -3051,6 +3097,431 @@ Output schema (`result`):
     "findings",
     "report",
     "provenance"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique check
+
+check a critique's statements against measured facts (--facts FILE or the song): supported, contradicted, unsupported or not checkable, marked never removed; outcome all_supported | unsupported_present
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `all_supported`, `unsupported_present`
+
+Examples:
+
+- `studio critique check --critique {outdir}/critique.txt --input {song} --json` -> exit 3: a critique file that does not exist is studio.io.critique
+- `studio critique check --critique {outdir}/critique.txt --json` -> exit 2: no fact source (neither --facts nor a song) is studio.usage.critique_check
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "branch": {
+      "description": "song mode: the branch whose head is measured, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "critique": {
+      "description": "the critique file: plain text, or JSON (string, {text} or [{text}])",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "facts": {
+      "description": "facts file: MG-701 per-song shape {facts, sections} or a full facts.json with --facts-song",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "facts_song": {
+      "description": "the song id inside a full MG-701 facts.json",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "basis": {
+      "type": "string"
+    },
+    "counts": {
+      "properties": {
+        "contradicted": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_checkable": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "supported": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unsupported": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "supported",
+        "contradicted",
+        "unsupported",
+        "not_checkable",
+        "total"
+      ],
+      "type": "object"
+    },
+    "facts": {
+      "type": "object"
+    },
+    "facts_source": {
+      "enum": [
+        "file",
+        "song"
+      ],
+      "type": "string"
+    },
+    "marked": {
+      "type": "string"
+    },
+    "matches": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "all_supported",
+        "unsupported_present"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.critique.check/1"
+      ],
+      "type": "string"
+    },
+    "statements": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "counts",
+    "statements",
+    "matches",
+    "marked",
+    "facts_source",
+    "basis"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique counterfactual
+
+plant frozen critique faults (6 classes x 2 sizes) in the song and score whether each arm (critic at 0.10/0.15/0.25, guard facts, diagnosis, mock) mentions the fault at its place, persists after the fix, against a random-locator baseline; outcome scored | incomplete
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `scored`, `incomplete`
+
+Examples:
+
+- `studio critique counterfactual --input {song} --classes wrong_class --json` -> exit 2: an unknown fault class is studio.usage.critique_counterfactual
+- `studio critique counterfactual --json` -> exit 2: no song is studio.usage.critique_counterfactual
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "arms": {
+      "description": "comma-separated arms: critic@0.10, critic@0.15, critic@0.25, guard, diagnose, mock (default all)",
+      "maxLength": 512,
+      "minLength": 1,
+      "type": "string"
+    },
+    "branch": {
+      "description": "the branch whose head is planted, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "classes": {
+      "description": "comma-separated fault classes (default all six)",
+      "maxLength": 512,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mapping": {
+      "description": "a mapping table file; refused unless its sha256 equals the frozen table's",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sizes": {
+      "description": "comma-separated sizes in bars: 2, 8 (default both)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "song_id": {
+      "description": "the song id recorded in labels and the result (default song)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "arms": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "basis": {
+      "type": "string"
+    },
+    "classes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "fault_list_version": {
+      "type": "integer"
+    },
+    "mapping_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "scored",
+        "incomplete"
+      ],
+      "type": "string"
+    },
+    "pairs": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.critique.counterfactual/1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "sizes": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "song": {
+      "type": "string"
+    },
+    "song_bars": {
+      "type": "integer"
+    },
+    "summaries": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "song",
+    "seed",
+    "fault_list_version",
+    "mapping_sha256",
+    "pairs",
+    "summaries",
+    "cost_usd",
+    "basis"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique consistency
+
+compile the MGL song at several seeds and measure whether the critic's findings change only when their local facts change (flip-without-local-change), repeat identity and mock statement-map stability; outcome measured
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `measured`
+
+Examples:
+
+- `studio critique consistency --input {song} --seeds 7 --json` -> exit 2: one seed is studio.usage.critique_consistency: a pair needs two
+- `studio critique consistency --json` -> exit 2: no song is studio.usage.critique_consistency
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "branch": {
+      "description": "unused; the MGL text of --input is compiled",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "seeds": {
+      "description": "comma-separated compile seeds, at least two (default 20261203..20261207)",
+      "maxLength": 1024,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "basis": {
+      "type": "string"
+    },
+    "metrics": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "mock": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "measured"
+      ],
+      "type": "string"
+    },
+    "pairs": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "precision": {
+      "type": "number"
+    },
+    "repeat_identity": {
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.critique.consistency/1"
+      ],
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "threshold": {
+      "type": "number"
+    },
+    "totals": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "seeds",
+    "threshold",
+    "precision",
+    "metrics",
+    "repeat_identity",
+    "pairs",
+    "totals",
+    "mock",
+    "note",
+    "basis"
   ],
   "type": "object"
 }
@@ -4086,6 +4557,7 @@ Examples:
 - `studio export --input {song} --format mid --out {outdir} --json` -> exit 0: the head as the studio's song MIDI plus song.mid.manifest.json
 - `studio export --project {project} --format archive --out {outdir} --json` -> exit 0: the portable archive of the song workspace (transcripts excluded) plus its manifest
 - `studio export --input {song} --format wav --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
+- `studio export --input {song} --format mid --originality-screen --out {outdir} --json` -> exit 2: --originality-screen is for the package bundle only (studio.usage.originality_screen)
 
 Parameter schema:
 
@@ -4109,6 +4581,10 @@ Parameter schema:
         "package"
       ],
       "type": "string"
+    },
+    "originality_screen": {
+      "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)",
+      "type": "boolean"
     },
     "out": {
       "description": "existing output folder outside the project",
@@ -8513,6 +8989,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "engine_mode": {
+      "description": "default (the default) or boundary-aware (MG-760)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
     "expect_sha256": {
       "description": "the recorded SMF sha256 (64 hex)",
       "maxLength": 128,
@@ -8575,6 +9057,13 @@ Output schema (`result`):
         "same",
         "different",
         "unknown"
+      ],
+      "type": "string"
+    },
+    "engine_mode": {
+      "enum": [
+        "default",
+        "boundary-aware"
       ],
       "type": "string"
     },
@@ -8712,6 +9201,7 @@ Output schema (`result`):
     "plan_sha256",
     "seed",
     "smf_sha256",
+    "engine_mode",
     "tracks",
     "build",
     "build_match",
@@ -8771,6 +9261,10 @@ Parameter schema:
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "key_report": {
+      "description": "add key_report: declared and stored key, notes-only estimate, pitch-class histogram (MG-889)",
+      "type": "boolean"
     },
     "out": {
       "description": "SMF output file (.mid)",
@@ -8840,6 +9334,9 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "key_report": {
+      "type": "object"
     },
     "manifest": {
       "type": "object"

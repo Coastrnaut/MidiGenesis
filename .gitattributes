@@ -75,6 +75,7 @@ tests/r6/theory/fixtures/**/*.mid binary
 # MG-874 version 2 definitions and fixture set: the manifest and check-v2 pin the exact LF bytes
 docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md text eol=lf
 docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md text eol=lf
+docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-2.md text eol=lf
 tests/r6/theory/fixtures-v2/** -text
 scripts/experiments/validity.py text eol=lf
 # MG-676 cross-version archive fixture: committed bytes are the reference (SHA-256 in expected.json); expected.json is compared as text
@@ -123,6 +124,10 @@ tests/r6/stats/cluster_bootstrap_coverage.json text eol=lf
 scripts/experiments/validated_methods.json text eol=lf
 # MG-741 first scored run of the critique matcher: compared byte for byte
 tests/r6/critique/matcher/validation-report.json text eol=lf
+# MG-747/748/749 critique check, counterfactual and consistency fixtures and goldens: compared byte for byte
+tests/r6/critique/check/** text eol=lf
+tests/r6/critique/counterfactual/** text eol=lf
+tests/r6/critique/consistency/** text eol=lf
 # MG-759 album relations golden and MG-750 validation goldens: compared byte for byte (LF), whatever core.autocrlf says
 tests/r6/autonomy/album_relations/golden/* text eol=lf
 tests/r6/mgl/fixits/golden/* text eol=lf

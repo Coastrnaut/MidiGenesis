@@ -301,6 +301,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
+                                      "key-report",      // MG-889: lab arm --key-report
+                                      "originality-screen",  // MG-893: export --originality-screen
                                       "composite"};      // MG-895: studio analyze --composite
 
 struct Parsed {
@@ -550,6 +552,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"branch", "revision", "out", "format"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
+            if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);
@@ -580,6 +583,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
+            if (p.has("engine-mode")) params["engine_mode"] = p.get("engine-mode");  // MG-760: reproduce
             for (const char* k : {"metrics", "relation", "component", "cases", "construct", "levels"})  // MG-722: validity commands
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
@@ -593,6 +597,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                            {"labels-out", "labels_out"}, {"motif-track", "motif_track"}, {"motif-bar", "motif_bar"},
                                            {"motif-bars", "motif_bars"}})
                 if (p.has(opt)) params[key] = p.get(opt);
+            if (p.has("key-report")) params["key_report"] = true;  // MG-889: lab arm, opt-in
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
@@ -625,6 +630,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             }
             if (p.has("events")) params["events"] = true;
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
+            for (const char* k : {"critique", "facts"})  // MG-747: critique check
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("facts-song")) params["facts_song"] = p.get("facts-song");
+            for (const char* k : {"classes", "sizes", "arms", "mapping"})  // MG-748: critique counterfactual
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));

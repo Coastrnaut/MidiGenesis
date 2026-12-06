@@ -302,12 +302,27 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set_tests_properties(governance.r6_operator_wrapper_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_schema: OK")
     set_tests_properties(governance.r6_operator_exit_codes governance.r6_operator_wrapper_schema PROPERTIES
         LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-892: `op plan` and `op run` take --clock (pinned sessions identical, wall-clock fields pinned, refusals).
+    add_test(NAME governance.r6_operator_clock
+             COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DBIN=$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_operator_clock" -P "${_mg729}/wrapper_clock.cmake")
+    set_tests_properties(governance.r6_operator_clock PROPERTIES LABELS governance TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "r6_operator_clock: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
 # MG-740 (R6-185) agent-free operator replay: identity, planted mismatches and the alias form with the provider
 # census (cli.r6_operator_replay is registered in the same feature file, label cli).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/replay/replay.cmake")
+# MG-752 (R6-196) Python studio client and experiment scaffold: catalog, schema, smoke, parity, scaffold, freeze,
+# lint and authored replay (cli-labelled ones registered in the same feature file).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/client/client.cmake")
+# MG-810 (R6-187) operator skills: frontmatter and runbook hashes, command lines, offline-entry coverage.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/skills/skills.cmake")
+# MG-814 (R6-197) desktop-app walkthrough: both forms per step, existing commands and skills, no install or settings edit.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/walkthrough/walkthrough.cmake")
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
@@ -410,7 +425,19 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]51 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]53 self-test cases[)]")
+# MG-760 (R6-200): the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
+# planted file and an existence check of every held-out function (cmake -P; exit code decides).
+add_test(NAME governance.r6_boundary_engine_heldout
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_boundary_engine_heldout"
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/heldout_check.cmake")
+set_tests_properties(governance.r6_boundary_engine_heldout PROPERTIES TIMEOUT 120 LABELS governance)
+# MG-766 (R6-201): the boundary transition step names no held-out measure and includes no analysis or checkers header
+# (tier A), the engine path calls none (tier B); planted self-tests and an existence check (cmake -P; exit code decides).
+add_test(NAME governance.r6_boundary_transition_heldout
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_boundary_transition_heldout"
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/heldout_check.cmake")
+set_tests_properties(governance.r6_boundary_transition_heldout PROPERTIES TIMEOUT 120 LABELS governance)
 # MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen

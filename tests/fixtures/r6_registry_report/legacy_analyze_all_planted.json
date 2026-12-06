@@ -779,6 +779,7 @@
  "profileNote": "no preset recorded in the file; scored with the default profile progressive_trance",
  "seams": {
   "boundaries": [],
+  "cadence_quantisation_guard": "v2_onset_pre1",
   "cadence_scope": "",
   "cadence_scope_flags": [],
   "cadence_theory": "v1",
