@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-690 (R6-068) Branch, promote, merge, restore and history commands. Why: theme T15 (Scriptable studio CLI for experiments); informs paper reasons C09-R2, C09-R3, C07-R2 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: branch isolation, promotion and exact restoration are scriptable (C09-R2, C09-R3) with atomic commits (C07-R2). Basis: Missier et al. 2016, doi:10.1002/cpe.3035 (recorded provenance lets two runs be differenced). Acceptance scenarios: Promote, merge and restore from the studio family give the same revisions as the R6-025 commands and the studio path on fixtures; stale bases exit 7; merge with conflicts leaves the target branch unchanged; tests named here pass. Failure that must be detectable: A promotion happens without the explicit flag, a conflicted merge commits, or restore overwrites history. Any of these means not done."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Where does the command live? → A: `midigenesis_ws studio <group> <verb>`; logic in the Qt-free studio command library, persistent store injected by the `midigenesis_ws` studio host; `midigenesis` itself stays core-only. (FR-001.)
+- Q: Dry run? → A: `--dry-run` runs the command against a copy of the song (in memory, or the R6-061 scratch copy of the project on the persistent host) and prints the proposed result and content hash; nothing is persisted and the exit code is the one the real run would give. (FR-010; US1 sc. 4 and 7.)
+- Q: Autonomous promotion? → A: Never; the flag pair `--branch <name> --promote` names the branch and the action, recorded as a person action. (FR-002.)
+- Q: Overlap with R6-025? → A: R6-025 owns the service-level promote and merge; this feature only exposes it in the studio family with the envelope, catalog and exit codes. (FR-006.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD. (FR-012.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Merge and promote from the studio command family (Priority: P1)
