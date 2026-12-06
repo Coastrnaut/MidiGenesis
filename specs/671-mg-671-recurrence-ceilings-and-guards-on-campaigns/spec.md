@@ -117,7 +117,8 @@ candidates.
 - **Theme declaration**: optional `theme` object on the campaign and on a job, holding `recurrenceCeiling` (0..1).
 - **Guard block** (per job result): state, version, ceiling, ceiling source, note, selected, flagged[], flagged total.
 - **Flagged entry**: evaluation index (order of evaluation in the job), exact recurrence (or unknown), codes
-  (`evolve.guard.recurrence_over_ceiling` and melody guard codes), action.
+  (`evolve.guard.recurrence_over_ceiling` and melody guard codes), action: `rejected` (guard on: the candidate was
+  excluded from selection) or `recorded` (guard off: listed only, still selectable).
 
 ## Success Criteria *(mandatory)*
 
