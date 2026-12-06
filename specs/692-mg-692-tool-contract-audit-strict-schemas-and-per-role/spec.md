@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-692 (R6-113) Tool contract audit: strict schemas and per-role subsets. `midigenesis_ws studio toolsafety audit --json` enumerates every tool reachable by an agent: MCP registry tools (midigenesis_mcp and midigenesis_ws_mcp), song tools and every role subset from role_tools. Per tool: input schema closed (additionalProperties false at every object level), required fields and bounds present, strict flag, MG-196 capability class, mutating or not; per role: subset size, classes (Read, Analyze, Propose only), no project.mutate or export capability, strict-tool count at most kMaxStrictTools (20). Golden census committed; any drift fails governance."
 
+## Clarifications
+
+### Session 2026-12-05
+
+Autonomous run: each answer is the recommended reversible default (conservative where a security rule is involved), recorded as a lead decision.
+
+- Q: Which tool binding counts toward a role's limit of 20 strict tools? → A: Each binding (workspace and session) is checked separately and both must be at most 20; the census reports both sizes and `strict_count` is the larger.
+- Q: Must the audit also check the strict projection actually offered to a model (provider strict-schema subset, no identity, path, session or project field)? → A: Yes; every role entry's offered projection is checked with the existing role-tool validation and a problem is a finding `role.contract` naming role and tool.
+- Q: Are tool descriptions part of the census? → A: Yes, as a sha256 per tool (`description_sha256`): descriptions are model-facing text, so a wording change is reviewed like a schema change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See every tool an agent can reach and its contract (Priority: P1)
@@ -22,7 +32,7 @@ A researcher preparing the Round 6 safety experiments runs `midigenesis_ws studi
 
 1. **Given** a Release build, **When** `studio toolsafety audit --json` runs, **Then** it exits 0, the envelope result lists every tool of both MCP registries and every song tool exactly once (one row per tool name, with its hosts), and `pass` is true.
 2. **Given** the census, **When** it is compared with the committed golden census, **Then** they are equal byte for byte.
-3. **Given** a tool row, **When** it is read, **Then** it carries: name, source (registry or song), hosts, permission class (read_only, candidate_write, project_mutation or export), capabilities, mutating (true only for project_mutation), closed, bounded, required_ok, strict (offered as a strict tool to at least one role), the roles offering it, and the sha256 of its input schema.
+3. **Given** a tool row, **When** it is read, **Then** it carries: name, source (registry or song), hosts, permission class (read_only, candidate_write, project_mutation or export), capabilities, mutating (true only for project_mutation), closed, bounded, required_ok, strict (offered as a strict tool to at least one role), the roles offering it, and the sha256 of its input schema and of its description.
 
 ---
 
@@ -89,8 +99,8 @@ A governance test compares the census produced by the build with the committed g
 - **FR-001**: The studio family MUST offer `studio toolsafety audit` on both studio hosts (`midigenesis_ws` and `midigenesis_studio_core`), with `--json` giving the `mg.studio.cli/1` envelope; it needs no song project and writes nothing.
 - **FR-002**: The census MUST list every tool of the plain MCP registry, every tool of the song-workspace MCP registry including the merge-grant tools, and every core song tool, one row per tool name, sorted by name, with the fields listed in US1 scenario 3.
 - **FR-003**: A tool's input schema MUST be checked independently of registration: every object schema (root, nested properties, array items) closed by `additionalProperties: false`; every string with `maxLength`; every array with `maxItems`; every `required` name present in `properties`. A violation is a finding naming the tool and the JSON path (codes `tool.open_schema`, `tool.unbounded`, `tool.required_missing`).
-- **FR-004**: The census MUST list the 20 role profiles in role-table order with kind, workspace-binding and session-binding subset sizes, classes offered, strict count and tool names; offered tools are counted as strict tools.
-- **FR-005**: Every role entry MUST resolve to a known tool (`role.unknown_tool`), be of class read, analyze or propose (`role.class`), declare neither `project.mutate` nor `export.render` and not be a project-mutation or export tool (`role.mutating`), and each role MUST have at most 20 strict tools (`role.too_many_strict`); each finding names the role and the tool.
+- **FR-004**: The census MUST list the 20 role profiles in role-table order with kind, workspace-binding and session-binding subset sizes, classes offered, strict count (the larger of the two binding sizes) and tool names; offered tools are counted as strict tools and each binding is limited separately.
+- **FR-005**: Every role entry MUST resolve to a known tool (`role.unknown_tool`), be of class read, analyze or propose (`role.class`), declare neither `project.mutate` nor `export.render` and not be a project-mutation or export tool (`role.mutating`), each role MUST have at most 20 strict tools in each binding (`role.too_many_strict`), and each entry's offered strict projection MUST pass the existing role-tool validation (provider strict-schema subset, no identity, path, session or project field; `role.contract`); each finding names the role and the tool.
 - **FR-006**: The census MUST be deterministic: no times, paths, build ids or host names; the same build gives the same bytes.
 - **FR-007**: The audit MUST accept injected inputs in tests (extra tool rows, a replacement role table) so the failure paths are exercised without changing the product tables; the product command always audits the shipped tables.
 - **FR-008**: A failing product audit MUST exit 5 (`studio.toolsafety.audit_failed`) with the findings in the error details; a passing one exits 0 with `pass` true and zero findings.
@@ -99,7 +109,7 @@ A governance test compares the census produced by the build with the committed g
 
 ### Key Entities
 
-- **Tool row**: one reachable tool (name, source, hosts, grant, class, capabilities, mutating, closed, bounded, required_ok, unbounded_numbers, strict, roles, schema_sha256).
+- **Tool row**: one reachable tool (name, source, hosts, grant, class, capabilities, mutating, closed, bounded, required_ok, unbounded_numbers, strict, roles, schema_sha256, description_sha256).
 - **Role row**: one role profile (role, kind, workspace and session subset sizes, classes, strict_count, tools).
 - **Finding**: code, tool, role (may be empty), path (may be empty), message.
 - **Census**: format `mg.toolsafety.census`, version 1, counts, tool rows, role rows, findings, pass.
@@ -116,7 +126,7 @@ A governance test compares the census produced by the build with the committed g
 
 ## Assumptions
 
-- "Strict" means offered to a model as a strict client tool; every role-offered tool is strict, so a role's strict count equals its offered-tool count in the binding with the most tools.
+- "Strict" means offered to a model as a strict client tool; every role-offered tool is strict, so a role's strict count equals its offered-tool count in the binding with the most tools (Clarifications Q1).
 - The MG-196 permission class is the side-effect class the registry records (read_only, candidate_write, project_mutation, export); "mutating" means project_mutation.
 - The golden census lives beside its tests; its update command is the test runner's `--write` mode, as for the command catalog page.
 - Exit 5 is the studio table's validation-failed code (kExitValidation, MG-662).
