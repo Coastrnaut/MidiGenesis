@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-670 (R6-009) Plan replay and reproduce for MGL songs. Why: theme T6 (Reproducibility); informs paper reasons C20-R4, C03-R4 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: Behaviour: the deterministic path from a recorded plan is re-executable (C20-R4). Acceptance scenarios: Re-realising stored MGL plans reproduces recorded SMF hashes on the same build; mismatches are listed per track. Failure that must be detectable: Any stored offline plan fails to reproduce on the build that recorded it. Any of these means not done."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Different build? → A: Report build mismatch from R6-003 provenance; compare anyway and label. (FR-005; US2 sc. 3.)
+- Q: Scope of `recorded`? → A: Plan text and output hashes; transcripts stay opt-in and are not needed. (FR-003; Assumptions.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD. (FR-010.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Reproduce a recorded MGL plan file (Priority: P1)
