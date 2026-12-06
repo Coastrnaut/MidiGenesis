@@ -44,3 +44,8 @@ gui.r6_end_user_failure_paths, cli.r6_end_user_failure_paths) are registered bef
 ## Dependencies
 
 T001-T002 first; US1 (T003-T005) needs T002; US2 and US3 are independent; US4 needs T001. Polish last.
+
+## Converge (2026-12-06)
+
+Assessed spec FR-001..FR-006, SC-001..SC-004 and US1-US4 against the tree: all covered (T001-T016); no remaining
+work appended. Out of scope and reported: RP-178 F8-01 and F3-09, the midi-export missing-file code (4 vs the documented 3).
