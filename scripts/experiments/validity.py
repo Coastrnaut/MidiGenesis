@@ -2045,14 +2045,14 @@ def check_definitions(self_test):
 #
 # Each of the 24 R6-004 briefs gets 10 paraphrases made by 1 to 3 rewrite templates (no model). Every template carries
 # exactly one class of the quasi-paraphrase typology of Bhagat and Hovy 2013 (doi:10.1162/coli_a_00166), limited to
-# classes that keep every explicit target. The templates were written from the typology and the brief sidecar fields
-# only; no parser source was read. The audit below compares canonical mentions (numbers, metres, keys, genre and
+# classes that keep every explicit target, or one named scope form the typology has no class for (filler insertion).
+# The templates were written from the typology and the brief sidecar fields only; no parser source was read. The audit below compares canonical mentions (numbers, metres, keys, genre and
 # section words) and never calls a parser. Files: tests/r6/metamorphic/briefs/ (README lists every excluded class).
 
 PARA_DIR = "tests/r6/metamorphic/briefs"
 PARA_BRIEFS = "tests/fixtures/r6/main/briefs"
 PARA_SIDECARS = "tests/fixtures/r6/main/sidecars"
-PARA_VERSION = 1
+PARA_VERSION = 2
 PARA_PER_BRIEF = 10
 BH_CLASSES = [
     "synonym_substitution", "antonym_substitution", "converse_substitution", "change_of_voice", "change_of_person",
@@ -2062,8 +2062,11 @@ BH_CLASSES = [
     "verb_adverb_conversion", "noun_adjective_conversion", "verb_preposition_noun_substitution", "change_of_tense",
     "change_of_aspect", "change_of_modality", "semantic_implication", "approximate_numerical_equivalences",
     "external_knowledge"]
-USED_CLASSES = ["synonym_substitution", "function_word_variation", "change_of_voice", "verb_noun_conversion"]
-UNTYPED_SCOPE_FORMS = ["clause_and_constraint_reorder"]
+# Version 2 (post-merge correction, Bhagat and Hovy 2013 section 2 and Table 1): fw_filler adds a sentence, not only
+# function words, so it is an untyped scope form; fw_tempo_of and fw_key_of add the content nouns "tempo"/"key" and
+# vn_length uses "length", not a nominalisation of "last"/"run", so all three are synonym_substitution. Texts unchanged.
+USED_CLASSES = ["synonym_substitution", "change_of_voice"]
+UNTYPED_SCOPE_FORMS = ["clause_and_constraint_reorder", "filler_insertion"]
 
 _ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
          "seventeen eighteen nineteen").split()
@@ -2167,16 +2170,16 @@ def _lex(a, b):
 # Application order is table order. Field = the target the template touches (none: no target). Group: at most one
 # template of a group per paraphrase (the tempo templates rewrite the same span).
 PARA_TEMPLATES = (
-    [{"id": "fw_filler", "cls": "function_word_variation", "field": "none", "group": None, "fn": t_filler}] +
+    [{"id": "fw_filler", "cls": "filler_insertion", "field": "none", "group": None, "fn": t_filler}] +
     [{"id": "syn_lex_" + a.replace("-", "_"), "cls": "synonym_substitution", "field": "none", "group": None,
       "fn": _lex(a, b)} for a, b in LEXICON] +
     [{"id": "syn_tempo_words", "cls": "synonym_substitution", "field": "tempo", "group": "tempo", "fn": t_tempo_words},
      {"id": "syn_tempo_unit", "cls": "synonym_substitution", "field": "tempo", "group": "tempo", "fn": t_tempo_unit},
-     {"id": "fw_tempo_of", "cls": "function_word_variation", "field": "tempo", "group": "tempo", "fn": t_tempo_of},
+     {"id": "fw_tempo_of", "cls": "synonym_substitution", "field": "tempo", "group": "tempo", "fn": t_tempo_of},
      {"id": "syn_metre", "cls": "synonym_substitution", "field": "metre", "group": None, "fn": t_metre},
-     {"id": "fw_key_of", "cls": "function_word_variation", "field": "key", "group": None, "fn": t_key_of},
+     {"id": "fw_key_of", "cls": "synonym_substitution", "field": "key", "group": None, "fn": t_key_of},
      {"id": "syn_key_spelling", "cls": "synonym_substitution", "field": "key", "group": None, "fn": t_key_spelling},
-     {"id": "vn_length", "cls": "verb_noun_conversion", "field": "length", "group": None, "fn": t_length_noun},
+     {"id": "vn_length", "cls": "synonym_substitution", "field": "length", "group": None, "fn": t_length_noun},
      {"id": "syn_bar_numerals", "cls": "synonym_substitution", "field": "length, sections", "group": None,
       "fn": t_bar_numerals},
      {"id": "voice_passive", "cls": "change_of_voice", "field": "none", "group": None, "fn": t_voice}])
@@ -2265,6 +2268,26 @@ def paraphrase_brief(num):
             "generator_version": PARA_VERSION, "paraphrases": out}
 
 
+# Why each generator version replaced the one before (the pins manifest keeps old hashes: never change them in place).
+PARA_CHANGES = {
+    2: "post-merge correction of MG-713 after the source check against Bhagat and Hovy 2013 (section 2 pp. 464-469; "
+       "Table 1 p. 470): fw_filler is the untyped scope form filler_insertion; fw_tempo_of, fw_key_of and vn_length "
+       "are synonym_substitution; texts, draws and targets unchanged"}
+
+
+def para_previous_versions():
+    """Hashes of every earlier generator version, carried forward from the committed manifest."""
+    path = REPO / PARA_DIR / "manifest.json"
+    if not path.exists():
+        return []
+    old = json.loads(read_lf(path).decode("utf-8"))
+    prev = old.get("previous_versions", [])
+    if old["generator_version"] < PARA_VERSION:
+        prev = prev + [{"generator_version": old["generator_version"], "files": old["files"],
+                        "set_sha256": old["set_sha256"], "replaced_because": PARA_CHANGES[old["generator_version"] + 1]}]
+    return prev
+
+
 def para_files():
     """{file name: LF bytes} of the 24 brief files and the manifest (the manifest hashes the committed README)."""
     files = {}
@@ -2275,7 +2298,8 @@ def para_files():
     hashes["README.md"] = sha256(read_lf(REPO / PARA_DIR / "README.md"))
     manifest = {"schema": "midigenesis.r6.paraphrase_manifest.v1", "generator": GENERATOR,
                 "generator_version": PARA_VERSION, "count": 24 * PARA_PER_BRIEF, "files": hashes,
-                "set_sha256": sha256("".join("%s %s\n" % kv for kv in sorted(hashes.items())).encode("ascii"))}
+                "set_sha256": sha256("".join("%s %s\n" % kv for kv in sorted(hashes.items())).encode("ascii")),
+                "previous_versions": para_previous_versions()}
     files["manifest.json"] = (json.dumps(manifest, sort_keys=True, indent=1) + "\n").encode("ascii")
     return files
 
@@ -2316,8 +2340,9 @@ def para_typology_problems(templates, readme):
     probs, ids = [], set()
     for t in templates:
         cls = t.get("cls")
-        if not isinstance(cls, str) or cls not in USED_CLASSES:
-            probs.append("template %s: needs exactly one class from the used list, has %r" % (t["id"], cls))
+        if not isinstance(cls, str) or cls not in USED_CLASSES + UNTYPED_SCOPE_FORMS:
+            probs.append("template %s: needs exactly one class from the used list or one untyped scope form, has %r"
+                         % (t["id"], cls))
         if t["id"] in ids:
             probs.append("template %s: duplicate id" % t["id"])
         ids.add(t["id"])

@@ -1,6 +1,6 @@
 {
  "brief_id": "main-07",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter.",
  "paraphrases": [
   {
@@ -166,7 +166,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -221,7 +221,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     }
    ],
@@ -331,11 +331,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -390,7 +390,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -504,7 +504,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -563,7 +563,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
