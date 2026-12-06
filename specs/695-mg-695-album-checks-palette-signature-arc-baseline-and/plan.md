@@ -1,113 +1,115 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Album checks: palette, signature, arc baseline and order profiles
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-695-743-album-dedup-lab` (MG-695, R6-056) | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/695-mg-695-album-checks-palette-signature-arc-baseline-and/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Check every declared album constraint on the realised tracks. Qt-free mg_core composer code: palette and
+harmonic-signature checks, the arc baseline with selectable order profiles and the cross-track duplication screen in
+`src/composer/album_metrics.cpp` (declared in `album_metrics.h`); the order-profile catalogue, profile scoring, the
+optional stored `order_profile` field and the relaxed `arc_template` validation in `src/composer/album.cpp`
+(`album.h`). The stored choice persists through the existing `ws::AlbumService::commit` (album_store.cpp stores the
+canonical album JSON, so no store change is needed). The duplication screen queries the MG-743 representations, which
+are built on the R6-019 all-voices lines; it has no fingerprint code of its own.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, mg_core (Qt-free)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `composer/album.h`, `composer/album_metrics.h`, `analysis/similarity_representations.h`
+(MG-743), `core/random.h` (RandomStream, portable), `core/score.h`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: album JSON `mg.album/1` gains the optional field `order_profile` (absent = none chosen; canonical bytes of
+albums without it are unchanged)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: three CTest programs in the `mg_core_tests` runner (every preset incl. core-only), sources in
+`tests/r6/album_checks/`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64, Release and Qt-free core builds
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library (mg_core composer)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: exhaustive baseline of 8 tracks (40,320 orders) well under 1 s; sampled baseline 10,000 orders
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic (seeded RandomStream, default seed 20261203), no new CLI command
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: albums of at most 16 tracks
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native toolchain | Pass |
+| II Offline deterministic core | Pass: pure functions, seeded portable RNG, no I/O |
+| III Modular | Pass: album checks query the shared detector library |
+| IV MIDI correctness | N/A |
+| V Test-first | Pass: the three named tests are written first |
+| VI Honest measurement | Pass: guards and descriptions; `not_applicable` / `not_measured` / `no profile chosen` instead of a pass |
+| VII Provenance | Pass: fixtures are the frozen R6-004 songs and hand-built readings |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
+
+## Design (contract: [contracts/album-checks.md](contracts/album-checks.md))
+
+- **Order profiles** (`album.h`): `orderProfiles()` returns {name, rule}; `classic-v1` score = sum of the MG-629
+  order-dependent failures (opener_strongest, energy_alternates, tempo_peak_interior, closer_calmer, closer_not_weakest,
+  neighbours_distinct); `rise-v1` score = steps i -> i+1 with energy[i+1] < energy[i] - margin; `arch-v1` score: p =
+  position of the highest energy (first maximum); steps before p that fall by more than the margin plus steps after p
+  that rise by more than the margin, plus 1 when p is the first or last position of an album of 3 or more tracks.
+  `orderProfileScore(name, readings in order, margin)`. `isOrderProfile(name)`.
+- **Album record**: `Album::orderProfile` (`std::optional<std::string>`), JSON `order_profile` written only when set,
+  validated against the catalogue (`ws.album.order_profile`); `arc_template` accepts any catalogue name
+  (`ws.album.order_profile` for others). `checkArc` uses the classic rules for `classic-v1` and, for another template,
+  one order-dependent rule `<profile>_order` with failures = the profile score; `sequenceAlbum` minimises the template's
+  profile score (classic unchanged).
+- **Arc baseline** (`album_metrics.h`): `arcBaseline(album, readings, std::optional<std::string> orderProfile, seed)`:
+  profile = argument, else `album.orderProfile`, else outcome `no_profile` ("no profile chosen", 0 orders). Exhaustive
+  over all permutations when n <= 8, otherwise 10,000 Fisher-Yates shuffles from RandomStream(seed). Reports observed
+  score, orders, method, seed, distribution, percentile (mid-rank), best and worst score.
+- **Palette check**: per produced track, every pitched part (role not Drums/Percussion, channel != 9) whose `program`
+  is not in the palette's programs is a violation {track, part, program}; outcome per track pass/fail/not_measured;
+  album outcome not_applicable when the palette is empty.
+- **Signature check**: tokens of `harmonicSignature` split on '-'; realised sequence = the score's chord events in
+  time order, each roman reduced to its numeral (leading accidentals `b`/`#`, then I/V letters in either case, then an
+  optional `o`/`+` quality mark; figures and extensions dropped), consecutive duplicates merged; pass when the token
+  list occurs contiguously, with the 1-based bar of its first chord.
+- **Duplication screen**: `duplicationScreen(album, scores, threshold?)`: every pair of produced tracks, MG-743
+  `interval` representation (n 6, voices all) of each whole song, resemblance and both containments, flagged when
+  resemblance >= threshold; threshold default 0.5 `provisional` or `caller_set`; outside (0, 1] ->
+  `ws.album.dup_threshold`; fewer than 2 produced tracks -> outcome not_applicable.
+- **JSON**: `albumChecksToJson`, `arcBaselineToJson`, `duplicationScreenToJson` (canonical mg::Json).
+
+### Files
+
+- `include/midigenesis/composer/album.h`, `src/composer/album.cpp` (profiles, field, validation, checkArc/sequence)
+- `include/midigenesis/composer/album_metrics.h`, `src/composer/album_metrics.cpp` (checks, baseline, screen)
+- `tests/r6/album_checks/album_palette_check.cpp`, `album_arc_shuffle_check.cpp`, `album_dup_screen_check.cpp`
+- `tests/core/CMakeLists.txt` (registration)
+
+## Assumptions
+
+- `src/workspace/album_store.cpp` needs no change: it persists `albumToJson`, which carries `order_profile`; the
+  persistence scenario is tested through `AlbumService::commit` and a reopened service.
+- The `--order-profile` CLI option is delivered with the studio arc command (MG-702); this feature ships the API.
+- The 0.5 duplication threshold is provisional and uncalibrated.
+- The duplication screen uses MG-743 (which is on the R6-019 all-voices lines) instead of the MG-270 fingerprint
+  directly: one detector library for every guard (clarification Q2 read with MG-743's consumer rule).
+
+## Known issues
+
+- Roman numerals with modal or secondary-dominant spellings (V/V) are reduced to their first numeral.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/695-mg-695-album-checks-palette-signature-arc-baseline-and/{plan,research,data-model,quickstart}.md, contracts/
+include/midigenesis/composer/{album,album_metrics}.h
+src/composer/{album,album_metrics}.cpp
+tests/r6/album_checks/
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
