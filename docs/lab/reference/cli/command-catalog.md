@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 6
+Catalog version: mg.studio.catalog/1 minor 15
 
-Commands: 6. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 15. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -779,6 +779,800 @@ Output schema (`result`):
     "calls",
     "summary",
     "output"
+  ],
+  "type": "object"
+}
+```
+
+## studio provider list
+
+provider classes: offline (default), mock and replay (in-process); local and cloud are not available in the CLI
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio provider list --json` -> exit 0: list the provider classes and their labels
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "default": {
+      "type": "string"
+    },
+    "providers": {
+      "items": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "class": {
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "is_mock": {
+            "type": "boolean"
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "remote": {
+            "type": "boolean"
+          },
+          "select": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "class",
+          "available",
+          "default",
+          "is_mock",
+          "live",
+          "remote",
+          "select"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "providers",
+    "default"
+  ],
+  "type": "object"
+}
+```
+
+## studio provider show
+
+one provider class with its labels, consent scope and rules (studio provider show <class>)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio provider show mock --json` -> exit 0: describe the mock provider class
+- `studio provider show nosuch --json` -> exit 2: an unknown class is refused with studio.usage.provider_class
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the provider class: offline, mock, replay, local or cloud",
+      "items": {
+        "maxLength": 16,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "args"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "available": {
+      "type": "boolean"
+    },
+    "class": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "live": {
+      "type": "boolean"
+    },
+    "rules": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "class",
+    "available",
+    "is_mock",
+    "live",
+    "rules"
+  ],
+  "type": "object"
+}
+```
+
+## studio provider select
+
+check and describe a --provider selection (offline, mock:<script>, replay:<audit>); never stored
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `selected`
+
+Examples:
+
+- `studio provider select --provider offline --input {song} --json` -> exit 0: the offline default
+- `studio provider select --provider mock:{outdir}/missing.mock.json --input {song} --json` -> exit 3: a mock script that does not exist is refused with studio.io.provider_file
+- `studio provider select --provider local:qwen --input {song} --json` -> exit 7: local and cloud providers are refused with studio.provider.unavailable_in_cli
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "description": "offline, mock:<mock script file> or replay:<session audit file>",
+      "maxLength": 4100,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "calls_available": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "live": {
+      "enum": [
+        false
+      ],
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "selected"
+      ],
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_class": {
+      "enum": [
+        "offline",
+        "mock",
+        "replay"
+      ],
+      "type": "string"
+    },
+    "stored": {
+      "enum": [
+        false
+      ],
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "stored",
+    "provider_class",
+    "provider",
+    "is_mock",
+    "live",
+    "cost_usd",
+    "calls_available"
+  ],
+  "type": "object"
+}
+```
+
+## studio provider send
+
+send one request through the consent gate and a budget reservation to the selected provider (at most one call; --out FILE writes the run manifest)
+
+- Side effect: provider
+- Needs: consent yes, budget yes, base revision none, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 8 (consent_required) 9 (budget) 10 (provider_failure)
+- Outcomes (`result.outcome`): `sent`, `offline`, `would_send`
+
+Examples:
+
+- `studio provider send --project {project} --prompt hello --json` -> exit 0: offline default: nothing is contacted, outcome offline
+- `studio provider send --project {project} --prompt hello --provider local:qwen --json` -> exit 7: a local or cloud provider is refused with studio.provider.unavailable_in_cli
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "max_tokens": {
+      "description": "maximum output tokens, default 256",
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "model": {
+      "description": "model label of the request, default studio-cli",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "run manifest file outside the project",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing manifest file",
+      "type": "boolean"
+    },
+    "prompt": {
+      "description": "the user turn of the request",
+      "maxLength": 16384,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "offline (default), mock:<mock script file> or replay:<session audit file>",
+      "maxLength": 4100,
+      "minLength": 1,
+      "type": "string"
+    },
+    "session": {
+      "description": "budget session label, default studio",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "prompt"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cost_usd": {
+      "type": "number"
+    },
+    "delivery": {
+      "enum": [
+        "delivered",
+        "failed",
+        "uncertain",
+        "not_sent"
+      ],
+      "type": "string"
+    },
+    "exit": {
+      "type": "integer"
+    },
+    "fallback": {
+      "enum": [
+        false
+      ],
+      "type": "boolean"
+    },
+    "format": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "live": {
+      "enum": [
+        false
+      ],
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "sent",
+        "offline",
+        "would_send"
+      ],
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_calls": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "provider_class": {
+      "enum": [
+        "offline",
+        "mock",
+        "replay"
+      ],
+      "type": "string"
+    },
+    "redaction_altered": {
+      "type": "boolean"
+    },
+    "reply": {
+      "type": "string"
+    },
+    "request_hash": {
+      "type": "string"
+    },
+    "resent": {
+      "enum": [
+        false
+      ],
+      "type": "boolean"
+    },
+    "sent": {
+      "type": "boolean"
+    },
+    "switched": {
+      "enum": [
+        false
+      ],
+      "type": "boolean"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "provider_class",
+    "provider",
+    "is_mock",
+    "live",
+    "cost_usd",
+    "provider_calls",
+    "resent",
+    "switched",
+    "fallback",
+    "delivery",
+    "outcome",
+    "sent",
+    "request_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio consent show
+
+the consent records of the song for the provider scopes mock and replay
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio consent show --input {song} --json` -> exit 0: list the consent records (none in a new song)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "consents": {
+      "items": {
+        "properties": {
+          "recorded": {
+            "type": "boolean"
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "recorded"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "consents"
+  ],
+  "type": "object"
+}
+```
+
+## studio consent record
+
+record consent for one provider scope; only with --i-agree (non-interactive, stored in the song)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `recorded`
+
+Examples:
+
+- `studio consent record --project {project} --scope mock --i-agree --json` -> exit 0: record consent for the mock provider
+- `studio consent record --project {project} --scope mock --json` -> exit 2: without --i-agree nothing is recorded (studio.usage.params)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "i_agree": {
+      "description": "--i-agree: the explicit agreement; without it nothing is recorded",
+      "enum": [
+        true
+      ],
+      "type": "boolean"
+    },
+    "scope": {
+      "description": "mock or replay",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "scope",
+    "i_agree"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "actor": {
+      "type": "string"
+    },
+    "flag": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "recorded"
+      ],
+      "type": "string"
+    },
+    "recorded_at": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "scope",
+    "flag",
+    "actor",
+    "recorded_at"
+  ],
+  "type": "object"
+}
+```
+
+## studio budget show
+
+budget sessions of the song with limits, usage and attempts by state
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio budget show --input {song} --json` -> exit 0: list the budget sessions (none in a new song)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "session": {
+      "description": "one budget session label",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "sessions": {
+      "items": {
+        "properties": {
+          "attempts": {
+            "type": "object"
+          },
+          "label": {
+            "type": "string"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "open_attempts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "usage": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "label",
+          "limits",
+          "usage",
+          "attempts",
+          "open_attempts"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "sessions"
+  ],
+  "type": "object"
+}
+```
+
+## studio budget check
+
+would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `admitted`, `refused`, `no_session`
+
+Examples:
+
+- `studio budget check --input {song} --prompt hello --json` -> exit 0: a song without a budget session reports no_session
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "max_tokens": {
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "model": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "prompt": {
+      "description": "the user turn of the request",
+      "maxLength": 16384,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "mock:<file> or replay:<file>; default mock",
+      "maxLength": 4100,
+      "minLength": 1,
+      "type": "string"
+    },
+    "session": {
+      "description": "budget session label, default studio",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "prompt"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "admitted",
+        "refused",
+        "no_session"
+      ],
+      "type": "string"
+    },
+    "reservation": {
+      "type": "object"
+    },
+    "session": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "session",
+    "reservation"
+  ],
+  "type": "object"
+}
+```
+
+## studio budget set
+
+open a named budget session with explicit limits (0 = unlimited); an existing session keeps its limits
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `opened`
+
+Examples:
+
+- `studio budget set --project {project} --session studio --max-requests 10 --json` -> exit 0: open the default budget session with at most 10 requests
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "max_cost_usd": {
+      "maximum": 1000000,
+      "minimum": 0,
+      "type": "number"
+    },
+    "max_input_tokens": {
+      "maximum": 1000000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max_output_tokens": {
+      "maximum": 1000000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max_requests": {
+      "maximum": 1000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "session": {
+      "description": "budget session label",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "session"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "limits": {
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "opened"
+      ],
+      "type": "string"
+    },
+    "session": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "session",
+    "limits"
   ],
   "type": "object"
 }
