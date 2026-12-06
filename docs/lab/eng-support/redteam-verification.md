@@ -611,5 +611,6 @@ definitions sha256 is 202eeebd..., unchanged.
 Result: A1.1 agreed; 19 of 21 labels agreed; 2 labels (0180 and 0183) disagreed under this reading of step 4. As A1.3
 states, those two labels and the reference change together in a later feature, amendment A2. That change needs a real
 MG id and a new protocol entry (protocol section 9, FR-011), with this step-4 sentence quoted as the deciding text.
-MG-882 can pass with A1.3 recording this result. Both passages are in the dev split, so no E51 test-split number
+MG-882 can pass with A1.3 recording this result (engineering 2026-12-06: recorded at the next batch gate; A2 is MG-887,
+entering the plan at the next amendment window). Both passages are in the dev split, so no E51 test-split number
 depends on them.
