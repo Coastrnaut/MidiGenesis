@@ -130,9 +130,11 @@ plants an entry in a temporary root holding the generated methods file and runs 
   cluster_bootstrap_ci, cluster_mean_t, holm, bh_fdr, wilson_ci, rule_of_three, spearman, kendall_tau_b, tost,
   mann_whitney_auc, permutation_test, fisher_exact, icc_oneway, cohen_kappa, each mapped to the package function that
   implements it.
-- **FR-002**: The package MUST provide the methods missing today: an exact binomial test against a registered rate
-  (one- or two-sided), a one-sample t test on cluster means, the rule-of-three upper bound, Fisher's exact test on a
-  2x2 table, and Cohen's kappa for two raters.
+- **FR-002**: The package MUST provide the methods missing today, each returning a result record: an exact binomial
+  test of k successes in n against a registered rate (p two-sided, greater and less); a t test on cluster means
+  against a null value (cluster count, mean, t, df, p two-sided, greater and less); the rule-of-three upper 95% bound
+  3 / n for zero events in n; Fisher's exact test on a 2x2 table (p two-sided, greater and less, conditional on the
+  margins); and Cohen's kappa for two raters over the same items (observed and expected agreement, kappa).
 - **FR-003**: There MUST be one reference file per id under `tests/r6/stats/reference/` (`<id>.json`), each naming
   its source (published worked example with citation, or the enumeration script) and its tolerance class
   (closed form 1e-6, resampled 0.01).
@@ -154,7 +156,8 @@ plants an entry in a temporary root holding the generated methods file and runs 
 - **FR-009**: The simulation MUST also compute a case-level Wilson interval on the D4 shape (k = 8, ICC 0.3,
   proportion) on the same data and flag it `miscalibrated` when its coverage is below 0.93.
 - **FR-010**: `governance.r6_stats_cluster_bootstrap_sim` MUST re-run at least the first 20 replications of every
-  cell and compare hits with the record, and recompute the summary from the per-replication record.
+  cell and compare hits with the record, and recompute the summary from the per-replication record; it never runs the full
+  simulation, and each of the three named tests finishes within its 900 s ctest timeout.
 - **FR-011**: `python -I scripts/experiments/stats.py validate` MUST write `scripts/experiments/validated_methods.json`
   with exactly one row per VALIDATED_METHODS id (`status` `validated` or `failed`, reference file, case count), and the
   cluster bootstrap row MUST carry `min_clusters`; the file MUST be generated only by that command (the test
@@ -168,6 +171,9 @@ plants an entry in a temporary root holding the generated methods file and runs 
 - **FR-013**: Package functions not in the list (BCa, Newcombe intervals, Fisher-z TOST, participation ratio) MUST
   NOT appear in the methods file; an entry naming them is refused like any unlisted id.
 - **FR-014**: Everything runs offline with zero outbound connections and spends 0 USD.
+- **FR-015**: Each named test writes its self-test evidence under `.autonomy/evidence/MG-721/`
+  (`stats-validation.json` for the reference part, `cluster-bootstrap-coverage.json` for the simulation part,
+  `runner-refusal.json` for the runner test).
 
 ### Key Entities
 
