@@ -53,6 +53,9 @@ The freeze happens once, after all of the following hold. It is refused while an
   connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline
   check.
 
+Coverage scan (non-interactive, 2026-12-06): no further question asked. Scope, data, failure handling, privacy and
+completion signals are clear; build duration and log handling are plan-level and go to plan.md Assumptions.
+
 Reversible lead decisions taken by the specifying agent (never stop to ask; recorded here and in plan.md Assumptions):
 
 - D1 Later preconditions: MG-890, MG-891, MG-894 and MG-895 are enforced three ways: named in this spec, listed in a
