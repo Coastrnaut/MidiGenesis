@@ -13,7 +13,7 @@
 
 ## Phase 3: User Story 1 - Checked map (P1)
 
-- [ ] T003 [US1] Mode map: completeness against `builtinRegistry().rows()` and IA items of kind action|dialog (unmapped, stale), field rules, static token scan of every hop file, deterministic report written with `--write` and compared otherwise; prints `PARITY <kind> <detail>` per defect and `r6_cli_parity_check: OK map ...`
+- [ ] T003 [US1] Mode map: completeness against `builtinRegistry().rows()` and IA items of kind action|dialog (unmapped, stale), field rules, static token scan of every hop file, deterministic report (counts per kind, divergent pairs with reasons, and every studio action audit coverage-map row (tests/cli/studio/audit/coverage-map.json) whose command the parity map disagrees with) written with `--write` and compared otherwise; prints `PARITY <kind> <detail>` per defect and `r6_cli_parity_check: OK map ...`
 - [ ] T004 [US1] Write docs/lab/reference/cli/parity-map.json: exemption classes; 7 seam commands (branch merge, branch promote, branch switch, revision restore, history search, plan apply, export) with CLI chain and GUI hops; divergent commands (song create, role run, proposals accept|reject|list|show, consent show|record, provider send, budget show|check|set) with GUI hops and reasons; every other command cli_only with its handler file and main call; every IA action and dialog
 - [ ] T005 [US1] Generate docs/lab/reference/cli/parity-report.md with `r6_cli_parity_check map <root> --write`
 
