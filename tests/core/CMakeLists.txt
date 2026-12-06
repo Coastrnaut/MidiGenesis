@@ -910,3 +910,12 @@ add_test(NAME core.r6_critique_splitter_real_recall COMMAND mg_core_tests r6_cri
          "${PROJECT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/r6_critique_splitter")
 set_tests_properties(core.r6_critique_splitter_real_recall PROPERTIES
                      PASS_REGULAR_EXPRESSION "r6_critique_splitter_real_recall_check: OK")
+# MG-741 (R6-210): critique fact matcher and support labeller: planted cases of every label, the frozen MG-701 set
+# through its manifest (no constructed contradicted/unsupported statement labelled supported), byte identity and the
+# committed first-run report tests/r6/critique/matcher/validation-report.json (report of each run in the build tree).
+mg_test_program(mg_core_tests r6_critique_match_check r6/critique/matcher/matcher_check.cpp)
+target_link_libraries(r6_critique_match_check PRIVATE mg_core)
+mg_apply_flags(r6_critique_match_check)
+add_test(NAME core.r6_critique_match COMMAND mg_core_tests r6_critique_match_check "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_BINARY_DIR}/r6_critique_match")
+set_tests_properties(core.r6_critique_match PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_match_check: OK")
