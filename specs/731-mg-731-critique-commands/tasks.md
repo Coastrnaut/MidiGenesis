@@ -5,33 +5,33 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/cli/studio/critique/critique.cmake (included from tests/CMakeLists.txt) registering core.r6_studio_critique_run (mg_core_tests program r6_studio_critique_check, mode run, links mg_studio_cli) and cli.r6_studio_critique (mode cli, midigenesis_ws when the target exists, Qt bin on PATH, transcript r6_studio_critique_transcript.txt); add the program to tests/r6/end_user_paths/honesty-reasons.json
+- [x] T001 Create tests/cli/studio/critique/critique.cmake (included from tests/CMakeLists.txt) registering core.r6_studio_critique_run (mg_core_tests program r6_studio_critique_check, mode run, links mg_studio_cli) and cli.r6_studio_critique (mode cli, midigenesis_ws when the target exists, Qt bin on PATH, transcript r6_studio_critique_transcript.txt); add the program to tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare `addCritiqueCommands` in src/cli/studio_core.h, register it in src/cli/studio_commands.cpp, map options `--critic`, `--role`, `--revision` (existing) to params, add the exact exit row `studio.critique.provider_required` (7) in src/cli/studio_core.cpp
-- [ ] T003 Critique record helpers in src/cli/studio_critique.cpp: event `studio.critique.recorded`, payload schema `mg.studio.critique/1` (id = event id, critic "independent|role", role, revision, content_hash, state "recorded|staged", basis "diagnostic, not quality", thresholds {flag_threshold, max_findings, metrics[]}, findings count, report, provenance {source "offline|mock|replay", provider_class, is_mock, live, cost_usd 0, calls, fallback_reason}, at); no transcript, prompt or credential; load scans at most 100000 events
+- [x] T002 Declare `addCritiqueCommands` in src/cli/studio_core.h, register it in src/cli/studio_commands.cpp, map options `--critic`, `--role`, `--revision` (existing) to params, add the exact exit row `studio.critique.provider_required` (7) in src/cli/studio_core.cpp
+- [x] T003 Critique record helpers in src/cli/studio_critique.cpp: event `studio.critique.recorded`, payload schema `mg.studio.critique/1` (id = event id, critic "independent|role", role, revision, content_hash, state "recorded|staged", basis "diagnostic, not quality", thresholds {flag_threshold, max_findings, metrics[]}, findings count, report, provenance {source "offline|mock|replay", provider_class, is_mock, live, cost_usd 0, calls, fallback_reason}, at); no transcript, prompt or credential; load scans at most 100000 events
 
 ## Phase 3: User Story 1 - Independent critic (P1)
 
-- [ ] T004 [US1] Write mode `run` part 1 of tests/cli/studio/critique/critique_check.cpp: result fields, basis, thresholds; two runs byte-identical reports equal to `orch::critique(CriticInput{score})` of the revision; `--revision` of an older revision; malformed and unknown revision exit 2 `ws.service.revision`; `--provider`/`--role` with the independent critic exit 2; dry run not recorded; an empty song exits 0 with the critic error in the report
-- [ ] T005 [US1] Implement `critique run` (independent) in src/cli/studio_critique.cpp
+- [x] T004 [US1] Write mode `run` part 1 of tests/cli/studio/critique/critique_check.cpp: result fields, basis, thresholds; two runs byte-identical reports equal to `orch::critique(CriticInput{score})` of the revision; `--revision` of an older revision; malformed and unknown revision exit 2 `ws.service.revision`; `--provider`/`--role` with the independent critic exit 2; dry run not recorded; an empty song exits 0 with the critic error in the report
+- [x] T005 [US1] Implement `critique run` (independent) in src/cli/studio_critique.cpp
 
 ## Phase 4: User Story 2 - Role critic (P1)
 
-- [ ] T006 [US2] Extend mode `run`: role critic on a mock script (state staged, mock labels, 0 USD, commentary, main unchanged, one provider call); no `--provider` exits 7 `studio.critique.provider_required`; `local:` exits 7 `studio.provider.unavailable_in_cli`; a faulting mock exits 10, nothing recorded; a listening claim drops the commentary with the reason
-- [ ] T007 [US2] Implement the role critic path of `critique run` in src/cli/studio_critique.cpp
+- [x] T006 [US2] Extend mode `run`: role critic on a mock script (state staged, mock labels, 0 USD, commentary, main unchanged, one provider call); no `--provider` exits 7 `studio.critique.provider_required`; `local:` exits 7 `studio.provider.unavailable_in_cli`; a faulting mock exits 10, nothing recorded; a listening claim drops the commentary with the reason
+- [x] T007 [US2] Implement the role critic path of `critique run` in src/cli/studio_critique.cpp
 
 ## Phase 5: User Story 3 - List and show (P2)
 
-- [ ] T008 [US3] Extend mode `run`: `critique list` (order, `--critic` filter), `critique show <id>` equals the run's record and report; unknown id exits 2 `studio.usage.critique`
-- [ ] T009 [US3] Implement `critique list|show` in src/cli/studio_critique.cpp
-- [ ] T010 [US3] Write mode `cli` of tests/cli/studio/critique/critique_check.cpp: midigenesis_ws on a temporary project (init, critique run twice, list, show, role critic with a mock) with the transcript; prints "skip: ..." and its OK line when midigenesis_ws is absent
+- [x] T008 [US3] Extend mode `run`: `critique list` (order, `--critic` filter), `critique show <id>` equals the run's record and report; unknown id exits 2 `studio.usage.critique`
+- [x] T009 [US3] Implement `critique list|show` in src/cli/studio_critique.cpp
+- [x] T010 [US3] Write mode `cli` of tests/cli/studio/critique/critique_check.cpp: midigenesis_ws on a temporary project (init, critique run twice, list, show, role critic with a mock) with the transcript; prints "skip: ..." and its OK line when midigenesis_ws is absent
 
 ## Phase 6: Polish
 
-- [ ] T011 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit (tests/cli/studio/audit, docs/lab/reference/cli/studio-action-audit.*) and docs/cli/README.md exit rows; the catalog tests pass
-- [ ] T012 Build, run `ctest -R "^(core\.r6_studio_critique_run|cli\.r6_studio_critique)"` and the studio catalog/audit tests; write `.autonomy/evidence/MG-731/named-tests.log`
+- [x] T011 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit (tests/cli/studio/audit, docs/lab/reference/cli/studio-action-audit.*) and docs/cli/README.md exit rows; the catalog tests pass
+- [x] T012 Build, run `ctest -R "^(core\.r6_studio_critique_run|cli\.r6_studio_critique)"` and the studio catalog/audit tests; write `.autonomy/evidence/MG-731/named-tests.log`
 
 ## Dependencies
 
