@@ -94,8 +94,8 @@ Post-design re-check: unchanged (Pass).
   invariance table of the spec for every comparison that is `known`; require at least 10 known comparisons per
   transform and representation (otherwise the test fails, so a vacuous pass is impossible). Inner-voice contrast:
   in the output song, the host track restricted to the occurrence window: `interval` containment of the source in it
-  is 1.0 with voices `all`, and below 1.0 with voices `top` for at least one planting per song and never 1.0 in a
-  majority (reported counts). Negative: a passage shorter than one n-gram gives `known: false`.
+  is 1.0 with voices `all`, and below 1.0 with voices `top`, for every inner_voice planting whose comparison is known
+  (counts printed). Negative: a passage shorter than one n-gram gives `known: false`.
 - `core.r6_simrepr_containment`: hosts built in the test from a seeded integer walk (distinct material, varying IOIs):
   A1 + S + A2 at bar lines, one pitched track; S standalone at tick 0; checks Scenario 2.1 (interval and contour) and
   2.2 (all three, host restricted to the span of S) and 2.3 (a host without S). Also `simrepr.mismatch`,
