@@ -104,6 +104,31 @@ MG_TEST_MAIN_ARGS(r6_bench_report_schema_check, int argc, char** argv) {
         d["host"] = h;
         BS_CHECK(caught("personal path", schema, d));
     }
+    // A failed stage (US1/AC2): reported with its error code, outcome stage_failed and the stage named, is valid; the
+    // same failure under outcome ok is caught.
+    {
+        Json d = report;
+        Json cell = d["cells"].asArray()[0];
+        Json st = cell["stages"];
+        Json t = st["critic"];
+        t["ok"] = false;
+        t["samples"] = Json(static_cast<std::int64_t>(0));
+        t["error"] = "bench.stage.exception";
+        st["critic"] = t;
+        cell["stages"] = st;
+        Json cells = Json::array();
+        for (std::size_t i = 0; i < d["cells"].size(); ++i) cells.push(i == 0 ? cell : d["cells"].asArray()[i]);
+        d["cells"] = cells;
+        BS_CHECK(caught("failure under ok", schema, d));
+        d["outcome"] = "stage_failed";
+        Json failed = Json::array();
+        failed.push(std::to_string(cell["bars"].asInt()) + "x" + std::to_string(cell["tracks"].asInt()) + "/critic");
+        d["failed_stages"] = failed;
+        const auto issues2 = benchrules::reportIssues(schema, d);
+        for (const auto& i : issues2) std::printf("stage_failed report issue: %s\n", i.c_str());
+        BS_CHECK(issues2.empty());
+        std::printf("a reported stage failure (outcome stage_failed, stage named) is valid\n");
+    }
     std::printf("r6_bench_report_schema_check: OK\n");
     return 0;
 }

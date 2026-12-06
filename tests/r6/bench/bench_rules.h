@@ -56,6 +56,23 @@ inline std::vector<std::string> reportIssues(const Json& schema, const Json& rep
     if (report["engines"].isArray())
         for (std::size_t e = 0; e < report["engines"].size(); ++e)
             checkTiming(report["engines"].asArray()[e], iterations, "/engines/" + std::to_string(e), out);
+    // The outcome names every failed stage: ok only when none failed, stage_failed listing each "<bars>x<tracks>/<stage>".
+    std::size_t failedCount = 0;
+    if (report["cells"].isArray())
+        for (const auto& cell : report["cells"].asArray())
+            for (const auto& s : stages()) {
+                const Json& t = cell["stages"][s];
+                if (t["ok"].isBool() && !t["ok"].asBool()) {
+                    ++failedCount;
+                    const std::string name = std::to_string(cell["bars"].asInt()) + "x" + std::to_string(cell["tracks"].asInt()) + "/" + s;
+                    bool listed = false;
+                    if (report["failed_stages"].isArray())
+                        for (const auto& f : report["failed_stages"].asArray()) listed = listed || f.asString() == name;
+                    if (!listed) out.push_back("failed stage not named in failed_stages: " + name);
+                    if (!t.contains("error")) out.push_back("failed stage without an error code: " + name);
+                }
+            }
+    if (failedCount > 0 && report["outcome"].asString() != "stage_failed") out.push_back("outcome is not stage_failed although a stage failed");
     if (!report.contains("host") || !report["host"].isObject()) out.push_back("host metadata missing");
     if (report["build"]["build_type"].asString() != "Release") {
         if (!report["comparable"].isBool() || report["comparable"].asBool())
