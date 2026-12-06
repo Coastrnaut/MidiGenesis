@@ -35,3 +35,10 @@
 
 T001, T002 before the stories; T003 -> T004, T005 -> T006, T007 -> T008; stories independent of each other (disjoint
 files) after T002. MVP: Phases 1-3.
+
+## Analyze (2026-12-06)
+
+- 7/7 FR and 4/4 SC covered (FR-001 T003, FR-002 T005, FR-003 T007, FR-004 T002/T004/T006/T008, FR-005 T002, FR-006
+  T009, FR-007 T001-T008; SC-001..004 T004/T006/T008/T009). 0 critical, 0 high.
+- Medium (fixed): spec US3-AS4 said "at least two sections" while T007 needs three (with section 0 fixed, two sections
+  only rotate to the identity); the spec now says three and names the inapplicable case.

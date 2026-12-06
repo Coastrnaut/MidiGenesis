@@ -101,7 +101,7 @@ the recorded file.
 3. **Given** an MGL song and its full enharmonic respelling, **When** both compile, **Then** the SMF bytes are equal;
    every song counts (engine songs included, their engine-free status listed with the per-song result), so a song
    whose engine reads spellings makes the verdict `fails` with that song as counterexample.
-4. **Given** an MGL song with at least two sections and a section rotation, **When** both compile, **Then** the
+4. **Given** an MGL song with at least three sections and a rotation of the sections after the first (the relation keeps section 0 first; with fewer the case is inapplicable), **When** both compile, **Then** the
    compiled section labels follow the declared order and the note count is unchanged.
 
 ### Edge Cases
