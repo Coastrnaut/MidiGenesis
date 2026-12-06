@@ -255,6 +255,12 @@ Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Com
     if (!sq.ok()) return Result<Json>(sq.error());
     r["sequence"] = analysis::albumSequenceJson(sq.value());
     r["items"] = checkItems(r);
+    // fewer than 2 tracks: no pair exists, so the album-level relations, seams and duplicates are not applicable
+    if (a.tracks.size() < 2) {
+        Json na = Json::array();
+        for (const char* part : {"duplicates", "relations", "seams"}) na.push(Json(part));
+        r["not_applicable"] = na;
+    }
     return r;
 }
 
@@ -381,6 +387,11 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         return run;
     };
     if (n == 0) return finish("no_tracks");
+    // album seconds: the album session's clock (AutonomousMode usage), so a stop never reads the wall clock
+    auto albumSeconds = [&]() -> std::int64_t {
+        auto u = autonomy_->usage(session);
+        return u.ok() ? u.value().elapsedSeconds : 0;
+    };
 
     // ---- 2. pass 0: the song loop per track ----
     std::vector<std::optional<Composition>> scores(n);
@@ -472,6 +483,10 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         c["items"] = st.report["items"];
         c["satisfied"] = st.satisfied;
         c["faults"] = fj;
+        if (st.report["not_applicable"].isArray()) {
+            ev["not_applicable"] = st.report["not_applicable"];
+            c["not_applicable"] = st.report["not_applicable"];
+        }
         checks.push(c);
         return record("album_check", round, ev);
     };
@@ -491,6 +506,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         if (current.faults.empty()) return finish("satisfied");
         if (run.evaluations >= o.budget.evaluations) return finish("budget_evaluations");
         if (!o.mockScripts.empty() && run.providerRequests >= o.budget.requests) return finish("budget_requests");
+        if (albumSeconds() >= o.budget.seconds) return finish("budget_seconds");
         if (sinceImprovement >= o.albumPatience) return finish("patience");
         if (pass > o.maxAlbumPasses) return finish("max_album_passes");
         {
@@ -547,6 +563,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         Share share = shares[i];
         share.evaluations = o.budget.evaluations - run.evaluations;
         share.requests = std::max<std::int64_t>(0, o.budget.requests - run.providerRequests);
+        share.seconds = std::max<std::int64_t>(1, o.budget.seconds - albumSeconds());
         orch::LoopRun lr;
         if (auto s = trackLoop(i, rep.branch, seed, pass, share, lr); !s.ok()) return R(s.error());
         run.evaluations += lr.evaluations;

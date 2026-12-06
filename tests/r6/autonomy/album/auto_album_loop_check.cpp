@@ -6,7 +6,8 @@
 //  - empty: no_tracks with only the budget and stop records; a 1-track album has no pair checks (duplicates,
 //    relations, seams not applicable).
 //  - seam-1-2 offline (the repair cannot fix the tempo): album patience 1 ends `patience` after one pass; patience 4
-//    with 3 passes ends `max_album_passes`; held-break with a 1-request budget ends `budget_requests`.
+//    with 3 passes ends `max_album_passes`; held-break with a 1-request budget ends `budget_requests`; a budget of one
+//    second per track ends `budget_seconds` (album session clock).
 #include "mg_test_main.h"
 
 #include "album_loop_common.h"
@@ -102,6 +103,9 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
         CHECK(run.ok() && run.value().outcome == "satisfied");
         for (const auto& [k, v] : run.value().checks.asArray()[0]["items"].asObject())
             CHECK(k.rfind("duplicate:", 0) != 0 && k.rfind("relation.", 0) != 0 && k.rfind("seam.", 0) != 0);
+        const Json& na = run.value().checks.asArray()[0]["not_applicable"];
+        CHECK(na.isArray() && na.asArray().size() == 3 && na.asArray()[0].asString() == "duplicates" &&
+              na.asArray()[1].asString() == "relations" && na.asArray()[2].asString() == "seams");
     }
 
     // ---- stop rules ----
@@ -138,6 +142,21 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
         std::printf("held-break, 1 request: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
         CHECK(run.value().outcome == "budget_requests");
         CHECK(run.value().providerRequests == 1);
+    }
+    {
+        // the album seconds run on the album session's clock (1 s per reading in the test world): the smallest valid
+        // budget (one second per track) is spent before the first repair pass
+        auto o = loadAlbum(root, "seam-1-2", false);
+        CHECK(o.has_value());
+        o->budget.seconds = static_cast<std::int64_t>(o->album.tracks.size());
+        o->albumPatience = 5;
+        o->maxAlbumPasses = 10;
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);
+        CHECK(run.ok());
+        std::printf("seam-1-2 offline, seconds = tracks: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
+        CHECK(run.value().outcome == "budget_seconds");
+        CHECK(heldStillHolds(run.value()));
     }
     // options refused before anything is written
     {
