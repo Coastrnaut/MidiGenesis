@@ -13,6 +13,22 @@ metric relation census command (MG-722), the engine, analyzer and export suites 
 (MG-721) are in this branch. Question (E41): do registered metrics, catalog engines and analyzers obey their declared
 metamorphic relations?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-143 Spec Kit prompt (Q1-Q4); nothing asked.
+
+- Q: Can tolerances change after seeing data? -> A: No; tolerances and declarations are frozen in the R6-138 table.
+  The entry text names the table but carries no hash, so the result records the product manifest's
+  `relation_declarations_sha256` and the analysis passes no tolerance option (FR-005, Assumptions).
+- Q: How are inapplicable cases treated? -> A: Counted per relation and reason (e.g. transposition out of MIDI range),
+  never treated as passes; a pair with no passed case is unchecked (FR-002, Edge Cases).
+- Q: What happens to violations found? -> A: They are the result, reported with shrunk counterexamples; product fixes
+  are separate bugs and never re-run into this entry (FR-004).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; no model is involved and no recorded LLM data is used (SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Declared-pair census with a negative control (Priority: P1)
@@ -83,7 +99,7 @@ pairs.json, counterexamples/). This task stays open here.
   tables on the same commit), with their sha256 in the result; a `fails` verdict is a violation of a declared pair.
 - **FR-004**: Outcome: `support` (check passes) when no declared metric pair and no component verdict has a violation
   and the canary is flagged; `contrary` when any has a violation (each named with relation, seed, counterexample size
-  and counterexample file); `not_estimable` with a reason when the command is missing, a call is excluded, the product
+  and counterexample file; fixes are separate bugs, never re-run into this entry); `not_estimable` with a reason when the command is missing, a call is excluded, the product
   reports `incomplete`, or the canary is not flagged. The primary's mde is `not_applicable` (check: counts, no
   interval, no p).
 - **FR-005**: Secondaries: per relation and per metric family (the id prefix) the pair counts by state (held,
