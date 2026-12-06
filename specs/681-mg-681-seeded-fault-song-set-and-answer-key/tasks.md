@@ -37,3 +37,8 @@ library file and one tool file).
 ## Implementation strategy
 
 MVP = US1 (T001..T006); US2 adds the tampering cases to the same tool.
+
+## Converge (2026-12-05)
+
+Assessed spec FR-001..FR-010 and SC-001..SC-004 against the code: all built. Converge aligned FR-006 with the
+implemented acceptance order for the recurrence class (no new task needed). Status: converged.

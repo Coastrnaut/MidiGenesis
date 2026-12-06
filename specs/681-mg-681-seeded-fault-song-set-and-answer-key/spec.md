@@ -92,7 +92,8 @@ each corruption.
   `tempo_drift` replaces the tempo over one section of at least 2 bars by a steady 12 % drift (one tempo per bar) and
   restores the input tempo at the section end; `recurrence_over_ceiling`
   copies one bar (at least 4 onsets) of the top voice exactly over the following 3 bars, and the key records the exact recurrence (MG-671
-  measure) before and after with the ceiling set to the before value (after > ceiling).
+  measure) before and after with the ceiling set to the before value (after > ceiling); eligible bars are tried in
+  seeded order and the first copy that raises exact recurrence is planted, else the pair is refused.
 - **FR-007**: tests/r6/faults/manifest.json MUST list the sha256 of answer-key.json and README.md and, per fault song,
   the canonical song hash and the sha256 of its Standard MIDI File bytes; the check recomputes them all.
 - **FR-008**: CTest `governance.r6_fault_set_manifest` MUST regenerate the set, require byte-identical answer key and
