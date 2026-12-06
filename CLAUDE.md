@@ -66,6 +66,15 @@ Engineering plans, round folders, release, security, research register and repor
   B6 (owner, 2026-12-03): agents never build or test the `windows-msvc-core*` presets; gates build and test the
   Release core and CI keeps the Debug core. The Qt-free rule stays guarded by the configure-time mg_core link check
   and CTest `governance.qt_free_core`.
+- **Feature groups per agent (owner 2026-12-05, lesson)**: each build-slot agent works a group of about 5 related
+  features at once, as in Round 5, not one feature per agent. A group shares one subsystem and has files disjoint from
+  the other slots' groups, and no feature in it waits on another slot. The agent runs all eight Spec Kit skills for
+  every feature: one specs/ directory each, the checklist review and dispositions each, and a commit after every step.
+  It works on one group branch (`feat/mg-AAA-BBB-<area>`) and builds and tests incrementally. It runs ONE full Release
+  ctest after its final `git merge main` and reports per feature. The lead merges the group once and records every id
+  in it from one batch gate. Size each group to finish in about 4-6 h. Cycle-time rule 7 still splits a single
+  oversized feature. Lesson 2026-12-05: Round 6 agents were briefed one feature each. That repeated slot set-up, cold
+  builds, main merges and full test runs for every feature and cut throughput well below Round 5.
 - **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
   1. The batch gate runs in its own worktree on a pinned commit (`cmake -P cmake/gate.cmake` with `-DGATE_WORKTREE=ON -DGATE_COMMIT=<rev>`); merges to main
      continue while it runs.
