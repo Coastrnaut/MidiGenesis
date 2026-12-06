@@ -67,8 +67,7 @@ MG_TEST_MAIN_ARGS(r6_critique_check_mcp_check, int argc, char** argv) {
     try {
         reg = mcp::builtinRegistry();
     } catch (const std::exception& e) {
-        std::printf("r6_critique_check_mcp_check: FAIL the built-in registry refused a tool: %s
-", e.what());
+        std::printf("r6_critique_check_mcp_check: FAIL the built-in registry refused a tool: %s\n", e.what());
         return 1;
     }
     const mcp::ToolSpec* spec = reg.find("evaluate.critique_support");
