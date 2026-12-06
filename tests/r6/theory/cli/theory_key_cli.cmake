@@ -1,6 +1,6 @@
 # MG-757 (R6-218) cli.r6_theory_key (cmake -P, offline): `studio theory key` on the 24 R6-004 songs.
 #  - for each mode (shipped, notes_only) and profile (kk, temperley): exit 0, result.key equals the key module's
-#    result from the mg_core oracle, outcome defined|undefined follows key.defined; main-01..03 also equal the
+#    result from the mg_core oracle, outcome defined|undefined follows key.defined; main-01, main-03 and main-06 also equal the
 #    committed goldens goldens/<song>.key.json;
 #  - `--profile as`: exit 2, key.unknown_option (not verified, MG-876);
 #  - `--bass-weight 0` and `--bass-weight abc`: exit 2, key.invalid_option.

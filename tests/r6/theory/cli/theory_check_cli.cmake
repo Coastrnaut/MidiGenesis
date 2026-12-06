@@ -1,6 +1,6 @@
 # MG-757 (R6-218) cli.r6_theory_check (cmake -P, offline): `studio theory check` on the 24 R6-004 songs.
 #  - `--rules all --json`: exit 0 and result.families equals the mg_core oracle (the product checkers, same reader);
-#    for main-01..03 the oracle also equals the committed golden goldens/<song>.check.json;
+#    for main-01, main-03 and main-06 the oracle also equals the committed golden goldens/<song>.check.json;
 #  - outcome = findings exactly when a family report has a finding, else clean;
 #  - `--rules vl.parallel_fifths,cad.type`: rules lists those two, only the voice and cadence families, equal to the
 #    oracle for the same rules;
