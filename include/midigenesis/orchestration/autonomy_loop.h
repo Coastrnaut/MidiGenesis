@@ -1,0 +1,222 @@
+#pragma once
+// Autonomous production loop controller (MG-758, R6-091). Contract:
+// specs/758-mg-758-autonomous-production-loop-controller/contracts/autonomy-loop.md.
+// A bounded check-driven loop for one started autonomous session (MG-369) on its draft branch: plan (a frozen MGL plan
+// text, or the deterministic mock provider's reply after AutonomousMode::admit) -> realise (MGL compile at the run
+// seed) -> check (the brief constraint set: R6-007 brief fields, chord fit per track, located constraints; R6-012
+// recurrence ceiling as a guard; R6-014 seam values recorded) -> stage iteration 0 -> per iteration: stop policy ->
+// locate -> repair (R6-037 located repair; resample arm; or the mock provider's revised plan) -> check -> full re-check
+// of every previously satisfied hard check (R6-017 gate for the brief fields) -> recurrence guard -> select -> stage
+// on the draft with a stage checkpoint. The check is external and deterministic, never the song's own median
+// (C06-R4). The loop never writes main and never promotes; main changes only by the person's promotion. Locator,
+// selector and stop policy are replaceable interfaces. Offline (mock provider only, 0 USD), deterministic (no time or
+// id in the step record), part of mg_core: no Qt, no network.
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/autonomous_mode.h"
+#include "midigenesis/orchestration/revision_arms.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kAutoLoopSchema = "mg.auto.loop/1";
+inline constexpr const char* kAutoMockScriptSchema = "mg.auto.mock_script/1";
+inline constexpr int kDefaultLoopIterations = 8;
+inline constexpr int kMaxLoopIterations = 64;
+inline constexpr const char* kLoopRecurrenceCode = "orch.auto.loop.recurrence";
+
+enum class LoopArm { LocatedRepair, Resample };
+std::string loopArmName(LoopArm a);  // located_repair | resample
+std::optional<LoopArm> loopArmFromName(std::string_view n);
+
+// One hard check of a song. Ids: brief.<field> (tempo, metre, key, length, sections), chord_fit.<track>,
+// located.<nn> (two-digit index in brief order).
+struct LoopCheck {
+    std::string id;
+    std::string family;  // brief | chord_fit | located
+    bool satisfied = false;
+    double distance = 0;  // >= 0; 0 when satisfied
+    bool repairable = false;
+    std::string track;
+    int fromBar = 0, toBar = 0;  // the repair window of repairable checks (MGL bars)
+    std::string detail;
+    Json toJson() const;
+};
+
+struct LoopEvaluation {
+    std::string revision;  // mgl::revisionOf(plan, score)
+    std::vector<LoopCheck> checks;  // sorted by id
+    int satisfiedHard = 0, hardTotal = 0;
+    double failedDistance = 0;  // sum of the failed checks' distances, rounded to 6 decimals
+    bool recurrenceKnown = false;
+    double recurrence = 0;
+    bool guardFlagged = false;  // recurrence over the declared ceiling
+    Json seams;                 // song-level seam values (MG-756), recorded only
+    const LoopCheck* check(std::string_view id) const;
+    Json toJson() const;
+};
+
+struct LocatedFault {
+    std::string checkId, track;
+    int fromBar = 1, toBar = 1;
+    std::string target = "engine";
+    Json toJson() const;
+};
+
+struct LoopCandidate {
+    mgl::Project project;
+    LoopEvaluation evaluation;
+    std::string source;  // offline | mock
+    std::uint64_t seed = 0;
+};
+
+struct LoopProgress {
+    int iteration = 0;          // the iteration about to run (1-based)
+    int evaluations = 0;        // songs evaluated so far (iteration 0 included)
+    int providerRequests = 0;
+    const LoopEvaluation* best = nullptr;  // the current draft song
+};
+
+class FaultLocator {
+public:
+    virtual ~FaultLocator() = default;
+    virtual std::string name() const = 0;
+    virtual std::optional<LocatedFault> locate(const LoopEvaluation& e) = 0;
+};
+class CandidateSelector {
+public:
+    virtual ~CandidateSelector() = default;
+    virtual std::string name() const = 0;
+    // Index into `pool` to stage, or -1 to keep `current`; `reason` names the decision.
+    virtual int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) = 0;
+};
+class StopPolicy {
+public:
+    virtual ~StopPolicy() = default;
+    virtual std::string name() const = 0;
+    // A rule name ends the run with that outcome; nullopt lets the iteration run.
+    virtual std::optional<std::string> stop(const LoopProgress& p) = 0;
+};
+
+// a strictly better than b: more satisfied hard checks, then a smaller failed distance.
+bool betterLexicographic(const LoopEvaluation& a, const LoopEvaluation& b);
+
+class FirstFailedLocator : public FaultLocator {  // first failed repairable check by id
+public:
+    std::string name() const override { return "first_failed"; }
+    std::optional<LocatedFault> locate(const LoopEvaluation& e) override;
+};
+class GreedySelector : public CandidateSelector {  // the lexicographically best candidate if better than current
+public:
+    std::string name() const override { return "greedy"; }
+    int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) override;
+};
+class FixedIterationsStop : public StopPolicy {  // stops before iteration maxIterations + 1
+public:
+    explicit FixedIterationsStop(int maxIterations = kDefaultLoopIterations) : max_(maxIterations) {}
+    std::string name() const override { return "fixed_iterations"; }
+    std::optional<std::string> stop(const LoopProgress& p) override;
+
+private:
+    int max_;
+};
+
+struct LoopOptions {
+    std::string planText;                             // frozen MGL plan; empty when the provider plans
+    std::optional<analysis::AdherenceTargets> brief;  // empty: the plan's own declarations
+    std::vector<LocatedConstraint> located;           // MG-682 kinds
+    std::uint64_t seed = 1;
+    LoopArm arm = LoopArm::LocatedRepair;
+    int maxIterations = kDefaultLoopIterations;  // 1..64
+    std::optional<double> recurrenceCeiling;     // 0..1
+    std::vector<std::string> excludedTracks;
+    ai::ModelProvider* provider = nullptr;  // mock only (isMock()); no other provider is ever called
+    bool providerRepairs = false;           // repairs are the provider's revised plans
+    FaultLocator* locator = nullptr;        // null: FirstFailedLocator
+    CandidateSelector* selector = nullptr;  // null: GreedySelector
+    StopPolicy* stop = nullptr;             // null: FixedIterationsStop(maxIterations)
+    // Tests only: may alter a repair candidate (and, with `iteration`, plant a pause) before its checks.
+    std::function<void(mgl::Project&, int iteration)> candidateHook;
+};
+std::optional<std::string> validateLoopOptions(const LoopOptions& o);  // reason, or nullopt
+
+struct LoopStep {
+    int index = 0;
+    int iteration = 0;
+    std::string kind;  // plan | realise | check | stage | locate | repair | recheck | select | stop
+    std::string revisionIn, revisionOut;
+    Json evaluation;  // check steps
+    Json fault;       // locate steps
+    std::string action;
+    std::uint64_t seed = 0;
+    std::string reason;
+    std::string code;  // refusal code ("" when none)
+    Json toJson() const;
+};
+
+struct LoopRun {
+    std::string outcome;
+    int iterations = 0;  // repair iterations run
+    int evaluations = 0;
+    int providerRequests = 0;
+    std::vector<LoopStep> steps;
+    std::vector<std::string> staged;  // song revisions staged on the draft, in order
+    std::string finalRevision;
+    std::string mainBefore, mainAfter;  // main head tokens
+    std::string providerLabel;          // offline | mock
+    std::string locator, selector, stopPolicy;
+    LoopEvaluation final;
+    std::vector<std::string> sequence() const;  // step kinds in order
+    Json toJson() const;                        // schema mg.auto.loop/1, no times or ids
+};
+
+// Errors: orch.auto.loop.brief (located constraint refused), adherence.* from the instrument.
+Result<LoopEvaluation> evaluateLoopSong(const mgl::Project& project, const analysis::AdherenceTargets& brief,
+                                        const std::vector<LocatedConstraint>& located, std::optional<double> ceiling);
+
+class AutonomyLoop {
+public:
+    // The services must share one store and outlive the loop.
+    AutonomyLoop(ws::WorkspaceService& song, SessionService& sessions, AutonomousMode& autonomy);
+    // Errors (nothing written): orch.auto.mode, orch.auto.not_started, orch.auto.limit, orch.session.closed|paused,
+    // orch.auto.loop.not_draft, orch.auto.loop.options, orch.auto.loop.brief; ws.* while staging.
+    Result<LoopRun> run(const ws::SessionId& session, const LoopOptions& options);
+
+private:
+    ws::WorkspaceService* song_;
+    SessionService* sessions_;
+    AutonomousMode* autonomy_;
+};
+
+// ---------------- authored mock scripts (tests and the studio mock arm) ----------------
+struct MockScript {
+    std::string id, description;
+    std::vector<ai::StructuredResponse> responses;
+    bool providerRepairs = false;
+    std::string planText;  // optional frozen plan (then responses are repairs only)
+    std::optional<analysis::AdherenceTargets> brief;
+    std::vector<LocatedConstraint> located;
+    AutonomyLimits limits{10, 3600, 0};
+    std::uint64_t seed = 1;
+    int maxIterations = kDefaultLoopIterations;
+    std::optional<double> recurrenceCeiling;
+    std::string expectOutcome;
+    std::vector<std::string> expectSteps;
+    std::unique_ptr<ai::ScriptedModelProvider> provider() const;  // a fresh mock (label "mock")
+    LoopOptions options(ai::ModelProvider* provider) const;
+};
+// Errors: orch.auto.script (schema, field or value).
+Result<MockScript> mockScriptFromJson(const Json& j);
+
+}  // namespace mg::orch

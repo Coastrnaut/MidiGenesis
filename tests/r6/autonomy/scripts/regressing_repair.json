@@ -1,0 +1,53 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "regressing_repair",
+  "description": "A located KEYS fault (max_pitch 55 in bars 1..4) is repaired by the mock with KEYS an octave higher: same pitch classes, more notes over the bound; the candidate is not selected (not_better) and the draft keeps the iteration-0 revision.",
+  "seed": 1,
+  "max_iterations": 2,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": true,
+  "located": [
+    {
+      "track": "KEYS",
+      "from": 1,
+      "to": 4,
+      "kind": "max_pitch",
+      "bound": 55
+    }
+  ],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "plan",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C4 }\n"
+    },
+    {
+      "kind": "repair",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C4..C5 }\n"
+    }
+  ],
+  "expect": {
+    "outcome": "max_iterations",
+    "steps": [
+      "plan",
+      "realise",
+      "check",
+      "stage",
+      "locate",
+      "repair",
+      "check",
+      "recheck",
+      "select",
+      "locate",
+      "repair",
+      "check",
+      "recheck",
+      "select",
+      "stop"
+    ]
+  }
+}
