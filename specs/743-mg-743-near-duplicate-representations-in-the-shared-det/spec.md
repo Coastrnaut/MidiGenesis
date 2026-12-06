@@ -86,12 +86,14 @@ and the containment of the host in the section equals the section's share of the
 **Acceptance Scenarios**:
 
 1. **Given** a host song made of original material with a section of another song transplanted into it at a bar line,
-   **When** the section is compared with the host in a representation, **Then** the containment of the section in the
+   **When** the section is compared with the host in the `interval` and in the `contour` representation, **Then** the containment of the section in the
    host is 1.0 and the containment of the host in the section equals the section's share of the host (the n-gram
    windows lying wholly inside the section divided by all n-gram windows of the host) within one n-gram (1 divided by
    the host's n-gram count).
 2. **Given** the same host, **When** the comparison is restricted to the transplanted section's time span of the host
-   (section level), **Then** resemblance with the source section is 1.0.
+   (section level), **Then** resemblance with the source section is 1.0 in all three representations (onset shingles
+   of the whole host are not used for the containment rule of Scenario 1: a shingle that starts in the section and
+   reaches past it also holds host onsets, so whole-host onset containment is reported but not required to be 1.0).
 3. **Given** a host that does not contain the section, **When** they are compared, **Then** the containment of the
    section in the host is below 1.0.
 
