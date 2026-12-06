@@ -31,7 +31,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Pins-manifest class for the new fixtures/outputs (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`) and honesty reasons if a test program needs one
+- [x] T010 Pins-manifest class for the new fixtures/outputs (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`) and honesty reasons if a test program needs one
 - [ ] T011 Build agent-ninja-release through the build token; run both named tests and `^(governance|docs)\.`
 
 ## Dependencies
@@ -56,3 +56,5 @@ MVP is US1 on the frozen set; US2 adds the real-text recall.
 - T008: the item hash uses mg::Json canonical dump; it is unverified against Python's canonical form because the
   recorded sources are absent on this machine (the check skips).
 - Result: 600/600 statements with the recorded parts; real-text recall skipped (sources absent).
+- T010: CHECK_PINS reports OK; the splitter adds no committed output with hashes (the real-recall report stays in the
+  build tree while the sources are absent); mg_core_tests.exe is already in the honesty reasons (test-runners).
