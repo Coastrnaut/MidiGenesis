@@ -1,0 +1,19 @@
+{
+  "e43_reference": "E43 deviation (MG-894 velocity factor): an E43 run on a build with MG-894 uses version 2; research records it in the E43 preregistration deviations",
+  "eligibility_changes": "dynamics in 19, motif_recurrence in 3 and loop_form in 1 song-construct cells (they read velocities)",
+  "feature": "MG-894",
+  "manifest_sha256": "67615d80311d492bc218ea1125cf672823aa57312e23ba6d91d4939dc153c49a",
+  "path": "tests/r6/metamorphic/levels-v2",
+  "previous": "tests/r6/metamorphic/levels",
+  "previous_manifest_sha256": "ae6a5591678f334c672252eb0caecb98a9fcf924da29930147e83b9660febe4f",
+  "previous_version": 1,
+  "readers": [
+    "core.r6_construct_levels",
+    "governance.r6_construct_levels_frozen (both versions)"
+  ],
+  "reason": "MG-894: section ENERGY scales note velocities by (0.6 + 0.4 e) / 0.8 (0.5 neutral), as the MGL grammar says. The 24 frozen R6-004 songs declare a section ENERGY other than 0.5, so their realised velocities changed (onsets, pitches and durations unchanged). Version 1 is kept byte-identical for results recorded before MG-894; version 2 was written by value with the set's own write mode on the MG-894 build; nothing was measured.",
+  "schema": "midigenesis.r6.set_version.v1",
+  "set": "MG-717 construct level set",
+  "version": 2,
+  "written_with": "mg_core_tests r6_construct_levels_check --write tests/fixtures/r6/main/songs tests/r6/metamorphic/levels-v2 (creates frozen.json)"
+}

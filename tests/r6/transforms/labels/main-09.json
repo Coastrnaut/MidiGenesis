@@ -1,7 +1,7 @@
 {
  "compile_seed": 20261203,
  "generator_version": 1,
- "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+ "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
  "plantings": [
   {
    "changes": {
@@ -38,7 +38,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 1,
    "occurrences": [
     {
@@ -76,7 +76,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "9d8c860e5b701a1cc1b7cc4620c9b525c82dd89d52862a307a5a686bf16cb3db",
+   "output_sha256": "02e0c26e61e2f871ecd60f4f32b420fd689eda9738f53d95405322165708b99a",
    "params": {
     "semitones": 2
    },
@@ -150,7 +150,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 2,
    "occurrences": [
     {
@@ -188,7 +188,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "f7714009810aa7d3bbcb3fad0bb887c0e52ce186ac8f58a9cce600fed1f5fc6a",
+   "output_sha256": "0350b13aac6baff364254d23b355aa634d8b0b251a129bbe969afda4f07679c5",
    "params": {
     "semitones": 4
    },
@@ -262,7 +262,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 3,
    "occurrences": [
     {
@@ -300,7 +300,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "dfb320cb62c0ce95f498a30ef69eab9bd54ebd79b1c57fac12081b9e89102d34",
+   "output_sha256": "9ee80c6b8fd26fe3efe1aeafb1f83aa8ec71f8ee869b3ccefd8fca159d4e5bbd",
    "params": {
     "semitones": 5
    },
@@ -374,7 +374,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 4,
    "occurrences": [
     {
@@ -412,7 +412,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "24cd00365be2b4172bbcfdbd665647827915beae7e2470bb1a21384c78f96893",
+   "output_sha256": "b21b5668e331270226ef32b29eaff17ef1608a3a0e624bd463a195bceb4f8409",
    "params": {
     "semitones": 7
    },
@@ -470,7 +470,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 1,
    "occurrences": [
     {
@@ -508,7 +508,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "735e89934208e2f29f80e478b500888820d4fb891272008aa17e9384c108f334",
+   "output_sha256": "04a9cd778c912253888843a5c1f72f44ec0c792fbe35daec3bd212cabd162e43",
    "params": {
     "changed": 1,
     "fraction": "1/4",
@@ -573,7 +573,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 2,
    "occurrences": [
     {
@@ -611,7 +611,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "fa088763e30170f96263751a9678e21c0b21eabcb11ee3398c9d0a80cb4294b6",
+   "output_sha256": "c790ba482917f0f400d5a85f9b9d176e5d88f69b8eab59b22cef5ca07d5c7543",
    "params": {
     "changed": 2,
     "fraction": "2/4",
@@ -684,7 +684,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 3,
    "occurrences": [
     {
@@ -722,7 +722,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "a74cf24edf55ca626dbe76a5b0ccdd80087d9e6e7b1aa3be111689f997cf8980",
+   "output_sha256": "4eaf457db9b6d18269f9c9ed3755b2d2c24cc153c59d6625104fe2816d9df68c",
    "params": {
     "changed": 3,
     "fraction": "3/4",
@@ -795,7 +795,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 4,
    "occurrences": [
     {
@@ -833,7 +833,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "a74cf24edf55ca626dbe76a5b0ccdd80087d9e6e7b1aa3be111689f997cf8980",
+   "output_sha256": "4eaf457db9b6d18269f9c9ed3755b2d2c24cc153c59d6625104fe2816d9df68c",
    "params": {
     "changed": 3,
     "fraction": "4/4",
@@ -898,7 +898,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 1,
    "occurrences": [
     {
@@ -943,7 +943,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "fb3dae690d2c3226de5b6085c583f0a7671a14d2cd2d7a9be2f412942271a85e",
+   "output_sha256": "e7da5f5c1348a913125baebf37805409facb21d43db9710b12a37e2d09b3ec5f",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1003,7 +1003,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 2,
    "occurrences": [
     {
@@ -1055,7 +1055,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "1150d4bccfb7731dceb2ab8d2cff487faeecdbc354a6ddbfeba9ac7207edb993",
+   "output_sha256": "f94819a3ced18a8445af64c530c8ea57f3af123a8dc524c2f57a52db1dd2d278",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1115,7 +1115,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 3,
    "occurrences": [
     {
@@ -1174,7 +1174,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "aab4766fa9fb2573f7d9787e655ecea059465aa2a8b1e1d737acaca955595599",
+   "output_sha256": "26ffdf57115d522e6f044452c747039db4c0443d0bbd75d8f10e268ee2b43ff5",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1242,7 +1242,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 4,
    "occurrences": [
     {
@@ -1315,7 +1315,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "71586271da6f03a83e543cdf3b99862dd6dc4e2ff98e919bb626f8080b9d07ce",
+   "output_sha256": "047e15d1daeacb7dfbcc286a23c85173c2f6a5a3219f51e1db02af9ddbf1d563",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1372,7 +1372,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 1,
    "occurrences": [
     {
@@ -1386,21 +1386,21 @@
        "pitch": 70,
        "role": "motif",
        "start": 7200,
-       "velocity": 89
+       "velocity": 83
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 7680,
-       "velocity": 89
+       "velocity": 83
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 8160,
-       "velocity": 89
+       "velocity": 83
       }
      ],
      "section": "HEAD_1",
@@ -1410,7 +1410,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "9ab6925537ab1e7e70bdd5541e9da30d92bb5b8543020fe35a284393b84d3f77",
+   "output_sha256": "8e8c16654e056c78e1362d50daa4747394a8b0dca59841f391d78d8aaecd2a2a",
    "params": {
     "octave_shift": 0,
     "velocity_offset": 0
@@ -1460,7 +1460,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 2,
    "occurrences": [
     {
@@ -1474,21 +1474,21 @@
        "pitch": 70,
        "role": "motif",
        "start": 7200,
-       "velocity": 79
+       "velocity": 73
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 7680,
-       "velocity": 79
+       "velocity": 73
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 8160,
-       "velocity": 79
+       "velocity": 73
       }
      ],
      "section": "HEAD_1",
@@ -1498,7 +1498,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "aa44a572d95d387baa97dba48685d5f048a5555434919336328397b430cada9e",
+   "output_sha256": "9db3505d06fae38c7bf69691b2a721c9d7277a02854b2fca411d466cc7fdf307",
    "params": {
     "octave_shift": 0,
     "velocity_offset": -10
@@ -1548,7 +1548,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 3,
    "occurrences": [
     {
@@ -1562,21 +1562,21 @@
        "pitch": 70,
        "role": "motif",
        "start": 7200,
-       "velocity": 69
+       "velocity": 63
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 7680,
-       "velocity": 69
+       "velocity": 63
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 8160,
-       "velocity": 69
+       "velocity": 63
       }
      ],
      "section": "HEAD_1",
@@ -1586,7 +1586,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "420c04b9ed77a77143c845eb4c849d1e878e991c96b9663dbcea8710405f4cdf",
+   "output_sha256": "5da794af84af0bff313b05b8e2bf08ee69270c9a890fb4ccb71c0cabbe21c331",
    "params": {
     "octave_shift": 0,
     "velocity_offset": -20
@@ -1636,7 +1636,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 4,
    "occurrences": [
     {
@@ -1650,21 +1650,21 @@
        "pitch": 70,
        "role": "motif",
        "start": 7200,
-       "velocity": 59
+       "velocity": 53
       },
       {
        "duration": 480,
        "pitch": 67,
        "role": "motif",
        "start": 7680,
-       "velocity": 59
+       "velocity": 53
       },
       {
        "duration": 480,
        "pitch": 65,
        "role": "motif",
        "start": 8160,
-       "velocity": 59
+       "velocity": 53
       }
      ],
      "section": "HEAD_1",
@@ -1674,7 +1674,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "b7c37a9b03bbd299c2f2ff6aefbc51f2982f182d5bfe1662c5d1f0aed9fe1f43",
+   "output_sha256": "6102548980b5f53df951f0658fcb690955900e80d2c760d0017761c10f99788b",
    "params": {
     "octave_shift": 0,
     "velocity_offset": -30
@@ -1734,7 +1734,7 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 66
+      "velocity": 73
      },
      {
       "duration": 180,
@@ -1743,7 +1743,7 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 68
+      "velocity": 75
      },
      {
       "duration": 180,
@@ -1752,7 +1752,7 @@
       "start": 5040,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 73
+      "velocity": 81
      },
      {
       "duration": 180,
@@ -1761,7 +1761,7 @@
       "start": 5040,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 70
+      "velocity": 78
      },
      {
       "duration": 180,
@@ -1770,7 +1770,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 71
+      "velocity": 78
      },
      {
       "duration": 180,
@@ -1779,7 +1779,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 79
+      "velocity": 87
      }
     ],
     "removed_notes": []
@@ -1788,7 +1788,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 1,
    "occurrences": [
     {
@@ -1826,7 +1826,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "176182d8fe6418aaac5cfb6c03baf0f71ed017af02703dd1551fb57bd7acf701",
+   "output_sha256": "83ea96dd631f0172563a7b94e808cf00edf8a5b39913fa46e41fbb293315a26b",
    "params": {
     "root_shift": 9,
     "substitution": "relative"
@@ -1886,43 +1886,43 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 66
-     },
-     {
-      "duration": 180,
-      "pitch_from": 72,
-      "pitch_to": 73,
-      "start": 4560,
-      "track": "PIANO",
-      "track_id": 1,
-      "velocity": 66
-     },
-     {
-      "duration": 180,
-      "pitch_from": 75,
-      "pitch_to": 76,
-      "start": 4560,
-      "track": "PIANO",
-      "track_id": 1,
-      "velocity": 68
-     },
-     {
-      "duration": 180,
-      "pitch_from": 65,
-      "pitch_to": 64,
-      "start": 5040,
-      "track": "PIANO",
-      "track_id": 1,
       "velocity": 73
      },
      {
       "duration": 180,
       "pitch_from": 72,
       "pitch_to": 73,
+      "start": 4560,
+      "track": "PIANO",
+      "track_id": 1,
+      "velocity": 73
+     },
+     {
+      "duration": 180,
+      "pitch_from": 75,
+      "pitch_to": 76,
+      "start": 4560,
+      "track": "PIANO",
+      "track_id": 1,
+      "velocity": 75
+     },
+     {
+      "duration": 180,
+      "pitch_from": 65,
+      "pitch_to": 64,
       "start": 5040,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 71
+      "velocity": 81
+     },
+     {
+      "duration": 180,
+      "pitch_from": 72,
+      "pitch_to": 73,
+      "start": 5040,
+      "track": "PIANO",
+      "track_id": 1,
+      "velocity": 79
      },
      {
       "duration": 180,
@@ -1931,7 +1931,7 @@
       "start": 5040,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 70
+      "velocity": 78
      },
      {
       "duration": 180,
@@ -1940,7 +1940,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 71
+      "velocity": 78
      },
      {
       "duration": 180,
@@ -1949,7 +1949,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 68
+      "velocity": 75
      },
      {
       "duration": 180,
@@ -1958,7 +1958,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 79
+      "velocity": 87
      }
     ],
     "removed_notes": []
@@ -1967,7 +1967,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 2,
    "occurrences": [
     {
@@ -2005,7 +2005,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "f441e53cce072a58e3275f48f2cbafda5b6eb44004f43c8269ec958a8c0e2f60",
+   "output_sha256": "cb9cebb766ec51d3cfaed6969ee8171cf4bad0e63f424b4457c371f10191748f",
    "params": {
     "root_shift": 4,
     "substitution": "mediant"
@@ -2065,7 +2065,7 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 76
+      "velocity": 85
      },
      {
       "duration": 180,
@@ -2074,7 +2074,7 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 66
+      "velocity": 73
      },
      {
       "duration": 180,
@@ -2083,30 +2083,12 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 68
+      "velocity": 75
      },
      {
       "duration": 180,
       "pitch_from": 69,
       "pitch_to": 68,
-      "start": 5040,
-      "track": "PIANO",
-      "track_id": 1,
-      "velocity": 63
-     },
-     {
-      "duration": 180,
-      "pitch_from": 72,
-      "pitch_to": 70,
-      "start": 5040,
-      "track": "PIANO",
-      "track_id": 1,
-      "velocity": 71
-     },
-     {
-      "duration": 180,
-      "pitch_from": 75,
-      "pitch_to": 74,
       "start": 5040,
       "track": "PIANO",
       "track_id": 1,
@@ -2114,12 +2096,30 @@
      },
      {
       "duration": 180,
+      "pitch_from": 72,
+      "pitch_to": 70,
+      "start": 5040,
+      "track": "PIANO",
+      "track_id": 1,
+      "velocity": 79
+     },
+     {
+      "duration": 180,
+      "pitch_from": 75,
+      "pitch_to": 74,
+      "start": 5040,
+      "track": "PIANO",
+      "track_id": 1,
+      "velocity": 78
+     },
+     {
+      "duration": 180,
       "pitch_from": 69,
       "pitch_to": 68,
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 67
+      "velocity": 74
      },
      {
       "duration": 180,
@@ -2128,7 +2128,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 68
+      "velocity": 75
      },
      {
       "duration": 180,
@@ -2137,7 +2137,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 79
+      "velocity": 87
      }
     ],
     "removed_notes": []
@@ -2146,7 +2146,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 3,
    "occurrences": [
     {
@@ -2184,7 +2184,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "f8d01a7bd53f1f4b6f0ba2bcfe8735d31606389e5e8b4437e6a160e1bb6f605e",
+   "output_sha256": "750db00101d01e7f619abd28e2eb4f91d10991afb16bc0d3ab12c540651202db",
    "params": {
     "root_shift": 5,
     "substitution": "subdominant"
@@ -2244,7 +2244,7 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 66
+      "velocity": 73
      },
      {
       "duration": 180,
@@ -2253,25 +2253,25 @@
       "start": 4560,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 66
-     },
-     {
-      "duration": 180,
-      "pitch_from": 65,
-      "pitch_to": 66,
-      "start": 5040,
-      "track": "PIANO",
-      "track_id": 1,
       "velocity": 73
      },
      {
       "duration": 180,
+      "pitch_from": 65,
+      "pitch_to": 66,
+      "start": 5040,
+      "track": "PIANO",
+      "track_id": 1,
+      "velocity": 81
+     },
+     {
+      "duration": 180,
       "pitch_from": 72,
       "pitch_to": 71,
       "start": 5040,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 71
+      "velocity": 79
      },
      {
       "duration": 180,
@@ -2280,7 +2280,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 71
+      "velocity": 78
      },
      {
       "duration": 180,
@@ -2289,7 +2289,7 @@
       "start": 5400,
       "track": "PIANO",
       "track_id": 1,
-      "velocity": 68
+      "velocity": 75
      }
     ],
     "removed_notes": []
@@ -2298,7 +2298,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 4,
    "occurrences": [
     {
@@ -2336,7 +2336,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "7ba02bc277d1e8d778847201491c6e2f699772643cede37940fca3bd6e45e70f",
+   "output_sha256": "19d0c7b51beaf232c51582f2938af2abe9861442f7c937e4675e4ebf67cf8d36",
    "params": {
     "root_shift": 6,
     "substitution": "tritone"
@@ -2395,7 +2395,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 1,
    "occurrences": [
     {
@@ -2426,7 +2426,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "8e1bfef05be70dd8ef4e27f3c40ddb9db62dbf01782b2b76e8275b0857d5a153",
+   "output_sha256": "f987b8a1320e149e35cf838103ccc5804a9d8ee9f5b0466abb2c373e476b52d7",
    "params": {
     "keep": "3/4",
     "kept_notes": 2,
@@ -2486,7 +2486,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 2,
    "occurrences": [
     {
@@ -2517,7 +2517,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "8e1bfef05be70dd8ef4e27f3c40ddb9db62dbf01782b2b76e8275b0857d5a153",
+   "output_sha256": "f987b8a1320e149e35cf838103ccc5804a9d8ee9f5b0466abb2c373e476b52d7",
    "params": {
     "keep": "2/3",
     "kept_notes": 2,
@@ -2577,7 +2577,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 3,
    "occurrences": [
     {
@@ -2608,7 +2608,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "8e1bfef05be70dd8ef4e27f3c40ddb9db62dbf01782b2b76e8275b0857d5a153",
+   "output_sha256": "f987b8a1320e149e35cf838103ccc5804a9d8ee9f5b0466abb2c373e476b52d7",
    "params": {
     "keep": "1/2",
     "kept_notes": 2,
@@ -2668,7 +2668,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 4,
    "occurrences": [
     {
@@ -2699,7 +2699,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "8e1bfef05be70dd8ef4e27f3c40ddb9db62dbf01782b2b76e8275b0857d5a153",
+   "output_sha256": "f987b8a1320e149e35cf838103ccc5804a9d8ee9f5b0466abb2c373e476b52d7",
    "params": {
     "keep": "1/3",
     "kept_notes": 2,
@@ -2750,7 +2750,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 1,
    "occurrences": [
     {
@@ -2788,7 +2788,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "b41dabfdebd7e4052174c278eda25fb52e266a4140da0399e0a270dabe55769e",
+   "output_sha256": "d32800ce4f260a278b09ca65ce55910185585ecdba7552680bd472f2feddef5e",
    "params": {
     "factor": "3/2"
    },
@@ -2837,7 +2837,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 2,
    "occurrences": [
     {
@@ -2875,7 +2875,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "0ad378db087b9647ec0625b3232027e057a15dea79f40546677461b72c3bf8a6",
+   "output_sha256": "69b906263e7f8790182dbb80a4037bd04b9e009a9b8a9514c0a7ebf99f859bdb",
    "params": {
     "factor": "2/1"
    },
@@ -2981,7 +2981,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 3,
    "occurrences": [
     {
@@ -3019,7 +3019,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "347d472b73cb398101eb7b57f2f630ea08c72555bca8cc5e7646a72a29b3e5ba",
+   "output_sha256": "3b9f2247a12683187399ff26cdd9a878257c2011aab1b3eda02f1f44c860d9e3",
    "params": {
     "factor": "5/2"
    },
@@ -3133,7 +3133,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "672819f19decc7dc17115d94985afd4bb4dc20db88636fcc21b350fec7bfa103",
+   "input_sha256": "efd30db6f8e11cfaf42b2de19f75cb541ed25e6bd1e1fde9aac6692bc0079411",
    "level": 4,
    "occurrences": [
     {
@@ -3171,7 +3171,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "f2baa9c8213b42d2c495ec1a0b1b57a436f31c674eb930236dc5f1443a16d77a",
+   "output_sha256": "088b2ef2eaad670f22f2f0f07708ea064812e3af6bf81088a0f0c2dbe52beffc",
    "params": {
     "factor": "3/1"
    },

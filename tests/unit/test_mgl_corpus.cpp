@@ -228,8 +228,7 @@ void TestMglCorpus::everyPlanCompilesAndReproducesItsPin() {
         QVERIFY2(a.ok() && b.ok(), e.file.c_str());
         const std::string sa = midiSha(*a.composition), sb = midiSha(*b.composition);
         QCOMPARE(sa, sb);
-        if (sa != e.sha) mismatches += e.file + ": pinned " + e.sha + ", compiled " + sa + "
-";
+        if (sa != e.sha) mismatches += e.file + ": pinned " + e.sha + ", compiled " + sa + "\n";
         // the bytes read back as a valid MIDI file
         auto back = midi::readSmf(midi::writeSmf(midi::compositionToSmf(*a.composition)));
         QVERIFY2(back.ok(), e.file.c_str());
