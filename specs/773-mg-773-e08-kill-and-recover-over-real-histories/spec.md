@@ -116,7 +116,8 @@ fully absent) or refuses to open with a located error, written as histories.json
 - **FR-001**: E08 MUST run through the R6-002 runner with the frozen entry hash, reaching the product only through
   studio CLI commands with JSON output, plus the catalog's published workspace setup step.
 - **FR-002**: n = 1,000 histories, one stop each, seeds 20261203 + h (h = 0..999).
-- **FR-003**: Primary: accepted-revision loss count; loss rate per kill with Wilson 95% interval; raw one-sided exact
+- **FR-003**: Primary: accepted-revision loss count; loss rate per history (n = observed histories, missed kills
+  included as the entry samples kill points; the share of real stops is reported beside it) with Wilson 95% interval; raw one-sided exact
   binomial p against 0.01 (H1 below); rule of three when no loss. Support predicate `holm_p < 0.05 and loss_count == 0`.
 - **FR-004**: Secondaries: recovery time; partial-write detection rate; missed-kill share; histories.json.
 - **FR-005**: Outcome order: not_estimable, support (predicate on the raw p), contrary (any loss, the falsifier), null.
