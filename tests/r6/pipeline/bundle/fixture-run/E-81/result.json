@@ -1,0 +1,10 @@
+{
+  "outcome": "support",
+  "exclusions": 0,
+  "primary": {
+    "estimate": 1.0,
+    "interval": null,
+    "mde": "not_applicable (census)",
+    "n": 1
+  }
+}

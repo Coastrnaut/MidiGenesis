@@ -76,3 +76,6 @@ scripts/experiments/validity.py text eol=lf
 scripts/experiments/theory_reference/** text eol=lf
 # MG-728 blind v1 archive: sha256 recorded in theory-reference-protocol.md over the exact bytes
 specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/** -text
+
+# MG-791 synthetic run folder: the golden manifest hashes its canonical content; keep the bytes as committed
+tests/r6/pipeline/bundle/fixture-run/** -text
