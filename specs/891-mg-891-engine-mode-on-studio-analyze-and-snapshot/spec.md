@@ -1,131 +1,137 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: `--engine-mode` on studio analyze and snapshot, and a seams block in studio analyze --all
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-775-891-exp-analyze-route`
 
-**Created**: [DATE]
+**Created**: 2026-12-06
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-891 (Round 6 follow-ups, amendment window 2026-12-06b). `--engine-mode default|boundary-aware` on
+`studio analyze` and on `studio snapshot --out` for .mgl inputs (the mode reaches the realisation only), plus a
+structured `seams` block in `studio analyze --all`, the seam report that legacy `midigenesis analyze --all` prints.
+MG-785's run of record (E17) waits on this feature. Predecessors MG-756 (seam metrics, pass), MG-760 (boundary-aware
+melody engine, pending: its `--engine-mode` contract is fixed on its branch), MG-651, MG-652 (pass).
+
+## Divergence note
+
+MG-760 is not on main yet. Specify..tasks run against MG-760's fixed contract (the mode values `default` and
+`boundary-aware`, the realisation of an MGL plan for a seed and a mode, the usage error for any other value). The seams
+block and the seam-guard entries do not depend on MG-760 and are implemented first; `--engine-mode` is wired when
+MG-760 reaches main (pipelined Spec Kit, schedule rule 2).
+
+## Why
+
+E17 compares seam metrics of songs realised in default and boundary-aware mode through the scriptable studio CLI. Today
+only the legacy CLI prints the seam report, and only `studio reproduce` and `mgl compile` will take the mode. MG-891
+lets one studio CLI path realise an MGL plan in either mode and report its seams, without giving the realisation (the
+engine or compiler) any access to the held-out seam measures.
+
+**Who**: the experiment runner (E17, MG-785) and the research lead who audits that the measures stay held out.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Seams block in studio analyze --all (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The runner calls `studio analyze --all` on a song and receives, beside the registry report, a `seams` block that is the
+same per-boundary seam report the legacy `midigenesis analyze --all` prints for the same song.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: E17's measures; independent of MG-760.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `cli.r6_studio_analyze_seams_block`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** each of the 24 R6-004 songs realised in default mode as a MIDI file, **When** both `midigenesis analyze
+   --all FILE` and `studio analyze --all --input FILE` run, **Then** the studio `seams` block is byte-equal to the
+   legacy `seams` value (same serialisation) for all 24 songs.
+2. **Given** `studio analyze` without `--all`, **When** it runs, **Then** the output has no `seams` block and is
+   otherwise unchanged.
 
----
+### User Story 2 - `--engine-mode` reaches the realisation only (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+The runner passes `--engine-mode boundary-aware` to `studio analyze --mgl PLAN` or `studio snapshot --input PLAN.mgl
+--out FILE` and the plan is realised in that mode; the analysis and the written file are of that realisation.
 
-[Describe this user journey in plain language]
+**Why this priority**: E17's arm switch.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `cli.r6_studio_analyze_engine_mode`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an MGL plan and no `--engine-mode` (or `--engine-mode default`), **When** analyze or snapshot runs,
+   **Then** the output is byte-identical to the output without the option before this feature.
+2. **Given** a hand-built or planted MGL plan and `--engine-mode boundary-aware`, **When** snapshot `--out` writes the
+   MIDI file, **Then** it equals the file `midigenesis mgl compile` writes for the same plan, seed and mode, and the
+   reported source names the mode.
+3. **Given** `--engine-mode` with any other value, **When** either command runs, **Then** it fails with the usage exit
+   code and the message lists `default|boundary-aware`.
+4. **Given** `--engine-mode` with a non-MGL input (.mid, .mgproj, `--project`), **When** either command runs, **Then**
+   it fails with a usage error: the mode applies to realising a plan only.
 
----
+### User Story 3 - The seam measures stay held out (Priority: P1)
 
-[Add more user stories as needed, each with an assigned priority]
+Research audits that only the analysis command reaches the seam report, and that snapshot (a realisation path) never
+does.
+
+**Independent Test**: `governance.r6_seam_contract_frozen` (with its planted self-tests) and
+`cli.r6_seam_metrics_in_analyze`.
+
+**Acceptance Scenarios**:
+
+1. **Given** the CLI sources, **When** the seam guard runs, **Then** the only new allowed use is in one analysis-only
+   command source, with exact counts and a reason naming MG-891 and "analysis only"; no entry names mgl_cli.cpp, the
+   snapshot source or any compile path.
+2. **Given** a planted copy of that source with one extra seam-report use, **When** the guard self-test runs, **Then**
+   the guard refuses it.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A song with no section boundary: the seams block is the seam report of zero boundaries (as legacy prints it).
+- `--engine-mode` given twice or empty: usage error.
+- `--seeds LIST` with `--engine-mode`: each seed is realised in the given mode.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `studio analyze --all` MUST add a `seams` block equal to the legacy seam report of the analysed song
+  (the same serialisation as `midigenesis analyze --all`); without `--all` there is no block.
+- **FR-002**: `studio analyze` and `studio snapshot` MUST accept `--engine-mode default|boundary-aware` for .mgl inputs
+  (`--input`, `--mgl`, `--spec`); the value is passed only to the realisation of the plan (the same realisation as
+  `midigenesis mgl compile --engine-mode`); default when absent; any other value, or the option with a non-MGL input,
+  is a usage error.
+- **FR-003** (research condition 1): the seam-guard allow list gains entries for ONE analysis-only command source only,
+  with exact counts and a reason naming MG-891 and "analysis only"; never mgl_cli.cpp, the snapshot source or a compile
+  path; `--engine-mode` reaches the realisation only.
+- **FR-004** (research condition 2): the snapshot source gains no seam pattern. If one were needed, work stops and it is
+  reported to research as a separate entry for review.
+- **FR-005** (research condition 3): the seam guard's self-test plants one extra use in the allowed source and the guard
+  refuses it.
+- **FR-006** (research condition 4): the seams block is byte-equal to legacy `midigenesis analyze --all`'s seam report
+  on the 24 R6-004 songs in default mode, checked by a named test.
+- **FR-007** (research condition 5, no peek): until seam deviation 3 (MG-890) is recorded, MG-891's tests run
+  `--engine-mode boundary-aware` only on hand-built or planted fixtures, never on the R6-004 songs, the E17 variants or
+  any MG-760/MG-766 output; no seam metric or analyze runs on MG-760/MG-766 output; every test log names its inputs.
+- **FR-008**: default-mode outputs of analyze and snapshot are unchanged apart from the new `seams` block; the studio
+  catalog documents the option and the block.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Seams block**: the per-boundary seam report of the analysed song (boundaries, song values, scored tracks), the
+  legacy serialisation.
+- **Engine mode**: `default` or `boundary-aware`; a realisation setting of an MGL plan, never an analysis setting.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 24 of 24 R6-004 songs: studio seams block byte-equal to the legacy seam report (default mode).
+- **SC-002**: 0 seam-pattern uses outside the allowed entries; the planted extra use is refused (1 of 1).
+- **SC-003**: 0 boundary-aware runs on R6-004 songs, E17 variants or MG-760/MG-766 output in MG-891's tests (logs name
+  every input).
+- **SC-004**: `ctest --preset windows-msvc-release -R "^(governance\.r6_seam_contract_frozen|cli\.r6_seam_metrics_in_analyze|cli\.r6_studio_analyze_engine_mode|cli\.r6_studio_analyze_seams_block)$"` passes.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-760's contract is as fixed on its branch: mode names `default` and `boundary-aware`, realisation by seed and mode,
+  the default leaving song hashes unchanged.
+- The seam report code (MG-756, hash-frozen) is not changed; only its callers.
+- Offline only; no provider; 0 USD.
