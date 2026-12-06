@@ -1,113 +1,125 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Metric validity surfaces: studio, MCP catalog and GUI tooltip
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-705-730-metric-verification` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/730-mg-730-metric-validity-surfaces-studio-mcp-catalog-and/spec.md` (MG-730, R6-199)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One Qt-free core rendering of the MG-646 metric card (`metricCardText`, `metricCardJson` in
+`include/midigenesis/analysis/metric_registry.h` / `src/analysis/metric_registry.cpp`) feeds three surfaces: (1) a new
+studio command `metrics card <id>` in `src/cli/studio_metric_card.cpp` (picked up by the `studio_*.cpp` glob) plus an
+`evidence_status` field on every metric row of `studio analyze seeds` (core `seedVarianceToJson`); (2) a required `card`
+object on every item of the MCP tool `metrics.catalog` (`src/mcp/inspection_tools.cpp`); (3) the card text as the first
+tooltip line, the accessible description and the keyboard-focus status line of the metric cell in the Compare metrics
+view (`src/gui/compare_metrics_panel.cpp`). Three named tests prove equality with the registry card.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64), CMake presets
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (metric registry), mg_studio_cli (studio command registry), mg_mcp (tool registry and
+schema validator), mg_gui / Qt Widgets (Compare metrics panel only)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (read-only surfaces; the committed export `docs/metrics/metric-registry.json` is the test reference)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `cli.r6_studio_metric_card` (cmake -P driving `midigenesis_ws studio metrics card` for every id of the
+export), `mcp.r6_metrics_catalog_validity` (Qt-free C++ check over the tool registry), `ux.r6_metric_tooltip`
+(QtTest, offscreen, RUN_SERIAL, timeout 300)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop app + CLI + MCP server over a Qt-free core
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the CLI test runs 118 commands in under 300 s; the catalog page of all 118 items stays under the
+256 KiB MCP result bound (measured: card text 293..526 bytes)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: one source of card data (the registry); card text never clipped; offline; core and MCP Qt-free
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 118 registered metrics (113 unchecked, 5 checked)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | How |
+|-----------|--------|-----|
+| I Native Windows toolchain | PASS | C++/CMake only; tests are C++ programs and cmake -P scripts |
+| II Offline deterministic core | PASS | card text is a pure function of registry data; no Qt/network in core, CLI or MCP |
+| III Modular engines | PASS | one core function, three thin surfaces |
+| IV Verified MIDI correctness | N/A | no MIDI output changes |
+| V Test-first | PASS | three named tests written before the surfaces |
+| VI Honest quality | PASS | every surface carries "diagnostic, not quality" and the evidence status; no colour-only cue |
+| VII Provenance/privacy | PASS | registry text only; no user data |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
+
+## Design
+
+### Core (`metric_registry`)
+
+- `std::string metricCardText(const MetricCard&)`: exactly
+  `Validity: <status>. <interpretation>. Construct: <construct>. Evidence: <reference>. Known failure modes: <failure modes>.`
+  where `<status>` is `evidenceStatusName(card.status)`; fields are inserted verbatim (a field ending in `.` keeps it, so
+  `..` can occur; the test recomputes the same formula independently from the export).
+- `Json metricCardJson(const MetricCard&)`: `{construct, evidence_status, reference, known_failure_modes,
+  interpretation, text}` (the same five keys and values as `registryJson()`'s card plus `text`).
+- `registryJson()` is unchanged (the committed export keeps its bytes; `core.metric_baseline` stays green).
+- `seedVarianceToJson` adds `evidence_status` per metric row (from `findMetricSpec`; `unchecked` when an id is not in
+  the registry, which cannot happen for registry rows).
+
+### Studio command (`src/cli/studio_metric_card.cpp`)
+
+`metrics card <id>`: CommandRow{"metrics card", summary, writes=nullptr, needsPersistentStore=false, exitCodes
+{0,1,2,5}, handler}, `songOptional = true`, catalog record (closed params `{args:[id], id}`; output schema
+`midigenesis.r6.metric_card.v1`; sideEffect read; baseRevision none; examples: a known id → 0, no id → 2, unknown id →
+5). Declared in `studio_core.h` (`addMetricCardCommand`) and called from `addBuiltinCommands`. Output: `{schema, id,
+family, kind, card, relations}` with `relations = metricRelationsJson(card)`.
+
+### MCP (`metrics.catalog`)
+
+Each item gets `card = metricCardJson(m.card)`; item schema `required` gains `card`, whose schema requires the six keys
+(strings). Tool description mentions the validity card. Tool count unchanged; MCP interop goldens regenerated through
+`cmake/goldens_update.cmake` (CLASS mcp) and `docs/mcp/tool-catalog.md` checked.
+
+### GUI (`CompareMetricsPanel::fillTable`)
+
+Metric id item: tooltip = card text + "\n" + the existing "Higher means ..." line; `Qt::AccessibleDescriptionRole` = card
+text. `QTableWidget::currentCellChanged` → status line = card text of the row's metric (registry lookup by id). Text
+only; no colour or icon.
+
+### Tests
+
+- `cli.r6_studio_metric_card` (`tests/cli/studio/metric_card/r6_studio_metric_card.cmake`): reads the export, creates a
+  temporary project, runs `studio metrics card <id> --json` for every id; compares the five card fields, recomputes the
+  text, checks id/family/kind, relations count 9; checks `unchecked` metrics' text prefix; negative cases (no id → 2,
+  unknown → 5 with the code); a planted defect (an altered field in a copy of the export) must be reported by the same
+  compare function (self-test).
+- `mcp.r6_metrics_catalog_validity` (`tests/r6/metric_cards/mcp_catalog_validity_check.cpp`): pages the catalog with
+  limit 25, compares each item's card with the registry and `metricCardText`, every id once; validates the output schema
+  rejects an item without `card` and with an altered `evidence_status` type.
+- `ux.r6_metric_tooltip` (`tests/r6/metric_cards/test_metric_tooltip.cpp`): compare two candidates (session fixture),
+  every row's tooltip first line and accessible description equal the card text; keyboard (Down arrow) moves the current
+  cell and the status line shows the card text; unchecked metrics start with `Validity: unchecked.`.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/analysis/metric_registry.h   (+ metricCardText, metricCardJson)
+src/analysis/metric_registry.cpp                 (implementations)
+src/analysis/registry_report.cpp                 (evidence_status on seed rows)
+src/cli/studio_metric_card.cpp                   (new; glob)
+src/cli/studio_core.h, src/cli/studio_commands.cpp  (declare + register)
+src/cli/studio_analyze_seeds.cpp                 (output schema requires evidence_status)
+src/mcp/inspection_tools.cpp                     (card on items + schema)
+src/gui/compare_metrics_panel.cpp                (tooltip, accessible description, status line)
+tests/cli/studio/metric_card/r6_studio_metric_card.cmake  (new)
+tests/r6/metric_cards/mcp_catalog_validity_check.cpp      (new)
+tests/r6/metric_cards/test_metric_tooltip.cpp             (new)
+tests/cli/CMakeLists.txt, tests/qt/CMakeLists.txt         (registrations)
+tests/fixtures/r6_registry_report/analyze_seeds_pop_n5.json, tests/fixtures/pins-manifest.json  (regenerated)
+tests/fixtures/mcp/interop/*  (regenerated via goldens_update CLASS mcp)
+docs/lab/reference/cli/command-catalog.md         (regenerated)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
