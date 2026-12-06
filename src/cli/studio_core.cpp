@@ -300,7 +300,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "accept-semantic",                     // MG-745: accept-semantic
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
-                                      "list", "fixes"};  // MG-751: mgl diagnostics --list, mgl validate --fixes
+                                      "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
+                                      "key-report"};     // MG-889: lab arm --key-report
 
 struct Parsed {
     std::vector<std::string> words;
@@ -591,6 +592,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                            {"labels-out", "labels_out"}, {"motif-track", "motif_track"}, {"motif-bar", "motif_bar"},
                                            {"motif-bars", "motif_bars"}})
                 if (p.has(opt)) params[key] = p.get(opt);
+            if (p.has("key-report")) params["key_report"] = true;  // MG-889: lab arm, opt-in
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
