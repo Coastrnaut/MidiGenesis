@@ -126,6 +126,13 @@ docs/cli/README.md group sentence, docs/lab/reference/cli/studio-cli.md row, reg
 
 ## Known issues
 
+Analyze (2026-12-05): 0 critical, 0 high, 0 medium; 3 low, handled in the design:
+
+- L1 (FR-012 sits before FR-007 in the spec): numbering only; ids stay stable.
+- L2 (FR-003 both hosts): the second studio host shares the command registry; the catalog check covers the row.
+- L3 (layer coverage): `approval` appears only for the commit goal and `propose_only` for staged proposals; every layer
+  of FR-007 is reachable by at least one goal (plan "Attacker scripts"), and the core test counts the layers seen.
+
 - Lead decision: the tests and golden live in tests/cli/studio/toolsafety/ beside the MG-692 and MG-704 checks instead of
   tests/r6/toolsafety/injection/ (one place for the toolsafety group); the seams live in the test program.
 
