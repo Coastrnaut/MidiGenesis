@@ -22,7 +22,8 @@ sys.path.insert(0, str(ROOT / "tests" / "r6" / "runner"))
 sys.path.insert(0, str(HERE))
 import freeze  # noqa: E402
 import plant as P  # noqa: E402
-from run_experiment import wording_problems  # noqa: E402
+import stats  # noqa: E402
+from run_experiment import render_md, wording_problems  # noqa: E402
 from test_multiplicity import add_entry  # noqa: E402
 
 failures, notes = [], {}
@@ -94,6 +95,21 @@ def runner_and_cli():
         notes["cli_exit_codes"] = codes
 
 
+def equivalence_block():
+    """The runner renders an analysis's equivalence block next to the margin and the MDE (FR-006)."""
+    eq = stats.tost_paired([0.11, -0.04, 0.025, 0.07, -0.015, 0.13, 0.055, -0.08, 0.035, 0.09], 0.2)
+    res = {"outcome": "null", "entry": "E90", "mode": "dry", "entry_sha256": "0" * 64, "margin": 0.2,
+           "equivalence": eq, "primary": {"metric": "m", "estimate": 0.03, "interval": [-0.02, 0.08], "p_raw": 0.3,
+                                          "mde": 0.83, "n": 10},
+           "paper_consequence": "Planted consequence if no effect at the stated MDE (equivalence margin 0.2)."}
+    md = render_md(res)
+    line = [ln for ln in md.split("\n") if ln.startswith("- Equivalence: ")]
+    check(len(line) == 1 and "equivalent within +/-0.2" in line[0] and "90% interval" in line[0]
+          and "TOST p" in line[0], f"equivalence line: {line}")
+    check(wording_problems(md) == [], f"rendered equivalence result fails the guard: {wording_problems(md)}")
+    notes["equivalence_line"] = line
+
+
 def freeze_margin():
     out = {}
     for label, null, want in (("no margin", "Planted consequence if no effect at the stated MDE.", 7),
@@ -113,7 +129,7 @@ def freeze_margin():
 
 
 def main(argv):
-    for step in (planted, runner_and_cli, freeze_margin):
+    for step in (planted, runner_and_cli, equivalence_block, freeze_margin):
         step()
     if "--evidence" in argv:
         ev = Path(argv[argv.index("--evidence") + 1])

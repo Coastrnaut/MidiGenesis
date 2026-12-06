@@ -43,4 +43,4 @@ T002, T003 before T008/T009; T004 before T005; T006 before T007/T008. MVP: Phase
 
 ## Phase 7: Convergence
 
-- [ ] T011 Exercise render_md with an `equivalence` block (from stats.tost_paired) in tests/r6/stats/test_null_wording.py: the `- Equivalence:` line carries the outcome, the 90% interval and the TOST p, and the text passes the guard per FR-006 (partial)
+- [X] T011 Exercise render_md with an `equivalence` block (from stats.tost_paired) in tests/r6/stats/test_null_wording.py: the `- Equivalence:` line carries the outcome, the 90% interval and the TOST p, and the text passes the guard per FR-006 (partial)
