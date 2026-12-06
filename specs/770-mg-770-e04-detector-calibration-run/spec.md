@@ -72,6 +72,17 @@ unrelated music (false positives), so the paper can state measured rates with in
   raw p; R6-090 re-evaluates it on the Holm-adjusted p); otherwise contrary when the falsifier holds (motif-finder
   recall below 0.5 for any transform type, all 7 being types the paper says are detected); otherwise null. A support
   result whose falsifier also holds names the failing types in its notes.
+- Q: The entry asks for "secondaries Holm within the entry", but the runner accepts a p-value only at the primary's
+  raw p. How are the secondaries tested? → A: (lead decision, reversible) the secondaries are reported as estimates
+  with intervals (song-cluster bootstrap for recalls and AUC, Wilson for false-positive rates) and carry no p-value in
+  the result; no within-entry Holm is computed by the analysis (Holm runs once, in R6-090). The mismatch with the entry
+  text is reported to the lead; the entry is not edited.
+- Q: Which negatives enter the ROC AUC and the calibrated threshold? → A: the primary view: all observed negatives of
+  all sources except those on a related-by-construction pair, against all observed positives of the detector; the AUC
+  with the related pairs included is reported as the sensitivity view beside it.
+- Q: When is the pre-named fallback (sign test on per-song recall above 0.8) used? → A: never automatically: a refused
+  `cluster_mean_t` is the runner's `not_run: method_not_validated` blocker until MG-721 validates it; a fallback run is a
+  logged deviation decided by the lead.
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD, no product change; recorded MGL is read only through the corpus loader, no model is called.
 
@@ -135,9 +146,9 @@ and the calibrated threshold with its test-fold recall and false-positive rate, 
 - **FR-003**: Primary: mean per-song recall of the motif finder at the shipped threshold (n = 24 songs), song-cluster
   bootstrap 95% interval (10,000 resamples, seed 20261203), raw one-sided p of the cluster-level t test against 0.8,
   MDE (d 0.52 times the observed per-song SD). Support predicate `holm_p < 0.05 and mean_song_recall > 0.8`.
-- **FR-004**: Secondaries: development detector and screen recall; false-positive rate per detector and source with
+- **FR-004**: Secondaries (estimates with intervals, no p-values): development detector and screen recall; false-positive rate per detector and source with
   Wilson intervals in two views (without and with the related pairs, flags on them named); recall by transform type;
-  ROC AUC per detector with a song-cluster bootstrap interval; calibrated threshold and its test-fold recall and
+  ROC AUC per detector with a song-cluster bootstrap interval (primary and sensitivity views); calibrated threshold and its test-fold recall and
   false-positive rate.
 - **FR-005**: Outcome order: not_estimable, support (predicate on the raw p), contrary (falsifier), null.
 - **FR-006**: Only pre-declared technical failures are excluded; each is counted and listed in attempts.jsonl.
