@@ -200,6 +200,16 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
         PASS_REGULAR_EXPRESSION "studio_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-729 (R6-182): the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
+# `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)
+    add_test(NAME cli.r6_operator_wrapper_smoke
+        COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DBIN=$<TARGET_FILE_DIR:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_operator_wrapper_smoke"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/operator/wrapper/wrapper_smoke.cmake")
+    set_tests_properties(cli.r6_operator_wrapper_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_smoke: OK"
+        TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-667 (R6-005): `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
 # `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
@@ -472,4 +482,16 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/audit/studio_action_audit.cmake")
         set_tests_properties(${mg_audit_name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "${mg_audit_pass}")
     endforeach()
+endif()
+
+# MG-683 (R6-059): Round 6 scripted journeys, command line and MCP, offline from brief to promote; step summaries against
+# goldens under tests/journeys/r6/goldens (cmake -P; the goldens are rewritten only by a direct run with UPDATE_GOLDENS).
+if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis)
+    add_test(NAME cli.r6_journeys
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMCP=$<TARGET_FILE:midigenesis_ws_mcp>"
+                "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_journeys"
+                -P "${PROJECT_SOURCE_DIR}/tests/journeys/r6/journeys.cmake")
+    set_tests_properties(cli.r6_journeys PROPERTIES PASS_REGULAR_EXPRESSION "r6_journeys: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

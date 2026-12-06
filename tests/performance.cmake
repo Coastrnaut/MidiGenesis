@@ -14,7 +14,8 @@ mg_apply_flags(stress_fixtures_check)
 add_test(NAME core.stress_fixtures COMMAND mg_core_tests stress_fixtures_check)
 set_tests_properties(core.stress_fixtures PROPERTIES PASS_REGULAR_EXPRESSION "stress_fixtures_check: OK" TIMEOUT 1200)
 # MG-551 follow-up: a 1,000,000-note .mgproj imports (optimized builds) within the documented project JSON bounds,
-# and hostile project files (element bomb, nesting bomb, oversized file) are still refused. Large temp files: serial.
+# and hostile project files (element bomb, nesting bomb, oversized file) are still refused. Large temp files: serial,
+# in a temp folder of its own per run (chore 2026-12-05: concurrent runs shared one folder).
 mg_test_program(mg_core_tests project_large_import_check core_standalone/project_large_import_check.cpp)
 target_link_libraries(project_large_import_check PRIVATE mg_core)
 mg_apply_flags(project_large_import_check)

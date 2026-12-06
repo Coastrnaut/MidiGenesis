@@ -84,11 +84,11 @@ record.
 |---|---|---|---|
 | op.py verb | new-experiment | planned: MG-752 | op-cli.md |
 | op.py verb | freeze | planned: MG-752 | op-cli.md |
-| op.py verb | plan | planned: MG-729 | op-cli.md |
-| op.py verb | run | planned: MG-729 | op-cli.md |
-| op.py verb | verify | planned: MG-729 | op-cli.md (`--chain` from MG-737) |
-| op.py verb | replay | planned: MG-729 | op-cli.md (agent-free replay MG-740) |
-| op.py verb | report | planned: MG-729 | op-cli.md |
+| op.py verb | plan | exists | op-cli.md |
+| op.py verb | run | exists | op-cli.md |
+| op.py verb | verify | exists | op-cli.md (`--chain` from MG-737) |
+| op.py verb | replay | exists | op-cli.md (agent-free replay MG-740) |
+| op.py verb | report | exists | op-cli.md |
 | studio command | info | exists | R6-062 catalog |
 | studio command | provider select | exists | R6-062 catalog |
 | studio command | replay | planned: MG-697 | R6-062 catalog |
@@ -96,5 +96,5 @@ record.
 | skill | r6-plan-experiment | planned: MG-810 | .claude/skills/ |
 | skill | r6-run-experiment | planned: MG-810 | .claude/skills/ |
 | skill | r6-replay-verify | planned: MG-810 | .claude/skills/ |
-| file | scripts/experiments/studio.py | planned: MG-729 | repository |
+| file | scripts/experiments/studio.py | exists | repository |
 | file | scripts/experiments/run_experiment.py | exists | repository |

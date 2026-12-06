@@ -130,6 +130,11 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
         endif()
     endforeach()
+    # test_professional_mode failed under parallel load and passed on the rerun (chore 2026-12-05): serial already, so
+    # a wider bound for its several window starts under machine-wide load (other slots and gates).
+    if(TEST test_professional_mode)
+        set_tests_properties(test_professional_mode PROPERTIES TIMEOUT 600)
+    endif()
     # MG-402: the responsive layout suite again at 150% and 200% toolkit scale (offscreen), as MG-534 does.
     if(TEST test_responsive_layout)
         set_tests_properties(test_responsive_layout PROPERTIES ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
