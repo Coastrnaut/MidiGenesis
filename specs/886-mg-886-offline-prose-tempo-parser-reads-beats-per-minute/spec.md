@@ -26,6 +26,10 @@ already reads "beats per minute". The fix belongs in that prose reader (Qt-free 
   not-understood phrases so they can announce them later (reversible scope decision).
 - Q: Is `tempo N` read when N is followed by a unit (`tempo 124 BPM`)? → A: Yes, the value is N either way; a phrase is
   counted once.
+- Q: Are tempos written in words read (`one hundred fifty-four beats per minute`, the harness template
+  `syn_tempo_words`)? → A: Yes, before a unit (found by the first test run: the harness's only remaining silent tempo
+  default; reversible lead decision). Forms with a `bpm` unit or prefix, which the reader already read, keep priority
+  when the prose states several tempos, so earlier results do not change.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,7 +90,9 @@ A person (or an agent) writes the tempo in the brief's prose in any common form 
 
 - **FR-001**: The brief prose tempo reader MUST read the forms `<n> bpm` (any case, with optional space, hyphen, colon
   or equals sign), `<n>bpm`, `<n> beats per minute`, `<n> beats a minute`, `bpm <n>`, `bpm: <n>` and `tempo <n>`
-  (also `tempo: <n>`, `tempo of <n>`), with n from 20 to 300 BPM.
+  (also `tempo: <n>`, `tempo of <n>`), with n from 20 to 300 BPM. Before a unit, n may also be written in English
+  words (`ninety`, `seventy-two`, `one hundred fifty-four`, `two hundred and ten`; robustness template
+  `syn_tempo_words`).
 - **FR-002**: A tempo-like phrase (a number with a tempo unit, or `bpm`/`tempo` followed by a number) whose value is
   outside 20..300 MUST be reported by the reader as not understood.
 - **FR-003**: `studio song create` MUST announce each not-understood phrase as a warning when the brief has no

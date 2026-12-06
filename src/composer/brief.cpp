@@ -306,6 +306,50 @@ std::optional<std::size_t> tempoUnitAt(std::string_view t, std::size_t afterNumb
     return beatsPerMinuteAt(t, skipSpace(t, afterNumber, false));
 }
 
+// MG-886: an English number in words at i, 1..999 ("ninety", "fifty-four", "one hundred fifty-four", "two hundred and
+// ten"); returns the value and the index after it.
+std::optional<std::pair<double, std::size_t>> numberWordsAt(std::string_view t, std::size_t i) {
+    static constexpr std::string_view kOnes[] = {"", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                                                 "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+                                                 "eighteen", "nineteen"};
+    static constexpr std::string_view kTens[] = {"", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"};
+    auto below100 = [&](std::size_t at) -> std::optional<std::pair<int, std::size_t>> {
+        for (int n = 19; n >= 1; --n)
+            if (auto e = wordAt(t, at, kOnes[n])) return std::make_pair(n, *e);
+        for (int n = 9; n >= 2; --n)
+            if (auto e = wordAt(t, at, kTens[n])) {
+                if (*e < t.size() && (t[*e] == '-' || t[*e] == ' '))
+                    for (int k = 9; k >= 1; --k)
+                        if (auto e2 = wordAt(t, *e + 1, kOnes[k])) return std::make_pair(n * 10 + k, *e2);
+                return std::make_pair(n * 10, *e);
+            }
+        return std::nullopt;
+    };
+    for (int h = 9; h >= 1; --h) {
+        auto e = wordAt(t, i, kOnes[h]);
+        if (!e) continue;
+        std::size_t j = skipSpace(t, *e, false);
+        auto hundred = j > *e ? wordAt(t, j, "hundred") : std::nullopt;
+        if (!hundred) break;
+        int value = h * 100;
+        std::size_t end = *hundred;
+        std::size_t k = skipSpace(t, end, false);
+        if (k > end) {
+            if (auto andW = wordAt(t, k, "and")) {
+                const std::size_t k2 = skipSpace(t, *andW, false);
+                if (k2 > *andW) k = k2;
+            }
+            if (auto rest = below100(k)) {
+                value += rest->first;
+                end = rest->second;
+            }
+        }
+        return std::make_pair(static_cast<double>(value), end);
+    }
+    if (auto r = below100(i)) return std::make_pair(static_cast<double>(r->first), r->second);
+    return std::nullopt;
+}
+
 // A phrase and whether the pre-MG-886 reader already read it (it contains a "bpm" unit or prefix).
 struct FoundTempo {
     TempoPhrase phrase;
@@ -325,6 +369,13 @@ std::vector<FoundTempo> tempoPhrases(std::string_view t) {
                 num = n;
                 end = *u;
             }
+        } else if (auto w = numberWordsAt(t, i); w && tempoUnitAt(t, w->second, bpm)) {  // "ninety beats per minute"
+            num = w;
+            end = *tempoUnitAt(t, w->second, bpm);
+            bpm = false;  // the earlier reader read no number words
+        }
+        if (num) {
+            // a number with a unit, read above
         } else if ((i == 0 || !isAlnum(t[i - 1])) && bpmAt(t, i)) {  // "BPM: <n>", "bpm 92"
             if (auto m = numberAt(t, skipSpace(t, i + 3, true))) {
                 num = m;

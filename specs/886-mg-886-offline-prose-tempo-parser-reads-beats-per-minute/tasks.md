@@ -48,6 +48,10 @@
 
 - [ ] T011 [US3] Run `core.prompt_tempo` and `core.composer_brief` unchanged (no edits to src/ai or their tests)
 
+- [X] T015 [US1] Read English number words before a unit (numberWordsAt in src/composer/brief.cpp) and add the cases
+  to tests/core_standalone/r6_prose_tempo_units_check.cpp (the first run of cli.r6_brief_robustness left one silent
+  default: main-08-p07, `one hundred fifty-four beats per minute`)
+
 ## Phase 6: Polish
 
 - [X] T012 Document the forms and the warning in docs/cli/README.md (studio song create) with an MG-886 change note

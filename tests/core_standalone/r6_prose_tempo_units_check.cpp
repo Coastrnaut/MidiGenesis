@@ -63,6 +63,13 @@ MG_TEST_MAIN(r6_prose_tempo_units_check) {
     reads("house groove at 124 bpm then 90 bpm", 124.0);
     reads("tempo 2 and later 96 bpm", 96.0);  // a usable phrase exists: nothing is announced
     reads("124.5 bpm", 124.5);
+    // Numbers written in words before a unit (robustness template syn_tempo_words).
+    reads("F major at one hundred fifty-four beats per minute, running 52 bars", 154.0);
+    reads("ninety bpm", 90.0);
+    reads("two hundred and ten beats a minute", 210.0);
+    reads("Sixty Beats Per Minute", 60.0);
+    reads("one hundred beats per minute", 100.0);
+    reads("seventy two bpm", 72.0);
     // Not tempo-like at all.
     none("a calm piano piece");
     none("3 bpms of nothing");
@@ -75,6 +82,8 @@ MG_TEST_MAIN(r6_prose_tempo_units_check) {
     unused("900 beats per minute madness", "900 beats per minute", 900.0);
     unused("at 3 bpm", "3 bpm", 3.0);
     unused("BPM: 1000", "BPM: 1000", 1000.0);
+    unused("ten beats per minute", "ten beats per minute", 10.0);
+    none("one hundred fifty-four reasons");
     {
         const auto p = mg::composer::tempoPhrasesNotUsed("tempo 2 then 900 bpm");
         check(p.size() == 2 && p[0].text == "tempo 2" && p[1].text == "900 bpm", "two unused phrases in order");
