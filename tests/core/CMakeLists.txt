@@ -511,6 +511,13 @@ foreach(_mg734 IN ITEMS properties shrink)
     add_test(NAME core.r6_mgl_roundtrip_${_mg734} COMMAND mg_core_tests r6_mgl_roundtrip_${_mg734} "${PROJECT_SOURCE_DIR}")
     set_tests_properties(core.r6_mgl_roundtrip_${_mg734} PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_roundtrip_${_mg734}: OK" TIMEOUT 900)
 endforeach()
+# MG-880: a keyword used as a theme name (override and track THEME) formats, re-parses equal and formats again
+# byte-identically for every MGL keyword; identifier-only positions keep refusing keywords. Qt-free; every preset.
+mg_test_program(mg_core_tests r6_mgl_fmt_keyword_theme ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fmt_keyword_theme/fmt_keyword_theme_check.cpp)
+target_link_libraries(r6_mgl_fmt_keyword_theme PRIVATE mg_core)
+mg_apply_flags(r6_mgl_fmt_keyword_theme)
+add_test(NAME core.r6_mgl_fmt_keyword_theme COMMAND mg_core_tests r6_mgl_fmt_keyword_theme)
+set_tests_properties(core.r6_mgl_fmt_keyword_theme PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_fmt_keyword_theme: OK" TIMEOUT 120)
 # MG-682 (R6-037): located repair and resample revision arms at matched evaluation budget on scripted failed-constraint
 # cases (R6-004 songs and their brief sidecars), span-hash and MG-674 re-check refusals. Offline engines; every preset.
 mg_test_program(mg_core_tests r6_revision_arms_check ${PROJECT_SOURCE_DIR}/tests/r6/revision/revision_arms_check.cpp)
