@@ -2229,7 +2229,7 @@ def _logged(fn, method):
             return fn(*args, **kwargs)
         finally:
             _depth[0] -= 1
-    call.__name__, call.__doc__ = fn.__name__, fn.__doc__
+    call.__name__, call.__doc__, call.__wrapped__ = fn.__name__, fn.__doc__, fn  # keeps inspect.signature
     return call
 
 
@@ -2240,7 +2240,7 @@ def _quiet(fn):
             return fn(*args, **kwargs)
         finally:
             _depth[0] -= 1
-    call.__name__, call.__doc__ = fn.__name__, fn.__doc__
+    call.__name__, call.__doc__, call.__wrapped__ = fn.__name__, fn.__doc__, fn  # keeps inspect.signature
     return call
 
 
