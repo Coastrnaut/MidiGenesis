@@ -17,6 +17,7 @@
 - Q: Is the boundary-aware mode on by default? → A: Opt-in until E17 reports (FR-001).
 - Q: Does this feature cover one engine family only? → A: Yes; the transition family is a separate feature (MG-766) (Assumptions).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-010).
+- Q: Can the seam metrics `seam.closing_tonic` and `seam.closing_long_note` show that this mode works? → A: No. The mode places a closing tone held to the section end by definition, so for the boundary-aware arm those two metrics are true by construction. Its tests and evidence never cite them as evidence of quality (FR-011; MG-756 red team finding M2, 2026-12-06).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,12 +93,13 @@ The lead verifying E17 needs proof that the boundary-aware engine does not consu
 - **FR-008**: When a closing tone cannot be placed (no note, register too narrow, duplicate collision, locked note), the cell MUST be left unchanged; no new diagnostic code and no exit-code change.
 - **FR-009**: A governance check MUST fail when a generator source names a held-out function or includes the seam metric header, and when a held-out function named in its list no longer exists.
 - **FR-010**: The feature is offline only, with zero outbound connections and 0 USD; the generator code stays in the Qt-free core.
+- **FR-011**: For the boundary-aware arm, `seam.closing_tonic` and `seam.closing_long_note` are true by construction (the mode's own rule). This feature's tests and evidence MUST NOT cite them as evidence of musical quality. The engine path (generators, compiler, `mgl compile`, `studio reproduce`) MUST NOT call the key estimator, the metric registry entry points or a `seam.` id filter. It uses the plan's declared key only (the held-out list in the plan; MG-756 red team findings M1 and M2).
 
 ### Key Entities
 
 - **Engine mode**: `default` or `boundary-aware`; part of the compile request and of the reproduce report.
 - **Closing tone set**: pitch classes from the cadence cue at the cell end, or the tonic.
-- **Held-out list**: the seam metric and cadence classifier functions the engine may not call.
+- **Held-out list**: the seam metric, metric registry, key estimator and cadence classifier functions the engine path may not call.
 
 ## Success Criteria *(mandatory)*
 

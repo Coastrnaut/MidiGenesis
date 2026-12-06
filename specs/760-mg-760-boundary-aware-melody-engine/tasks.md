@@ -52,3 +52,7 @@ T004, T007 and T010 are separate files and can be written together after T003.
 ## Implementation strategy
 
 MVP = US1 (the step and its core test); then the flag (US2) and the held-out guard (US3).
+
+## Phase 7: MG-756 red-team follow-up (findings M1, M2, 2026-12-06)
+
+- [X] T014 Widen tests/r6/boundary_melody/heldout_check.cmake to the M1 held-out set. It covers the cadence checkers and checkers_harmony.h, the registry entry points, `"seam.` filters, the key estimator, tier B engine-path sources (compiler, replay, mgl compile, studio reproduce) and one self-test per pattern. Record FR-011 in spec.md: the closing seam metrics are true by construction for this arm and are never evidence.

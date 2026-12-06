@@ -9,6 +9,8 @@
 //   (e) every non-lead track is byte-identical to default (US1-6, FR-005), on the planted and the R6-004 songs;
 //   (f) direct cases of applyBoundaryClose: no notes, the tie rule, a duplicate collision, cadence targets, no candidate;
 //   (g) engineModeName / engineModeFromName round trip; unknown values refused.
+// The closing checks in (a) verify the mode's own rule (mechanism), not musical quality: for this arm the seam metrics
+// seam.closing_tonic and seam.closing_long_note are true by construction and are never cited as evidence (FR-011).
 // Usage: r6_boundary_melody_check <planted songs dir> <R6-004 songs dir>
 #include "mg_test_main.h"
 

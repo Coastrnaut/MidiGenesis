@@ -90,13 +90,14 @@ by the compiler, which already owns the cue; the CLIs only pass the option.
    `studio reproduce` gains param `engine_mode` (same values; `studio.usage.engine_mode`, exit 2), passes it to the
    compile and reports `engine_mode` in its JSON (always present, `default` when not given). The command catalog, the
    studio action audit and the catalog count markers are regenerated.
-5. Held-out list (FR-004/FR-009), checked by `heldout_check.cmake` over `src/generators/**` and
-   `include/midigenesis/generators/**`: header `analysis/seam_metrics.h`; functions `seamReport`, `seamReportToJson`,
-   `seamMetricIds`, `computeFamilyMetrics`, `classifyCadence`, `cadenceMet` and the MG-753 cadence checker entry points
-   `checkCadences`, `checkCadencesChordMap`, `checkCadencesRealised`, `checkCadencesRealisedWithKey`
-   (include/midigenesis/theory/checkers_harmony.h, on main since gate BA). The script
-   also checks that each listed function is declared in a product header (`include/**` or `src/analysis/*.h`; `computeFamilyMetrics` lives in the internal src/analysis/metric_families.h), and runs a self-test on a
-   planted text in the build tree (`MODE=selftest`) that must be reported.
+5. Held-out list (FR-004/FR-009/FR-011), checked by `heldout_check.cmake`. It was widened after the MG-756 red team (M1, M2). Headers: `analysis/seam_metrics.h`, `theory/checkers_harmony.h`. Functions (public API only):
+   - the seam metrics: `seamReport`, `seamReportToJson`, `seamMetricIds`;
+   - the registry entry points: `computeFamilyMetrics`, `computeAllMetrics`, `registryReport`;
+   - the cadence classifier and checkers: `classifyCadence`, `checkCadences`, `checkCadencesChordMap`, `checkCadencesRealised`, `checkCadencesRealisedWithKey`;
+   - the key estimator: `estimateKey`;
+   - any `"seam.` id filter.
+
+   Tier A (`src/generators/**`, `include/midigenesis/generators/**`) also forbids `cadenceMet`. Tier B (the engine path: `src/mgl/compiler.cpp`, `src/mgl/replay.cpp`, `src/cli/mgl_cli.cpp`, `src/cli/studio_reproduce.cpp`) allows `cadenceMet`: compiler.cpp calls it for the MG-673 diagnostic only, and its result never reaches the boundary step. Each pattern has a planted self-test. Each listed function must still be declared in `include/**` or `src/analysis/*.h`; `computeFamilyMetrics` lives in the internal src/analysis/metric_families.h. The two closing seam metrics are true by construction for this arm and are never cited as evidence (FR-011).
 
 ## Fixtures and seeds (fixed before implementation)
 
