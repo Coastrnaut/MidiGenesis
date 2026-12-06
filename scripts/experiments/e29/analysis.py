@@ -51,6 +51,10 @@ DEVIATIONS = [
     "realisation fails exactly one note-level check, taken from the E29 traces in frozen order, not the R6-037 "
     "scripted case set (`studio auto run` takes no located constraint); a repair round r is evaluation r + 1.",
     "E29 method note: the stop-rule iteration is one evaluation of the 24-evaluation L trace.",
+    "E29 method note: the head of each run's draft branch is exported with `studio export --format mid` only to keep the song "
+    "for listening (runner song rule); the export is never read by the analysis.",
+    "E29 method note: the runner manifest takes no per-entry block, so the seam ids read by L/R/G are listed in "
+    "objective-seam-ids.json beside result.json and in result.json `secondary.guards`.",
 ]
 
 
@@ -101,10 +105,29 @@ def run_arm(ctx, ws, plan, brief, arm, seed, budget, stop, key):
         c = (s.get("fault") or {}).get("code") if s.get("kind") == "locate" else None
         if c:
             faults[c] = faults.get(c, 0) + 1
+    keep_song(ctx, ws, env["result"].get("branch"), arm, key, seed)
     code, curve, _ = call(ctx, ["auto", "curve", "--project", str(ws), "--run", n])
     points = len(((curve or {}).get("result") or {}).get("points") or []) if code == 0 else None
     return {"status": "ok", "evals": evals, "faults": faults, "outcome": env["result"].get("outcome"),
             "curve_points": points}
+
+
+def keep_song(ctx, ws, branch, arm, key, seed):
+    """Export the head of the run's draft branch as MIDI and keep it under songs/<arm>/ (listening only; FR-009)."""
+    if not branch:
+        return
+    out = Path(str(ws) + "-export")
+    out.mkdir(parents=True, exist_ok=True)
+    code, env, _ = call(ctx, ["export", "--project", str(ws), "--branch", str(branch), "--format", "mid",
+                              "--out", str(out), "--overwrite"])
+    mids = sorted(out.glob("*.mid")) if code == 0 and out.is_dir() else []
+    if mids:
+        parts = key.split("|")  # brief|seed|arm|tag, or a recorded-plan id
+        unit, tag = (parts[0], parts[3]) if len(parts) == 4 else (key, "recorded")
+        ctx.keep_song(mids[0], arm if tag == "main" else f"{arm}-{tag}", unit, seed,
+                      command=f"studio auto run --arm {ARM_FLAG[arm]}; studio export --branch {branch}")
+    else:
+        ctx.exclude(key + "|song", f"export exit {code}")
 
 
 def best_trace(evals, n):
@@ -383,6 +406,10 @@ def finish(ctx, cells, census, recorded):
     stops = stop_table(cells, ctx)
     stops["rerun_census"] = census
     (ctx.out_dir / "stop-rules.json").write_text(json.dumps(stops, indent=1, sort_keys=True), encoding="utf-8")
+    g = guards(cells)
+    (ctx.out_dir / "objective-seam-ids.json").write_text(json.dumps({"objective_seam_ids": g["objective_seam_ids"],
+                                                                     "guard_ids": g["guard_ids"]}, indent=1),
+                                                         encoding="utf-8")
     fc = failed_constraint_cases(cells)
     (ctx.out_dir / "repair-vs-resample.json").write_text(json.dumps(fc, indent=1, sort_keys=True), encoding="utf-8")
     coverage = [{"brief": r["brief"], "seed": r["seed"], "arm": r["arm"], "status": r["status"]} for r in rows]
@@ -403,7 +430,7 @@ def finish(ctx, cells, census, recorded):
         "evaluations_to_first_full": {a: stats.mean([x for x in (first_full(c["arms"][a]["evals"]) for c in cells
                                                                    if c["arms"].get(a, {}).get("status") == "ok") if x]
                                                       or [0.0]) for a in ("L", "O", "R", "G")},
-        "guards": guards(cells),
+        "guards": g,
         "faults": {a: sum_faults(cells, a) for a in ("L", "R", "G")},
         "plan_level_by_construction": {a: {"cells": n, "plan_fields_met_at_first": m}
                                        for a, (n, m) in plan_level(cells).items()},

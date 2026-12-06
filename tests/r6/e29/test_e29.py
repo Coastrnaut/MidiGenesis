@@ -48,10 +48,14 @@ class Sim:
         self.out_dir.mkdir()
         self.root, self.bin_dirs, self.seeds, self.fallback_active = EP.REPO, {"release": tmp}, seeds, False
         self.mode, self.seam, self.crash = mode, seam, crash
-        self.ws, self.runs, self.excluded, self.calls = {}, {}, [], []
+        self.ws, self.runs, self.excluded, self.calls, self.songs = {}, {}, [], [], []
 
     def check(self, *a):
         pass
+
+    def keep_song(self, path, arm, unit, seed, model="", command="", sources=()):
+        assert Path(path).suffix == ".mid" and Path(path).is_file()
+        self.songs.append((arm, unit, str(seed)))
 
     def exclude(self, unit, reason):
         self.excluded.append((unit, reason))
@@ -96,6 +100,12 @@ class Sim:
         assert config == "release" and program == "midigenesis_ws"
         self.calls.append(list(args))
         w = self.ws[args[args.index("--project") + 1]]
+        if args[0] == "export":
+            assert args[args.index("--format") + 1] == "mid" and args[args.index("--branch") + 1].startswith("auto/run-")
+            out = Path(args[args.index("--out") + 1])
+            assert out.is_dir()  # the studio refuses a missing output folder
+            (out / "song.mid").write_bytes(b"MThd")
+            return 0, {"ok": True, "result": {"outcome": "exported"}}
         if args[:2] == ["auto", "run"]:
             if self.mode == "no_command":
                 return 2, {"ok": False, "error": {"code": "studio.usage.unknown_command"}}
@@ -112,7 +122,7 @@ class Sim:
                 if i + 1 < len(evals) and arm != "resample":
                     steps.append({"kind": "locate", "fault": {"code": "auto.note.chord_fit"}})
             self.runs[(id(w), w["n"])] = steps
-            return 0, {"ok": True, "result": {"run": w["n"], "outcome": "satisfied" if evals[-1]["failed_distance"] == 0
+            return 0, {"ok": True, "result": {"run": w["n"], "branch": f"auto/run-{w['n']}", "outcome": "satisfied" if evals[-1]["failed_distance"] == 0
                                                 else "max_iterations"}}
         steps = self.runs[(id(w), int(args[args.index("--run") + 1]))]
         if args[:2] == ["auto", "log"]:
@@ -172,7 +182,8 @@ def main(argv=None) -> int:
              f"US1-1 L reaches satisfaction earlier: support: {res['outcome']} {res.get('reason')} {p}")
     c.expect(p.get("method") == "wilcoxon_signed_rank_exact" and len(p.get("interval") or []) == 2 and
              "mde" in p, "primary carries method, 95% interval and MDE")
-    c.expect(set(files) == {"anytime-curves.json", "stop-rules.json", "repair-vs-resample.json"} and
+    c.expect(set(files) == {"anytime-curves.json", "stop-rules.json", "repair-vs-resample.json",
+                          "objective-seam-ids.json"} and
              sim.traces_written, f"result tables and traces written: {sorted(files)}")
     curves = files["anytime-curves.json"]
     c.expect(curves["L"][-1] >= curves["O"][0] and all(x <= y + 1e-12 for x, y in zip(curves["L"], curves["L"][1:])),
@@ -190,7 +201,13 @@ def main(argv=None) -> int:
     c.expect(fc["n"] == 6 and all(x["label"] == "contrast" for x in fc["cases"]) and
              fc["mcnemar"]["b_l_only"] >= 1 and len(fc["restored_per_round"]["l"]) == 4,
              f"failed-constraint cases: L restores by round 2, per-round shares: {fc['mcnemar']}")
+    runs = sum(1 for x in sim.calls if x[:2] == ["auto", "run"])
+    c.expect(len(sim.songs) == runs and ("L", "main-01", "1") in sim.songs and ("L-trace", "main-01", "1") in sim.songs
+             and ("S-o3", "main-01", "4") in sim.songs, f"FR-009 one kept song per realised run: {len(sim.songs)} of {runs}")
     g = res["secondary"]["guards"]
+    c.expect(files["objective-seam-ids.json"] == {"objective_seam_ids": g["objective_seam_ids"],
+                                                  "guard_ids": g["guard_ids"]},
+             "FR-006 objective-seam-ids.json beside the result lists the seam ids and the guard ids")
     c.expect(g["objective_seam_ids"] == [] and "seam.energy_jump" in g["guard_ids"] and
              "recurrence.exact_ceiling" in g["guard_ids"], f"guard report without loop seam ids: {g['guard_ids']}")
     c.expect(res["secondary"]["faults"]["L"].get("auto.note.chord_fit", 0) > 0 and
@@ -269,7 +286,8 @@ def dry(a) -> int:
             return c.done()
         c.expect(res.get("outcome") != "not_estimable" or "not testable on this fixture set" in (res.get("reason") or ""),
                  f"one brief: only the census can make it not_estimable: {res.get('reason')}")
-        for f in ("anytime-curves.json", "stop-rules.json", "repair-vs-resample.json", "traces.jsonl"):
+        for f in ("anytime-curves.json", "stop-rules.json", "repair-vs-resample.json", "traces.jsonl",
+                  "objective-seam-ids.json"):
             c.expect((p.out / f).is_file(), f"bounded dry run wrote {f}")
         traces = [json.loads(x) for x in (p.out / "traces.jsonl").read_text(encoding="utf-8").splitlines() if x]
         c.expect({t["arm"] for t in traces} == {"L", "R", "G", "S", "O", "L24"} and
@@ -279,6 +297,9 @@ def dry(a) -> int:
         c.expect(o["evaluations"] == 12, f"O holds 12 realisations: {o['evaluations']}")
         man = json.loads((p.out / "manifest.json").read_text(encoding="utf-8"))
         c.expect(man.get("mode") == "dry", f"never of record: mode {man.get('mode')}")
+        runs = sum(1 for t in traces if t["arm"] != "O") + 11 + 1  # O: S plus 11 single runs; 1 rerun-census cell
+        c.expect((man.get("songs") or {}).get("count") == runs,
+                 f"FR-009 one exported song kept per realised run: {man.get('songs')} of {runs}")
     return c.done()
 
 
