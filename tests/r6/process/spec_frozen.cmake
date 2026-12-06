@@ -3,11 +3,12 @@
 # tests/r6/process/test_spec_frozen.py on `mg_ledger premerge frozen` instead of scripts/premerge_check.py: untouched
 # spec, spec/tasks edits and new files (FROZEN-DRIFT), referenced and unreferenced amendments, a badly named amendment,
 # pass without revision (NO-REVISION), the Round 6 default range and --all, the lint path (`mg_ledger lint` reports the
-# same FROZEN-DRIFT through the shared frozen-findings code) and the repository's own Round 6 specs. With -DPYTHON= each
-# premerge case also runs scripts/premerge_check.py frozen on the same repository (exit code and stdout with the elapsed
-# seconds masked must be equal). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# same FROZEN-DRIFT through the shared frozen-findings code) and the repository's own Round 6 specs. Each premerge case
+# on a scratch repository also compares exit code and normalized stdout with its fixture under
+# tests/r6/process/expected/spec_frozen/ (MG-873: recorded after the last differential run against the retired Python
+# script; -DRECORD=ON rewrites them). cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>]
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DRECORD=ON]
 #   Writes <SCRATCH>/parity.md.
 cmake_minimum_required(VERSION 3.28)
 file(REMOVE_RECURSE "${SCRATCH}")
@@ -92,7 +93,7 @@ else()
     planted_fail(lint_reports_frozen_drift " exit ${_rc} codes '${_codes}' (want 1, FROZEN-DRIFT)\n${_out}${_err}")
 endif()
 _planted_defects(_n "${_out}")
-planted_row(lint_reports_frozen_drift 1 "${_rc}" - "${_n}" - -)
+planted_row(lint_reports_frozen_drift 1 "${_rc}" "${_n}" "no (mg_ledger lint: exit and codes)")
 
 # test_repository_round6_specs_frozen
 planted_case(repository_round6_specs_frozen RC 0 ARGS frozen --ledger "${REPO}/.autonomy/ledger.json")

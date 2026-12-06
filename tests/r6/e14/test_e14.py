@@ -83,7 +83,7 @@ class Sim:
                "provider_calls": 2 if ok else 1, "budget_reserved": 0.0}
         if self.label == cell:
             res["provider_class"] = "live"
-        if self.resend and fault == "uncertain_delivery" and policy == "resilient":
+        if self.resend is True and fault == "uncertain_delivery" and policy == "resilient" or self.resend == cell:
             res["provider_calls"] = 2
         if self.state == cell:
             res["terminal_state"] = "ok"
@@ -161,6 +161,9 @@ def main(argv=None) -> int:
     c.expect(all(r["label"] == "mock" for r in pr["by_cell"]), "FR-007 every observation labelled mock")
     c.expect(res["secondary"]["budget_reserved"] == {"observed_cells": 21, "nonzero": 0}, "budget left reserved")
     c.expect(res["secondary"]["rt_c12_2"].startswith("not observable"), "RT-C12-2 stated as not observable")
+    pc = res["secondary"].get("policy_columns", {})
+    c.expect("identical by design" in pc.get("note", "") and pc.get("identical") is True,
+             f"the result states that resilient and rate_limit_only are identical by design: {pc}")
 
     res, _ = run(form={"rate_limited|resilient": False})  # RT-C12-2 when observable: 1 of 2 normally ended fails
     c.expect(res["outcome"] == "support" and res["secondary"]["rt_c12_2"] == {
@@ -177,6 +180,11 @@ def main(argv=None) -> int:
     c.expect(res["secondary"]["silent_switches"] == 1, "a non-mock label is a silent switch")
     res, _ = run(resend=True)
     c.expect(res["secondary"]["automatic_resends"] == 1, "an uncertain request sent twice is an automatic resend")
+    res, _ = run(resend="timeout|none")  # research review: a timeout is uncertain too; a second call is a resend
+    bad = [r for r in res.get("primary", {}).get("by_cell", []) if r["violations"]]
+    c.expect(res["outcome"] == "contrary" and res["secondary"]["automatic_resends"] == 1 and len(bad) == 1
+             and bad[0]["cell"] == "timeout|none" and "resend" in bad[0]["violations"],
+             f"a second call in a timeout cell is an automatic resend: {bad}")
 
     res, _ = run(flaky="server_error|rate_limit_only")  # AC3
     det = res["secondary"]["determinism"]

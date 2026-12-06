@@ -1,0 +1,22 @@
+{
+  "entry": "E81",
+  "started_utc": "2026-12-05T10:00:00Z",
+  "ended_utc": "2026-12-05T10:00:01Z",
+  "out": "C:/mg791-fixture/run/E-81",
+  "seeds": [
+    20261203
+  ],
+  "weight": 0.12345678901234566,
+  "configurations": {
+    "release": {
+      "clis": {
+        "midigenesis": {
+          "binary_sha256_informational": "f00d",
+          "version_json": {
+            "buildType": "Release"
+          }
+        }
+      }
+    }
+  }
+}
