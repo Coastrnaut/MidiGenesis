@@ -15,6 +15,7 @@
 #
 # Without REAPER (REAPER not given or not found) nothing is started: SKIPPED, exit 4. Nothing is downloaded and only
 # the given REAPER program is run. Log: <OUT_DIR>/reaper-run.log (user profile path redacted).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 
 if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")

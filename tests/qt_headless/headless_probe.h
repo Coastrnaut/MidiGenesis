@@ -7,6 +7,16 @@
 
 #include <cstdio>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QTimer>
@@ -21,8 +31,15 @@ int runHeadlessProbe(const char* name, int argc, char** argv) {
     window.show();
     QTimer::singleShot(100, &app, &QCoreApplication::quit);
     const int rc = app.exec();
-    std::printf("%s: platform=%s QT_PLUGIN_PATH=%s exit=%d\n", name, App::platformName().toLocal8Bit().constData(),
-                qgetenv("QT_PLUGIN_PATH").constData(), rc);
+    // errormode=quiet: the runner turned off system error dialogs (mg_headless.h), so a child it starts that fails
+    // to load (0xc0000142 under load) exits nonzero instead of showing a modal "Application Error" box.
+    const char* mode = "quiet";
+#ifdef _WIN32
+    constexpr UINT kQuiet = SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX;
+    if ((GetErrorMode() & kQuiet) != kQuiet) mode = "dialogs";
+#endif
+    std::printf("%s: errormode=%s platform=%s QT_PLUGIN_PATH=%s exit=%d\n", name, mode,
+                App::platformName().toLocal8Bit().constData(), qgetenv("QT_PLUGIN_PATH").constData(), rc);
     std::fflush(stdout);
     return rc;
 }

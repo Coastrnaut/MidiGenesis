@@ -3,6 +3,7 @@
 # refused under --strict (exit 5, no files); malformed values exit 2; values without effect warn cli.param_no_effect;
 # --manifest writes a deterministic midigenesis.param_record; MGL keeps mgl.sem.param_truncated.
 # cmake -DCLI=<midigenesis> -DWORK=<dir> -DLOG=<transcript> -P r6_param_integrity.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 file(WRITE "${LOG}" "cli.r6_param_integrity transcript (MG-653, R6-015)\n")

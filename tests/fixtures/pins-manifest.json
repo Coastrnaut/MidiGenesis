@@ -2014,6 +2014,12 @@
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
+      "path": "tests/r6/critique/matcher/validation-report.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
+    },
+    {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
       "class": "input",
       "count": 1,
@@ -2032,20 +2038,10 @@
       "why": "MG-703 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
     },
     {
-      "path": "tests/r6/autonomy/faults/failure_taxonomy_check.cpp",
-      "class": "behaviour",
-      "count": 1,
-      "property_check": {
-        "test": "core.r6_auto_failure_taxonomy",
-        "what": "compares the library table with the contract document table, recomputes the hash and requires a planted renamed or redefined copy to change it"
-      },
-      "why": "MG-763 kPinnedHash: sha256 of the frozen failure taxonomy table (mg-763/1); a rename or meaning change must fail core.r6_auto_failure_taxonomy, an added code is a version bump with a new pin"
-    },
-    {
-      "path": "tests/r6/critique/matcher/validation-report.json",
+      "path": "tests/r6/autonomy/album_sequence/r6_album_sequence.cmake",
       "class": "input",
       "count": 1,
-      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
+      "why": "MG-765 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
     },
     {
       "path": "tests/r6/critique/stored/manifest.json",

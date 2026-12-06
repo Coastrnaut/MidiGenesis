@@ -20,6 +20,7 @@
 #
 # What it proves: how the accelerated roll path performs and renders on this GPU and driver, measured, not assumed.
 # What it does not prove: other GPUs or drivers, presentation latency (compositor/display), or any listening result.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 
 owner_bool(DRY_RUN "${DRY_RUN}")

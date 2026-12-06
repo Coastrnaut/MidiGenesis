@@ -1,6 +1,7 @@
 # MG-724 (R6-166) core.r6_mgl_grammar_export: in-process export check, then the `midigenesis mgl grammar` CLI cases.
 #   cmake -DRUNNER=<mg_core_tests> -DCLI=<midigenesis> -DWORK=<scratch dir> -P export_cli.cmake
 # Prints "r6_mgl_grammar_export: OK" when every case holds. Portable (no cmd or powershell); writes only under WORK.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(v RUNNER CLI WORK)
     if(NOT DEFINED ${v})
         message(FATAL_ERROR "export_cli.cmake: -D${v}=... is required")
