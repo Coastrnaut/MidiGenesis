@@ -1,113 +1,131 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Semantic merge check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-745-876-theory-followons` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add semantic findings to the merge conflict report: run the MG-742 located voice-leading checker's metric reading
+(`theory::checkVoiceLeadingMetric`, which reuses metric_voice.cpp) and the existing per-track melody-chord fit on the
+merged candidate and on the target version, and report what the merge adds (register collisions, parallel fifths and
+octaves, chord-fit drops of more than 0.10). `commitMerge` refuses a flagged merge with `ws.merge.semantic` unless the
+caller passes `acceptSemantic`; the accepted merge records `accept_semantic=<n>` and the finding keys in the revision
+record's scope. `runMergeAction` and `studio branch merge --accept-semantic` carry the approval and the report.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets).
+**Primary Dependencies**: mg_core: workspace (selective merge, conflict contract, merge action, document bridge),
+theory (checkers.h metric reading), analysis (melodyChordFitByTrack). No Qt, no network.
+**Storage**: the workspace store (unchanged schema); the acceptance note goes into the existing revision `scope` text.
+**Testing**: `core.r6_semantic_merge` and `core.r6_semantic_merge_scripted_approval` (mg_core standalone programs on a
+temporary workspace store).
+**Target Platform**: Windows x64 native. **Project Type**: desktop app + CLI; this feature is core workspace + CLI flag.
+**Performance Goals**: one extra metric reading of two versions per staged merge (the checker is linear in onsets
+times parts; songs of a few hundred bars stay well under a second).
+**Constraints**: Qt-free core, deterministic, offline; no new exit code; locks and stale refusals unchanged.
+**Scale/Scope**: four finding kinds; merges of songs of any size.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native Windows toolchain | MSVC + CMake only | pass |
+| II Offline deterministic core | Pure computation in mg_core; deterministic sort; no I/O beyond the existing store | pass |
+| III Modular engines | Reuses the MG-742 checker and the existing chord-fit function; no third voice-leading implementation | pass |
+| IV MIDI correctness | No import/export change | n/a |
+| V Test-first, evidence | Two named tests first; evidence under .autonomy/evidence/MG-745/ | pass |
+| VI Honest quality | Findings are advisory observations; approval is explicit and recorded; nothing is auto-fixed | pass |
+| VII Provenance, privacy | No credentials or paths in reports | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all pass.
+
+## Design
+
+### API (contracts/semantic-merge.md)
+
+`include/midigenesis/workspace/merge_conflicts.h` gains:
+
+- `struct SemanticFinding { std::string kind, rule, key; Tick tick; int bar; double beat; std::vector<StableId> tracks;
+  std::vector<std::string> trackNames; Json evidence; }`
+- `inline constexpr double kChordFitDropThreshold = 0.10;`
+- `std::vector<SemanticFinding> semanticFindings(const StagedMerge& staged)` (implemented in merge_conflicts.cpp)
+- `Json semanticFindingJson(const SemanticFinding&)`
+
+`include/midigenesis/workspace/selective_merge.h`: `struct MergeCommitOptions { bool acceptSemantic = false; };` and
+`commitMerge(DocumentBridge&, const StagedMerge&, std::string label, const MergeCommitOptions& = {})`: after the
+conflicts check, `semanticFindings(staged)` non-empty and not accepted -> `ws.merge.semantic` (message names the count
+and the first keys); accepted -> `DocumentBridge::merge(..., scope)` with scope `merge; accept_semantic=<n>: <keys>`
+(bounded to 2000 bytes). DocumentBridge::merge gains an optional `scope` argument (default "merge", unchanged).
+
+### Detection
+
+- Voice: `theory::checkVoiceLeadingMetric(score)` for the target (`staged.current.score`) and the candidate
+  (`staged.proposed.score`); rules `metric.voice.crossing` -> `register_collision`, `metric.voice.parallel_fifths` ->
+  `parallel_fifths`, `metric.voice.parallel_octaves_unisons` -> `parallel_octaves`. Each finding's track indexes map to
+  stable track ids of its composition; key `semantic:<kind>:<tick>:<sorted ids joined by +>`. Reported = candidate keys
+  not among target keys. Bar/beat from the finding (located by the checker). Evidence = the checker's witness.
+- Chord fit: `analysis::melodyChordFitByTrack(score, harmonicSettingsFrom(score))` on both; per track name present in
+  both with notes > 0 in both: drop = target share - candidate share > 0.10 -> `chord_fit_drop` at tick 0 (bar 1,
+  beat 1), tracks = the candidate track id with that name, evidence {before, after, threshold}.
+- Sort by tick, kind, key.
+
+### Action and CLI
+
+- `MergeActionRequest.acceptSemantic`; `mergeActionReport` adds `semantic` (array of finding JSON) and
+  `accept_semantic`; runMergeAction passes the option to commitMerge.
+- `studio branch merge`: `--accept-semantic` flag (kFlags + params `accept_semantic`), schema property
+  `accept_semantic` (boolean), output schema `semantic`, `accept_semantic`; summary text mentions the hold.
+- `ws.merge.semantic` -> exit 7 (refused) in studio_core.cpp (and the midigenesis_ws mapping shares that table).
+
+### Files
+
+| File | Change |
+|---|---|
+| include/midigenesis/workspace/merge_conflicts.h, src/workspace/merge_conflicts.cpp | SemanticFinding, semanticFindings |
+| include/midigenesis/workspace/selective_merge.h, src/workspace/selective_merge.cpp | MergeCommitOptions, hold/accept in commitMerge |
+| include/midigenesis/workspace/document_bridge.h, src/workspace/document_bridge.cpp | optional scope on merge |
+| include/midigenesis/workspace/merge_action.h, src/workspace/merge_action.cpp | acceptSemantic, report fields |
+| src/cli/studio_branch.cpp, src/cli/studio_core.cpp | flag, schema, exit mapping |
+| tests/r6/semantic_merge/semantic_merge_check.cpp, semantic_merge_approval_check.cpp, tests/core/CMakeLists.txt | tests |
+| docs/lab/reference/cli/command-catalog.md, studio-action-audit.* | regenerated |
+
+## Test approach
+
+- `core.r6_semantic_merge`: pure `mergeEnvelopes` fixtures (base, current, incoming envelopes built in code): bass over
+  lead (register_collision), new harmony part in parallel fifths with the melody, octave plant, chords replaced under
+  an unchanged lead (chord_fit_drop 1.0 -> 0.25), clean merge (0), pre-existing fifths in the target (0); determinism.
+- `core.r6_semantic_merge_scripted_approval`: a temporary workspace store with main and an alternative branch: stage,
+  commit without approval -> `ws.merge.semantic`, head and version count unchanged; scripted approver commits with
+  acceptSemantic -> stored, record scope contains `accept_semantic=` and the keys; clean merge stores without note;
+  runMergeAction with and without the flag gives the same results and the report fields.
+
+## Evidence
+
+`.autonomy/evidence/MG-745/`: ctest log of the two named tests with command, exit code, log sha256 and revision.
+
+## Assumptions
+
+- A1: chord-fit drop threshold 0.10 (reversible default).
+- A2: findings compare the candidate with the target only; the incoming version is not checked on its own.
+- A3: the acceptance note lives in the revision `scope` text (no store schema change); the merge decision rationale
+  stays the label.
+- A4: `midigenesis_ws merge` and MCP `song.merge` get no approval parameter here; they hold flagged merges.
+- A5: lead decision L2 (reversible): the hold applies at every commitMerge caller; existing tests that merge clashing
+  material on purpose pass `acceptSemantic` explicitly.
+
+## Known issues
+
+- Parallels come from the sonority-rank reading of the metric checker, which pairs pitch ranks, not declared parts:
+  a crossing pair can be reported as both a collision and a parallel (both are listed).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/745-mg-745-semantic-merge-check/ plan.md research.md data-model.md quickstart.md contracts/semantic-merge.md tasks.md
+src/workspace/merge_conflicts.cpp selective_merge.cpp merge_action.cpp document_bridge.cpp
+tests/r6/semantic_merge/
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
