@@ -156,7 +156,8 @@ profiles the program accepts disagree.
   guarded experiment predates the freeze record, or when catalogue and program profile names differ; it MUST include
   self-test cases that plant each failure.
 - **FR-009**: The command MUST be offline: no provider, no network, no process launch; it reads the workspace and writes
-  nothing.
+  nothing. Its output and the evidence carry no credentials, no personal data and no local paths (track ids, album
+  token and numbers only). The Qt-free core is not changed by this feature.
 - **FR-010**: The studio command catalogue (`docs/lab/reference/cli/command-catalog.md`) and the studio action audit
   MUST be regenerated to include the command.
 - **FR-011**: Evidence: the named tests' logs and the catalogue sha256 go under `.autonomy/evidence/MG-702/`; the test
