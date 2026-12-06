@@ -19,6 +19,14 @@ defects, and a planted root holding the real E60 entry run, bounded to one works
 slot's Release binaries; dry runs, never of record). The registered run on the R6-230 evidence build and its result
 docs/lab/engineering/rounds/round6/results/E-60/result.md remain the only open task.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Why is the stale-base refusal rate by construction? → A: src/workspace/service.cpp compares the whole branch head, so a stale base is refused whether or not it conflicts; the rate 1.0 is a design property, reported as such, never as a measured false-refusal rate.
+- Q: Are these the same cases as E06? → A: No: E06 measures lock and scope refusals with fresh bases; E60 covers only the stale-base path.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; no recorded LLM data is read (the cases are planted edits on the R6-004 songs); the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Stale-base refusal census (Priority: P1)
@@ -100,7 +108,8 @@ documented design property stated.
 
 - The R6-004 main songs import into a workspace with at least two editable notes each (checked by the dry run on
   main-01; any song that does not is listed, never replaced).
-- Lock and scope refusals of disjoint proposals are E06's question and are not repeated.
+- Lock and scope refusals with fresh bases are E06's question and are not repeated (E60 covers only the stale-base
+  path).
 - `studio do` in the entry is read as the studio CLI; edits use the R6-067 edit-op command `studio edit apply` with
   `--base-revision` (reported as a method note).
 - No product change: mg_core stays Qt-free.
