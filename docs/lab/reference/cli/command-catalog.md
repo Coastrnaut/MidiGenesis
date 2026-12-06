@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 8
+Catalog version: mg.studio.catalog/1 minor 25
 
-Commands: 8. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 25. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -908,20 +908,18 @@ Output schema (`result`):
 }
 ```
 
-## studio bench run
+## studio branch list
 
-headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed)
+every branch with id, name, kind, head, archived flag and head sequence
 
 - Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `ok`, `stage_failed`
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
-- `studio bench run --out {song} --json` -> exit 7: an output file that already exists is refused (studio.output.exists) before anything is timed
-- `studio bench run --out {outdir}/missing-folder/report.json --json` -> exit 3: an output folder that does not exist is refused (studio.io.output) before anything is timed
-- `studio bench run smoke --json` -> exit 2: positional words are refused (studio.usage.params); the grid, warm-ups, iterations and merge files go in --params
+- `studio branch list --input {song} --json` -> exit 0: list the branches of the song
 
 Parameter schema:
 
@@ -929,46 +927,11 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "grid": {
-      "description": "smoke: bars 8,16 x tracks 1,2; full: bars 8..512 x tracks 1..16",
-      "enum": [
-        "smoke",
-        "full"
-      ],
-      "type": "string"
-    },
-    "iterations": {
-      "description": "measured runs per timing (default 10; never one)",
-      "maximum": 100,
-      "minimum": 2,
-      "type": "integer"
-    },
-    "merge": {
-      "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians",
-      "items": {
-        "maxLength": 4096,
-        "minLength": 1,
-        "type": "string"
-      },
-      "maxItems": 9,
-      "minItems": 1,
-      "type": "array"
-    },
-    "out": {
-      "description": "write the report (JSON) to this file",
-      "maxLength": 4096,
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
       "minLength": 1,
       "type": "string"
-    },
-    "overwrite": {
-      "description": "replace an existing output file",
-      "type": "boolean"
-    },
-    "warmup": {
-      "description": "untimed runs before the measured ones (default 2)",
-      "maximum": 10,
-      "minimum": 0,
-      "type": "integer"
     }
   },
   "type": "object"
@@ -980,99 +943,1760 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "bars": {
+    "branches": {
       "items": {
-        "type": "integer"
-      },
-      "type": "array"
-    },
-    "build": {
-      "description": "compiler, build_type, preset, fp_mode, engine_version, source_commit",
-      "type": "object"
-    },
-    "cells": {
-      "items": {
-        "description": "bars, tracks, notes, stages {name: timing}",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "forkedFrom": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          },
+          "head_sequence": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "archived"
+        ],
         "type": "object"
       },
       "type": "array"
+    }
+  },
+  "required": [
+    "branches"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch create
+
+new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch create --name idea --input {song} --json` -> exit 0: create the draft branch idea from main (in memory with --input)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
     },
-    "comparable": {
+    "from": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "description": "default draft",
+      "enum": [
+        "draft",
+        "alternative"
+      ],
+      "type": "string"
+    },
+    "name": {
+      "description": "new branch name, unique ignoring ASCII case",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "archived": {
       "type": "boolean"
     },
-    "engines": {
+    "createdAt": {
+      "type": "string"
+    },
+    "forkedFrom": {
+      "type": "string"
+    },
+    "head": {
+      "type": "string"
+    },
+    "head_sequence": {
+      "type": "integer"
+    },
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "archived"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch switch
+
+verify --branch and report its head, undo state and pending work (switching writes nothing)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch switch --branch main --input {song} --json` -> exit 0: check the main branch before working on it
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "branch"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "object"
+    },
+    "head": {
+      "properties": {
+        "content_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision",
+        "sequence",
+        "content_hash"
+      ],
+      "type": "object"
+    },
+    "pending": {
+      "properties": {
+        "checkpoint": {
+          "type": "string"
+        },
+        "draft_keys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "proposals": {
+          "type": "integer"
+        },
+        "sessions": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sessions",
+        "tasks",
+        "proposals",
+        "draft_keys"
+      ],
+      "type": "object"
+    },
+    "undo": {
+      "properties": {
+        "can_redo": {
+          "type": "boolean"
+        },
+        "can_undo": {
+          "type": "boolean"
+        },
+        "redo_depth": {
+          "type": "integer"
+        },
+        "undo_depth": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "can_undo",
+        "can_redo",
+        "undo_depth",
+        "redo_depth"
+      ],
+      "type": "object"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "branch",
+    "head",
+    "undo",
+    "pending",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch diff
+
+compare two versions (--from REF [--to REF], default the head of --branch) by stable identity
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch diff --from main --to main --input {song} --json` -> exit 0: identical versions give an empty diff
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "to": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "from"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts": {
+      "type": "object"
+    },
+    "empty": {
+      "type": "boolean"
+    },
+    "from": {
+      "type": "string"
+    },
+    "from_hash": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "to": {
+      "type": "string"
+    },
+    "to_hash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "from",
+    "to",
+    "from_hash",
+    "to_hash",
+    "empty",
+    "counts",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch merge
+
+merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch merge --branch main --from main --input {song} --dry-run --json` -> exit 7: a source already contained in the target is refused with ws.merge.nothing
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "from"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "ancestor_revision": {
+      "type": "string"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "candidate": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "conflicts": {
       "items": {
-        "description": "id plus a timing",
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "identity",
+          "reason"
+        ],
         "type": "object"
       },
       "type": "array"
     },
-    "failed_stages": {
+    "incoming_revision": {
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "merge",
+        "promote"
+      ],
+      "type": "string"
+    },
+    "renumbered": {
+      "items": {
+        "properties": {
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "result": {
+      "properties": {
+        "envelope_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "score_hash": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "token",
+        "sequence",
+        "envelope_hash",
+        "score_hash"
+      ],
+      "type": "object"
+    },
+    "taken": {
       "items": {
         "type": "string"
       },
       "type": "array"
     },
-    "grid": {
+    "target": {
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "branch_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "branch",
+        "branch_id",
+        "revision",
+        "token"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "operation",
+    "applied",
+    "target",
+    "incoming_revision",
+    "ancestor_revision",
+    "taken",
+    "conflicts",
+    "renumbered"
+  ],
+  "type": "object"
+}
+```
+
+## studio branch promote
+
+promote an assistant candidate into --branch NAME; the person names it with --promote (needs --candidate, --hash, --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio branch promote --branch main --candidate main --hash none --input {song} --json` -> exit 2: without --promote nothing is promoted (studio.usage.promote)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "candidate": {
+      "description": "candidate revision id, or the branch whose head it is",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "hash": {
+      "description": "the candidate content hash the person reviewed",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "promote": {
+      "description": "the explicit promotion flag (--promote)",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "candidate",
+    "hash"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "ancestor_revision": {
+      "type": "string"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "candidate": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "conflicts": {
+      "items": {
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "identity",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "incoming_revision": {
+      "type": "string"
+    },
+    "operation": {
       "enum": [
-        "smoke",
-        "full"
+        "merge",
+        "promote"
       ],
       "type": "string"
     },
-    "host": {
-      "description": "cpu, logical_processors, ram_bytes, os (no user or machine name)",
+    "renumbered": {
+      "items": {
+        "properties": {
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "result": {
+      "properties": {
+        "envelope_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "score_hash": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "token",
+        "sequence",
+        "envelope_hash",
+        "score_hash"
+      ],
       "type": "object"
     },
-    "invocation": {
-      "minimum": 1,
-      "type": "integer"
+    "taken": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
-    "invocations": {
-      "minimum": 1,
-      "type": "integer"
+    "target": {
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "branch_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "branch",
+        "branch_id",
+        "revision",
+        "token"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "operation",
+    "applied",
+    "target",
+    "incoming_revision",
+    "ancestor_revision",
+    "taken",
+    "conflicts",
+    "renumbered"
+  ],
+  "type": "object"
+}
+```
+
+## studio revision restore
+
+append one version to --branch whose content equals --target REF (history is never rewritten)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio revision restore --target main --input {song} --json` -> exit 7: restoring the head itself is refused with ws.restore.nothing
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
     },
-    "iterations": {
-      "type": "integer"
+    "reason": {
+      "description": "label stored with the version",
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
     },
-    "load": {
+    "target": {
+      "description": "revision id, branch name or id (its head) or named version",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "target"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "restored_from": {
+      "properties": {
+        "content_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "content_hash"
+      ],
       "type": "object"
     },
-    "outcome": {
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "branch",
+    "revision",
+    "sequence",
+    "token",
+    "content_hash",
+    "score_hash",
+    "restored_from",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio revision show
+
+facts of one version (--revision ID, default the head of --branch): hashes, operation, author, parents
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio revision show --input {song} --json` -> exit 0: facts of the head of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "author": {
+      "type": "string"
+    },
+    "author_type": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "branch_name": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "integer"
+    },
+    "operation": {
+      "type": "string"
+    },
+    "parents": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provider": {
+      "type": "object"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "restore_target": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    },
+    "tracks": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "revision",
+    "sequence",
+    "token",
+    "branch",
+    "content_hash",
+    "score_hash",
+    "operation",
+    "author",
+    "author_type",
+    "parents",
+    "created_at"
+  ],
+  "type": "object"
+}
+```
+
+## studio history list
+
+versions of --branch newest first along first parents (--limit 1..1000, default 50)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio history list --input {song} --json` -> exit 0: the versions of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "limit": {
+      "description": "1..1000, default 50",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "revisions": {
+      "items": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "token",
+          "branch",
+          "author"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "branch",
+    "revisions"
+  ],
+  "type": "object"
+}
+```
+
+## studio history search
+
+search every version by author kind, role, provider, model, time, instrument, section, decision or branch (newest first, paged)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio history search --author user --input {song} --json` -> exit 0: versions made by the person
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "author": {
       "enum": [
-        "ok",
-        "stage_failed"
+        "user",
+        "agent",
+        "system"
       ],
       "type": "string"
     },
-    "output": {
-      "description": "format, bytes, sha256, written (with --out)",
-      "type": "object"
+    "before": {
+      "description": "cursor: versions with a smaller sequence",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
     },
-    "peak_working_set_bytes": {
-      "minimum": 0,
+    "branch": {
+      "description": "only versions recorded on this branch",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "approve",
+        "reject",
+        "revise",
+        "promote",
+        "restore",
+        "merge",
+        "lock",
+        "detach_plan"
+      ],
+      "type": "string"
+    },
+    "instrument": {
+      "description": "trk:<id>, program:<0..127> or a track name",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "limit": {
+      "description": "1..1000, default 200",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "model": {
+      "description": "model label",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "provider profile",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "role": {
+      "description": "assistant role",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "section": {
+      "description": "bar:<n> or a section label",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "since": {
+      "description": "UTC time, inclusive",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "until": {
+      "description": "UTC time, inclusive",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "entries": {
+      "items": {
+        "properties": {
+          "author_type": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sequence",
+          "revision",
+          "branch",
+          "author_type",
+          "operation"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "examined": {
       "type": "integer"
     },
-    "schema": {
+    "next": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "entries",
+    "examined"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan show
+
+plan state (none | attached | detached), canonical plan text and detach reason of the head or --revision
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan show --input {song} --json` -> exit 0: the plan of the head of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "detach_reason": {
+      "type": "string"
+    },
+    "plan_state": {
       "enum": [
-        "mg.bench.v1"
+        "none",
+        "attached",
+        "detached"
       ],
+      "type": "string"
+    },
+    "plan_text": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision",
+    "plan_state"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan lint
+
+parse, validation and lint findings of --mgl FILE with locations and fix hints (no song needed; errors exit 4 or 5)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan lint --mgl {song} --json` -> exit 5: lint a plan file: a lint error (here the reference plan's BASS register outside its role gate) exits 5 with the located findings
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "mgl"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "diagnostics": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "column": {
+            "type": "integer"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "note"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "parse",
+              "validation",
+              "lint",
+              "compile"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "code",
+          "severity",
+          "line",
+          "column",
+          "path",
+          "message",
+          "hint"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "errors": {
+      "type": "integer"
+    },
+    "file": {
+      "type": "string"
+    },
+    "lint_rules_run": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "lint_rules_skipped": {
+      "items": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "file",
+    "sha256",
+    "errors",
+    "warnings",
+    "diagnostics",
+    "lint_rules_run",
+    "lint_rules_skipped"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan diff
+
+how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan diff --mgl {song} --input {song} --json` -> exit 5: a plan with a lint error is refused before any compile (exit 5); a clean plan prints the change by track and section
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "mgl"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "change": {
+      "properties": {
+        "by_section": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "label": {
+                "type": "string"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "start_bar": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "label",
+              "start_bar",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "by_track": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "track": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "track",
+              "name",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "chords": {
+          "type": "integer"
+        },
+        "locks": {
+          "type": "integer"
+        },
+        "plan_changed": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "by_track",
+        "by_section",
+        "tracks",
+        "chords",
+        "sections",
+        "locks",
+        "plan_changed",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "file": {
+      "type": "string"
+    },
+    "from_hash": {
+      "type": "string"
+    },
+    "music_hash": {
       "type": "string"
     },
     "seed": {
       "type": "integer"
     },
-    "summary": {
-      "description": "invocation-level medians (with merge)",
-      "type": "object"
+    "sha256": {
+      "type": "string"
     },
-    "tracks": {
+    "to_hash": {
+      "type": "string"
+    },
+    "warnings": {
       "items": {
-        "type": "integer"
+        "type": "string"
       },
       "type": "array"
+    }
+  },
+  "required": [
+    "file",
+    "sha256",
+    "seed",
+    "from_hash",
+    "to_hash",
+    "music_hash",
+    "change",
+    "warnings"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan apply
+
+check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan apply --mgl {song} --input {song} --replace --dry-run --json` -> exit 5: dry run on a copy: a plan with a lint error is refused (exit 5) and nothing is written
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
     },
-    "warmup": {
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "replace": {
+      "description": "replace music that did not come from the current plan (--replace)",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "mgl"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "change": {
+      "properties": {
+        "by_section": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "label": {
+                "type": "string"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "start_bar": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "label",
+              "start_bar",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "by_track": {
+          "items": {
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "modified": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "removed": {
+                "type": "integer"
+              },
+              "track": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "track",
+              "name",
+              "added",
+              "removed",
+              "modified",
+              "moved"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "chords": {
+          "type": "integer"
+        },
+        "locks": {
+          "type": "integer"
+        },
+        "plan_changed": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "by_track",
+        "by_section",
+        "tracks",
+        "chords",
+        "sections",
+        "locks",
+        "plan_changed",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "music_hash": {
+      "type": "string"
+    },
+    "plan_state": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    },
+    "versions": {
       "type": "integer"
     },
     "warnings": {
@@ -1083,43 +2707,36 @@ Output schema (`result`):
     }
   },
   "required": [
-    "schema",
-    "grid",
-    "bars",
-    "tracks",
-    "warmup",
-    "iterations",
+    "file",
+    "sha256",
     "seed",
-    "build",
-    "host",
-    "comparable",
-    "load",
-    "cells",
-    "engines",
-    "peak_working_set_bytes",
-    "invocation",
-    "invocations",
-    "outcome",
-    "failed_stages",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash",
+    "music_hash",
+    "plan_state",
+    "versions",
+    "change",
     "warnings"
   ],
   "type": "object"
 }
 ```
 
-## studio screen
+## studio edit apply
 
-near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE)
+apply the note edit operations of --ops FILE (add, remove, modify, move, quantize, transpose by note id; at most 512) as one version with the piano roll's rules (needs --base-revision unless --dry-run)
 
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project no
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `hit`, `clear`
+- Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
-- `studio screen --references {song} --score {song} --json` -> exit 4: a song file is not a references manifest (studio.parse.references)
-- `studio screen --score {song} --json` -> exit 2: without --references the command is refused with studio.usage.params
+- `studio edit apply --ops {outdir}/missing-ops.json --input {song} --dry-run --json` -> exit 3: an op file that cannot be read exits 3 and writes nothing (ops name notes by id from studio snapshot --out song.json)
 
 Parameter schema:
 
@@ -1128,27 +2745,20 @@ Parameter schema:
   "additionalProperties": false,
   "properties": {
     "branch": {
-      "description": "branch whose head is screened (--project)",
+      "description": "branch name or id, default main",
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },
-    "references": {
-      "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]",
+    "ops": {
+      "description": "the op file (JSON, docs/cli/schema/edit-ops.schema.json)",
       "maxLength": 4096,
       "minLength": 1,
-      "type": "string"
-    },
-    "threshold": {
-      "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)",
-      "maxLength": 16,
-      "minLength": 1,
-      "pattern": "^[0-9.]+$",
       "type": "string"
     }
   },
   "required": [
-    "references"
+    "ops"
   ],
   "type": "object"
 }
@@ -1159,80 +2769,752 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "detector": {
-      "description": "name, version, n, unit, symbols, transposition, transposition_rule",
-      "type": "object"
-    },
-    "disclaimer": {
-      "type": "string"
-    },
-    "inputs": {
-      "description": "references: {file, sha256}",
-      "type": "object"
-    },
-    "kind": {
-      "enum": [
-        "near_literal_screen"
+    "changed": {
+      "properties": {
+        "added": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "modified": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "added",
+        "removed",
+        "modified"
       ],
+      "type": "object"
+    },
+    "content_hash": {
       "type": "string"
     },
-    "matches": {
+    "file": {
+      "type": "string"
+    },
+    "ops": {
+      "type": "integer"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "summary": {
       "items": {
-        "description": "source, provenance, reference_track, track, overlap, hit",
-        "type": "object"
+        "type": "string"
       },
       "type": "array"
     },
-    "max_overlap": {
-      "type": "number"
-    },
-    "outcome": {
-      "enum": [
-        "hit",
-        "clear"
-      ],
+    "token": {
       "type": "string"
-    },
-    "schema": {
-      "enum": [
-        "midigenesis.originality_screen/1"
-      ],
-      "type": "string"
-    },
-    "song_lines": {
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "sources": {
-      "items": {
-        "description": "label, provenance, file, sha256, lines",
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "statement": {
-      "type": "string"
-    },
-    "threshold": {
-      "description": "value, status (uncalibrated | caller_set), rule, note",
-      "type": "object"
     }
   },
   "required": [
-    "schema",
+    "file",
+    "sha256",
+    "ops",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash",
+    "changed",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio lock list
+
+locked tracks, sections, notes, chords and region locks of the head or --revision
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lock list --input {song} --json` -> exit 0: the locks of the head of main
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "chords": {
+      "items": {
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "symbol": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "regions": {
+      "items": {
+        "properties": {
+          "end": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kinds": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tracks": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "tracks",
+          "kinds",
+          "reason",
+          "scope",
+          "text"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "properties": {
+          "bars": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "start_bar": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "start_bar",
+          "bars"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tracks": {
+      "items": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "revision",
+    "tracks",
+    "sections",
+    "notes",
+    "chords",
+    "regions"
+  ],
+  "type": "object"
+}
+```
+
+## studio lock add
+
+lock a track (--track ID), section (--section LABEL), bar region (--start-bar A --end-bar B [--tracks IDS] --reason TEXT), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lock add --kind region --start-bar 0 --end-bar 1 --reason approved opening --input {song} --dry-run --json` -> exit 0: lock bar 1 on every track (dry run on a copy)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "chord": {
+      "description": "chord index (kind chord)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "end_bar": {
+      "description": "end bar, exclusive (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "track",
+        "section",
+        "region",
+        "note",
+        "chord"
+      ],
+      "type": "string"
+    },
+    "lock": {
+      "description": "region lock id rlN (kind region, remove)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "notes": {
+      "description": "note ids ID,ID,... (kind note)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "description": "why the region is locked (kind region, add)",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "section": {
+      "description": "section label (kind section)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start_bar": {
+      "description": "first bar, 0-based (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "track id (kind track)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tracks": {
+      "description": "track ids ID,ID,... (kind region, add; default all)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "lock": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
     "kind",
-    "statement",
-    "disclaimer",
-    "detector",
-    "threshold",
+    "lock",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio lock remove
+
+unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lock remove --kind region --lock rl1 --input {song} --dry-run --json` -> exit 5: removing a region lock the song does not have exits 5 and writes nothing
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "chord": {
+      "description": "chord index (kind chord)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "end_bar": {
+      "description": "end bar, exclusive (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "track",
+        "section",
+        "region",
+        "note",
+        "chord"
+      ],
+      "type": "string"
+    },
+    "lock": {
+      "description": "region lock id rlN (kind region, remove)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "notes": {
+      "description": "note ids ID,ID,... (kind note)",
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "description": "why the region is locked (kind region, add)",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "section": {
+      "description": "section label (kind section)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start_bar": {
+      "description": "first bar, 0-based (kind region, add)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "track id (kind track)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tracks": {
+      "description": "track ids ID,ID,... (kind region, add; default all)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "lock": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "lock",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio reproduce
+
+re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `reproduced`, `not_reproduced`, `not_compared`
+
+Examples:
+
+- `studio reproduce --mgl {song} --seed 20261203 --json` -> exit 0: re-realise a plan file with its seed and print the SMF and per-track sha256 (outcome not_compared)
+- `studio reproduce --mgl {song} --expect-sha256 zz --json` -> exit 2: an expected sha256 that is not 64 hex characters is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "expect_sha256": {
+      "description": "the recorded SMF sha256 (64 hex)",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the recorded MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "recorded": {
+      "description": "the recorded SMF to compare with, per track",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id whose attached plan is replayed",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "build": {
+      "properties": {
+        "buildType": {
+          "type": "string"
+        },
+        "compiler": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "fpMode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "compiler",
+        "fpMode",
+        "buildType",
+        "engineVersion"
+      ],
+      "type": "object"
+    },
+    "build_match": {
+      "enum": [
+        "same",
+        "different",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "expected": {
+      "properties": {
+        "recorded": {
+          "type": "string"
+        },
+        "recorded_sha256": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "file": {
+      "type": "string"
+    },
+    "mismatches": {
+      "items": {
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "differs",
+              "missing",
+              "extra"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recorded": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "recorded",
+          "replayed",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "reproduced",
+        "not_reproduced",
+        "not_compared"
+      ],
+      "type": "string"
+    },
+    "plan_sha256": {
+      "type": "string"
+    },
+    "recorded_build": {
+      "properties": {
+        "buildType": {
+          "type": "string"
+        },
+        "compiler": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "fpMode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "compiler",
+        "fpMode",
+        "buildType",
+        "engineVersion"
+      ],
+      "type": "object"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "smf_sha256": {
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "file",
+        "workspace"
+      ],
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "sha256",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "source",
+    "plan_sha256",
+    "seed",
+    "smf_sha256",
+    "tracks",
+    "build",
+    "build_match",
+    "expected",
     "outcome",
-    "max_overlap",
-    "song_lines",
-    "sources",
-    "matches",
-    "inputs"
+    "mismatches"
   ],
   "type": "object"
 }

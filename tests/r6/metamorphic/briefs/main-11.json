@@ -1,6 +1,6 @@
 {
  "brief_id": "main-11",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "I'd like a lilting folk dance in E dorian, six-eight time, 93 BPM. Forty bars in all, so write 40 bars and stop there. Light percussion, a drone-like bass under the tune, and a melody that keeps circling back to E.",
  "paraphrases": [
   {
@@ -60,11 +60,11 @@
      "id": "syn_lex_melody"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -127,7 +127,7 @@
      "id": "syn_lex_melody"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
@@ -194,7 +194,7 @@
      "id": "syn_lex_melody"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -253,7 +253,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
@@ -375,7 +375,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -438,11 +438,11 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     }
    ],
@@ -501,7 +501,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -509,7 +509,7 @@
      "id": "syn_lex_melody"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -572,7 +572,7 @@
      "id": "syn_tempo_unit"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_key_of"
     },
     {
@@ -635,7 +635,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {

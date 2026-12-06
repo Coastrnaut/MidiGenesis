@@ -1,6 +1,6 @@
 {
  "brief_id": "main-13",
- "generator_version": 1,
+ "generator_version": 2,
  "original": "Something slow and spacious for an ambient set: three beats to the bar at 83 BPM, centred on E-flat major. Long pad chords, very little percussion, and a sparse melody that leaves silence between its notes.",
  "paraphrases": [
   {
@@ -213,7 +213,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -319,7 +319,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "filler_insertion",
      "id": "fw_filler"
     },
     {
@@ -378,7 +378,7 @@
      "id": "syn_lex_melody"
     },
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
@@ -484,7 +484,7 @@
    },
    "templates": [
     {
-     "class": "function_word_variation",
+     "class": "synonym_substitution",
      "id": "fw_tempo_of"
     }
    ],
