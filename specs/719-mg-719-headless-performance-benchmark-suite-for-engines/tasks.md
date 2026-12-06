@@ -38,3 +38,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005; T006 and T007 after T004; T008 after T007; T009, T010 last.
+
+## Phase 7: Convergence
+
+- [ ] T011 Check in governance.r6_bench_report_schema that a report with a failed stage (ok false, error code, outcome stage_failed, the stage named in failed_stages) is accepted by the schema and the rules, and that outcome ok with a failed stage is caught, per US1/AC2 (partial)
