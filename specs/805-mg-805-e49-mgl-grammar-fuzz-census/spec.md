@@ -122,7 +122,8 @@ its manifest under docs/lab/engineering/rounds/round6/results/E-49/ with counter
 - **FR-003**: Finding kinds map to the support predicate: `exception` -> crashes; `timeout` -> timeouts;
   `unbounded`, `unsanitized` -> unbounded diagnostics; `disagreement` -> rejected grammar sentences; `roundtrip`
   findings and failed P1..P5 properties on loadable seed documents -> non-idempotent formats. `expectation` and
-  `stability` findings are secondaries only.
+  `stability` findings are secondaries only. A finding of any other kind is listed as
+  `unclassified` and counts against the predicate (conservative: an unknown failure is never a pass).
 - **FR-004**: Primary: bounded-failure rate = share of arm 1-3 cases with no crash, timeout, unbounded or unsanitized
   finding (distinct case per call), as a count and proportion; with zero failures the rule-of-three upper bound 3 / n
   is stated as a bound for the declared generators, not an interval. No p-value (weight check).
