@@ -20,3 +20,8 @@
 ## Dependencies
 
 T002 before T003; T006 waits on MG-769 and MG-720.
+
+## Converge (2026-12-05)
+
+Pre-built before MG-769; pass needs the frozen-build run after MG-769, in bulk through MG-786. Every task except T006
+(the run of record on the R6-230 evidence build) is done; no other unbuilt work against the spec.
