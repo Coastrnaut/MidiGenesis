@@ -30,6 +30,7 @@ using FingerprintUnit = std::vector<FingerprintStep>;  // unitSteps consecutive 
 
 struct UnitOccurrence {
     int track = 0;      // index into Composition::tracks
+    std::string voice = "top1";  // MG-687: voice line label (motif_search.h voiceLines); "top1" in top mode
     Tick start = 0;     // start of the first of the unitSteps + 2 notes
     Tick end = 0;       // end of the last note
     std::vector<StableId> noteIds;
@@ -40,8 +41,14 @@ struct InvariantFingerprint {
     std::map<FingerprintUnit, std::vector<UnitOccurrence>> units;  // set semantics over units; all occurrences kept
     bool empty() const { return units.empty(); }
 };
+// MG-687 (R6-019): which lines are fingerprinted. Top (default, unchanged): per pitched track the highest note per onset.
+// All: every voice line of every pitched track (motif_search.h voiceLines: top1..top8, bottom1..bottom8, identical lines
+// once), each occurrence naming its voice. Near-duplicate similarity (DiversityOptions::voices) uses the same fingerprints.
+enum class FingerprintVoices { Top, All };
+const char* fingerprintVoicesName(FingerprintVoices v);  // "top" | "all"
+
 // Lines: per pitched track (not drums/percussion), notes with duration > 0, highest note per onset, onset order.
-InvariantFingerprint invariantFingerprint(const Composition& c, int unitSteps = 4);
+InvariantFingerprint invariantFingerprint(const Composition& c, int unitSteps = 4, FingerprintVoices voices = FingerprintVoices::Top);
 
 struct FingerprintMatch {
     FingerprintUnit unit;
@@ -69,6 +76,7 @@ struct DiversityOptions {
     int unitSteps = 4;
     double duplicateThreshold = 0.8;  // similarity at or above which a later item duplicates an earlier one
     int coverageK = 1;                // k of the reference k-NN radius
+    FingerprintVoices voices = FingerprintVoices::Top;  // MG-687: fingerprints of batch items and references
 };
 struct BatchItemResult {
     std::string name;

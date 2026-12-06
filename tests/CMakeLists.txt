@@ -38,6 +38,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/catalog/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
 # MG-684 (R6-062): machine-readable studio command catalog (core, cli and governance checks of one program).
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog/catalog.cmake")
+# MG-685 (R6-063): provider, consent and budget studio commands.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
+# MG-692 (R6-113): tool contract audit.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
+# MG-835 (R6-259): exact CLI exit codes, test-suite honesty and end-user failure paths.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/end_user_paths/end_user_paths.cmake")
 
 # MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")

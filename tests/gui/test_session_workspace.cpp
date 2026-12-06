@@ -68,7 +68,7 @@ void TestSessionWorkspace::panelRecreationKeepsSession() {
     QCOMPARE(ids(svc), before);
     QCOMPARE(again.coordinator(), svc.coordinator());
     const int row = firstApprovable(svc);
-    if (row < 0) QSKIP("no staged change on this fixture");
+    QVERIFY2(row >= 0, "fixture staged no change");
     const QString t = doc.revisionToken();
     QVERIFY2(again.approveRow(row), qPrintable(again.statusText()));
     waitIdle(svc);
@@ -94,7 +94,7 @@ void TestSessionWorkspace::reopenRestoresAndApprovesExactly() {
             waitIdle(svc);
         }
         row = firstApprovable(svc);
-        if (row < 0) QSKIP("no staged change on this fixture");
+        QVERIFY2(row >= 0, "fixture staged no change");
         auto draft = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
         QVERIFY(draft.has_value());
         auto rec = ws::parseSessionRecord(draft->toStdString());
@@ -146,7 +146,7 @@ void TestSessionWorkspace::restoredProposalStaleAfterEdit() {
             QVERIFY(svc.approveRow(firstApprovable(svc)));
             waitIdle(svc);
         }
-        if (firstApprovable(svc) < 0) QSKIP("no staged change on this fixture");
+        QVERIFY2(firstApprovable(svc) >= 0, "fixture staged no change");
     }
     StudioDocument doc2;
     QVERIFY(doc2.attachWorkspace(dir.path()).ok());
