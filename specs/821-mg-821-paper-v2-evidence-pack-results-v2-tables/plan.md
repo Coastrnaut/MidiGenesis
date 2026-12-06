@@ -42,8 +42,10 @@ test file `tests/r6/paper/tables/test_tables.py <case>`, registered in tests/r6/
    `interval` cleared for census, check and by_construction, `outcome` = recorded outcome or `not_run`, reason.
 3. `render_value(v, field, places)`: None -> `-`; p fields (`p_raw`, `adjusted_p`) below 0.001 -> `< 0.001`; numbers
    -> `Decimal(repr(v)).quantize(10**-places, ROUND_HALF_EVEN)`; intervals `[lo, hi]`; ints as is; strings escaped.
-4. `fragment(spec, rows)`: Markdown table; content sha256 over LF UTF-8; marker lines.
-5. `numbers_md(specs, rows)`: for each spec's numbers and each entry of the spec with a result, a line
+4. `fragment(spec, rows)`: Markdown table (cells escape `|` as `\|`, line breaks become spaces); content sha256 over
+   LF UTF-8; marker lines carry `lineage=r6:table/<table-id>` (the MG-796 lineage record id of the table).
+5. `numbers_md(specs, rows)`: for each spec's numbers and each entry of the spec whose outcome is support, null or
+   contrary (sorted by entry, then field, each number once), a line
    `- E-NN/<field>: <!-- r6:num E-NN/<field> -->value`.
 6. `tables_main(args)`: `--root`, `--out`, `--family-table`; writes atomically; prints `{"outcome": "tables_written",
    "tables": n, "numbers": k}`.

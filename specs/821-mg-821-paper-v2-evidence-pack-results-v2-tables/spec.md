@@ -81,9 +81,13 @@ never edits docs/lab/paper/.
 
 - A result folder whose result.json and manifest.json disagree, or a result naming another entry hash: the registry
   reports a problem and the renderer refuses (exit 5, nothing written).
-- A table spec naming an entry that is not in the experiments file or a field the row model does not define: exit 5.
+- A table spec naming an entry that is not in the experiments file or a field the row model does not define, a spec
+  whose schema is not `midigenesis.r6.table_spec.v1`, or two specs with the same id: exit 5, nothing written.
+- A text cell holding `|` or a line break: `|` is written as `\|` and a line break as a space, so the table stays one
+  row per entry.
 - No family-table.json: exit 3 (run `evidence.py claims holm` first).
-- p below 0.001 renders `< 0.001`; a missing value renders `-`.
+- p below 0.001 renders `< 0.001` (the threshold is tested on the recorded value, before rounding); a missing value
+  renders `-`; an output folder that cannot be written: exit 3.
 - Census, check and by_construction entries print their counts with no interval.
 
 ## Requirements *(mandatory)*
@@ -103,16 +107,20 @@ never edits docs/lab/paper/.
   spec's declared places; p values below 0.001 render `< 0.001`; missing values render `-`; intervals print only for
   contrast and reanalysis entries (entries that sample), never for census, check or by_construction ones.
 - **FR-004**: Output: tables/<table-id>.md per spec, content framed by `<!-- r6:table <id> sha256=<content sha256>
-  lineage=<id> -->` and `<!-- /r6:table <id> -->` (sha256 over the LF-normalised UTF-8 content between the markers);
-  tables/numbers.md with one line per published number `<!-- r6:num E-NN/<field> -->value` under the same rounding,
+  lineage=<id> -->` and `<!-- /r6:table <id> -->` (sha256 over the LF-normalised UTF-8 content between the markers;
+  the lineage id is `r6:table/<table-id>`, the id of the record `evidence.py lineage` (MG-796) writes for that table);
+  tables/numbers.md with one line per published number `- E-NN/<field>: <!-- r6:num E-NN/<field> -->value` under the
+  same rounding,
   for every field a spec publishes and every entry of that spec whose outcome is support, null or contrary (sorted by
   entry, then field; a number appears once even when two specs publish it).
   Default output folder docs/lab/engineering/rounds/round6/evidence-release/tables/; never docs/lab/paper/.
-- **FR-005**: Every registered entry appears in `results-summary`, including null, contrary, not_estimable and not_run
+- **FR-005**: A registered entry is an entry of the experiments file (the frozen preregistration); every registered
+  entry appears in `results-summary`, including null, contrary, not_estimable and not_run
   rows, with the same columns; reanalysis rows carry the label "re-analysis of units X8 already examined".
 - **FR-006**: Command `python -I scripts/experiments/evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]`
   prints a JSON summary (`outcome: tables_written`, table and number counts). Exit codes R6-061 only: 0 written, 2
-  usage, 3 io (missing family table or spec folder), 5 validation (registry problem, unknown entry or field).
+  usage, 3 io (missing family table or spec folder, output folder not writable), 5 validation (registry problem,
+  unknown entry or field, wrong spec schema, repeated spec id); on any non-zero exit nothing is written.
 - **FR-007**: Rendering is deterministic: same inputs, identical bytes (sorted keys, LF, no timestamps or paths).
 - **FR-008**: No manuscript diff and no dashboard are generated (the claim table, R6-242, replaces them); no mock
   pipeline check is ever a table row.
