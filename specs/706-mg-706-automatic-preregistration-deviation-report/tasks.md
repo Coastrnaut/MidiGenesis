@@ -60,4 +60,4 @@ MVP: US2 (the acceptance classes), then US1 (runner integration), then US3, US4,
 
 ## Phase 8: Convergence
 
-- [ ] T018 Name a missing or unreadable result.json or attempts.jsonl under "Not checked" in the generated section (no finding invented) in scripts/experiments/run_experiment.py, with a report-mode assertion in tests/r6/runner/test_deviation.py, per spec Edge Cases (partial)
+- [X] T018 Name a missing or unreadable result.json or attempts.jsonl under "Not checked" in the generated section (no finding invented) in scripts/experiments/run_experiment.py, with a report-mode assertion in tests/r6/runner/test_deviation.py, per spec Edge Cases (partial)

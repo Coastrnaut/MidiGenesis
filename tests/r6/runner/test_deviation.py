@@ -115,6 +115,15 @@ def report():
         if not after.startswith("# Deviations E94\n\nwritten before MG-706\n\n" + R.SECTION_BEGIN) or \
                 not after.endswith(R.SECTION_END + "\n"):
             f.append(f"append without markers: {after}")
+        # a missing run file is named, never turned into a finding
+        gone = pl.tmp / "no-result"
+        gone.mkdir()
+        (gone / "manifest.json").write_bytes((d / "manifest.json").read_bytes())
+        r = pl.run("deviations", str(gone))
+        rep = json.loads(r.stdout) if r.returncode == 0 else {}
+        if rep.get("not_checked", [])[:2] != ["result.json (missing or unreadable)",
+                                               "attempts.jsonl (missing or unreadable)"]:
+            f.append(f"missing files not named: {rep}")
         # round summary
         out = pl.tmp / "summary.md"
         r = pl.run("deviation-summary", str(clean_copy), str(d), "--out", str(out))

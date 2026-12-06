@@ -475,7 +475,7 @@ def deviation_findings(inp):
     ach = res.get("achieved") if isinstance(res.get("achieved"), dict) else {}
     primary = res.get("primary") if isinstance(res.get("primary"), dict) else {}
     refused = res.get("outcome") == "not_run"
-    found, not_declared, not_checked = [], [], []
+    found, not_declared, not_checked = [], [], [f"{name} (missing or unreadable)" for name in inp.get("missing") or []]
 
     def add(cid, detail):
         found.append({"class": cid, "name": DEVIATION_CLASSES[cid][0], "severity": DEVIATION_CLASSES[cid][1],
@@ -530,7 +530,9 @@ def deviation_findings(inp):
         add("D6", f"analysis folder last committed {committed:%Y-%m-%dT%H:%M:%SZ}, run started "
                   f"{started:%Y-%m-%dT%H:%M:%SZ}")
     calls = sum(1 for a in attempts if a.get("kind") == "call")  # D7 calls outside the logged wrapper
-    if man.get("studio_calls") != calls:
+    if "attempts.jsonl" in (inp.get("missing") or []):
+        pass  # named under not checked; a missing log is not turned into a finding
+    elif man.get("studio_calls") != calls:
         add("D7", f"manifest counts {man.get('studio_calls')} studio calls, attempts.jsonl logs {calls}")
     seqs = [a.get("seq") for a in attempts]
     if seqs != list(range(1, len(seqs) + 1)):
@@ -594,8 +596,13 @@ def run_inputs(run_dir: Path, root: Path, manifest=None) -> dict:
     man = manifest if manifest is not None else read_json(run_dir / "manifest.json")
     if not isinstance(man, dict):
         raise OSError(f"{run_dir.name}: manifest.json missing or not JSON")
-    attempts = []
-    if (run_dir / "attempts.jsonl").is_file():
+    attempts, missing = [], []
+    result = read_json(run_dir / "result.json")
+    if not isinstance(result, dict):
+        missing.append("result.json")
+    if not (run_dir / "attempts.jsonl").is_file():
+        missing.append("attempts.jsonl")
+    else:
         for line in (run_dir / "attempts.jsonl").read_bytes().decode("utf-8", "replace").splitlines():
             try:
                 rec = json.loads(line) if line.strip() else None
@@ -609,7 +616,7 @@ def run_inputs(run_dir: Path, root: Path, manifest=None) -> dict:
     committed = git(root, "log", "-1", "--format=%cI", "--", folder) if eid else None
     return {"entry": {"methods": man.get("methods") or [], "fallback": man.get("fallback")},
             "declared": declared if isinstance(declared, dict) else None, "manifest": man, "attempts": attempts,
-            "result": read_json(run_dir / "result.json") or {},
+            "result": result if isinstance(result, dict) else {}, "missing": missing,
             "analysis_committed_utc": (committed or "").strip() or None}
 
 
