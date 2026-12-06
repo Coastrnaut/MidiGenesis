@@ -8,6 +8,11 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/metamorphic/levels/*.json",
+      "class": "determinism",
+      "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
+    },
+    {
       "glob": "tests/fixtures/regression/library_v*.txt",
       "class": "determinism",
       "why": "MG-288 musical regression library: SMF export bytes and metric values per version; a change is a new library_v(N+1).txt with a reason (paper determinism pin)"
