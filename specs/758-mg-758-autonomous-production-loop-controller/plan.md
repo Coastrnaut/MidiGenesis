@@ -101,7 +101,7 @@ Contract: [contracts/autonomy-loop.md](contracts/autonomy-loop.md). Data model: 
      song-level seam values (MG-756) recorded, never gating.
 4. Stage iteration 0 (step `stage`): the realisation is written to the draft (DocumentBridge on the draft, label
    `auto loop iteration 0`) and a stage checkpoint is taken; the main head token is read before and after the run.
-5. Iteration i = 1..: stop policy first (default: i > maxIterations -> `max_iterations`); if no hard check fails ->
+5. Iteration i = 1..: the session is re-read (not active -> `not_admitted`, code `orch.session.paused|closed`); stop policy first (default: i > maxIterations -> `max_iterations`); if no hard check fails ->
    `satisfied`; locator (default: first failed repairable check by id; none -> `plan_faults_only`) (step `locate`);
    lock/exclusion check against the draft head (track locked, a locked section overlapping the bars, a locked note of
    the track in the span, track excluded) -> step `repair` refused `lock`/`excluded`, iteration counts; repair (step
@@ -143,6 +143,10 @@ Contract: [contracts/autonomy-loop.md](contracts/autonomy-loop.md). Data model: 
   for main.
 
 ## Known issues
+
+- Zero outbound connections has no own test: the loop is in mg_core, which has no network code (governance.qt_free_core and the mg_core link check); the provider is a mock only.
+- The core-release build and tests run in the lead's gate (B6: agents never build windows-msvc-core*).
+- analyze round 1: F1 (HIGH, mid-run pause) fixed; C1, D1 (MEDIUM) recorded here; A1 (LOW) fixed.
 
 - Chord-fit location spans the track's first-to-last onset bars; a track muted in a middle section makes the
   transaction refuse (`repair_refused`); MG-763 refines the locator.

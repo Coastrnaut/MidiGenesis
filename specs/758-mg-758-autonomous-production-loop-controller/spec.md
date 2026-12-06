@@ -117,7 +117,7 @@ An experiment runner repeats a run with the same plan, brief, options and seed a
 
 ### Functional Requirements
 
-- **FR-001**: The loop MUST run only for an autonomous session that the person has started, whose branch is a draft branch; otherwise it MUST refuse with a typed error (`orch.auto.mode`, `orch.auto.not_started`, `orch.auto.loop.not_draft`) before writing anything.
+- **FR-001**: The loop MUST run only for an autonomous session that the person has started, whose branch is a draft branch; otherwise it MUST refuse with a typed error (`orch.auto.mode`, `orch.auto.not_started`, `orch.auto.loop.not_draft`) before writing anything; before every iteration the loop re-reads the session, and a session that is no longer active ends the run with outcome `not_admitted`.
 - **FR-002**: The loop MUST take its plan from a frozen MGL plan text (an R6-004 song or a recorded plan) or from the deterministic mock provider's script; it MUST NOT call any other provider (the mock provider is a test fixture only; paid or live-local arms are out of scope), and every mock request MUST be admitted by the autonomous session (request, time and cost limits, the run's earlier mock requests counted) before it is sent, and recorded in the step record as a 0-cost `mock` request.
 - **FR-003**: Each evaluation MUST check the realised song against the brief constraints: the brief fields tempo, metre, realised key (notes only), length, sections and chord fit per track, plus any located constraints of the brief (track, bars, pitch bound or note count); check ids are `brief.<field>`, `chord_fit.<track>` and `located.<nn>` (two-digit index in brief order); the recurrence ceiling (R6-012) and the seam diagnostics (R6-014) MUST be recorded as guards; the song's own typicality findings MUST NOT be optimised.
 - **FR-004**: The default locator MUST pick the first failed repairable check in lexicographic order of check id; tempo, metre, length and sections are plan faults (reported, never repaired); chord fit, key and located constraints are repairable.
@@ -148,7 +148,7 @@ An experiment runner repeats a run with the same plan, brief, options and seed a
 - **SC-002**: In 100% of test runs the main branch head revision is identical before and after the run.
 - **SC-003**: 100% of staged revisions keep every brief field the previous draft satisfied; the planted breaking repair is refused in 1 of 1 runs and recorded.
 - **SC-004**: Two same-seed runs of every script and of the frozen-song run give byte-identical staged revisions and step records (100%).
-- **SC-005**: On a frozen song with a failed located constraint, the loop reaches `satisfied` or stops at exactly 8 repair iterations, never more.
+- **SC-005**: On a frozen song with a failed located constraint and the default limit, the loop reaches `satisfied` or stops at exactly 8 repair iterations, never more.
 
 ## Assumptions
 
