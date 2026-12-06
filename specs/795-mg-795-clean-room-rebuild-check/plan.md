@@ -95,3 +95,5 @@ See [contracts/cleanroom.md](contracts/cleanroom.md) for the command, the report
 
 - Pass needs the frozen-build run after MG-769 (divergence note in spec.md).
 - The build step without `--dev-bin` is not exercised by the named tests (it builds a full tree); E26 runs it.
+- /speckit-analyze 2026-12-06: 0 CRITICAL, 0 HIGH. LOW: the edge case "leftover clean-room folders are never reused"
+  is met by the timestamped run id (T009) and has no separate test; LOW: US3 has no named test by design (E26).
