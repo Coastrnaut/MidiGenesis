@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Stop rules and anytime-quality curve
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-758-764-auto-loop` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/761-mg-761-stop-rules-and-anytime-quality-curve/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A `RuleStopPolicy` (orchestration, Qt-free) implements the MG-758 `StopPolicy` interface with the fixed rule order
+satisfied, budget (requests, seconds, cost, evaluations), patience, max_iterations, cancelled. The MG-758 loop gains
+an anytime record per iteration (0 included) and a final state check; both are part of the run record (`anytime`,
+`state_check`) and of its JSON. The best-so-far curve is the draft song's evaluation after each iteration (the greedy
+or archive selector never stages a worse song), so it is monotone by construction and checked by the tests.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: orchestration (AutonomyLoop, StopPolicy, LoopProgress, AutonomousMode::usage for
+the session's elapsed seconds, request count and counted cost), analysis (`chebyshevScore` of R6-010 / MG-647)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none beyond the loop's draft writes; records are in the run value (MG-762 persists them)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_auto_stop_rules`, `core.r6_auto_anytime_curve` (mg_core_tests programs; every preset)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 | **Project Type**: library + tests
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Performance Goals**: each test under 120 s in Release
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic (only the session's injected clock), no credentials or transcripts
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 8 rule names, one record per iteration (at most 65)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+I toolchain PASS; II offline deterministic (session clock only) PASS; III loop and engines unchanged apart from the
+recorded fields PASS; IV n/a (no MIDI change) PASS; V test-first PASS; VI honest records (every stop named, cost 0
+for mock labelled) PASS; VII no private data in records PASS. Post-design: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/autonomy_stop.h    (new: StopRules, RuleStopPolicy, LoopObjective, checkLoopState)
+src/orchestration/autonomy_stop.cpp                  (new)
+include/midigenesis/orchestration/autonomy_loop.h    (AnytimeRecord, StateCheck, LoopRun.anytime/stateCheck, LoopProgress fields)
+src/orchestration/autonomy_loop.cpp                  (records appended each iteration; state check at the end)
+tests/r6/autonomy/stop/auto_stop_rules_check.cpp     (core.r6_auto_stop_rules)
+tests/r6/autonomy/stop/auto_anytime_curve_check.cpp  (core.r6_auto_anytime_curve)
+tests/core/CMakeLists.txt
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Contract: [contracts/stop-rules.md](contracts/stop-rules.md). Data model: [data-model.md](data-model.md).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+1. `StopRules{patience=2, margin=0.01, maxIterations=8, evaluationBudget (optional, >=1), sessionBudget=true,
+   cancel (atomic flag pointer)}`; `validateStopRules` (orch.auto.loop.options reasons).
+2. `LoopObjective{satisfied, guardViolations, chebyshev}` from an evaluation: chebyshev = chebyshevScore of the hard
+   checks' values (satisfied 1, else 1/(1+distance)), equal weights; no hard check -> 0. `improves(new, old, m)`:
+   more satisfied, or equal and fewer guard violations, or both equal and chebyshev lower by at least m.
+3. `RuleStopPolicy(rules, AutonomousMode&, session)` (name `rules`): on each call (before iteration i) in order:
+   `satisfied` (best satisfies every hard check); budget from `AutonomousMode::usage` (journal requests + the run's
+   mock requests >= maxRequests and the run asks the provider for repairs -> `budget_requests`; elapsed >= maxSeconds
+   -> `budget_seconds`; counted cost > maxCost -> `budget_cost`), evaluations >= budget -> `budget_evaluations`;
+   patience: the objective of the best after iteration i-1 against the stored best objective; improvement resets the
+   counter; (i-1) - lastImprovement >= patience -> `patience`; i > maxIterations -> `max_iterations`; cancel set ->
+   `cancelled`.
+4. Loop (MG-758 file): `LoopProgress` gains `providerRepairs`; the loop appends `AnytimeRecord{iteration,
+   evaluations, providerCalls, inputTokens, outputTokens, costMicros 0, elapsedSeconds (AutonomousMode::usage),
+   bestSatisfied, hardTotal, families {brief, chord_fit, located: satisfied/total}, bestRevision, objective}` after
+   iteration 0 is staged and after every iteration's select (or refusal); at the end `checkLoopState` re-reads the
+   draft head, re-evaluates it and records `StateCheck{status ok|mismatch|not_applicable, selected, stored,
+   recordedSatisfied, recheckedSatisfied}`. The rule order of the loop is: stop policy first, then the loop's fallback
+   (no failed hard check -> `satisfied`).
+5. `checkLoopState(song, branch, run)` is public so a later re-check (the planted mismatch) can repeat it.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Assumptions
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+- The budget rules read the same usage as `AutonomousMode::admit` (journal attempts, the session clock, counted
+  cost); the run's mock requests are added like admit's `pendingRequests`.
+- `budget_requests` applies only when the run still needs provider requests (provider repairs); an offline run is
+  never stopped by the request limit.
+- The curve's quality axis is the satisfied hard-check count; the full objective is recorded beside it.
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+## Known issues
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Wall time is the session clock's elapsed whole seconds; sub-second compute is not resolved.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
