@@ -1361,6 +1361,126 @@
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/first_bind_wins.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/ledger_hit.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/nonascii_name.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/plan_fallback_emdash.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_bad_json.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_empty_value.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_from_record.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_kept.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_not_object.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.txt",
+      "class": "behaviour",
+      "count": 5,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/unknown_id.txt",
+      "class": "behaviour",
+      "count": 5,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_bind_diff",
+        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+      },
+      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
       "class": "behaviour",
       "count": 1,
