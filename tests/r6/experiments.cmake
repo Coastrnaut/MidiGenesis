@@ -112,6 +112,13 @@ add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
 
+# MG-784 (R6-054): E03 parameter adherence (scripts/experiments/e03/analysis.py) on a simulated studio CLI (planted
+# monotone, flat, reversed and dead-zone responses) and a dry run of the real E03 entry, bounded to two songs and one
+# seed, on a planted root with the slot binaries; offline only, never of record.
+add_test(NAME research.r6_e03 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e03/test_e03.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e03 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e03: OK" TIMEOUT 300)
+
 # MG-754 (R6-244): generated studio CLI reference of the evidence pack
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")
 # MG-772 (R6-022): E01 determinism census (scripts/experiments/e01/analysis.py, scripts/experiments/smf.py) on a simulated
