@@ -22,7 +22,7 @@
 
 ## Phase 4: Verification
 
-- [ ] T009 Build Release through the build token and run `ctest --preset agent-ninja-release -R "^(research\.r6_e34|governance\.r6_no_python_tooling)$"`
+- [X] T009 Build Release through the build token and run `ctest --preset agent-ninja-release -R "^(research\.r6_e34|governance\.r6_no_python_tooling)$"`
 - [ ] T010 [US3] RUN OF RECORD (OPEN, pre-build): after MG-769 passes, run `python -I scripts/experiments/run_experiment.py E34 --bin-root <evidence build>` from a clean tree and commit docs/lab/engineering/rounds/round6/results/E-34/ (manifest.json, attempts.jsonl, deviations.md, result.json, result.md, cases.jsonl)
 
 ## Dependencies
