@@ -8,6 +8,11 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/e17/test_e17.py",
+      "class": "input",
+      "why": "MG-785 E17 analysis test: VARIANT_SET_SHA256 is the sha256 of the research-frozen variant-set manifest (lead 2026-12-06, 1e336a241) that the analysis records as provenance; research.r6_e17 checks the module constant equals it, not an output pin"
+    },
+    {
       "glob": "tests/r6/metric_cards/results/*.json",
       "class": "input",
       "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"

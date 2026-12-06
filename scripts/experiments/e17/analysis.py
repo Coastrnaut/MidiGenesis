@@ -65,7 +65,7 @@ def find(obj, key, default=None):
     return default
 
 
-def mean(values):
+def defined_mean(values):
     v = [x for x in values if x is not None]
     return sum(v) / len(v) if v else None
 
@@ -205,7 +205,7 @@ def seed_values(rec):
            "undefined": sum(not r["defined"] for r in rows) / n if n else None,
            "hits": sum(r["hit"] for r in rows), "undefined_n": sum(not r["defined"] for r in rows), "n": n}
     for k in SECONDARIES:
-        out[k] = mean(r[k] for r in rows)
+        out[k] = defined_mean(r[k] for r in rows)
     return out
 
 
@@ -231,7 +231,7 @@ def song_table(records, songs):
         for m in MODES:
             vals = [seed_values(records[(s, sd, m)]) for sd in paired]
             for k in vals[0]:
-                table[s][m][k] = mean(v[k] for v in vals)
+                table[s][m][k] = defined_mean(v[k] for v in vals)
     return table
 
 
@@ -315,7 +315,7 @@ def secondaries(table, songs, records):
     for k in metrics:
         d = []
         for s in songs:
-            vals = {m: mean(records[(s, sd, m)]["metrics"].get(k) for sd in table[s]["seeds"]) for m in MODES}
+            vals = {m: defined_mean(records[(s, sd, m)]["metrics"].get(k) for sd in table[s]["seeds"]) for m in MODES}
             if None not in vals.values():
                 d.append(vals["boundary-aware"] - vals["default"])
         if not d:
@@ -327,7 +327,7 @@ def secondaries(table, songs, records):
                      "test": "tost (paired Wilcoxon, margin 0.05)", "claim": "none"})
     family = {"members": [f"E17.secondary.{k}" for k in SECONDARIES], "rule": "Holm within the entry (M6), applied in "
               "R6-090; the multiplicity registry lists these under E17:exploratory (BH): divergence reported"}
-    info = {"pitch_jump_saturated_mean": mean(pj), "note": "saturated min(1, mean/12), for information only"}
+    info = {"pitch_jump_saturated_mean": defined_mean(pj), "note": "saturated min(1, mean/12), for information only"}
     return rows, family, info
 
 
