@@ -232,3 +232,11 @@ set_tests_properties(research.r6_e29 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e29_dry_run COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e29/test_e29.py"
          --dry ${_mg_r6x_bins})
 set_tests_properties(research.r6_e29_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e29_dry_run: OK" TIMEOUT 900)
+
+# MG-788 (R6-104): E31 album coherence (scripts/experiments/e31/analysis.py). research.r6_e31 runs the analysis on a
+# simulated studio CLI with planted albums (A better, tie, A worse, missing `auto album`, missing cross-track link
+# command, related-by-construction albums, diversity trade-off, exclusions), then the real E31 entry bounded to one
+# album brief and one seed with the slot binaries (skipped without midigenesis_ws). Offline only, never of record.
+add_test(NAME research.r6_e31 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e31/test_e31.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e31 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e31: OK" TIMEOUT 900)
