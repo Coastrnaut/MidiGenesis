@@ -33,4 +33,4 @@ Implement status (2026-12-05, branch feat/mg-736-874-theory-impl): B1 is fixed i
 src/theory/checkers_harmony.cpp) and proven by tests/r6/theory/cadence/realised-spans.json (3 fixtures, 15 variants
 with the shifts) in core.r6_theory_cadence_checker; M4 by classifier-table.json (29 rows, both modes); M3 by the
 passing-tone controls in ambiguous-spans.json (core.r6_theory_chord_labeller). The parts deferred to MG-874 (M5
-appoggiatura label content, m3a fixture naming) are carried in MG-874's scope.
+label content: the hn.cadence double listing; m1 fixture naming; m3a we-10c chord-map bass) are carried in MG-874's scope (theory-definitions-v2.md V2, V4, V3).
