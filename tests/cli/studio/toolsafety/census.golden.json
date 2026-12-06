@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 85,
+  "registry_tools": 86,
   "roles": 20,
   "song_tools": 9,
-  "tools": 94
+  "tools": 95
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -1791,7 +1791,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "c155fad4714b9263dc4db2d1ec790fe255c1c9525dd0ceff668be01e4c4c1b4d",
+   "description_sha256": "46ef56ae63aa16e3c0ad6c1e01ea3fee2d1f3726cdde6c8235a3a76f5929d0f3",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1981,6 +1981,30 @@
    "required_ok": true,
    "roles": [],
    "schema_sha256": "df57a44c5d2b3ed2ff8e9ed4f180060c1b1e7839a7fbc69695fd6881e47efe08",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "ec71c799cf0be682497c77bd21aa4015d41087eed49c7e95d418b3740efdad7d",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "plan.replay",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "0082761047a7001bb83ca8e641d0f0c6271bd1b871b4ba2cdeded5ba5a6faf97",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
