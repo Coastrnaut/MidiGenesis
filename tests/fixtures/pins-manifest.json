@@ -143,6 +143,11 @@
       "why": "RP-179 C12-R1: byte-exact copies of the recorded MG-286 real Claude run (plan, MIDI and system prompt hashes are recorded provenance) read by core.budget_estimate_vs_recorded; input data, not output pins"
     },
     {
+      "glob": "tests/r6/mgl/fuzz/report-sample.json",
+      "class": "input",
+      "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
+    },
+    {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
       "class": "input",
       "why": "project header contentSha256 of the fixture body (input file integrity)"
@@ -2358,6 +2363,12 @@
         "f4a8fcd0475411feb22e6ec737b770361c51d3b76cbf6095f917fde1b5247d5f"
       ],
       "why": "MG-713 (R6-141): deterministic brief paraphrases (source brief sha256 per file) and their manifest (sha256 of every file, the README and the set) checked byte for byte by governance.r6_paraphrase_set; frozen before the parser is read (E42), a change bumps the generator version"
+    },
+    {
+      "path": "tests/r6/mgl/fuzz/report-sample.json",
+      "class": "input",
+      "count": 187,
+      "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
     },
     {
       "path": "tests/r6/mgl_parity/SOURCES.md",

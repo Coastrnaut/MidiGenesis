@@ -47,7 +47,7 @@ struct MetricResult {
     std::string explanation;
 };
 struct MetricInfo { std::string id; MetricCategory category; std::string description; };
-const std::vector<MetricInfo>& metricCatalog();  // >= 30 named metrics
+const std::vector<MetricInfo>& metricCatalog();  // the 39 named baseline metrics; the metric registry (metricRegistry(), metric_registry.h) holds every registered metric
 std::vector<MetricResult> computeMetrics(const Composition& c);
 std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const std::string& id);
 

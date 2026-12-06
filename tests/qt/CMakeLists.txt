@@ -202,6 +202,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(gui.r6_connect_${_mg828_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-730 (R6-199) ux.r6_metric_tooltip: the Compare metrics view shows each metric's registry card text as the first
+    # tooltip line, its accessible description and, on keyboard row moves, the status line (offscreen, scripted MOCK).
+    mg_test_program(mg_studio_tests test_r6_metric_tooltip ${CMAKE_CURRENT_SOURCE_DIR}/r6/metric_cards/test_metric_tooltip.cpp)
+    target_link_libraries(test_r6_metric_tooltip PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+    set_target_properties(test_r6_metric_tooltip PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_r6_metric_tooltip)
+    add_test(NAME ux.r6_metric_tooltip COMMAND mg_studio_tests test_r6_metric_tooltip)
+    set_tests_properties(ux.r6_metric_tooltip PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-832 (R6-256, RP-178 F5-02): composer Cancel and close stop the provider request in flight within 2 s (scripted
     # slow provider, offscreen, no network). Named test gui.r6_composer_cancel_stops_request.
     mg_test_program(mg_studio_tests test_r6_composer_cancel_stops_request ${CMAKE_CURRENT_SOURCE_DIR}/r6/provider_cancel/test_composer_cancel_stops_request.cpp)

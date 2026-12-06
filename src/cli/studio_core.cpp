@@ -264,7 +264,7 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                     "replace"};  // MG-690: promote; MG-686: replace
+                                      "replace", "all"};  // MG-690: promote; MG-686: replace; MG-730: all
 
 struct Parsed {
     std::vector<std::string> words;
@@ -460,6 +460,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"branch", "revision", "out", "format"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
+            if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"references", "threshold"})  // MG-669: screen
