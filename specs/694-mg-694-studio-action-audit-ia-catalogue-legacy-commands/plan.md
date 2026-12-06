@@ -121,11 +121,11 @@ docs/lab/reference/cli/studio-action-audit.json, .md # generated
 ## Known issues
 
 - K1 (analyze, medium): the audit goes stale whenever a studio command, MCP tool, legacy command or IA item is added or
-  removed, so later features must add a map entry and regenerate ( names the item).
+  removed, so later features must add a map entry and regenerate (`governance.r6_studio_action_audit` names the item).
   Accepted: that is the point of FR-006 ("never dropped"); MCP prefixes keep most new tools mapped.
-- K2 (analyze, low): unlike most  checks this one needs the built  and 
+- K2 (analyze, low): unlike most `governance.*` checks this one needs the built `midigenesis` and `midigenesis_ws`
   (their help output is the source); registered only when those targets exist.
 - K3 (analyze, low): FR-009 (offline, read only) has no task of its own; it is a property of the check (files only,
-  no process start in ) and of the driver (local programs with  only).
+  no process start in `mg_repo_check`) and of the driver (local programs with `--help` only).
 - Coverage: FR-001..FR-008 map to T003-T010; SC-001..SC-004 to T005, T007, T004/T006/T008 and T011-T012. No
   constitution conflict.
