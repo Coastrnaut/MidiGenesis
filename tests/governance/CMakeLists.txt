@@ -434,6 +434,12 @@ add_test(NAME governance.r6_boundary_engine_heldout
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_boundary_engine_heldout"
                  -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/heldout_check.cmake")
 set_tests_properties(governance.r6_boundary_engine_heldout PROPERTIES TIMEOUT 120 LABELS governance)
+# MG-766 (R6-201): the boundary transition step names no held-out measure and includes no analysis or checkers header
+# (tier A), the engine path calls none (tier B); planted self-tests and an existence check (cmake -P; exit code decides).
+add_test(NAME governance.r6_boundary_transition_heldout
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_boundary_transition_heldout"
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/heldout_check.cmake")
+set_tests_properties(governance.r6_boundary_transition_heldout PROPERTIES TIMEOUT 120 LABELS governance)
 # MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen

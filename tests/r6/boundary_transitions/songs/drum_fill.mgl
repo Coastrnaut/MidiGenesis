@@ -1,0 +1,13 @@
+// MG-766 planted song: DRUMS tr_drum_fill in three sections (fill ramp before each boundary).
+// Written for MidiGenesis tests; original material.
+MGL 1
+COMPOSITION "Transition drum fill"
+KEY C_MAJOR
+TEMPO 110
+METER 4/4
+SECTION A 4 BARS { TYPE VERSE }
+SECTION B 4 BARS { TYPE CHORUS }
+SECTION C 4 BARS { TYPE OUTRO }
+HARMONY main { C | F | G | C }
+TRACK DRUMS { ENGINE tr_drum_fill; ROLE DRUMS }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }

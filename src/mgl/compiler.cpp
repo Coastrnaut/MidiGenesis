@@ -18,6 +18,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/transition_generation.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
@@ -454,7 +455,15 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             }
             // MG-760 (R6-200): the boundary-aware melody mode closes the lead's cell after the cadence step (whose
             // check above is unchanged); it reads only the position-in-form cue and the key, and draws no random numbers.
-            if (options.engineMode == gen::EngineMode::BoundaryAware && at.role == TrackRole::Lead)
+            // MG-766 (R6-201): in the same mode, a cell whose engine (the one that ran, so a fallback counts as itself) is in
+            // the registry's `transition` category gets the boundary transition step instead of the melody close.
+            const bool transitionCell = options.engineMode == gen::EngineMode::BoundaryAware && [&] {
+                auto info = reg.info(out1.origin);
+                return info.ok() && info.value().category == "transition";
+            }();
+            if (transitionCell)
+                gen::tr::applyBoundaryTransition(out1.notes, in.form, ctx, s0, s1, at.role, in.low, in.high);
+            else if (options.engineMode == gen::EngineMode::BoundaryAware && at.role == TrackRole::Lead)
                 gen::applyBoundaryClose(out1.notes, in.form, ctx, s1, in.low, in.high);
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's

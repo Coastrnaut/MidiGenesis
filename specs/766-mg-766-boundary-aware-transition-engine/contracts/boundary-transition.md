@@ -30,6 +30,12 @@ set; no `seam.` id.
 Wherever these are shown for the MG-766 arm they carry the label and are never cited as evidence. The frozen seam
 contract is not edited (FR-012).
 
+Exploratory use (owner decision 2026-12-06, "Add exploratory test"): MG-766 is the engine the E17 exploratory
+transition secondary measures, on the 24 variant plans in docs/lab/round6/e17-transition-variants/ (one transition
+track each; MG-785 runs it). There too `seam.closing_tonic`, `seam.closing_long_note` and `seam.density_step` stay
+by_construction for the MG-766 arm; only `seam.pitch_jump`, `seam.harmonic_continuity` and `seam.cadence_at_boundary`
+are measured, claim-free, with the `transition.*` rule counts as a manipulation check.
+
 ## Held-out measures (FR-009)
 The step and the engine path never call or include the seam metrics, the registry entry points, the cadence checkers
 and classifier, the key estimator or a `seam.` filter (plan Design 4); `governance.r6_boundary_transition_heldout`.

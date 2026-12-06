@@ -1,0 +1,15 @@
+// MG-766 planted song: LEAD tr_register_sweep in three sections whose first chords differ (arrival roots F, then G).
+// Written for MidiGenesis tests; original material.
+MGL 1
+COMPOSITION "Transition pickup lead"
+KEY C_MAJOR
+TEMPO 100
+METER 4/4
+SECTION A 4 BARS { TYPE VERSE; HARMONY one }
+SECTION B 4 BARS { TYPE CHORUS; HARMONY two }
+SECTION C 4 BARS { TYPE BRIDGE; HARMONY three }
+HARMONY one { C | Am | Dm | Em }
+HARMONY two { F | C | Dm | Am }
+HARMONY three { G | Em | F | C }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+TRACK LEAD { ENGINE tr_register_sweep; ROLE LEAD; REGISTER C4..C6 }
