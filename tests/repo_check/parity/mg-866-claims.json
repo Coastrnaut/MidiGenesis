@@ -1,7 +1,7 @@
 {
   "batch": "MG-866-claims",
   "mg": "MG-866",
-  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted problem lines (claims-docs: 'ERROR ' lines; style-band-sources: 'FAIL ' and 'SELF-TEST FAIL' lines; exit-2 cases as one '<input error>' line); planted cases are the Python self-test cases (claims-docs: its planters' override files; style-band-sources: its mutations written as the band file of a copied tree); full lines in build/parity/claims-parity.md",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted problem lines (claims-docs: 'ERROR ' lines; style-band-sources: 'FAIL ' and 'SELF-TEST FAIL' lines; exit-2 cases as one '<input error>' line); planted cases are the Python self-test cases (claims-docs: its planters' override files; style-band-sources: its mutations written as the band file of a copied tree); full lines in build/parity/claims-parity.md; the claims-docs 'current-tree' case aggregates its four '<mode>/current-tree' runs (all exit 0, no defect lines)",
   "checks": [
     {
       "check": "claims-docs",
@@ -16,6 +16,19 @@
         "tests/r6/claims_docs/claims_docs.cmake"
       ],
       "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
         {
           "case": "readme-status/current-tree",
           "old": {
