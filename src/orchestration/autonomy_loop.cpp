@@ -595,7 +595,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         if (committed.ok()) baseToken = committed.value().token.str();
         else if (committed.error().code != "ws.service.noop") return committed.error();
         // The workspace system actor, built from its kind: the threat-model scan (never allowlistable) reads every
-        // `system(` call spelling in src/orchestration as a possible shell launch, so the accessor is not called here.
+        // call of a function named system in src/orchestration as a possible shell launch, so the accessor is not called.
         auto cp = song_->checkpoint(branch, ws::CheckpointReason::Stage, std::nullopt, ws::Actor{ws::ActorKind::System, {}});
         if (!cp.ok()) return cp.error();
         LoopStep& s = addStep(iteration, "stage");
