@@ -145,7 +145,7 @@ class Session:
             if token == "{scratch}" and scratch is not None:
                 path = scratch
             if value.startswith(token):
-                return str(path) + value[len(token):]
+                return str(path).replace("\\", "/") + value[len(token):]
         return value
 
     def records(self):
@@ -199,6 +199,9 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
     """Start one child (argv list, no shell) and return (record, stdout bytes). Never retried."""
     cwd = Path(scratch or session.scratch)
     cwd.mkdir(parents=True, exist_ok=True)
+    # The child gets exactly the argv a replay would rebuild from the record (anchored, forward slashes).
+    recorded = [session.anchor(a, bin_dir) for a in argv]
+    argv = [session.expand(a, bin_dir, scratch) for a in recorded]
     flags = 0
     if os.name == "nt":
         flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
@@ -210,7 +213,7 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
         raise OpError("io", "op.io.no_binary", f"cannot start {Path(argv[0]).name}: {e.strerror}")
     except subprocess.TimeoutExpired as e:
         code, out, err = None, e.stdout or b"", e.stderr or b""
-    rec = {"kind": "child", "verb": verb, "template": template_id, "argv": [session.anchor(a, bin_dir) for a in argv],
+    rec = {"kind": "child", "verb": verb, "template": template_id, "argv": recorded,
            "cwd": session.anchor(str(cwd), bin_dir), "exit": code, "stdout_sha256": sha256(out), "stdout_bytes": len(out),
            "stderr_sha256": sha256(err), "stderr_bytes": len(err)}
     return rec, out
