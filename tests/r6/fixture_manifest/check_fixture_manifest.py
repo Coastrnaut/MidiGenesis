@@ -12,7 +12,8 @@ fixture-manifest.md):
   4. Every song carries the provenance lines and matches its brief's key, tempo, metre and sections.
   5. The planted-transform seed list equals its rule.
   6. The R6-245 seal file is referenced by its sha256 and set hash; no main fixture hash appears in the seal; no
-     path other than sealed.sha256 is under holdout/. Sealed files themselves are never opened.
+     path other than sealed.sha256 is under holdout/ (after the MG-776 unseal: the listed paths and unseal.json).
+     Sealed files themselves are never opened.
   7. Every Round 6 result JSON that records fixture_set_sha256 or fixture_manifest_sha256 matches the current
      manifest, or a deviations.md in its folder or the parent folder names the current hash.
   8. No imitation request ("in the style of", "sounds like", "cover of", "like the song", "a la") in briefs or songs;
@@ -44,6 +45,7 @@ RESULTS = REPO / "docs" / "lab" / "engineering" / "rounds" / "round6" / "results
 MANIFEST = "manifest.json"
 SCHEMA_FILE = "brief-targets.schema.json"
 SEAL_FILE = "holdout/sealed.sha256"
+UNSEAL_FILE = "holdout/unseal.json"  # MG-776 unseal record
 SEEDS_FILE = "main/planted-transform-seeds.json"
 MANIFEST_SCHEMA = "midigenesis.r6.fixture_manifest.v1"
 SEEDS_SCHEMA = "midigenesis.r6.planted_transform_seeds.v1"
@@ -342,8 +344,11 @@ def check(root: Path, results: Path):
     for p in listed_paths(root):
         if p.startswith("main/") and sha256((root / p).read_bytes()) in sealed_hashes:
             errors.append(f"holdout leak: {p} hashes to a sealed holdout file")
+    allowed = {SEAL_FILE}
+    if (root / UNSEAL_FILE).is_file():  # MG-776 (R6-235): after the unseal the listed files and the record belong here
+        allowed |= {"holdout/" + q for _, q in entries} | {UNSEAL_FILE}
     for p in sorted((root / "holdout").rglob("*")):
-        if p.is_file() and p.relative_to(root).as_posix() != SEAL_FILE:
+        if p.is_file() and p.relative_to(root).as_posix() not in allowed:
             errors.append(f"unexpected holdout path: {p.relative_to(root).as_posix()}")
 
     # 7. registered runs
@@ -494,6 +499,19 @@ def self_test() -> int:
                 refused += 1
             else:
                 failures.append(f"{name}: expected {expect!r}, got {errs[:3]}")
+        # MG-776: once the unseal record exists, the listed holdout paths are accepted (contents are not opened here)
+        root, results = fresh(tmp)
+        first = seal.parse_hash_file((root / SEAL_FILE).read_text(encoding="utf-8"))[0][0][1]
+        (root / "holdout" / first).parent.mkdir(parents=True, exist_ok=True)
+        (root / "holdout" / first).write_text("x", encoding="utf-8")
+        (root / UNSEAL_FILE).write_text("{}", encoding="utf-8")
+        errs, _ = check(root, results)
+        if any("unexpected holdout path" in e for e in errs):
+            failures.append(f"unsealed listed path: expected acceptance, got {errs[:3]}")
+        (root / "holdout" / "notes.txt").write_text("x", encoding="utf-8")
+        errs, _ = check(root, results)
+        if not any("unexpected holdout path: holdout/notes.txt" in e for e in errs):
+            failures.append(f"unsealed unlisted path: expected refusal, got {errs[:3]}")
         # a recorded mismatch with a deviation entry naming the current hash passes
         root, results = fresh(tmp)
         record(root, results, True)
