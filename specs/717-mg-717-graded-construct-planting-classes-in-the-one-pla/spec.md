@@ -49,8 +49,8 @@ main-set songs and checks reproducibility, level 0 identity and the manifest.
 ### User Story 2 - Labels equal directly counted quantities (Priority: P1)
 
 For each planted song, an independent count on the output (compared with the input) of the construct's planted unit
-equals the number in the label: e.g. at level 2 (40%) of repetition, the number of bars that now repeat their preceding
-bar equals 40% of the eligible bars, rounded half up, and equals the label.
+equals the number in the label: e.g. at level 2 (40%) of repetition, the number of bars changed into a copy of their preceding
+(input) bar equals 40% of the eligible bars, rounded half up, and equals the label.
 
 **Why this priority**: a label that does not match the notes would make every validity statistic wrong.
 
@@ -107,7 +107,10 @@ hash record and checks the generator sources' includes.
   their notes), `register_separation` (bass notes moved into the top voice's octave), `dynamics` (pitched-note velocities
   flattened to the song's mean velocity) and `density` (top-voice notes split in two).
 - **FR-002**: Each class MUST have 6 levels (0..5). Fraction classes plant `round_half_up(L/5 x eligible)` units;
-  `motif_recurrence` plants `min(L, eligible)` occurrences. Level 0 plants nothing and returns the input unchanged.
+  `motif_recurrence` plants `min(L, eligible)` occurrences. Level 0 plants nothing and returns the input unchanged. A unit is eligible only if its edit changes the song
+  (e.g. a bar already equal to its preceding bar is not eligible for repetition), so the directly counted changed
+  units equal the label; pitch order, whose shuffle may leave a note's pitch in place, labels selected and changed
+  notes separately.
 - **FR-003**: A planting MUST be a pure function of (song, construct, level, seed): no clock, no global random state,
   integer arithmetic and the portable seeded random stream only.
 - **FR-004**: Each planting MUST return a label in the one MG-675 label schema `midigenesis.r6.planted_labels.v1`,
