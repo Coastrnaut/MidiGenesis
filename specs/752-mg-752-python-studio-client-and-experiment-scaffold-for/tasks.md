@@ -38,7 +38,7 @@ main (`git log main --oneline --grep MG-740` shows its merge with implement done
 
 - [X] T014 [P] .claude/skills/r6-new-experiment/SKILL.md and docs/lab/engineering/rounds/round6/operator/studio-client.md
 - [X] T015 [P] honesty-reasons.json entries for new PASS_REGULAR_EXPRESSION drivers; scripts/experiments/README.md row; pins-manifest class for new planted fixtures (cmake -DCLASS=pins -P cmake/goldens_update.cmake; implement: the planted files and drivers hold no 64-hex literal, so nothing is pinned)
-- [ ] T016 Run the SC-006 anchored ctest line and fix failures
+- [X] T016 Run the SC-006 anchored ctest line and fix failures
 
 ## Dependencies
 

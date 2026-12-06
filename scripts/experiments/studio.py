@@ -1740,7 +1740,6 @@ def main(argv):
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "result.json").write_text(json.dumps({{"rows": rows}}, indent=2, sort_keys=True) + "\\n",
                                                   encoding="utf-8")
-    return 0
 
 
 if __name__ == "__main__":

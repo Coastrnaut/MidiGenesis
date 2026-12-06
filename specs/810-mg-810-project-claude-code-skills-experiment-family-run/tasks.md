@@ -38,7 +38,7 @@ entry); checks are `cmake -P` drivers under tests/r6/operator/skills/.
 
 - [X] T017 docs/lab/engineering/rounds/round6/operator/operator-contract.md: the three skills marked `exists` (docs.r6_operator_guide_commands)
 - [X] T018 tests/r6/end_user_paths/honesty-reasons.json: skills_lint.cmake, skills_commands.cmake, skills_cover.cmake in the cmake-scripts entry
-- [ ] T019 Run `ctest -R "^governance\.r6_operator_skills_(lint|commands|cover)$"` and the governance/docs subset; divergence note: MG-786 is a pre-build (registry read at check time)
+- [X] T019 Run `ctest -R "^governance\.r6_operator_skills_(lint|commands|cover)$"` and the governance/docs subset; divergence note: MG-786 is a pre-build (registry read at check time)
 
 ## Dependencies
 
