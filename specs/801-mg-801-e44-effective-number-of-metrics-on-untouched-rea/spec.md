@@ -14,6 +14,23 @@ Spearman matrix, Jacobi eigenvalues, participation ratio, average-linkage cluste
 (MG-721) are in this branch. Question (E44): how many distinct dimensions do the registered metrics measure on
 untouched realisations?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-149 Spec Kit prompt (Q1-Q5); nothing asked.
+
+- Q: Is the matrix framed as multitrait-multimethod? -> A: No (lead decision D4: construct labels are self-declared);
+  the analysis reports the plain Spearman matrix, its eigenvalues and clusters only (FR-002, FR-005).
+- Q: Why does the entry name 480 realisations? -> A: 24 songs x 5 seeds x 4 engine families; the studio CLI has no
+  engine-family control, so 120 realisations are run, still in 24 song clusters (Assumptions mismatch 1).
+- Q: How does this relate to E09? -> A: Cluster stability across seeds is a secondary cross-referenced to E09 and never
+  replaces it (FR-005).
+- Q: What happens to metrics unknown on many realisations? -> A: A metric unknown on more than 20% of realisations is
+  excluded and listed with its unknown share, never imputed (FR-002, US1-4).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; LLM evidence only from recorded plans labelled with provider, model and date (FR-006, SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Effective number with a song-cluster interval (Priority: P1)
