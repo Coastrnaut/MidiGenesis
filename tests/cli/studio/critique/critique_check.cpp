@@ -56,7 +56,7 @@ mg::Composition seed(int variant = 0) {
     mg::Track mel;
     mel.id = c.allocateId();
     mel.name = "Melody";
-    mel.role = mg::TrackRole::Melody;
+    mel.role = mg::TrackRole::Lead;
     mg::Track bass;
     bass.id = c.allocateId();
     bass.name = "Bass";
