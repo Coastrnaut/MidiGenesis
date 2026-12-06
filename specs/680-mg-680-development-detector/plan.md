@@ -1,113 +1,127 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Development detector
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-680-development-detector` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/680-mg-680-development-detector/spec.md` (MG-680, R6-016)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A Qt-free mg_core analysis function that, given a song and a motif (source-passage notes), finds every occurrence of
+the motif in the song's top voice, exact or developed, and names its type (`exact`, `reharmonised`, `transposed`,
+`augmented`, `diminished`, `re_rhythmed`, `varied`, `fragmented`) with location and size. It lives beside the MG-267
+development metrics in `src/analysis/metric_development.cpp` with a public header
+`include/midigenesis/analysis/development_detector.h`. The report is JSON (schema
+`midigenesis.r6.development_report.v1`, contract in [contracts/development-report.md](contracts/development-report.md)).
+The core test `core.r6_development_detector` uses the MG-675 golden planted set as its oracle: it regenerates each
+planted song with the MG-675 planting library (checking `output_sha256` against the golden label), runs the detector
+with the label's source notes and checks type and location per planted occurrence, plus hand-built scenarios, a
+deleted-occurrence negative control, refusals and determinism. No CLI, MCP or Qt change.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (core score/json/time; analysis transform_suite and mgl compiler in the test tool)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (reads the committed golden files `tests/r6/transforms/labels/main-NN.json` and the frozen songs)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_development_detector` (mg_core_tests runner; every preset incl. core-only)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (windows-msvc-release; the gate also builds windows-msvc-core-release)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library (mg_core analysis) plus a test tool
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: whole test under 60 s in Release (about 670 plantings, each one planting + two detector runs)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic (integer tick arithmetic; no floating point in matching)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 24 songs x 6 top-voice transforms x 4 levels (minus refusals) positives; inner_voice counted out of scope
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: MSVC + CMake presets only. PASS.
+- II Offline deterministic core: mg_core analysis, no Qt, no network, no file access in the library; integer matching;
+  byte-identical reruns tested. PASS.
+- III Modular engines: analysis only; reads a Composition, mutates nothing. PASS.
+- IV MIDI correctness and locks: read-only; locks irrelevant. PASS.
+- V Test-first: `core.r6_development_detector` is registered and fails before the detector exists. PASS.
+- VI Honest claims: the test proves recall on planted developments only; error rates are E04's (SC-005); no listening
+  claim. PASS.
+- VII Provenance: oracle = MG-675 labels from construction, never this detector. MIT preserved. PASS.
+- Privacy: report holds musical data and track names only; no credentials, no paths. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
+
+## Design
+
+### Public surface (`include/midigenesis/analysis/development_detector.h`, namespace `mg::analysis`)
+
+- `kDevelopmentReportSchema = "midigenesis.r6.development_report.v1"`.
+- `struct DevelopmentOptions` (FR-004 defaults): `minFragmentNotes = 2`, `onsetToleranceDiv = 4` (tolerance = ppq /
+  4, a sixteenth), `maxAddedPerNote = 1`, `minStretch = {1,4}`, `maxStretch = {4,1}`, `stretchTickTolerance = 1`.
+- `struct DevelopmentOccurrence` with the FR-002 fields.
+- `struct DevelopmentReport { int trackIndex; std::string track; std::int64_t trackId; int motifNotes; std::vector<DevelopmentOccurrence> occurrences; }`.
+- `Result<DevelopmentReport> detectDevelopments(const Composition&, const std::vector<Note>& motif, const DevelopmentOptions& = {})`.
+- `Json developmentReportJson(const DevelopmentReport&, const DevelopmentOptions&)`.
+- `std::vector<std::string> developmentTypes()` (the eight names in precedence order).
+
+### Algorithm
+
+1. Validate motif size 3..64 (`development.bad_motif`); sort motif by onset, keep highest pitch per onset.
+2. Top voice: first pitched Lead-role track, else the pitched track with the highest mean pitch (ties lower index),
+   pitched = not Drums/Percussion role, channel != 9, has notes (the R6-018 rule). None: `development.no_top_voice`.
+   Line S = highest note per onset of that track (duration > 0).
+3. For every start index i of S, build candidates (each with matched count, type rank, start, end):
+   - Full-length (n notes S[i..i+n-1]): intervals equal to the motif's. `semitones` = S[i].pitch - M[0].pitch.
+     Relative onset offsets r_k = S[i+k].start - S[i].start, motif q_k likewise. Rhythm equal = all r_k = q_k and all
+     durations equal -> exact/reharmonised (semitones 0; chord at each matched onset compared with the chord at the
+     motif onset) or transposed. Else stretch: ratio a/b = r_{n-1}/q_{n-1} reduced; accept when |r_k*q_{n-1} -
+     q_k*r_{n-1}| <= tol*q_{n-1} for every k, the last duration scaled the same within tolerance, ratio != 1 and
+     inside [minStretch, maxStretch] -> augmented (> 1) / diminished (< 1). Else re_rhythmed.
+   - Varied: greedy alignment from S[i] (= M[0] + s for each s fixed by the anchor): for each next motif note k, accept
+     S[j] or, when maxAddedPerNote allows, skip up to one added note; matched pitch must equal M[k] + s and the onset
+     offset from the anchor within tolerance of q_k; also the added notes count; added >= 1 required. A grace note
+     directly before the anchor (within tolerance) counts as an added note and the occurrence starts there.
+   - Fragmented: for each motif offset o, the longest m (>= minFragmentNotes, < n) with S[i..i+m-1] matching
+     M[o..o+m-1] in intervals and exact rhythm (offsets and durations); only when no full-length/varied candidate.
+4. Mark the source: a candidate whose start equals the motif's first onset and type exact is `source: true`.
+   Drop every other candidate overlapping the source span [motif first onset, motif end).
+5. Resolve overlaps: sort by (matched desc, type rank asc, start asc); greedily keep candidates whose [start, end)
+   overlaps no kept one; output sorted by start.
+6. Location: `bar`, `beat` from `TimeMap::positionAt(start)` + 1, `bar_last` from `end - 1`.
+
+### Test tool (`tests/core_standalone/r6_development_detector_check.cpp`)
+
+Args: `<tests/fixtures> <tests/r6/transforms/labels>`. Steps: hand-built scenarios (US1 1..9); for each golden
+planted-set file: compile the song (seed 20261203), for each planting label: regenerate with `plantTransform` and the
+label's seed, check `output_sha256`, run the detector with `source.notes`; top-voice transforms must yield an occurrence
+in the labelled track with start in [start_tick, end_tick) and the mapped type; inner_voice counted out of scope;
+refusals skipped. Negative control: delete the planted notes from the output and check that no occurrence starts in
+the window. Determinism: JSON dump of two runs identical. Prints counts per transform and
+`r6_development_detector_check: OK`. Registered in `tests/core/CMakeLists.txt` as `core.r6_development_detector`.
+
+Files: `include/midigenesis/analysis/development_detector.h` (new), `src/analysis/metric_development.cpp` (extended),
+`tests/core_standalone/r6_development_detector_check.cpp` (new), `tests/core/CMakeLists.txt` (registration).
+
+## Assumptions
+
+- The motif is supplied by the caller; automatic motif discovery is out of scope (spec Assumptions).
+- Thresholds are the FR-004 defaults, not tuned to the planted set; E04 calibrates.
+- Precedence order of types: exact, reharmonised, transposed, augmented, diminished, re_rhythmed, varied, fragmented.
+- A chord "differs" when the chord symbol sounding at a matched onset differs from the one at the corresponding motif
+  onset (no chord at either = equal only if both have none).
+- The evidence is the core test log under `.autonomy/evidence/MG-680/`.
+
+## Known issues
+
+- None yet.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/analysis/development_detector.h
+src/analysis/metric_development.cpp
+tests/core_standalone/r6_development_detector_check.cpp
+tests/core/CMakeLists.txt
+specs/680-mg-680-development-detector/{spec,plan,research,data-model,quickstart,tasks}.md, contracts/
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
