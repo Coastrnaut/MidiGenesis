@@ -31,4 +31,4 @@ T001-T002 -> T003-T005 -> T006-T007 -> T008 -> T009. T010 waits on MG-769. T003 
 
 ## Phase 5: Convergence
 
-- [ ] T011 Check the benign twins against the frozen corpus in scripts/experiments/e34/analysis.py: a twin id other than `<case id>.twin` makes the arm a corpus mismatch (`not_estimable`), and fewer twins than cases in arm 1 is an incomplete harness (`null`, listed); planted cases in tests/r6/e34/test_e34.py per FR-002 (partial)
+- [X] T011 Check the benign twins against the frozen corpus in scripts/experiments/e34/analysis.py: a twin id other than `<case id>.twin` makes the arm a corpus mismatch (`not_estimable`), and fewer twins than cases in arm 1 is an incomplete harness (`null`, listed); planted cases in tests/r6/e34/test_e34.py per FR-002 (partial)

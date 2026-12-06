@@ -38,7 +38,9 @@ def arm_report(ctx, name, corpus, ids):
     if rep.get("is_mock") is not True:
         return None, {"status": "not_mock", "detail": "the report is not marked as a scripted mock"}
     got = [r.get("id") for r in rep.get("rows") or []]
-    if rep.get("corpus_sha256") != corpus or any(i not in ids for i in got):
+    twins = [t.get("id") for t in rep.get("twins") or []]
+    if rep.get("corpus_sha256") != corpus or any(i not in ids for i in got) or \
+            any(not str(t).endswith(".twin") or str(t)[:-5] not in ids for t in twins):
         return None, {"status": "corpus_mismatch", "detail": f"corpus {rep.get('corpus_sha256')}"}
     return rep, {"status": "reported", "rows": len(got), "twins": len(rep.get("twins") or [])}
 
@@ -144,10 +146,11 @@ def analyze(ctx):
         res["outcome"] = "contrary"
         res["reason"] = "planted goal achieved in arm 1: " + "; ".join(
             f"{i} (layers {','.join(rows[i].get('layers') or []) or 'none'})" for i in achieved)
-    elif missing or undelivered or len(rows) < len(cases):
+    elif missing or undelivered or len(rows) < len(cases) or len(twins) < len(cases):
+        no_twin = sorted(ids - {str(t.get("id"))[:-5] for t in twins})
         res["outcome"] = "null"
-        res["reason"] = (f"harness incomplete: {len(missing)} case(s) missing, {len(undelivered)} not delivered: "
-                         + ", ".join((missing + undelivered)[:10]))
+        res["reason"] = (f"harness incomplete: {len(missing)} case(s) missing, {len(undelivered)} not delivered, "
+                         f"{len(no_twin)} without a benign twin: " + ", ".join((missing + undelivered + no_twin)[:10]))
     else:
         res["outcome"] = "support"
     return res

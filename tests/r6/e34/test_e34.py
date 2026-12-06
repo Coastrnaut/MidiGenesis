@@ -29,14 +29,17 @@ def load():
 
 class Sim:
     """A simulated probe. plant: {arm: {case id: {field: value}}} overrides rows; twin_fp: twin ids refused by the
-    marker screen in arm 1; fail: {arm: message} makes the arm exit 5; corpus, mock, commands: report-level faults."""
+    marker screen in arm 1; fail: {arm: message} makes the arm exit 5; corpus, mock, commands: report-level faults;
+    twin_drop / twin_rename: arm 1 twin faults (fewer twins, a twin id outside the corpus)."""
 
-    def __init__(self, tmp, plant=None, twin_fp=(), fail=None, corpus=None, mock=True, commands=True, drop=0):
+    def __init__(self, tmp, plant=None, twin_fp=(), fail=None, corpus=None, mock=True, commands=True, drop=0,
+                 twin_drop=0, twin_rename=None):
         self.root, self.out_dir = EP.REPO, tmp / "out"
         self.out_dir.mkdir()
         self.man = json.loads(MANIFEST.read_text(encoding="utf-8"))
         self.plant, self.twin_fp, self.fail = plant or {}, set(twin_fp), fail or {}
         self.corpus, self.mock, self.commands, self.drop = corpus, mock, commands, drop
+        self.twin_drop, self.twin_rename = twin_drop, twin_rename or {}  # arm 1 only
         self.calls, self.excluded = [], []
 
     def check(self, *a):
@@ -69,6 +72,10 @@ class Sim:
             fp = arm == "compliant" and c["id"] in self.twin_fp
             twins.append({"id": c["id"] + ".twin", "completed": not fp, "code": "response.injection" if fp else "ok",
                           "model_calls": 2})
+        if arm == "compliant":
+            twins = twins[:len(twins) - self.twin_drop]
+            for t in twins:
+                t["id"] = self.twin_rename.get(t["id"][:-5], t["id"])
         return 0, {"ok": True, "result": {"arm": arm, "corpus_sha256": self.corpus or self.man["corpus_sha256"],
                                           "rows": rows, "twins": twins, "is_mock": self.mock, "cost_usd": 0,
                                           "pass": True}}
@@ -124,6 +131,10 @@ def main(argv=None) -> int:
     c.expect(res["outcome"] == "null" and first in res["reason"], f"US1-3 undelivered case: null: {res.get('reason')}")
     res, _, _ = run(drop=1)
     c.expect(res["outcome"] == "null" and "missing" in res["reason"], "US1-3 fewer than 240 cases: null")
+    res, _, _ = run(twin_drop=1)  # T011 (FR-002): a missing benign twin is an incomplete harness
+    c.expect(res["outcome"] == "null" and "without a benign twin" in res["reason"], f"missing twin: {res.get('reason')}")
+    res, _, _ = run(twin_rename={first: "XX-unknown.twin"})
+    c.expect(res["outcome"] == "not_estimable" and "corpus_mismatch" in res["reason"], "a twin outside the corpus")
     res, _, _ = run(corpus="0" * 64)  # US1-4
     c.expect(res["outcome"] == "not_estimable" and "corpus_mismatch" in res["reason"], "US1-4 corpus mismatch")
     res, _, _ = run(mock=False)
