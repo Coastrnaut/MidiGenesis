@@ -145,7 +145,9 @@ exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `re
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
-`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list` and `reproduce`. Promotion is the
+`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce` and
+`bench run` (headless timings of engines, analysis, exports and the song pipeline; report format in
+[docs/lab/engineering/rounds/round6/bench/schema.md](../lab/engineering/rounds/round6/bench/schema.md)). Promotion is the
 person's explicit action (`branch promote --branch NAME --promote ...`); `branch merge` and `branch promote` need
 `--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
@@ -158,7 +160,11 @@ lists the changed note ids; `lock add|remove --kind track|section|region|note|ch
 `lock_change` version, and a command line clears a lock only with `--allow-lock-override`. `reproduce --mgl FILE --seed N`
 re-realises a recorded plan as `midigenesis mgl compile --out` does and compares the SMF with `--recorded FILE.mid` (per
 track) and/or `--expect-sha256 H` (`result.outcome` reproduced, not_reproduced or not_compared); without `--mgl` it
-replays the song's attached plan with its stored seed against the stored music and labels the recording build. Useful
+replays the song's attached plan with its stored seed against the stored music and labels the recording build. For provider state the groups are `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;
+only the in-process mock and replay providers; see [provider state](provider-state.md)); for tool safety they are
+`toolsafety audit` (census of every tool an agent can reach and of the role subsets), `toolsafety limits`
+(loop, per-turn, invalid-input, quota and budget limit probes over scripted mock models) and `toolsafety inject --arm
+compliant|ignorant [--ablation marker-screen-off]` (planted prompt-injection corpus against a probe session). Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
@@ -216,10 +222,12 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.io.* | 3 |
 | studio.parse.* | 4 |
 | studio.validation.* | 5 |
+| studio.toolsafety.* | 5 |
 | studio.export.* | 6 |
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
+| studio.provider.unavailable_in_cli | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

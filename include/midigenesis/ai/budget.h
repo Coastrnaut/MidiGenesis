@@ -17,6 +17,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 
 namespace mg::ai {
@@ -172,6 +173,16 @@ struct BudgetTotals {
     std::string currency;
 };
 
+// MG-678 (R6-045): cap hits per call class. The call class is the request's MG-833 role label (kUnlabelledCallClass
+// when empty). One hit is counted per crossed dimension of an attempt (pace waits are not cap hits); refused or
+// approved by the over-cap approver. Labels and counts only.
+inline constexpr const char* kUnlabelledCallClass = "unlabelled";
+struct CapHitCount {
+    int hits = 0;
+    int refused = 0;
+    int approved = 0;
+};
+
 class BudgetLedger {
 public:
     const BudgetTotals& totals() const { return totals_; }
@@ -179,11 +190,44 @@ public:
     std::string summary() const;  // counts and codes only; never prompt text or secrets
     void record(AttemptRecord a);
     std::map<std::string, AccountUsage> perAccount() const;
+    // MG-678: cap-hit counters, call class -> dimension name -> counts.
+    void recordCapHit(const std::string& callClass, BudgetDimension d, bool approved);
+    const std::map<std::string, std::map<std::string, CapHitCount>>& capHits() const { return capHits_; }
+    Json capHitsJson() const;  // {"<class>": {"<dimension>": {"approved", "hits", "refused"}}}, sorted keys
 
 private:
     BudgetTotals totals_;
     std::vector<AttemptRecord> attempts_;
+    std::map<std::string, std::map<std::string, CapHitCount>> capHits_;
 };
+
+// ---------------- MG-678: multi-call plan precheck against the role's share ----------------
+// Before a role starts a plan of several calls, the plan's worst case (one request per call, the input estimate, the
+// maximum output, their sum and the preflight cost) is compared per limited dimension with the role's share of what
+// remains: ceil((limit - used) / roles) for the count dimensions, (limit - used) / roles for cost. Duration and pace
+// are not prechecked (no worst case before the plan runs). Nothing is sent.
+inline constexpr const char* kPlanOverShareCode = "budget.plan_over_share";
+inline constexpr const char* kPlanInvalidCode = "budget.plan_invalid";
+struct PlanShareLine {
+    BudgetDimension dimension = BudgetDimension::Requests;
+    double limit = 0;
+    double used = 0;
+    double remaining = 0;
+    double share = 0;
+    double plan = 0;
+    bool over = false;
+};
+struct PlanPrecheck {
+    int roles = 0;
+    int calls = 0;
+    std::vector<PlanShareLine> lines;  // limited dimensions only, in order requests, input, output, total, cost
+    bool admitted() const;
+    std::string message() const;  // "" when admitted; else "plan over the role's share: requests (share 5, plan 6); nothing was sent"
+    Json toJson() const;
+};
+Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& plan, int rolesSharing, const BudgetLimits& limits,
+                                        const BudgetTotals& used, const PriceTable& prices, const std::string& model);
+Status planPrecheckGate(const PlanPrecheck& p);  // kPlanOverShareCode naming every dimension over the share
 
 // ---------------- the decorator ----------------
 class BudgetedProvider : public ModelProvider {
@@ -212,6 +256,8 @@ public:
     // RP-179 C12-R1: see UnpricedAdmission (refusal code kPriceMissingCode).
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
+    // MG-678: precheck a multi-call plan against this session's limits, ledger totals, prices and default model.
+    Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const;
 
 private:
     UnpricedAdmission unpriced_;

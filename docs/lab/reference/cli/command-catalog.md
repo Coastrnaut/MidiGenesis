@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 30
+Catalog version: mg.studio.catalog/1 minor 28
 
-Commands: 30. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 28. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -912,6 +912,205 @@ Output schema (`result`):
     "chord_fit",
     "inputs",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio bench run
+
+headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `ok`, `stage_failed`
+
+Examples:
+
+- `studio bench run --out {song} --json` -> exit 7: an output file that already exists is refused (studio.output.exists) before anything is timed
+- `studio bench run --out {outdir}/missing-folder/report.json --json` -> exit 3: an output folder that does not exist is refused (studio.io.output) before anything is timed
+- `studio bench run smoke --json` -> exit 2: positional words are refused (studio.usage.params); the grid, warm-ups, iterations and merge files go in --params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "grid": {
+      "description": "smoke: bars 8,16 x tracks 1,2; full: bars 8..512 x tracks 1..16",
+      "enum": [
+        "smoke",
+        "full"
+      ],
+      "type": "string"
+    },
+    "iterations": {
+      "description": "measured runs per timing (default 10; never one)",
+      "maximum": 100,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "merge": {
+      "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 9,
+      "minItems": 1,
+      "type": "array"
+    },
+    "out": {
+      "description": "write the report (JSON) to this file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing output file",
+      "type": "boolean"
+    },
+    "warmup": {
+      "description": "untimed runs before the measured ones (default 2)",
+      "maximum": 10,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "bars": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "build": {
+      "description": "compiler, build_type, preset, fp_mode, engine_version, source_commit",
+      "type": "object"
+    },
+    "cells": {
+      "items": {
+        "description": "bars, tracks, notes, stages {name: timing}",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "comparable": {
+      "type": "boolean"
+    },
+    "engines": {
+      "items": {
+        "description": "id plus a timing",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "failed_stages": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "grid": {
+      "enum": [
+        "smoke",
+        "full"
+      ],
+      "type": "string"
+    },
+    "host": {
+      "description": "cpu, logical_processors, ram_bytes, os (no user or machine name)",
+      "type": "object"
+    },
+    "invocation": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "invocations": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "iterations": {
+      "type": "integer"
+    },
+    "load": {
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "stage_failed"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "description": "format, bytes, sha256, written (with --out)",
+      "type": "object"
+    },
+    "peak_working_set_bytes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.bench.v1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "summary": {
+      "description": "invocation-level medians (with merge)",
+      "type": "object"
+    },
+    "tracks": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "warmup": {
+      "type": "integer"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "grid",
+    "bars",
+    "tracks",
+    "warmup",
+    "iterations",
+    "seed",
+    "build",
+    "host",
+    "comparable",
+    "load",
+    "cells",
+    "engines",
+    "peak_working_set_bytes",
+    "invocation",
+    "invocations",
+    "outcome",
+    "failed_stages",
+    "warnings"
   ],
   "type": "object"
 }
@@ -3843,393 +4042,6 @@ Output schema (`result`):
     "expected",
     "outcome",
     "mismatches"
-  ],
-  "type": "object"
-}
-```
-
-## studio validity metamorphic
-
-metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
-- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
-
-Examples:
-
-- `studio validity metamorphic --component canary --out {outdir} --json` -> exit 0: harness self-check: the planted bug is found (outcome violations) and its counterexample written
-- `studio validity metamorphic --metrics harmony.scale_alignment --relation transpose --cases 20 --json` -> exit 0: one registered metric under transposition, 20 generated cases
-- `studio validity metamorphic --relation rotate --json` -> exit 2: an unknown relation is refused with studio.usage.relation
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "args": {
-      "description": "no positional words",
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 0,
-      "type": "array"
-    },
-    "branch": {
-      "description": "branch whose head is read, default main",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "cases": {
-      "description": "generated cases per metric and relation, 1..10000, default 100",
-      "maxLength": 6,
-      "minLength": 1,
-      "type": "string"
-    },
-    "component": {
-      "description": "metric (registered metrics, default) or canary (the harness self-check)",
-      "enum": [
-        "metric",
-        "canary"
-      ],
-      "type": "string"
-    },
-    "metrics": {
-      "description": "comma-separated metric ids or all (default all non-audio metrics)",
-      "maxLength": 65536,
-      "minLength": 1,
-      "type": "string"
-    },
-    "out": {
-      "description": "existing folder for counterexample files",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    },
-    "overwrite": {
-      "description": "replace existing counterexample files",
-      "type": "boolean"
-    },
-    "relation": {
-      "description": "comma-separated relation keys or all (default all; canary: transpose)",
-      "maxLength": 1024,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "manifest": {
-      "required": [
-        "schema",
-        "command",
-        "build",
-        "preset",
-        "binary_sha256",
-        "seed",
-        "relation_declarations_sha256",
-        "metric_registry_size"
-      ],
-      "type": "object"
-    },
-    "outcome": {
-      "enum": [
-        "pass",
-        "violations",
-        "incomplete"
-      ],
-      "type": "string"
-    },
-    "runs": {
-      "items": {
-        "required": [
-          "schema",
-          "metric",
-          "relation",
-          "cases",
-          "violations",
-          "counterexample_files"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "midigenesis.r6.validity_metamorphic.v1"
-      ],
-      "type": "string"
-    },
-    "skipped": {
-      "items": {
-        "required": [
-          "metric",
-          "relation",
-          "reason"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "totals": {
-      "type": "object"
-    }
-  },
-  "required": [
-    "schema",
-    "component",
-    "outcome",
-    "seed",
-    "cases",
-    "metrics",
-    "relations",
-    "runs",
-    "skipped",
-    "totals",
-    "manifest"
-  ],
-  "type": "object"
-}
-```
-
-## studio validity levels
-
-construct planting levels 0..5 of the song with metric values per piece and per song
-
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
-- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
-
-Examples:
-
-- `studio validity levels --input {song} --construct repetition --json` -> exit 0: the six repetition levels of the song with every non-audio metric value per piece
-- `studio validity levels --input {song} --levels 6 --json` -> exit 2: a level outside 0..5 is refused with studio.usage.level
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "args": {
-      "description": "no positional words",
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 0,
-      "type": "array"
-    },
-    "branch": {
-      "description": "branch whose head is read, default main",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "construct": {
-      "description": "comma-separated construct names or all (default all)",
-      "maxLength": 1024,
-      "minLength": 1,
-      "type": "string"
-    },
-    "levels": {
-      "description": "comma-separated levels 0..5 (default all)",
-      "maxLength": 64,
-      "minLength": 1,
-      "type": "string"
-    },
-    "metrics": {
-      "description": "comma-separated metric ids or all (default all non-audio metrics)",
-      "maxLength": 65536,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "manifest": {
-      "required": [
-        "schema",
-        "command",
-        "build",
-        "preset",
-        "binary_sha256",
-        "seed",
-        "relation_declarations_sha256",
-        "metric_registry_size"
-      ],
-      "type": "object"
-    },
-    "outcome": {
-      "enum": [
-        "pass",
-        "violations",
-        "incomplete"
-      ],
-      "type": "string"
-    },
-    "pieces": {
-      "items": {
-        "required": [
-          "construct",
-          "level",
-          "status",
-          "label",
-          "piece_sha256",
-          "values"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "midigenesis.r6.validity_levels.v1"
-      ],
-      "type": "string"
-    },
-    "song": {
-      "type": "object"
-    }
-  },
-  "required": [
-    "schema",
-    "outcome",
-    "seed",
-    "song_id",
-    "input_sha256",
-    "columns",
-    "levels",
-    "pieces",
-    "song",
-    "skipped",
-    "manifest"
-  ],
-  "type": "object"
-}
-```
-
-## studio validity matrix
-
-registered metric values of the song head (per piece and per song)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
-- Outcomes (`result.outcome`): `pass`, `incomplete`
-
-Examples:
-
-- `studio validity matrix --input {song} --json` -> exit 0: every non-audio registered metric value of the song head
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "args": {
-      "description": "no positional words",
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 0,
-      "type": "array"
-    },
-    "branch": {
-      "description": "branch whose head is read, default main",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "metrics": {
-      "description": "comma-separated metric ids or all (default all non-audio metrics)",
-      "maxLength": 65536,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "manifest": {
-      "required": [
-        "schema",
-        "command",
-        "build",
-        "preset",
-        "binary_sha256",
-        "seed",
-        "relation_declarations_sha256",
-        "metric_registry_size"
-      ],
-      "type": "object"
-    },
-    "outcome": {
-      "enum": [
-        "pass",
-        "incomplete"
-      ],
-      "type": "string"
-    },
-    "pieces": {
-      "items": {
-        "required": [
-          "piece",
-          "piece_sha256",
-          "values"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "midigenesis.r6.validity_matrix.v1"
-      ],
-      "type": "string"
-    },
-    "song": {
-      "type": "object"
-    },
-    "unknown": {
-      "minimum": 0,
-      "type": "integer"
-    }
-  },
-  "required": [
-    "schema",
-    "outcome",
-    "song_id",
-    "columns",
-    "pieces",
-    "song",
-    "unknown",
-    "skipped",
-    "manifest"
   ],
   "type": "object"
 }

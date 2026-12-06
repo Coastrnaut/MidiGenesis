@@ -1,0 +1,918 @@
+{
+ "compile_seed": 20261203,
+ "schema": "mg.theory.voice_metrics_baseline/1",
+ "songs": {
+  "main-01": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "0.79937304075235105",
+    "reason": "",
+    "value": "0.066614420062695925"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.098039215686274508",
+    "reason": "",
+    "value": "0.098039215686274508"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.43373493975903615",
+    "reason": "",
+    "value": "0.43373493975903615"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.2391304347826087",
+    "reason": "",
+    "value": "0.2391304347826087"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.087499999999999994",
+    "reason": "",
+    "value": "0.087499999999999994"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  },
+  "main-02": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "0.78545454545454541",
+    "reason": "",
+    "value": "0.065454545454545446"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.4547537227949599",
+    "reason": "",
+    "value": "0.4547537227949599"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.20869565217391303",
+    "reason": "",
+    "value": "0.20869565217391303"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.32727272727272727",
+    "reason": "",
+    "value": "0.32727272727272727"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.75",
+    "reason": "",
+    "value": "0.75"
+   }
+  },
+  "main-03": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.5159817351598175",
+    "reason": "",
+    "value": "0.29299847792998479"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.083333333333333329",
+    "reason": "",
+    "value": "0.083333333333333329"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.46443514644351463",
+    "reason": "",
+    "value": "0.46443514644351463"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.089080459770114945",
+    "reason": "",
+    "value": "0.089080459770114945"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.13725490196078433",
+    "reason": "",
+    "value": "0.13725490196078433"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.7567567567567568",
+    "reason": "",
+    "value": "0.7567567567567568"
+   }
+  },
+  "main-04": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "1.3180722891566266",
+    "reason": "",
+    "value": "0.10983935742971888"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.067741935483870974",
+    "reason": "",
+    "value": "0.067741935483870974"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.6063829787234043",
+    "reason": "",
+    "value": "0.6063829787234043"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.10000000000000001",
+    "reason": "",
+    "value": "0.10000000000000001"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.026442307692307692",
+    "reason": "",
+    "value": "0.026442307692307692"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.5",
+    "reason": "",
+    "value": "0.5"
+   }
+  },
+  "main-05": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "1.3170731707317074",
+    "reason": "",
+    "value": "0.10975609756097561"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.52542372881355937",
+    "reason": "",
+    "value": "0.52542372881355937"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.15444015444015444",
+    "reason": "",
+    "value": "0.15444015444015444"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.27530364372469635",
+    "reason": "",
+    "value": "0.27530364372469635"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-06": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "1.5125",
+    "reason": "",
+    "value": "0.12604166666666666"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.4375",
+    "reason": "",
+    "value": "0.4375"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.18131868131868131",
+    "reason": "",
+    "value": "0.18131868131868131"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.0718232044198895",
+    "reason": "",
+    "value": "0.0718232044198895"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-07": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "5.1945701357466065",
+    "reason": "",
+    "value": "0.43288084464555054"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.073825503355704702",
+    "reason": "",
+    "value": "0.073825503355704702"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.5714285714285714",
+    "reason": "",
+    "value": "0.5714285714285714"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.11594202898550725",
+    "reason": "",
+    "value": "0.11594202898550725"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.91791044776119401",
+    "reason": "",
+    "value": "0.91791044776119401"
+   }
+  },
+  "main-08": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.7619047619047619",
+    "reason": "",
+    "value": "0.31349206349206349"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.031065088757396449",
+    "reason": "",
+    "value": "0.031065088757396449"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.66326530612244894",
+    "reason": "",
+    "value": "0.66326530612244894"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.095435684647302899",
+    "reason": "",
+    "value": "0.095435684647302899"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.024896265560165973",
+    "reason": "",
+    "value": "0.024896265560165973"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.73863636363636365",
+    "reason": "",
+    "value": "0.73863636363636365"
+   }
+  },
+  "main-09": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "4.8341463414634145",
+    "reason": "",
+    "value": "0.40284552845528454"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.20273972602739726",
+    "reason": "",
+    "value": "0.20273972602739726"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.38961038961038963",
+    "reason": "",
+    "value": "0.38961038961038963"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.12048192771084337",
+    "reason": "",
+    "value": "0.12048192771084337"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.88764044943820219",
+    "reason": "",
+    "value": "0.88764044943820219"
+   }
+  },
+  "main-10": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.5204081632653059",
+    "reason": "",
+    "value": "0.29336734693877548"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.32558139534883723",
+    "reason": "",
+    "value": "0.32558139534883723"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.072727272727272724",
+    "reason": "",
+    "value": "0.072727272727272724"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.31147540983606559",
+    "reason": "",
+    "value": "0.31147540983606559"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-11": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.4634146341463414",
+    "reason": "",
+    "value": "0.2886178861788618"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no transition in which both outer voices move",
+    "value": "0"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.0625",
+    "reason": "",
+    "value": "0.0625"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.2608695652173913",
+    "reason": "",
+    "value": "0.2608695652173913"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-12": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "2.828125",
+    "reason": "",
+    "value": "0.23567708333333334"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.58730158730158732",
+    "reason": "",
+    "value": "0.58730158730158732"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.08771929824561403",
+    "reason": "",
+    "value": "0.08771929824561403"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.097560975609756101",
+    "reason": "",
+    "value": "0.097560975609756101"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  },
+  "main-13": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "2.0892857142857144",
+    "reason": "",
+    "value": "0.17410714285714288"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.375",
+    "reason": "",
+    "value": "0.375"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.46666666666666667",
+    "reason": "",
+    "value": "0.46666666666666667"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.094339622641509441",
+    "reason": "",
+    "value": "0.094339622641509441"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.625",
+    "reason": "",
+    "value": "0.625"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.75",
+    "reason": "",
+    "value": "0.75"
+   }
+  },
+  "main-14": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "2.4594594594594597",
+    "reason": "",
+    "value": "0.20495495495495497"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.13333333333333333",
+    "reason": "",
+    "value": "0.13333333333333333"
+   },
+   "voice.outer_contrary_motion": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no transition in which both outer voices move",
+    "value": "0"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.32000000000000001",
+    "reason": "",
+    "value": "0.32000000000000001"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-15": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "0.67241379310344829",
+    "reason": "",
+    "value": "0.056034482758620691"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.71824480369515009",
+    "reason": "",
+    "value": "0.71824480369515009"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.42105263157894735",
+    "reason": "",
+    "value": "0.42105263157894735"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.078947368421052627",
+    "reason": "",
+    "value": "0.078947368421052627"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.37438423645320196",
+    "reason": "",
+    "value": "0.37438423645320196"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "0.90909090909090906",
+    "reason": "",
+    "value": "0.90909090909090906"
+   }
+  },
+  "main-16": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.3720930232558142",
+    "reason": "",
+    "value": "0.2810077519379845"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.48314606741573035",
+    "reason": "",
+    "value": "0.48314606741573035"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.15544041450777202",
+    "reason": "",
+    "value": "0.15544041450777202"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-17": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "0.64615384615384619",
+    "reason": "",
+    "value": "0.053846153846153849"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.5625",
+    "reason": "",
+    "value": "0.5625"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.096256684491978606",
+    "reason": "",
+    "value": "0.096256684491978606"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  },
+  "main-18": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "0.85663082437275984",
+    "reason": "",
+    "value": "0.07138590203106332"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.37254901960784315",
+    "reason": "",
+    "value": "0.37254901960784315"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.006369426751592357",
+    "reason": "",
+    "value": "0.006369426751592357"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.32051282051282054",
+    "reason": "",
+    "value": "0.32051282051282054"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-19": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "1.2016806722689075",
+    "reason": "",
+    "value": "0.10014005602240895"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.30434782608695654",
+    "reason": "",
+    "value": "0.30434782608695654"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.080568720379146919",
+    "reason": "",
+    "value": "0.080568720379146919"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  },
+  "main-20": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.9458483754512637",
+    "reason": "",
+    "value": "0.32882069795427199"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.56741573033707871",
+    "reason": "",
+    "value": "0.56741573033707871"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.018264840182648401",
+    "reason": "",
+    "value": "0.018264840182648401"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.81666666666666665",
+    "reason": "",
+    "value": "0.81666666666666665"
+   },
+   "voice.unresolved_tendency": {
+    "known": false,
+    "raw": "0",
+    "reason": "unknown: no tendency tone followed by another note",
+    "value": "0"
+   }
+  },
+  "main-21": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "1.4457831325301205",
+    "reason": "",
+    "value": "0.12048192771084337"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.22222222222222221",
+    "reason": "",
+    "value": "0.22222222222222221"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.0898876404494382",
+    "reason": "",
+    "value": "0.0898876404494382"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  },
+  "main-22": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.0693069306930694",
+    "reason": "",
+    "value": "0.25577557755775576"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0.007575757575757576",
+    "reason": "",
+    "value": "0.007575757575757576"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.36363636363636365",
+    "reason": "",
+    "value": "0.36363636363636365"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.098314606741573038",
+    "reason": "",
+    "value": "0.098314606741573038"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.19196428571428573",
+    "reason": "",
+    "value": "0.19196428571428573"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  },
+  "main-23": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "2.0653594771241832",
+    "reason": "",
+    "value": "0.17211328976034859"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.14999999999999999",
+    "reason": "",
+    "value": "0.14999999999999999"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.021897810218978103",
+    "reason": "",
+    "value": "0.021897810218978103"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.5",
+    "reason": "",
+    "value": "0.5"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  },
+  "main-24": {
+   "voice.assignment_cost": {
+    "known": true,
+    "raw": "3.1129032258064515",
+    "reason": "",
+    "value": "0.25940860215053763"
+   },
+   "voice.crossing_rate": {
+    "known": true,
+    "raw": "0",
+    "reason": "",
+    "value": "0"
+   },
+   "voice.outer_contrary_motion": {
+    "known": true,
+    "raw": "0.23076923076923078",
+    "reason": "",
+    "value": "0.23076923076923078"
+   },
+   "voice.parallel_perfect_rate": {
+    "known": true,
+    "raw": "0.12269938650306748",
+    "reason": "",
+    "value": "0.12269938650306748"
+   },
+   "voice.spacing_wide_rate": {
+    "known": true,
+    "raw": "0.36904761904761907",
+    "reason": "",
+    "value": "0.36904761904761907"
+   },
+   "voice.unresolved_tendency": {
+    "known": true,
+    "raw": "1",
+    "reason": "",
+    "value": "1"
+   }
+  }
+ }
+}
