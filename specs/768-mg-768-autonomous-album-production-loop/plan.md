@@ -1,113 +1,90 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Autonomous album production loop
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-763-768-auto-cli-mglfix` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/768-mg-768-autonomous-album-production-loop/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`mg::composer::AutonomousAlbum` (mg_core composer, Qt-free) composes the MG-758 song loop per track and the album
+analysis functions. It opens one autonomous session on an album draft branch, splits the album budget per track
+(recorded), runs the song loop for each track in plan order, then album checks (MG-703 motif map, MG-759 relations
+and seams, MG-695 palette and signature, MG-746 duplicates, MG-765 sequencing percentile), locates each failed check
+with the MG-763 album codes to one track or seam, repairs only that track (other tracks locked through the
+workspace locks), re-checks every held constraint and rejects a repair that breaks one (`held_broken`). Passes repeat
+until satisfied or the album stop rules end the run. One MG-762 decision log per album. The CLI handler
+src/cli/studio_auto_album.cpp (`studio auto album`) parses, calls and serialises.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core composer + orchestration (AutonomyLoop, RuleStopPolicy, DecisionLog,
+TaxonomyLocator/classifyAlbum, ArchiveSelector), analysis (albumMotifMap, relationsReport, palette/signature checks,
+albumDuplicates, album sequencing), workspace (album_store.cpp, locks, branches); mg_studio_cli for the handler
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: workspace album on a draft branch; decision records
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r6_auto_album_loop`, `core.r6_auto_album_locality` (mg_core_tests programs under
+tests/r6/autonomy/album/), `cli.r6_auto_album` (CMake script driving midigenesis_ws)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 | **Project Type**: library + CLI handler + tests
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Performance Goals**: a 4-track mock album under 120 s in Release
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; offline; deterministic; never promotes; seam metrics only re-checked (held-out guards,
+never an optimisation target; seam files untouched)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: up to 12 tracks per album; at most 10 album passes (default 3)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+I toolchain PASS; II offline deterministic PASS; III composes existing engines and checks, no reimplementation PASS;
+IV no MIDI writer change PASS; V test-first (three named tests first) PASS; VI honest records (planted faults named,
+mechanism result only) PASS; VII no credentials or transcripts PASS. Post-design: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/composer/autonomous_album.h   (new: AlbumRunOptions, AlbumRun, AutonomousAlbum)
+src/composer/autonomous_album.cpp                 (new)
+src/cli/studio_auto_album.cpp                     (new: `studio auto album`)
+src/cli/studio_sources.cmake                      (add the handler)
+tests/r6/autonomy/album/auto_album_loop_check.cpp       (core.r6_auto_album_loop)
+tests/r6/autonomy/album/auto_album_locality_check.cpp   (core.r6_auto_album_locality)
+tests/r6/autonomy/album/auto_album_cli.cmake            (cli.r6_auto_album)
+tests/r6/autonomy/album/albums/*.json                   (mock-scripted albums: clean, planted seam, planted duplicate)
+tests/core/CMakeLists.txt
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Contract: [contracts/auto-album.md](contracts/auto-album.md). Data model: [data-model.md](data-model.md).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+1. Budget split: equal shares of each album budget field per track in plan order, remainder to the last; recorded
+   as the first decision record (`album_budget`).
+2. Pass 0: for each track, `AutonomyLoop::run` on the album draft with the track's plan, the bible (palette,
+   motifs) and relation plan in the brief targets; record the track run number.
+3. Album check: compute the five reports; the set of satisfied album constraints is `held` after the first check.
+4. Locate: `classifyAlbum` over the reports -> ordered album faults (hard first; earliest track). For a seam fault the
+   later track of the pair is repaired unless locked (then the earlier; else `lock`).
+5. Repair: lock every other track (workspace track locks on the draft), re-run the song loop for the located track
+   with a derived seed (seed + 1000 * pass + track index); unlock; re-check all album constraints; if any held
+   constraint fails, revert the draft to the pre-repair revision and log `held_broken`.
+6. Stop: before each pass apply the album rules in order satisfied, budget_*, patience, max_album_passes,
+   cancelled.
+7. CLI: `studio auto album` (contract) -> `AutonomousAlbum::run` -> envelope; refusals as MG-767.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Assumptions
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+- Implementation waits for MG-703, MG-746, MG-759, MG-765 (slot 7 and slot 4) and MG-767 on main.
+- Workspace track locks are enforced by the transaction layer (MG-302 family), so "only the located track changes"
+  is guaranteed by locks and checked by hashes.
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+## Known issues
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- None yet.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
