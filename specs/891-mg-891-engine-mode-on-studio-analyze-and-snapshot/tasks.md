@@ -53,3 +53,7 @@ T003 and T006 touch different files ([P]-able in principle); one agent runs them
 ## Implementation strategy
 
 MVP = US1 (seams block + guard entries), committed first and sent to research; then US2; then polish.
+
+## Phase 7: Convergence
+
+- [ ] T014 Refuse `--engine-mode`, `--humanize` or `--groove` given twice on analyze and snapshot with that option's usage code (exit 2) in src/cli/studio_core.cpp, and cover it in tests/r6/seams/studio_engine_mode.cmake per Spec Edge Cases ("--engine-mode given twice or empty: usage error") (partial: today the last value wins)
