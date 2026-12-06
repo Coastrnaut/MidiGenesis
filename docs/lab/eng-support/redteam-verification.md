@@ -314,3 +314,75 @@ Linguistics 39(3):463-472; doi 10.1162/COLI_a_00166; url https://aclanthology.or
 generate quasi-paraphrases, with distribution in MTC and MSR samples and human-judged precision per class (kappa 0.66)";
 limitations "lexical perspective only; precision from 10 sentences per class and two annotators; distribution from 210
 and 145 phrase pairs"; informs MG-713, E42.
+
+## Method reviews: MG-779 (E15) and MG-777 (E14), main ea91807e (2026-12-05, PM request)
+
+### MG-779, E15 canary egress
+
+Frozen E15 text (docs/lab/round6/experiments-r6.md, entry E15): the runner polls `Get-NetTCPConnection -OwningProcess`
+and `Get-NetUDPEndpoint -OwningProcess` every 100 ms; "Polling can miss connections shorter than the interval (stated
+as a limit)"; an OS packet capture is an optional extension, not part of pass; the paper may cite "out-of-process
+endpoint polling at 100 ms plus in-process counters; no OS-level capture in the pass". Support predicate:
+endpoints_owned == 0 and canary_egress == 0.
+
+(a) Short connections. The preregistration claims only what 100 ms polling can see, and it states the miss as a limit.
+So no narrowing is needed and no new source is required for pass. Neither ETW Microsoft-Windows-Kernel-Network nor the
+WFP audit events 5156/5157 are needed, and both need administrator rights or an audit-policy change (an owner setting),
+so neither belongs in the pass. One cheap source that does not sample is recommended as a reported secondary check (not
+in the predicate): the import table of the studio CLI binary and its loaded DLLs, scanned for ws2_32, winhttp, wininet,
+dnsapi and Qt Network. The entry already says the CLI is Qt- and network-free; showing it has no socket or resolver
+import covers short connections and resolver use better than any polling rate. It must be reported as a secondary
+diagnostic, never as the measure of the primary. Every paper sentence keeps the frozen wording: polling at 100 ms, short
+connections may be missed.
+
+(b) UDP send-to and DNS. A UDP send-to binds an implicit endpoint that stays in the UDP table while the socket is open,
+so it is seen unless the socket lives under one interval, which is case (a). A name lookup through the system resolver
+is sent by the DNS Client service (svchost), not by the product's pid, so the frozen measure cannot attribute it. It is
+outside the frozen primary and must be stated as a limit in the E15 result and in any C10 sentence (offline means no
+endpoint owned by a CLI process; resolver traffic is not attributed). The import-table check above is the evidence that
+the CLI makes no lookup. Canaries are in briefs and notes, not host names, so the canary measure is not affected.
+
+(c) IP Helper tables instead of the cmdlets. Yes, this is a preregistration deviation: the frozen text names the two
+cmdlets. It must be recorded before the run in the paper v2 deviation log (pre-run notes) and in every run's
+deviations.md, which MG-779 already writes. Two reasons make it acceptable. First, the cmdlets measured 400-940 ms per
+call, so keeping them would break the frozen 100 ms interval, which is the substantive parameter. Second, the cmdlets
+read the same kernel owner-pid tables, and the self-test shows both sources agree on a planted loopback process. It
+narrows the measure in one place: TCP sockets that are only bound (no connect, no listen) appear as Bound in
+Get-NetTCPConnection but not in the IP Helper TCP tables. A bound-only socket cannot send, but the frozen primary counts
+"endpoints of any kind". Condition: either add a slower cmdlet sweep for TCP state Bound (for example once a second and
+once at unit end, recorded with its interval), or state in the deviation note that bound-only TCP sockets are not
+counted. Research recommends the sweep, because it keeps the frozen count whole. Research records the pre-run note in
+the deviation log once engineering confirms which option it took.
+
+Verdict: method accepted with the conditions in (c) and the limit statements in (a) and (b). The import-table secondary
+is recommended, not required.
+
+### MG-777, E14 mocked provider fault grid
+
+Contract specs/777-mg-777-e14-mocked-provider-fault-grid/contracts/e14-grid.md checked against the owner rule in
+include/midigenesis/ai/resilience.h. Only a rate limit (429, documented as refused before processing) is resent;
+500/502/503, 529, timeouts and dropped connections may already have been processed and are never resent. decideRetry
+checks isAutoResendable before the policy and the retryable flag.
+
+- `ok, 2` for 429 under rate_limit_only and resilient agrees with the rule: a 429 is a definite rejection. Under none it
+  is `failed:rate_limited, 1`. Correct.
+- timeout, server_error (503) and uncertain_delivery end failed with 1 call under every policy. Correct, including
+  under resilient, whose retry list holds only RateLimited (validateRetryPolicy refuses any other kind;
+  tests/unit/test_resilience.cpp:238 proves that refusal independently of the mock).
+- Reset after send: the uncertain_delivery row is that case (mock.uncertain_delivery, "the request may have been
+  delivered"), with 1 call in all three policies. Only the two retrying policies prove no resend, since none never
+  retries; that is enough. Note that the mock also sets retryable=false on this failure, so the cell is passed by two
+  guards. The kind rule alone is proven by the unit test above, which is enough.
+- Finding (major, fix before the run): plan.md defines an automatic resend as "an uncertain_delivery cell with more
+  than 1 provider call". By the owner rule, timeout and server_error are uncertain too. truncated_stream is also a
+  request the provider processed and charged, so a resend would charge twice. A second call in those cells would fail
+  the support predicate through the documented-state share, but the secondary metric `automatic_resends`, which C12
+  cites, would read 0. Fix: count an automatic resend as more than 1 call in any cell whose fault is not auto-resendable
+  (every row except rate_limited). This is a metric definition in plan.md and data-model.md plus the analysis. It
+  changes no frozen E14 text (the entry says "automatic resends of uncertain requests (expected 0)"), so it is a
+  wording fix before any run.
+- Minor: resilient and rate_limit_only give the same expected states in every row, so the grid cannot tell them apart.
+  This is right under the owner rule, since they differ only in backoff and limits. State it in the result so the
+  identical columns are not read as a missing test.
+
+Verdict: grid accepted. One major (the automatic_resends definition) to fix before the run.
