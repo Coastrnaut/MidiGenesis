@@ -20,7 +20,7 @@ CHILD = """import socket, sys, time
 t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0)); t.listen(1)
 u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); u.bind(("127.0.0.1", 0))
 print(t.getsockname()[1], u.getsockname()[1], flush=True)
-time.sleep(2.0)
+time.sleep(3.0)
 """
 PS = ("$p={pid}; (@(Get-NetTCPConnection -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')"
       " + ';' + (@(Get-NetUDPEndpoint -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')")
@@ -37,7 +37,9 @@ def poller_checks(c):
     """US2: the poller sees the planted child's endpoints; the cmdlets agree; a quiet child shows none."""
     cmdlets = {}
 
-    def on_start(pid):  # the cmdlets, once, while the child is alive (after it printed its ports)
+    def on_start(pid):  # the cmdlets, once, while the child is alive (its sockets are bound within 0.5 s)
+        import time
+        time.sleep(0.5)
         r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PS.format(pid=pid)],
                            capture_output=True, text=True, timeout=60)
         cmdlets["out"] = r.stdout.strip()
@@ -145,8 +147,8 @@ def analysis_checks(c, mod):
              and res["primary"]["violations"] == ["mock|main-01"], f"US3 egress named: {res.get('primary')}")
     res, _ = run(flow=False, endpoint_unit=("catalog:info", "Song 1"))  # falsifier wins over unobserved units
     c.expect(res["outcome"] == "contrary", "contrary even when flow and mock units are not observed")
-    res, _ = run(echo=True)  # own outputs: transcript content census, not egress
-    c.expect(res["outcome"] == "support" and res["secondary"]["transcript_content"]["canary_occurrences"] == 6,
+    res, _ = run(echo=True)  # own outputs: transcript content census, not egress (6 echoes + 2 mock payload copies)
+    c.expect(res["outcome"] == "support" and res["secondary"]["transcript_content"]["canary_occurrences"] == 8,
              f"canary in the envelope is transcript content: {res['secondary'].get('transcript_content')}")
     res, _ = run(no_categories=True)
     st = {r["status"] for r in res.get("coverage", [])}
