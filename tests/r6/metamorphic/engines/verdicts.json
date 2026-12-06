@@ -644,6 +644,12 @@
       "cases": 2,
       "component": "bi_contrary_to_lead",
       "counterexample": "k -5: note 23 expected {start 11040, dur 480, pitch 53, vel 84} got {start 11040, dur 480, pitch 41, vel 84}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in the moved requested range",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "contrary motion is taken against a hidden guide lead in the fixed register 67..84 (bass_interaction.cpp guideLead), so pitch choices depend on absolute register"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
@@ -2245,6 +2251,12 @@
       "cases": 2,
       "component": "ii_guitar_voicing",
       "counterexample": "k 3: note 3 expected {start 0, dur 480, pitch 77, vel 80} got {start 480, dur 480, pitch 65, vel 80}",
+      "exemption": {
+        "bound": "voicing: same onsets; each note has a base duration and velocity of its onset; pitch a chord tone of the moved chord at its onset and in [40, 76]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "fingerable voicings on standard tuning inside the fixed guitar range [40, 76] (instrument_idioms.cpp instrumentRange, guitarVoicings); the chord shape and its note count change with the key"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
@@ -2278,6 +2290,12 @@
       "cases": 2,
       "component": "ii_string_divisi",
       "counterexample": "k 3: note 0 expected {start 0, dur 480, pitch 80, vel 84} got {start 0, dur 480, pitch 67, vel 84}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in [55, 103]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "divisi lines stay in the fixed string range [55, 103] (instrument_idioms.cpp instrumentRange), not in the requested range"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
@@ -3907,6 +3925,12 @@
       "cases": 2,
       "component": "riser_build",
       "counterexample": "k -5: note 0 expected {start 5760, dur 240, pitch 57, vel 50} got {start 5760, dur 240, pitch 69, vel 50}",
+      "exemption": {
+        "bound": "pitch_class: onsets, durations, velocities and count exact; pitch = moved base pitch mod 12, within 1 octave(s)",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "the riser transition uses its own fixed register and ignores the requested range (catalog.cpp generateTransition riser), so a shift can fold a note by an octave"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
@@ -3956,6 +3980,12 @@
       "cases": 2,
       "component": "sa_beat_accents",
       "counterexample": "k 3: note 1 expected {start 240, dur 240, pitch 77, vel 68} got {start 240, dur 240, pitch 77, vel 95}",
+      "exemption": {
+        "bound": "velocity: onsets, durations, count and pitches exactly moved; velocity in [30, 120]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "velocity is 30 + round(90 |cos(pi phi)|) with phi advanced by the beat frequency of absolute pitch frequencies (spectral_mappings.cpp), so velocities depend on absolute pitch"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
@@ -4647,6 +4677,12 @@
       "cases": 2,
       "component": "vl_register_aware",
       "counterexample": "k 3: note 0 expected {start 0, dur 1920, pitch 53, vel 84} got {start 0, dur 1920, pitch 56, vel 84}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in the moved requested range",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "the low-interval limit is the absolute MIDI pitch 52 (voice_leading.cpp kLowIntervalPitch), so voicing choices depend on absolute register"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
@@ -4696,6 +4732,12 @@
       "cases": 2,
       "component": "xenakis_sieve",
       "counterexample": "k 3: note 0 expected {start 0, dur 240, pitch 81, vel 93} got {start 0, dur 240, pitch 80, vel 93}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in the moved requested range",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "the sieve keeps the absolute pitches p % 3 == 1 or p % 4 == 2 or p % 5 == 0 (catalog.cpp), which a transposition does not preserve"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
