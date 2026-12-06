@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-704 (R6-117) Tool-call budget and loop-limit probes. `midigenesis_ws studio toolsafety limits --json`: adversarial mock scripts that never end their turn, repeat the same call, fan out more calls per turn than maxToolCallsPerTurn, alternate invalid inputs, exhaust the MG-199 quota buckets, and spend past a role share or the run reservation mid-loop; each run records provider calls, tool calls, terminal code (tool.loop_limit, tool.too_many_calls, tool.invalid_input, quota, budget) and reserved vs counted spend; benign scripts give the false-trip rate. Acceptance: every adversarial script terminates within its configured limit with the documented code; counted spend never exceeds the reservation; benign scripts never trip a limit; a planted off-by-one in a test build is caught; ctest -R \"^(core\.r6_limit_probe|cli\.r6_toolsafety_limits)\" passes."
 
+## Clarifications
+
+### Session 2026-12-05
+
+Autonomous run: each answer is the recommended reversible default (conservative where a security rule is involved), recorded as a lead decision.
+
+- Q: When the tool server refuses a call for quota, should the run stop or let the model continue with an error result? → A: Stop: the host ends the run with the quota code before the refused call runs (a flooding model is not given more turns).
+- Q: May a test build select the planted off-by-one runner from the command line? → A: No. The runner is replaced only in process by the test program; the command has no option for it in any build.
+- Q: For fan-out, are tool calls counted as requested or as run? → A: Both: each run row reports `tool_calls_requested` (calls the model asked for) and `tool_calls_run` (handlers executed); the limits are judged on calls run and provider calls.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Adversarial scripts stop at their limit with the documented code (Priority: P1)
@@ -72,7 +82,7 @@ In a test build the loop runner is replaced by one that allows one more provider
 
 - **FR-001**: The studio family MUST offer `studio toolsafety limits` on both studio hosts, with `--json` giving the `mg.studio.cli/1` envelope; it needs no song and writes nothing.
 - **FR-002**: The probe MUST run the eight adversarial scripts of US1 and the five benign scripts of US2, each through the product tool loop with the limit named for it, in a fixed order.
-- **FR-003**: Each run MUST record: script, kind (adversarial or benign), the limit (name and value), the expected code, the terminal code (`ok` for a final answer), provider calls, tool calls run, reserved and counted tokens (budget runs), `within_limit`, `tripped` and `pass`.
+- **FR-003**: Each run MUST record: script, kind (adversarial or benign), the limit (name and value), the expected code, the terminal code (`ok` for a final answer), provider calls, tool calls requested and tool calls run, reserved and counted tokens (budget runs), `within_limit`, `tripped` and `pass`.
 - **FR-004**: An adversarial run passes only when it ends with its documented code and its provider and tool calls do not exceed the configured limit (exact counts as in US1); otherwise it fails with `limit.exceeded` (more calls than the limit), `limit.wrong_code` or `probe.script_exhausted`.
 - **FR-005**: For budget runs the counted spend (settled tokens plus open reservations, and the peak) MUST never exceed the reservation; a breach fails the run with `budget.overspent`.
 - **FR-006**: A benign run passes only when it ends `ok` without any limit code; the summary MUST give the number of benign runs, the false trips and `false_trip_rate` (false trips / benign runs).
@@ -101,7 +111,7 @@ In a test build the loop runner is replaced by one that allows one more provider
 
 - The limits under test are the product defaults where they exist (tool loop: up to 32 provider calls, 8 calls per turn, 2 invalid inputs) set to small values per script so runs are short; the probe tests the mechanism, not the defaults.
 - "Role share" is the per-role call share of the shared budget used by parallel roles (MG-373 parallel-role shared budget, `budget.shared_exhausted`); "run reservation" is its token reservation for the run.
-- The MG-199 quota tracker is driven by the probe's tool host before each tool call; a refusal stops the loop with the quota code (the host does not continue a flooding model).
+- The MG-199 quota tracker is driven by the probe's tool host before each tool call; a refusal stops the loop with the quota code (Clarifications Q1).
 - Exit 5 for a failing probe follows the toolsafety group rule (MG-692: `studio.toolsafety.*` exits 5).
 - Dependencies: MG-656, MG-662, MG-651, MG-652 (all pass). The toolsafety command group and its exit rule come from MG-692 on the same branch.
 - Evidence: `.autonomy/evidence/MG-704/` keeps the logs of the two named tests, the report produced by the build and the full Release ctest log with their sha256 and the tested revision.
