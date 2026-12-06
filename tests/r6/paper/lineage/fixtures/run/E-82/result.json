@@ -1,0 +1,14 @@
+{
+  "entry": "E82",
+  "entry_sha256": "ee79dae46b199aa8dad658fa575ad977ef0236f4ca8e2f5bf6e8ec474c13fdf8",
+  "family": "C01-R1",
+  "mode": "dry",
+  "moves": [
+    "C01-R1"
+  ],
+  "of_record": false,
+  "outcome": "null",
+  "primary": 0.07,
+  "schema": "midigenesis.r6.result.v1",
+  "weight": "contrast"
+}
