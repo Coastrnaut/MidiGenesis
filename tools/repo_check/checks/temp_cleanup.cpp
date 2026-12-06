@@ -14,7 +14,8 @@
 //   qt-kept            QTemporaryDir set not to remove itself (setAutoRemove with false);
 //   py-no-cleanup      a Python file calls tempfile.mkdtemp but never removes a tree (cleanup_temp, remove_tree,
 //                      rmtree; TemporaryDirectory removes itself and is not flagged);
-//   py-silent-removal  a Python file that calls mkdtemp removes with rmtree(..., ignore_errors=True), which silently
+//   py-silent-removal  a Python file that calls mkdtemp removes with rmtree(..., ignore_errors=True) (or the
+//                      positional form addCleanup(shutil.rmtree, tmp, True)), which silently
 //                      leaves a folder holding a read-only file (git objects); use tests/r6/runner/tmpclean.py;
 //   cmake-no-cleanup   a CMake file uses $ENV{TEMP}, $ENV{TMP} or $ENV{TMPDIR} but never removes (file(REMOVE...)).
 // Output: ALLOWED lines (with the entry reason), then "temp cleanup: OK (<n> files, <a> allowlisted hits)" (exit 0);
@@ -105,10 +106,13 @@ void scanFile(const std::string& rel, Lang lang, const std::string& text, std::v
         for (std::size_t i = 0; i < lines.size() && !inTemp; ++i)
             if (!commentLine(lang, lines[i]) && has(lines[i], "mkdtemp(") && !has(lines[i], "dir=")) inTemp = int(i + 1);
         if (has(code, "mkdtemp(")) {
-            if (inTemp && !(has(code, "cleanup_temp(") || has(code, "remove_tree(") || has(code, "rmtree(")))
+            if (inTemp && !(has(code, "cleanup_temp(") || has(code, "remove_tree(") || has(code, "rmtree(") ||
+                            has(code, "rmtree, ")))
                 hits.push_back({rel, inTemp, "py-no-cleanup", "mkdtemp"});
             for (std::size_t i = 0; i < lines.size(); ++i)
-                if (!commentLine(lang, lines[i]) && has(lines[i], "rmtree(") && has(lines[i], "ignore_errors=True"))
+                if (!commentLine(lang, lines[i]) &&
+                    ((has(lines[i], "rmtree(") && has(lines[i], "ignore_errors=True")) ||
+                     (has(lines[i], "rmtree, ") && has(lines[i], ", True)"))))  // addCleanup(shutil.rmtree, tmp, True)
                     hits.push_back({rel, static_cast<int>(i + 1), "py-silent-removal", "rmtree(..., ignore_errors=True)"});
         }
     } else if (lang == Lang::CMake) {
@@ -221,6 +225,9 @@ void selfTest(Cases& c, const Context&) {
         {"py-silent-removal", "tools/x/h.py",
          "import shutil, tempfile\ntmp = " + mkd + ")\ntry:\n    pass\nfinally:\n    shutil.rmtree(tmp, ignore_errors=True)\n",
          "DEFECT tools/x/h.py:6 [py-silent-removal] rmtree(..., ignore_errors=True)"},
+        {"py-silent-removal/positional", "tests/x/test_h.py",
+         "import shutil, tempfile\ntmp = " + mkd + ")\nself.addCleanup(shutil.rmtree, tmp, True)\n",
+         "DEFECT tests/x/test_h.py:3 [py-silent-removal] rmtree(..., ignore_errors=True)"},
         {"cmake-no-cleanup", "tests/x/driver.cmake", "set(t \"" + envTemp + "/mg_x\")\nfile(MAKE_DIRECTORY \"${t}\")\n",
          "DEFECT tests/x/driver.cmake:1 [cmake-no-cleanup] $ENV{TEMP}"},
     };
