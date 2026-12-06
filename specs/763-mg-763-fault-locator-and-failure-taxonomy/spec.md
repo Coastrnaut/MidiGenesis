@@ -10,6 +10,15 @@
 
 **Ledger scope**: A frozen failure taxonomy with stable codes in two families. Musical-check faults: tempo/metre, key (realised), length, section count or order, chord fit, register collision, recurrence over ceiling (R6-012), seam (R6-014), palette and duplicate (album, R6-099..R6-102). Process faults: provider refusal, malformed reply, lint failure, timeout, budget stop, lock refusal, stale revision, no candidate, re-check refusal. The locator maps each failed check to a location (track, section, bar range, or album seam) and a repair target; every fault in the decision log carries its code; `midigenesis_ws studio auto faults --json` (MG-767) reports counts per code per run. Tests: `core.r6_auto_fault_locator`, `core.r6_auto_failure_taxonomy`. Predecessors: MG-758 (loop and its locator interface), MG-675 (R6-018 planted transforms), MG-681 (R6-036 seeded-fault set and answer key), MG-703 (album motif map), MG-746 (album near-duplicate guard), MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: When is the taxonomy frozen? → A: Before E29; later codes are additions with a version bump, never renames (FR-008).
+- Q: What happens when several checks fail? → A: Locate all; repair the highest in the lexicographic order (hard constraint first, earliest bar first); the rest stay logged (FR-004).
+- Q: How does this relate to R6-036 (MG-681)? → A: R6-036 is the labelled seeded-fault set; this locator is the product component the loop uses and is scored on its answer key (FR-003, SC-001).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each musical fault is located to its place and code (Priority: P1)
