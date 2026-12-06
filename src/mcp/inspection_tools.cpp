@@ -414,6 +414,7 @@ ToolOutcome metrics(const Json& a, ToolContext&) {
         e["scope"] = Json(clip(m.scope, 128));
         e["target_low"] = Json(m.targetLow);
         e["target_high"] = Json(m.targetHigh);
+        e["card"] = analysis::metricCardJson(m.card);  // MG-730: the registry validity card, never clipped
         items.push_back(std::move(e));
     }
     Json r = pageResult(p, sel.size(), std::move(items));
@@ -506,15 +507,18 @@ void registerInspectionTools(ToolRegistry& r) {
             {"catalog.read"}, SideEffect::ReadOnly, engines);
     addTool(r, "metrics.catalog", "Browse the metric catalog",
             "Lists the registered metrics (id, family, category, kind, units, what a higher value means, scope, advisory range) "
-            "in registry order, optionally by family or kind; paged. Metrics describe measurable properties, not quality. Read only.",
+            "in registry order, optionally by family or kind; paged. Each item carries its validity card (evidence status checked, literature-only or unchecked; construct; reference; known failure modes; one card text). Metrics describe measurable properties, not quality. Read only.",
             objectSchema({{"family", stringSchema(1, 64, "metric family, e.g. pitch")},
                           {"kind", enumSchema({"conformance", "descriptor", "guard"}, "metric kind")}, {"offset", offset},
                           {"limit", limitSchema(kListMax, kListDefault)}},
                          {}),
-            pageOut(R"({"type":"object","required":["id","family","category","kind","version","baseline","units","direction","scope","target_low","target_high"],"properties":{
+            pageOut(R"({"type":"object","required":["id","family","category","kind","version","baseline","units","direction","scope","target_low","target_high","card"],"properties":{
               "id":{"type":"string"},"family":{"type":"string"},"category":{"type":"string"},"kind":{"type":"string"},"version":{"type":"integer"},
               "baseline":{"type":"boolean"},"units":{"type":"string"},"direction":{"type":"string","maxLength":512},"scope":{"type":"string"},
-              "target_low":{"type":"number"},"target_high":{"type":"number"}}})",
+              "target_low":{"type":"number"},"target_high":{"type":"number"},
+              "card":{"type":"object","required":["construct","evidence_status","reference","known_failure_modes","interpretation","text"],"properties":{
+                "construct":{"type":"string"},"evidence_status":{"type":"string","enum":["checked","literature-only","unchecked"]},
+                "reference":{"type":"string"},"known_failure_modes":{"type":"string"},"interpretation":{"type":"string"},"text":{"type":"string"}}}}})",
                     {{"schema_version", parse(R"({"type":"string"})")}}),
             {"catalog.read"}, SideEffect::ReadOnly, metrics);
 }

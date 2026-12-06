@@ -254,7 +254,7 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
 namespace {
 
 // Options that never take a value.
-const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override"};
+const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "all"};  // all: MG-730
 
 struct Parsed {
     std::vector<std::string> words;
@@ -449,6 +449,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"branch", "revision", "out", "format"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
+            if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"plan", "brief"})  // MG-668: adherence

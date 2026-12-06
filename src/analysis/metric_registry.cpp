@@ -28,6 +28,21 @@ std::string kindName(MetricKind k) { return k == MetricKind::Descriptor ? "descr
 std::string evidenceStatusName(EvidenceStatus s) {
     return s == EvidenceStatus::Checked ? "checked" : s == EvidenceStatus::LiteratureOnly ? "literature-only" : "unchecked";
 }
+// MG-730 (R6-199): the one card text and card object every surface shows (fields verbatim, no trimming or clipping).
+std::string metricCardText(const MetricCard& c) {
+    return "Validity: " + evidenceStatusName(c.status) + ". " + c.interpretation + ". Construct: " + c.construct + ". Evidence: " +
+           c.reference + ". Known failure modes: " + c.failureModes + ".";
+}
+Json metricCardJson(const MetricCard& c) {
+    Json card = Json::object();
+    card[std::string("construct")] = c.construct;
+    card[std::string("evidence_status")] = evidenceStatusName(c.status);
+    card[std::string("reference")] = c.reference;
+    card[std::string("known_failure_modes")] = c.failureModes;
+    card[std::string("interpretation")] = c.interpretation;
+    card[std::string("text")] = metricCardText(c);
+    return card;
+}
 std::vector<std::string> metricCardProblems(const MetricSpec& s) {
     std::vector<std::string> out;
     const MetricCard& c = s.card;

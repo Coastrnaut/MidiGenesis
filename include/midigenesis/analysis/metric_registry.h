@@ -103,6 +103,14 @@ struct MetricSpec {
     MetricCard card;           // MG-646: validity record (filled for every registered metric)
 };
 
+// MG-730 (R6-199): the one card text of a metric, shown verbatim by the studio (`studio metrics card`), the MCP
+// `metrics.catalog` items and the Compare metrics tooltip:
+// "Validity: <status>. <interpretation>. Construct: <construct>. Evidence: <reference>. Known failure modes: <modes>."
+// Fields are inserted verbatim (no trimming or clipping).
+std::string metricCardText(const MetricCard& card);
+// {construct, evidence_status, reference, known_failure_modes, interpretation, text}: registryJson()'s card plus text.
+Json metricCardJson(const MetricCard& card);
+
 // MG-646: one message per card defect ("<id>: card missing construct", "<id>: card bad interpretation",
 // "<id>: card checked without a cited docs/lab/paper check", ...); empty when the card is complete.
 std::vector<std::string> metricCardProblems(const MetricSpec& s);
