@@ -375,6 +375,7 @@ Json albumDuplicatesJson(const AlbumDupReport& rep) {
             fe["kind"] = f.kind;
             fe["representation"] = simReprName(f.repr);
             fe["n"] = f.n;
+            fe["unit"] = simReprUnit(f.repr);
             fe["threshold"] = f.threshold;
             fe["threshold_status"] = "provisional";
             fe["value"] = round6(f.value);

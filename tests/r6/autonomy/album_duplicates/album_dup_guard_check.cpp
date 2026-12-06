@@ -189,6 +189,9 @@ MG_TEST_MAIN_ARGS(album_dup_guard_check, int argc, char** argv) {
         CHECK_MSG(f != nullptr, std::string("no planted flag for ") + dupfix::copyKindName(cs.kind));
         CHECK(r->verdict == "flagged");
         CHECK(f->value >= f->threshold);
+        for (const auto& pj : albumDuplicatesJson(r.value())["pairs"].asArray())
+            for (const auto& fj : pj["flags"].asArray())
+                CHECK(fj["unit"].isString() && fj["threshold_status"].asString() == "provisional");
         // No other pair is flagged, apart from the pre-existing near-copy (two, three).
         for (const auto& p : r->pairs)
             if (!(p.a == "one" && p.b == "three") && !isPreExisting(p)) CHECK_MSG(p.flags.empty(), p.a + "-" + p.b);

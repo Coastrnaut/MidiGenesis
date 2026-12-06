@@ -57,4 +57,4 @@ MVP = US1 (guard on unmasked songs); then the mask (US2); then the CLI (US3).
 
 ## Phase 7: Convergence
 
-- [ ] T017 Add the representation unit (`unit`, from simReprUnit) to every flag of albumDuplicatesJson in src/analysis/album_duplicates.cpp and check it in tests/r6/autonomy/album_duplicates/album_dup_guard_check.cpp per FR-004 (partial)
+- [X] T017 Add the representation unit (`unit`, from simReprUnit) to every flag of albumDuplicatesJson in src/analysis/album_duplicates.cpp and check it in tests/r6/autonomy/album_duplicates/album_dup_guard_check.cpp per FR-004 (partial)
