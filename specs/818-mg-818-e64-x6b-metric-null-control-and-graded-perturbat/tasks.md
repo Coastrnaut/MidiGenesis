@@ -24,7 +24,7 @@
 ## Phase 5: User Story 3 - not estimable and the dry run (P3)
 
 - [X] T008 [US3] Bounded dry run of the real E64 entry on a planted root with tests/r6/runner/entry_plant.py and the slot's binaries (two songs, one perturbation cell each, by editing the planted copy of the analysis only); expects support or a named contrary result with the manifest fields, the result schema and the outcome word; skips cleanly without midigenesis_ws
-- [ ] T009 [US3] Build Release through the build token and run `ctest -R "^research\.r6_e64$"`, governance.r6_no_python_tooling, governance.r6_test_honesty, governance.r6_repo_check_helpers; fix until green
+- [X] T009 [US3] Build Release through the build token and run `ctest -R "^research\.r6_e64$"`, governance.r6_no_python_tooling, governance.r6_test_honesty, governance.r6_repo_check_helpers; fix until green
 
 ## Phase 6: Polish
 
