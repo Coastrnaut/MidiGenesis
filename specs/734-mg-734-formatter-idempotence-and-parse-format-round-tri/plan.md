@@ -1,113 +1,86 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Formatter idempotence and parse-format round-trip property suite
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-682-735-mgl-quality` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/734-mg-734-formatter-idempotence-and-parse-format-round-tri/spec.md` (MG-734, R6-168)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A Qt-free mg_core MGL module (`roundtrip_check`) checks five properties of the canonical formatter on any loaded
+document: P1 idempotence, P2 parse-format-parse AST equality, P3 equal SMF sha256 after compile, P4 text -> JSON -> text,
+P5 transaction patch commutes with formatting. Failures are shrunk by greedy delta debugging over the document's JSON
+(array elements = statements and list items, object members = block items) to a 1-minimal document and returned as
+counterexamples. Two C++ tests run it on the 24 R6-004 songs, the `mgl examples` plans and 5,000 MG-726 valid
+sentences, and on a planted formatter bug (dropped REGISTER) injected through a test-only formatter hook.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core mgl: parser (parseText), ast_json (toJson, fromJson, sameAst), format (formatText), compiler (compile), transaction (Project, revisionOf, applyTransaction), editor (loadPlanSource), examples (modelExamples), grammar_fuzz (MG-726 valid sentences); midi/smf (compositionToSmf, writeSmf); core sha256
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none in the library; the shrink test compares the committed sample counterexample and rewrites it only with `--write`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_mgl_roundtrip_properties`, `core.r6_mgl_roundtrip_shrink` (mg_core_tests, every preset)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + test tools
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the properties test (about 5,100 documents, two compiles each for P3 and P5) under 900 s in Release
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline (0 USD), deterministic, single-threaded; no product behaviour change
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 24 songs, the model examples, 5,000 generated sentences; 5 properties
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I toolchain PASS; II offline deterministic core (no I/O, no threads) PASS; III engines untouched PASS; IV MIDI
+  correctness: P3 compares exported SMF bytes PASS; V test-first: two named tests registered first PASS; VI honest
+  claims: checked/held/failed/skipped are counted, skips carry reasons PASS; VII provenance/MIT: generated and committed
+  fixture text only PASS. Post-design re-check: PASS.
 
-[Gates determined based on constitution file]
+## Design
 
-## Project Structure
+Contract: [contracts/roundtrip-check.md](contracts/roundtrip-check.md). Data model: [data-model.md](data-model.md).
 
-### Documentation (this feature)
+- `include/midigenesis/mgl/roundtrip_check.h`, `src/mgl/roundtrip_check.cpp` (mg_core).
+- `RoundtripOptions`: seed (compile seed 1 and the MG-726 seed 20261203), note limit 20,000, `formatter` (a
+  `std::function<FormatResult(const Document&)>`, default `formatText`; the planted test replaces it), `shrink` on/off.
+- `checkDocument(text, set, options)`: load with `loadPlanSource`; not loaded -> `invalid` (no property scored). Let
+  `d = parse(x)`, `f = formatter(d)`:
+  - P1: `formatter(parse(f)) == f` byte for byte.
+  - P2: `sameAst(parse(f), d)` (canonical AST JSON, no locations).
+  - P3: compile `d` and `parse(f)` with seed 1 and the note limit; both refused -> skipped (`compile_refused`); else
+    sha256 of `writeSmf(compositionToSmf(c))` equal.
+  - P4: `formatter(fromJson(toJson(d))) == f`.
+  - P5: no track -> skipped (`no_track`); compile refused -> skipped; else build `Project{d, compile(d)}` and
+    `Project{parse(f), compile(parse(f))}`, apply `Transaction{revisionOf(p), {adjust_track first track, program 5}}`;
+    compare `formatter(plan)` after apply (both refused with the same codes counts as held).
+  - A formatter refusal or a parse failure of `f` fails P1 (and P2/P4) with that reason.
+- Shrinking (`shrinkCounterexample`): canonical JSON of `d`; candidates in a fixed order (depth-first over the JSON;
+  for each array element and each object member except `mgl_version` and required `name` fields, the document without
+  it); a candidate is kept when `fromJson` loads it and the same property still fails; repeat until a full pass removes
+  nothing (1-minimal). The result keeps property, seed, input sha256, statement counts before and after and the text.
+- Report (`RoundtripReport::json()`, `midigenesis.mgl.roundtrip.v1`): per input set and property checked, held,
+  failed, skipped (reason counts), invalid inputs, counterexamples; deterministic.
+- Tests (tests/r6/mgl/roundtrip/): `properties_check.cpp` (all three input sets, 0 failures, counts, determinism of
+  the report over the songs and examples, a non-loading input counted invalid); `shrink_check.cpp` (planted dropped
+  REGISTER formatter over the songs: P2 fails, shrunk document has exactly one track with a register and is 1-minimal,
+  re-check still fails, no counterexample without the plant; the sample under
+  `tests/r6/mgl/roundtrip/counterexamples/planted-dropped-register.json` equals the generated one, `--write`
+  regenerates).
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+## Assumptions
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+- "Patch" in P5 is the MGL transaction patch; the fixed patch is `adjust_track` program 5 on the first track (a
+  deterministic, always-applicable edit).
+- 5,000 generated sentences: `runGrammarFuzz` valid mode with `maxCases = 5000`, a large k and no stability or invalid
+  runs; the MG-726 per-case checks are not repeated here.
+- Comments are dropped by the canonical form; inputs are compared after parsing, so comments never count as a failure.
+- The planted bug is a test-side formatter (clears REGISTER on every track, then calls `formatText`); product code is
+  unchanged.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Known issues
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- None yet.
