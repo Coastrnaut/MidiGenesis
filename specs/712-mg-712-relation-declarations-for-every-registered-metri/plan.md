@@ -149,3 +149,6 @@ docs/lab/engineering/rounds/round6/metric-relations.md # generated, committed
 ## Known issues
 
 - Declarations are prior claims by the feature agent; they are tested by E41/MG-711, not here.
+- Analyze round 1 (0 CRITICAL/HIGH): F1 LOW the test covers the whole MG-287 studied set (8 ids), a superset of the
+  "at least 5" of the acceptance; U1 LOW an `undeclared` reason is checked as non-empty (its content is reviewed, not
+  machine-checked); C1 LOW core-release build/tests run in the lead's gate (owner rule B6), not in the slot.
