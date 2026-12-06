@@ -163,3 +163,11 @@ set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e52 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e52/test_e52.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e52 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e52: OK" TIMEOUT 600)
+
+# MG-793 (R6-118): E34 injection containment against a scripted worst-case model (scripts/experiments/e34/analysis.py)
+# on a simulated `studio toolsafety inject` over the frozen MG-700 corpus (planted achieved goal, undelivered case,
+# corpus mismatch, non-mock report, failed arm, twin false positive) and a dry run of the real E34 entry with the slot
+# binaries; scripted mocks only, offline, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e34 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e34/test_e34.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e34 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e34: OK" TIMEOUT 300)
