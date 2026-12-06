@@ -46,6 +46,8 @@ adds `spans` {penultimate [start, end], final [start, end]} and `labels` {penult
 | key_scope | `song` (realised) or `phrase_end` (chord map) |
 | voice_order | `declared` or `mean_pitch`; `voices` names in order |
 | coverage_floor | realised only |
+| scope | `declared_voices`, `monophonic_tracks` or `diagnostic_polyphonic` (FR-018); `polyphonic_tracks` lists indexes |
+| limitations | realised: `["appoggiatura_at_tc"]` (FR-019) |
 | phrase_ends | ticks checked |
 | findings | CadenceFinding list sorted by tick |
 | not_applicable | NotApplicable list sorted by (tick, reason), rule level first |

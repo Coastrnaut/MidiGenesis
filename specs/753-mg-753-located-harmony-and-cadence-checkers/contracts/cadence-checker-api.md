@@ -48,6 +48,11 @@ Invariants:
 - `definitions_sha256` = c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8 (frozen; the test compares it
   with tests/r6/theory/fixtures/manifest.json).
 
+Scope and limitations (research rulings, binding): reports with `scope: diagnostic_polyphonic` are diagnostics, not
+product verdicts, until MG-874 item 2 (voice separation of polyphonic pad tracks); pop results are reported
+separately from chorale results; an appoggiatura or other non-chord tone at a chord change is a known false-positive
+class until MG-874 (`limitations: ["appoggiatura_at_tc"]`).
+
 Family vs subtype (the frozen table decides the subtype; `family` = `cadenceName(classifyCadence(pen, fin))`):
 
 | case | family | subtype |

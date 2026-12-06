@@ -134,6 +134,10 @@ compares the findings with the passage labels by the frozen matching rule (rule 
    example a song with no pitched note), **When** the realised mode runs with its default key source, **Then** it reports the rule-level
    not-applicable entry `no_key` and no finding (a key is never invented); **and Given** a song whose key is not
    declared, **When** the chord-map mode runs, **Then** it reports `no_key` the same way.
+10. **Given** a song with a polyphonic track (two of its notes overlap, for example a pad playing chords), **When**
+    either mode runs, **Then** each report carries `scope: diagnostic_polyphonic` and the evidence lists the
+    polyphonic tracks; **and Given** a dev passage, **Then** the scope is `declared_voices` and the test output reports
+    the counts per texture (chorale, pop, worked example) separately (FR-018).
 
 ### User Story 2 - The realised mode reads only the notes (Priority: P1)
 
@@ -301,6 +305,31 @@ on the planted ambiguous spans.
   (1 internal error, 5 validation, for example a phrase end that is not a chord-span onset) is recorded as "oracle not
   applicable" for that passage, never as a product failure or pass.
 
+- **FR-018** (research ruling M10, binding, docs/lab/eng-support/redteam-verification.md on research/paper 55902b36):
+  until MG-874 item 2 (a declared, versioned voice-separation step for polyphonic pad tracks) lands, cadence findings
+  on songs where any voice track is polyphonic (two notes of one track overlap in time) are diagnostics, not product
+  verdicts: such a report carries `scope: diagnostic_polyphonic` (else `scope: declared_voices` for fixture passages
+  with a declared voice order, or `scope: monophonic_tracks`), and the bass and top of a polyphonic track are its
+  lowest and highest sounding pitch. Findings based on the leading tone or the upper voices are never applied to
+  polyphonic pad tracks as verdicts. Pop-texture results are kept separate: every test and evidence count is reported
+  per texture (chorale, pop, worked example, product song), never pooled into one figure. Explicit scope of cadence
+  detection on pop textures: it is defined only for the MG-725 pop fixtures (monophonic voices M, C1-C3, Bs in declared
+  role order) and, as diagnostics, for product songs; it makes no claim about pop practice beyond the frozen
+  definitions (frozen definitions section 16: pop findings are a convention).
+- **FR-019** (research ruling M5, binding limitation): an appoggiatura or other non-chord tone sounding at a chord
+  change (tc) is a known false-positive class until MG-874 lands. In the realised mode it can change the labelled chord
+  of a span (or make it `unlabelled`) and so the cadence finding; in both modes it can change the top reading when it
+  is the highest voice's last onset in the final span. The feature lists this limitation in its contract and reports;
+  the realised report carries `limitations: ["appoggiatura_at_tc"]` and no test treats such a case as settled beyond
+  the frozen top reading (`cd.pac_appoggiatura`).
+
+### Limitations
+
+- Appoggiaturas and other non-chord tones at a chord change (M5, FR-019) are a known false-positive class until MG-874.
+- Polyphonic pad tracks (M10, FR-018): findings are diagnostics only until MG-874 item 2; pop results are reported
+  separately and are a convention of the frozen definitions.
+- One `notes_only` key per song (no modulation tracking) in the realised mode.
+
 ### Key Entities
 
 - **Cadence result**: two mode reports (`realised_notes`, `chord_map`), the definitions sha256 and the options used.
@@ -323,7 +352,8 @@ on the planted ambiguous spans.
   with the planted reason on 100% of planted ambiguous spans.
 - **SC-005**: Repeated runs give byte-identical reports on every test song (dev passages and the 24 R6-004 songs).
 - **SC-006**: The three named tests (`core.r6_theory_cadence_checker`, `core.r6_theory_cadence_modes`,
-  `core.r6_theory_chord_labeller`) pass in the Release and core-release presets, and the full Release suite stays green.
+  `core.r6_theory_chord_labeller`) pass in the Release preset (slot) and the core-release preset (lead's batch gate, rule B6), and the full Release
+  suite stays green.
 
 ## Assumptions
 

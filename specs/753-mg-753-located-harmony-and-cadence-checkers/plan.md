@@ -127,6 +127,15 @@ section 11 table in its row order, shared by both modes, plus `family = cadenceN
 evidence. Known differences of the family from the frozen subtype are listed in the contract (final V7, final
 inverted V, V7 -> V, minor v -> i); the subtype always follows the frozen table.
 
+### Scope and limitations (research rulings M5 and M10, binding)
+
+- M10 (spec FR-018): each report gets `scope` = `declared_voices` (voice order declared), `monophonic_tracks` or
+  `diagnostic_polyphonic` (any non-percussion track with two overlapping notes; the polyphonic track indexes are listed
+  in `polyphonic_tracks`). A polyphonic track's bass/top reading is its lowest/highest sounding pitch. Tests and
+  evidence report every count per texture (chorale, pop, worked example, product song), never pooled.
+- M5 (spec FR-019): every realised report carries `limitations: ["appoggiatura_at_tc"]`; the reader contract lists
+  the false-positive class until MG-874 lands.
+
 ### Files
 
 - New: include/midigenesis/theory/checkers_harmony.h, src/theory/checkers_harmony.cpp.
@@ -169,11 +178,15 @@ inverted V, V7 -> V, minor v -> i); the subtype always follows the frozen table.
   and `cadence_checker_check --compare-reference <dir>` prints the chord-map agreement count (inter-implementation
   agreement, never accuracy; a reference exit other than 0 counts as oracle not applicable). This comparison is not a
   pass condition of the named tests.
-- Release and core-release builds and the three tests; full Release suite stays green.
+- Release build and the three tests plus the full Release suite in the slot. The core-release build and the core-only
+  tests run in the lead's batch gate, not in the slot (CLAUDE.md rule B6; this overrides the preamble P5 core-release
+  step for agents); the Qt-free rule is guarded meanwhile by the configure-time mg_core link check and
+  `governance.qt_free_core`.
 
 ## Evidence
 
-.autonomy/evidence/MG-753/: count-check log, release and core-release ctest logs for the three tests (command, exit
+.autonomy/evidence/MG-753/: count-check log, release ctest logs for the three tests (the core-release log comes from
+  the lead's gate) (command, exit
 code, log sha256, revision), the full Release ctest log, the notes_only key mismatch list, the reference agreement
 summary and the checklist count.
 
