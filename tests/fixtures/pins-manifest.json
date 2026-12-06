@@ -309,6 +309,11 @@
       "why": "MG-681 (R6-036): seeded-fault answer key (input and output composition sha256 per fault) and manifest (key, README, canonical and SMF sha256 per fault song) checked byte for byte by governance.r6_fault_set_manifest; a change bumps kFaultSuiteVersion and regenerates the set"
     },
     {
+      "glob": "tests/r6/critique/validation_set/*.json",
+      "class": "determinism",
+      "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
+    },
+    {
       "glob": "tests/r6/metamorphic/briefs/*.json",
       "class": "determinism",
       "why": "MG-713 (R6-141): deterministic brief paraphrases (source brief sha256 per file) and their manifest (sha256 of every file, the README and the set) checked byte for byte by governance.r6_paraphrase_set; frozen before the parser is read (E42), a change bumps the generator version"
