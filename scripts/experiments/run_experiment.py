@@ -504,6 +504,32 @@ class Context:
         self._keep_outputs(config, program, args, request)
         return code, envelope
 
+    def workspace_import(self, config, source, into, seed):
+        """Create a workspace from an MGL song: `midigenesis_ws import SOURCE --into DIR --format mgl --seed S --json`,
+        the studio catalog's documented setup for a {project} (E60). Recorded as an attempt of kind `setup` (not a
+        studio call, so the manifest's studio_calls stays the count of `call` lines)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(folder, "midigenesis_ws")), "import", str(source), "--into", str(into), "--format", "mgl",
+               "--seed", str(int(seed)), "--json"]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=300, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        try:
+            envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
+        except (ValueError, UnicodeDecodeError):
+            envelope = None
+        self._append({"kind": "setup", "program": "midigenesis_ws", "config": config,
+                      "args": ["import", self.short(str(source)), "--into", self.short(str(into)), "--format", "mgl",
+                               "--seed", str(int(seed))],
+                      "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
+                      "error_code": ((envelope or {}).get("error") or {}).get("code"),
+                      "envelope_sha256": sha256(stdout) if stdout else None})
+        return code, envelope
+
 
 # ---------------------------------------------------------------------------------------------------------- result
 def is_number(x) -> bool:
