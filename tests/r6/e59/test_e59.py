@@ -117,8 +117,13 @@ def bounded_dry_run(c, dev_bin):
     for old, new in BOUNDS:
         c.expect(text.count(old) == 1, f"bounded dry run: the planted analysis has the line to bound: {old}")
         text = text.replace(old, new)
+    # E59 was frozen before the MG-708 margin rule and is never re-judged: the planted frozen.json holds its recorded
+    # hash, so the planted freeze only records the rules and regenerates the multiplicity registry.
+    frozen = {"schema": freeze.SCHEMA, "runner_version": freeze.RUNNER_VERSION,
+              "entries": {"E59": json.loads((EP.REPO / "scripts/experiments/frozen.json").read_text(
+                  encoding="utf-8"))["entries"]["E59"]}, "claim_table_rules": {"path": freeze.RULES, "sha256": None}}
     files = {"scripts/experiments/e59/analysis.py": text, "scripts/experiments/validated_methods.json": None,
-             "scripts/experiments/multiplicity_registry.json": None}
+             "scripts/experiments/frozen.json": json.dumps(frozen, indent=2)}
     for s in ("main-01", "main-02"):
         files[f"tests/fixtures/r6/main/songs/{s}.mgl"] = None
     with EP.EntryRoot("E59", files) as p:
@@ -126,6 +131,7 @@ def bounded_dry_run(c, dev_bin):
         c.expect(res is not None and res.get("outcome") == "not_estimable" and "no composite" in res.get("reason", ""),
                  f"bounded dry run: not_estimable without a composite in studio analyze: {res and res.get('outcome')} "
                  f"{res and res.get('reason')} {r.stdout[-400:]} {r.stderr[-600:]}")
+        print(f"dry run (not of record): outcome {res and res.get('outcome')}: {res and res.get('reason')}")
         calls = [x["args"] for x in p.attempts() if x.get("kind") == "call"]
         an = [a for a in calls if a[:2] == ["analyze", "--all"]]
         c.expect(sum(a[0] == "snapshot" for a in calls) == 2 and len(an) == 8 and
