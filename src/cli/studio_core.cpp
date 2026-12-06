@@ -641,6 +641,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 auto j = Json::parse(p.get("max-turns"));
                 params["max_turns"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("max-turns"));
             }
+            // MG-767: studio auto group (--plan, --brief, --budget, --arm, --provider are mapped above).
+            if (p.has("mock-script")) params["mock_script"] = p.get("mock-script");
+            if (p.has("stop")) params["stop"] = p.get("stop");
+            if (row->name.rfind("auto ", 0) == 0)
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}})
+                    if (p.has(opt)) {
+                        auto j = Json::parse(p.get(opt));
+                        params[key] = j.ok() && j.value().isInt() ? j.value() : Json(p.get(opt));
+                    }
             if (p.has("events")) params["events"] = true;
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
