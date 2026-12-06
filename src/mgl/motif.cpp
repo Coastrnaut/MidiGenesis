@@ -178,7 +178,16 @@ private:
         if (!reportedCycles_.insert(key).second) return;
         const Node& first = cyc.front();
         if (first.isPhrase) {
-            err("mgl.motif.cycle", "phrases reference each other in a cycle: " + text, "/phrases/" + std::to_string(first.index), d_.phrases[first.index].loc,
+            // MG-881: point at the item of the first phrase that refers to the next member of the cycle.
+            const PhraseStmt& fp = d_.phrases[first.index];
+            const std::string next = nameOf(cyc.size() > 1 ? cyc[1] : cyc.front());
+            SourceLocation at = fp.loc;
+            for (std::size_t j = 0; j < fp.items.size(); ++j)
+                if (fp.items[j].ref && *fp.items[j].ref == next) {
+                    at = tokenSpan(d_, "/phrases/" + std::to_string(first.index) + "/items/" + std::to_string(j) + "/ref", fp.loc);
+                    break;
+                }
+            err("mgl.motif.cycle", "phrases reference each other in a cycle: " + text, "/phrases/" + std::to_string(first.index), at,
                 "break the cycle: a phrase cannot contain itself directly or indirectly");
         } else if (o_.reportThemeGraph) {
             err("mgl.motif.cycle", "themes derive from each other in a cycle: " + text, "/themes/" + std::to_string(first.index) + "/from",
