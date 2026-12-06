@@ -119,6 +119,11 @@ mg_qtsupport. No new CMake target; the new core sources are picked up by the exi
    `account_failover` position, Claude only (`factory.key_ring_local`), never with `accounts`
    (`factory.key_ring_with_accounts`).
 
+## Evidence
+
+Under `.autonomy/evidence/MG-871/`: `named-tests.log` (the five named tests, command, exit code, log sha256,
+revision) and `redaction-scan.json` (written by governance.r6_multikey_redaction: scanned outputs, byte counts, 0 hits).
+
 ## Assumptions
 
 - The person's labels are not secret; they may appear in notices, the ledger, journal and logs.
