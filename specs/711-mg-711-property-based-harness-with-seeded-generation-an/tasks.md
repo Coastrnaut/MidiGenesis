@@ -37,3 +37,7 @@
 
 T001, T002 -> T003, T004 (parallel, different files) -> T005 -> T006 -> T007 -> T008 -> T009 -> T010..T012.
 MVP = US1 + US2 (both P1).
+
+## Phase 7: Convergence
+
+- [ ] T013 Reject shrink candidates that leave no pitched (non-drum) note in src/analysis/metamorphic_harness.cpp per Edge Cases "never an empty song" (partial)
