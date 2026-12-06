@@ -1,0 +1,173 @@
+// MG-768 (R6-103) core.r6_auto_album_loop: the album loop's flow, stop rules and determinism on the mock-scripted
+// albums of tests/r6/autonomy/album/albums (offline and mock only, 0 USD).
+//  - clean-4: satisfied after pass 0; budget split first (equal shares, remainder to the last); one track record per
+//    track in plan order; every album check recorded (6 duplicate pairs; free relations measured, no item); main unchanged; one intact decision chain; rerun on a fresh
+//    workspace gives byte-identical result JSON and record steps.
+//  - empty: no_tracks with only the budget and stop records; a 1-track album has no pair checks (duplicates,
+//    relations, seams not applicable).
+//  - seam-1-2 offline (the repair cannot fix the tempo): album patience 1 ends `patience` after one pass; patience 4
+//    with 3 passes ends `max_album_passes`; held-break with a 1-request budget ends `budget_requests`; a budget of one
+//    second per track ends `budget_seconds` (album session clock).
+#include "mg_test_main.h"
+
+#include "album_loop_common.h"
+
+using namespace albumtest;
+
+namespace {
+
+std::string stepsDump(const std::vector<DecisionRecord>& recs) {
+    std::string s;
+    for (const auto& r : recs) s += r.step.dump() + "\n";
+    return s;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
+    if (argc < 2) {
+        std::fprintf(stderr, "usage: r6_auto_album_loop_check ROOT\n");
+        return 2;
+    }
+    const fs::path root = argv[1];
+
+    // ---- clean-4 ----
+    std::string firstJson, firstSteps;
+    for (int rep = 0; rep < 2; ++rep) {
+        auto o = loadAlbum(root, "clean-4", false);
+        CHECK(o.has_value());
+        o->budget.evaluations = 66;  // 16, 16, 16, 18
+        AlbumWorld aw;
+        CHECK(aw.w.ok);
+        const std::string main0 = aw.w.mainToken();
+        auto run = aw.album->run(*o);
+        if (!run.ok()) std::fprintf(stderr, "clean-4: %s %s\n", run.error().code.c_str(), run.error().message.c_str());
+        CHECK(run.ok());
+        const AlbumRun& r = run.value();
+        if (r.outcome != "satisfied") std::fprintf(stderr, "clean-4 checks: %s\n", r.checks.dump().c_str());
+        CHECK(r.outcome == "satisfied");
+        CHECK(r.passes == 0 && r.repairs.empty());
+        CHECK(r.trackRuns.size() == 4);
+        for (int tr : r.trackRuns) CHECK(tr >= 1);
+        CHECK(r.budgetSplit.asArray().size() == 4);
+        CHECK(r.budgetSplit.asArray()[0]["evaluations"].asInt() == 16 && r.budgetSplit.asArray()[3]["evaluations"].asInt() == 18);
+        CHECK(!r.held.empty());
+        CHECK(aw.w.mainToken() == main0);
+        const auto recs = aw.records(r);
+        CHECK(recs.size() == 7);  // budget, 4 tracks, check, stop
+        CHECK(recs.front().step["kind"].asString() == "album_budget");
+        for (int i = 0; i < 4; ++i) {
+            CHECK(recs[static_cast<std::size_t>(i + 1)].step["kind"].asString() == "album_track");
+            CHECK(recs[static_cast<std::size_t>(i + 1)].step["evaluation"]["track"].asString() == "t" + std::to_string(i + 1));
+        }
+        CHECK(recs[5].step["kind"].asString() == "album_check");
+        const Json& items = recs[5].step["evaluation"]["items"];
+        // every duplicate pair is an item; the default relation plan declares free key/tempo relations, which are
+        // measured only (no item), so any relation item present must hold
+        bool dup = false, relOk = true;
+        for (const auto& [k, v] : items.asObject()) {
+            if (k.rfind("duplicate:", 0) == 0) dup = true;
+            if (k.rfind("relation.", 0) == 0 && !v.asBool(false)) relOk = false;
+        }
+        if (!dup) std::fprintf(stderr, "album_check items: %s\n", items.dump().c_str());
+        CHECK(dup && relOk && items.asObject().size() == 6);
+        CHECK(recs.back().step["kind"].asString() == "album_stop" && recs.back().step["reason"].asString() == "satisfied");
+        CHECK(verifyDecisionChain(recs).intact);
+        CHECK(heldStillHolds(r));
+        if (rep == 0) {
+            firstJson = r.toJson().dump();
+            firstSteps = stepsDump(recs);
+        } else {
+            CHECK(r.toJson().dump() == firstJson);
+            CHECK(stepsDump(recs) == firstSteps);
+        }
+    }
+
+    // ---- empty and one track ----
+    {
+        auto o = loadAlbum(root, "empty", false);
+        CHECK(o.has_value());
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);
+        CHECK(run.ok() && run.value().outcome == "no_tracks");
+        const auto recs = aw.records(run.value());
+        CHECK(recs.size() == 2 && recs[0].step["kind"].asString() == "album_budget" && recs[1].step["kind"].asString() == "album_stop");
+    }
+    {
+        auto o = loadAlbum(root, "clean-4", false);
+        CHECK(o.has_value());
+        o->album.tracks.resize(1);
+        o->trackPlans.resize(1);
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);
+        CHECK(run.ok() && run.value().outcome == "satisfied");
+        for (const auto& [k, v] : run.value().checks.asArray()[0]["items"].asObject())
+            CHECK(k.rfind("duplicate:", 0) != 0 && k.rfind("relation.", 0) != 0 && k.rfind("seam.", 0) != 0);
+        const Json& na = run.value().checks.asArray()[0]["not_applicable"];
+        CHECK(na.isArray() && na.asArray().size() == 3 && na.asArray()[0].asString() == "duplicates" &&
+              na.asArray()[1].asString() == "relations" && na.asArray()[2].asString() == "seams");
+    }
+
+    // ---- stop rules ----
+    {
+        auto o = loadAlbum(root, "seam-1-2", false);
+        CHECK(o.has_value());
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);  // patience 1 (default)
+        CHECK(run.ok());
+        std::printf("seam-1-2 offline, patience 1: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
+        CHECK(run.value().outcome == "patience" && run.value().passes == 1);
+        CHECK(heldStillHolds(run.value()));
+    }
+    {
+        auto o = loadAlbum(root, "seam-1-2", false);
+        CHECK(o.has_value());
+        o->albumPatience = 4;  // patience is checked before the pass cap (spec order), so it must exceed the cap
+        o->maxAlbumPasses = 3;
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);
+        CHECK(run.ok());
+        std::printf("seam-1-2 offline, patience 4, 3 passes: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
+        CHECK(run.value().outcome == "max_album_passes" && run.value().passes == 3);
+        CHECK(heldStillHolds(run.value()));
+    }
+    {
+        auto o = loadAlbum(root, "held-break", true);
+        CHECK(o.has_value());
+        o->budget.requests = 1;
+        o->albumPatience = 5;
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);
+        CHECK(run.ok());
+        std::printf("held-break, 1 request: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
+        CHECK(run.value().outcome == "budget_requests");
+        CHECK(run.value().providerRequests == 1);
+    }
+    {
+        // the album seconds run on the album session's clock (1 s per reading in the test world): the smallest valid
+        // budget (one second per track) is spent before the first repair pass
+        auto o = loadAlbum(root, "seam-1-2", false);
+        CHECK(o.has_value());
+        o->budget.seconds = static_cast<std::int64_t>(o->album.tracks.size());
+        o->albumPatience = 5;
+        o->maxAlbumPasses = 10;
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);
+        CHECK(run.ok());
+        std::printf("seam-1-2 offline, seconds = tracks: %s after %d pass(es)\n", run.value().outcome.c_str(), run.value().passes);
+        CHECK(run.value().outcome == "budget_seconds");
+        CHECK(heldStillHolds(run.value()));
+    }
+    // options refused before anything is written
+    {
+        auto o = loadAlbum(root, "clean-4", false);
+        CHECK(o.has_value());
+        o->maxAlbumPasses = 11;
+        CHECK(validateAlbumRunOptions(*o).error().code == "orch.auto.album.options");
+        o->maxAlbumPasses = 3;
+        o->budget.costMicros = 1;
+        CHECK(validateAlbumRunOptions(*o).error().code == "orch.auto.budget_cap");
+    }
+    std::printf("r6_auto_album_loop: OK\n");
+    return 0;
+}

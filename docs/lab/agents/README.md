@@ -23,3 +23,7 @@ Rules that hold for every session:
 - Never delete or commit `out/r6-holdout` or its backup `C:\GIT\MidiGenesis-holdout-backup`.
 - Never delete the key files `claude-api.txt` and `openalex_key`.
 - Keep `build-main.log` and `.sccache`.
+
+## Owner-approved steering (2026-12-06)
+
+All three current sessions should also read the [approved steering plan](steering/2026-12-06.md). It contains the twelve owner decisions, role-specific coordination, a [scientific-readiness template](steering/freeze-readiness-template.md), a [Round 7 proposal](steering/round7-research-design.md), and a copy-ready one-shot for the current research session at the end. Apply this as a continuation of the existing session, not a restart; preserve frozen protocols and use live status. Research may read the document from origin/main without merging during a gate.

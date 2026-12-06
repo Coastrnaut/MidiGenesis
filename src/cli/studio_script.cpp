@@ -243,6 +243,9 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
     opt.clock = inv.clock;
     opt.inputPath = inv.inputPath;
     opt.registry = &registry;
+    opt.store = inv.store;  // MG-767: store-backed lines (studio auto) use the same project
+    opt.ids = inv.ids;
+    opt.now = inv.now;
     for (std::size_t i = 0; i < lines.size(); ++i) {
         const std::size_t lineNo = i + 1;
         const Json& line = lines[i];

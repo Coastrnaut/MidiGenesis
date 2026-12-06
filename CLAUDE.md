@@ -115,7 +115,9 @@ Engineering plans, round folders, release, security, research register and repor
   `cmake --build` or full `ctest` runs: agents run them through the machine-wide build token
   (`cmake -P cmake/build_token.cmake -- <command>`, tokens under `.claude/worktrees/build-tokens/`, released when the
   process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` below-normal
-  stays; gates take no token and keep priority. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
+  stays; gates take no token and keep priority. Owner 2026-12-06 ("do number 2"): while a gate runs, agents get only
+  3 of the 5 tokens (the gate holds `gate.lock` in the token folder and never waits; agents already holding token 4
+  or 5 are not preempted; `MG_BUILD_TOKEN_GATE_SLOTS` overrides the 3; enforced by chore C12). Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
   slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait
   /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"` and the same wrapper for `ctest --preset
   agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).

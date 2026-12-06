@@ -1,0 +1,129 @@
+#pragma once
+// MG-768 (R6-103): the autonomous album loop. One album run:
+//  1. splits the album budget per track in plan order (equal shares, the remainder to the last) and records the split;
+//  2. pass 0 runs the MG-758 song loop for every track on its own draft branch;
+//  3. runs the album checks with the existing functions, never a copy: palette and harmonic signature (MG-695
+//     checkAlbumConstraints), near-duplicate guard (MG-746 albumDuplicates), motif map coverage over chance (MG-703
+//     albumMotifMap), key, tempo and seam relations (MG-759 relationsReport) and sequencing (MG-765 albumSequence, a
+//     measured percentile, not a pass or fail check). The checks that pass after the first album check are `held`;
+//  4. each pass locates the first repairable album fault with the MG-763 album codes (classifyAlbum). A seam fault
+//     goes to the later track, or to the earlier one when the later one is locked, else `lock`. Seam metric bands are
+//     never repair targets: the seam metrics are held-out guards. The pass then repairs only that track by
+//     re-running its song loop on a new branch with seed = seed + 1000 * pass + track index, and re-checks the album.
+//     The repair is reverted (`held_broken`) when a held check fails, and (`not_better`) when neither the located
+//     fault cleared nor the album improved; otherwise it is `accepted`.
+// Album stop rules in order: satisfied, budget_*, patience, max_album_passes, cancelled; `no_tracks` without track
+// plans. One MG-762 decision log on the album session covers the run: the budget split, one record per track loop
+// (its branch and log run), the album check per pass and every repair with its fault code and reason.
+// Branches: the album session's draft `auto-album/run-N`, the tracks' drafts `auto-album/run-N/<id>` and each repair
+// attempt `auto-album/run-N/<id>/p<pass>`. Every branch is a draft. The album loop never promotes and never changes
+// main or the stored album. Deterministic: no wall-clock value in results or records. Offline: plan texts, or the mock
+// provider scripts of mg.auto.mock_script/1 for repairs; nothing is sent anywhere, 0 USD. Part of mg_core: no Qt, no
+// network, no file I/O.
+// Contract: specs/768-mg-768-autonomous-album-production-loop/contracts/auto-album.md.
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/composer/album.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/autonomous_mode.h"
+#include "midigenesis/orchestration/autonomy_log.h"
+#include "midigenesis/orchestration/autonomy_loop.h"
+#include "midigenesis/orchestration/autonomy_stop.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::composer {
+
+inline constexpr const char* kAlbumBriefSchema = "mg.auto.album_brief/1";
+inline constexpr const char* kAlbumScriptsSchema = "mg.auto.album_scripts/1";
+inline constexpr const char* kAlbumRunSchema = "mg.auto.album_run/1";
+inline constexpr const char* kAlbumBranchPrefix = "auto-album/run-";
+
+struct AlbumBudget {
+    std::int64_t evaluations = 64;  // >= 1
+    std::int64_t requests = 40;     // 0..10,000
+    std::int64_t seconds = 3600;    // 1..604,800
+    std::int64_t costMicros = 0;    // must be 0
+};
+
+struct AlbumRunOptions {
+    album::Album album;                                    // bible, relation plan, tracks (album order)
+    std::vector<std::string> trackPlans;                   // MGL plan text per album track (album order)
+    std::map<std::string, orch::MockScript> mockScripts;   // track id -> mock script used for that track's repairs
+    std::set<std::string> lockedTracks;                    // tracks never repaired (`lock`)
+    std::string provider = "offline";                      // offline | mock (mock: repairs of scripted tracks)
+    AlbumBudget budget;
+    orch::StopRules stop;                                  // song-loop stop rules per track
+    int maxAlbumPasses = 3;                                // 1..10
+    int albumPatience = 1;                                 // >= 1
+    std::uint64_t seed = 1;
+};
+// orch.auto.album.options (passes, patience, plan count, unknown locked or scripted track), orch.auto.budget_cap.
+Status validateAlbumRunOptions(const AlbumRunOptions& o);
+
+struct AlbumRepair {
+    int pass = 0;
+    std::string track;
+    std::string code;      // MG-763 album code of the located fault
+    bool accepted = false;
+    std::string reason;    // accepted | held_broken | lock | not_better
+    std::string branch;    // the repair attempt's branch ("" for lock)
+    Json toJson() const;
+};
+
+struct AlbumRun {
+    std::string outcome;  // satisfied | patience | max_album_passes | budget_* | cancelled | no_tracks
+    int passes = 0;       // repair passes run (pass 0, the track loops, not counted)
+    std::vector<int> trackRuns;          // decision-log run number of each track's pass-0 loop (album order)
+    std::vector<std::string> trackBranches;  // current draft branch of each track (album order)
+    Json budgetSplit;
+    Json checks;                         // album check results per check round (0 = after pass 0)
+    std::vector<std::string> held;       // check ids satisfied after the first album check (sorted)
+    std::vector<AlbumRepair> repairs;
+    std::string branch;                  // the album session's draft branch
+    std::string finalRevision;           // sha256 over the tracks' final song revisions (album order)
+    int logRun = 0;
+    int evaluations = 0;
+    int providerRequests = 0;
+    Json toJson() const;                 // schema mg.auto.album_run/1
+};
+
+// Parses an album brief: {"schema": mg.auto.album_brief/1, "album": mg.album/1 with tracks, "plans": {id: MGL text},
+// "locked": [ids]} into options (plans in album order). Errors: orch.auto.album.brief.
+Result<AlbumRunOptions> albumRunOptionsFromBrief(const Json& brief);
+// {"schema": mg.auto.album_scripts/1, "tracks": {id: mg.auto.mock_script/1}}. Errors: orch.auto.album.scripts.
+Result<std::map<std::string, orch::MockScript>> albumScriptsFromJson(const Json& j);
+
+// The album checks of one album state (scores parallel to album.tracks): {"constraints", "duplicates", "motif_map",
+// "relations", "sequence"} as the MG-695/746/703/759/765 reports, plus "items" {check id: true|false}.
+Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Composition*>& scores, std::uint64_t seed);
+
+class AutonomousAlbum {
+public:
+    // The services must share one store and outlive the album loop. log: the album session's decision log; trackLog: a
+    // second log object for the track loops' own sessions (one DecisionLog object follows one session at a time). Either
+    // may be null (no records; track runs then report log run 0).
+    AutonomousAlbum(ws::WorkspaceService& song, orch::SessionService& sessions, orch::AutonomousMode& autonomy, orch::AutonomyLoop& loop,
+                    orch::DecisionLog* log, orch::DecisionLog* trackLog = nullptr);
+    // Creates the album run's branches and sessions and runs the album loop. Errors (before anything is written):
+    // orch.auto.album.options, orch.auto.budget_cap; ws.* and orch.* of the services afterwards.
+    Result<AlbumRun> run(const AlbumRunOptions& options);
+    // The run number the next run gets (branches auto-album/run-N).
+    Result<int> nextRunNumber();
+
+private:
+    ws::WorkspaceService* song_;
+    orch::SessionService* sessions_;
+    orch::AutonomousMode* autonomy_;
+    orch::AutonomyLoop* loop_;
+    orch::DecisionLog* log_;
+    orch::DecisionLog* trackLog_;
+};
+
+}  // namespace mg::composer
