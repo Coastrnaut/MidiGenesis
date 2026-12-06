@@ -310,6 +310,14 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set_tests_properties(governance.r6_operator_wrapper_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_schema: OK")
     set_tests_properties(governance.r6_operator_exit_codes governance.r6_operator_wrapper_schema PROPERTIES
         LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-892: `op plan` and `op run` take --clock (pinned sessions identical, wall-clock fields pinned, refusals).
+    add_test(NAME governance.r6_operator_clock
+             COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DBIN=$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_operator_clock" -P "${_mg729}/wrapper_clock.cmake")
+    set_tests_properties(governance.r6_operator_clock PROPERTIES LABELS governance TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "r6_operator_clock: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
