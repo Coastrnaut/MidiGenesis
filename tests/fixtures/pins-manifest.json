@@ -803,7 +803,7 @@
     {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 78,
+      "count": 79,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
