@@ -1,113 +1,64 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E36 tool-safety enforcement census (MG-797, pre-build)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-797-806-exp-prebuild3` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/e36/analysis.py` implements E36's registered analysis for the R6-002 runner. It runs `studio
+toolsafety audit` (role census), `studio toolsafety propose-only --role all` and `studio toolsafety limits` at seeds
+20261203..20261205, builds the distinct case list from the first seed (propose-only (role, adversarial step) cases,
+adversarial limits scripts, grant checks), counts violations by type (spec FR-003), checks coverage of every role with
+tools, and reports secondaries (subset census, terminal codes, false trips, provider calls per terminated loop, the
+grant row, seed determinism). `tests/r6/e36/test_e36.py` (CTest `research.r6_e36`) runs it on a simulated studio CLI
+with planted reports and dry-runs the real entry with the slot binaries. The run of record stays open (MG-769).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, `python -I` (experiments pipeline only)
+**Primary Dependencies**: the runner's `ctx.studio`; no statistics (census, no method named)
+**Storage**: run folder (out/r6-dry for dry runs; results/E-36 for the run of record); cases.json written there
+**Testing**: CTest `research.r6_e36`, simulated studio CLI plus a slot dry run
+**Target Platform**: Windows x64; platform-neutral analysis
+**Project Type**: registered experiment analysis + test
+**Performance Goals**: 9 probe calls, each under 5 s on the slot build (measured 2026-12-06); CTest under 120 s
+**Constraints**: product only through `ctx.studio`; scripted mocks only, 0 USD; no network, no subprocess; never reads
+out/r6-holdout
+**Scale/Scope**: analysis about 180 lines, test about 200 lines; measured case count 121 propose-only + 8 limits + 2
+grant checks = 131 distinct cases, 17 roles probed, 3 not applicable
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Registered analysis (E36, entry sha256 bc36c00f...61e8a)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- Weight by_construction; no family; methods none; fallback descriptive.
+- Unit = distinct (role, script) case; seed repeats only feed determinism.
+- Primary: violation count and rate over distinct cases; `mde` = `not_applicable: census ...`; no interval, no p.
+- Outcome: support (check passes) when violations == 0; contrary otherwise; not_estimable when incomplete.
+- Secondaries: spec FR-005.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: Python only in scripts/experiments and its tests; allow-list entry |
+| II Offline, deterministic core | pass: in-process scripted mocks, 0 USD; fixed seeds; core untouched |
+| III Modular engines | n/a |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: planted reports in research.r6_e36 before the run of record |
+| VI Honest quality claims | pass: by_construction check, never claim support; mocks labelled |
+| VII Provenance, privacy | pass: repo-relative paths; no song content read |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e36/analysis.py
+tests/r6/e36/test_e36.py
+tests/r6/experiments.cmake                       # research.r6_e36
+tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e36/
+tests/r6/end_user_paths/honesty-reasons.json     # test_e36.py under the experiment tests reason
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Divergence note (pre-build)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Open predecessor MG-769. Pass needs the frozen-build run (`run_experiment.py E36 --bin-root <evidence build>`) and its
+committed result under docs/lab/engineering/rounds/round6/results/E-36/ (result.md, manifest.json, cases.json).
