@@ -1359,9 +1359,10 @@ void auditPaths(const Paths6& paths, Report& r, const Scope& S) {
 
 // ---------------------------------------------------------------------------------------------- audit
 
-// followups1205: a manifest as audited, with the predecessor edits of the applied amendments: the extend manifest
-// (and an earlier amendment manifest) stays the record of what was appended; the plan entry and the ledger record
-// carry the edit (`amend-round6` applies it to the record).
+// followups1205: a manifest as audited, with the predecessor edits of the applied amendments applied (idempotent).
+// The plan entry and the ledger record carry the edit (`amend-round6` applies it to the record); the extend manifest
+// follows the plan like a re-render (`mg_ledger extend --round 6 --check-manifest` stays up to date), and a manifest
+// that still lists the old predecessors is audited as edited.
 Value withPredEdits(const Value& manifest, const Scope& S) {
     if (S.predEdits.empty() || !manifest.isObject()) return manifest;
     Value m = manifest;
