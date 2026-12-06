@@ -1,113 +1,57 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Prompt key-parser fix merge (pre-freeze parser input)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: group branch `feat/mg-669-originality-screen` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The MG-064 key fix (4effd7d0) and the tempo fix (red phase e0ccb5c0, implementation 68d69280) were both merged into
+main by 1fe09d72 on 2026-12-03, before this feature started. The feature therefore makes no product change: it
+confirms the ancestry, writes the freeze input record docs/lab/engineering/rounds/round6/parser-inputs.json from
+`git rev-parse` output, and runs the four named tests plus the prompt and benchmark suites.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: none new (JSON record, git checks); C++20 code of the merged fix is unchanged.
+**Primary Dependencies**: git (local), the built `midigenesis` and `mg_core_tests`.
+**Storage**: one committed JSON file. **Testing**: `core.prompt_key`, `cli.prompt_key_bare`, `cli.prompt_key_default`,
+`cli.prompt_key_flat` (existing, from the branch); regression prefixes `core.prompt_`, `cli.prompt_`, `benchmark.`.
+**Target Platform**: Windows x64. **Project Type**: record + verification.
+**Constraints**: offline; no change to src/, include/ or CMake (no build input change); mg_core stays Qt-free.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|---|---|
+| I Native toolchain | no build change. PASS |
+| II Offline core | no network; parser unchanged. PASS |
+| V Test-first, evidence | named tests exist from the branch (written red-first there); evidence log under `.autonomy/evidence/MG-744/`. PASS |
+| VI Honest claims | the record states the facts found, including the divergence from the prompt premise. PASS |
+| VII Provenance | commits named by full sha. PASS |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/744-.../ spec.md plan.md research.md data-model.md quickstart.md contracts/parser-inputs.md tasks.md checklists/
+docs/lab/engineering/rounds/round6/parser-inputs.json   new record (R6-230 copies it)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Traceability
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+| Spec item | Check | Evidence |
+|---|---|---|
+| US1 AC1, FR-001 | `git merge-base --is-ancestor 4effd7d0 HEAD` | prompt-key-merge.log |
+| US1 AC2-4, FR-002, SC-001 | the four named tests | prompt-key-merge.log |
+| US1 AC5, SC-003 | `benchmark.` and `core.prompt_`/`cli.prompt_` suites; `git diff` of src/evolution/comparative_benchmark.cpp empty against main | prompt-key-merge.log |
+| US2, FR-003/004, SC-002 | ancestry checks of every commit in the record | prompt-key-merge.log |
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Assumptions
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+- A1 No new merge commit: 4effd7d0 is already an ancestor (a merge would be a no-op). Reversible.
+- A2 Tempo decision `merged` (1fe09d72) replaces the prompt's `excluded`: the implementation is on main (documented
+  divergence, reversible lead decision; R6-230 accepts either value).
+- A3 No CTest is added for the record: the acceptance regex names only the four key tests, and an ancestry check in
+  CTest would fail on shallow CI clones; the freeze (R6-230) performs the ancestry check itself.
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- None at plan time.
