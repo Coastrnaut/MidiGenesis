@@ -37,7 +37,7 @@ Nothing is written into the repository at run time; the frozen self-test copies 
 **Constraints**: offline, 0 USD, no provider; no `src/` change (Qt-free core untouched); clean-room rule (FR-005);
 deterministic output; stdlib only. The reference lives in scripts/experiments/theory_reference/, inside the
 experiments exception of the `mg_repo_check no-python-tooling` check (no allowlist entry; lead decision 2026-12-05, moved
-from tests/r6/theory/reference/ before merge, protocol section 11), and the pins manifest gains a rule for the definitions hash literal in the reference (class `input`).
+from tests/r6/theory/reference/ before merge, protocol section 11); the pins manifest is unchanged, because its scan covers tests/ only (the first version under tests/ needed a class `input` rule for the definitions hash literal).
 
 **Boundary note (lead decision, reversible)**: the prompts' "no C++ or CMake" means no product code and no new build
 target: the three `add_test` lines are the tooling consequence of the reference, not product
@@ -88,7 +88,6 @@ scripts/experiments/theory_reference/
 └── test_theory_reference.py    # selftest | dev | frozen
 docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md   # clean-room record + frozen hashes
 tests/governance/CMakeLists.txt                                             # three add_test entries
-tests/fixtures/pins-manifest.json                                           # rule for the reference (class input)
 .gitattributes                                                              # scripts/experiments/theory_reference/** text eol=lf
 ```
 

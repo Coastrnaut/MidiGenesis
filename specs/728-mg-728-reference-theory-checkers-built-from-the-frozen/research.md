@@ -44,6 +44,6 @@ All Technical Context items are resolved; no NEEDS CLARIFICATION remains.
 
 - Decision (revised 2026-12-05, lead): place the reference in scripts/experiments/theory_reference/, inside the
   experiments exception, with no allowlist entry (the first version used tests/r6/theory/reference/ plus an allowlist
-  entry, which broke the CLAUDE.md Python rule); and a pins-manifest rule (class `input`) for the definitions hash literal the reference carries.
+  entry, which broke the CLAUDE.md Python rule); the pins-manifest rule (class `input`) for the definitions hash literal was dropped with the move.
 - Rationale: CLAUDE.md keeps Python in the experiment pipeline; this reference is the E51 second implementation (plan
-  entry fixes its path). The pins manifest requires a class for every 64-hex literal under tests/.
+  entry fixes its path). The pins manifest classes 64-hex literals under tests/ only, so the moved reference needs no rule.

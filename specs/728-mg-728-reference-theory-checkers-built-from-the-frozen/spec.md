@@ -260,5 +260,5 @@ step outside the feature.
   accuracy; accuracy is measured only against construction labels.
 - Offline only, zero outbound connections, 0 USD; no provider is contacted.
 - Dependencies: MG-725 supplies the frozen definitions, the fixture contract and the development split (read only);
-  MG-651 supplies the pins manifest, which needs a class for the definitions hash the reference carries; MG-652 supplies
+  MG-651 supplies the pins manifest (no rule needed after the move to scripts/experiments/; its scan covers tests/ only); MG-652 supplies
   the pre-merge freshness and per-area test-list tooling the new governance tests are listed by. No other feature is used.
