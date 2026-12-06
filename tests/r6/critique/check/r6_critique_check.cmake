@@ -7,7 +7,7 @@
 #  - two runs give byte-identical stdout;
 #  - a missing critique exits 3, facts that do not parse exit 4, no or two fact sources exit 2, a critique over 1 MiB
 #    exits 2; every error envelope carries its code;
-#  - one `studio run --script` line runs the check (batch mode).
+#  - one `studio run --script` line runs the check in song mode (batch mode).
 # Inputs: -DWS= -DREPO=<source root> -DWORK=  (-DUPDATE=ON rewrites the golden from the current build; review the diff)
 cmake_minimum_required(VERSION 3.25)
 
@@ -107,17 +107,19 @@ expect_error(2 studio.usage.critique_check "critique over 1 MiB" critique check 
 
 # ---- batch: one script line ----
 file(TO_CMAKE_PATH "${_dir}" _cdir)
+# (a script runs against its opened song, so the line uses song mode: the critique only)
 file(WRITE "${WORK}/script.jsonl"
-     "{\"command\": \"critique check\", \"params\": {\"critique\": \"${_cdir}/planted.txt\", \"facts\": \"${_cdir}/facts.json\"}}\n")
+     "{\"command\": \"critique check\", \"params\": {\"critique\": \"${_cdir}/planted.txt\"}}\n")
 run_check(_b _rb run --script "${WORK}/script.jsonl" --transcript "${WORK}/transcript.jsonl"
           --input "${REPO}/tests/fixtures/r6/main/songs/main-01.mgl" --clock 2026-01-01T00:00:00Z --seed 1)
 if(NOT _rb EQUAL 0)
     fail("studio run --script with a critique check line: exit ${_rb}: ${_b}")
 else()
     file(READ "${WORK}/transcript.jsonl" _t)
-    string(FIND "${_t}" "unsupported_present" _at)
-    if(_at LESS 0)
-        fail("studio run --script: the transcript holds no check outcome")
+    string(FIND "${_t}" "\"command\":\"critique check\",\"content_hash\"" _at)
+    string(FIND "${_t}" "\"outcome\":\"completed\"" _done)
+    if(_at LESS 0 OR _done LESS 0)
+        fail("studio run --script: the transcript holds no completed critique check line")
     endif()
 endif()
 

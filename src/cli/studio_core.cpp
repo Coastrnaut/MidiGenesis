@@ -615,6 +615,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             }
             if (p.has("events")) params["events"] = true;
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
+            for (const char* k : {"critique", "facts"})  // MG-747: critique check
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("facts-song")) params["facts_song"] = p.get("facts-song");
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));

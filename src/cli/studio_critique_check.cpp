@@ -82,9 +82,9 @@ R cmdCritiqueCheck(Invocation& inv) {
         return usage(factsGiven ? "give one fact source: --facts FILE or a song (--input/--project), not both"
                                 : "no fact source: give --facts FILE or a song with --input/--project");
     if (!inv.params["critique"].isString()) return usage("--critique FILE is required");
-    auto raw = readText(inv.params["critique"].asString(), kMaxCritiqueBytes + 1);
+    auto raw = readText(inv.params["critique"].asString(), kMaxCritiqueBytes);
+    if (!raw.ok() && raw.error().code == "io.too_large") return usage("the critique file is larger than 1 MiB");
     if (!raw.ok()) return R::fail("studio.io.critique", "cannot read the critique file: " + raw.error().message);
-    if (raw.value().size() > kMaxCritiqueBytes) return usage("the critique file is larger than 1 MiB");
     auto text = critiqueText(raw.value());
     if (!text.ok()) return R(text.error());
 

@@ -34,7 +34,8 @@ struct CritiqueCheck {
 };
 
 // Splits and matches. A located statement is compared with the located fact of its metric in the section it names (or
-// whose bars hold its bar span) when there is one; otherwise as the MG-741 matcher does (the first located fact).
+// whose bars hold its bar span) when there is one; otherwise as the MG-741 matcher does (the first located fact). Without
+// options.extraSectionNames the fact set's section names are passed to the splitter.
 CritiqueCheck checkCritique(const std::string& text, const CritiqueFactSet& facts, const CritiqueSplitOptions& options = {});
 
 // The text with " [contradicted: <reason>]" or " [unsupported: <reason>]" inserted right after each such statement.

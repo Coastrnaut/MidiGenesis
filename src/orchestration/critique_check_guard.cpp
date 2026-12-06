@@ -41,7 +41,10 @@ CritiqueFactSet orderedFor(const CritiqueStatement& st, const CritiqueFactSet& s
 
 CritiqueCheck checkCritique(const std::string& text, const CritiqueFactSet& facts, const CritiqueSplitOptions& options) {
     CritiqueCheck c;
-    c.statements = splitCritique(text, options);
+    CritiqueSplitOptions opt = options;  // the fact set's section names are recognised unless the caller names others
+    if (opt.extraSectionNames.empty())
+        for (const auto& s : facts.sections) opt.extraSectionNames.push_back(s.name);
+    c.statements = splitCritique(text, opt);
     for (const auto& st : c.statements) {
         auto m = matchCritique({st}, orderedFor(st, facts));
         c.matches.push_back(m.empty() ? CritiqueMatch{} : m.front());
