@@ -1,113 +1,105 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Retire the ledger-family Python scripts, part B
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-873-790-ledger-b-pipeline` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Run every differential driver once with the four part B scripts beside mg_ledger (parity logs, local evidence), record
+expected-output fixtures for the bind and planted premerge cases, then delete the scripts and the Python comparison
+paths of the drivers, switch printed hints and the baseline page header to mg_ledger, regenerate the baseline page and
+the report fixtures that hash it, close the four temporary entries of `governance.r6_no_python_tooling` (and add the
+names to its deleted-script docs rule), and update `scripts/README.md` and the engineering docs. The mg_ledger ports
+themselves exist since MG-839/MG-840.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, no toolset pin), CMake 3.28 `cmake -P` drivers, CTest
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new; `mg_ledger` and `mg_repo_check` (Qt-free tools under `tools/`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: tracked text fixtures under `tests/ledger_cpp/expected/bind/` and `tests/r6/process/expected/<driver>/`;
+local parity logs under `.autonomy/evidence/MG-873/parity/` (gitignored)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest governance tests named in SC-004 plus the full Release suite (without
+`governance.r6_holdout_sealed`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (the drivers use only portable CMake commands)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository tooling
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: no driver slower than before (the Python half of each comparison disappears)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: portable rule (standard C++20, CMake, CTest; no windows.h, COM, .NET, Win32, `cmd`, `powershell`);
+Qt-free; offline; CTest names unchanged; historical records and committed renders unchanged
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 4 scripts (1456 lines of Python), 6 drivers, 12 bind cases, about 40 planted premerge cases
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native Windows toolchain: presets unchanged, no new toolchain. PASS.
+- II Offline deterministic core: no `src/` change; fixtures mask times, commit ids and paths, so they are
+  deterministic. PASS.
+- III Safe optional integrations: no provider, no network. PASS.
+- IV MIDI correctness: not touched. PASS.
+- V Test-first, evidence-backed: the differential run (both tools, all cases) precedes fixture recording and deletion;
+  a one-byte fixture perturbation proves each converted driver fails on a change (SC-005). PASS.
+- VI Honest claims: drivers keep their names but their header comments and the parity record say they compare with
+  fixtures now; cases without fixtures are listed with reasons. PASS.
+- VII Provenance and license: historical records, evidence manifests and the committed plan render keep their text;
+  MIT unchanged. PASS.
+
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/fixture-format.md
+├── parity.md            # written during implement (FR-004)
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+scripts/                          # round6_bootstrap.py, speckit_feature.py, premerge_check.py, baseline_check.py deleted
+scripts/README.md                 # names only experiments/
+tools/ledger/baseline.cpp         # page header and STALE hint name mg_ledger
+tools/ledger/round.cpp, round_amend6.cpp, premerge.cpp, bind.cpp   # printed hints and help text
+tools/repo_check/checks/no_python_tooling.cpp                      # final guard state
+tests/ledger_cpp/bind_diff.cmake  # fixtures instead of the Python side
+tests/ledger_cpp/baseline_negative.cmake                           # PARITY mode removed
+tests/ledger_cpp/expected/bind/   # new fixtures
+tests/ledger_cpp/expected/reports/                                 # re-recorded (baseline page hash)
+tests/r6/process/planted.cmake, premerge_freshness.cmake, merge_order.cmake, spec_frozen.cmake
+tests/r6/process/expected/<driver>/                                # new fixtures
+tests/governance/CMakeLists.txt, tests/ledger_cpp/CMakeLists.txt   # no -DPYTHON for premerge drivers
+docs/lab/engineering/rounds/round2/baseline.md                     # regenerated
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: no new program or command; the existing drivers gain a fixture mode (`-DRECORD=ON` writes,
+default compares) and lose their Python mode.
+
+## Phases
+
+- Phase 0 (research.md): caller inventory, fixture normalization, what keeps names that look like the scripts.
+- Phase 1 (data-model.md, contracts/fixture-format.md, quickstart.md): fixture format and the validation run.
+- Implementation order: (1) differential run with Python, logs; (2) fixture mode and recording; (3) perturbation
+  check; (4) delete scripts and Python paths; (5) hints, header, regenerated page, re-recorded report fixtures;
+  (6) guard and docs; (7) test list diff, targeted then full ctest; (8) parity record.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
