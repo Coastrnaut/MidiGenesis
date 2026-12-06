@@ -12,13 +12,13 @@ Phase 5 (run of record) waits for MG-769 and every listed primary, and T016 stay
 
 ## Phase 1: Setup
 
-- [ ] T001 Freeze check: confirm E39's entry sha256 `f0dd08789f28f9350955dab5a405007ccb6503eadbed53e0bbffad6fbb1b38be` in docs/lab/round6/experiments-r6.md through `freeze.py` and the multiplicity registry hash recorded in scripts/experiments/frozen.json
+- [x] T001 Freeze check: confirm E39's entry sha256 `f0dd08789f28f9350955dab5a405007ccb6503eadbed53e0bbffad6fbb1b38be` in docs/lab/round6/experiments-r6.md through `freeze.py` and the multiplicity registry hash recorded in scripts/experiments/frozen.json
 - [ ] T002 Register research.r6_e39 (`python -I tests/r6/e39/test_e39.py`, label research, PASS_REGULAR_EXPRESSION `r6_e39: OK`, TIMEOUT 1800) in tests/r6/experiments.cmake like research.r6_e59; reconfigure; `ctest -N -R "^(research\.r6_e39)"` gives Total Tests: 1
 - [ ] T003 Write deviations D1 (levels) and D2 (raw tables) into the E39 deviations text in scripts/experiments/e39/analysis.py (DEVIATIONS list, written to deviations.md by the runner before any analysis)
 
 ## Phase 2: Foundational
 
-- [ ] T004 Add `first_seed` to `aggregation` and `cluster_percentile` to `interval` in MULTIVERSE_DIMENSIONS in scripts/experiments/stats.py (existing options kept), implement them in `analyse_specification`, and add validation cases to stats.py's validate set (D1); run `python -I scripts/experiments/stats.py validate`
+- [x] T004 Add `first_seed` to `aggregation` and `cluster_percentile` to `interval` in MULTIVERSE_DIMENSIONS in scripts/experiments/stats.py (existing options kept), implement them in `analyse_specification`, and add validation cases to stats.py's validate set (D1); run `python -I scripts/experiments/stats.py validate`
 - [ ] T005 [P] Write planted controls in tests/r6/e39/controls/: a robust raw table (same sign under every specification) and a fragile one where only zero handling flips the sign, each with its `mg.multiverse` declaration
 
 ## Phase 3: User Story 1 - Robustness label per primary (P1)
