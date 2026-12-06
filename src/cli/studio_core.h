@@ -145,6 +145,7 @@ void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety li
 void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
 // MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
 void addAlbumExportCommands(Registry& r);
+void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio_album_relations.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio_metric_cards.cpp)
 void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio_screen.cpp)
