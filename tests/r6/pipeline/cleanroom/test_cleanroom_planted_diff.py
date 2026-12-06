@@ -115,10 +115,14 @@ def main():
             r = C.run(*args, "--report-dir", tmp / "rep")
             if r.returncode != want:
                 f.append(f"{label}: exit {r.returncode}, want {want}")
-        if bins.get("midigenesis_studio_core"):
-            lifecycle(f, tmp, bins)
-        else:
+        dev = Path(C.PP.dev_bin(bins)) if bins.get("midigenesis_studio_core") else None
+        if dev is None:
             f.append("no --studio-core binary given: the clean-room lifecycle was not run")
+        elif not any((dev / n).is_file() for n in ("midigenesis_ws.exe", "midigenesis_ws")):
+            # the Qt-free core build has no midigenesis_ws; the pipeline run of the lifecycle needs the studio CLI
+            print("skip: the dev clean-room lifecycle needs midigenesis_ws, which this build (Qt-free core) does not have")
+        else:
+            lifecycle(f, tmp, bins)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return C.PP.report(NAME, f, "changed byte at offset, removed/added file, invalid bundle, exits 2/3/5, dev clean "
