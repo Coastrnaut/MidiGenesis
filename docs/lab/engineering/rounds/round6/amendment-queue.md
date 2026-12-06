@@ -88,3 +88,24 @@ finding with evidence, proposed change, acceptance test, suggested predecessors.
   with a stated null and seed, byte-identical on repeat; `studio auto album` writes the album record; E31's primary is
   estimable on the dev fixtures and MG-788 T014/T015 are unblocked.
 - **Suggested predecessors**: MG-768, MG-788 (pre-build).
+
+### (f) Product side of MG-887 amendment A2: the inner-voice exception in the v2 tendency branch
+
+- **Finding** (lead): main's reference version 3 and its relabelled fixtures change TD 9 step 4 (the inner-voice
+  exception of MG-887, amendment A2 of MG-882), but the product's version 2 tendency branch in
+  src/theory/checkers_voice.cpp does not apply the exception yet. Two dev passages
+  (hn.seventh_held_chord_tone-chorale-k00maj-0180 and hn.seventh_held_chord_tone-chorale-k01min-0183) differ from the
+  reference by one `vl.unresolved_leading_tone` each and are listed as known-label defects under MG-877 FR-018.
+- **Evidence**: src/theory/checkers_voice.cpp (v2 tendency branch); the MG-877 FR-018 known-defects list; MG-887
+  reference version 3 fixtures.
+- **Proposed change**: a new id for a ~5-line change in the v2 tendency branch that applies the TD 9 step 4
+  inner-voice exception exactly as reference version 3 does.
+- **Acceptance test**: `core.r6_theory_v2_checkers` passes with both passages removed from the known-defects list;
+  no other fixture verdict changes.
+- **Suggested predecessors**: MG-877, MG-887.
+
+### (g) research.r6_e03 timeout under load (note only)
+
+- **Finding** (lead): `research.r6_e03` exceeds its 300 s TIMEOUT under load (about 205 s alone); it timed out at
+  300.08 s in this slot's full Release run of 2026-12-06 as well.
+- **Handling**: part of chore C8 in slot 1; recorded here for the window's flaky list only, no new id proposed.
