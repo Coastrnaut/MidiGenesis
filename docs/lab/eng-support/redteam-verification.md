@@ -466,3 +466,14 @@ research's side.
 - Disposition: pre-run note added to docs/lab/paper/v2/deviation-log.md. It requires a census of k before E29 runs, reports the primary as "not testable" rather than null when k < 5, labels ties as by_construction, and reports McNemar descriptively when there are fewer than 5 discordant pairs. The frozen entry is unchanged.
 - MG-734 (the formatter refuses IN keyword-theme overrides) and MG-735 (a diagnostic points at the start of its statement) were noted. Neither changes a frozen E-entry, and no note is needed.
 - Open for engineering: E29's analysis (the R6-097 runner) has to compute and publish k and the by_construction counts. It is checked when E29 is implemented.
+
+## MG-875 check of the MG-728 deferrals (2026-12-06, origin/main after 968a5928)
+
+- The `..` scan (routed here from the MG-728 post-move recheck) is implemented in scripts/experiments/theory_reference/test_theory_reference.py:644-645 (ESCAPE) and :693. The `frozen` self-test plants `<own folder>/../corpus.py` and expects the report (:723-726). A re-run of the regex alone catches the planted case, deeper escapes (`a/../../`), a trailing `..` and quoted paths. Verified.
+- Minor gaps, not blockers:
+  - (g1) A backslash form (`...\theory_reference\..\corpus.py`) and a bare relative `../corpus.py` are not reported.
+  - (g2) A path inside the folder such as `a/../b.py` is refused as an escape. This is conservative and harmless.
+  - Neither gap is exploitable today: theory_reference.py imports only argparse/json/math/sys and opens only `args.notes` (:758). It has no `__file__`, `.parent` or path building, so the runtime behaviour verified at the MG-728 recheck holds.
+  - Fix g1 at the next reference version; it needs no new MG id.
+- The MG-728 dispositions table deferred 0 of 25 rows to MG-875 (specs/875-*/mg728-dispositions-check.md), which matches MG-728's closing paragraph. The other MG-875 scope (v2 definitions, fixture notes) belongs to MG-874's follow-up and is not a red-team deferral.
+- Red-team need: MG-745 (semantic merge check, R6-029/030) feeds no E-entry, so it needs no red team. MG-757 (`studio theory export-notes`) is the bridge E51 and E17 use to feed the reference checker. It got a blind red team on 2026-12-06 (out/mg757-redteam). The MG-756 blind red team ran the same day (out/mg756-redteam).
