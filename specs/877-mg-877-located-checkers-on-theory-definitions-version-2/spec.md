@@ -28,6 +28,8 @@ cadence checker behind the definitions version, version 1 byte-identical."
   (`src/theory/checkers_harmony.cpp`, `include/midigenesis/theory/checkers_harmony.h`) are in the frozen code map. A
   change to them needs an owner-approved seam deviation. This feature changes neither file (see FR-012); the MG-742
   voice-leading checker sources are not in the code map.
+- Predecessors (all pass): MG-742, MG-753, MG-874, MG-875, MG-651, MG-652; MG-885 (version 2 quantisation guard and
+  the `pre/1` onset snap helper) is merged on this branch and gated with it.
 - E51 (MG-808) measures checker precision; its version 2 secondary needs this feature, which must land before the MG-769
   evidence-build freeze.
 
@@ -143,6 +145,11 @@ citing the product file and the test.
 
 **Independent Test**: grep the seven rows; each names MG-877 and "fixed".
 
+**Acceptance Scenarios**:
+
+1. **Given** the dispositions table after this feature, **When** a reviewer reads the rows MG-725 #3, #4, #5, #10, #18,
+   MG-742 M4 and MG-742 P-RD1, **Then** each says fixed, names MG-877, the product file and `core.r6_theory_v2_checkers`.
+
 ### Edge Cases
 
 - A tendency tone held over tc whose onset lies before the ending span: the finding is located at that onset (V5).
@@ -154,6 +161,7 @@ citing the product file and the test.
 - Equal pitches sounding together in one track: rank by pitch then by note order (as the reference reads it).
 - `pre/1` turns a note into zero length: the note keeps the minimum grid length (PPQ/4 when its start is on the PPQ/4
   grid, else PPQ/6), as the reference reads V13.
+- A resolving note exactly at tc + 480 resolves (closed window); a crossing lasting exactly 480 ticks is a finding.
 - Rule subset requested with `vl.dim_to_perfect_fifth` under version 1: refused as unknown rule id.
 - Input-scope check of MG-742 (FR-016: meter, PPQ, 40-tick grid, short gaps): unchanged for version 2 score input; for
   performed input with `pre/1`, the grid and short-gap causes are replaced by `pre/1` diagnostics (meter and PPQ still
@@ -163,23 +171,28 @@ citing the product file and the test.
 
 ### Functional Requirements
 
-- **FR-001**: The voice-leading checker MUST accept a definitions version (1 or 2; default 1). Version 1 output MUST be
-  byte-identical to the output before this feature for every existing input (fixtures, songs, CLI).
+- **FR-001**: The voice-leading checker MUST accept a definitions version (1 or 2; default 1); any other value is refused
+  `theory.notes_invalid`. Version 1 output MUST be byte-identical to the output before this feature for every existing
+  input (fixtures, songs, CLI): the default and an explicit version 1 give the same bytes, and version 1 reports carry
+  no version 2 field.
 - **FR-002 (V5)**: Under version 2, the note checked at a change of function tc MUST be the voice's note sounding at
   tc - 1 when it has the tendency pitch class, whatever its onset; the finding is located at that note's onset.
 - **FR-003 (V8)**: Under version 2, a leading tone (seventh) resolves when the voice reaches a resolution pitch by an
-  onset in [tc, tc + 480] with at most one note between, and that note a non-chord tone of the span sounding at its
-  onset; when the note at tc - 1 is not the tendency tone, the voice's last tendency-pitch-class onset in [ta, tc) is
+  onset in [tc, tc + 480] (closed window) with at most one note between, and that note a non-chord tone of the span
+  sounding at its onset (the notes between are the voice's notes with onset after n's onset whose pitch differs from n's
+  pitch, up to the resolving note; a re-strike of n's pitch is not a note between); when the note at tc - 1 is not the tendency tone, the voice's last tendency-pitch-class onset in [ta, tc) is
   checked (item 2); the inner-voice exception and the rest rule (TD 9 steps 2 and 4) are unchanged.
 - **FR-004 (V6)**: Under version 2, a maximal inverted run of an adjacent pair MUST be a `vl.voice_crossing` finding
-  when it has at least two inverted onsets or the pair stays inverted at least one beat from the run's first onset
-  (amendment A1.1 reading); the evidence MUST add `persistence_ticks`.
+  when it has at least two inverted onsets or the pair stays inverted at least one beat (480 ticks at PPQ 480, the
+  boundary value included) from the run's first inverted onset to the first later onset or note end of either voice at
+  which the pair is not inverted or either voice is silent (amendment A1.1 reading); the evidence MUST add `persistence_ticks`.
 - **FR-005 (V11)**: Under version 2 the checker MUST report rule `vl.dim_to_perfect_fifth` for every voice pair at each
   pair transition in similar motion from interval class 6 to 7: location t2, voices (upper, lower), severity warning,
   evidence from/to pitches and ticks, the two intervals, motion. Rests break transitions.
 - **FR-006 (V7 separation)**: Under version 2 a voice with overlapping notes MUST be separated by `sep/1` before any rule
-  runs (lines ranked by pitch at each onset, highest first, line k named `<voice>.<k>`, placed in the voice's role
-  position); findings on a separated line MUST carry evidence `separation: "sep/1"`. Version 1 keeps the refusal.
+  runs (each note's line is its rank by pitch, highest first, among the voice's notes sounding at its onset, equal
+  pitches in note order; line k is named `<voice>.<k>`, placed in the voice's role position; inside a line a note ends
+  where the line's next note begins); findings on a separated line MUST carry evidence `separation: "sep/1"`. Version 1 keeps the refusal.
 - **FR-007 (V7 pop scope)**: Under version 2 on a pop passage, `vl.spacing_upper` and `vl.voice_crossing` findings on
   the melody-C1 pair and `vl.unresolved_leading_tone` findings on the melody MUST have severity `info` (observation);
   the same rules on other pairs and voices are verdicts with severity `warning`. Pop means the passage texture `pop`; the
@@ -187,15 +200,18 @@ citing the product file and the test.
   `scope: "convention"`, `kind: "observation"`; all other version 2 findings `sourced` / `verdict`.
 - **FR-008 (V13)**: Under version 2 the voice-leading checker and the cadence checker MUST accept an input declaration
   "performed" and a preprocessing step; a performed input without the declared step `pre/1` MUST be refused with
-  `theory.preprocessing_missing` naming the input; with `pre/1` the checker MUST apply it (onset and end snap to the
-  nearest PPQ/4 or PPQ/6 point within PPQ/16, PPQ/4 first on a tie; rests shorter than PPQ/4 inside a line bridged by
-  extending the earlier note), record `preprocessing: "pre/1"` in the report and list as diagnostics each note still off the grid (`{tick, voices,
+  `theory.preprocessing_missing` naming the input, and a performed declaration under version 1 is refused
+  `theory.notes_invalid`; with `pre/1` the checker MUST apply it (onset and end snap to the nearest PPQ/4 or PPQ/6 point
+  within PPQ/16 ticks inclusive, i.e. 120 or 80 within 30 at PPQ 480, PPQ/4 first on a tie; a note keeps at least one
+  grid step (120 when its start is on the PPQ/4 grid, else 80); a rest shorter than PPQ/4 (120) inside a line, or an
+  overlap of at most PPQ/16 made by snapping, is closed by moving the earlier note's end to the next onset), record `preprocessing: "pre/1"` in the report and list as diagnostics each note still off the grid (`{tick, voices,
   reason: "off_grid"}`) and each finding whose tick is the onset of such a note in one of its source voices. For score
   input the cadence entry point runs the unchanged checker with the MG-885 version 2 quantisation guard.
 - **FR-009**: Version 2 findings and reports MUST carry `definitions_sha256` = the version 2 hash and keep the finding
   schema `mg.theory.finding/1`; version 2 reports MUST carry `definitions_version: 2`.
 - **FR-010**: On every version 2 development fixture the product voice-leading findings (vl.* matching keys) MUST equal
-  the reference's version 2 findings, and on the twelve fixtures of the acceptance list they MUST equal the label's
+  the reference's version 2 findings (matching key of TD 15: rule id, subtype, voices, tick, over every `vl.*` rule
+  including `vl.dim_to_perfect_fifth`), and on the twelve fixtures of the acceptance list they MUST equal the label's
   `expected` and avoid its `expected_absent` rules; severity MUST also match on those twelve.
 - **FR-011**: The cadence checker on `cd.pac_appoggiatura_nct` (chord-map mode) MUST report PAC with top 72, matching the
   label.
@@ -205,7 +221,16 @@ citing the product file and the test.
 - **FR-013**: The seven MG-877 rows of the MG-725 dispositions table MUST be updated to a fixed disposition naming
   MG-877, the product file and the test `core.r6_theory_v2_checkers`.
 - **FR-014**: The product sources and the new test MUST not name the reference implementation path (independence rule).
-- **FR-015**: Qt-free core: all changes are in mg_core (no Qt, no I/O in the checkers).
+- **FR-015**: Qt-free core: all changes are in mg_core (no Qt, no I/O in the checkers). Offline: no provider, no
+  network, no spend; nothing is sent or resent.
+- **FR-016**: Evidence: CTest `core.r6_theory_v2_checkers` prints one line `r6_theory_v2_checkers_check: OK` with the
+  counts `acceptance=12/12`, `oracle=ran`, the passages compared and `mismatches=0`; the existing tests named in the
+  ledger acceptance and the slot's full Release ctest log are the other evidence.
+- **FR-017**: No-peek rule: tests use the version 2 fixtures and constructed passages only; no seam, cadence or key
+  measure runs on boundary-aware output of the R6-004 songs or the E17 variants, and nothing reads out/r6-holdout.
+- **FR-018**: A later label or reference change (for example MG-887 on two `hn.seventh_held_chord_tone` labels) that
+  makes the product disagree is handled by a new MG id (product change) or by listing the passage with its deciding
+  sentence in the test's known-label-defects list; it never silently passes.
 
 ### Key Entities
 
@@ -227,6 +252,9 @@ citing the product file and the test.
 
 ## Assumptions
 
+- Independence limitation (stated honestly): the agent implementing this feature read the reference source while
+  scoping the seam question; product readings are written from the definitions text, amendment A1 and the protocol's
+  reading decisions, but the oracle comparison is not a fully blind cross-check. E51 keeps its own blind measures.
 - The reference (MG-875, reference version 2) is correct where it agrees with the labels; product follows its readings
   RD-V2-1..7 where the text leaves a choice, but is written from the definitions text (B5).
 - MG-887 (pending, labels and reference only) may later change two `hn.seventh_held_chord_tone` labels and the reference;
