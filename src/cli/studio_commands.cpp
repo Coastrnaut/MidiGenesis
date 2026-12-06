@@ -220,6 +220,7 @@ void addBuiltinCommands(Registry& r) {
     addScriptCommands(r);    // MG-697
     addSongCommands(r);      // MG-696
     addValidityCommands(r);  // MG-722
+    addMglCommands(r);       // MG-751
 }
 
 }  // namespace mg::studio

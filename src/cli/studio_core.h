@@ -162,6 +162,7 @@ void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (
 void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
 void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
+void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

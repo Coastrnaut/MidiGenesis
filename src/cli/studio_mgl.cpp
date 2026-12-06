@@ -153,6 +153,8 @@ Result<Json> cmdFuzz(Invocation& inv) {
         auto s = whole(inv.params["seed"], UINT64_MAX);
         if (!s) return Result<Json>::fail("studio.usage.mgl_fuzz", "--seed must be a whole number 0..18446744073709551615");
         seed = *s;
+    } else if (inv.seed) {
+        seed = *inv.seed;  // the CLI --seed, parsed once by the studio runner
     }
     std::uint64_t cases = 200;
     if (inv.params.contains("cases")) {

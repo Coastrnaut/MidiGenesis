@@ -323,6 +323,35 @@ if(TARGET midigenesis AND TARGET midigenesis_mcp)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-751 (R6-173): agent-facing `studio mgl grammar|diagnostics|fuzz|roundtrip|validate|repair` and the MCP tool
+# mgl.grammar. Each script fails with FATAL_ERROR on any failed check (the exit code is the verdict; no pass regex).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    set(_mgl751 "${PROJECT_SOURCE_DIR}/tests/r6/mgl/cli")
+    add_test(NAME cli.r6_mgl_grammar
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_grammar" -P "${_mgl751}/mgl_grammar.cmake")
+    add_test(NAME cli.r6_mgl_diagnostics_explain
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_diagnostics_explain" -P "${_mgl751}/mgl_diagnostics.cmake")
+    add_test(NAME cli.r6_mgl_fuzz_modes
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMG=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DFIXITS=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_fuzz_modes"
+                -P "${_mgl751}/mgl_fuzz_modes.cmake")
+    add_test(NAME cli.r6_mgl_repair_offline
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DFIXITS=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_repair_offline"
+                -P "${_mgl751}/mgl_repair.cmake")
+    set_tests_properties(cli.r6_mgl_grammar cli.r6_mgl_diagnostics_explain cli.r6_mgl_fuzz_modes cli.r6_mgl_repair_offline
+        PROPERTIES TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+if(TARGET midigenesis_mcp)
+    add_test(NAME mcp.r6_mgl_grammar_tool
+        COMMAND ${CMAKE_COMMAND} "-DMCP=$<TARGET_FILE:midigenesis_mcp>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_grammar_tool" -P "${PROJECT_SOURCE_DIR}/tests/r6/mgl/cli/mcp_grammar_tool.cmake")
+    set_tests_properties(mcp.r6_mgl_grammar_tool PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-669 (R6-008): `studio screen` on both studio hosts (golden report, hit/clear/threshold, negative cases, no legacy
 # alias).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
