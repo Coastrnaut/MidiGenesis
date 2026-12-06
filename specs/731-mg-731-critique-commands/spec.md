@@ -75,7 +75,7 @@ The runner lists the critiques of a song and shows one by id.
 ### Edge Cases
 
 - `--dry-run`: the critique is computed and printed with `recorded: false`; nothing is stored.
-- `--critic` other than `independent` or `role`: exit 2 (`studio.usage.critic`).
+- `--critic` other than `independent` or `role`: exit 2 (`studio.usage.params`, the catalog parameter check that runs before every command).
 - `--role` with the independent critic, or `--provider` with the independent critic: exit 2 (the independent critic never consults a provider).
 - An empty song: the critic's own error is reported as findings 0 with the critic error in the report; exit 0 (a check that ran).
 - A role that is not one of the 20 role profiles: exit 2 (`studio.usage.role`). The default role is `independent_critic`.

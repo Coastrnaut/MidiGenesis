@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/workspace/envelope.h"
@@ -226,7 +227,7 @@ int modeRun(const fs::path& dir) {
     bad = runStudio({"studio", "critique", "run", "--revision", "rev_00000000-0000-0000-0000-000000000000", "--project", "p"}, song.host);
     EXPECT(bad.code == 2 && bad.errCode() == "ws.service.revision", "unknown revision exits 2 " + describe(bad));
     bad = runStudio({"studio", "critique", "run", "--critic", "loud", "--project", "p"}, song.host);
-    EXPECT(bad.code == 2 && bad.errCode() == "studio.usage.critic", "unknown critic exits 2 " + describe(bad));
+    EXPECT(bad.code == 2 && bad.errCode() == "studio.usage.params", "unknown critic exits 2 (catalog parameter check) " + describe(bad));
     bad = runStudio({"studio", "critique", "run", "--provider", "mock:x.json", "--project", "p"}, song.host);
     EXPECT(bad.code == 2 && bad.errCode() == "studio.usage.critic", "independent with --provider exits 2 " + describe(bad));
     bad = runStudio({"studio", "critique", "run", "--role", "bass_specialist", "--project", "p"}, song.host);
@@ -369,7 +370,12 @@ int modeCli(const std::string& wsExe, const fs::path& work, const fs::path& tran
         if (!wantCode.empty()) EXPECT(code == wantCode, label + ": code " + code + " want " + wantCode);
         return r;
     };
-    EXPECT(runProc(wsExe, {"create", project.generic_string(), "--title", "critique cli"}, errFile).exit == 0, "create the project");
+    const fs::path songFile = work / "seed.mgproj";
+    EXPECT(mg::saveProject(songFile.string(), seed(0)).ok(), "write the seed song");
+    EXPECT(runProc(wsExe, {"import", songFile.generic_string(), "--into", project.generic_string(), "--format", "mgproj", "--title", "critique cli"},
+                   errFile)
+                   .exit == 0,
+           "import the seed song into a project");
     const std::string pj = project.generic_string();
     auto snap = step("snapshot", {"studio", "snapshot", "--project", pj}, 0);
     const std::string head = snap.env["result"]["revision"].asString();
@@ -379,12 +385,13 @@ int modeCli(const std::string& wsExe, const fs::path& work, const fs::path& tran
     EXPECT(a.env["result"]["basis"].asString() == "diagnostic, not quality", "basis");
     step("critique run --critic role without --provider", {"studio", "critique", "run", "--critic", "role", "--project", pj}, 7,
          "studio.critique.provider_required");
-    const auto script = mockScript(work / "commentary.mock.json", "The song is empty; nothing is measured.");
+    const auto script = mockScript(work / "commentary.mock.json", "Bar 6 has the loudest notes.");
     auto role = step("critique run --critic role --provider mock",
                      {"studio", "critique", "run", "--critic", "role", "--provider", "mock:" + script.generic_string(), "--project", pj}, 0);
     EXPECT(role.env["result"]["state"].asString() == "staged" && role.env["result"]["provenance"]["provider_class"].asString() == "mock", "staged, mock");
     auto list = step("critique list", {"studio", "critique", "list", "--project", pj}, 0);
     EXPECT(list.env["result"]["count"].asInt() == 3, "three durable records");
+    EXPECT(a.env["result"]["findings"].asInt() > 0, "the seed song has measured findings");
     auto shown = step("critique show", {"studio", "critique", "show", a.env["result"]["id"].asString(), "--project", pj}, 0);
     EXPECT(shown.env["result"]["report"].dump() == a.env["result"]["report"].dump(), "the stored report equals the printed one");
     step("critique show unknown", {"studio", "critique", "show", "evt_nosuch", "--project", pj}, 2, "studio.usage.critique");
