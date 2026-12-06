@@ -66,6 +66,12 @@ std::size_t noteCount(const Composition& c) {
     return n;
 }
 
+static bool hasPitchedNote(const Composition& c) {
+    for (const auto& t : c.tracks)
+        if (!isDrumTrack(t) && !t.notes.empty()) return true;
+    return false;
+}
+
 Composition generateScore(std::uint64_t seed, const GenSize& sizeIn) {
     GenSize size = sizeIn;
     size.maxTracks = std::clamp(size.maxTracks, 1, 8);
@@ -436,7 +442,7 @@ Counterexample shrinkCounterexample(const MetricUnderTest& m, const Composition&
                 passProgress = false;
                 for (auto& cand : candidates(cx.score, pass)) {
                     if (cx.stepsTried >= maxSteps) break;
-                    if (noteCount(cand) == 0) continue;  // never remove the last note
+                    if (!hasPitchedNote(cand)) continue;  // never remove the last pitched note
                     ++cx.stepsTried;
                     renumber(cand);
                     const Eval e = evaluate(m, cand, c);

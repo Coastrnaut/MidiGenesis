@@ -40,4 +40,4 @@ MVP = US1 + US2 (both P1).
 
 ## Phase 7: Convergence
 
-- [ ] T013 Reject shrink candidates that leave no pitched (non-drum) note in src/analysis/metamorphic_harness.cpp per Edge Cases "never an empty song" (partial)
+- [X] T013 Reject shrink candidates that leave no pitched (non-drum) note in src/analysis/metamorphic_harness.cpp per Edge Cases "never an empty song" (partial)
