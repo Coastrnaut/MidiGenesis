@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 68
+Catalog version: mg.studio.catalog/1 minor 69
 
-Commands: 68. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 69. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -9119,6 +9119,14 @@ Output schema (`result`):
     },
     "tracks": {
       "items": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "measured": {
+            "type": "boolean"
+          }
+        },
         "required": [
           "id",
           "measured"
@@ -9203,6 +9211,77 @@ Output schema (`result`):
     "outcome",
     "album",
     "order",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album duplicates
+
+near-duplicate passages between the album's songs in three representations, declared motif uses masked
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `flagged`, `clear`, `too_few_songs`
+
+Examples:
+
+- `studio album duplicates --project {project} --json` -> exit 7: without an album there is nothing to compare
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "flagged",
+        "clear",
+        "too_few_songs"
+      ],
+      "type": "string"
+    },
+    "report": {
+      "description": "mg.album.duplicates/1",
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "report",
     "note"
   ],
   "type": "object"
