@@ -1,0 +1,18 @@
+unplanted album: 0.0 s, 6 pairs, verdict flagged
+  pair one-two whole interval 0.000000 contour 0.035398 onset 0.102041 span_max {"contour":0.125,"interval":0.0,"onset":0.538462}
+  pair one-three whole interval 0.075581 contour 0.020202 onset 0.324324 span_max {"contour":0.0,"interval":0.545455,"onset":1.0}
+  pair one-four whole interval 0.064706 contour 0.052083 onset 0.173554 span_max {"contour":0.0,"interval":0.423077,"onset":1.0}
+  pair two-three whole interval 0.077348 contour 0.333333 onset 0.131579 span_max {"contour":1.0,"interval":1.0,"onset":1.0}
+  pair two-four whole interval 0.000000 contour 0.066667 onset 0.048387 span_max {"contour":0.1,"interval":0.0,"onset":0.230769}
+  pair three-four whole interval 0.062857 contour 0.116279 onset 0.176471 span_max {"contour":0.083333,"interval":0.5,"onset":1.0}
+unplanted max interval: whole 0.075581 (threshold 0.55), span 0.545455 (threshold 0.750000)
+unplanted max contour: whole 0.116279 (threshold 0.55), span 0.125000 (threshold 0.550000)
+unplanted max onset: whole 0.324324 (threshold 0.65), span 1.000000 (threshold none)
+pre-existing near-copy two-three: 12 span flags (interval 1, contour 1)
+TUNE declared: verdict flagged, masked 0
+unplanted album without main-03: verdict clear, flags 0
+transpose: 0.0 s, verdict flagged, pair one-three flags 4, planted flag interval 1.0000
+re_rhythm: 0.0 s, verdict flagged, pair one-three flags 2, planted flag contour 1.0000
+inner_voice: 0.0 s, verdict flagged, pair one-three flags 4, planted flag interval 1.0000
+transplant: 0.0 s, verdict flagged, pair one-three flags 18, planted flag interval 1.0000
+album_dup_guard_check: OK
