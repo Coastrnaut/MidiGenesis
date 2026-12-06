@@ -1,131 +1,84 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Formatter idempotence and parse-format round-trip property suite
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-682-735-mgl-quality`
 
-**Created**: [DATE]
+**Created**: 2026-12-05
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-734 (R6-168), preamble S1. Formatter idempotence and parse-format round-trip property suite. Why: theme T28; informs paper reasons C01-R2, C03-R4, C20-R1 (moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: the formatter is idempotent and every representation change round-trips, measured at scale rather than asserted (C01-R2, C03-R4). Basis: Hanford 1970, doi:10.1147/sj.94.0242; Purdom 1972, doi:10.1007/BF01932308; Godefroid, Kiezun & Levin 2008, doi:10.1145/1375581.1375607; Aschermann et al. 2019, doi:10.14722/ndss.2019.23412. Acceptance scenarios: All five properties hold on the R6-004 songs, the MGL examples (`mgl examples`) and 5,000 generated sentences in ctest; a planted formatter bug (dropped REGISTER on reformat, test build only) is found and shrunk to one track. Failure that must be detectable: Any property fails on a valid document without a recorded counterexample."
+
+**Ledger scope**: One checker for the five properties the formatter contract states or implies: P1 format(format(x)) == format(x) byte for byte; P2 parse(format(parse(x))) equals parse(x) as AST (source locations ignored); P3 compile(format(x)) gives the same SMF sha256 as compile(x) for the same seed; P4 text -> JSON -> text equals the canonical text; P5 patch apply then format equals format then patch apply; each failure is minimised (delta debugging over statements and items) and stored as a counterexample with its seed. Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_roundtrip_properties|core\.r6_mgl_roundtrip_shrink)"` passes. Predecessors MG-726, MG-651, MG-652.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The formatter's round-trip contract is measured on real and generated documents (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner or maintainer runs the property suite and learns, for every valid input document, whether the five round-trip properties hold: P1 formatting is idempotent byte for byte; P2 parsing the formatted text gives the same document as parsing the input (source locations ignored); P3 compiling the formatted text gives the same MIDI file hash as compiling the input with the same seed; P4 text to JSON to text gives the canonical text; P5 applying a transaction patch and then formatting gives the same text as formatting first and then applying the same patch. The input set is the 24 R6-004 songs, every MGL example of `mgl examples` and 5,000 valid sentences from the MG-726 grammar generator.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: C01-R2 and C03-R4 claim the text form is a faithful, canonical representation; a property that fails on any valid document breaks that claim.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.r6_mgl_roundtrip_properties`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the 24 R6-004 songs, the MGL examples and 5,000 generated valid sentences, **When** the suite runs, **Then** every property holds on every document that loads, and the report lists per property the number of documents checked, held and failed (0 failed).
+2. **Given** a document a property does not apply to (for example P3 on a plan over the compile note limit, P5 on a plan without tracks), **When** the suite runs, **Then** the document is counted as skipped for that property with the reason, never as held.
+3. **Given** an input that does not load (negative case), **When** the suite runs, **Then** it is counted as not valid and no property is scored on it.
+4. **Given** the same seed twice, **When** the suite runs, **Then** the report is byte-identical.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every failure becomes a minimal, stored counterexample (Priority: P1)
 
-[Describe this user journey in plain language]
+When a property fails, the maintainer receives the smallest failing document the suite can find (delta debugging over statements and block items) with its property, its seed and the original input hash, written as a counterexample file, so the bug can be reproduced and fixed as a separate scoped change.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a failure without a recorded counterexample is the detectable failure of this feature.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_mgl_roundtrip_shrink`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a planted formatter bug in a test build only (the formatter drops REGISTER on reformat), **When** the suite runs over the R6-004 songs, **Then** P1 or P2 fails on a song with a REGISTER item and the shrunk counterexample keeps exactly one track (with its REGISTER) and no other statement that is not needed for the failure.
+2. **Given** the shrunk counterexample, **When** the property is re-checked on it, **Then** it still fails, and removing any one more statement or item makes it pass (1-minimal).
+3. **Given** a failing case, **When** the counterexample is recorded, **Then** it carries the property id, the seed, the sha256 of the original input and the minimised text; the sample counterexample of the planted bug is committed under `tests/r6/mgl/roundtrip/counterexamples/`.
+4. **Given** no planted bug, **When** the suite runs, **Then** no counterexample is produced.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Comments: canonical text drops comments by contract; P1 to P4 compare after that documented normalisation (the input's comments are not expected to survive).
+- Documents whose compile is refused by the note limit are skipped for P3 and P5 with the reason, not failed.
+- A document with no track skips P5; P5 uses one deterministic `adjust_track` patch on the first track.
+- Product bugs found by the suite are recorded with counterexamples; product fixes are separate scoped changes (none expected; the planted bug lives in the test only).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The suite MUST check P1..P5 on every valid input of the three input sets (24 R6-004 songs, every `mgl examples` plan, 5,000 MG-726 generated valid sentences at a fixed seed).
+- **FR-002**: AST equality for P2 and P4 MUST be structural equality of the canonical AST JSON with source locations removed.
+- **FR-003**: P3 MUST compare the sha256 of the Standard MIDI File bytes compiled with the same seed and limits.
+- **FR-004**: P5 MUST apply the same transaction patch (an `adjust_track` on the first track) to the project built from the input and to the project built from its canonical text, then compare the formatted plans byte for byte.
+- **FR-005**: Every failure MUST be minimised by delta debugging over top-level statements and block items to a 1-minimal document that still fails the same property, and recorded with property, seed, input sha256 and minimised text.
+- **FR-006**: The report MUST list per property and per input set the counts checked, held, failed and skipped (with reasons), deterministically for a seed.
+- **FR-007**: A planted formatter bug (dropped REGISTER) MUST be injectable in the test only, through a test hook, and never in product code paths.
+- **FR-008**: The suite MUST stay offline (zero outbound connections, 0 USD), add no exit code and change no formatter, parser or compiler behaviour; it lives in the Qt-free core.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Property result**: property id (P1..P5), input set, counts checked/held/failed/skipped, skip reasons.
+- **Counterexample**: property id, seed, input sha256, minimised text, statement count before and after shrinking.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 property failures over the 24 songs, all examples and 5,000 generated sentences.
+- **SC-002**: The planted bug is found and shrunk to a document with exactly one track.
+- **SC-003**: Shrunk counterexamples are 1-minimal (no single statement or item can be removed while the failure remains).
+- **SC-004**: Two runs with the same seed give identical reports.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The MG-726 generator in valid mode is the source of generated sentences (seed 20261203); 5,000 sentences are drawn in ctest.
+- "Patch" in P5 is the MGL transaction patch (`mgl_patch`), the edit format agents use.
