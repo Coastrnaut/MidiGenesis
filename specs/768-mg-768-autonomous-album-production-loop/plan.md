@@ -95,6 +95,9 @@ Contract: [contracts/auto-album.md](contracts/auto-album.md). Data model: [data-
   - held-break.json needs a deterministic planted repair that breaks a held constraint (mock script whose repair plan
     copies a neighbouring track, so the duplicate guard that held fails); designed in T004.
 - LOW: the 120 s performance goal is checked by the ctest TIMEOUT (120) of the two core tests, not a separate task.
+- Implement 2026-12-06: SC-004 line (core.r6_auto_album_loop, core.r6_auto_album_locality, cli.r6_auto_album) passes
+  3/3 on the slot Ninja Release build after merging main; pins update reports no new entry for the album fixtures (only
+  a reorder of an existing entry, reverted), so no pins-manifest change.
 
 ## Complexity Tracking
 

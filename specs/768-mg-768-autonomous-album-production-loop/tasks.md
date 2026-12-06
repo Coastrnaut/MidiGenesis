@@ -41,7 +41,7 @@
 ## Phase 6: Polish
 
 - [X] T014 Add `studio auto album` and any new codes to docs/cli/README.md and docs/lab/engineering/rounds/round6/contracts/auto-cli.md; regenerate the command catalog and the action audit
-- [ ] T015 Pins-manifest entries for the album fixtures (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`); run the SC-004 ctest line and record the result in plan.md Known issues
+- [X] T015 Pins-manifest entries for the album fixtures (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`); run the SC-004 ctest line and record the result in plan.md Known issues
 
 ## Dependencies
 
