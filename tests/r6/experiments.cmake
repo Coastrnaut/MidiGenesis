@@ -162,3 +162,9 @@ set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e47 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e47/test_e47.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e47 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e47: OK" TIMEOUT 600)
+# research.r6_e48 (MG-804, R6-164 pre-build): the E48 analysis on a simulated studio CLI (perfect, contradiction-blind and
+# over-flagging checkers, missing commands, an unverified set, stage-2 gate, stand-in stored items, planted mock text,
+# consistency totals) and a bounded dry run of the real entry; offline only, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e48 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e48/test_e48.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e48 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e48: OK" TIMEOUT 600)

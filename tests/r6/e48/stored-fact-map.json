@@ -1,0 +1,11 @@
+{
+  "note": "MG-804 (E48, D3): stored S4 guard-fact aliases -> registry metric ids, written from the fact texts in tests/r6/critique/stored/manifest.json only (no stored critique text read); frozen before the run of record. The value is the first number after the alias. Facts whose text starts with no alias here are left out and listed.",
+  "aliases": {
+    "register collisions": "arrangement.register_collisions",
+    "melody stepwise ratio": "melody.stepwise_ratio",
+    "melody interval entropy": "melody.interval_entropy",
+    "chord-tone ratio": "harmony.chord_tone_ratio",
+    "theme recurrence": "longform.theme_recurrence",
+    "melody range usage": "melody.range_usage"
+  }
+}
