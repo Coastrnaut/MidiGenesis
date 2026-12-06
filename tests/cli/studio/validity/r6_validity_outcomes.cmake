@@ -9,6 +9,7 @@
 #  - offline: the handler source includes no network, process or provider header, and the catalog records side
 #    effect read with no consent or budget need.
 # Inputs: -DWS=<midigenesis_ws> -DSONG=<a main fixture .mgl> -DSOURCE=<src/cli/studio_validity.cpp> -DWORK=<dir>.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/validity_common.cmake")
 
 # ---- usage errors ----

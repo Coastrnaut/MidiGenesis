@@ -4,6 +4,7 @@
 # `mg_repo_check round3-guides --feature FEATURE --ctest-json OUT` (mg_repo_check starts no process).
 # Inputs: -DEXE=<mg_repo_check> -DCTEST=<ctest> -DBUILD_DIR=<build tree> -DCONFIG=<config or empty> -DROOT=<repo>
 #         -DFEATURE=MG-NNN -DOUT=<json file>
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(var EXE CTEST BUILD_DIR ROOT FEATURE OUT)
     if(NOT DEFINED ${var} OR "${${var}}" STREQUAL "")
         message(FATAL_ERROR "guides_driver: -D${var}=... is required")

@@ -60,6 +60,9 @@ jobs:
             for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
               if (process.env[k]) core.exportVariable(k, process.env[k]);
             }
+            // GitHub retired the legacy cache service (ACTIONS_CACHE_URL answers with an outage page), so
+            // sccache must use cache service v2 (ACTIONS_RESULTS_URL); without this every run had 0 % hits.
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
       - name: Probe the cache service (fall back to a local sccache cache when it is down)
         shell: pwsh
         run: |
@@ -143,6 +146,9 @@ jobs:
             for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
               if (process.env[k]) core.exportVariable(k, process.env[k]);
             }
+            // GitHub retired the legacy cache service (ACTIONS_CACHE_URL answers with an outage page), so
+            // sccache must use cache service v2 (ACTIONS_RESULTS_URL); without this every run had 0 % hits.
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
       - name: Probe the cache service (fall back to a local sccache cache when it is down)
         shell: pwsh
         run: |

@@ -1,5 +1,6 @@
 # MG-295: a refused production MIDI export exits with the expected code and error and writes nothing.
 # cmake -DCLI=<midigenesis> -DWORK=<dir with piece.mgproj> -DARGS=a|b -DEXPECT_EXIT=N -DEXPECT_ERR=regex -P midi_export_negative.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 string(REPLACE "|" ";" _args "${ARGS}")
 string(MD5 _tag "${ARGS}")
 set(_dir "${WORK}/neg-${_tag}")

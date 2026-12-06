@@ -6,6 +6,7 @@
 #    is deleted; libxml2 is recorded as a development dependency that is not shipped
 #  4 validator (only when it was built): planted fixtures are rejected (element named), the valid fixture is accepted
 # Inputs: -DCLI_DRIVER -DMCP_DRIVER -DCTEST -DBUILD_DIR -DCONFIG -DSRC -DWORK -DXSD -DFIXTURES and -DVALIDATOR or -DSKIP_REASON
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(v CLI_DRIVER MCP_DRIVER CTEST BUILD_DIR CONFIG SRC WORK XSD FIXTURES)
   if(NOT DEFINED ${v})
     message(FATAL_ERROR "missing -D${v}")
