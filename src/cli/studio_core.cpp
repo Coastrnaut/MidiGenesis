@@ -618,6 +618,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("facts-song")) params["facts_song"] = p.get("facts-song");
+            for (const char* k : {"classes", "sizes", "arms", "mapping"})  // MG-748: critique counterfactual
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
