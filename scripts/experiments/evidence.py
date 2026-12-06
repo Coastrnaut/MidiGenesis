@@ -546,8 +546,8 @@ def preflight(root: Path, reg: dict, a, run: Path) -> list:
                 fields[name] = doc
                 if doc is None or missing:
                     why = why or f"wrong_build: {name} --version --json {detail if doc is None else 'lacks ' + ', '.join(missing)}"
-        old = previous(run, "evidence_build")
-        if not why and isinstance(old, dict) and old != fields:
+        old = previous(run, "evidence_build") if (read_json(run / "selfcheck.json") or {}).get("mode") == "dev" else None
+        if not why and isinstance(old, dict) and old != fields:  # compared with an earlier development check only
             why = "wrong_build: --version --json fields differ from the ones this run recorded"
         ok = not why and bool(fields)
         why = why or ("" if fields else "wrong_build: no studio CLI in the binary folder")
@@ -573,11 +573,12 @@ def postflight(root: Path, run: Path, entries=None) -> list:
     """results_complete, attempt_logs, deviations_listed, outputs_declared (spec Definitions)."""
     if entries is None:
         entries = (read_json(run / "summary.json") or {}).get("entries")
-    incomplete, logs, devs = [], [], []
+    incomplete, logs, devs, folders = [], [], [], set()
     if not isinstance(entries, list):
         incomplete.append("no summary.json")
-        entries = []
-    folders = set()
+        entries = []  # a killed run: the planned entries' folders stay declared outputs
+        folders = {f"E-{e['id'][1:].zfill(2)}" for e in (read_json(run / "plan.json") or {}).get("entries", [])
+                   if isinstance(e, dict) and str(e.get("id", "")).startswith("E")}
     for s in entries:
         eid, st = s.get("id"), s.get("status")
         if st in ("ran", "failed"):
@@ -951,7 +952,8 @@ def main(argv=None) -> int:
                 raise Fail(EXIT_IO, f"run folder {run.name} missing or not a folder")
         reg = load_registry(a.registry_path)
         if a.command == "selfcheck":
-            lines = (preflight(root, reg, a, run) if a.phase != "post" else []) +                     (postflight(root, run) if a.phase != "pre" else [])
+            lines = ((preflight(root, reg, a, run) if a.phase != "post" else []) +
+                     (postflight(root, run) if a.phase != "pre" else []))
             doc = selfcheck_doc(lines, a.phase, "registered" if a.bin_root else "dev" if a.dev_bin else "none")
             atomic_write(run / "selfcheck.json", dumps(doc).encode("utf-8"))
             print(dumps(doc), end="")
