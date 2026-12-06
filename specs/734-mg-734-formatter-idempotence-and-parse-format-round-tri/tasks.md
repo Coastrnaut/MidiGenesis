@@ -29,9 +29,9 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Test-count check: `ctest --preset agent-ninja-release -N -R "^core\.r6_mgl_roundtrip_(properties|shrink)$"` gives Total Tests: 2; run both and record the time of the properties test (< 900 s)
-- [ ] T010 Run governance and docs tests (`ctest --preset agent-ninja-release -R "^(governance|docs)\."`); update the pins manifest if the new counterexample file is classed
-- [ ] T011 Write evidence under .autonomy/evidence/MG-734/ (command, exit code, log sha256, revision); checklists 0 unchecked; full Release ctest at the group end
+- [X] T009 Test-count check: `ctest --preset agent-ninja-release -N -R "^core\.r6_mgl_roundtrip_(properties|shrink)$"` gives Total Tests: 2; run both and record the time of the properties test (< 900 s)
+- [X] T010 Run governance and docs tests (`ctest --preset agent-ninja-release -R "^(governance|docs)\."`); update the pins manifest if the new counterexample file is classed
+- [X] T011 Write evidence under .autonomy/evidence/MG-734/ (command, exit code, log sha256, revision); checklists 0 unchecked; full Release ctest at the group end
 
 ## Dependencies
 
@@ -44,3 +44,7 @@ T003 and T006 are disjoint test files ([P] possible once T002 exists).
 ## Implementation strategy
 
 MVP = US1 (the measured properties). US2 adds shrinking and the stored sample. One module, two tests, no product behaviour change.
+
+## Converge (2026-12-06)
+
+Assessed the code against spec, plan and tasks after the group merge of main: no unbuilt requirement remains; no task appended. Full Release ctest at the merged revision 1435/1439 (failures not from this group: research.r6_e15 fails on main; test_local_detect and test_campaign pass alone; governance.r6_pin_manifest fixed by the MG-734 pins rule, governance and docs 216/216 after). Evidence: .autonomy/evidence/<id>/agent-slot4/.

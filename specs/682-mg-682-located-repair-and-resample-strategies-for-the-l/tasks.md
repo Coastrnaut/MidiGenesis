@@ -31,7 +31,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Test-count check `ctest --preset agent-ninja-release -N -R "^core\.r6_revision_arms$"` gives 1; run governance and docs tests
-- [ ] T010 Evidence under .autonomy/evidence/MG-682/ (command, exit code, log sha256, revision); checklists 0 unchecked; full Release ctest at the group end
+- [X] T010 Evidence under .autonomy/evidence/MG-682/ (command, exit code, log sha256, revision); checklists 0 unchecked; full Release ctest at the group end
 
 ## Dependencies
 
@@ -44,3 +44,7 @@ None inside the feature (one source file, one test file).
 ## Implementation strategy
 
 MVP = US1; US2 and US3 add the two refusal checks to the same round loop.
+
+## Converge (2026-12-06)
+
+Assessed the code against spec, plan and tasks after the group merge of main: no unbuilt requirement remains; no task appended. Full Release ctest at the merged revision 1435/1439 (failures not from this group: research.r6_e15 fails on main; test_local_detect and test_campaign pass alone; governance.r6_pin_manifest fixed by the MG-734 pins rule, governance and docs 216/216 after). Evidence: .autonomy/evidence/<id>/agent-slot4/.

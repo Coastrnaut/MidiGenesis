@@ -31,7 +31,7 @@
 
 - [X] T010 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_mgl_diag_registry|core\.r6_mgl_diag_quality|governance\.r6_mgl_diag_registry_fresh)"` gives Total Tests: 3; run them
 - [X] T011 Update the pins manifest if governance.r6_pin_manifest classes the new generated files (cmake goldens_update CLASS=pins), and any count markers that list MGL docs
-- [ ] T012 Write evidence under .autonomy/evidence/MG-735/ (command, exit code, log sha256, revision); checklists 0 unchecked; full Release ctest at the group end
+- [X] T012 Write evidence under .autonomy/evidence/MG-735/ (command, exit code, log sha256, revision); checklists 0 unchecked; full Release ctest at the group end
 
 ## Dependencies
 
@@ -44,3 +44,7 @@ T003 and T005 and T008 are disjoint test files ([P] possible once T002 exists).
 ## Implementation strategy
 
 MVP = US1 (registry and scan); then the census; then the published files.
+
+## Converge (2026-12-06)
+
+Assessed the code against spec, plan and tasks after the group merge of main: no unbuilt requirement remains; no task appended. Full Release ctest at the merged revision 1435/1439 (failures not from this group: research.r6_e15 fails on main; test_local_detect and test_campaign pass alone; governance.r6_pin_manifest fixed by the MG-734 pins rule, governance and docs 216/216 after). Evidence: .autonomy/evidence/<id>/agent-slot4/.
