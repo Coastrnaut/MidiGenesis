@@ -48,18 +48,31 @@ _start_and_kill(runner_killed "${RUNNER}")
 # 6. Killing the build token wrapper (the agents' real case) ends the tree it started through the runner.
 _start_and_kill(wrapper_killed "${CMAKE_COMMAND}" "-DTOKEN_DIR=${WORK}/tokens" "-DJOB_RUNNER=${RUNNER}"
                 -P "${ROOT}/cmake/build_token.cmake" --)
-# Control (reported, not checked): without the runner the writer outlives its killed parent on most hosts.
+# 7. The agents' real case: `start /b` detaches a child that ignores Ctrl+C, and its parent ends normally while the
+# child runs on. The runner ends every leftover process when its command ends (cmd is the only way to start such a
+# child). The detaching script writes to files, never pipes, so it does not wait for the child.
+file(WRITE "${WORK}/detach.cmake"
+     "execute_process(COMMAND cmd /c start /b \"\" \"${CMAKE_COMMAND}\" \"-DMARK=\${MARK}\" -P \"${WORK}/writer.cmake\"\n"
+     "                OUTPUT_FILE \"\${MARK}.out\" ERROR_FILE \"\${MARK}.err\")\n")
+execute_process(COMMAND "${RUNNER}" "${CMAKE_COMMAND}" "-DMARK=${WORK}/leftover_ended.marker" -P "${WORK}/detach.cmake"
+                RESULT_VARIABLE _rc OUTPUT_FILE "${WORK}/leftover_ended.out" ERROR_FILE "${WORK}/leftover_ended.err")
+message(STATUS "job run case 'leftover_ended': command ended (${_rc})")
+# Controls (reported, not checked): the same trees without the runner.
 _start_and_kill(control_no_runner)
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DMARK=${WORK}/control_leftover.marker" -P "${WORK}/detach.cmake"
+                OUTPUT_FILE "${WORK}/control_leftover.out" ERROR_FILE "${WORK}/control_leftover.err")
 execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 12)
 
-foreach(name runner_killed wrapper_killed)
+foreach(name runner_killed wrapper_killed leftover_ended)
     if(EXISTS "${WORK}/${name}.marker")
         message(FATAL_ERROR "job run case '${name}': an orphaned process outlived the kill and wrote its marker")
     endif()
 endforeach()
-if(EXISTS "${WORK}/control_no_runner.marker")
-    message(STATUS "job run control: without the runner the orphan survived (the defect the runner fixes)")
-else()
-    message(STATUS "job run control: without the runner no orphan survived on this host")
-endif()
-message(STATUS "job run: OK (6 cases)")
+foreach(name control_no_runner control_leftover)
+    if(EXISTS "${WORK}/${name}.marker")
+        message(STATUS "job run ${name}: without the runner the orphan survived (the defect the runner fixes)")
+    else()
+        message(STATUS "job run ${name}: without the runner no orphan survived on this host")
+    endif()
+endforeach()
+message(STATUS "job run: OK (7 cases)")
