@@ -68,6 +68,9 @@ Reversible lead decisions taken by the specifying agent (never stop to ask; reco
   pass without the record (its evidence file and the freeze task need it).
 - D3 Paths in the record are relative to the main checkout (`out/r6-evidence/<commit>`); no user home or machine path
   is committed.
+- D5 Freeze commit timing: the ledger scope names "the main commit merged at Step 0". Under pipelined Spec Kit and
+  the later preconditions, implement may start before the freeze may happen, so the freeze commit is the main commit
+  merged right before the freeze (FR-012). The intent is unchanged: the feature's own commits change no build input.
 - D4 The sealed holdout is never opened by this feature: only the committed hash file
   (tests/fixtures/r6/holdout/sealed.sha256) is hashed.
 
@@ -192,8 +195,9 @@ planted git repositories and planted ledgers, then on the real tree.
   one compiler version across configurations, and the runner's acceptance and refusal on planted records.
 - **FR-011**: The feature MUST NOT open, list, read or hash anything in the sealed holdout folder or its backup; it
   records only the sha256 of the committed holdout hash file.
-- **FR-012**: The feature's own commits MUST NOT change a build input, so the freeze commit is the main commit merged
-  at the start of implement.
+- **FR-012**: The feature's own commits MUST NOT change a build input. The freeze commit is the main commit merged
+  into the feature branch right before the freeze, once every freeze precondition holds (with pipelined Spec Kit the
+  tooling may be implemented earlier; an earlier main merge is not the freeze commit).
 - **FR-013**: The freeze command MUST use the existing studio exit classes only (0 ok, 2 usage, 3 io, 5 validation);
   a refusal is a completed check that exits 0 and states its verdict in the JSON `outcome` field.
 - **FR-014**: The freeze MUST be offline: zero outbound connections, no provider, no download.

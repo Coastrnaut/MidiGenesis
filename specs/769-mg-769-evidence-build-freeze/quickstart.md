@@ -1,7 +1,7 @@
 # Quickstart: Evidence build freeze
 
 Prerequisites: every MG-769 ledger predecessor and MG-890, MG-891, MG-894, MG-895 passed and recorded on main; a build
-slot with the feature branch, main merged at Step 0.
+slot with the feature branch and main merged into it right before the freeze (that main commit is the freeze commit).
 
 1. Preconditions only:
    `python -I scripts/experiments/evidence.py build-freeze --check-only` -> outcome `preconditions_ok`.

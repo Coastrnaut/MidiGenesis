@@ -61,4 +61,5 @@ implementation is done. `/speckit-implement` reads these markers and does not ch
 
 ## Notes
 
+- Re-reviewed after /speckit-analyze remediation (F1 freeze commit timing FR-012 and D5, C1 absolute-path outcome): still 33/33.
 - Reviewed 2026-12-06 (S4.1): 33/33 met after fixes: CHK004 (FR-016 commit on main; precondition 4 reworded, the clean-tree wording contradicted the plan), CHK018 (both parser branches merged or excluded, as the ledger acceptance allows), CHK025 (plan Test mapping; source_worktree and build_tree fields so the never-in-a-slot item maps to a test, spec US2 scenario 4).

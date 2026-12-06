@@ -14,7 +14,8 @@ CMakeCache flags, git, the R6-004 fixture manifest and the R6-245 hash file, and
 docs/lab/engineering/rounds/round6/evidence-build.json. A companion command, `evidence.py build-check
 record|after-products|configurations`, holds the three governance checks; three CTest tests run it on planted roots
 (self-tests) and on the real repository. No product C++ or CMake change, so the Qt-free core is untouched and the
-freeze commit is the main commit merged at the start of implement.
+freeze commit is the main commit merged into the feature branch right before the freeze, once every precondition
+holds (spec FR-012; the Step 0 merge of a pipelined implement is not the freeze commit).
 
 ## Technical Context
 
@@ -172,4 +173,6 @@ slot's Release CLIs for the runner check (never of record). The real inputs at f
   Part A not yet merged); the freeze treats a missing id as open.
 - After the freeze every build-input merge on main fails `governance.r6_evidence_build_record` until a new freeze is
   recorded (intended); the lead must schedule post-freeze product work accordingly.
+- Offline is not tested by a dedicated test: the freeze calls only git, CMake and local binaries, and the build has no
+  FetchContent, ExternalProject or file(DOWNLOAD) (checked 2026-12-06), so configure downloads nothing.
 - Build trees under out/r6-evidence stay on disk (several GB) until the owner removes them after the round.
