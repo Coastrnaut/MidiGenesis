@@ -37,7 +37,7 @@
 ## Phase 6: Polish
 
 - [x] T011 Add the E31 row to scripts/experiments/README.md
-- [ ] T012 Test-count check `ctest --test-dir build/windows-msvc-ninja -N -R "^research\.r6_e31$"` = 1; run it and record the log under .autonomy/evidence/MG-788/ (command, exit code, log sha256, revision)
+- [x] T012 Test-count check `ctest --test-dir build/windows-msvc-ninja -N -R "^research\.r6_e31$"` = 1; run it and record the log under .autonomy/evidence/MG-788/ (command, exit code, log sha256, revision)
 - [x] T013 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`); blocker and divergence notes in plan.md
 
 ## Dependencies
