@@ -129,9 +129,10 @@ change are reported; metrics that move without being expected are named.
 - **FR-006**: Secondaries (descriptive): per kind and expected metric the share of songs with a monotone response
   (|change| non-decreasing over the three strengths and non-zero at the top strength), the Spearman rank correlation
   between strength and |change| over all songs, and the named unexpected movers per kind.
-- **FR-007**: Outcome: `support` when every cell is observed and the primary is 0; `contrary` when the primary is above
-  0 (the moving metrics and songs named and marked invalid until fixed); `not_estimable` when a cell is not observed.
-  `null` is not used (check). No test, no interval, no p.
+- **FR-007**: Outcome: `contrary` when the primary is above 0 (the moving metrics and songs named and marked invalid
+  until fixed; an observed violation decides even if other cells are not observed); otherwise `not_estimable` when a
+  cell is not observed (a perturbation that cannot be applied included); otherwise `support`. `null` is not used
+  (check). No test, no interval, no p.
 - **FR-008**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; each is counted
   and listed; no exclusion based on a metric value.
 - **FR-009**: No provider, no network, 0 USD; the holdout is never read.
@@ -163,3 +164,22 @@ change are reported; metrics that move without being expected are named.
   `studio analyze`; a writer identity check (the unperturbed SMF re-written by the experiment) must move no metric,
   otherwise the perturbation cells are not estimable.
 - No recorded LLM data are used (the R6-004 songs are fixtures); the R6-220 loader is therefore not called.
+
+## Notes: preregistration mismatches (E64 and the ledger entry)
+
+Recorded for the research lead; docs/lab/round6/ is not edited by engineering.
+
+1. Null control: E64 says "re-serialise only (export and re-import without edits)" and counts 1 null per song. The
+   analysis runs two round trips per song (project format against the song, SMF against the first SMF) as that one
+   null cell (lead decision, reversible).
+2. Format loss: E64 does not mention that the crossing from plan text to SMF drops the chord map and section plan (on
+   main-01, 20 metrics turn unknown or change). The analysis describes it (`format_loss`) and does not count it as a
+   null violation; counting it would mark those metrics invalid for a format's capacity, not for instability.
+3. Spearman: E64 says "Spearman rank correlation between strength and change"; the analysis uses |change| (metrics
+   move in different directions) and strength levels 1..3, pooled over songs.
+4. Voices: E64 says "transposition of single voices"; the analysis transposes one voice per song (the highest pitched
+   non-drum track).
+5. Recorded data: the R6-228 plan prompt says the runner "reads recorded data only through the R6-220 loader"; E64 uses
+   no recorded LLM data (fixtures only), so the loader is not called.
+6. Evidence: the ledger names results/E-64/perturbations.json; the analysis writes it in the run folder and the run of
+   record copies it there with result.md (T011).

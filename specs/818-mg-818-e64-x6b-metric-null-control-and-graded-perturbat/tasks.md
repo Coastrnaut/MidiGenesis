@@ -28,7 +28,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Add the E64 row to scripts/experiments/README.md and mention the writer in the smf.py row
+- [X] T010 Add the E64 row to scripts/experiments/README.md and mention the writer in the smf.py row
 - [ ] T011 run of record: waits on MG-769 (evidence build freeze); pass needs the frozen-build run. Run E64 on the R6-230 evidence build (through MG-786): result.md, perturbations.json, manifest, attempts.jsonl under docs/lab/engineering/rounds/round6/results/E-64/
 
 ## Dependencies
