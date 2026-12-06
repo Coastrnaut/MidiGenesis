@@ -9,6 +9,7 @@
 // (ws::AlbumService) as the person. Offline: no provider, no network, no process launch. Contract:
 // docs/lab/engineering/rounds/round6/contracts/album-export-analyze.md. Qt-free.
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <map>
