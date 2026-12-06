@@ -458,3 +458,11 @@ rulings stay in force:
 
 Result: MG-736, MG-742, MG-753 and MG-874 meet every merge-time condition research set; gate AY may record all four from
 research's side.
+
+## E29 vs the MG-682 seed-sensitivity finding (2026-12-06)
+
+- Finding: specs/682-mg-682-located-repair-and-resample-strategies-for-the-l/plan.md, Assumptions, on origin/main. Among the 24 R6-004 songs only main-13 and main-15 have a pitch extreme that changes with the seed. On both cases a located repair with seed s gives the same region as a fresh compile with seed s.
+- Effect on E29: E29 uses the same 24 briefs. Its power figure (n = 24, power 0.81 at d 0.55) assumes 24 untied pairs. The exact Wilcoxon drops ties, and with k non-zero pairs the smallest one-sided p is 0.5^k, so it cannot fall below 0.05 unless k >= 5. Ablation R and the McNemar repair-vs-resample secondary are ties by construction wherever the regions are the same.
+- Disposition: pre-run note added to docs/lab/paper/v2/deviation-log.md. It requires a census of k before E29 runs, reports the primary as "not testable" rather than null when k < 5, labels ties as by_construction, and reports McNemar descriptively when there are fewer than 5 discordant pairs. The frozen entry is unchanged.
+- MG-734 (the formatter refuses IN keyword-theme overrides) and MG-735 (a diagnostic points at the start of its statement) were noted. Neither changes a frozen E-entry, and no note is needed.
+- Open for engineering: E29's analysis (the R6-097 runner) has to compute and publish k and the by_construction counts. It is checked when E29 is implemented.
