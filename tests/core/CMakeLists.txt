@@ -124,6 +124,64 @@ target_link_libraries(r6_theory_fixtures_load_check PRIVATE mg_core)
 mg_apply_flags(r6_theory_fixtures_load_check)
 add_test(NAME core.r6_theory_fixtures_load COMMAND mg_core_tests r6_theory_fixtures_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev")
 set_tests_properties(core.r6_theory_fixtures_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_load_check: OK")
+# MG-874: Qt-free check core.r6_theory_fixtures_v2_load: every version 2 fixture (tests/r6/theory/fixtures-v2/) loads as
+# checker input and every version 2 label holds the label invariants of theory-definitions-v2.md V2.
+mg_test_program(mg_core_tests r6_theory_fixtures_v2_load_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures_v2_load_check.cpp)
+target_link_libraries(r6_theory_fixtures_v2_load_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_fixtures_v2_load_check)
+add_test(NAME core.r6_theory_fixtures_v2_load COMMAND mg_core_tests r6_theory_fixtures_v2_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures-v2")
+set_tests_properties(core.r6_theory_fixtures_v2_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_v2_load_check: OK")
+# MG-736 (R6-177): single key-estimate module. core.r6_key_shipped_equivalence: legacy fields bit-identical to the golden
+# record of the estimator before MG-736 (24 songs, 415 dev .mid, 360 dev .mgl, 7 baseline compositions x 2 modes).
+mg_test_program(mg_core_tests r6_key_shipped_equivalence_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_shipped_equivalence_check.cpp)
+target_link_libraries(r6_key_shipped_equivalence_check PRIVATE mg_core)
+mg_apply_flags(r6_key_shipped_equivalence_check)
+add_test(NAME core.r6_key_shipped_equivalence COMMAND mg_core_tests r6_key_shipped_equivalence_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_shipped_equivalence PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_shipped_equivalence_check: OK" TIMEOUT 300)
+# core.r6_key_notes_only_ignores_chords: notes_only results byte-identical across chord-map variants (shipped differs).
+mg_test_program(mg_core_tests r6_key_notes_only_ignores_chords_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_notes_only_ignores_chords_check.cpp)
+target_link_libraries(r6_key_notes_only_ignores_chords_check PRIVATE mg_core)
+mg_apply_flags(r6_key_notes_only_ignores_chords_check)
+add_test(NAME core.r6_key_notes_only_ignores_chords COMMAND mg_core_tests r6_key_notes_only_ignores_chords_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_notes_only_ignores_chords PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_notes_only_ignores_chords_check: OK" TIMEOUT 300)
+# core.r6_key_modes: profiles, worked examples 12a-12d, D7 key, options/refusals, undefined input, adherence guard, scan.
+mg_test_program(mg_core_tests r6_key_modes_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_modes_check.cpp)
+target_link_libraries(r6_key_modes_check PRIVATE mg_core)
+mg_apply_flags(r6_key_modes_check)
+add_test(NAME core.r6_key_modes COMMAND mg_core_tests r6_key_modes_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_modes PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_modes_check: OK" TIMEOUT 300)
+# MG-742 (R6-216): located voice-leading checkers. core.r6_theory_voice_consistency: the metric reading of the four voice.*
+# rate metrics equals each metric on the 24 R6-004 songs (counts, witnesses, coverage, baseline, perturbations).
+mg_test_program(mg_core_tests r6_theory_voice_consistency_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_consistency_check.cpp)
+target_link_libraries(r6_theory_voice_consistency_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_voice_consistency_check)
+add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
+set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
+# core.r6_theory_voice_checkers: definitions reading on the worked examples, the development-split rule and cadence
+# passages, micro-cases, song adapter, refusals and scope; the MG-728 reference `check` command is the black-box oracle
+# (required: without Python the test prints oracle=skipped and fails).
+find_package(Python3 3.10 COMPONENTS Interpreter)
+mg_test_program(mg_core_tests r6_theory_voice_checkers_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_checkers_check.cpp)
+target_link_libraries(r6_theory_voice_checkers_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_voice_checkers_check)
+set(_mg742_oracle_args)
+if(Python3_EXECUTABLE)
+    set(_mg742_oracle_args --python "${Python3_EXECUTABLE}" --reference "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py")
+endif()
+add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voice_checkers_check
+         "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_mg742_oracle_args})
+set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
+# MG-753 (R6-217): located cadence checker (realised_notes and chord_map modes) and the notes-to-chord labeller.
+foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord_labeller)
+    string(REPLACE "r6_theory_" "" _mg753_src "${_mg753}")
+    mg_test_program(mg_core_tests ${_mg753}_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/${_mg753_src}_check.cpp)
+    target_link_libraries(${_mg753}_check PRIVATE mg_core)
+    mg_apply_flags(${_mg753}_check)
+    add_test(NAME core.${_mg753} COMMAND mg_core_tests ${_mg753}_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev"
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence")
+    set_tests_properties(core.${_mg753} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg753}_check: OK" TIMEOUT 300)
+endforeach()
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
