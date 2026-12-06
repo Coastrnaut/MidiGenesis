@@ -1,113 +1,144 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Batch and script mode with transactional execution and transcript
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-696-819-headless-flows` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/697-mg-697-batch-and-script-mode-with-transactional-executi/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two studio commands join the R6-061 command family: `studio run --script FILE --transcript FILE [--atomic]
+[--continue-on-error]` executes a JSON-lines script of `mg.studio.cli/1` request envelopes against the opened song, and
+`studio replay --transcript FILE` re-executes a transcript and reports per-line identity. Each line runs through the
+same parameter validation, base-revision check and handler as a direct `studio <command>` call (one shared
+`executeRequest` in the command core). `--atomic` runs the lines on a new draft branch and fast-forwards the target with
+ONE restore commit (the R6-068 `revision restore` path, `ws::restoreVersion` on a person's DocumentBridge) only when
+every line succeeded and the target head is still the one read at the start. The transcript (JSON lines: header, line
+records, summary) is written like every studio output. A helper-process kill census on real SQLite workspaces proves
+all-or-nothing under TerminateProcess.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, CMake presets, Ninja + sccache for slot builds)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_studio_cli (R6-061 command core, MG-684 catalog), mg_core workspace service (branches,
+DocumentBridge, revision restore, verifyGraph), build provenance (MG-645), sha256 helper
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: song workspace store: SQLite through the persistent `midigenesis_ws` studio host; MemoryWorkspaceStore for
+`--input` and for the core tests
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest. `core.r6_studio_script_atomic`, `core.r6_studio_script_refs` (Qt-free check program in
+mg_core_tests, in-process `studio::run` with a test Host whose project store is one shared MemoryWorkspaceStore);
+`cli.r6_studio_script`, `cli.r6_studio_replay` (CMake script driving `midigenesis_ws` / `midigenesis_studio_core`
+executables on temporary project folders and `--input` fixtures; transcript schema check with the in-repo schema
+checker); `cli.r6_studio_script_kill_census` (Qt-linked test program: helper child processes opening the real
+SqliteWorkspaceStore, killed by `TerminateProcess` at seeded line boundaries and at seeded statements of the final
+commit's write transaction via the existing test-only statement hook; parent reopens and checks)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 native
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI command family over a library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: kill census of 24 scripts finishes under its 1800 s test timeout (RUN_SERIAL)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free command logic; offline, no provider, no process launches in the product code; no SQL in
+handlers; no new transaction mechanism (FR-014); refusals before the first line write nothing
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2 commands, 1 schema, 5 tests, 24 authored census scripts
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | Pass: MSVC/CMake presets only |
+| II Local-first, offline, deterministic core | Pass: no provider or network; `--seed/--clock` determinism of R6-061 recorded in the transcript and required by replay |
+| III Modular engines, safe integrations | Pass: no new integration; provider lines refused unless mock/replay (none exist yet) |
+| IV Verified MIDI correctness | Not affected |
+| V Test-first, evidence-backed | Pass: five named tests written before the handlers; evidence under `.autonomy/evidence/MG-697/` |
+| VI Honest quality | Pass: no musical claim; the census is a verification check, never claim support |
+| VII Provenance, privacy, license | Pass: transcript holds hashes, requests and build identity only; no paths of the user, no credentials |
+| Studio 2.0 durable composition | Pass: single workspace service; atomic validated commits; stale refusal; draft branch kept; nothing promoted |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (Pass).
+
+## Design
+
+### Commands (contract: [contracts/studio-script.md](contracts/studio-script.md))
+
+| Command | Side effect | Notes |
+|---|---|---|
+| `run --script S --transcript T [--atomic] [--continue-on-error] [--branch B] [--overwrite]` | write | `writes` true; opens the project with the lock |
+| `replay --transcript T [--branch B]` | read | `--project` needs `--dry-run`; `--input` runs in memory |
+
+### Core changes (src/cli/studio_core.*, localized)
+
+- `executeRequest(registry, service, request, LineOptions)` -> response envelope Json: validates params against the
+  catalog schema, checks the base revision against the head of the line's branch, runs the handler, fills revision and
+  content hash, maps the error code to its exit code. Declared in `studio_core.h`; `run()` keeps its own path (no
+  behaviour change); the script command calls `executeRequest` per line.
+- `run()`: `atomic` and `continue-on-error` join the value-less flags; `script` and `transcript` are forwarded into
+  params (`continue_on_error`, `atomic` booleans).
+- New error codes in the studio table: `studio.script.*` (parse 4, nested 2, ref 2, branch 2, size 2, consent 8),
+  `studio.replay.pins` 2, `studio.replay.start` 7, `studio.usage.replay_project` 2.
+
+### Script execution (src/cli/studio_script.cpp)
+
+1. Read the script (<= 4 MiB, <= 10 000 lines), parse every line, check command known, not `run`/`replay`, consent
+   and budget needs (catalog `needsConsent`/`needsBudget` with provider not `mock`/`replay` -> refuse, exit 8).
+2. Check the transcript output (writeOutput checks in dry-run form) before any line.
+3. Atomic: read the target head (revision R0, content hash H0); create draft `script-<12 hex>` (suffix `-2`.. on
+   collision) of kind Draft from R0; every line's `params.branch` must be absent or equal the target and is set to the
+   draft when the command's params schema has a `branch` property.
+4. Per line: resolve `$ref` (exact single-key object `{"$ref": "N.path"}`, N earlier and ok, dotted path into the
+   response envelope; arrays by index), run `executeRequest`, record the line record.
+5. Atomic and all ok: if the draft head differs from R0, check the target head is still R0 (else `ws.service.stale`)
+   and commit once with `restoreVersion` on the target's DocumentBridge, reason `script <sha12> (studio run --atomic)`.
+6. Emit result `{outcome: committed|unchanged|failed|completed, lines, ok, failed, first_failed, draft, commit,
+   transcript}`; on failure the first failing line's error with the result beside it.
+7. Transcript bytes: header, line records, summary (canonical JSON, one per line), written via `writeOutput` (format
+   `jsonl`).
+
+### Replay
+
+Read the transcript, check schema id; compare `--seed`/`--clock` with the header (else `studio.replay.pins`); compare
+the target head content hash with the header start (else `studio.replay.start`); re-run the recorded requests with the
+recorded flags through the same executor (no transcript written); per line compare exit, result sha256 and content
+hash; result `{outcome: identical|differs, lines, identical, identity_rate, differing: [{line, fields}], build_match}`.
+
+### Kill census (tests/cli/studio/script/kill_census.cpp)
+
+One test program with two modes. Child mode: opens the project's SqliteWorkspaceStore through a test Host, installs a
+statement hook that calls `TerminateProcess` at statement k of the write transaction that follows the script's commit
+probe, or a line probe (test-only hook `setScriptProbeForTest`) that kills at a line boundary; then calls
+`studio::run`. Parent mode: for each of the 24 songs (tests/fixtures/r6/main/songs) creates a workspace by import,
+runs the reference script (records committed hash H*), then seeded variants: atomic kill at each line boundary,
+atomic kill at 2 seeded statements of the commit transaction, atomic planted failing line at 2 seeded positions,
+per-line kill at an inner boundary; after each it reopens the workspace, runs `verifyGraph(true)`, checks the target
+head is the start or H*, that every earlier version is present, and after an atomic kill re-runs the script to
+completion and compares with H*. Counts printed; fails on any violation or when no per-line partial state is seen.
+
+### Files
+
+- `src/cli/studio_script.cpp` (new), `src/cli/studio_core.h/.cpp` (executeRequest, flags, codes),
+  `src/cli/studio_commands.cpp` (register)
+- `docs/cli/schema/studio-script.schema.json` (script line and transcript records)
+- `tests/cli/studio/script/` (core check, CMake cli tests, kill census, 24 authored scripts and ops files)
+- `tests/cli/CMakeLists.txt`, `tests/cli/studio/audit/coverage-map.json`, regenerated
+  `docs/lab/reference/cli/command-catalog.md` and studio action audit
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/cli/studio_script.cpp
+docs/cli/schema/studio-script.schema.json
+tests/cli/studio/script/
+  studio_script_core_check.cpp      # core.r6_studio_script_atomic, core.r6_studio_script_refs
+  studio_script_cli.cmake           # cli.r6_studio_script, cli.r6_studio_replay
+  kill_census.cpp                   # cli.r6_studio_script_kill_census
+  census/main-NN.jsonl, census/ops/*.json
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Test-only line probe hook in the script runner | the census must kill exactly at line boundaries | wall-clock kills land at random points and cannot be counted per boundary |
