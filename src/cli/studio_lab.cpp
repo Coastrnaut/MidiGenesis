@@ -430,7 +430,7 @@ void addLabCommand(Registry& r) {
                 "[\"song\", \"transform\", \"level\"]",
                 R"js({"type": "object", "required": ["transform", "level", "seed", "output_sha256", "labels", "label"], "properties": {
                     "transform": {"type": "string"}, "level": {"type": "integer"}, "seed": {"type": "integer"}, "output_sha256": {"type": "string"},
-                    "labels": {"type": "array", "items": {"type": "object", "required": ["type", "track", "bar", "beat"]}}, "label": {"type": "object"}}})js",
+                    "labels": {"type": "array", "items": {"type": "object", "required": ["type", "track", "bar", "beat"], "properties": {"type": {"type": "string"}, "track": {"type": "string"}, "bar": {"type": "integer"}, "beat": {"type": "integer"}}}}, "label": {"type": "object"}}})js",
                 {}, "read",
                 {{{"studio", "lab", "plant", "--song", "{song}", "--transform", "nosuch", "--level", "1", "--seed", "1", "--json"}, 2,
                   "an unknown transform is a usage error"}}));
@@ -442,7 +442,7 @@ void addLabCommand(Registry& r) {
                 "[\"song\", \"detector\"]",
                 R"js({"type": "object", "required": ["detector", "motif", "matches", "threshold", "report"], "properties": {
                     "detector": {"type": "string"}, "motif": {"type": "object"}, "threshold": {"type": "object"}, "report": {"type": "object"},
-                    "matches": {"type": "array", "items": {"type": "object", "required": ["track", "voice", "type", "bar", "beat", "span_ticks", "score"]}}}})js",
+                    "matches": {"type": "array", "items": {"type": "object", "required": ["track", "voice", "type", "bar", "beat", "span_ticks", "score"], "properties": {"track": {"type": "string"}, "voice": {"type": "string"}, "type": {"type": "string"}, "bar": {"type": "integer"}, "beat": {"type": "integer"}, "span_ticks": {"type": "integer"}, "score": {"type": "number"}}}}}})js",
                 {}, "read",
                 {{{"studio", "lab", "detect", "--song", "{song}", "--detector", "nosuch", "--json"}, 2, "an unknown detector is a usage error"}}));
     addRow(r, "lab rank", "rank the .mgl candidate songs of a directory with an R6-010 ranker (--pool DIR --ranker pareto|composite|chebyshev|sweep)", false, cmdRank,

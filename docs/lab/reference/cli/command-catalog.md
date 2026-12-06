@@ -6778,6 +6778,20 @@ Output schema (`result`):
     },
     "labels": {
       "items": {
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
         "required": [
           "type",
           "track",
@@ -6900,6 +6914,29 @@ Output schema (`result`):
     },
     "matches": {
       "items": {
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "number"
+          },
+          "span_ticks": {
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          }
+        },
         "required": [
           "track",
           "voice",
