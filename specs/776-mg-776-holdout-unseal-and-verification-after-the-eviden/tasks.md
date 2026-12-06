@@ -52,3 +52,7 @@ US2 reuses the unseal command of US1. Parallel: T002 and T003 (different files);
 ## Implementation strategy
 
 MVP is US1 on the stand-in; US2 adds the freeze ordering; T012 is the frozen-build run.
+
+## Phase 6: Convergence
+
+- [X] T013 Accept the listed holdout paths and unseal.json in the MG-659 fixture-manifest check once tests/fixtures/r6/holdout/unseal.json exists (tests/r6/fixture_manifest/check_fixture_manifest.py check 6, plus self-test cases for an accepted listed path and a refused unlisted one) per Spec §Edge Cases "afterwards it accepts exactly the listed files and the record" (missing)
