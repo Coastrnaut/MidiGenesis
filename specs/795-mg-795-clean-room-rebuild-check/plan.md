@@ -1,113 +1,95 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Clean-room rebuild check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-795-820-provenance` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/795-mg-795-clean-room-rebuild-check/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new command of the MG-786 orchestrator, `python -I scripts/experiments/evidence.py cleanroom`, with two modes:
+compare two existing bundles (`--reference A --candidate B`), or make the candidate in a clean room (`--reference A
+--commit SHA`): a detached `git worktree add` under `out/cleanroom/`, configure and Release build with the committed
+presets (skipped with `--dev-bin`), `evidence.py run-all` from the worktree's own scripts into a fresh run folder, the
+MG-791 bundle, the comparison, then `git worktree remove --force` and `git worktree prune`. Output:
+`cleanroom-report.json` and `.md`. Pre-built before MG-769: tests on synthetic bundles and planted git roots with the
+slot's Release binaries only.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 (`python -I`, standard library only: json, zipfile, subprocess, shutil)
+**Primary Dependencies**: scripts/experiments/evidence.py (MG-786 run-all, MG-789 journal, MG-791 bundle and verify)
+**Storage**: out/cleanroom/<run-id>/ (worktree, removed afterwards) and out/cleanroom/<run-id>-report/ (kept;
+gitignored)
+**Testing**: CTest, two Python governance tests in tests/r6/pipeline/cleanroom/ (synthetic bundles built from
+tests/r6/pipeline/bundle/fixture-run; planted git roots from tests/r6/pipeline/orchestrator/pipeline_plant.py)
+**Target Platform**: native Windows x64
+**Project Type**: research tooling in a desktop application repository
+**Performance Goals**: each named test under 600 s (the lifecycle test runs a one-entry planted pipeline twice)
+**Constraints**: offline, 0 USD, R6-061 exit classes only (0, 2, 3, 5), never reads out/r6-holdout, no home-directory
+path in any committed fixture, mg_core untouched, no Debug build
+**Scale/Scope**: one script extended (about 200 lines), two tests, one golden file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: Python is the owner's experiment-pipeline exception (scripts/experiments/); the build step
+  uses the committed CMake presets only. PASS
+- II Local-first, offline, deterministic: no socket; the comparison is a pure function of two zips. PASS
+- III Safe optional integrations: not touched. PASS
+- IV MIDI correctness: MIDI files compared byte for byte. PASS
+- V Test-first: both named tests written and seen failing before the command exists. PASS
+- VI Honest quality: a content difference can never be reported as identity; failed steps are named. PASS
+- VII Provenance: report records commit, roots, steps and the main checkout state; no credentials. PASS
+- Round 6: no new exit code; verdicts in `outcome`; never commits, branches or tags. PASS
 
-[Gates determined based on constitution file]
+## Design
 
-## Project Structure
+See [contracts/cleanroom.md](contracts/cleanroom.md) for the command, the report schema and the verdicts, and
+[data-model.md](data-model.md) for the report fields.
 
-### Documentation (this feature)
+1. Arguments: `--reference` is required; exactly one of `--candidate` and `--commit`; `--dev-bin` only with
+   `--commit`; `--report-dir` optional. Violations exit 2.
+2. Compare (pure): `verify` both zips (MG-791); a non-zip or missing file exits 3 and a zip without a manifest exits 5
+   (the verify classes); a `bundle_mismatch` gives the verdict `invalid_bundle`. Then read both zips: for every
+   `content/` path in either, `missing in candidate`, `missing in reference` or, when the bytes differ, the first
+   differing offset (the length of the common prefix). For every `environment/` path that differs, the JSON field
+   diff (dotted paths of differing leaves; lists indexed `[i]`) for `.json` and `.jsonl` (line index), else `bytes`.
+   Verdict `identical` only when the content roots are equal and there is no content difference.
+3. Clean room: run id `cleanroom-<UTC yyyymmddThhmmssZ>-<short sha>`; record the main checkout state (HEAD, `git
+   branch --list`, `git worktree list --porcelain`, `git status --porcelain`); `git worktree add --detach
+   out/cleanroom/<id>/src <sha>`; without `--dev-bin`: `cmake --preset <configure>` and `cmd /c start /belownormal /wait
+   /b cmake --build --preset <build> -j 8 --target <clis>` inside the worktree, then copy the Release output folder to
+   `out/cleanroom/<id>/bin/release` and pass `--bin-root`; with `--dev-bin`: pass it on. Run `python -I
+   <worktree>/scripts/experiments/evidence.py run-all --root <worktree> --out <id>/run` (the run folder is outside the
+   source tree so the tree stays clean; run-all bundles it as its last step). Compare with the reference. Finally
+   `git worktree remove --force` and `git worktree prune` (also after a failed step, in `finally`), record the state
+   again and set `main_checkout_unchanged`.
+4. Presets: the build preset comes from the evidence build record (`configurations.release.preset`) when present,
+   else `windows-msvc-release`; its configure preset is read from CMakePresets.json of the worktree; the targets are the
+   record's `clis`, else `midigenesis` and `midigenesis_studio_core`.
+5. Report: `cleanroom-report.json` (sorted keys, LF) and `cleanroom-report.md` written atomically into the report
+   folder (default `out/cleanroom/<id>-report/`, compare mode `out/cleanroom/compare-report/`); the JSON is printed.
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+## Files
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+- scripts/experiments/evidence.py (command `cleanroom`), scripts/experiments/README.md (one line)
+- tests/r6/pipeline/cleanroom/: test_cleanroom_compare.py, test_cleanroom_planted_diff.py, cleanroom_common.py,
+  compare-golden.json
+- tests/r6/experiments.cmake (registration), tests/fixtures/pins-manifest.json (pins regenerated),
+  tests/r6/end_user_paths/honesty-reasons.json (the two PASS_REGULAR_EXPRESSION tests)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Assumptions
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+- Reversible lead decision: a command of evidence.py instead of a new script (owner 2026-12-05 few-files rule).
+- Reversible lead decision: a compare-only mode (`--candidate`) exposes the comparator for tests and for comparing two
+  existing bundles; `--dev-bin` runs the lifecycle without a build (development, never of record).
+- Reversible lead decision: the pipeline run folder sits beside the worktree (out/cleanroom/<id>/run), not inside it,
+  so the clean-room source tree stays exactly the commit.
+- Reversible lead decision: the first differing offset is reported in the canonical content bytes (the bytes the
+  content root hashes), not in the raw run-folder file.
+- The real build step is exercised only by E26 (MG-825) on the evidence commit; it needs the developer environment
+  (`cmake -P cmake/msvc_env.cmake -- ...`).
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Known issues
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Pass needs the frozen-build run after MG-769 (divergence note in spec.md).
+- The build step without `--dev-bin` is not exercised by the named tests (it builds a full tree); E26 runs it.
