@@ -36,6 +36,10 @@ set by `src/cli_ws/studio_host.cpp` to `ws::sqliteStoreOpener()` so the archive 
 **Primary Dependencies**: mg_core (workspace service + album store + archive, composer album, export package,
 analysis registry report, mgl compile); mg_studio_cli; the SQLite store opener only in `midigenesis_ws` (Qt layer).
 
+**Predecessors**: MG-662 (R6-061 command table, envelope, exit codes), MG-667 (R6-005 registry report engine and
+seed variance), MG-659 (R6-004 frozen fixture songs), MG-651/MG-652 (golden and per-area test rules); existing album
+store MG-629, album metrics MG-630, portable archive MG-353, production bundle MG-103.
+
 **Storage**: the workspace store (album revisions only); exports to the `--out` folder.
 
 **Testing**: `core.r6_studio_album` and `core.r6_studio_export_manifest` (one Qt-free program

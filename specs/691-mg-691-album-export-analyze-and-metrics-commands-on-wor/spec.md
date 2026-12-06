@@ -135,6 +135,7 @@ checks revisions, palette and order results and the byte identity of the album e
 - Album with no tracks: `check` reports not applicable rules and `export` is refused (album store error, exit 5).
 - Album tracks without a song version: palette result `not_applicable` for that track.
 - An output folder inside the project directory: refused with exit 7.
+- `--mgl` together with `--project` or `--input`: usage error (exit 2).
 
 ## Requirements *(mandatory)*
 
@@ -158,7 +159,10 @@ checks revisions, palette and order results and the byte identity of the album e
   gives byte-identical manifests (archive: the archive file itself carries its own creation time and id, so only the
   `mid`, `musicxml`, `mgproj` and `package` outputs are byte-reproducible).
 - **FR-005**: Outputs MUST go only to the `--out` folder outside the project directory; an existing file is refused
-  without `--overwrite` (exit 7); `--dry-run` writes nothing and says so.
+  without `--overwrite` (exit 7); `--dry-run` writes nothing and says so (`written: false`): for `mid`, `musicxml`
+  and `mgproj` the result still gives the bytes and SHA-256 the file would have; for `package`, `archive` and the album
+  export (folders or archives produced by their own writers) it lists the planned names only, with null sizes and
+  hashes.
 - **FR-006**: `studio analyze --all` MUST list every registered metric of the metric registry once, in registry order,
   with id, family, kind, value, raw value, units, confidence, unknown flag and explanation, plus the registry size and
   the interpretation `diagnostic, not quality`; it is the only registry-wide analyze command of Round 6.
@@ -168,12 +172,14 @@ checks revisions, palette and order results and the byte identity of the album e
   metrics output may print 0 for an unknown value.
 - **FR-009**: `studio metrics` MUST print a compact map metric id to value or null, the sorted list of unknown ids,
   the known count, the registry size and `diagnostic, not quality`.
-- **FR-010**: `--seeds <list>` (comma-separated whole numbers 1..2^63, unique, at most 100) on analyze and metrics MUST
+- **FR-010**: `--seeds <list>` (comma-separated whole numbers 1..18446744073709551615 without spaces, unique,
+  1 to 100 of them) on analyze and metrics MUST
   realise the revision's attached plan once per seed (or the MGL file given with `--mgl`) and report per-metric known
   and unknown counts, mean, SD and bootstrap interval (null when not computable), the seeds and each realisation's
   score hash. A revision without an attached plan MUST be refused with `studio.validation.no_plan` (exit 5).
 - **FR-011**: `--mgl FILE` MUST analyze an MGL plan outside any workspace (realised with seed 1 unless `--seeds` is
-  given), naming the file by last path component and SHA-256 only.
+  given), naming the file by last path component and SHA-256 only. `--mgl` opens the song like `--input`, so it is a
+  usage error together with `--project` or `--input` (`studio.usage.song`, exit 2).
 - **FR-012**: The album commands MUST use the album store of the workspace (one album per workspace, revisions as
   album events), act as the person, need a persistent project and refuse on hosts without one with
   `studio.host.no_persistent_store` (exit 7). `create` takes `--file ALBUM.json` or `--title` with `--keys`; `add-track`
@@ -189,7 +195,8 @@ checks revisions, palette and order results and the byte identity of the album e
   export manifest naming the album token, every track's song revision and the engine version; `--album-revision TOKEN`
   selects an earlier album revision for `check` and `export`.
 - **FR-015**: All commands MUST be offline (no provider, no network, no process launch), 0 USD, and never write the
-  workspace except the album changes of FR-012; exports are derivatives and never change a revision.
+  workspace except the album changes of FR-012; exports are derivatives and never change a revision. As no provider is
+  contacted, there is no request to resend and no provider to switch to; no credentials are read or written.
 
 ### Key Entities
 
@@ -212,7 +219,10 @@ checks revisions, palette and order results and the byte identity of the album e
 - **SC-003**: 0 unknown metric values are printed as 0 across analyze, analyze --all, metrics and seed reports.
 - **SC-004**: `album check` reports both a palette and an order result in 100% of runs on an album with tracks, and a
   planted off-palette program is reported as a palette failure.
-- **SC-005**: The named tests `core.r6_studio_album`, `core.r6_studio_export_manifest` and `cli.r6_studio_analyze` pass.
+- **SC-005**: The named tests `core.r6_studio_album`, `core.r6_studio_export_manifest` and `cli.r6_studio_analyze` pass:
+  `ctest --preset windows-msvc-release -R "^(core\.r6_studio_album|core\.r6_studio_export_manifest|cli\.r6_studio_analyze)"`.
+  Evidence: the `cli.r6_studio_analyze` transcript (`r6_studio_analyze_transcript.txt` in the test's work folder,
+  copied to `.autonomy/evidence/MG-691/`) and the export manifests it writes.
 
 ## Assumptions
 
