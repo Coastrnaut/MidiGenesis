@@ -110,7 +110,9 @@ committed ones. When everything agrees it says `reproduced` and exits 0.
 - **FR-005**: Compare with three tolerance classes frozen in the script and printed in the report: **exact** (every
   other value, number, hash and count of each committed result.json and manifest.json, and every line of the committed
   claim-table.md and tables/*.md), **volatile** (the bundle's volatile keys (host, process id, working folder, binary
-  sha256 and the like) and absolute-path strings; ignored and counted) and **timing** (start_utc, end_utc and their
+  sha256 and the like), absolute-path strings and the commit of the checkout that drove the re-run (`driving_commit` and
+  the clean-tree check detail; the evidence commit itself is held by the build check, reversible lead decision);
+  ignored and counted) and **timing** (start_utc, end_utc and their
   runner spellings started_utc and ended_utc, wall_ms, duration_s and duration_ms, per-stage durations (keys under
   `stages` ending in `_s` or `_ms`) and every value of E46; listed with both values, never failing).
 - **FR-006**: Outcomes: `reproduced` (exit 0) when no exact difference; `differs` (exit 5) with the first exact
