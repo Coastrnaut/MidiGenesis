@@ -21,7 +21,7 @@
 
 ## Phase 4: User Story 1 - studio critique check (P1)
 
-- [ ] T008 [US1] Write tests/r6/critique/check/r6_critique_check.cmake (cli.r6_critique_check): all_supported and unsupported_present on the fixtures, JSON input equals text input, song mode through --input lists facts, exit 3/4/2 cases (missing file, bad facts JSON, no or two fact sources, file over 1 MiB), two runs byte-identical, golden tests/r6/critique/check/golden-check.json; register in tests/cli/CMakeLists.txt
+- [ ] T008 [US1] Write tests/r6/critique/check/r6_critique_check.cmake (cli.r6_critique_check): all_supported and unsupported_present on the fixtures, JSON input equals text input, song mode through --input lists facts, exit 3/4/2 cases (missing file, bad facts JSON, no or two fact sources, file over 1 MiB), two runs byte-identical, one `studio run --script` line running the check (FR-003), golden tests/r6/critique/check/golden-check.json; register in tests/cli/CMakeLists.txt
 - [ ] T009 [US1] Implement src/cli/studio_critique_check.cpp (`critique check`, songOptional, catalog record, error codes studio.usage.critique_check / studio.io.critique / studio.io.facts / studio.parse.critique / studio.parse.facts); declare addCritiqueCheckCommand in src/cli/studio_core.h and register it in src/cli/studio_commands.cpp; add the error codes to the studio error-code table if it lists families explicitly
 
 ## Phase 5: User Story 2 - MCP tool (P1)

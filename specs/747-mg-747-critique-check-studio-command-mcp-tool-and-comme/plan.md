@@ -55,7 +55,7 @@ src/mcp/critique_check_tools.cpp                            (new: evaluate.criti
 src/mcp/tool_registry.cpp                                   (registerCritiqueCheckTools)
 tests/r6/critique/check/guard_check.cpp                     (core.r6_commentary_guard)
 tests/r6/critique/check/critique_check_mcp_check.cpp        (mcp.r6_critique_check)
-tests/r6/critique/check/cli_check.py + golden-check.json + inputs (cli.r6_critique_check)
+tests/r6/critique/check/r6_critique_check.cmake + golden-check.json + inputs (cli.r6_critique_check)
 tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt         (registrations)
 ```
 
@@ -101,6 +101,9 @@ tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt         (registrations)
 
 - Specialist commentary is not guarded (scope: critique output).
 - No direction facts in product mode (D3).
+- Analyze (round 1, 0 CRITICAL/HIGH): E1 MEDIUM fixed (script line in T008); I1 LOW fixed (cmake test path); E2 LOW
+  FR-013 privacy has no own task (met by the result design: statements, labels, ids, counts only); E3 LOW SC-002 is
+  shown by both front ends serialising one core function (MCP test against the core, CLI golden from the same input).
 
 ## Complexity Tracking
 
