@@ -263,11 +263,11 @@ MG_TEST_MAIN_ARGS(r6_boundary_transitions_check, int argc, char** argv) {
     EXPECT(std::none_of(rules.begin(), rules.end(), [](const std::string& r) { return r.rfind("seam.", 0) == 0; }), "no seam id");
     EXPECT(orch::objectiveGuardOverlap(rules, orch::e29HeldOutGuardIds()).empty(), "disjoint from the E29 held-out guard set");
     {
-        auto planted = rules;
-        planted.push_back("seam.pitch_jump");
+        auto withSeam = rules;
+        withSeam.push_back("seam.pitch_jump");
         auto guards = orch::e29HeldOutGuardIds();
         const bool guarded = std::find(guards.begin(), guards.end(), "seam.pitch_jump") != guards.end();
-        EXPECT(!guarded || orch::objectiveGuardOverlap(planted, guards) == std::vector<std::string>{"seam.pitch_jump"},
+        EXPECT(!guarded || orch::objectiveGuardOverlap(withSeam, guards) == std::vector<std::string>{"seam.pitch_jump"},
                "a planted seam.pitch_jump rule is reported by the overlap check");
         EXPECT(guarded, "seam.pitch_jump is in the E29 held-out guard set");
     }
