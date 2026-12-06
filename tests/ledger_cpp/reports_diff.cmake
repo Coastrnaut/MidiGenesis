@@ -8,8 +8,9 @@
 # EXPECTED/reports/<case>.txt. The fixtures were recorded on the pinned commit right after a differential run in which
 # the retired Python generators wrote the same four files for every case (parity record:
 # specs/870-mg-870-retire-ledger-py-and-feature-evidence-py/parity.md; the page headers then changed from the Python
-# command names to `mg_ledger evidence` / `mg_ledger owner-review --write`, the only recorded difference). On the real
-# tree the check and print modes are checked against the committed pages. cmake -P; CMake only (portable rule).
+# command names to `mg_ledger evidence` / `mg_ledger owner-review --write`, the only recorded difference). The pages are
+# generated on a skeleton of the pinned commit's tree (below), and the check and print modes run on the pages of the
+# unmodified case, so no commit after the pin changes the result. cmake -P; CMake only (portable rule).
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> -DEXPECTED=<fixture root> [-DLEDGER_REV=<rev>]
 #   [-DCASES=<a.cmake|b.cmake...>] [-DREPORT=<md>] [-DRECORD=ON]
@@ -36,6 +37,44 @@ else()
     file(READ "${REPO}/.autonomy/ledger.json" _base_doc)
 endif()
 execute_process(COMMAND git -C "${REPO}" rev-parse HEAD OUTPUT_VARIABLE HEAD OUTPUT_STRIP_TRAILING_WHITESPACE TIMEOUT 60)
+
+# The evidence page looks at the tree it is generated in: spec folders become links when they exist, cited files are
+# linked or marked missing, and test names resolve through tests/CMakeLists.txt and tests/*/CMakeLists.txt. With
+# -DLEDGER_REV the cases therefore run on a skeleton of that commit's tree: every tracked file as an empty file, the
+# CMakeLists.txt files under tests/ with their content, and a `.git` marker, so commits after the pin (a new spec
+# folder, a moved test) never change a fixture. Without LEDGER_REV the working tree is the root.
+set(_page_root "${REPO}")
+if(DEFINED LEDGER_REV AND NOT LEDGER_REV STREQUAL "")
+    set(_page_root "${SCRATCH}/pinned-root")
+    execute_process(COMMAND git -C "${REPO}" ls-tree -r --name-only "${LEDGER_REV}" OUTPUT_VARIABLE _files
+        RESULT_VARIABLE _rc TIMEOUT 120)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "reports_diff.cmake: git ls-tree ${LEDGER_REV} failed")
+    endif()
+    string(REGEX REPLACE "\n$" "" _files "${_files}")
+    string(REPLACE "\n" ";" _files "${_files}")
+    set(_dirs "${_page_root}")
+    set(_lists "")
+    foreach(_f IN LISTS _files)
+        get_filename_component(_d "${_f}" DIRECTORY)
+        list(APPEND _dirs "${_page_root}/${_d}")
+        if(_f MATCHES "^tests/([^/]+/)?CMakeLists\.txt$")
+            list(APPEND _lists "${_f}")
+        endif()
+    endforeach()
+    list(REMOVE_DUPLICATES _dirs)
+    file(MAKE_DIRECTORY ${_dirs})
+    list(TRANSFORM _files PREPEND "${_page_root}/")
+    file(TOUCH ${_files})
+    foreach(_f IN LISTS _lists)
+        execute_process(COMMAND git -C "${REPO}" show "${LEDGER_REV}:${_f}" OUTPUT_FILE "${_page_root}/${_f}"
+            RESULT_VARIABLE _rc TIMEOUT 60)
+        if(NOT _rc EQUAL 0)
+            message(FATAL_ERROR "reports_diff.cmake: ${_f} at ${LEDGER_REV} is not readable")
+        endif()
+    endforeach()
+    file(WRITE "${_page_root}/.git" "")
+endif()
 
 set(_rows "")
 set(_failures "")
@@ -67,10 +106,10 @@ function(_mg_case case_file)
     file(MAKE_DIRECTORY "${cpp}/.autonomy/baseline")
     file(WRITE "${cpp}/.autonomy/ledger.json" "${doc}")
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${cpp}/.autonomy/ledger.json"
-            "${MG_LEDGER}" --root "${REPO}" evidence --out "${cpp}/feature-evidence.md"
+            "${MG_LEDGER}" --root "${_page_root}" evidence --out "${cpp}/feature-evidence.md"
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc1 OUTPUT_VARIABLE o1 ERROR_VARIABLE e1 TIMEOUT 600)
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${cpp}/.autonomy/ledger.json"
-            "${MG_LEDGER}" --root "${REPO}" owner-review --write --out "${cpp}/owner-review.md"
+            "${MG_LEDGER}" --root "${_page_root}" owner-review --write --out "${cpp}/owner-review.md"
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc2 OUTPUT_VARIABLE o2 ERROR_VARIABLE e2 TIMEOUT 600)
     execute_process(COMMAND "${MG_LEDGER}" --root "${REPO}" baseline report --root "${cpp}"
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc3 OUTPUT_VARIABLE o3 ERROR_VARIABLE e3 TIMEOUT 600)
@@ -114,8 +153,8 @@ foreach(_c IN LISTS _cases)
     _mg_case("${_c}")
 endforeach()
 
-# Check and print modes on the real tree (read-only): the committed pages are current, the print modes write them, and
-# a one-byte edited owner review in a scratch root is reported stale. The owner-review print mode encodes for the
+# Check and print modes: --check accepts a current page, the print modes write it, and a one-byte edited owner review
+# is reported stale. The owner-review print mode encodes for the
 # console as the retired Python tool did (on Windows the title's en dash becomes one code-page byte) and ends with one
 # more newline, so it is compared from its second line on, trailing newlines aside (SKIP_TITLE).
 set(_mode_rows "")
@@ -151,23 +190,24 @@ function(_mg_mode name want_rc want_stdout_file)
     set(_mode_rows "${_mode_rows}| ${name} | ${rc} | ${verdict} |\n" PARENT_SCOPE)
 endfunction()
 
-set(_ev_page "${REPO}/docs/lab/engineering/reports/feature-evidence.md")
-set(_or_page "${REPO}/docs/lab/engineering/rounds/round2/owner-review.md")
-_mg_mode(evidence_check 0 "" CPP --root "${REPO}" evidence --check)
-_mg_mode(evidence_stdout 0 "${_ev_page}" CPP --root "${REPO}" evidence --stdout)
-_mg_mode(owner_review_check 0 "" CPP --root "${REPO}" owner-review --check)
-_mg_mode(owner_review_print 0 "${_or_page}" SKIP_TITLE CPP --root "${REPO}" owner-review)
-# one byte edited: the page under a scratch root
-set(_edit_root "${SCRATCH}/modes/edited")
-set(_edit_page "${_edit_root}/docs/lab/engineering/rounds/round2/owner-review.md")
-file(MAKE_DIRECTORY "${_edit_root}/docs/lab/engineering/rounds/round2")
-file(WRITE "${_edit_root}/.git" "")
+# The modes run on the pages the "real" case wrote (the pinned ledger, the same page root), so they check the check and
+# print behaviour without depending on whether the committed pages are current (governance.owner_review and the gate
+# check those).
+set(_real "${SCRATCH}/real/cpp")
+set(_ev_page "${_real}/feature-evidence.md")
+set(_or_page "${_real}/owner-review.md")
+set(_menv "MG_LEDGER_PATH=${_real}/.autonomy/ledger.json")
+_mg_mode(evidence_check 0 "" CPP --root "${_page_root}" evidence --check --out "${_ev_page}" ENV "${_menv}")
+_mg_mode(evidence_stdout 0 "${_ev_page}" CPP --root "${_page_root}" evidence --stdout ENV "${_menv}")
+_mg_mode(owner_review_check 0 "" CPP --root "${_page_root}" owner-review --check --out "${_or_page}" ENV "${_menv}")
+_mg_mode(owner_review_print 0 "${_or_page}" SKIP_TITLE CPP --root "${_page_root}" owner-review ENV "${_menv}")
+# one byte edited: a copy of the page with its title changed
+set(_edit_page "${SCRATCH}/modes/edited-owner-review.md")
 file(READ "${_or_page}" _page)
-string(REPLACE "\r\n" "\n" _page "${_page}")
 string(REGEX REPLACE "^# " "#!" _page "${_page}")
 file(WRITE "${_edit_page}" "${_page}")
-_mg_mode(owner_review_check_edited 1 "" CPP --root "${_edit_root}" owner-review --check
-    ENV "MG_LEDGER_PATH=${REPO}/.autonomy/ledger.json")
+_mg_mode(owner_review_check_edited 1 "" CPP --root "${_page_root}" owner-review --check --out "${_edit_page}"
+    ENV "${_menv}")
 
 list(LENGTH _failures _nf)
 if(DEFINED REPORT AND NOT REPORT STREQUAL "")
@@ -175,7 +215,7 @@ if(DEFINED REPORT AND NOT REPORT STREQUAL "")
         "`${EXPECTED}/reports`; files compared by SHA-256 (first 16 hex digits shown). Revision `${HEAD}`.\n\n"
         "| Case | feature-evidence.md | owner-review.md | baseline.md | reconciliation.json | Verdict |\n"
         "|---|---|---|---|---|---|\n${_rows}\n"
-        "| Mode (real tree) | mg_ledger exit | Verdict |\n|---|---|---|\n${_mode_rows}\n")
+        "| Mode | mg_ledger exit | Verdict |\n|---|---|---|\n${_mode_rows}\n")
 endif()
 if(NOT _nf EQUAL 0)
     message(FATAL_ERROR "reports_diff.cmake: ${_nf} case(s) differ: ${_failures}")
