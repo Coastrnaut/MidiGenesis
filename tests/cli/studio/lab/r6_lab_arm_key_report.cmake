@@ -105,11 +105,13 @@ foreach(a A0 A1 A2)
     foreach(i RANGE 11)
         string(JSON v GET "${kr}" result key_report pc_histogram ${i})
         if(v MATCHES "^([0-9]+)(\\.([0-9]+))?(e-?[0-9]+)?$")
+            # Saved before any other string() call resets CMAKE_MATCH_<n>.
             set(int "${CMAKE_MATCH_1}")
             set(frac "${CMAKE_MATCH_3}000000")
+            set(expo "${CMAKE_MATCH_4}")
             string(SUBSTRING "${frac}" 0 6 frac)
-            string(REGEX REPLACE "^0+([0-9])" "\\1" frac "${frac}")
-            if(CMAKE_MATCH_4)
+            math(EXPR frac "1${frac} - 1000000")  # leading zeros kept as digits, not read as octal or stripped
+            if(expo)
                 set(int 0)
                 set(frac 0)  # an exponent form is below 1e-4 here; counted as 0 within the tolerance
             endif()
