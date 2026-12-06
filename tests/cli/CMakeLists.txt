@@ -231,6 +231,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-669 (R6-008): `studio screen` on both studio hosts (golden report, hit/clear/threshold, negative cases, no legacy
+# alias).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_screen
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}/r6_screen"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_screen"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/screen/r6_studio_screen.cmake")
+    set_tests_properties(cli.r6_studio_screen PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_screen: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-677 (R6-043): `studio audit export` through the Qt-free host midigenesis_studio_core on an audit recorded in
 # process from mock calls (planted transcript content, fixed latencies): golden export, byte-identical reruns, no
 # content, exit codes 2/3/4/7 and the dry run. Offline, 0 USD.
@@ -337,3 +349,9 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_export_report_every_path PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_every_path: OK" TIMEOUT 900
         ENVIRONMENT "QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-671 (R6-012): --guard on|off on the legacy campaign command (default on; off is the unguarded arm of E10).
+add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6_campaign_guard.json"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_campaign_guard_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_campaign_guard_flag.cmake")
+set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)

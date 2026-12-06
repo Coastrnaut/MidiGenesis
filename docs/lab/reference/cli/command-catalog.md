@@ -908,20 +908,19 @@ Output schema (`result`):
 }
 ```
 
-## studio bench run
+## studio screen
 
-headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed)
+near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE)
 
 - Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `ok`, `stage_failed`
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `hit`, `clear`
 
 Examples:
 
-- `studio bench run --out {song} --json` -> exit 7: an output file that already exists is refused (studio.output.exists) before anything is timed
-- `studio bench run --out {outdir}/missing-folder/report.json --json` -> exit 3: an output folder that does not exist is refused (studio.io.output) before anything is timed
-- `studio bench run smoke --json` -> exit 2: positional words are refused (studio.usage.params); the grid, warm-ups, iterations and merge files go in --params
+- `studio screen --references {song} --score {song} --json` -> exit 4: a song file is not a references manifest (studio.parse.references)
+- `studio screen --score {song} --json` -> exit 2: without --references the command is refused with studio.usage.params
 
 Parameter schema:
 
@@ -929,48 +928,29 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "grid": {
-      "description": "smoke: bars 8,16 x tracks 1,2; full: bars 8..512 x tracks 1..16",
-      "enum": [
-        "smoke",
-        "full"
-      ],
+    "branch": {
+      "description": "branch whose head is screened (--project)",
+      "maxLength": 256,
+      "minLength": 1,
       "type": "string"
     },
-    "iterations": {
-      "description": "measured runs per timing (default 10; never one)",
-      "maximum": 100,
-      "minimum": 2,
-      "type": "integer"
-    },
-    "merge": {
-      "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians",
-      "items": {
-        "maxLength": 4096,
-        "minLength": 1,
-        "type": "string"
-      },
-      "maxItems": 9,
-      "minItems": 1,
-      "type": "array"
-    },
-    "out": {
-      "description": "write the report (JSON) to this file",
+    "references": {
+      "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
-    "overwrite": {
-      "description": "replace an existing output file",
-      "type": "boolean"
-    },
-    "warmup": {
-      "description": "untimed runs before the measured ones (default 2)",
-      "maximum": 10,
-      "minimum": 0,
-      "type": "integer"
+    "threshold": {
+      "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)",
+      "maxLength": 16,
+      "minLength": 1,
+      "pattern": "^[0-9.]+$",
+      "type": "string"
     }
   },
+  "required": [
+    "references"
+  ],
   "type": "object"
 }
 ```
@@ -980,128 +960,80 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "bars": {
-      "items": {
-        "type": "integer"
-      },
-      "type": "array"
-    },
-    "build": {
-      "description": "compiler, build_type, preset, fp_mode, engine_version, source_commit",
+    "detector": {
+      "description": "name, version, n, unit, symbols, transposition, transposition_rule",
       "type": "object"
     },
-    "cells": {
-      "items": {
-        "description": "bars, tracks, notes, stages {name: timing}",
-        "type": "object"
-      },
-      "type": "array"
+    "disclaimer": {
+      "type": "string"
     },
-    "comparable": {
-      "type": "boolean"
+    "inputs": {
+      "description": "references: {file, sha256}",
+      "type": "object"
     },
-    "engines": {
-      "items": {
-        "description": "id plus a timing",
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "failed_stages": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "grid": {
+    "kind": {
       "enum": [
-        "smoke",
-        "full"
+        "near_literal_screen"
       ],
       "type": "string"
     },
-    "host": {
-      "description": "cpu, logical_processors, ram_bytes, os (no user or machine name)",
-      "type": "object"
+    "matches": {
+      "items": {
+        "description": "source, provenance, reference_track, track, overlap, hit",
+        "type": "object"
+      },
+      "type": "array"
     },
-    "invocation": {
-      "minimum": 1,
-      "type": "integer"
-    },
-    "invocations": {
-      "minimum": 1,
-      "type": "integer"
-    },
-    "iterations": {
-      "type": "integer"
-    },
-    "load": {
-      "type": "object"
+    "max_overlap": {
+      "type": "number"
     },
     "outcome": {
       "enum": [
-        "ok",
-        "stage_failed"
+        "hit",
+        "clear"
       ],
       "type": "string"
-    },
-    "output": {
-      "description": "format, bytes, sha256, written (with --out)",
-      "type": "object"
-    },
-    "peak_working_set_bytes": {
-      "minimum": 0,
-      "type": "integer"
     },
     "schema": {
       "enum": [
-        "mg.bench.v1"
+        "midigenesis.originality_screen/1"
       ],
       "type": "string"
     },
-    "seed": {
-      "type": "integer"
+    "song_lines": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
-    "summary": {
-      "description": "invocation-level medians (with merge)",
+    "sources": {
+      "items": {
+        "description": "label, provenance, file, sha256, lines",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "statement": {
+      "type": "string"
+    },
+    "threshold": {
+      "description": "value, status (uncalibrated | caller_set), rule, note",
       "type": "object"
-    },
-    "tracks": {
-      "items": {
-        "type": "integer"
-      },
-      "type": "array"
-    },
-    "warmup": {
-      "type": "integer"
-    },
-    "warnings": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
     }
   },
   "required": [
     "schema",
-    "grid",
-    "bars",
-    "tracks",
-    "warmup",
-    "iterations",
-    "seed",
-    "build",
-    "host",
-    "comparable",
-    "load",
-    "cells",
-    "engines",
-    "peak_working_set_bytes",
-    "invocation",
-    "invocations",
+    "kind",
+    "statement",
+    "disclaimer",
+    "detector",
+    "threshold",
     "outcome",
-    "failed_stages",
-    "warnings"
+    "max_overlap",
+    "song_lines",
+    "sources",
+    "matches",
+    "inputs"
   ],
   "type": "object"
 }
