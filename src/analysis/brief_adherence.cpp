@@ -849,4 +849,63 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
     return out;
 }
 
+Result<Json> scoreVsTargets(const AdherenceTargets& brief, const Composition& score) {
+    InstrumentPlan plan;
+    plan.targets = brief;
+    plan.realised = score;
+    auto r = adherenceInstrumentJson(nullptr, plan, score);
+    if (!r.ok()) return r.error();
+    return r.value()[std::string_view("score_vs_plan")];
+}
+
+std::vector<std::string> RequestedForm::missing() const {
+    std::vector<std::string> out;
+    for (const auto& f : fields)
+        if (f.status == "missing") out.push_back(f.field);
+    return out;
+}
+
+Json RequestedForm::toJson() const {
+    Json o = Json::object();
+    o["status"] = Json(status);
+    o["stop_reason"] = Json(stopReason);
+    Json fs = Json::array();
+    for (const auto& f : fields)
+        fs.push(Json(JsonObject{{"field", Json(f.field)}, {"status", Json(f.status)}, {"requested", Json(f.requested)}, {"delivered", Json(f.delivered)}}));
+    o["fields"] = std::move(fs);
+    return o;
+}
+
+Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally, std::string stopReason) {
+    RequestedForm out;
+    if (!endedNormally) {
+        out.status = "not_checked";
+        out.stopReason = stopReason.empty() ? std::string("stopped") : std::move(stopReason);
+        return out;
+    }
+    auto svp = scoreVsTargets(brief, delivered);
+    if (!svp.ok()) return svp.error();
+    const Json& v = svp.value();
+    bool incomplete = false;
+    for (const char* field : {"sections", "length", "tempo"}) {
+        const std::string name = field;
+        const bool given = name == "sections" ? brief.sections.has_value() : name == "length" ? brief.lengthBars.has_value() : brief.tempo.has_value();
+        const Json& f = v[std::string_view(field)];
+        FormField ff;
+        ff.field = name;
+        ff.requested = f["requested"].isString() ? f["requested"].asString() : "";
+        ff.delivered = f["actual"].isString() ? f["actual"].asString() : "";
+        if (!given) {
+            ff.status = "not_stated";
+            ff.requested.clear();
+        } else {
+            ff.status = f["pass"].isBool() && f["pass"].asBool() ? "delivered" : "missing";
+            if (ff.status == "missing") incomplete = true;
+        }
+        out.fields.push_back(std::move(ff));
+    }
+    out.status = incomplete ? "incomplete" : "complete";
+    return out;
+}
+
 }  // namespace mg::analysis

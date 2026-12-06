@@ -145,9 +145,12 @@ exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `re
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
-`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list` and `reproduce`, plus `export` (the studio's export
-of one revision with a manifest), `analyze [--all]` and `metrics` (every registered metric, unknown values null,
-`diagnostic, not quality`) and `album create|add-track|order|check|export` (persistent project only). Promotion is the
+`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce` and
+`bench run` (headless timings of engines, analysis, exports and the song pipeline; report format in
+[docs/lab/engineering/rounds/round6/bench/schema.md](../lab/engineering/rounds/round6/bench/schema.md)), plus `export`
+(the studio's export of one revision with a manifest), `analyze [--all]` and `metrics` (every registered metric,
+unknown values null, `diagnostic, not quality`) and `album create|add-track|order|check|export` (persistent project
+only). Promotion is the
 person's explicit action (`branch promote --branch NAME --promote ...`); `branch merge` and `branch promote` need
 `--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the

@@ -9,9 +9,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 133 | none 83, planned 35, studio 15 |
-| legacy | 51 | legacy 27, planned 16, studio 8 |
-| mcp | 77 | mcp 62, planned 9, studio 6 |
-| experiments | 18 | planned 12, studio 6 |
+| legacy | 52 | legacy 27, planned 17, studio 8 |
+| mcp | 78 | mcp 63, planned 9, studio 6 |
+| experiments | 18 | planned 11, studio 7 |
 
 Violations: 0. Unmapped: 0.
 
@@ -193,6 +193,7 @@ None.
 | midigenesis_ws | album check | planned | R6-069 |
 | midigenesis_ws | album export | planned | R6-069 |
 | midigenesis_ws | album history | planned | R6-069 |
+| midigenesis_ws | album metrics | planned | R6-069 |
 | midigenesis_ws | album sequence | planned | R6-069 |
 | midigenesis_ws | album set | planned | R6-069 |
 | midigenesis_ws | album show | planned | R6-069 |
@@ -287,6 +288,7 @@ None.
 | score.harmony | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.motifs | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.notes | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| score.screen | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.sections | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.summary | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | workspace.close_session | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
@@ -304,7 +306,7 @@ None.
 | E02 | `studio analyze` | analyze | planned | R6-069 |
 | E07 | `studio reproduce` | reproduce | studio | reproduce |
 | E42 | `studio song create --until plan` | song create | planned | R6-064 |
-| E46 | `studio bench run` | bench run | planned | R6-151 |
+| E46 | `studio bench run` | bench run | studio | bench run |
 | E49 | `studio mgl fuzz --mode bytes` | mgl fuzz | planned | R6-174 |
 | E49 | `midigenesis_ws studio mgl` | mgl | planned | R6-174 |
 | E50 | `midigenesis_ws studio mgl repair\|validate` | mgl repair | planned | R6-175 |

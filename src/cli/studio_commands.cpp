@@ -205,6 +205,8 @@ void addBuiltinCommands(Registry& r) {
     addAuditCommands(r);
     addAdherenceCommand(r);  // MG-668
     addAlbumExportCommands(r);  // MG-691
+    addBenchCommand(r);  // MG-719
+    addMetricCardCommand(r);  // MG-730
     addScreenCommand(r);  // MG-669
     addBranchCommands(r);    // MG-690
     addPlanCommands(r);      // MG-686
