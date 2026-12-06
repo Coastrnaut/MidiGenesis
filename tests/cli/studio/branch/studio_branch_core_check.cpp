@@ -216,7 +216,7 @@ RunOut studio(std::vector<std::string> words, const std::string& projectName, st
 
 std::string code(const RunOut& r) { return r.env["error"]["code"].asString(); }
 
-std::string why(const RunOut& r) { return " exit " + std::to_string(r.code) + " " + r.out.substr(0, 400) + " " + r.err.substr(0, 200); }
+std::string why(const RunOut& r) { return " exit " + std::to_string(r.code) + " " + r.out.substr(0, 1600) + " " + r.err.substr(0, 200); }
 
 // Every branch head, the highest sequence and the event and decision counts.
 std::string stateOf(WorkspaceStore& store) {
@@ -373,7 +373,10 @@ void mergeAndPromote() {
     project("region", Fixture::LockedSection);
     const std::string rBefore = stateOf("region");
     auto region = studio({"branch", "merge"}, "region", {"--branch", "main", "--from", "idea", "--base-revision", head("region")});
-    EXPECT(region.code == 7 && code(region) == "ws.merge.locked", "locked region" + why(region));
+    bool regionLocked = code(region) == "ws.merge.locked";  // only the merged result touches the region
+    for (const auto& c : region.env["result"]["conflicts"].asArray())
+        regionLocked = regionLocked || (code(region) == "ws.merge.conflicts" && c["reason"].asString() == "locked");
+    EXPECT(region.code == 7 && regionLocked, "locked region" + why(region));
     EXPECT(stateOf("region") == rBefore, "locked region commits nothing");
 
     // Promotion: explicit flag pair, hash and candidate checks, then equality with the studio promotion path.

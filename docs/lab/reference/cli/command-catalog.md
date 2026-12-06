@@ -953,22 +953,13 @@ Output schema (`result`):
             "type": "string"
           },
           "forkedFrom": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "head": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "head_sequence": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": "integer"
           },
           "id": {
             "type": "string"
@@ -984,7 +975,6 @@ Output schema (`result`):
           "id",
           "name",
           "kind",
-          "head",
           "archived"
         ],
         "type": "object"
@@ -1064,22 +1054,13 @@ Output schema (`result`):
       "type": "string"
     },
     "forkedFrom": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "head": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "head_sequence": {
-      "type": [
-        "integer",
-        "null"
-      ]
+      "type": "integer"
     },
     "id": {
       "type": "string"
@@ -1095,7 +1076,6 @@ Output schema (`result`):
     "id",
     "name",
     "kind",
-    "head",
     "archived"
   ],
   "type": "object"
@@ -1156,7 +1136,6 @@ Output schema (`result`):
         "sessions",
         "tasks",
         "proposals",
-        "checkpoint",
         "draft_keys"
       ],
       "type": "object"
@@ -1808,19 +1787,13 @@ Output schema (`result`):
       "type": "array"
     },
     "provider": {
-      "type": [
-        "object",
-        "null"
-      ]
+      "type": "object"
     },
     "reason": {
       "type": "string"
     },
     "restore_target": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "revision": {
       "type": "string"
@@ -1852,7 +1825,6 @@ Output schema (`result`):
     "author",
     "author_type",
     "parents",
-    "restore_target",
     "created_at"
   ],
   "type": "object"
@@ -2055,15 +2027,11 @@ Output schema (`result`):
       "type": "integer"
     },
     "next": {
-      "type": [
-        "integer",
-        "null"
-      ]
+      "type": "integer"
     }
   },
   "required": [
     "entries",
-    "next",
     "examined"
   ],
   "type": "object"

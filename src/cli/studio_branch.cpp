@@ -54,7 +54,7 @@ std::optional<ActorKind> actorKindFrom(std::string_view s) {
 }
 
 Json providerJson(const std::optional<ProviderRef>& p) {
-    if (!p) return Json();
+    if (!p) return Json();  // callers set the key only when there is a provider
     Json j = Json::object();
     j["profile"] = p->profile;
     j["model"] = p->model;
@@ -79,6 +79,19 @@ Result<UtcTime> utcOption(const std::string& text) {
     return parseUtc(t);
 }
 
+// Branch JSON without null values (an absent head or fork point is omitted), so it stays inside the catalog schema subset.
+Json branchJson(const BranchRecord& b) {
+    Json j = Json::object();
+    j["id"] = b.id.str();
+    j["name"] = b.name;
+    j["kind"] = std::string(branchKindName(b.kind));
+    if (b.head) j["head"] = b.head->str();
+    if (b.forkedFrom) j["forkedFrom"] = b.forkedFrom->str();
+    j["archived"] = b.archived;
+    j["createdAt"] = formatUtc(b.createdAt);
+    return j;
+}
+
 std::string branchName(WorkspaceService& svc, const BranchId& id) {
     auto bs = svc.branches();
     if (bs.ok())
@@ -93,8 +106,7 @@ Result<Json> cmdBranchList(Invocation& inv) {
     if (!branches.ok()) return Result<Json>(branches.error());
     Json arr = Json::array();
     for (const auto& b : branches.value()) {
-        Json j = branchToJson(b);
-        j["head_sequence"] = Json();
+        Json j = branchJson(b);
         if (b.head) {
             auto h = inv.service.history(b.id.str(), 1);
             if (!h.ok()) return Result<Json>(h.error());
@@ -118,7 +130,7 @@ Result<Json> cmdBranchCreate(Invocation& inv) {
         from.rfind("rev_", 0) != 0 && inv.service.findVersionName(from).ok())
         created = inv.service.createBranchFromVersion(name, kind, from, Actor::cli(inv.allowLockOverride));  // a named version
     if (!created.ok()) return Result<Json>(created.error());
-    return branchToJson(created.value());
+    return branchJson(created.value());
 }
 
 // ---------------- branch switch ----------------
@@ -130,7 +142,7 @@ Result<Json> cmdBranchSwitch(Invocation& inv) {
     auto pending = pendingWork(inv.service, target->branch.id.str());
     if (!pending.ok()) return Result<Json>(pending.error());
     Json out = Json::object();
-    out["branch"] = branchToJson(target->branch);
+    out["branch"] = branchJson(target->branch);
     Json head = Json::object();
     head["revision"] = target->head.revision.id.str();
     head["sequence"] = Json(target->head.revision.sequence);
@@ -146,7 +158,7 @@ Result<Json> cmdBranchSwitch(Invocation& inv) {
     p["sessions"] = Json(static_cast<std::uint64_t>(pending->sessions.size()));
     p["tasks"] = Json(static_cast<std::uint64_t>(pending->tasks.size()));
     p["proposals"] = Json(static_cast<std::uint64_t>(pending->proposals.size()));
-    p["checkpoint"] = pending->checkpoint ? Json(pending->checkpoint->id.str()) : Json();
+    if (pending->checkpoint) p["checkpoint"] = pending->checkpoint->id.str();
     Json keys = Json::array();
     for (const auto& k : pending->draftKeys) keys.push(k);
     p["draft_keys"] = keys;
@@ -261,6 +273,8 @@ Result<Json> cmdRevisionRestore(Invocation& inv) {
 // ---------------- revision show ----------------
 Result<Json> cmdRevisionShow(Invocation& inv) {
     auto snap = inv.params["revision"].isString() ? inv.service.snapshotAt(inv.params["revision"].asString()) : inv.service.snapshot(inv.branch());
+    if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)  // a malformed id is a usage error, as in candidate_branch.cpp
+        return Result<Json>::fail("ws.service.revision", "malformed version id: " + snap.error().message);
     if (!snap.ok()) return Result<Json>(snap.error());
     const RevisionRecord& r = snap->revision;
     auto meta = inv.service.revisionMetadata(r.id.str());
@@ -281,8 +295,8 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
     Json parents = Json::array();
     for (const auto& p : r.parents) parents.push(p.str());
     out["parents"] = parents;
-    out["restore_target"] = meta->target ? Json(meta->target->str()) : Json();
-    out["provider"] = providerJson(meta->provider);
+    if (meta->target) out["restore_target"] = meta->target->str();
+    if (meta->provider) out["provider"] = providerJson(meta->provider);
     out["created_at"] = formatUtc(r.createdAt);
     std::uint64_t notes = 0;
     for (const auto& t : snap->envelope.score.tracks) notes += t.notes.size();
@@ -356,7 +370,7 @@ Result<Json> cmdHistorySearch(Invocation& inv) {
         j["role"] = e.role;
         j["author"] = e.author;
         j["operation"] = e.operation;
-        j["provider"] = providerJson(e.provider);
+        if (e.provider) j["provider"] = providerJson(e.provider);
         j["created_at"] = formatUtc(e.createdAt);
         Json tracks = Json::array();
         for (const auto& t : e.tracks) {
@@ -383,7 +397,7 @@ Result<Json> cmdHistorySearch(Invocation& inv) {
     }
     Json out = Json::object();
     out["entries"] = entries;
-    out["next"] = page->next ? Json(*page->next) : Json();
+    if (page->next) out["next"] = Json(*page->next);
     out["examined"] = Json(static_cast<std::uint64_t>(page->examined));
     return out;
 }
@@ -433,10 +447,10 @@ const char* kMergeReportOutput = R"({"type": "object", "required": ["operation",
         "revision": {"type": "string"}, "token": {"type": "string"}, "sequence": {"type": "integer"},
         "envelope_hash": {"type": "string"}, "score_hash": {"type": "string"}}}}})";
 
-const char* kBranchItem = R"({"type": "object", "required": ["id", "name", "kind", "head", "archived"], "properties": {
-    "id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}, "head": {"type": ["string", "null"]},
-    "forkedFrom": {"type": ["string", "null"]}, "archived": {"type": "boolean"}, "createdAt": {"type": "string"},
-    "head_sequence": {"type": ["integer", "null"]}}})";
+const char* kBranchItem = R"({"type": "object", "required": ["id", "name", "kind", "archived"], "properties": {
+    "id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}, "head": {"type": "string"},
+    "forkedFrom": {"type": "string"}, "archived": {"type": "boolean"}, "createdAt": {"type": "string"},
+    "head_sequence": {"type": "integer"}}})";
 
 bool alwaysWrites(const Json&) { return true; }
 
@@ -470,7 +484,7 @@ void addBranchCommands(Registry& r) {
         info(closed(branch, "\"branch\""), R"({"type": "object", "required": ["branch", "head", "undo", "pending", "written"], "properties": {
             "branch": {"type": "object"}, "head": {"type": "object", "required": ["revision", "sequence", "content_hash"]},
             "undo": {"type": "object", "required": ["can_undo", "can_redo", "undo_depth", "redo_depth"]},
-            "pending": {"type": "object", "required": ["sessions", "tasks", "proposals", "checkpoint", "draft_keys"]},
+            "pending": {"type": "object", "required": ["sessions", "tasks", "proposals", "draft_keys"]},
             "written": {"type": "boolean"}}})",
              "read", {{{"studio", "branch", "switch", "--branch", "main", "--input", "{song}", "--json"}, 0, "check the main branch before working on it"}}));
 
@@ -516,12 +530,12 @@ void addBranchCommands(Registry& r) {
         {0, 1, 2, 3, 4, 5, 7}, cmdRevisionShow,
         info(closed(branch + ", " + strProp("revision", 256, "revision id")),
              R"({"type": "object", "required": ["revision", "sequence", "token", "branch", "content_hash", "score_hash", "operation", "author",
-                "author_type", "parents", "restore_target", "created_at"], "properties": {"revision": {"type": "string"},
+                "author_type", "parents", "created_at"], "properties": {"revision": {"type": "string"},
                 "sequence": {"type": "integer"}, "token": {"type": "string"}, "branch": {"type": "string"}, "branch_name": {"type": "string"},
                 "content_hash": {"type": "string"}, "score_hash": {"type": "string"}, "operation": {"type": "string"},
                 "author": {"type": "string"}, "author_type": {"type": "string"}, "role": {"type": "string"}, "reason": {"type": "string"},
-                "parents": {"type": "array", "items": {"type": "string"}}, "restore_target": {"type": ["string", "null"]},
-                "provider": {"type": ["object", "null"]}, "created_at": {"type": "string"}, "tracks": {"type": "integer"},
+                "parents": {"type": "array", "items": {"type": "string"}}, "restore_target": {"type": "string"},
+                "provider": {"type": "object"}, "created_at": {"type": "string"}, "tracks": {"type": "integer"},
                 "notes": {"type": "integer"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
 
@@ -543,9 +557,9 @@ void addBranchCommands(Registry& r) {
                     ", " + strProp("section", 128, "bar:<n> or a section label") + ", " +
                     R"("decision": {"type": "string", "enum": ["approve", "reject", "revise", "promote", "restore", "merge", "lock", "detach_plan"]}, )" +
                     intProp("limit", "1..1000, default 200") + ", " + intProp("before", "cursor: versions with a smaller sequence")),
-             R"({"type": "object", "required": ["entries", "next", "examined"], "properties": {
+             R"({"type": "object", "required": ["entries", "examined"], "properties": {
                 "entries": {"type": "array", "items": {"type": "object", "required": ["sequence", "revision", "branch", "author_type", "operation"]}},
-                "next": {"type": ["integer", "null"]}, "examined": {"type": "integer"}}})",
+                "next": {"type": "integer"}, "examined": {"type": "integer"}}})",
              "read", {{{"studio", "history", "search", "--author", "user", "--input", "{song}", "--json"}, 0, "versions made by the person"}}));
 }
 

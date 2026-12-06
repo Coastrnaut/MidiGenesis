@@ -34,7 +34,7 @@ REF = revision id, branch name or id (its head) or named version.
 | no common ancestor | ws.merge.no_ancestor | 5 |
 | stale base revision | ws.service.stale | 7 |
 | conflicts remain (result carries the report) | ws.merge.conflicts | 7 |
-| change inside a locked region | ws.merge.locked | 7 |
+| change inside a locked region | ws.merge.conflicts with a conflict of reason `locked` (staged), or ws.merge.locked when only the merged result touches the region | 7 |
 | source already merged | ws.merge.nothing | 7 |
 | wrong candidate hash / not an assistant candidate | ws.promote.hash / ws.promote.candidate | 7 |
 | nothing to restore | ws.restore.nothing | 7 |
@@ -52,9 +52,12 @@ REF = revision id, branch name or id (its head) or named version.
 - diff: {from, to, from_hash, to_hash, empty, counts {notes_added, notes_removed, notes_modified, notes_moved, tracks,
   chords, sections, constraints, locks, plan, song}, summary}.
 - show / history list: Revision JSON (data-model.md); history list {branch, revisions: [...]}.
-- history search: {entries: [History entry JSON], next: cursor | null, examined}.
+- history search: {entries: [History entry JSON], next: cursor (absent on the last page), examined}.
 - switch: {branch, head {revision, sequence, content_hash}, undo {can_undo, can_redo, undo_depth, redo_depth},
   pending {sessions, tasks, proposals, checkpoint, draft_keys}, written: false}.
+
+An absent value is omitted, never null (Branch head and forkedFrom, head_sequence, switch checkpoint, show
+restore_target and provider, search next), so every result validates against the catalog schema subset.
 
 No command of this feature reports a verdict: `result.outcome` is not used. A refused write (stale base, conflicts,
 locked region, nothing to merge or restore) is an error with its exit code, as in R6-025.

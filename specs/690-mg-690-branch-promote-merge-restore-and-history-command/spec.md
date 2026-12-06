@@ -150,7 +150,7 @@ compare with the stored version records.
 - No common ancestor: `ws.merge.no_ancestor`, exit 5.
 - Candidate hash differs from the candidate's content: `ws.promote.hash`, exit 7; a person's version named as
   candidate: `ws.promote.candidate`, exit 7.
-- A change inside a locked region of the target: `ws.merge.locked`, exit 7, nothing written.
+- A change inside a locked region of the target: a conflict of reason `locked` (`ws.merge.conflicts`), or `ws.merge.locked` when only the merged result touches the region; exit 7 either way, nothing written.
 - Workspace open in another session: `ws.cli.in_use`, exit 7 for every writing command.
 - Hosts without a persistent store (`midigenesis_studio_core`, or `--input FILE`): the commands run on an in-memory
   copy of the song; nothing is persisted.
