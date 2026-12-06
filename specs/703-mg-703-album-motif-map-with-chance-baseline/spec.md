@@ -26,6 +26,22 @@ would be found in 4 of 6 songs too. Research on repetition structure (Dai et al.
 occurrence of each bible motif in every song of an album, in every voice, with its type and place, and reports each
 coverage figure beside a chance band computed from each song's own interval distribution.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What does the analysis take as input? → A: Compositions and motif note lists, not composer types, so analysis
+  stays below composer in mg_core.
+- Q: What is the minimum motif length? → A: 3 pitched notes as in the album metrics; shorter motifs are reported as
+  not searchable.
+- Q: How does the map relate to the existing album motif recurrence guard? → A: The existing guard stays as the MG-630
+  guard; the map adds voices, development types and the chance baseline. It is the album loop's objective (declared
+  bible motifs), so E31's primary uses a different, motif-agnostic query of the same library.
+- Q: Does the map bring a second motif detector? → A: No: one detector library (R6-019, R6-016); the map only orders
+  and counts its occurrences per song and voice.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Locate every motif use by type, song, voice and place (Priority: P1)
