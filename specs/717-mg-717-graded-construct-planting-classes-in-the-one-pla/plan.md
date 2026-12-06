@@ -1,113 +1,108 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Graded construct planting classes in the one planted-fixture generator
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-705-730-metric-verification` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/717-mg-717-graded-construct-planting-classes-in-the-one-pla/spec.md` (MG-717, R6-145)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add nine construct planting classes to the one MG-675 planting library: a new translation unit
+`src/analysis/transform_suite_constructs.cpp` declared in the existing header `include/midigenesis/analysis/transform_suite.h`
+(`plantConstruct`, `constructNames`, `kConstructLevels = 6`, `kConstructSuiteVersion = 1`). Each class has one planted unit,
+an eligibility rule computed on the input and a level rule (fraction `round_half_up(L/5 x eligible)` or, for motif
+recurrence, `min(L, eligible)`); the units are chosen by the seeded `RandomStream` and the label (schema
+`midigenesis.r6.planted_labels.v1`, `class: construct`) lists them with eligible/planted counts and the input/output
+composition hashes. MG-287's `validity::degrade` calls `pitch_order` level 5, whose code path reproduces the old shuffle
+exactly. The level set (24 main-set songs x 9 x 6 x 3 seeds = 3,888 plantings) is summarised in
+`tests/r6/metamorphic/levels/manifest.json`; `frozen.json` records its sha256 and deviation entries.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Windows x64), CMake presets
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (core score/random/sha256/json, MGL parser/compiler in the tests). No Qt, no network.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: committed fixtures `tests/r6/metamorphic/levels/manifest.json` and `frozen.json` (LF, `-text` in .gitattributes so hashes survive checkout)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.r6_construct_levels` (`tests/r6/metamorphic/levels/construct_levels_check.cpp`, `--write <dir>` regenerates manifest and freeze record), `core.r6_construct_levels_labels` (`construct_labels_check.cpp`, recount in the test), `governance.r6_construct_levels_frozen` (`frozen_check.cmake`, cmake -P)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (Release; Qt-free core preset built by the gate)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library extension in mg_core plus tests
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: full level set regenerated in under 60 s in Release (3,888 plantings)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: deterministic (no clock, no global random state), integer arithmetic; generator sources include no metric/analysis header
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 9 constructs x 6 levels x 3 seeds x 24 songs
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: PASS (mg_core only; guarded by `governance.qt_free_core`).
+- Offline default: PASS (no provider, no network, 0 USD).
+- No copied music: PASS (constructed variants of the repository's own MGL songs).
+- Preserve fixture hashes: PASS (MG-287 degradation output unchanged; MG-675 transform labels and goldens untouched).
+- C++/CMake tooling only: PASS (manifest written by the C++ test program; check in cmake -P).
+- MIT, no attribution: PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+### Construct classes (unit, eligibility on the input, edit)
+
+Common: pitched track = not channel 10 and not drums/percussion role; top voice and bass as MG-675 (lead, else highest
+mean pitch; lowest mean pitch). Bar content = notes of pitched tracks starting in the bar, as (track, offset, duration,
+pitch, velocity). Selection: the eligible units are put in a seeded order (substream per construct) and the first
+`planted` are edited, in ascending unit order.
+
+| construct | unit | eligible | edit |
+|---|---|---|---|
+| repetition | bar b >= 1 | same length as bar b-1 and content differs from input bar b-1 | replace bar b content with input bar b-1 content |
+| loop_form | 4-bar block k >= 1 | complete block, same length as block 0, content differs from block 0 | replace with input block 0 content |
+| motif_recurrence | bar b >= 1 | bar 0 top voice has >= 2 notes; bar b same length; top-voice bar b differs from the motif | replace top-voice notes of bar b by the motif; `existing` = bars already equal |
+| pitch_order | pitched note in a track (not drums role, not channel 10) with >= 2 notes | all | per track select round_half_up(L/5 x n) positions, shuffle their pitches (Fisher-Yates, main stream); level 5 = MG-287 degrade path |
+| onset_regularity | pitched note | all | move by +/- ppq/16 ticks (sign seeded; + when the move would go below 0) |
+| chord_fit | chord event | has pitch classes | root and pitch classes + 6 semitones, symbol renamed |
+| register_separation | bass note (>= 2 pitched tracks) | octave nearest the top-voice mean (same pitch class, 0..127) differs | move it there |
+| dynamics | pitched note | velocity differs from the rounded mean pitched velocity | set it to that mean |
+| density | top-voice note | duration >= 2 ticks | split into floor(d/2) and the rest (inserted after it) |
+
+Labels: `planted` counts units edited; pitch order also `changed` (notes whose pitch differs) and `selected` (= planted);
+motif recurrence also `existing`. Units listed as indices (`units`) on the input.
+
+### Level set and freeze
+
+`manifest.json` (schema `midigenesis.r6.construct_levels.v1`, generator version, seeds 20261203..05, levels 0..5):
+one entry per (song, construct) with `input_sha256`, `planted[level][seed]` and `outputs_sha256` (sha256 over the 18
+output hashes joined by newlines). Written with `dump(2)` + LF. `frozen.json`: `{schema, manifest_sha256, frozen_on,
+deviations: []}`; `--write` updates the manifest and only creates `frozen.json` when it is missing (a change of a frozen
+set needs a hand-written deviation entry: date, reason, old, new, e43_reference).
+
+### Tests
+
+- `core.r6_construct_levels`: compile the 24 songs; for every planting: twice identical, level 0 output hash = input
+  hash and SMF bytes equal, label fields present; bad construct/level errors; regenerated manifest == committed bytes
+  (CRLF tolerant); degrade(c, s) == plantConstruct(pitch_order, 5, s) on the synthetic calibration set and main songs.
+- `core.r6_construct_levels_labels`: independent recount per construct from input/output (test code), equals `planted`
+  (and `changed`, `existing`), equals the level rule; a planted label defect (planted+1) is caught.
+- `governance.r6_construct_levels_frozen`: cmake -P: `file(SHA256 manifest)` equals `manifest_sha256` or the `new` of
+  the last deviation entry; the generator sources (`transform_suite.cpp`, `transform_suite_constructs.cpp`) include
+  only `midigenesis/analysis/transform_suite.h` from analysis and no header matching metric|evaluation|detector|evaluate.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/analysis/transform_suite.h      (declarations added)
+src/analysis/transform_suite_constructs.cpp        (new)
+src/analysis/metric_validity.cpp                   (degrade -> preset)
+tests/r6/metamorphic/levels/{construct_levels_check.cpp, construct_labels_check.cpp, frozen_check.cmake, manifest.json, frozen.json}
+tests/core/CMakeLists.txt, tests/governance/CMakeLists.txt, .gitattributes
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+None.
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+## Known issues / reversible decisions
+
+- `studio validity levels` is deferred (spec Assumptions); the library and the `--write` mode give access.
+- Construct label verification lives in the tests (recount), not in `verifyPlanting` (which stays the transform verifier).
