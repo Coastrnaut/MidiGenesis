@@ -10,6 +10,16 @@
 
 **Ledger scope**: Explicit, recorded stop rules evaluated after every iteration in a fixed order (target reached, budget, no-improvement patience, maximum iterations, cancellation), each naming its rule; an anytime record per iteration (evaluations, provider calls, tokens, wall time, best-so-far satisfied-constraint count and per-family satisfaction). Tests: `core.r6_auto_stop_rules`, `core.r6_auto_anytime_curve`. Builds on the MG-758 loop (its stop-policy interface).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Defaults? → A: Target reached, or patience 2 with margin 0.01, or 8 iterations, or the budget; frozen before E29 (FR-002).
+- Q: Objective for patience? → A: Lexicographic: satisfied hard constraints, then guard violations (fewer is better), then the R6-010 Chebyshev score; a tie is no improvement (FR-003).
+- Q: Compute unit? → A: One evaluation = one full realise plus check; provider calls and tokens recorded separately; mock and replay cost 0 USD and are labelled (FR-004).
+- Q: Where are curves stored? → A: In the loop's anytime records, later written to the decision log (MG-762) and printed by `midigenesis_ws studio auto curve --json` (MG-767); this feature keeps them in the run record (FR-005).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The loop stops for a named rule (Priority: P1)
@@ -74,7 +84,7 @@ When a run ends, the loop re-reads the draft head and re-evaluates it: the recor
 
 - **FR-001**: The stop rules MUST be checked before every repair iteration in the fixed order satisfied, budget (requests, seconds, cost, evaluations), patience, max_iterations, cancelled; the first rule that holds ends the run and its name is the run outcome.
 - **FR-002**: Defaults MUST be: target reached, patience 2 with margin 0.01, 8 iterations, the session's request, time and cost limits, no evaluation budget; they are frozen before E29.
-- **FR-003**: The patience objective MUST be lexicographic: satisfied hard checks (more is better), then guard violations (fewer is better), then the worst-shortfall (Chebyshev) score of the hard checks (lower is better, an improvement needs at least margin m); a tie is no improvement.
+- **FR-003**: The patience objective MUST be lexicographic: satisfied hard checks (more is better), then guard violations (fewer is better), then the R6-010 Chebyshev (worst-shortfall) score of the hard checks (lower is better, an improvement needs at least margin m); a tie is no improvement.
 - **FR-004**: One evaluation MUST be one full realise-and-check of a song; provider calls and tokens are counted separately; mock and replay calls cost 0 USD and are labelled.
 - **FR-005**: Every iteration (0 included) MUST append one anytime record: iteration, evaluations, provider calls, input and output tokens, cost (0 for mock), elapsed seconds on the session clock, best-so-far satisfied count, hard total, per-family satisfied/total, best-so-far revision and the objective values.
 - **FR-006**: The best-so-far curve MUST be monotone non-decreasing in satisfied count and its last point MUST equal the selected revision.
