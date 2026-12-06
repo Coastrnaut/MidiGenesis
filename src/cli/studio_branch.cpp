@@ -494,7 +494,7 @@ void addBranchCommands(Registry& r) {
         true, {0, 1, 2, 3, 4, 5, 7}, cmdBranchPromote,
         info(closed(branch + ", " + strProp("candidate", 256, "candidate revision id, or the branch whose head it is") + ", " +
                         strProp("hash", 128, "the candidate content hash the person reviewed") +
-                        R"(, "promote": {"type": "boolean", "description": "the explicit promotion flag (--promote)"})",
+                        R"js(, "promote": {"type": "boolean", "description": "the explicit promotion flag (--promote)"})js",
                     "\"candidate\", \"hash\""),
              kMergeReportOutput, "write",
              {{{"studio", "branch", "promote", "--branch", "main", "--candidate", "main", "--hash", "none", "--input", "{song}", "--json"}, 2,

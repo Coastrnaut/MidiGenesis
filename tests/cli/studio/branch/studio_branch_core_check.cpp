@@ -323,7 +323,7 @@ void mergeAndPromote() {
     {
         auto svc = WorkspaceService::open(*g_stores["clean"]);
         auto h = svc->history("main", 5);
-        if (h.ok() && h->size() > 1) older = (*h)[1].record.id.str();
+        if (h.ok() && h->size() > 1) older = h.value()[1].record.id.str();
     }
     auto stale = studio({"branch", "merge"}, "clean", {"--branch", "main", "--from", "idea", "--base-revision", older});
     EXPECT(stale.code == 7 && code(stale) == "ws.service.stale", "stale base" + why(stale));
