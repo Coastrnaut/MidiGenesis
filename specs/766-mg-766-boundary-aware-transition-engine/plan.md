@@ -141,7 +141,7 @@ and is invoked by the compiler, which owns the cue and the cell span (same patte
 - R6-004 songs: the 24 `tests/fixtures/r6/main/songs/main-NN.mgl`, seeds 1-3: default-mode and no-option compiles
   byte-identical; boundary-aware output byte-identical to MG-760's boundary-aware output (they hold no transition
   engine; asserted by the test: each song's engine ids are read and none has category `transition`).
-- Planted songs in `tests/r6/boundary_transitions/songs/` (4/4, C major, 3 sections of 4 bars, HARMONY declared):
+- Planted songs in `tests/r6/boundary_transitions/songs/` (4/4, C major, 3 sections of 4 bars, HARMONY declared; compiled with seeds 1, 2 and 3 in both modes):
   `pickup_lead.mgl` (LEAD `tr_register_sweep`, REGISTER C4..C6; arrival chord roots differ per boundary),
   `drum_fill.mgl` (DRUMS `tr_drum_fill`), `cadence_end.mgl` (LEAD `tr_motif_pickup` with a CADENCE AUTHENTIC ending at
   the end of section 1: pickup skipped there, applied at the other boundary), `riser.mgl` (LEAD `riser_build`, 8-bar
