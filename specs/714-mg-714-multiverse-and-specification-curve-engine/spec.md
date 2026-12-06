@@ -135,9 +135,9 @@ a seeded stratified sample of 512 that always contains the preregistered specifi
 - **FR-008**: The engine writes only the curve table (JSON, the source of truth) and its drawing (SVG) inside the
   entry's results folder, and refuses any other output location with exit 2.
 - **FR-009**: Runs are deterministic: the same raw data and declaration give byte-identical outputs.
-- **FR-011**: The engine is offline: zero outbound connections, no provider, 0 USD; it is a sensitivity analysis and
+- **FR-010**: The engine is offline: zero outbound connections, no provider, 0 USD; it is a sensitivity analysis and
   never a second primary.
-- **FR-010**: The test governance.r6_multiverse runs with `python -I`, offline, and checks the planted robust,
+- **FR-011**: The test governance.r6_multiverse runs with `python -I`, offline, and checks the planted robust,
   fragile and mixed tables, the no-change and no-write-outside rules, the sampling and the refusals.
 
 ### Key Entities
