@@ -164,7 +164,7 @@ kept; E51 reports agreement with them as the pre-registered result and agreement
 `<sha256>  <path>` per file, then `set` = sha256 of the sorted `<path> <sha256>\n` lines.
 
 ```text
-31c7eebc142b36e29f0112cf649edc0a0d9ce47d32cbf8c66e05f0399e11f88a  tests/r6/theory/reference/test_theory_reference.py
+331ab55ba9cf87912e87f4baef3a4e6c5d2db481ac9e51a97c19ba07bbc2953a  tests/r6/theory/reference/test_theory_reference.py
 cba404951f08493326e0f3cafb94e685eff1d0fad0c6ef65f4c48dffc7422d02  tests/r6/theory/reference/theory_reference.py
-set 88edc9419cc5db7640b76f1abed75d01ca5c807c071436220f4562dfe3370bd2
+set 5d2810d859d7aab8ba270a54e496a9e0a2abb06b22ad01d3c41d7b608a3e14e8
 ```

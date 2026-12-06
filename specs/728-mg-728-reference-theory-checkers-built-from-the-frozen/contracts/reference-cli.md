@@ -56,6 +56,25 @@ each with its deciding definitions sentence and an adjudication row in the proto
 of every rule except `key.estimate` equal `expected`. Key and contradiction passages: one `key.estimate` over all
 voices; its correctness by definitions section 12 is counted per profile and reported (not a pass condition).
 
+## Shared exact-multiset scoring rule (lead decision 2026-12-05, reversible)
+
+The scoring rule MG-728 (red-team B4), MG-742 (B1) and MG-753 (M5) all use. Product checker features cite it from this
+contract (B5) and do not read MG-728's spec:
+
+1. Findings match on (rule_id, subtype, voices, tick), plus iac_reason and none_reason for `cad.type`.
+2. For each rule a passage scores (the rules in `expected`, the rules in `expected_absent` and, for a worked example,
+   every rule the checker family covers), the multiset of the checker's findings of that rule must equal the multiset of
+   `expected` entries of that rule exactly: nothing missing, nothing extra, duplicates counted.
+3. A worked example passes only when the findings multiset of the checker family equals `expected` exactly.
+4. Every `expected_absent` rule that has no `expected` entry must have no finding. A rule listed in both (the 12
+   hn.cadence_* labels) is scored by `expected` only.
+5. `key.estimate` is scored by definitions section 12 instead, and on development key passages it is reported, not
+   required.
+
+Filling in `expected_absent` and the not-applicable entries on the MG-725 labels (for example, worked examples carry
+neither today) is label content and is deferred to MG-874. Until then, rule 2 makes a worked example's empty
+`expected_absent` harmless.
+
 ## Not applicable
 
 Rule level (`tick: null`): `no_chord_map` (chords empty) and `no_key` (key null) for vl.unresolved_leading_tone,

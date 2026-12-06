@@ -240,6 +240,8 @@ RD15, contract), M2 (RD13; we-10c recorded as a fixture defect), M3 (Reading dec
 list, opened-file list in the protocol), M8 (FR-007 cross-check), M10 (FR-011), m1 (tracks checked), m2 (sort key), m3
 (4 decimals = 5e-5), m4 (FR-002), m5 (FR-002), m6 (contract), m7 (31 worked-example passages include 3b-alt), m8 (M7).
 
+Label content (filling expected_absent and the not-applicable entries on the MG-725 labels) is deferred to MG-874
+(lead decision 2026-12-05, shared exact-multiset scoring rule in contracts/reference-cli.md).
 Deferred to MG-875 (MG-728 red-team follow-up): none of the 23 findings; one row per finding in
 [redteam-dispositions.md](redteam-dispositions.md). Outside this feature's files and left for the
 MG-725 follow-up id (frozen MG-725 files are not edited here): the we-10c chord map `bass_pc` (M2) and the double listing

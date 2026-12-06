@@ -466,7 +466,8 @@ def dev():
             continue
         # A rule in `expected` is scored by `expected` only; `expected_absent` adds the rules that must stay silent
         # (contract reading B4: the cadence hard negatives list cad.type in both). Worked examples: every rule.
-        rules = set(want) | set(label["expected_absent"]) if kind == "rule" else set(by_rule) | set(want)
+        absent = set(label["expected_absent"])
+        rules = set(want) | absent if kind == "rule" else set(by_rule) | set(want) | absent
         rules.discard("key.estimate")
         for rule in sorted(rules):
             got, exp = sorted(by_rule.get(rule, [])), sorted(want.get(rule, []))
