@@ -72,9 +72,9 @@ The lead verifying E17 needs proof that the boundary-aware engine does not consu
 
 ### Edge Cases
 
-- A lead cell that ends before its section's end (a part that stops early) is shaped at its own last note, held to its cell end, never extended past it.
+- A lead cell covers exactly one section (the cell end is the section end); a last note that stops early is held to the section end, never past it.
 - A section whose lead part is a THEME (not an ENGINE) is left unchanged: the mode shapes ENGINE output only.
-- Locked notes (base composition locks) are never moved.
+- Notes kept from a locked base composition are not engine output and are never shaped.
 - A one-section song still closes its single section.
 - Moving the last note must not create a duplicate note (same start and pitch) in the same part; if it would, the next-nearest closing pitch is used, else the note is left as it is.
 

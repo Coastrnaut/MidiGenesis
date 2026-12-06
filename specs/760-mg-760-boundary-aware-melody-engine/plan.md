@@ -106,6 +106,16 @@ by the compiler, which already owns the cue; the CLIs only pass the option.
   closing), `cadence_end.mgl` (a CADENCE AUTHENTIC at the end of section 1: target-pc closing), `narrow_register.mgl`
   (lead REGISTER without a closing pc: unchanged, compile ok), `theme_lead.mgl` (lead THEME: unchanged).
 
+## Traceability
+
+| Scenario | Test | Evidence |
+|---|---|---|
+| US1 1-6 (closing, cadence targets, determinism, default identity, unplaceable, other parts identical) | core.r6_boundary_melody | .autonomy/evidence/MG-760/<run>/test-core.log |
+| US2 1-4 (flag on compile and reproduce, unknown value, JSON engine_mode, equal sha256) | cli.r6_engine_mode_flag | .autonomy/evidence/MG-760/<run>/test-cli.log |
+| US3 1-3 (no held-out reference, planted reference caught, list exists) | governance.r6_boundary_engine_heldout | .autonomy/evidence/MG-760/<run>/test-heldout.log |
+
+Each evidence entry records command, exit code, log sha256 and revision.
+
 ## Assumptions
 
 - MG-756 (seam metrics) is on main before implement; until then this plan names its frozen API (contract
