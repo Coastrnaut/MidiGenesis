@@ -10,6 +10,14 @@
 
 **Ledger scope**: Two small code statements disagree with the code: the top-level `midigenesis_ws` usage lists album verbs without `metrics`, which the album command implements and the album usage lists (RP-168 N9); the public analysis header comment says the named metric catalogue has at least 30 metrics, while it has 39 and the metric registry holds the rest (RP-168 N10). Fix both and pin them with tests. Acceptance: `ctest --preset windows-msvc-release -R "^(cli\.r6_ws_album_usage_verbs|core\.r6_metric_catalog_comment)"` passes. Predecessors MG-644, MG-651, MG-652 (all pass).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Does this feature change any behaviour? → A: None: text only, plus tests (FR-006).
+- Q: How does the comment test work? → A: The core test reads the count from the header comment and compares it with the named catalogue's size at run time (FR-005).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The top-level usage lists every album verb (Priority: P1)
