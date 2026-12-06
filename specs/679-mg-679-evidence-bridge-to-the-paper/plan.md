@@ -66,4 +66,4 @@ tests/governance/CMakeLists.txt (registration)
 
 ## Known issues
 
-- None.
+- FR-008 (offline, no paper edit) holds by construction: evidence.py opens no network and writes only under results/ (analyze A1).

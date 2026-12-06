@@ -17,7 +17,7 @@
 ## Phase 3: User Story 2 - Missing or changed results detected (P1)
 
 - [ ] T004 [US2] Add the planted failures to the self-test (removed row, changed outcome -> check fails naming the entry; wrong entry hash, wrong weight, unknown entry folder, missing manifest, manifest outcome differing -> problems) (US2 AS1-AS3)
-- [ ] T005 [US2] Implement check() (file equality plus row diff messages) and the `test` command (self-test then check of the repository) (US2 AS4)
+- [ ] T005 [US2] Implement check() (file equality plus row diff messages; the row count equals the frozen entry count, SC-001) and the `test` command (self-test then check of the repository) (US2 AS4)
 
 ## Phase 4: Polish
 
