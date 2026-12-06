@@ -1,113 +1,115 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Plan replay and reproduce for MGL songs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-690-branch-commands` (slot-2 group branch) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/670-mg-670-plan-replay-and-reproduce-for-mgl-songs/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A Qt-free replay API in mg_core (`include/midigenesis/mgl/replay.h`, `src/mgl/replay.cpp`) loads MGL source
+(`mgl::loadPlanSource`), compiles it with the seed (`mgl::compile`) and exports SMF version 3
+(`midi::compositionToSmf` + `midi::writeSmf`), exactly the steps of `midigenesis mgl compile --out`; it hashes the
+file and each MTrk chunk and compares per-track hashes with a recorded SMF. The studio command `reproduce`
+(`src/cli/studio_reproduce.cpp`, R6-061 family) replays a plan file or the stored plan of a workspace revision and
+reports the verdict in `result.outcome`; the read-only MCP tool `plan.replay` (`src/mcp/mgl_tools.cpp`) returns the
+same report for source text. The legacy `midigenesis reproduce` is untouched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, installed default toolset), CMake presets, Ninja + sccache for slot builds
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (mgl load/compile, midi SMF export, build provenance, workspace plan view and
+revision provenance), mg_studio_cli (R6-061 command core, MG-684 catalog), mg_mcp (tool registry)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none new; reads the workspace through the service (SQLite via `midigenesis_ws`, MemoryWorkspaceStore for
+`--input`)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; `cli.r6_studio_reproduce_mgl` (Qt test: real `midigenesis mgl compile` records, `midigenesis_ws
+studio reproduce` in process and as two fresh processes, a workspace imported with `midigenesis_ws import`);
+`mcp.r6_plan_replay` (Qt-free check program in mg_core_tests linking mg_mcp: the tool through `tools/call`, compared
+with the core API, plus the per-track comparison and build-match units)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 native
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI command + MCP tool over a library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each test well under its timeout (600 s)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core API with no I/O; offline; no new exit code; legacy reproduce unchanged
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 1 core file, 1 handler file, 1 MCP tool, 2 tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | Pass |
+| II Local-first, offline, deterministic core | Pass: the replay is the deterministic compile + export; no provider; core API Qt-free without I/O |
+| III Modular engines, safe integrations | Pass: reuses the compiler and the SMF writer; MCP tool read-only with no path arguments |
+| IV Verified MIDI correctness | Pass: hashes the bytes of the shipped SMF writer (export version 3) |
+| V Test-first, evidence-backed | Pass: named tests; evidence `.autonomy/evidence/MG-670/` |
+| VI Honest quality | Pass: a reproduction verdict only, no musical claim; a different build is labelled |
+| VII Provenance, privacy, license | Pass: R6-003 build provenance in the report; file names only |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (Pass).
+
+## Design
+
+### Core API (contract: [contracts/replay.md](contracts/replay.md))
+
+`mgl::replayPlan(source, seed)` -> `{diagnostics, planSha256, seed, smf bytes, smfSha256, tracks[{index, name, sha256,
+bytes}]}`; `mgl::smfTrackHashes(bytes)` (per MTrk chunk: name from the first track-name meta event, else empty);
+`mgl::compareTracks(recorded, replayed)` -> mismatches `{index, name, recorded, replayed, kind}` (kinds differs,
+missing, extra); `mgl::buildMatch(recorded fields, current)` -> same | different | unknown.
+
+### Studio command `reproduce`
+
+- File mode: `--mgl FILE` (<= 1 MiB; `studio.usage.mgl` / `studio.io.mgl`), `--seed` (default 1). Song optional.
+- Workspace mode (no `--mgl`): head of `--branch` or `--revision`; `ws::planViewOf` must be attached
+  (`studio.usage.plan` otherwise); seed = score metadata `mgl.seed` unless `--seed`; recorded = SMF of the stored score;
+  recorded build = `ws::revisionProvenance` of the revision.
+- Expectations: `--recorded FILE.mid` (`studio.io.recorded` 3; not an SMF `studio.parse.recorded` 4; compared per
+  track) and `--expect-sha256 H` (64 hex, `studio.usage.expect_sha256` 2).
+- Outcome (catalog outcomes): `reproduced`, `not_reproduced`, `not_compared`; exit 0.
+- Invalid plan: `studio.parse.mgl` 4 / `studio.validation.mgl` 5 with diagnostics as `result`.
+
+### MCP tool `plan.replay`
+
+Input `{source (<= 262144 chars), seed (integer >= 0, default 1), expect_sha256 (optional)}`; output `{ok, plan_sha256,
+seed, smf_sha256, tracks, outcome, diagnostics}`; side effect read_only, capability `mgl.read`; MCP catalog and
+interop fixture regenerated.
+
+## Test mapping and evidence
+
+| Scenario | Test |
+|---|---|
+| US1 sc.1-2, 5 (reproduce vs recorded file and hash) | cli.r6_studio_reproduce_mgl (main-01..03, seed 20261203) |
+| US1 sc.3 (planted mismatch per track) | cli.r6_studio_reproduce_mgl; mcp.r6_plan_replay (compareTracks units) |
+| US1 sc.4 (two fresh processes, byte-identical) | cli.r6_studio_reproduce_mgl |
+| US1 sc.6, edge cases (invalid plan, bad recorded, bad hash) | cli.r6_studio_reproduce_mgl |
+| US2 sc.1-2 (stored plan, no plan) | cli.r6_studio_reproduce_mgl (imported workspace) |
+| US2 sc.3 (different build labelled) | mcp.r6_plan_replay (buildMatch units with a planted provenance) |
+| US3 (MCP tool) | mcp.r6_plan_replay |
+
+Evidence: `.autonomy/evidence/MG-670/` (the cli.r6_studio_reproduce_mgl report written to
+`MG_R6_STUDIO_REPRODUCE_REPORT`, logs, revision).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/mgl/replay.h, src/mgl/replay.cpp     # core replay API (new)
+src/cli/studio_reproduce.cpp                             # studio command (new)
+src/cli/studio_core.h|.cpp, src/cli/studio_commands.cpp  # option forwarding, registration
+src/mcp/mgl_tools.cpp                                    # plan.replay
+tests/cli/studio/reproduce/test_r6_studio_reproduce.cpp  # cli.r6_studio_reproduce_mgl
+tests/cli/studio/reproduce/plan_replay_mcp_check.cpp     # mcp.r6_plan_replay
+docs/mcp/tool-catalog.md, tests/fixtures/mcp/interop/tools.catalog.txt, docs/lab/reference/cli/command-catalog.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Assumptions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- The SMF bytes of `midigenesis mgl compile --out` are the recorded output; the replay uses the same compile and
+  export calls, so equal bytes on the same build are expected by construction and checked by the test.
+- A stored plan compiled over locked material (a base) is replayed without the base; a difference is then reported as
+  `not_reproduced` like any other.
+- The MG-286 accepted plans are local evidence; tests use R6-004 songs and workspace fixtures.
