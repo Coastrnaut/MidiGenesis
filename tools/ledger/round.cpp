@@ -690,6 +690,11 @@ const std::vector<Decl>& AMENDMENTS() {
          "and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
          true, {}, "", "", {"MG-871", "MG-872", "MG-873", "MG-874", "MG-875", "MG-876"},
          {{"MG-753", {"MG-742"}, {"MG-725"}}}},
+        {"followups1206", "2026-12-06",
+         "lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions version 2 "
+         "V5-V8, V11 and V13 in the located checkers and the reference (MG-877) and the open end-user findings MG-835 "
+         "reported (MG-878 CLI paths, MG-879 SMF plausibility warnings); engineering-only, no research id",
+         true, {}, "", "", {"MG-877", "MG-878", "MG-879"}, {}},
     };
     return a;
 }
