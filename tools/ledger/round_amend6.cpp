@@ -559,7 +559,11 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
     }
     saveLedger(P.ledger, *out, L.crlf, nowIso());
     lines.push_back("amended round 6: " + n + " records appended pending (" + span + ", amendment " + am->name + "); " +
-                    std::to_string(am->baseCount) + " prior records unchanged");
+                    std::to_string(am->baseCount) + " prior records unchanged" +
+                    (am->predEdits.isArray() && !am->predEdits.arr.empty()
+                         ? " except the predecessors of " + std::to_string(am->predEdits.arr.size()) +
+                               " pending record(s) (predecessor_edits)"
+                         : std::string()));
     lines.push_back("next: mg_ledger evidence; mg_ledger owner-review --write; "
                     "ctest --preset windows-msvc-release -R governance.round6_migration");
     return 0;
