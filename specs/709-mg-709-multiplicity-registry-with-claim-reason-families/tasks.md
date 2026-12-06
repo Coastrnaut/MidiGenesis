@@ -25,7 +25,7 @@
 
 ## Phase 5: User Story 3 - families adjusted once (P1)
 
-- [ ] T009 [US3] Test part `claim_families`: two-entry reason family adjusted with m = 2 (0.02, 0.04), not-run member p = 1 listed, exploratory BH, Holm four-test example, BH 1995 fifteen-p example (4 rejections), brute-force definitions agree, one `def holm` and one `def bh` under scripts/experiments/
+- [ ] T009 [US3] Test part `claim_families`: two-entry reason family adjusted with m = 2 (0.02, 0.04), not-run member p = 1 listed, exploratory BH, Holm constructed four-test example (0.03, 0.06, 0.06, 0.02), BH 1995 fifteen-p example (4 rejections), brute-force definitions agree, one `def holm` and one `def bh` under scripts/experiments/, and no holm/bh/adjust_families call in freeze.py or run_experiment.py (FR-009)
 
 ## Phase 6: Polish
 

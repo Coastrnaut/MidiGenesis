@@ -90,8 +90,9 @@ across both, and a member that did not run counts as p = 1 and is listed.
 2. **Given** a member without a result, **Then** it enters Holm as p = 1 and is listed as not run.
 3. **Given** exploratory secondaries, **Then** they are adjusted by Benjamini-Hochberg at q 0.05 within their entry,
    labelled exploratory and never used to back a reason.
-4. **Given** the published worked examples (Holm 1979 style four-test example p = 0.01, 0.04, 0.03, 0.005; the
-   Benjamini-Hochberg 1995 fifteen-test example), **Then** Holm rejects the documented hypotheses and BH rejects the
+4. **Given** a constructed four-test example p = 0.01, 0.04, 0.03, 0.005 (checked against the step-down definition of
+   Holm 1979, not a published table: adjusted 0.03, 0.06, 0.06, 0.02, so 0.005 and 0.01 are rejected at 0.05) and the
+   published Benjamini-Hochberg 1995 fifteen-test example, **Then** Holm gives those adjusted values, BH rejects the
    documented four, and both agree with an independent brute-force definition in the test.
 
 ### Edge Cases
@@ -145,7 +146,8 @@ across both, and a member that did not run counts as p = 1 and is listed.
 
 - **SC-001**: 100% of contrast entries' primaries appear in exactly one confirmatory family equal to their family field,
   which is one of their moves; 0 non-contrast entries appear.
-- **SC-002**: Holm and BH reproduce the published worked examples and the brute-force definitions (0 differences).
+- **SC-002**: BH reproduces the published 1995 worked example, Holm reproduces the constructed four-test values, and
+  both match the brute-force definitions (0 differences).
 - **SC-003**: 4 of 4 planted bad results (unregistered p, two primary p, census p, adjusted key) and 1 of 1 planted
   registry edit are refused; 5 of 5 planted bad entries are refused at freeze.
 - **SC-004**: A two-entry reason family is adjusted with m = 2 (adjusted values 0.02 and 0.04 for raw 0.01 and 0.04).
