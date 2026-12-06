@@ -46,7 +46,7 @@
 
 ## Phase 5: User Story 3 - historical results unchanged (P2)
 
-- [ ] T011 [US3] Run `core.prompt_tempo` and `core.composer_brief` unchanged (no edits to src/ai or their tests)
+- [X] T011 [US3] Run `core.prompt_tempo` and `core.composer_brief` unchanged (no edits to src/ai or their tests)
 
 - [X] T015 [US1] Read English number words before a unit (numberWordsAt in src/composer/brief.cpp) and add the cases
   to tests/core_standalone/r6_prose_tempo_units_check.cpp (the first run of cli.r6_brief_robustness left one silent
@@ -55,8 +55,8 @@
 ## Phase 6: Polish
 
 - [X] T012 Document the forms and the warning in docs/cli/README.md (studio song create) with an MG-886 change note
-- [ ] T013 Regenerate the command catalog and action audit if the CLI text changed; expected unchanged
-- [ ] T014 Build, run the SC-004 line plus core.prompt_tempo and core.composer_brief; keep the log in
+- [X] T013 Regenerate the command catalog and action audit if the CLI text changed; expected unchanged
+- [X] T014 Build, run the SC-004 line plus core.prompt_tempo and core.composer_brief; keep the log in
   .autonomy/evidence/MG-886/
 
 ## Dependencies
