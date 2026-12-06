@@ -36,3 +36,31 @@ Every contract change is deviation 1 of `seam-metrics.frozen.json` (old 59752071
 | m5 | density counts every chord note and drum hit | rejected (stated limit) | Intended (density of the whole texture); E17 reports it as a two-sided secondary that moves no claim. Stated in "Known limits". |
 | m6 | target bands 0..0.6 have no source | fixed: 5b1a46e55 | Pitch jump and density step bands are now 0..1 (no band); the contract says no seam metric has a target band. |
 | m7 | one global notes_only key; modulation not tracked | rejected (stated limit) | A per-section key would change the frozen measure and the MG-753 checker input; stated in "Known limits". |
+
+## Correction: deviation 1 was recorded after MG-760 started (research condition C4, research/paper 98a24ddb)
+
+Deviation 1 (recorded_utc 2026-12-06T08:17:00Z) came after MG-760 started (specs/760-*/started.json on the slot-4
+branch feat/mg-739-760-diag-boundary, started_utc 2026-12-06T06:25:12Z, commit fe8005cbc). The earlier text in
+deviation 1's `approved_by` and in commit 4c120fd61's message ("recorded before MG-760 and MG-766 started") was wrong:
+this branch did not contain MG-760's started.json, so the check could not see the start. `approved_by` now says that
+owner approval is pending through the PM and claims none. Because its text does not start with "owner",
+`governance.r6_seam_contract_frozen` fails once MG-760's started.json reaches the same tree, and stays failing until
+the owner's approval is recorded. A self-test runs the real freeze record against MG-760's start time and requires
+this failure.
+
+No deviation-1 change was chosen by looking at MG-760 output. Evidence:
+
+- MG-760's code is on feat/mg-739-760-diag-boundary only. `git branch --contains fe8005cbc` lists only that branch.
+  `specs/760-*` does not exist on fix/mg-756-757-redteam, and no MG-760 commit is in its history.
+- Every seam report produced during the fix came from this branch's own engines (main at 51b9b2861, plus main merged
+  in at 2e8eb1825; neither holds MG-760 code). The commands that produced one:
+  - `ctest -R core.r6_seam_metrics`: the hand-built fixtures (worked example, the four-boundary fixture, the cap,
+    edge and tie-break fixtures) and the 24 R6-004 songs, loaded by the test's own loader.
+  - `ctest -R cli.r6_seam_metrics_in_analyze`: main-03.mgl compiled with `midigenesis mgl compile --seed 1`.
+  - `midigenesis analyze --all` on tests/fixtures/musicxml/tempo_key_changes.mgproj and
+    tests/fixtures/r6_export/planted.mgproj, to regenerate the goldens.
+  - `cli.r6_studio_analyze_seeds` with -DUPDATE=1 on its pop.mgl (seeds 1..5).
+  - `ctest` runs of the governance, docs, cli.analyze* and seam tests: 253 tests, same inputs.
+- None of these commands read or produced a seam report of an MG-760 (boundary-aware) song. The rule choices in
+  deviation 1 come from the red-team findings and the research rulings (deviation log rows of 2026-12-06), not from
+  any engine output.

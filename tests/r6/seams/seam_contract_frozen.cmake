@@ -392,6 +392,10 @@ selftest("NOT _w" "a deviation recorded after an engine started without owner ap
 string(REPLACE "\"reason\": \"test\"" "\"reason\": \"test\", \"approved_by\": \"owner 2026-12-07\"" _devown "${_dev}")
 hash_verdict(_w "bbb" "${_devown}" "2026-12-06T12:00:00Z" "${ROOT}")
 selftest("_w" "an owner-approved deviation after an engine start was refused: ${_w}")
+# M8 (research condition C4): the real freeze record against MG-760's actual start (2026-12-06T06:25:12Z) must fail
+# until an owner approval is recorded; deviation 1 was recorded at 08:17Z
+hash_verdict(_w "${_sha}" "${_frozen_text}" "2026-12-06T06:25:12Z" "${ROOT}")
+selftest("NOT _w" "the real deviation 1 passed against MG-760's start without owner approval")
 # M7: engine start order and malformed times
 start_verdict(_w "MG-760" "2026-12-01T00:00:00+00:00" "2026-12-06T04:36:17Z")
 selftest("NOT _w" "an engine feature started before the freeze was accepted")
