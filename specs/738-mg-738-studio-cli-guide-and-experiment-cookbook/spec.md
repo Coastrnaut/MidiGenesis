@@ -12,6 +12,18 @@
 
 Theme T15 (scriptable studio CLI for experiments); informs paper reason C20-R3 and moves no claim. Round 6 experiments run the studio through its command line. A Claude Code session (desktop app Code tab or terminal) or the research lead must be able to learn and run the experiment procedures from the docs and the command catalog alone. Reproducibility checklists ask for complete, runnable procedures (Pineau et al. 2021, arXiv:2003.12206). The command catalog (MG-684) already documents each command's contract; this feature adds the guide a reader starts from and a cookbook of worked recipes, and checks both so they cannot drift from the commands.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Who reads the guide and how are recipes written? → A: Claude Code sessions and the research lead, from the Claude desktop app (Code tab) or a terminal, each in its own worktree. Every recipe is a plain command line that works the same from either; plain English, short sentences.
+- Q: Where do the guide and the cookbook live? → A: The guide is the studio section of `docs/cli/README.md` (the public command-line reference, which already holds the exit-code and error-code tables; no separate exit-codes page). The cookbook is `docs/lab/reference/cli/cookbook-experiments.md`, beside the command catalog and the parity report (non-standard docs live under docs/lab; the R6 proposal named docs/cli/cookbook-experiments.md; reversible lead decision).
+- Q: Which commands does each family's recipe use? → A: ablation: `lab arm` and `lab critic-ablation`; calibration: `lab plant`, `lab detect` and `lab rank`; persistence: `run --atomic` then `replay` of its transcript; edit contracts: `lock add`, an `edit apply` refused by the lock (exit 7), an allowed `edit apply` and `revision restore`; provider fault grid: `lab retry` on mock scripts with a fault schedule; album: `album create`, `album add-track`, `album order`, `album check`. Setup lines may use `midigenesis_ws import` to make a song folder.
+- Q: How does the test read a recipe and its expected exit codes? → A: Each recipe has one fenced command block; every line is one `midigenesis_ws ...` command ending in `# exit N`; placeholders `{fixtures}` (the test fixture folder) and `{work}` (a fresh work folder per recipe) are the only substitutions; lines run in order and stop at the first wrong exit code.
+- Q: What does "documented in the guide" mean for a command? → A: The guide's command index has one row per studio command naming it as `studio <command>` with a one-line purpose and a link to its catalog entry; the check compares the rows with the command table both ways.
+- Q: Which providers may a recipe use? → A: None except the in-process mock (`mock:<script>`) and replay; no real provider examples. A real-provider variant is named as an optional extension that needs consent and a budget; it is never run by the test and is out of pass. Offline only, zero outbound connections, 0 USD.
+- Q: Which program runs the recipes? → A: The Release `midigenesis_ws` from the build; without it (Qt-free core build) the cookbook test prints `skip: ...` and its OK line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Learn the studio command family from one guide (Priority: P1)
@@ -66,8 +78,8 @@ The reader copies a recipe from the cookbook and runs it as written: plain comma
 
 ### Key Entities
 
-- **Guide**: the studio section of the command-line reference, with the command index and the exit and error-code tables.
-- **Recipe**: family name, purpose, command lines each with its expected exit code, what to read in the output.
+- **Guide**: the studio section of `docs/cli/README.md`, with the command index (one row per studio command) and the exit and error-code tables.
+- **Recipe**: family name, purpose, one command block (each line a `midigenesis_ws` command ending in `# exit N`, placeholders `{fixtures}` and `{work}`), what to read in the output.
 - **Cookbook transcript**: one line per recipe line run: recipe, line number, exit code, error code.
 
 ## Success Criteria *(mandatory)*
