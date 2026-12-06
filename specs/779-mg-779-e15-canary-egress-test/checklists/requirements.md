@@ -32,4 +32,5 @@
 ## Notes
 
 - Product-facing names (studio CLI commands, the PowerShell endpoint cmdlets the entry freezes, test names) are kept:
-  they are named in the preregistered entry, not implementation choices.
+  they are named in the preregistered entry, not implementation choices. The IP Helper table method in FR-002 is
+  stated because it departs from the entry's literal cmdlet wording and the departure must be visible.
