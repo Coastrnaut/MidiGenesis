@@ -99,5 +99,9 @@ Contract: [contracts/diagnostic-registry.md](contracts/diagnostic-registry.md). 
 
 ## Known issues
 
+- Analyze round 1 (0 CRITICAL, 0 HIGH): stage list aligned between FR-001 and plan (18 stages, `limit` added to the
+  spec); FR-009 (no message or exit-code change) has no task of its own and is guarded by the existing CLI and MGL
+  golden tests that stay green (LOW).
+
 - Q2 for lint findings uses the statement location by design of the lint report, so lint codes may score low on Q2;
   this is measured, not fixed here.
