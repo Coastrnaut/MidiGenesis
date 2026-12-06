@@ -107,3 +107,4 @@ configured on.
 
 - The build's own source commit stamp (MG-645) is unchanged; this feature only records and documents it.
 - The MG-740 replay build comparison keeps comparing the full source commit value.
+- Offline: the change touches only recording, schema and tests; no provider is contacted and no budget is used.
