@@ -34,7 +34,8 @@ The research lead reads, for the 24 R6-004 briefs x 5 seeds, the brief-level any
 note-level satisfaction over evaluations 1-12 for the full loop (L) and for one-shot best-of-12 (O), the paired
 contrast L minus O, its raw p and the outcome word (`support`, `null`, `contrary` or `not_estimable`) decided by the
 entry's falsifier and support predicate. The product is reached only through `midigenesis_ws studio auto` commands.
-Offline engines only: a mechanism result of the loop, never a model result.
+Offline engines only: a mechanism result of the loop, never a model result. Every satisfaction figure is a checked
+diagnostic of the brief fields, not a statement about musical quality; no listening or participant data is used.
 
 **Why this priority**: it is E29's registered primary (family C06-R1).
 
@@ -97,6 +98,9 @@ reported, never synthesised).
    (sources missing) and the primary is unaffected.
 2. **Given** a recorded plan whose sha256 differs from its record, **When** the loader reads it, **Then** the plan is
    excluded and listed.
+3. **Given** recorded cells where some plans were not accepted, **When** the stratum is reported, **Then** the
+   intention-to-treat count (every recorded prompt) and the per-protocol count (accepted plans only) are reported
+   separately, each labelled with model and date.
 
 ---
 
@@ -106,6 +110,14 @@ After MG-769 (evidence build) passes, the lead runs `python -I scripts/experimen
 evidence build from a clean tree; the result is recorded under docs/lab/engineering/rounds/round6/results/E-29/
 (manifest.json, attempts.jsonl, deviations.md, result.json, result.md, anytime-curves.json, stop-rules.json,
 repair-vs-resample.json). This task stays open in this pre-build.
+
+**Acceptance Scenarios**:
+
+1. **Given** the evidence build is recorded and the driving tree is clean, **When** the lead runs the entry, **Then**
+   the result folder holds the manifest with the evidence source commit, seeds, fixture-set hash and entry sha256,
+   and the outcome word.
+2. **Given** a slot build or a dirty tree, **When** the entry runs, **Then** the run is a dry run (`mode` dry) and
+   never the result of record.
 
 ### Edge Cases
 
@@ -136,7 +148,8 @@ repair-vs-resample.json). This task stays open in this pre-build.
 - **FR-005**: Outcome: `support`, `null` or `contrary` by the entry's support predicate and falsifier on the raw
   analysis (Holm runs later, once, in the evidence pack); `not_estimable` with a reason and coverage table when the
   command is missing, the census fails (FR-004) or fewer than the registered units are observed; the raw p of the
-  primary is always recorded.
+  primary is always recorded. `not_run` (a runner refusal such as a wrong build, a frozen-entry mismatch or an
+  unvalidated method) does not complete the feature: it is reported as a blocker naming the cause.
 - **FR-006**: Guards: the manifest MUST list the seam ids read by the L, R and G arms; the E29 guard report MUST drop
   those ids, so a seam id is never in both the objective set and the guard set.
 - **FR-007**: Failed-constraint secondary: the first 48 brief x seed cells (frozen order) whose single-pass
@@ -152,6 +165,8 @@ repair-vs-resample.json). This task stays open in this pre-build.
   bounded to one brief and one seed with the slot binaries (never of record), printing `skip: ...` when
   `midigenesis_ws` is absent.
 - **FR-011**: The run-of-record task stays open with a divergence note: pass needs the frozen-build run after MG-769.
+- **FR-012**: The feature's own test runs are recorded under `.autonomy/evidence/MG-787/` (command, exit code, log
+  sha256, revision; gitignored, never committed).
 
 ### Key Entities
 

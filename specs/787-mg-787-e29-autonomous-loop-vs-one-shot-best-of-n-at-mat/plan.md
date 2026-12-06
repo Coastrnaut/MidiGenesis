@@ -55,8 +55,10 @@ Copied unchanged from docs/lab/round6/experiments-r6.md#e29 (P6):
   provider fallback or switch; no automatic resend of uncertain requests. A paid or live-local arm is an optional
   extension (not part of pass; needs a new owner cap).
 
-Weight contrast; claim family C06-R1; moves C06-R1; methods, fallback (sign_test) and support predicate as the entry
-states; outcome classes `support`, `null`, `contrary`, `not_estimable` (spec FR-005) and `not_run` (runner refusals,
+Cited from the entry: weight contrast; claim family C06-R1; moves C06-R1; methods wilcoxon_signed_rank_exact,
+hodges_lehmann, percentile_bootstrap_ci, exact_mcnemar, holm; fallback method sign_test; support predicate
+`holm_p < 0.05 and hl_shift(L - O) > 0 on the anytime AUC (evaluations 1-12)` (the runner records the raw p; the
+predicate is evaluated on the raw p here and on the Holm-adjusted p in R6-090); outcome classes `support`, `null`, `contrary`, `not_estimable` (spec FR-005) and `not_run` (runner refusals,
 a blocker).
 
 ## Design
