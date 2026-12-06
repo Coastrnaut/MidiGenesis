@@ -113,16 +113,16 @@ send one request through the consent gate and a budget reservation to the select
 
 ### studio consent show
 
-the consent records of the song for the provider scopes mock and replay
+the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `consents`
+- Answer fields: `consents`, `provider_grants`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio consent record
 
-record consent for one provider scope; only with --i-agree (non-interactive, stored in the song)
+record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song)
 
 - Side effect: write
 - Needs: song folder, base revision none
