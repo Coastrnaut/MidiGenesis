@@ -126,7 +126,7 @@ def upper_tail(k, n, p):
                                  (n - i) * lq) for i in range(k, n + 1)))
 
 
-def mde(n):
+def mde_binomial(n):
     """Smallest accuracy gain over BAR_P0 the one-sided exact test detects with POWER at alpha ALPHA."""
     crit = next((k for k in range(n + 1) if upper_tail(k, n, BAR_P0) <= ALPHA), None)
     if crit is None:
@@ -323,7 +323,7 @@ def scored_result(ctx):
     boot = stats.cluster_bootstrap_ci(list(clusters.values()), stats.mean, RESAMPLES, BOOT_SEED, 0.95,
                                       effect="accuracy")
     p_raw = upper_tail(k, n, BAR_P0)
-    m = mde(n)
+    m = mde_binomial(n)
     fol = follow["notes_only"]
     if m is None:
         secondary["mde_note"] = (f"no attainable one-sided exact test at n = {n}: even accuracy 1 is not detected "

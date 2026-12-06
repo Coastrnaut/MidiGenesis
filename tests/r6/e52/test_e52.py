@@ -91,7 +91,7 @@ def main(argv=None) -> int:
              "E52 frozen settings: test split, K1 at 8 bars, 0.90 bar, 10,000 resamples, seed 20261203, five estimators")
     c.expect(mod.upper_tail(224, 240, 0.90) <= 0.05 < mod.upper_tail(223, 240, 0.90),
              "critical count 224 of 240 at alpha 0.05 (the entry's power note)")
-    m240 = mod.mde(240)
+    m240 = mod.mde_binomial(240)
     c.expect(m240 is not None and 0.03 < m240 < 0.06, f"MDE at n = 240: {m240}")
     c.expect(mod.stats.wilson(0, 576)[1] <= mod.FOLLOW_BAR < mod.stats.wilson(0, 24)[1],
              "the 0.10 chord-following bound is attainable at the 576 test cases, not at the 24 dev cases")
