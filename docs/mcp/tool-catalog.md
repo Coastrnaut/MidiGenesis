@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 79 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 74 | `tools/list` |
+| Tool contracts | 80 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 75 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -55,6 +55,7 @@ Counts are reported per kind and never summed.
 | `engines.search` | Search generator engines | read_only | catalog.read | - | category, limit, offset, query, role |
 | `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | brief, candidate_id, mgl, plan |
 | `evaluate.compare` | Compare two versions | read_only | score.read | candidate_b, project_id, session_id | candidate_a, ids, objectives |
+| `evaluate.critique_support` | Check a critique against measured facts | read_only | score.read | critique | candidate_id, facts, project_id, session_id |
 | `evaluate.diagnose` | Localize a metric | read_only | score.read | metric, project_id, session_id | candidate_id, kinds, max_flagged, threshold |
 | `evaluate.gate` | Run the hard validation gate | read_only | score.read | project_id, session_id | candidate_id, enforce_ranges, exact_bars, required_roles |
 | `evaluate.metrics` | Measure the metric vector | read_only | score.read | project_id, session_id | candidate_id, compact, family, from_bar, ids, limit, offset, section, style, to_bar, track |
