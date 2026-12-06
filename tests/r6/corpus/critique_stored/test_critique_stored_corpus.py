@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import corpus as L  # noqa: E402
 import stored_subset as S  # noqa: E402
 
-MANIFEST = HERE / "manifest.json"
+MANIFEST = REPO / "tests" / "r6" / "critique" / "stored" / "manifest.json"  # data stays there (MG-866 moved the code)
 CORPUS = None
 FORBIDDEN_KEYS = {"request_id", "idempotency_key", "reply", "reply_text", "prompt", "prompt_text", "transcript",
                   "api_key", "support", "supported", "faithful", "verdict", "quality"}

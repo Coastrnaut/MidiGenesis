@@ -105,8 +105,9 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
     # MG-672 (R6-160): stored Round 5 critique subset (MG-642 S5a/S5b with S4 facts) frozen through the R6-220 loader;
-    # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan
-    add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/critique/stored/test_critique_stored_corpus.py")
+    # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan. MG-866:
+    # the code moved to tests/r6/corpus/critique_stored/ (it reads only through the R6-220 reader); manifest.json stays
+    add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/test_critique_stored_corpus.py")
     set_tests_properties(governance.r6_critique_stored_corpus PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "critique stored corpus: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "critique stored corpus: SKIPPED \\(local evidence not available")
     # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,

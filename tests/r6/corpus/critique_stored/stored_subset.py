@@ -23,7 +23,7 @@ REPO = HERE.parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import corpus as L  # noqa: E402
 
-MANIFEST = HERE / "manifest.json"
+MANIFEST = REPO / "tests" / "r6" / "critique" / "stored" / "manifest.json"  # data stays there (MG-866 moved the code)
 SCHEMA = "midigenesis.r6.critique_stored.v1"
 MAX_FACTS = 12  # the MG-642 runner's factsFromS4 bound (tests/tools/real_validation.cpp)
 
