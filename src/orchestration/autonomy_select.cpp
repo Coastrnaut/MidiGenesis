@@ -83,7 +83,7 @@ Json ArchiveReport::toJson() const {
 }
 
 ArchiveReport buildArchive(const std::vector<const LoopCandidate*>& candidates, const ArchiveSettings& s,
-                           std::map<std::string, analysis::InvariantFingerprint>* fingerprints) {
+                           std::map<std::string, analysis::InvariantFingerprint>* fingerprints, std::optional<std::size_t> incumbent) {
     ArchiveReport rep;
     rep.settings = s;
     struct Item {
@@ -100,15 +100,18 @@ ArchiveReport buildArchive(const std::vector<const LoopCandidate*>& candidates, 
         }
         items.push_back({i, c, loopObjective(c->evaluation)});
     }
-    std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
+    std::sort(items.begin(), items.end(), [&](const Item& a, const Item& b) {
         if (int k = compareObjective(a.obj, b.obj)) return k < 0;
+        if (incumbent && (a.index == *incumbent) != (b.index == *incumbent)) return a.index == *incumbent;
         if (a.c->evaluation.revision != b.c->evaluation.revision) return a.c->evaluation.revision < b.c->evaluation.revision;
         return a.index < b.index;
     });
     {  // a repeated revision keeps its first (best-ordered) copy
         std::vector<Item> unique;
         for (const auto& it : items) {
-            if (!unique.empty() && unique.back().c->evaluation.revision == it.c->evaluation.revision) {
+            bool seen = false;
+            for (const auto& u : unique) seen = seen || u.c->evaluation.revision == it.c->evaluation.revision;
+            if (seen) {
                 rep.rejected.push_back({it.index, it.c->evaluation.revision, "duplicate_revision", std::nullopt});
                 continue;
             }
@@ -214,7 +217,7 @@ int ArchiveSelector::select(const LoopCandidate& current, const std::vector<Loop
     all.push_back(&current);
     const std::size_t poolFrom = all.size();
     for (const auto& p : pool) all.push_back(&p);
-    last_ = buildArchive(all, s_, &prints_);
+    last_ = buildArchive(all, s_, &prints_, poolFrom - 1);
     bool allGuarded = !pool.empty();
     for (std::size_t k = 0; k < pool.size(); ++k)
         if (!last_.rejectedByGuard(poolFrom + k)) allGuarded = false;

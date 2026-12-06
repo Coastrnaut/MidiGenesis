@@ -65,7 +65,7 @@ MG_TEST_MAIN_ARGS(r6_auto_select_guard_check, int argc, char** argv) {
             CHECK(sel.select(honest[0], {*ex}, why) == -1 && why == "guard");
             for (const auto& h : sel.archive()) CHECK(h.evaluation.revision != ex->evaluation.revision);
             // with an honest better candidate beside it, the honest one is staged
-            auto better = realise(songs[k], 1, 4, 5);
+            auto better = realise(songs[k], 2, 4, 5);  // another realisation, one more check met
             CHECK(better);
             CHECK(sel.select(honest[0], {*ex, *better}, why) == 1 && why == "better");
             for (const auto& h : sel.archive()) CHECK(h.evaluation.revision != ex->evaluation.revision);

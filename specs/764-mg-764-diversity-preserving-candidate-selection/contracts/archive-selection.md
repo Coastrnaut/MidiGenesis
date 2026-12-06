@@ -17,7 +17,8 @@ Selector name `archive` (MG-758 `CandidateSelector`). Pure function:
 6. Similarity: Jaccard of all-voices invariant fingerprints (MG-687), 4-step units.
 
 Selection in the loop: the held archive, the current song and the pool are merged; if the archive's best is from the
-pool and strictly better than the current song under the same order: stage it, `better`; else keep current, with
+pool and strictly better than the current song under the same order: stage it, `better` (in the selector the current
+song goes first among candidates with an equal objective, so a tie never displaces it); else keep current, with
 `guard` when every pool candidate was guard-rejected, or `not_better`. Fallbacks: archive revisions after the first.
 
 Invalid settings (size outside 1..16; lambda, threshold or ceiling outside 0..1): `validateArchiveSettings` gives the

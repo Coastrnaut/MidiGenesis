@@ -60,9 +60,11 @@ struct ArchiveReport {
 };
 
 // The archive of `candidates` (settings assumed valid). Deterministic: the same set in any order gives the same report
-// up to input indexes. `fingerprints` caches fingerprints by revision across calls (may be null).
+// up to input indexes. `fingerprints` caches fingerprints by revision across calls (may be null). `incumbent` (the
+// current draft song's index) goes first among candidates with an equal objective, so a tie never displaces it.
 ArchiveReport buildArchive(const std::vector<const LoopCandidate*>& candidates, const ArchiveSettings& s,
-                           std::map<std::string, analysis::InvariantFingerprint>* fingerprints = nullptr);
+                           std::map<std::string, analysis::InvariantFingerprint>* fingerprints = nullptr,
+                           std::optional<std::size_t> incumbent = std::nullopt);
 ArchiveReport buildArchive(const std::vector<LoopCandidate>& candidates, const ArchiveSettings& s);
 
 class ArchiveSelector : public CandidateSelector {
