@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 79
+Catalog version: mg.studio.catalog/1 minor 82
 
-Commands: 79. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 82. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2670,6 +2670,387 @@ Output schema (`result`):
   "required": [
     "proposal",
     "state"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique run
+
+the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 10 (provider_failure)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio critique run --input {song} --json` -> exit 0: the independent critic's report of the head of main
+- `studio critique run --critic role --input {song} --json` -> exit 7: a role critic without --provider is refused (offline default, studio.critique.provider_required)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "critic": {
+      "description": "independent (default, offline) or role (mock or replay provider)",
+      "enum": [
+        "independent",
+        "role"
+      ],
+      "type": "string"
+    },
+    "provider": {
+      "description": "role critic: mock:<mock script> or replay:<session audit>",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "role": {
+      "description": "role critic: one of the 20 role ids (default independent_critic)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "at": {
+      "type": "string"
+    },
+    "basis": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "critic": {
+      "enum": [
+        "independent",
+        "role"
+      ],
+      "type": "string"
+    },
+    "findings": {
+      "type": "integer"
+    },
+    "id": {
+      "type": "string"
+    },
+    "main_head": {
+      "type": "string"
+    },
+    "main_unchanged": {
+      "type": "boolean"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "recorded": {
+      "type": "boolean"
+    },
+    "report": {
+      "type": "object"
+    },
+    "report_hash": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "recorded",
+        "staged"
+      ],
+      "type": "string"
+    },
+    "thresholds": {
+      "properties": {
+        "flag_threshold": {
+          "type": "number"
+        },
+        "max_findings": {
+          "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "flag_threshold",
+        "max_findings",
+        "metrics"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "critic",
+    "role",
+    "revision",
+    "content_hash",
+    "state",
+    "basis",
+    "thresholds",
+    "findings",
+    "report",
+    "provenance"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique list
+
+the critiques recorded in the song, oldest first (--critic independent|role filters)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio critique list --input {song} --json` -> exit 0: no critiques in a fresh song
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "critic": {
+      "description": "independent (default, offline) or role (mock or replay provider)",
+      "enum": [
+        "independent",
+        "role"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "critiques": {
+      "items": {
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "critic": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "critic",
+          "role",
+          "revision",
+          "state",
+          "findings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "count",
+    "critiques"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique show
+
+one recorded critique by id, with its report
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio critique show evt_unknown --input {song} --json` -> exit 2: an unknown id is a usage error (studio.usage.critique)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the critique id (studio critique list)",
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "args"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "at": {
+      "type": "string"
+    },
+    "basis": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "critic": {
+      "enum": [
+        "independent",
+        "role"
+      ],
+      "type": "string"
+    },
+    "findings": {
+      "type": "integer"
+    },
+    "id": {
+      "type": "string"
+    },
+    "main_head": {
+      "type": "string"
+    },
+    "main_unchanged": {
+      "type": "boolean"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "recorded": {
+      "type": "boolean"
+    },
+    "report": {
+      "type": "object"
+    },
+    "report_hash": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "recorded",
+        "staged"
+      ],
+      "type": "string"
+    },
+    "thresholds": {
+      "properties": {
+        "flag_threshold": {
+          "type": "number"
+        },
+        "max_findings": {
+          "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "flag_threshold",
+        "max_findings",
+        "metrics"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "critic",
+    "role",
+    "revision",
+    "content_hash",
+    "state",
+    "basis",
+    "thresholds",
+    "findings",
+    "report",
+    "provenance"
   ],
   "type": "object"
 }
