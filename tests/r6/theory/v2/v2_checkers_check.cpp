@@ -76,7 +76,14 @@ std::string show(const Multiset& m) {
 }
 
 // FR-018 known-label-defects list: passage id -> deciding definitions sentence. Empty: no disagreement accepted.
-const std::map<std::string, std::string> kLabelDefects = {};
+// MG-887 (merged after MG-877's spec) added amendment A2 to the version 2 definitions and reference version 3: TD 9
+// step 4 tests r of TD 9 step 3, so degree 5 struck in [tc, tc + 480] by an inner voice over I is no finding. MG-877
+// implements V8 as its spec states it (before A2); A2 in the product is a new MG id (FR-018). Exactly these two
+// passages differ, each by one vl.unresolved_leading_tone the reference no longer reports.
+const std::map<std::string, std::string> kLabelDefects = {
+    {"hn.seventh_held_chord_tone-chorale-k00maj-0180", "amendment A2 (MG-887): TD 9 step 4 with the step-3 r; product follows V8 before A2"},
+    {"hn.seventh_held_chord_tone-chorale-k01min-0183", "amendment A2 (MG-887): TD 9 step 4 with the step-3 r; product follows V8 before A2"},
+};
 
 const std::vector<std::string> kAcceptance = {
     "lt.tied_into_i",      "sv.prepared_unresolved", "sv.prepared_resolved", "vc.crossed_whole",

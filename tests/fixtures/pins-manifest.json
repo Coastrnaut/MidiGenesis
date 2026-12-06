@@ -469,8 +469,8 @@
     {
       "path": "include/midigenesis/theory/checkers.h",
       "class": "input",
-      "count": 1,
-      "why": "MG-742 located voice-leading checkers: the frozen theory-definitions.md sha256 each finding reports (provenance of the definitions read), not an output pin"
+      "count": 2,
+      "why": "MG-742 located voice-leading checkers: the frozen theory-definitions.md sha256 each finding reports (provenance of the definitions read); MG-877 adds the theory-definitions-v2.md sha256 that version 2 findings report, not an output pin"
     },
     {
       "path": "tests/cli/studio/lab/fixtures/mg286-report-template.json",
