@@ -37,6 +37,10 @@
 
 namespace mg::studio {
 
+// MG-891: defined in studio_analyze_seams.cpp, the one analysis-only source that names the seam report (external
+// linkage, so it is declared outside the anonymous namespace below).
+Json analyzeSeamsBlock(const Composition& score);
+
 namespace fs = std::filesystem;
 
 namespace {
@@ -321,9 +325,6 @@ Result<Analysed> analysed(Invocation& inv) {
     }
     return a;
 }
-
-// MG-891: defined in studio_analyze_seams.cpp, the one analysis-only source that names the seam report.
-Json analyzeSeamsBlock(const Composition& score);
 
 bool known(const analysis::MetricValue& v) { return !v.unknown && std::isfinite(v.value); }
 
