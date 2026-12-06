@@ -12,6 +12,21 @@ Paper reasons C01-R1, C01-R3. Basis: Chen et al. 2018 (doi:10.1145/3143561), Seg
 (doi:10.1109/TSE.2016.2532875), Bhagat and Hovy 2013 (Computational Linguistics 39(3), doi:10.1162/coli_a_00166).
 First consumer: R6-142 (MG-716), the first feature that runs the brief parser.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Why no LLM paraphrases? → A: They are not reproducible and cost money; templates make the relation hold by
+  construction (FR-001).
+- Q: How many templates per paraphrase? → A: 1 to 3, chosen by seed from the 20261203 family; the combination is
+  recorded per file (FR-002).
+- Q: Locale? → A: English only; numbers in words up to two hundred (FR-009).
+- Q: Why a published typology? → A: Templates written by someone who has read the parser would test the forms the
+  parser already handles; drawing the classes from Bhagat and Hovy 2013 and freezing them before the parser is read
+  keeps the paraphrases independent of the implementation (review finding 8; FR-005, FR-007).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Paraphrased briefs with the same targets (Priority: P1)
