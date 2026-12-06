@@ -83,3 +83,9 @@ deviation 3 is recorded, nobody runs any seam, cadence, key-estimate or analyze 
 
 One slot, one branch. MVP = US2 + US1 (the separation and the scope); US3 and US4 complete the acceptance. No partial
 merge: the branch merges only with deviation 3 complete (T020) and the full suite green.
+
+## Phase 8: Convergence
+
+- [x] T025 Make the voice-leading checker (MG-877 `separateSep1`) reuse the cadence checker's `sep1Lines` so one shared helper assigns lines per FR-020 (partial). Done: `separateSep1` now calls `sep1Lines`
+- [x] T026 Name each line by its pitch rank, gaps kept, in both checkers (`sep1Lines` reports the ranks), with a rank-gap case in core.r6_theory_cadence_sep1, per FR-003 / FR-005 (partial; positional names differed from V7 when a rank had no note)
+- [x] T027 Refresh the deviation 3 code map for the two changed files (checkers_harmony.cpp, checkers_harmony.h) in a final code-map commit after T025-T026; fixture_reports_sha256 unchanged (f068eec6...), per FR-012 / T020 (partial)
