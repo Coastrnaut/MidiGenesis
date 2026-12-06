@@ -142,7 +142,8 @@ workspace album.
 - **FR-003**: For each pair and each representation (interval, contour, onset; default sizes of the shared library) the
   guard MUST report whole-song resemblance and both containments of the masked songs over all voices, and, for every
   section of one song against every section of the other (consecutive 8-bar spans when a song declares no sections),
-  the containment of the first span's set in the second span's set.
+  the span containment: the larger of the two containments (first span's set in the second's, and the reverse), with
+  its direction.
 - **FR-004**: A flag MUST be raised when a whole-song resemblance reaches the representation's whole-song threshold or a
   span containment reaches the representation's span threshold (both inclusive). Each flag MUST name pair, kind
   (`whole` or `span`), representation, n, unit, threshold, threshold status, measured value and, for span flags, the
@@ -151,7 +152,8 @@ workspace album.
   representation, reported in every report with status `provisional`; the frozen values come from the E32 calibration
   split and are recorded later as a versioned change. The guard MUST NOT accept caller-supplied thresholds in this
   feature.
-- **FR-006**: Span comparisons MUST require a minimum span set size (provisional default stated in the report) so a
+- **FR-006**: Span comparisons MUST require both span sets to hold at least 8 distinct elements (a provisional default
+  stated in the report) so a
   span of a few windows cannot raise a flag; a span below it is reported as too small, not flagged.
 - **FR-007**: Per pair the report MUST also carry the near-literal top-line screen (the existing originality screen of
   the shared library, each song screened against the other) as the reference detector, with its own detector name,
