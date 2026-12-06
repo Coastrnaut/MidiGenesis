@@ -1,6 +1,7 @@
 # MG-161: headless patch flow. compile -> revision -> patch dry run (writes nothing) -> apply -> stale re-apply refused
 # (exit 5, nothing written) -> malformed patch (exit 4) -> missing outputs (exit 2) -> patched plan validates.
 # cmake -DEXE=<exe> -DPLAN=<plan.mgl> -DDIR=<work dir> -P mgl_patch_flow.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 function(run expect)
     execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
     if(NOT "${rc}" STREQUAL "${expect}")

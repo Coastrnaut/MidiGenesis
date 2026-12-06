@@ -1,4 +1,5 @@
 # MG-544 smoke driver: frame_budget_bench on song160 with 12 frames and 2 runs into OUT, then the checker (--smoke).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} --out "${OUT}" --frames 12 --runs 2 --cases song160 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}${err}")

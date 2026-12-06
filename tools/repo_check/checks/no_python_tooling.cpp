@@ -111,6 +111,13 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e48/", Kind::Permanent, "", "tests of the E48 analysis in scripts/experiments/"},
             {"tests/r6/e51/", Kind::Permanent, "", "tests of the E51 analysis in scripts/experiments/"},
             {"tests/r6/e65/", Kind::Permanent, "", "tests of the E65 analysis in scripts/experiments/"},
+            // MG-770/771/773/780 (2026-12-06): tests of the E04, E05, E08 and E09 analyses.
+            {"tests/r6/e04/", Kind::Permanent, "", "tests of the E04 analysis in scripts/experiments/"},
+            {"tests/r6/e05/", Kind::Permanent, "", "tests of the E05 analysis in scripts/experiments/"},
+            {"tests/r6/e08/", Kind::Permanent, "", "tests of the E08 analysis in scripts/experiments/"},
+            {"tests/r6/e09/", Kind::Permanent, "", "tests of the E09 analysis in scripts/experiments/"},
+            {"tests/r6/e52/", Kind::Permanent, "", "tests of the E52 analysis in scripts/experiments/"},
+            {"tests/r6/e34/", Kind::Permanent, "", "tests of the E34 analysis in scripts/experiments/"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
             {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},

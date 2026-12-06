@@ -1,1 +1,1 @@
-unknown-chord.mgl: 3:1: error mgl.sem.unknown_chord: chord 'Dzz' is not a known chord quality (hint: use a quality from the theory library, e.g. m, 7, maj7, m7b5, sus4, dim)
+unknown-chord.mgl: 3:16: error mgl.sem.unknown_chord: chord 'Dzz' is not a known chord quality (hint: use a quality from the theory library, e.g. m, 7, maj7, m7b5, sus4, dim)

@@ -2,6 +2,7 @@
 # `midigenesis catalog <id>` for each and compares the printed fixture fingerprint with the committed golden master
 # (docs/catalog/fixtures.json, read here with CMake's own JSON parser, independent of the C++ code).
 # Usage: cmake -DEXE=<midigenesis> -DFIXTURES=<fixtures.json> -P catalog_reachability.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(NOT EXE OR NOT FIXTURES)
     message(FATAL_ERROR "EXE and FIXTURES are required")
 endif()

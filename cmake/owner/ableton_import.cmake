@@ -22,6 +22,7 @@
 # Live not installed (its default Set missing): SKIPPED, exit 4, nothing staged. Nothing here starts Live, saves a
 # Set, edits Live preferences, downloads anything or contacts the network. Log lines in <OUT_DIR>/ableton-run.log
 # replace the user profile path with %USERPROFILE%.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 
 owner_bool(DRY_RUN "${DRY_RUN}")

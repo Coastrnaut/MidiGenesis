@@ -204,9 +204,12 @@ struct Runner {
         si.hStdError = hErr;
         if (!desktopPath.empty()) si.lpDesktop = desktopPath.data();
         PROCESS_INFORMATION pi{};
-        // CREATE_NO_WINDOW: no console window either; the error mode (no critical-error boxes) is inherited.
+        // CREATE_NO_WINDOW: no console window either. CREATE_DEFAULT_ERROR_MODE: the child does not inherit this
+        // driver's error mode, so the probes' errormode=quiet shows that each runner turns off error dialogs itself
+        // (and passes that on to the product binaries it starts). The private desktop keeps any box off screen.
         const BOOL ok = CreateProcessW(c.exe.c_str(), cmd.data(), nullptr, nullptr, TRUE,
-                                       CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW, env.data(), nullptr, &si, &pi);
+                                       CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW | CREATE_DEFAULT_ERROR_MODE,
+                                       env.data(), nullptr, &si, &pi);
         CloseHandle(hOut);
         CloseHandle(hErr);
         CloseHandle(hIn);
@@ -306,8 +309,9 @@ MG_TEST_MAIN_ARGS(qt_headless_check, int argc, char** argv) {
     std::vector<Case> cases;
     cases.push_back({"qt_list", qtRunner, {L"--list"}, {}, true, "headless_probe_gui", ""});
     cases.push_back({"studio_list", studioRunner, {L"--list"}, {}, true, "headless_probe_widgets", ""});
-    cases.push_back({"qt_probe_default", qtRunner, {L"headless_probe_gui"}, {}, true, "platform=offscreen", ""});
-    cases.push_back({"studio_probe_default", studioRunner, {L"headless_probe_widgets"}, {}, true, "platform=offscreen", ""});
+    cases.push_back({"qt_probe_default", qtRunner, {L"headless_probe_gui"}, {}, true, "errormode=quiet platform=offscreen", ""});
+    cases.push_back({"studio_probe_default", studioRunner, {L"headless_probe_widgets"}, {}, true,
+                     "errormode=quiet platform=offscreen", ""});
     cases.push_back({"studio_probe_explicit_minimal", studioRunner, {L"headless_probe_widgets"},
                      {{L"QT_QPA_PLATFORM", L"minimal"}}, true, "platform=minimal", ""});
     cases.push_back({"qt_probe_missing_plugin", qtRunner, {L"headless_probe_gui"}, {{L"QT_QPA_PLATFORM", missing}}, false,

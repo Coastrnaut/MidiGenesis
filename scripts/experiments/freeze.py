@@ -26,6 +26,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script directory off sys.path
 import stats  # noqa: E402  (MG-705 power gate)
 
+
+def no_error_dialogs():
+    """Windows: no system error dialogs for this process and every child it starts (the mode is inherited). Under load
+    a child can fail to start with 0xc0000142 (DLL init failed) and Windows would show a modal "Application Error" box
+    that blocks the test until someone clicks OK; with this mode the child just exits nonzero. Runs at import, so every
+    harness module that imports freeze (runner, evidence, studio, corpus, validity, tests/r6 helpers) gets it."""
+    if sys.platform == "win32":
+        import ctypes
+        k = ctypes.windll.kernel32
+        k.SetErrorMode(k.GetErrorMode() | 0x0001 | 0x0002 | 0x8000)  # FAILCRITICALERRORS, NOGPFAULTERRORBOX, NOOPENFILEERRORBOX
+
+
+no_error_dialogs()
+
 RUNNER_VERSION = "r6-runner/1.0.0"  # part of the reuse key of every run manifest
 EXPERIMENTS = "docs/lab/round6/experiments-r6.md"
 FROZEN = "scripts/experiments/frozen.json"

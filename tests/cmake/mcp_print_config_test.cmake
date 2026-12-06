@@ -1,6 +1,7 @@
 # MG-198: runs `midigenesis_mcp --print-config ...` (arguments in ARGS, '|' separated) and checks the outcome.
 # EXPECT_EXIT (default 0). Exit 0: stdout must hold the Claude Code command and both JSON documents (each parsed with
 # string(JSON)), whose command equals EXPECT_EXE. Non-zero: stdout must be empty and stderr must name EXPECT_CODE.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(NOT DEFINED EXPECT_EXIT)
     set(EXPECT_EXIT 0)
 endif()

@@ -1,5 +1,6 @@
 # MG-542 smoke driver: run studio_baseline with a small repetition count into OUT (removed first), then the checker.
 # -DEXE=<studio_baseline> -DOUT=<report> -DCHECK=<mg_repo_check> -DSUB=perf-baseline -DROOT=<source dir>
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} baseline --out "${OUT}" --revision ctest-smoke --warmup 1 --reps 3
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)

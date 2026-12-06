@@ -1,6 +1,7 @@
 # MG-296: builds the reference audiovisual package + visual feed of a generated piece with the CLI only
 # (core-only build), for the independent timestamp alignment oracle and the opt-in real projectM run.
 # cmake -DCLI=<midigenesis> -DWORK=<dir> [-DFPS=30] -P av_package_test.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(NOT DEFINED FPS)
     set(FPS 30)
 endif()
