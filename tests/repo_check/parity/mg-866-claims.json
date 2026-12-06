@@ -1,0 +1,514 @@
+{
+  "batch": "MG-866-claims",
+  "mg": "MG-866",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted problem lines (claims-docs: 'ERROR ' lines; style-band-sources: 'FAIL ' and 'SELF-TEST FAIL' lines; exit-2 cases as one '<input error>' line); planted cases are the Python self-test cases (claims-docs: its planters' override files; style-band-sources: its mutations written as the band file of a copied tree); full lines in build/parity/claims-parity.md; the claims-docs 'current-tree' case aggregates its four '<mode>/current-tree' runs (all exit 0, no defect lines)",
+  "checks": [
+    {
+      "check": "claims-docs",
+      "tests": [
+        "governance.r6_readme_status",
+        "docs.r6_readme_loopback_wording",
+        "docs.r6_engines_determinism_scope",
+        "docs.r6_spec215_soft_tempo"
+      ],
+      "replaces": [
+        "tests/r6/claims_docs/check_claims_docs.py",
+        "tests/r6/claims_docs/claims_docs.cmake"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "readme-status/current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "readme-status/RS1 stale round 'Round 4'",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e1d38e13bd4492e6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e1d38e13bd4492e6"
+          }
+        },
+        {
+          "case": "readme-status/RS2 stale count 610",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b042e277e32889bc"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b042e277e32889bc"
+          }
+        },
+        {
+          "case": "readme-status/RS3 markers removed",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3f8ef285c1d588bf"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3f8ef285c1d588bf"
+          }
+        },
+        {
+          "case": "readme-status/RS4 ledger with a new round and one more record",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "402edd65e361196a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "402edd65e361196a"
+          }
+        },
+        {
+          "case": "readme-status/RS5 breakdown count wrong",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a327b37fa0a84520"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a327b37fa0a84520"
+          }
+        },
+        {
+          "case": "readme-status/RS6 stale not-done row",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7dfe58c9036918dd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7dfe58c9036918dd"
+          }
+        },
+        {
+          "case": "readme-status/RS7 ledger without round keys (Round 1 expected)",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "4712e05f4b3a9c65"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "4712e05f4b3a9c65"
+          }
+        },
+        {
+          "case": "readme-status/fixture readme_status_round4_unmarked.txt",
+          "old": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "cf2e92cf4f50b288"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "cf2e92cf4f50b288"
+          }
+        },
+        {
+          "case": "readme-status/fixture readme_status_stale_count.txt",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8a495d47ec13569f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8a495d47ec13569f"
+          }
+        },
+        {
+          "case": "loopback/current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "loopback/LW1 stale sentence restored",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ed0ec0427d123caf"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ed0ec0427d123caf"
+          }
+        },
+        {
+          "case": "loopback/LW2 no-outbound statement removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5db7f344add650fe"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5db7f344add650fe"
+          }
+        },
+        {
+          "case": "loopback/LW3 plain launch allowed to probe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2c36a49a091e2521"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2c36a49a091e2521"
+          }
+        },
+        {
+          "case": "loopback/LW4 new trigger AutoStart",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bc3599043ac6fc20"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "bc3599043ac6fc20"
+          }
+        },
+        {
+          "case": "loopback/LW5 AI-settings phrase removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f05e7bd87a8c25a9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f05e7bd87a8c25a9"
+          }
+        },
+        {
+          "case": "engines/current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "engines/ED1 original platform-independent bullet",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1d7c0242250649a8"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "1d7c0242250649a8"
+          }
+        },
+        {
+          "case": "engines/ED2 unscoped byte-identical bullet",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d10a7987d31efa01"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d10a7987d31efa01"
+          }
+        },
+        {
+          "case": "engines/ED3 E01 pointer removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "828e5e4990c075a7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "828e5e4990c075a7"
+          }
+        },
+        {
+          "case": "engines/ED3 mismatch item 16 pointer removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a9615baa678e0e5d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a9615baa678e0e5d"
+          }
+        },
+        {
+          "case": "spec215/current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "spec215/SA2 commit removed",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ac1d70ba1918715e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ac1d70ba1918715e"
+          }
+        },
+        {
+          "case": "spec215/SA3 full-penalty 25% -> 30%",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e3b15be68aa3fbf6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e3b15be68aa3fbf6"
+          }
+        },
+        {
+          "case": "spec215/SA4 warning band 10% -> 15%",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7f909c8c785ed4d7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7f909c8c785ed4d7"
+          }
+        },
+        {
+          "case": "spec215/SA5 original spec line rewritten",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5a4a08ae9e4be8fb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5a4a08ae9e4be8fb"
+          }
+        },
+        {
+          "case": "spec215/SA1 amendment deleted",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "26cb5ce000363ce8"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "26cb5ce000363ce8"
+          }
+        }
+      ]
+    },
+    {
+      "check": "style-band-sources",
+      "tests": [
+        "governance.r6_style_band_sources"
+      ],
+      "replaces": [
+        "tests/r6/style_bands/check_style_band_sources.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "changed band number",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8c1a732bdde124b9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8c1a732bdde124b9"
+          }
+        },
+        {
+          "case": "unlisted source",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "92c4fc21ff2658b8"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "92c4fc21ff2658b8"
+          }
+        },
+        {
+          "case": "mismatched mapping row",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "35f805eb46c71002"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "35f805eb46c71002"
+          }
+        },
+        {
+          "case": "source key not in the lit records",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "405195b5e4862b06"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "405195b5e4862b06"
+          }
+        },
+        {
+          "case": "edited quote of a band source",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5079aa3e952af4ea"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5079aa3e952af4ea"
+          }
+        },
+        {
+          "case": "drift of a literature-only source",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "band missing from the C++ table",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "2d15db68a2441636"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "2d15db68a2441636"
+          }
+        },
+        {
+          "case": "wrong schema",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "30ffee1fdf057b26"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "30ffee1fdf057b26"
+          }
+        }
+      ]
+    }
+  ]
+}

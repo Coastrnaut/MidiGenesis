@@ -239,4 +239,59 @@ void registerTransitionStrategies(GeneratorRegistry& r) {
     }
 }
 
+std::vector<std::string> boundaryTransitionRules() {
+    return {"transition.pickup_approach", "transition.pickup_end", "transition.fill_ramp"};
+}
+
+// MG-766 (R6-201): see the header. Original implementation of two general devices (approach-tone pickup, crescendo fill).
+void applyBoundaryTransition(std::vector<Note>& notes, const FormCue& form, const Context& ctx, Tick cellStart, Tick cellEnd,
+                             TrackRole role, int low, int high) {
+    if (form.sectionIndex < 0 || form.sectionIndex + 1 >= form.sectionCount || cellStart >= cellEnd || notes.empty()) return;
+    const Tick w = std::max(cellStart, ctx.barTick(ctx.timeMap.tickToBar(cellEnd - 1).bar));
+    std::vector<std::size_t> window;
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        if (notes[i].start >= w && notes[i].start < cellEnd) window.push_back(i);
+    if (window.empty()) return;
+    if (role == TrackRole::Drums || role == TrackRole::Percussion) {  // transition.fill_ramp
+        std::stable_sort(window.begin(), window.end(), [&](std::size_t a, std::size_t b) {
+            return notes[a].start != notes[b].start ? notes[a].start < notes[b].start : notes[a].pitch < notes[b].pitch;
+        });
+        int v = 0;
+        for (std::size_t i : window) {
+            v = std::max(v, notes[i].velocity);
+            notes[i].velocity = v;
+        }
+        return;
+    }
+    for (const auto& cue : form.cadences)
+        if (cue.end == cellEnd) return;  // a declared cadence ends at the boundary: its shaping is kept
+    std::size_t last = window.front();
+    for (std::size_t i : window)
+        if (notes[i].start > notes[last].start || (notes[i].start == notes[last].start && notes[i].pitch > notes[last].pitch)) last = i;
+    const ChordEvent* chord = ctx.chordAt(cellEnd);
+    const int root = chord ? ((chord->root % 12) + 12) % 12 : ((ctx.key.tonic % 12) + 12) % 12;
+    const std::vector<int> pcs = theory::scalePitchClasses(ctx.key.tonic, ctx.scale());
+    auto inScalePc = [&](int pc) { return std::find(pcs.begin(), pcs.end(), pc) != pcs.end(); };
+    int above = -1, below = -1;
+    for (int d = 1; d < 12 && above < 0; ++d)
+        if (inScalePc((root + d) % 12)) above = (root + d) % 12;
+    for (int d = 1; d < 12 && below < 0; ++d)
+        if (inScalePc((root - d + 12) % 12)) below = (root - d + 12) % 12;
+    Note& n = notes[last];
+    auto taken = [&](int p) {
+        for (std::size_t i = 0; i < notes.size(); ++i)
+            if (i != last && notes[i].start == n.start && notes[i].pitch == p) return true;
+        return false;
+    };
+    int best = -1;
+    for (int p = std::max(0, low); p <= std::min(127, high); ++p) {
+        const int pc = p % 12;
+        if ((pc != above && pc != below) || pc == root || taken(p)) continue;
+        if (best < 0 || std::abs(p - n.pitch) < std::abs(best - n.pitch)) best = p;  // ascending scan: ties keep the lower pitch
+    }
+    if (best < 0) return;
+    n.pitch = best;                     // transition.pickup_approach
+    n.duration = cellEnd - n.start;     // transition.pickup_end
+}
+
 }  // namespace mg::gen::tr

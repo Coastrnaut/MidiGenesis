@@ -44,10 +44,23 @@ SpanLabel labelSpan(const Composition& c, Tick start, Tick end, const KeySignatu
                     const std::vector<std::size_t>& voiceOrder = {}, const SpanLabelOptions& o = {});
 Json toJson(const SpanLabel& l);
 
+// FR-023 quantisation guard by theory-definitions version (MG-885, MG-756 red team B2). V1 (MG-753, default): a voice
+// note is off-grid when its onset or its end is not a PPQ/4 or PPQ/6 grid point. V2: onset only, after the version 2
+// `pre/1` onset snap (contracts/theory-definitions-v2.md); note ends never count. V2 reports record the guard as
+// `quantisation_guard: "v2_onset_pre1"`; V1 reports carry no such field (byte-identical to MG-753).
+enum class QuantisationGuard { V1, V2 };
+inline constexpr const char* kQuantisationGuardV2 = "v2_onset_pre1";
+
+// Theory-definitions version 2 `pre/1` onset snap: the nearest PPQ/4 or PPQ/6 grid point within PPQ/16 ticks
+// (inclusive; the PPQ/4 point first on a tie), or nullopt when the tick is farther than PPQ/16 from every grid point.
+// Grid steps and the window use integer division of `ppq`; a zero step disables that grid. Shared with MG-877.
+std::optional<Tick> snapOnsetPre1(Tick t, int ppq);
+
 struct CadenceOptions {
     std::optional<std::vector<Tick>> phraseEnds;
     std::optional<std::vector<std::size_t>> voiceOrder;  // track indexes, highest first
     SpanLabelOptions label;
+    QuantisationGuard quantisationGuard = QuantisationGuard::V1;
 };
 
 struct CadenceFinding {
@@ -78,6 +91,7 @@ struct CadenceModeReport {
     std::vector<std::string> scopeFlags;
     std::vector<int> polyphonicTracks;
     std::size_t offGridNotes = 0;
+    QuantisationGuard quantisationGuard = QuantisationGuard::V1;  // the guard that set scope and offGridNotes
     std::vector<std::string> limitations;
     double coverageFloor = 0;
     Json spans = Json::array();  // realised: [start, end, label] per harmonic span

@@ -142,7 +142,9 @@ SeamReport seamReport(const Composition& c) {
     bool cadenceOk = false;
     std::string cadenceError = "no_key";
     if (!ticks.empty()) {
-        auto cr = theory::checkCadences(c);
+        theory::CadenceOptions co;
+        co.quantisationGuard = theory::QuantisationGuard::V2;  // MG-885 (seam deviation 2): E17 onset-only scope rule
+        auto cr = theory::checkCadences(c, co);
         if (!cr.ok()) {
             cadenceError = "cadence_checker_error";  // red-team m2: an error is not a missing key
         } else {
@@ -296,6 +298,7 @@ Json seamReportToJson(const SeamReport& r) {
     j["cadence_scope_flags"] = flags;
     j["consumer_rule"] = kConsumerRule;
     j["cadence_theory"] = kSeamCadenceTheory;
+    j["cadence_quantisation_guard"] = theory::kQuantisationGuardV2;
     Json tracks = Json::array();
     for (const auto& t : r.scoredTracks) {
         Json e = Json::object();

@@ -150,6 +150,18 @@ add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
 
+# MG-784 (R6-054): E03 parameter adherence (scripts/experiments/e03/analysis.py) on a simulated studio CLI (planted
+# monotone, flat, reversed and dead-zone responses) and a dry run of the real E03 entry, bounded to two songs and one
+# seed, on a planted root with the slot binaries; offline only, never of record.
+add_test(NAME research.r6_e03 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e03/test_e03.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e03 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e03: OK" TIMEOUT 300)
+# MG-818 (R6-228): E64 null control and graded perturbations (scripts/experiments/e64/analysis.py) on a simulated studio
+# CLI (two songs, planted null movers, writer and crash faults) and a bounded dry run of the real E64 entry on a planted
+# root (two songs, one perturbation cell each); offline only, never of record.
+add_test(NAME research.r6_e64 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e64/test_e64.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e64 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e64: OK" TIMEOUT 300)
 # MG-770/771/773/780 (R6-020/021/026/050): E04 detector calibration, E05 validator error rates, E08 kill and recover and
 # E09 seed variance (scripts/experiments/eNN/analysis.py) on simulated studio CLIs and bounded dry runs of the real
 # entries on planted roots with the slot binaries; offline only, never of record (pre-built before MG-769).
@@ -159,6 +171,20 @@ foreach(_mg_r6e IN ITEMS e04 e05 e08 e09)
     set_tests_properties(research.r6_${_mg_r6e} PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_${_mg_r6e}: OK"
                          TIMEOUT 600)
 endforeach()
+
+# MG-775 (R6-031): E06 edit contracts (scripts/experiments/e06/analysis.py) on a simulated studio CLI and MCP host (planted
+# refusals, a lost change, a disjoint refusal, a crash, a missing command, a tampered case set) and a dry run of the real
+# entry bounded to four pairs on main-01 and main-02 with the slot binaries (midigenesis_ws, midigenesis_ws_mcp);
+# offline only, never of record (pre-built before MG-769).
+add_test(NAME research.r6_e06 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e06/test_e06.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e06 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e06: OK" TIMEOUT 900)
+# MG-781 (R6-051): E10 composite exploitation probe (scripts/experiments/e10/analysis.py) on a simulated legacy campaign
+# and studio adherence (planted arms), then a bounded dry run of the real E10 entry (main-01, main-07) on a planted root
+# with the slot binaries; offline only, never of record.
+add_test(NAME research.r6_e10 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e10/test_e10.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e10 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e10: OK" TIMEOUT 900)
 
 # MG-754 (R6-244): generated studio CLI reference of the evidence pack
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")
@@ -262,6 +288,58 @@ set_tests_properties(research.r6_e63 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e51 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e51/test_e51.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600)
+
+# MG-815 (R6-223): E59 trivial-generator controls (scripts/experiments/e59/analysis.py) on a simulated studio CLI
+# (planted support, null, contrary, missing composite, crash, recorded plans per provider) and a bounded dry run of the
+# real E59 entry (two songs, one seed) with the slot binaries. Offline only, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e59 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e59/test_e59.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e59 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e59: OK" TIMEOUT 300)
+
+# MG-805 (R6-174): E49 MGL grammar-fuzz census (scripts/experiments/e49/analysis.py) on a simulated studio CLI (planted
+# findings per class, short replies, excluded calls, failed round-trip properties) and a dry run of the real E49 entry
+# bounded to 40 cases per arm and two seed songs with the slot binaries. Offline only, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e49 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e49/test_e49.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e49 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e49: OK" TIMEOUT 600)
+
+# MG-806 (R6-175): E50 diagnostic information and fix effectiveness (scripts/experiments/e50/analysis.py) on a simulated
+# studio CLI (planted repair outcomes per arm, dropped items, excluded calls, the method-gate fallback) and a dry run of
+# the real E50 entry bounded to three codes and two songs with the slot binaries. Offline, mock provider only, never of
+# record (pre-build: MG-769).
+add_test(NAME research.r6_e50 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e50/test_e50.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e50 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50: OK" TIMEOUT 600)
+
+# MG-797 (R6-120): E36 tool-safety enforcement census (scripts/experiments/e36/analysis.py) on a simulated studio CLI
+# (planted audit, propose-only and limits reports per seed: each violation type, false trips, unprobed roles, excluded
+# calls, non-mock reports) and a dry run of the real E36 entry with the slot binaries. Offline, scripted mocks only,
+# never of record (pre-build: MG-769).
+add_test(NAME research.r6_e36 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e36/test_e36.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e36 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e36: OK" TIMEOUT 600)
+
+# MG-798 (R6-143): E41 metamorphic census (scripts/experiments/e41/analysis.py) on a simulated studio CLI (planted
+# metric-census runs, canary, skipped metrics, unchecked pairs, MG-715 verdict tables with a recorded fail) and a dry run
+# of the real E41 entry bounded to three cases per pair with the slot binaries. Offline, never of record (pre-build:
+# MG-769).
+add_test(NAME research.r6_e41 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e41/test_e41.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e41 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e41: OK" TIMEOUT 600)
+
+# MG-801 (R6-149): E44 effective number of metrics (scripts/experiments/e44/analysis.py) on a simulated studio CLI
+# (planted independent, copied, unknown and constant columns; a broken duplicated-metric control; a synthetic recorded
+# corpus), the fast bootstrap ratio checked equal to the MG-718 toolkit, and a dry run of the real E44 entry bounded to
+# three songs, two seeds and a few resamples with the slot binaries. Offline, never of record (pre-build: MG-769).
+add_test(NAME research.r6_e44 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e44/test_e44.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e44 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e44: OK" TIMEOUT 600)
+
+# MG-785 (R6-055): E17 seam baseline (scripts/experiments/e17/analysis.py) on a simulated studio CLI only: planted
+# envelopes and SMF bytes for every pre-run ruling; no product binary runs (no seam or analyze call on MG-760/MG-766
+# output before seam deviation 3); the run of record waits for MG-769, MG-890 and MG-891.
+add_test(NAME research.r6_e17 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e17/test_e17.py")
+set_tests_properties(research.r6_e17 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e17: OK" TIMEOUT 600)
 
 # MG-809 (R6-180): E52 key-estimation accuracy, agreement and chord-map circularity (scripts/experiments/e52/analysis.py)
 # on a simulated studio CLI over the development split (planted low accuracy, chord-following, refused profile, missing

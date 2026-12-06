@@ -608,37 +608,37 @@
   },
   "seam.cadence_at_boundary": {
    "confidence": 0.0,
-   "explanation": "unknown: no_defined_boundary; per boundary: bar 5: unknown_chord; cadence scope diagnostic_unquantised",
+   "explanation": "unknown: no_defined_boundary; per boundary: bar 5: unknown_chord; cadence scope diagnostic_polyphonic",
    "unknown": true,
    "value": 0.0
   },
   "seam.closing_long_note": {
    "confidence": 0.25,
-   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0; cadence scope diagnostic_unquantised",
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0; cadence scope diagnostic_polyphonic",
    "unknown": false,
    "value": 0.0
   },
   "seam.closing_tonic": {
    "confidence": 0.25,
-   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0; cadence scope diagnostic_unquantised",
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0; cadence scope diagnostic_polyphonic",
    "unknown": false,
    "value": 0.0
   },
   "seam.density_step": {
    "confidence": 0.25,
-   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0.0882353; cadence scope diagnostic_unquantised",
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0.0882353; cadence scope diagnostic_polyphonic",
    "unknown": false,
    "value": 0.08823529411764706
   },
   "seam.harmonic_continuity": {
    "confidence": 0.25,
-   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0.428571; cadence scope diagnostic_unquantised",
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0.428571; cadence scope diagnostic_polyphonic",
    "unknown": false,
    "value": 0.42857142857142855
   },
   "seam.pitch_jump": {
    "confidence": 0.25,
-   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 2; cadence scope diagnostic_unquantised",
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 2; cadence scope diagnostic_polyphonic",
    "unknown": false,
    "value": 0.16666666666666666
   },
@@ -822,10 +822,10 @@
     }
    }
   ],
-  "cadence_scope": "diagnostic_unquantised",
+  "cadence_quantisation_guard": "v2_onset_pre1",
+  "cadence_scope": "diagnostic_polyphonic",
   "cadence_scope_flags": [
    "diagnostic_polyphonic",
-   "diagnostic_unquantised",
    "monophonic_tracks"
   ],
   "cadence_theory": "v1",

@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-06
 
-**Status**: Blocked at plan (primary source not verifiable offline; see plan.md "Blocker")
+**Status**: Blocked at plan (primary source not verifiable offline; see plan.md "Blocker"). Deferred past Round 6
+(owner decision via the PM, 2026-12-06: "Defer past Round 6"; Albrecht and Shanahan 2013 is closed access; amendment
+followups1206b). To unblock: see plan.md "To unblock".
 
 **Input**: User description: "MG-876. Key-estimate `as` profile with verified values (MG-736 B1 follow-up)."
 

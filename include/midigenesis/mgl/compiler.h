@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -35,6 +36,9 @@ struct CompileOptions {
     // MG-636: when an engine fails in one section, write that section with the role's fallback engine (announced as the
     // warning mgl.compile.engine_fallback) instead of failing the compile; false restores mgl.compile.engine_failed.
     bool engineFallback = true;
+    // MG-760 (R6-200): BoundaryAware closes each pitched lead ENGINE cell on a closing tone held to the cell end;
+    // Default (and no option) leaves every output byte-identical to the output before MG-760.
+    gen::EngineMode engineMode = gen::EngineMode::Default;
 };
 
 enum class SourceKind { Track, Section, Chord, Notes };

@@ -177,23 +177,8 @@ set_tests_properties(cli.campaign_interrupted PROPERTIES FIXTURES_REQUIRED cli_c
 set_tests_properties(cli.campaign_resume PROPERTIES FIXTURES_REQUIRED cli_campaign_partial
     PASS_REGULAR_EXPRESSION "campaign status=complete stop=complete completed=4/4 ran=2 resumed")
 
-# MG-662 (R6-061): the studio command family through the executables (midigenesis_ws on a temporary project and
-# midigenesis_studio_core on the same input), and the workspace tools starting without the Qt bin folder on PATH.
-if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)
-    set(_mg_r6_cli_args --ws $<TARGET_FILE:midigenesis_ws> --core $<TARGET_FILE:midigenesis_studio_core>
-        --song "${MG_FIXTURE_DIR}/mgl/valid/reference_plan.json"
-        --schema "${PROJECT_SOURCE_DIR}/docs/cli/schema/studio-envelope.schema.json")
-    set(_mg_r6_cli_script "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/core/studio_cli_check.py")
-    add_test(NAME cli.r6_studio_core COMMAND ${Python3_EXECUTABLE} -I "${_mg_r6_cli_script}" core ${_mg_r6_cli_args}
-             --work "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_cli")
-    add_test(NAME cli.r6_studio_deterministic COMMAND ${Python3_EXECUTABLE} -I "${_mg_r6_cli_script}" deterministic ${_mg_r6_cli_args}
-             --work "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_cli" --transcript "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_deterministic.txt")
-    add_test(NAME cli.r6_studio_core_host_parity COMMAND ${Python3_EXECUTABLE} -I "${_mg_r6_cli_script}" parity ${_mg_r6_cli_args}
-             --work "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_cli")
-    set_tests_properties(cli.r6_studio_core cli.r6_studio_deterministic cli.r6_studio_core_host_parity PROPERTIES
-        PASS_REGULAR_EXPRESSION "studio_cli_check: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-endif()
+# MG-662 (R6-061) cli.r6_studio_core, cli.r6_studio_deterministic, cli.r6_studio_core_host_parity: mg_repo_check
+# studio-cli, tests/repo_check/batches/mg-866-runs.cmake (MG-866).
 # MG-883 (followups1206): repeated pinned (--seed and --clock) studio runs on one project and a pinned resumed song flow
 # succeed with unique identifiers; first runs unchanged (cmake -P on midigenesis_ws).
 if(TARGET midigenesis_ws)
@@ -240,6 +225,26 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/operator/wrapper/wrapper_smoke.cmake")
     set_tests_properties(cli.r6_operator_wrapper_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_smoke: OK"
         TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-760 (R6-200): `--engine-mode default|boundary-aware` on `mgl compile` and `studio reproduce` (cmake -P; exit code).
+if(TARGET midigenesis AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_engine_mode_flag
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DSONG=${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/songs/two_sections.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_engine_mode_flag"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/engine_mode_flag.cmake")
+    set_tests_properties(cli.r6_engine_mode_flag PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-766 (R6-201): the same `--engine-mode boundary-aware` selects the transition step (compile and reproduce; cmake -P).
+if(TARGET midigenesis AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_engine_mode_transition
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DSONG=${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/songs/pickup_lead.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_engine_mode_transition"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/engine_mode_transition.cmake")
+    set_tests_properties(cli.r6_engine_mode_transition PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-667 (R6-005): `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
 # `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).
