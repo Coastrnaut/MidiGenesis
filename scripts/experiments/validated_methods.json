@@ -1,0 +1,159 @@
+{
+  "generated_by": "python -I scripts/experiments/stats.py validate (never edited by hand)",
+  "methods": {
+    "bh_fdr": {
+      "cases": 4,
+      "failures": [],
+      "function": "bh",
+      "reference": "tests/r6/stats/reference/bh_fdr.json",
+      "status": "validated"
+    },
+    "cluster_bootstrap_ci": {
+      "cases": 1,
+      "coverage_record": "tests/r6/stats/cluster_bootstrap_coverage.json",
+      "failures": [],
+      "function": "cluster_bootstrap_ci",
+      "min_clusters": 12,
+      "reference": "tests/r6/stats/reference/cluster_bootstrap_ci.json",
+      "status": "validated"
+    },
+    "cluster_mean_t": {
+      "cases": 3,
+      "failures": [],
+      "function": "cluster_mean_t",
+      "reference": "tests/r6/stats/reference/cluster_mean_t.json",
+      "status": "validated"
+    },
+    "cohen_kappa": {
+      "cases": 3,
+      "failures": [],
+      "function": "cohen_kappa",
+      "reference": "tests/r6/stats/reference/cohen_kappa.json",
+      "status": "validated"
+    },
+    "exact_binomial": {
+      "cases": 5,
+      "failures": [],
+      "function": "binomial_exact",
+      "reference": "tests/r6/stats/reference/exact_binomial.json",
+      "status": "validated"
+    },
+    "exact_mcnemar": {
+      "cases": 8,
+      "failures": [],
+      "function": "mcnemar_exact",
+      "reference": "tests/r6/stats/reference/exact_mcnemar.json",
+      "status": "validated"
+    },
+    "fisher_exact": {
+      "cases": 5,
+      "failures": [],
+      "function": "fisher_exact",
+      "reference": "tests/r6/stats/reference/fisher_exact.json",
+      "status": "validated"
+    },
+    "hodges_lehmann": {
+      "cases": 3,
+      "failures": [],
+      "function": "hodges_lehmann",
+      "reference": "tests/r6/stats/reference/hodges_lehmann.json",
+      "status": "validated"
+    },
+    "holm": {
+      "cases": 2,
+      "failures": [],
+      "function": "holm",
+      "reference": "tests/r6/stats/reference/holm.json",
+      "status": "validated"
+    },
+    "icc_oneway": {
+      "cases": 3,
+      "failures": [],
+      "function": "icc1",
+      "reference": "tests/r6/stats/reference/icc_oneway.json",
+      "status": "validated"
+    },
+    "kendall_tau_b": {
+      "cases": 2,
+      "failures": [],
+      "function": "kendall_tau_b",
+      "reference": "tests/r6/stats/reference/kendall_tau_b.json",
+      "status": "validated"
+    },
+    "mann_whitney_auc": {
+      "cases": 2,
+      "failures": [],
+      "function": "auc_mann_whitney",
+      "reference": "tests/r6/stats/reference/mann_whitney_auc.json",
+      "status": "validated"
+    },
+    "percentile_bootstrap_ci": {
+      "cases": 1,
+      "failures": [],
+      "function": "percentile_bootstrap_ci",
+      "reference": "tests/r6/stats/reference/percentile_bootstrap_ci.json",
+      "status": "validated"
+    },
+    "permutation_test": {
+      "cases": 2,
+      "failures": [],
+      "function": "permutation_test",
+      "reference": "tests/r6/stats/reference/permutation_test.json",
+      "status": "validated"
+    },
+    "rule_of_three": {
+      "cases": 4,
+      "failures": [],
+      "function": "rule_of_three",
+      "reference": "tests/r6/stats/reference/rule_of_three.json",
+      "status": "validated"
+    },
+    "sign_test": {
+      "cases": 4,
+      "failures": [],
+      "function": "sign_test",
+      "reference": "tests/r6/stats/reference/sign_test.json",
+      "status": "validated"
+    },
+    "spearman": {
+      "cases": 2,
+      "failures": [],
+      "function": "spearman",
+      "reference": "tests/r6/stats/reference/spearman.json",
+      "status": "validated"
+    },
+    "tost": {
+      "cases": 2,
+      "failures": [],
+      "function": "tost_paired",
+      "reference": "tests/r6/stats/reference/tost.json",
+      "status": "validated"
+    },
+    "wilcoxon_signed_rank_exact": {
+      "cases": 4,
+      "failures": [],
+      "function": "wilcoxon_signed_rank",
+      "reference": "tests/r6/stats/reference/wilcoxon_signed_rank_exact.json",
+      "status": "validated"
+    },
+    "wilson_ci": {
+      "cases": 5,
+      "failures": [],
+      "function": "wilson",
+      "reference": "tests/r6/stats/reference/wilson_ci.json",
+      "status": "validated"
+    }
+  },
+  "notes": {
+    "not_validated": [
+      "bca_ci",
+      "newcombe intervals (risk_difference, paired_risk_difference)",
+      "tost_proportions",
+      "tost_paired_proportions",
+      "tost_correlation (Fisher z)",
+      "participation ratio"
+    ],
+    "wilson_ci_clustered": "case-level Wilson on the D4 shape (80 cases in 8 clusters, ICC 0.3): coverage 0.725, miscalibrated; use a cluster method for clustered units"
+  },
+  "schema": "mg.stats.validated_methods/1"
+}

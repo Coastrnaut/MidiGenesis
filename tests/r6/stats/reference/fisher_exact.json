@@ -1,0 +1,89 @@
+{
+ "cases": [
+  {
+   "args": {
+    "table": [
+     3,
+     1,
+     1,
+     3
+    ]
+   },
+   "expect": {
+    "p_greater": 0.24285714285714285,
+    "p_two_sided": 0.4857142857142857
+   },
+   "name": "fisher_tea_tasting",
+   "source": "Fisher RA (1935) The Design of Experiments, section 2 (lady tasting tea, 8 cups): P(3 or 4 right) = 17/70; two-sided 34/70"
+  },
+  {
+   "args": {
+    "table": [
+     8,
+     2,
+     1,
+     5
+    ]
+   },
+   "expect": {
+    "p_greater": 0.024475524475524476,
+    "p_less": 0.9991258741258742,
+    "p_two_sided": 0.03496503496503497
+   },
+   "name": "table_8_2_1_5"
+  },
+  {
+   "args": {
+    "table": [
+     0,
+     5,
+     6,
+     1
+    ]
+   },
+   "expect": {
+    "p_greater": 1.0,
+    "p_less": 0.007575757575757576,
+    "p_two_sided": 0.015151515151515152
+   },
+   "name": "table_0_5_6_1"
+  },
+  {
+   "args": {
+    "table": [
+     2,
+     7,
+     8,
+     2
+    ]
+   },
+   "expect": {
+    "p_greater": 0.9990149169715733,
+    "p_less": 0.018521725952066508,
+    "p_two_sided": 0.023014137565221155
+   },
+   "name": "table_2_7_8_2"
+  },
+  {
+   "args": {
+    "table": [
+     4,
+     0,
+     0,
+     4
+    ]
+   },
+   "expect": {
+    "p_greater": 0.014285714285714285,
+    "p_less": 1.0,
+    "p_two_sided": 0.02857142857142857
+   },
+   "name": "table_4_0_0_4"
+  }
+ ],
+ "function": "fisher_exact",
+ "id": "fisher_exact",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}
