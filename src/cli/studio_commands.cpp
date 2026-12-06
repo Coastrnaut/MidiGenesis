@@ -204,6 +204,7 @@ void addBuiltinCommands(Registry& r) {
     addAnalyzeSeedsCommand(r);  // MG-667
     addAuditCommands(r);
     addProviderCommands(r);  // MG-685
+    addAdherenceCommand(r);  // MG-668
 }
 
 }  // namespace mg::studio

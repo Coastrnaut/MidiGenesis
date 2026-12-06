@@ -1,0 +1,6 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-005: invalid state done
+ERROR MG-006: pass with predecessor MG-005 not passed (skipped dependency) and no divergence note
+2 violation(s)

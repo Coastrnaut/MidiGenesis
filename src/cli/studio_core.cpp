@@ -479,6 +479,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("overwrite")) params["overwrite"] = true;
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"plan", "brief"})  // MG-668: adherence
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
         }
@@ -524,9 +526,13 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         // ---- open the song ----
         const bool hasProject = p.has("project");
+        // MG-668: --score FILE is the song, exactly like --input FILE; never together with --project or --input.
+        if (p.has("score") && (hasProject || p.has("input")))
+            return fail("studio.usage.song", "give the song once: --score FILE, --input FILE or --project DIR");
         // MG-667: --spec FILE (a generator spec) also opens the song when neither --project nor --input is given.
-        const bool specAsInput = !hasProject && !p.has("input") && p.has("spec");
-        const bool hasInput = p.has("input") || specAsInput;
+        const bool scoreAsInput = !hasProject && !p.has("input") && p.has("score");
+        const bool specAsInput = !hasProject && !p.has("input") && !scoreAsInput && p.has("spec");
+        const bool hasInput = p.has("input") || specAsInput || scoreAsInput;
         if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
         const bool songless = !hasProject && !hasInput && row->songOptional;  // MG-677
         if (!hasProject && !hasInput && !songless) return fail("studio.usage.song", "give --project DIR or --input FILE");
@@ -555,7 +561,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());
         } else {
-            const std::string input = specAsInput ? p.get("spec") : p.get("input");
+            const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : p.get("input");
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
             auto read = readLegacy(input, *fmt, seed.value_or(1));

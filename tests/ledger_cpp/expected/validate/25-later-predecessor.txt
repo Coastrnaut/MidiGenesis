@@ -1,0 +1,6 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-144: predecessor MG-145 is not earlier in the plan
+ERROR MG-144: predecessors ['MG-145'] differ from plan ['MG-143']
+2 violation(s)

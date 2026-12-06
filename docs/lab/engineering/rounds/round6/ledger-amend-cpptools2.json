@@ -1,0 +1,45 @@
+{
+  "format": "midigenesis.round6.ledger_amendment_provenance",
+  "amendment": "cpptools2",
+  "date": "2026-12-05",
+  "provenance": "owner request 2026-12-05 (\"do MG-869b now\"), the split of MG-869 under cycle-time rule 7 (MG-869b becomes MG-870); engineering-only, no research id",
+  "base_count": 869,
+  "new_count": 1,
+  "cumulative_count": 870,
+  "plan": "docs/lab/engineering/autocreator.md",
+  "owner_plan": "docs/lab/round6/round6-plan.md",
+  "id_map": "docs/lab/engineering/rounds/round6/id-map.json",
+  "warning": "Applied once by the lead with `python scripts/ledger.py amend-round6`; never re-append. The Round 6 extend manifest ledger-append.json stays the record of MG-644..MG-827.",
+  "features": [
+    {
+      "id": "MG-870",
+      "name": "Retire ledger.py, feature_evidence.py and their Python harnesses",
+      "phase": "Round 6 portable C++ tooling, part 2 (ledger-family scripts retired)",
+      "predecessors": [
+        "MG-869",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-870-retire-ledger-py-and-feature-evidence-py",
+      "spec_path": "specs/870-mg-870-retire-ledger-py-and-feature-evidence-py",
+      "scope": "MG-869b part A (split of MG-869, owner request 2026-12-05; lead split 2026-12-05 under cycle-time rule 7: part B, the retirement of round6_bootstrap.py, speckit_feature.py, premerge_check.py and baseline_check.py with the final guard state, follows as MG-873). Delete scripts/ledger.py and scripts/feature_evidence.py, whose C++ successors exist in mg_ledger (record, set, validate, wording, lint, extend, amend-round6, evidence, owner-review), together with the Python harnesses that run them: tests/ledger_cpp/fixed_now.py, tests/ledger_cpp/writer_form.py and tests/scripts/test_ledger.py, test_ledger_wording.py, test_ledger_extend.py, test_ledger_extend_round5.py, test_ledger_extend_round6.py, test_round2_audit.py and test_round6_amend_sequence.py. The ledger.py commands still used move into mg_ledger (current, real, summary); init and amend-round4 are retired (both only refuse on the current ledger). The differential tests that compared ledger.py with mg_ledger (validate, record, set, lint, the harness negatives, the round trip and the generated pages) become fixed expected-output tests: a C++-only cmake -P harness runs mg_ledger on cases built from the ledger of a pinned main commit and compares exit code, normalized stdout and the change of the written files with fixtures recorded after a green differential run on the same commit (parity summary in the spec folder; local evidence under .autonomy/evidence/MG-870/). The seven CTest names of the deleted harnesses stay and run mg_ledger cases. Every caller of the two scripts moves to mg_ledger: CTest registrations, the ledger.py side of the round bootstrap and process drivers, cmake/gate.cmake (ledger step and record hint) and the command hints mg_ledger and mg_repo_check print (text written into ledger records and provenance manifests stays unchanged: the historical manifests are checked byte for byte). governance.r6_no_python_tooling drops these files from its pending list and adds ledger.py and feature_evidence.py to its deleted-script docs rule; scripts/README.md is updated. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "the two scripts and the nine Python harnesses are deleted and no CTest, CMake file or guarded doc runs or names them; `ctest --preset windows-msvc-release -N` lists the test names of the base commit plus the new governance.r6_mg_ledger_commands, none removed (the list diff is recorded); `mg_ledger record ID MANIFEST --tests REGEX --replace`, `set`, `validate`, `evidence`, `owner-review --write`, `current`, `real` and `summary` work on the repository ledger; every converted case has a fixture and the parity summary names the differential run it was fixed to; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_no_python_tooling|governance\\.r6_no_python_tooling_selftest|governance\\.ledger_validator|governance\\.ledger_wording|governance\\.round2_audit|governance\\.r6_ledger_cpp_.*|governance\\.r6_mg_ledger_commands)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment cpptools2: owner request 2026-12-05 (\"do MG-869b now\"), the split of MG-869 under cycle-time rule 7 (MG-869b becomes MG-870); engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    }
+  ]
+}

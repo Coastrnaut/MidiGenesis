@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-002: check 'preflight' exit_code 1
+1 violation(s)

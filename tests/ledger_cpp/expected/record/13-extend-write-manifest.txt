@@ -1,0 +1,5 @@
+exit 0
+ledger unchanged
+file ledger-append.json: sha256 cf61fef115b4d0de60f3dd38f764ded5ed2a989d792fb7ad3be789dace0e4868
+--- stdout
+wrote @SIDE@\ledger-append.json (184 records)
