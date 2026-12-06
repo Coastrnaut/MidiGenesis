@@ -37,7 +37,7 @@ An experiment runner asks for the studio's critique of the head of main or of a 
 1. **Given** a song, **When** `studio critique run --project DIR --json` runs, **Then** it exits 0 and `result` holds `critic: independent`, the revision, `basis: "diagnostic, not quality"`, `thresholds` (flag threshold, max findings, metrics) and the `report` with findings, unknowns and metrics.
 2. **Given** the same revision, **When** the command runs twice, **Then** the two `report` values are byte-identical and equal the studio's critique of that revision.
 3. **Given** `--revision <id>` of an older revision, **When** it runs, **Then** the report is the critique of that revision, not of the head.
-4. **Given** a malformed or unknown revision, **When** it runs, **Then** it exits with the workspace's documented code (`ws.service.revision`, exit 2, or a not-found code) and records nothing.
+4. **Given** a malformed or unknown revision, **When** it runs, **Then** it exits 2 (`ws.service.revision`, the revision named) and records nothing.
 
 ---
 
