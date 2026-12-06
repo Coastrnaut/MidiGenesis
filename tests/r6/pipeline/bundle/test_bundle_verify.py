@@ -74,6 +74,29 @@ def main():
             verify(tmp / "nomanifest.zip", 5)
             if p.run("verify").returncode != 2:
                 f.append("verify without a bundle is not a usage error")
+            # spec edge cases: empty folder and a file path are io errors; odd files are kept, never dropped
+            (tmp / "empty").mkdir()
+            for bad in (tmp / "empty", tmp / "text.zip"):
+                if p.run("bundle", str(bad)).returncode != 3:
+                    f.append(f"bundle {bad.name}: not exit 3")
+            odd = tmp / "odd"
+            odd.mkdir()
+            raw = b"\xff\xfe\x00latin\xe9\r\n"
+            (odd / "blob.txt").write_bytes(raw)
+            (odd / "broken.json").write_bytes(b"{not json\r\n")
+            (odd / "näme.md").write_bytes(b"x\n")
+            b = p.run("bundle", str(odd))
+            if b.returncode != 0:
+                f.append(f"bundle odd: exit {b.returncode}: {b.stderr}")
+            else:
+                with zipfile.ZipFile(odd / "bundle.zip") as zz:
+                    if zz.read("content/blob.txt") != raw:
+                        f.append("non-UTF-8 file not stored byte-for-byte")
+                    if zz.read("content/broken.json") != b"{not json\n":
+                        f.append("unparsable JSON not kept as canonical text")
+                    info = zz.getinfo("content/näme.md")
+                    if not info.flag_bits & 0x800:
+                        f.append("non-ASCII name stored without the UTF-8 flag")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return PP.report(NAME, f, "verified, changed/removed/added entry and edited root named, exit 3/3/5/2")

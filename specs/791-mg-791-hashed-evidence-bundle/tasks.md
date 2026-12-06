@@ -47,3 +47,7 @@ T013 beside T012; the three test files are independent.
 ## MVP
 
 User Story 1 (deterministic bundle); verify and the volatile scan follow.
+
+## Phase 7: Convergence
+
+- [x] T015 Cover the spec edge cases in tests/r6/pipeline/bundle/test_bundle_verify.py: empty run folder and a file path exit 3; a non-UTF-8 file is stored byte-for-byte; an unparsable .json file is kept as canonical text; a non-ASCII file name is stored with the UTF-8 flag 0x800, per spec Edge Cases (missing)
