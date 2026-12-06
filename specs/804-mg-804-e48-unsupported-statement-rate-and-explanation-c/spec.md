@@ -15,6 +15,27 @@ construction labels of statements written by a separate frozen generator, what s
 statements is unsupported or contradicted by the facts they cite (described with its n), and do critic findings flip
 when their local facts do not change?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-164 Spec Kit prompt (Q1-Q5); nothing asked.
+
+- Q: Is stage 2 gated on checker validity? -> A: Yes; the stored-critique rate (and every stage 2 arm) is described
+  only if the checker passes its validation on the R6-211 set (FR-004, US2-2).
+- Q: Are stored critiques the primary? -> A: No: the stored set is a few MG-642 findings (n = 6 items from 2 texts),
+  so that arm is descriptive with its n; the primary is the checker validation on independently generated statements
+  (FR-002).
+- Q: What is the unit of analysis? -> A: The statement, clustered by critique item. E48 registers counts and
+  proportions with no interval (a census for stage 1, descriptive with n for stage 2), so no bootstrap is drawn; the
+  result lists per-item counts so the clustering stays visible (lead decision: the registered analysis wins over the
+  prompt's bootstrap wording; recorded as a wording note for research).
+- Q: How are not-checkable statements handled? -> A: Reported as their own share; excluded from the denominator of the
+  primary rate (FR-002).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; LLM evidence only from recorded data (the R6-220 corpus loader) labelled with model and date;
+  the mock arm is a pipeline check (SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Checker validation on independently generated statements (Priority: P1)
@@ -118,6 +139,7 @@ deviations.md). This task stays open in this pre-build.
 ### Key Entities
 
 - **Statement verdict**: statement id, construction label, checker labels of its parts, flagged, not checkable.
+- **Item tally**: critique item (stored item, mock song text), statements, flagged, not checkable (the cluster unit).
 - **Arm rate**: arm (stored, mock faithful, mock planted, critic), n statements, contradicted, unsupported,
   not checkable, rate.
 - **Song consistency**: song, pairs, unchanged slices, flips, repeat identical.
