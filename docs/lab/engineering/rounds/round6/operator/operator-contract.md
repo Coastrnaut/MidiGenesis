@@ -91,7 +91,7 @@ record.
 | op.py verb | report | exists | op-cli.md |
 | studio command | info | exists | R6-062 catalog |
 | studio command | provider select | exists | R6-062 catalog |
-| studio command | replay | planned: MG-697 | R6-062 catalog |
+| studio command | replay | exists | R6-062 catalog |
 | skill | r6-new-experiment | planned: MG-752 | .claude/skills/ |
 | skill | r6-plan-experiment | planned: MG-810 | .claude/skills/ |
 | skill | r6-run-experiment | planned: MG-810 | .claude/skills/ |

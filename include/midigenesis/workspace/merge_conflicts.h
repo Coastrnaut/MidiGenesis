@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/selective_merge.h"
 
@@ -47,5 +48,29 @@ struct ConflictResolution {
 // (a note placed on a track that is not in the result), ws.envelope.*. A choice that would change locked material is
 // reported again as a lock conflict in the returned staged merge (commit stays refused).
 Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vector<ConflictResolution>& resolutions);
+
+// MG-745 (R6-030) semantic merge check. Contract: specs/745-mg-745-semantic-merge-check/contracts/semantic-merge.md.
+// Musical clashes the merged candidate (staged.proposed) has and the target version (staged.current) does not have:
+// register_collision, parallel_fifths, parallel_octaves (the MG-742 metric reading, theory::checkVoiceLeadingMetric,
+// rules metric.voice.crossing / parallel_fifths / parallel_octaves_unisons) and chord_fit_drop (a pitched,
+// non-percussion part present in both by name whose chord-tone duration share falls by more than 0.10). Advisory: a
+// merge with findings is stored only with the explicit acceptSemantic approval (commitMerge, ws.merge.semantic).
+inline constexpr double kChordFitDropThreshold = 0.10;
+
+struct SemanticFinding {
+    std::string kind;   // register_collision | parallel_fifths | parallel_octaves | chord_fit_drop
+    std::string rule;   // metric.voice.* rule id, or analysis.chord_fit
+    std::string key;    // semantic:<kind>:<tick>:<id>+<id> (stable track ids ascending)
+    Tick tick = 0;
+    int bar = 1;        // 1-based
+    double beat = 1.0;
+    std::vector<StableId> tracks;         // ascending
+    std::vector<std::string> trackNames;  // same order
+    Json evidence = Json::object();
+};
+
+// Findings of the merged candidate absent from the target, sorted by tick, kind, key. Pure; never fails.
+std::vector<SemanticFinding> semanticFindings(const StagedMerge& staged);
+Json semanticFindingJson(const SemanticFinding& f);
 
 }  // namespace mg::ws

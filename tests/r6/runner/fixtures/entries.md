@@ -33,7 +33,7 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E90 if supported.
-- **Back to the paper if null**: Planted consequence of E90 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E90 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E90 if contrary.
 
 ## E91
@@ -54,7 +54,7 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E91 if supported.
-- **Back to the paper if null**: Planted consequence of E91 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E91 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E91 if contrary.
 
 ## E92
@@ -75,7 +75,7 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E92 if supported.
-- **Back to the paper if null**: Planted consequence of E92 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E92 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E92 if contrary.
 
 ## E93
@@ -96,7 +96,7 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E93 if supported.
-- **Back to the paper if null**: Planted consequence of E93 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E93 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E93 if contrary.
 
 ## E94
@@ -117,7 +117,7 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E94 if supported.
-- **Back to the paper if null**: Planted consequence of E94 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E94 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E94 if contrary.
 
 ## E95
@@ -138,7 +138,7 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E95 if supported.
-- **Back to the paper if null**: Planted consequence of E95 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E95 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E95 if contrary.
 
 ## E96
@@ -159,7 +159,7 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E96 if supported.
-- **Back to the paper if null**: Planted consequence of E96 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E96 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E96 if contrary.
 
 ## E97
@@ -180,5 +180,5 @@ Synthetic entries only; tests/r6/runner/plant.py fills the Index hashes when it 
 - **Exclusion rules**: Only pre-declared technical failures are excluded.
 - **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest.
 - **Back to the paper if supported**: Planted consequence of E97 if supported.
-- **Back to the paper if null**: Planted consequence of E97 if no effect at the stated MDE.
+- **Back to the paper if null**: Planted consequence of E97 if no effect at the stated MDE (equivalence margin 0.2).
 - **Back to the paper if contrary**: Planted consequence of E97 if contrary.

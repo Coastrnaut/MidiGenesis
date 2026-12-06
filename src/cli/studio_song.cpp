@@ -1,0 +1,765 @@
+// MG-696 (R6-064): `studio song create` and `studio song status` (studio family mg.studio.cli/1). The studio's AI song
+// flow (brief, plan, review, generate, approve; mg::composer::AiFlowStep) headless, through the same Qt-free calls the
+// studio page makes (src/gui/ai_song_flow.cpp): composer::saveForDispatch, composer::planDraftFromBrief,
+// orch::SongSessionPlanner::begin/receive/planOffline/adoptAndStart, composer::generationPlanText, and the studio's
+// single compile path ws::compilePlan. Every write goes to the flow's draft branch `song-<brief sha12>`; main is never
+// changed (promotion stays `studio branch promote`). Provider calls go only through MG-685 (resolveProvider,
+// dispatchProvider: consent 8, budget 9, one call, failure 10; mock and replay only). Offline is the default; the
+// offline plan after a provider failure is made only with --fallback offline and is announced in the result.
+// Contract: specs/696-mg-696-headless-ai-song-flow-command/contracts/studio-song.md. Qt-free, network-free.
+//
+// Lead decision (reversible, recorded in plan.md Design 5/6): generate adopts the plan (durable Guided session, as the
+// studio page) and commits the compiled generation plan with --seed on the draft branch; the role-proposal stage of the
+// studio page stays a studio feature. Approve (--approve) records the person's decision in the flow record of the draft.
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "studio_core.h"
+#include "studio_provider.h"
+
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/composer/ai_song_flow.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/orchestration/lead_composer.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/plan_bridge.h"
+
+namespace mg::studio {
+
+namespace {
+
+using R = Result<Json>;
+
+constexpr std::size_t kMaxBriefFileBytes = 64 * 1024;
+constexpr const char* kFlowKey = "studio.song";  // the flow record in the draft branch's checkpoint drafts
+constexpr const char* kFlowSchema = "mg.studio.song/1";
+constexpr const char* kSidecarSchema = "midigenesis.r6.brief_targets.v1";
+constexpr const char* kOfflineDefault = "offline by default: no provider was selected (--provider)";
+constexpr const char* kDefaultGenre = "synthwave";  // the lead composer's default profile
+
+const std::vector<std::string>& stepNames() {
+    static const std::vector<std::string> s = {"brief", "plan", "review", "generate", "approve"};
+    return s;
+}
+int stepIndex(const std::string& name) {
+    const auto& s = stepNames();
+    const auto it = std::find(s.begin(), s.end(), name);
+    return it == s.end() ? -1 : static_cast<int>(it - s.begin());
+}
+
+std::string lower(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+// An MGL section name for a sidecar section label ("Verse 1" -> VERSE_1), as the R6-004 songs name them.
+std::string mglSectionName(const std::string& label) {
+    std::string n;
+    for (unsigned char c : label) {
+        if (std::isalnum(c)) n += static_cast<char>(std::toupper(c));
+        else if (!n.empty() && n.back() != '_') n += '_';
+    }
+    while (!n.empty() && n.back() == '_') n.pop_back();
+    if (n.empty() || std::isdigit(static_cast<unsigned char>(n.front()))) n = "S_" + n;
+    return n;
+}
+
+// ---------------- brief file ----------------
+struct BriefInput {
+    composer::SongBrief brief;
+    std::optional<std::string> key;                     // sidecar key text, e.g. "C major"
+    std::optional<std::vector<orch::PlanSection>> sections;  // sidecar sections
+    std::string file, sha256, source;                   // file name only; source: brief_targets | brief
+    std::string requestedGenre;  // the genre the file asks for (lower case), also a sidecar hint that is no profile
+    // A sidecar genre hint that names a genre profile the planner knows (gen::genreProfiles) but the brief record does
+    // not (composer briefs take the gen::genrePresets ids): planned with it, kept out of the saved brief.
+    std::string planGenre;
+};
+
+Result<BriefInput> readBriefFile(const Json& params) {
+    using RB = Result<BriefInput>;
+    const Json& p = params["brief"];
+    if (!p.isString() || p.asString().empty()) return RB::fail("studio.usage.brief", "name the brief file: --brief BRIEF.json");
+    const std::string name = pathToUtf8(pathFromUtf8(p.asString()).filename());
+    auto t = readText(p.asString(), kMaxBriefFileBytes + 1);
+    if (!t.ok()) return RB::fail("studio.io.brief", "cannot read the brief file " + name + "; nothing was saved");
+    if (t.value().size() > kMaxBriefFileBytes) return RB::fail("studio.validation.brief", "the brief file is larger than 64 KiB; nothing was saved");
+    std::string text = t.value();
+    if (text.rfind("\xEF\xBB\xBF", 0) == 0) text.erase(0, 3);
+    auto j = Json::parse(text);
+    if (!j.ok() || !j.value().isObject()) return RB::fail("studio.parse.brief", "the brief file is not a JSON object; nothing was saved");
+    BriefInput in;
+    in.file = name;
+    in.sha256 = sha256Hex(t.value());
+    const Json& d = j.value();
+    if (d["schema"].isString() && d["schema"].asString() == composer::kBriefSchema) {
+        auto b = composer::parseBrief(text);
+        if (!b.ok()) return RB::fail("studio.parse.brief", "[" + b.error().code + "] " + b.error().message + "; nothing was saved");
+        in.brief = b.value();
+        in.source = "brief";
+    } else if (d["schema"].isString() && d["schema"].asString() == kSidecarSchema) {
+        auto targets = analysis::adherenceTargetsFromJson(d);
+        if (!targets.ok()) return RB::fail("studio.parse.brief", "[" + targets.error().code + "] " + targets.error().message + "; nothing was saved");
+        const auto& tg = targets.value();
+        in.source = "brief_targets";
+        in.brief.prompt = d["brief_id"].isString() ? "R6-004 brief " + d["brief_id"].asString() : std::string();
+        if (tg.tempo) in.brief.tempo = *tg.tempo;
+        if (tg.metre) in.brief.meter = composer::Meter{tg.metre->first, tg.metre->second};
+        if (d["key"]["value"].isString()) in.key = d["key"]["value"].asString();
+        const Json& hints = d["hints"];
+        if (hints.isObject() && hints["genre"].isString() && !hints["genre"].asString().empty()) in.brief.genre = hints["genre"].asString();
+        if (hints.isObject() && hints["mood"].isString() && !hints["mood"].asString().empty()) in.brief.mood = hints["mood"].asString();
+        if (tg.sections) {
+            std::vector<orch::PlanSection> ss;
+            int sum = 0;
+            for (const auto& s : *tg.sections) {
+                if (s.bars < 1 || s.bars > 256)
+                    return RB::fail("studio.validation.brief", "section '" + s.label + "' must have 1 to 256 bars; nothing was saved");
+                ss.push_back(orch::PlanSection{mglSectionName(s.label), s.bars});
+                sum += s.bars;
+            }
+            if (tg.lengthBars && *tg.lengthBars != sum)
+                return RB::fail("studio.validation.brief", "the sections sum to " + std::to_string(sum) + " bars but length_bars is " +
+                                                                std::to_string(*tg.lengthBars) + "; nothing was saved");
+            if (!ss.empty()) in.sections = std::move(ss);
+        }
+    } else {
+        return RB::fail("studio.parse.brief", std::string("the brief file needs schema ") + composer::kBriefSchema + " or " + kSidecarSchema +
+                                                  "; nothing was saved");
+    }
+    if (in.brief.genre) in.requestedGenre = lower(*in.brief.genre);
+    // A sidecar genre is a hint: one that names no genre profile is not refused but announced (genre block, warning).
+    if (in.source == "brief_targets" && in.brief.genre) {
+        bool refused = false;
+        for (const auto& issue : composer::briefIssues(in.brief)) refused = refused || issue.field == "genre";
+        if (refused) {
+            std::string wantId = in.requestedGenre;
+            std::replace(wantId.begin(), wantId.end(), ' ', '_');
+            for (const auto& g : gen::genreProfiles())  // the lead composer's own lookup (id or name)
+                if (g.preset.id == wantId || lower(g.preset.name) == in.requestedGenre) in.planGenre = g.preset.id;
+            in.brief.genre.reset();
+        }
+    }
+    if (auto v = composer::validateBrief(in.brief); !v.ok())
+        return RB::fail("studio.validation.brief", "[" + v.error().code + "] " + v.error().message + "; nothing was saved");
+    if (composer::briefIsEmpty(in.brief) && !in.sections)
+        return RB::fail("studio.validation.brief", "the brief is empty; nothing was saved");
+    return in;
+}
+
+orch::PlanDraft baseDraft(const BriefInput& in) {
+    orch::PlanDraft base = composer::planDraftFromBrief(in.brief);
+    if (in.key) base.brief.key = *in.key;
+    if (in.sections) base.sections = *in.sections;
+    if (!in.planGenre.empty()) base.brief.genre = in.planGenre;
+    return base;
+}
+
+// The person's brief values on the reviewed plan (the studio's plan editor keeps the brief's key, tempo, metre and
+// sections): returns the fields restored.
+std::vector<std::string> restoreBrief(orch::PlanDraft& reviewed, const BriefInput& in) {
+    std::vector<std::string> restored;
+    if (in.brief.tempo && reviewed.brief.tempoBpm != static_cast<int>(*in.brief.tempo + 0.5)) {
+        reviewed.brief.tempoBpm = static_cast<int>(*in.brief.tempo + 0.5);
+        restored.push_back("tempo");
+    }
+    if (in.brief.meter && (reviewed.brief.meterNumerator != in.brief.meter->numerator || reviewed.brief.meterDenominator != in.brief.meter->denominator)) {
+        reviewed.brief.meterNumerator = in.brief.meter->numerator;
+        reviewed.brief.meterDenominator = in.brief.meter->denominator;
+        restored.push_back("meter");
+    }
+    if (in.key && reviewed.brief.key != *in.key) {
+        reviewed.brief.key = *in.key;
+        restored.push_back("key");
+    }
+    if (in.sections && reviewed.sections != *in.sections) {
+        reviewed.sections = *in.sections;
+        restored.push_back("sections");
+    }
+    return restored;
+}
+
+// ---------------- genre block ----------------
+// The genre the offline planner honours: the same two lead-composer calls SongSessionPlanner::planOffline makes (with
+// the genre and mood, then without both when the lead composer refuses them), so a preset the planner drops is named.
+std::string offlineGenreUsed(const orch::PlanDraft& base) {
+    orch::CompositionBrief full;
+    full.text = base.brief.prompt;
+    full.tempo = static_cast<double>(base.brief.tempoBpm);
+    full.meter = std::make_pair(base.brief.meterNumerator, base.brief.meterDenominator);
+    if (base.brief.targetSeconds > 0) {
+        full.durationSeconds = static_cast<double>(base.brief.targetSeconds);
+    } else {
+        int bars = 0;
+        for (const auto& s : base.sections) bars += s.bars;
+        if (bars > 0)
+            full.durationSeconds = std::clamp(orch::estimatePlanSeconds(bars, base.brief.tempoBpm, base.brief.meterNumerator, base.brief.meterDenominator),
+                                              2.0, 1200.0);
+    }
+    orch::CompositionBrief withNames = full;
+    if (!base.brief.genre.empty()) withNames.genre = base.brief.genre;
+    if (!base.brief.mood.empty()) withNames.mood = base.brief.mood;
+    auto lead = orch::planComposition(withNames);
+    if (!lead.ok()) lead = orch::planComposition(full);
+    return lead.ok() ? lead.plan->genre : std::string();
+}
+
+Json genreBlock(const BriefInput& in, const std::string& used) {
+    Json g = Json::object();
+    const std::string& requested = in.requestedGenre;
+    g["requested"] = requested;
+    g["used"] = used;
+    g["default"] = std::string(kDefaultGenre);
+    g["fallback_announced"] = !requested.empty() && used != requested;
+    Json avail = Json::array();
+    for (const auto& p : gen::genreProfiles()) avail.push(p.preset.id);
+    g["available"] = avail;
+    return g;
+}
+
+// ---------------- flow record ----------------
+std::string draftName(const std::string& briefHash) { return "song-" + briefHash.substr(0, 12); }
+
+Result<std::optional<Json>> loadFlow(ws::WorkspaceService& svc, const std::string& draft) {
+    auto bundle = ws::latestDrafts(svc, draft);
+    if (!bundle.ok()) return bundle.error();
+    auto text = bundle->get(kFlowKey);
+    if (!text) return std::optional<Json>();
+    auto j = Json::parse(*text);
+    if (!j.ok() || !j.value().isObject()) return Error{"studio.song.record", "the flow record of " + draft + " is not readable"};
+    return std::optional<Json>(j.value());
+}
+
+Status saveFlow(ws::WorkspaceService& svc, const std::string& draft, const Json& rec) {
+    auto s = ws::saveDraft(svc, draft, kFlowKey, rec.dump());
+    if (!s.ok()) return s.error();
+    return Unit{};
+}
+
+std::optional<ws::BranchRecord> findBranch(ws::WorkspaceService& svc, const std::string& name) {
+    auto bs = svc.branches();
+    if (!bs.ok()) return std::nullopt;
+    for (const auto& b : bs.value())
+        if (b.name == name) return b;
+    return std::nullopt;
+}
+
+R fail(const std::string& code, const std::string& message) { return R::fail(code, message); }
+
+// An error of a library call mapped to the studio family: read-only and stale/lock refusals keep their workspace codes.
+R mapped(const Error& e, const char* fallbackCode) {
+    if (e.code.rfind("ws.", 0) == 0 || e.code.rfind("studio.", 0) == 0) return R(e);
+    return fail(fallbackCode, "[" + e.code + "] " + e.message);
+}
+
+ai::StructuredResponse failedResponse(const Json& manifest, const Error& e) {
+    ai::StructuredResponse r;
+    r.ok = false;
+    const std::string outcome = manifest["outcome"].asString();
+    ai::FailureKind kind = ai::FailureKind::ServerError;
+    if (outcome == "consent_required") kind = ai::FailureKind::ConsentRequired;
+    else if (outcome == "budget_refused") kind = ai::FailureKind::SpendLimit;
+    else if (e.code == "studio.provider.malformed_reply") kind = ai::FailureKind::MalformedResponse;
+    else if (e.code == "studio.provider.timeout") kind = ai::FailureKind::Timeout;
+    else if (e.code == "studio.provider.rate_limited") kind = ai::FailureKind::RateLimited;
+    else if (e.code == "studio.provider.refusal") kind = ai::FailureKind::Refusal;
+    r.failure = ai::makeFailure(kind, e.code.substr(0, 64), "studio song create: " + e.code);
+    return r;
+}
+
+// The reply text the planner reads: dispatchProvider passes only JSON object replies, so a plan reply is the object
+// {"mgl": "<MGL text>"}; any other object is handed over as its text (the planner refuses it with its reasons).
+std::string planReplyText(const std::string& reply) {
+    auto j = Json::parse(reply);
+    if (j.ok() && j.value().isObject() && j.value()["mgl"].isString()) return j.value()["mgl"].asString();
+    return reply;
+}
+
+Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
+    Json p = Json::object();
+    p["attempt"] = v.attempt;
+    p["source"] = source;
+    p["status"] = std::string(orch::llmPlanStatusName(v.status));
+    p["text_sha256"] = v.mgl.empty() ? Json() : Json(sha256Hex(v.mgl));
+    Json div = Json::array();
+    for (const auto& d : v.divergences) div.push(orch::divergenceText(d));
+    p["divergences"] = div;
+    return p;
+}
+
+// ---------------- song create ----------------
+R cmdSongCreate(Invocation& inv) {
+    const Json& prm = inv.params;
+    const std::string until = prm["until"].isString() ? prm["until"].asString() : std::string("approve");
+    const int untilIdx = stepIndex(until);
+    if (untilIdx < 0) return fail("studio.usage.until", "--until must be brief, plan, review, generate or approve; nothing was saved");
+    const bool approve = prm["approve"].isBool() && prm["approve"].asBool();
+    if (approve && until != "approve")
+        return fail("studio.usage.approve", "--approve approves step 5 only; use it with --until approve (the default); nothing was saved");
+    const bool resume = prm["resume"].isBool() && prm["resume"].asBool();
+    const bool abandonUncertain = prm["abandon_uncertain"].isBool() && prm["abandon_uncertain"].asBool();
+    const bool fallbackOffline = prm["fallback"].isString() && prm["fallback"].asString() == "offline";
+    if (prm["fallback"].isString() && !fallbackOffline) return fail("studio.usage.fallback", "--fallback takes the value offline");
+    const std::string spec = prm["provider"].isString() ? prm["provider"].asString() : std::string("offline");
+
+    auto brief = readBriefFile(prm);
+    if (!brief.ok()) return R(brief.error());
+    const BriefInput& in = brief.value();
+    auto provider = resolveProvider(spec);  // unknown or unavailable providers refuse before anything is saved
+    if (!provider.ok()) return R(provider.error());
+    ResolvedProvider& prov = provider.value();
+
+    ws::WorkspaceService& svc = inv.service;
+    const std::string briefHash = composer::briefHash(in.brief);
+    const std::string draft = draftName(briefHash);
+    const std::string target = inv.branch();
+    std::optional<Json> record;
+    if (auto existing = findBranch(svc, draft)) {
+        auto rec = loadFlow(svc, draft);
+        if (!rec.ok()) return R(rec.error());
+        record = rec.value();
+        if (record && !resume)
+            return fail("studio.song.exists", "the flow of this brief already exists on draft branch " + draft +
+                                                  "; add --resume to continue it (nothing was changed)");
+    } else {
+        auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride));
+        if (!created.ok()) return R(created.error());
+    }
+    Json rec = record.value_or(Json::object());
+    if (!record) {
+        rec["schema"] = std::string(kFlowSchema);
+        rec["reached"] = Json();
+        rec["abandoned"] = Json::array();
+    }
+    const int reachedBefore = rec["reached"].isString() ? stepIndex(rec["reached"].asString()) : -1;
+
+    Json out = Json::object();
+    out["draft"] = draft;
+    out["brief_sha256"] = briefHash;
+    out["brief_file"] = Json::object();
+    out["brief_file"]["file"] = in.file;
+    out["brief_file"]["sha256"] = in.sha256;
+    out["brief_file"]["source"] = in.source;
+    out["seed"] = Json(inv.seed.value_or(1));
+    out["resumed"] = reachedBefore >= 0;
+    out["calls"] = 0;
+    out["fallback"] = Json::object();
+    out["fallback"]["used"] = false;
+    out["fallback"]["reason"] = Json();
+    if (prov.provider) {
+        Json pj = Json::object();
+        pj["class"] = prov.providerClass;
+        pj["name"] = prov.name;
+        pj["is_mock"] = true;  // mock and replay only (MG-685): never a real model
+        out["provider"] = pj;
+    }
+    int calls = 0;
+    auto finish = [&](const std::string& reached, const std::string& outcome) -> R {
+        out["step"] = reached;
+        out["outcome"] = outcome;
+        out["calls"] = calls;
+        out["abandoned"] = rec["abandoned"];
+        return out;
+    };
+    auto saveRec = [&](const std::string& reached) -> Status {
+        rec["reached"] = reached;
+        return saveFlow(svc, draft, rec);
+    };
+
+    ws::IdGenerator& ids = inv.ids ? *inv.ids : ws::processIdGenerator();
+    orch::SongSessionPlanner planner(svc, ids, inv.now ? orch::SongSessionPlanner::Clock(inv.now) : orch::SongSessionPlanner::Clock());
+    const orch::PlanDraft base = baseDraft(in);
+
+    // ---- 1. brief: saved before anything is asked ----
+    if (reachedBefore < 0) {
+        auto ticket = composer::saveForDispatch(svc, draft, in.brief);
+        if (!ticket.ok()) return mapped(ticket.error(), "studio.validation.brief");
+        rec["brief_ticket"] = ticket->hash;
+        if (auto s = saveRec("brief"); !s.ok()) return R(s.error());
+    }
+    if (untilIdx == 0) return finish("brief", "reached");
+
+    // ---- 2. plan ----
+    std::optional<orch::PlanAttemptView> view;
+    std::string genreUsed;
+    if (reachedBefore < 1) {
+        // Resume rule: an attempt of this flow whose outcome is unknown is never resent or replaced silently.
+        if (rec["attempt"].isString()) {
+            auto prev = planner.attempt(rec["attempt"].asString());
+            if (!prev.ok()) return R(prev.error());
+            if (prev.value() && prev.value()->status == orch::LlmPlanStatus::Uncertain) {
+                if (!abandonUncertain) {
+                    Json er = Json::object();
+                    er["draft"] = draft;
+                    er["attempt"] = prev.value()->attempt;
+                    inv.errorResult = er;
+                    return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
+                                                             " was recorded but its outcome is unknown; nothing was resent. Add "
+                                                             "--abandon-uncertain to record it as abandoned and ask again");
+                }
+                rec["abandoned"].push(prev.value()->attempt);
+            }
+        }
+        std::optional<orch::LlmPlanOutcome> outcome;
+        std::string fallbackReason;
+        if (!prov.provider) {
+            auto o = planner.planOffline(base, briefHash, orch::FallbackAnnouncement{kOfflineDefault, true});
+            if (!o.ok()) return mapped(o.error(), "studio.song.plan");
+            outcome = o.value();
+            out["fallback"]["reason"] = std::string(kOfflineDefault);
+        } else {
+            const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
+            const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
+            orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
+            auto ask = planner.begin(base, briefHash, who);  // the request is recorded before the send
+            if (!ask.ok()) return R(ask.error());
+            orch::PlanAsk a = std::move(ask).take();
+            rec["attempt"] = a.attempt;
+            if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
+            Error failure{"", ""};
+            bool uncertain = false;
+            std::string failureOutcome;  // provider_failure | consent_required | budget_refused
+            for (int turn = 0; turn <= orch::kMaxLlmPlanRepairTurns && !outcome; ++turn) {
+                Json manifestOnError;
+                auto d = dispatchProvider(inv, prov, a.request, session, &manifestOnError);
+                if (!d.ok()) {
+                    calls += manifestOnError["provider_calls"].isInt() ? static_cast<int>(manifestOnError["provider_calls"].asInt()) : 0;
+                    failure = d.error();
+                    failureOutcome = manifestOnError["outcome"].asString();
+                    uncertain = manifestOnError["delivery"].isString() && manifestOnError["delivery"].asString() == "uncertain";
+                    if (!uncertain) {  // the attempt is closed as failed; an uncertain one stays open (outcome unknown)
+                        auto st = planner.receive(a, failedResponse(manifestOnError, failure));
+                        if (!st.ok()) inv.warnings.push_back("the failed plan request could not be closed: " + st.error().code);
+                    }
+                    break;
+                }
+                if (d->manifest["outcome"].asString() == "would_send") {  // dry run: nothing was sent
+                    out["plan"] = Json::object();
+                    out["plan"]["attempt"] = a.attempt;
+                    out["plan"]["source"] = "model";
+                    out["plan"]["status"] = "would_send";
+                    return finish("brief", "would_send");
+                }
+                ++calls;
+                ai::StructuredResponse reply;
+                reply.ok = true;
+                reply.text = planReplyText(d->reply);
+                reply.providerName = prov.name;
+                reply.isMock = true;
+                auto st = planner.receive(a, reply);
+                if (!st.ok()) return R(st.error());
+                if (st->status == orch::LlmPlanStatus::NeedsRepair) continue;  // one repair turn, the planner's bound
+                outcome = st->outcome;
+            }
+            if (!outcome) {
+                // Only a provider failure may continue offline; consent and budget refusals (nothing sent) and an
+                // uncertain delivery (outcome unknown) never do.
+                if (uncertain || !fallbackOffline || failureOutcome != "provider_failure") {
+                    Json er = Json::object();
+                    er["draft"] = draft;
+                    er["step"] = "brief";
+                    er["calls"] = calls;
+                    er["attempt"] = a.attempt;
+                    er["fallback"] = Json::object();
+                    er["fallback"]["used"] = false;
+                    er["fallback"]["reason"] = failure.message;
+                    inv.errorResult = er;
+                    return R(failure);
+                }
+                fallbackReason = "the plan request failed (" + failure.code + ")";
+            } else if (outcome->status == orch::LlmPlanStatus::Refused) {
+                std::string codes;
+                for (const auto& r : outcome->reasons) codes += (codes.empty() ? "" : ", ") + r.code;
+                if (!fallbackOffline) {
+                    Json er = Json::object();
+                    er["draft"] = draft;
+                    er["step"] = "brief";
+                    er["calls"] = calls;
+                    er["attempt"] = outcome->attempt;
+                    er["fallback"] = Json::object();
+                    er["fallback"]["used"] = false;
+                    er["fallback"]["reason"] = "the model's plan was refused: " + codes;
+                    inv.errorResult = er;
+                    return fail("studio.song.plan", "the model's plan was refused after one repair turn (" + codes +
+                                                        "); add --fallback offline to continue with the built-in planner");
+                }
+                fallbackReason = "the model's plan was refused after one repair turn: " + codes;
+                outcome.reset();
+            }
+            if (!outcome) {
+                auto o = planner.planOffline(base, briefHash, orch::FallbackAnnouncement{fallbackReason, true});
+                if (!o.ok()) return mapped(o.error(), "studio.song.plan");
+                outcome = o.value();
+                out["fallback"]["used"] = true;
+                out["fallback"]["reason"] = fallbackReason;
+                inv.warnings.push_back("offline fallback (announced): " + fallbackReason);
+            }
+        }
+        rec["attempt"] = outcome->attempt;
+        rec["source"] = outcome->provenance.source;
+        rec["fallback"] = out["fallback"];
+        if (auto s = saveRec("plan"); !s.ok()) return R(s.error());
+    } else {
+        out["fallback"] = rec["fallback"].isObject() ? rec["fallback"] : out["fallback"];
+    }
+    {
+        auto v = planner.attempt(rec["attempt"].asString());
+        if (!v.ok()) return R(v.error());
+        if (!v.value() || !v.value()->draft) return fail("studio.song.record", "the plan attempt of " + draft + " is not stored");
+        view = v.value();
+    }
+    const std::string source = rec["source"].asString();
+    out["plan"] = planJson(*view, source);
+    genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
+    if (!in.requestedGenre.empty() && !in.brief.genre && in.planGenre.empty())
+        inv.warnings.push_back("the brief's genre hint '" + in.requestedGenre + "' names no genre profile of this build; the plan used '" + genreUsed + "'");
+    out["genre"] = genreBlock(in, genreUsed);
+    if (out["genre"]["fallback_announced"].asBool() && (in.brief.genre || !in.planGenre.empty()))
+        inv.warnings.push_back("genre '" + out["genre"]["requested"].asString() + "' was not honoured by the offline planner; it used '" + genreUsed + "'");
+    if (untilIdx == 1) return finish("plan", "reached");
+
+    // ---- 3. review: the person's brief values on the plan; the generation plan must validate ----
+    orch::PlanDraft reviewed = *view->draft;
+    auto restored = restoreBrief(reviewed, in);
+    auto genText = composer::generationPlanText(view->mgl, reviewed);
+    Json notRestored = Json::array();
+    if (!genText.ok() && std::find(restored.begin(), restored.end(), "sections") != restored.end()) {
+        // The plan's tracks name its own sections, so the brief's section list cannot replace them in this plan (the
+        // studio's plan editor shows the same refusal); the plan's sections are kept and the result says so.
+        const std::string why = genText.error().message;
+        reviewed.sections = view->draft->sections;
+        restored.erase(std::find(restored.begin(), restored.end(), "sections"));
+        genText = composer::generationPlanText(view->mgl, reviewed);
+        if (genText.ok()) {
+            Json nr = Json::object();
+            nr["field"] = "sections";
+            nr["reason"] = why;
+            notRestored.push(nr);
+            inv.warnings.push_back("the brief's sections were not applied to the plan (its tracks name the plan's own sections); the plan's sections were kept");
+        }
+    }
+    if (!genText.ok()) {
+        Json er = Json::object();
+        er["draft"] = draft;
+        er["step"] = "plan";
+        inv.errorResult = er;
+        return fail("studio.song.plan", "the reviewed plan does not validate (" + genText.error().code + "): " + genText.error().message +
+                                            "; nothing was generated");
+    }
+    Json rj = Json::array();
+    for (const auto& f : restored) rj.push(f);
+    out["review"] = Json::object();
+    out["review"]["restored"] = rj;
+    out["review"]["not_restored"] = notRestored;
+    out["generation_plan_sha256"] = sha256Hex(genText.value());
+    if (reachedBefore < 2) {
+        rec["generation_plan_sha256"] = out["generation_plan_sha256"];
+        if (auto s = saveRec("review"); !s.ok()) return R(s.error());
+    }
+    if (untilIdx == 2) return finish("review", "reached");
+
+    // ---- 4. generate: adopt (durable Guided session on the draft) and compile with --seed on the draft ----
+    if (reachedBefore < 3) {
+        if (!view->adoptedPlan) {
+            orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
+            orch::DurableSessionConfig cfg;
+            cfg.mode = ws::SessionMode::Guided;
+            cfg.branch = draft;
+            cfg.brief = in.brief.prompt.empty() ? std::string("studio song create ") + in.file : in.brief.prompt;
+            cfg.seed = inv.seed.value_or(1);
+            auto adopted = planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user());
+            if (!adopted.ok()) return mapped(adopted.error(), "studio.song.plan");
+            rec["session"] = adopted->start.session.record.id.str();
+        }
+        auto bridge = ws::DocumentBridge::attach(svc, draft);
+        if (!bridge.ok()) return R(bridge.error());
+        ws::CompileRequest req;
+        req.source = genText.value();
+        req.seed = inv.seed.value_or(1);
+        req.baseToken = bridge->token();
+        req.label = "song create --until generate (studio cli)";
+        auto committed = ws::compilePlan(bridge.value(), req);
+        if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
+        rec["revision"] = committed->revision.str();
+        if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
+    }
+    auto head = svc.snapshot(draft);
+    if (!head.ok()) return R(head.error());
+    out["revision"] = Json::object();
+    out["revision"]["branch"] = draft;
+    out["revision"]["id"] = head->revision.id.str();
+    out["revision"]["content_hash"] = head->revision.envelopeHash;
+    if (prm["out"].isString()) {
+        const auto smf = midi::writeSmf(midi::compositionToSmf(head->envelope.score));
+        auto w = inv.writeOutput(prm["out"].asString(), std::string(smf.begin(), smf.end()), "mid");
+        if (!w.ok()) return w;
+        out["output"] = w.value();
+    }
+    if (prm["plan_out"].isString()) {
+        auto w = inv.writeOutput(prm["plan_out"].asString(), genText.value(), "mgl");
+        if (!w.ok()) return w;
+        out["plan_output"] = w.value();
+    }
+    if (untilIdx == 3) return finish("generate", "reached");
+
+    // ---- 5. approve: only with the person's --approve ----
+    const bool approvedBefore = rec["approved"].isBool() && rec["approved"].asBool();
+    if (!approve && !approvedBefore) return finish("generate", "awaiting_approval");
+    if (!approvedBefore) {
+        rec["approved"] = true;
+        rec["approved_by"] = "user";
+        rec["approved_note"] = "studio song create --approve";
+        if (auto s = saveRec("approve"); !s.ok()) return R(s.error());
+    }
+    return finish("approve", "approved");
+}
+
+// ---------------- song status ----------------
+R cmdSongStatus(Invocation& inv) {
+    ws::WorkspaceService& svc = inv.service;
+    std::string draft;
+    if (inv.params["brief"].isString()) {
+        auto in = readBriefFile(inv.params);
+        if (!in.ok()) return R(in.error());
+        draft = draftName(composer::briefHash(in->brief));
+    } else if (inv.params["branch"].isString()) {
+        draft = inv.params["branch"].asString();
+    } else {  // the newest song flow
+        auto bs = svc.branches();
+        if (!bs.ok()) return R(bs.error());
+        std::int64_t newest = 0;
+        for (const auto& b : bs.value())
+            if (b.name.rfind("song-", 0) == 0 && (draft.empty() || b.createdAt.ms >= newest)) {
+                draft = b.name;
+                newest = b.createdAt.ms;
+            }
+    }
+    Json out = Json::object();
+    out["draft"] = draft;
+    if (draft.empty() || !findBranch(svc, draft)) {
+        out["step"] = "";
+        out["flow_step"] = "brief";
+        out["brief_saved"] = false;
+        out["note"] = draft.empty() ? "no song flow in this song" : "no draft branch " + draft;
+        return out;
+    }
+    auto snap = composer::flowSnapshot(svc, draft);
+    if (!snap.ok()) return R(snap.error());
+    auto rec = loadFlow(svc, draft);
+    if (!rec.ok()) return R(rec.error());
+    const Json r = rec.value().value_or(Json::object());
+    out["step"] = r["reached"].isString() ? r["reached"].asString() : std::string();
+    out["flow_step"] = std::string(composer::aiFlowStepName(snap->step));
+    out["brief_saved"] = snap->briefSaved;
+    out["approved"] = r["approved"].isBool() && r["approved"].asBool();
+    if (r["attempt"].isString()) {
+        orch::SongSessionPlanner planner(svc);
+        auto v = planner.attempt(r["attempt"].asString());
+        if (!v.ok()) return R(v.error());
+        if (v.value()) out["plan"] = planJson(*v.value(), r["source"].asString());
+    }
+    auto head = svc.snapshot(draft);
+    if (!head.ok()) return R(head.error());
+    out["revision"] = Json::object();
+    out["revision"]["branch"] = draft;
+    out["revision"]["id"] = head->revision.id.str();
+    out["revision"]["content_hash"] = head->revision.envelopeHash;
+    out["note"] = snap->note;
+    return out;
+}
+
+// ---------------- catalog ----------------
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+const char* kCreateParams = R"js({"type": "object", "additionalProperties": false, "required": ["brief"], "properties": {
+    "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "brief file: an R6-004 sidecar (midigenesis.r6.brief_targets.v1) or an mg.composer.brief/1 object"},
+    "until": {"type": "string", "minLength": 1, "maxLength": 16, "description": "last step to run: brief, plan, review, generate or approve (default; another value exits 2, studio.usage.until)"},
+    "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
+    "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
+    "abandon_uncertain": {"type": "boolean", "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again"},
+    "fallback": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--fallback offline: the announced built-in plan after a provider failure (another value exits 2)"},
+    "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline (default), mock:<mock script file> or replay:<session audit file>"},
+    "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
+    "model": {"type": "string", "minLength": 1, "maxLength": 128, "description": "model label of the plan request"},
+    "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the draft head as SMF after generate"},
+    "plan_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the generation plan MGL after review"},
+    "overwrite": {"type": "boolean", "description": "replace existing output files"},
+    "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";
+
+const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcome", "draft", "brief_sha256", "seed", "calls", "fallback", "abandoned"],
+    "properties": {"step": {"type": "string", "enum": ["brief", "plan", "review", "generate", "approve"]},
+    "outcome": {"type": "string", "enum": ["reached", "awaiting_approval", "approved", "would_send"]},
+    "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
+    "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences"},
+    "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
+    "generation_plan_sha256": {"type": "string"},
+    "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
+    "provider": {"type": "object", "description": "class, name, is_mock (absent offline)"},
+    "fallback": {"type": "object", "required": ["used"], "properties": {"used": {"type": "boolean"}}},
+    "genre": {"type": "object", "required": ["requested", "used", "fallback_announced", "default", "available"], "properties": {
+        "requested": {"type": "string"}, "used": {"type": "string"}, "fallback_announced": {"type": "boolean"}, "default": {"type": "string"},
+        "available": {"type": "array", "items": {"type": "string"}}}},
+    "abandoned": {"type": "array", "items": {"type": "string"}},
+    "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
+
+const char* kStatusParams = R"js({"type": "object", "additionalProperties": false, "properties": {
+    "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the brief file whose flow to show"},
+    "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "the flow's draft branch (song-<sha12>); default the newest flow"}}})js";
+
+const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step", "flow_step", "brief_saved", "note"], "properties": {
+    "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
+    "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"}}})js";
+
+}  // namespace
+
+void addSongCommands(Registry& r) {
+    {
+        CatalogInfo c;
+        c.params = schemaOf(kCreateParams);
+        c.output = schemaOf(kCreateOutput);
+        c.outcomes = {"reached", "awaiting_approval", "approved", "would_send"};
+        c.sideEffect = "write";
+        c.needsConsent = true;
+        c.needsBudget = true;
+        c.baseRevision = "none";
+        c.examples = {{{"studio", "song", "create", "--brief", "{song}", "--until", "generate", "--input", "{song}", "--seed", "20261203", "--json"}, 4,
+                       "a brief file that is not a JSON brief (here the song itself) is refused before anything is saved (studio.parse.brief); "
+                       "with an mg.composer.brief/1 or R6-004 sidecar brief the offline flow runs to generate on the draft song-<brief sha12>"},
+                      {{"studio", "song", "create", "--brief", "{song}", "--until", "plan", "--approve", "--input", "{song}", "--json"}, 2,
+                       "--approve with --until before approve is refused (studio.usage.approve)"}};
+        CommandRow row{"song create",
+                       "the studio's AI song flow headless (brief, plan, review, generate, approve) on the draft branch song-<brief sha12>; "
+                       "offline by default, --provider mock:|replay: through consent and budget, --approve for step 5",
+                       [](const Json&) { return true; }, false, {0, 1, 2, 3, 4, 5, 7, 8, 9, 10}, cmdSongCreate};
+        row.catalog = std::move(c);
+        r.add(std::move(row));
+    }
+    {
+        CatalogInfo c;
+        c.params = schemaOf(kStatusParams);
+        c.output = schemaOf(kStatusOutput);
+        c.sideEffect = "read";
+        c.baseRevision = "none";
+        c.examples = {{{"studio", "song", "status", "--input", "{song}", "--json"}, 0, "no flow in a fresh song"}};
+        CommandRow row{"song status", "the step a headless song flow reached, its plan and draft head (read-only)", nullptr, false, {0, 1, 2, 3, 4, 5},
+                       cmdSongStatus};
+        row.catalog = std::move(c);
+        r.add(std::move(row));
+    }
+}
+
+}  // namespace mg::studio

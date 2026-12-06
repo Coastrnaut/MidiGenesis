@@ -1,0 +1,96 @@
+{
+  "defects": 8,
+  "defects_ok": 8,
+  "note": "development fixtures (planted root, planted evidence-build record, slot binaries); not of record",
+  "rows": [
+    {
+      "defect": "clean run",
+      "exit_code": 0,
+      "expected_check": null,
+      "failed_checks": [],
+      "ok": true,
+      "outcome": "pass"
+    },
+    {
+      "defect": "changed entry",
+      "exit_code": 0,
+      "expected_check": "entry_hashes",
+      "failed_checks": [
+        "entry_hashes"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    },
+    {
+      "defect": "changed fixture",
+      "exit_code": 0,
+      "expected_check": "fixture_manifest",
+      "failed_checks": [
+        "fixture_manifest"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    },
+    {
+      "defect": "swapped binary",
+      "exit_code": 0,
+      "expected_check": "evidence_build",
+      "failed_checks": [
+        "evidence_build"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    },
+    {
+      "defect": "result without MDE",
+      "exit_code": 0,
+      "expected_check": "results_complete",
+      "failed_checks": [
+        "results_complete"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    },
+    {
+      "defect": "missing outcome",
+      "exit_code": 0,
+      "expected_check": "results_complete",
+      "failed_checks": [
+        "results_complete"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    },
+    {
+      "defect": "unlisted exclusion",
+      "exit_code": 0,
+      "expected_check": "attempt_logs",
+      "failed_checks": [
+        "attempt_logs"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    },
+    {
+      "defect": "stray output file",
+      "exit_code": 0,
+      "expected_check": "outputs_declared",
+      "failed_checks": [
+        "outputs_declared"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    },
+    {
+      "defect": "outbound attempt",
+      "exit_code": 0,
+      "expected_check": "outbound_probe",
+      "failed_checks": [
+        "outbound_probe"
+      ],
+      "ok": true,
+      "outcome": "selfcheck_failed"
+    }
+  ],
+  "schema": "midigenesis.r6.selfcheck_planted.v1"
+}

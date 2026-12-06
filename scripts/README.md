@@ -18,10 +18,6 @@ on any guide that names a deleted script. What is still here, and why:
 | Path | Why it is here |
 |---|---|
 | `scripts/experiments/` | Round 6 experiment and paper-evidence pipeline (owner's experiments exception); stays Python, in five flat modules (renamed from `scripts/r6/` on 2026-12-05). |
-| `scripts/speckit_feature.py` | Pending MG-873 (successor `mg_ledger bind`). |
-| `scripts/round6_bootstrap.py` | Pending MG-873 (successor `mg_ledger round`); its `dry-run` and `amend-dry-run` refuse since MG-870 (they ran the retired ledger tool). |
-| `scripts/baseline_check.py` | Pending MG-873 (successor `mg_ledger baseline`). |
-| `scripts/premerge_check.py` | Pending MG-873 (successor `mg_ledger premerge`). |
 
 Removed by MG-869 (2026-12-05): the PowerShell gate runner and its preflight and reproducibility helpers (successor
 `cmake/gate.cmake`), the PowerShell slot script (successor `cmake/agent_slot.cmake`), the workspace ADR check
@@ -34,6 +30,14 @@ Removed by MG-870 (2026-12-05, part A of MG-869b): the Python ledger tool and th
 `summary`, `evidence`, `owner-review --write`) and their Python test harnesses; the tests that compared them with
 mg_ledger now compare mg_ledger with fixed expected outputs (`tests/ledger_cpp/ledger_cases.cmake`, fixtures under
 `tests/ledger_cpp/expected/`, parity record in `specs/870-mg-870-retire-ledger-py-and-feature-evidence-py/parity.md`).
+
+Removed by MG-873 (2026-12-05, part B of MG-869b): the last four ledger-family scripts, `round6_bootstrap.py`
+(successor `mg_ledger round bootstrap|amend`), `speckit_feature.py` (`mg_ledger bind`), `premerge_check.py`
+(`mg_ledger premerge check|order|frozen`) and `baseline_check.py` (`mg_ledger baseline freeze|check|report`). The
+drivers that compared them with mg_ledger now compare mg_ledger with recorded fixtures (`tests/ledger_cpp/expected/bind/`,
+`tests/r6/process/expected/`; parity record in
+`specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b/parity.md`). `scripts/` now holds only this README and
+the experiments folder.
 
 The owner's DAW and Hyper-V tools moved out of `scripts/` on 2026-12-05 (owner request, MG-869) to
 `docs/lab/engineering/owner-tools/`: the Ableton Live Remote Script (`daw/ableton/MidiGenesisCheck/`, Live runs Python),

@@ -1,0 +1,532 @@
+// MG-696 (R6-064): Qt-free checks of `studio song create` and `studio song status` on in-memory song workspaces (a test
+// host maps a project name to a fresh workspace built deterministically, so a dry run gets an identical copy).
+//   flow      core.r6_studio_song_flow: three briefs (tests/cli/studio/song/briefs, mg.composer.brief/1) x the five --until
+//             values exit 0 and report that step; parity with the studio page's calls (saveForDispatch,
+//             planDraftFromBrief, planOffline, generationPlanText, adoptAndStart, compilePlan) on an identical copy: plan
+//             text sha256, generation plan sha256 and draft head content hash per brief; main unchanged; approve only with
+//             --approve; usage, io, parse and validation refusals save nothing; the R6-004 sidecar path (--input, genre
+//             block, --out/--plan-out); song status.
+//   fallback  core.r6_studio_song_fallback_announced: offline by default (no provider key, 0 calls); each mock failure
+//             kind exits 10 with fallback {used:false} after exactly one provider call; --fallback offline continues
+//             with the built-in plan, announced as used in the result and the plan provenance; consent (8) and budget
+//             (9) refuse before any call; a mock plan reply is adopted as a model plan; an uncertain request is refused
+//             on resume (7) until --abandon-uncertain.
+// Usage: r6_studio_song_flow_check <flow|fallback> <repo root> <work dir>. Prints "r6_studio_song_flow_check: OK".
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/composer/ai_song_flow.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+#include "studio_core.h"
+#include "studio_provider.h"
+
+using mg::Json;
+using namespace mg::ws;
+namespace st = mg::studio;
+namespace fs = std::filesystem;
+
+namespace {
+
+int g_failures = 0;
+#define EXPECT(cond, what)                                                                    \
+    do {                                                                                      \
+        if (!(cond)) {                                                                        \
+            ++g_failures;                                                                     \
+            std::printf("FAIL %s (%s:%d)\n", std::string(what).c_str(), __FILE__, __LINE__); \
+        }                                                                                     \
+    } while (0)
+
+constexpr const char* kSeed = "20261203";
+constexpr const char* kClock = "2026-12-05T00:00:00Z";
+fs::path g_root, g_work;
+
+std::string slurp(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream s;
+    s << in.rdbuf();
+    return s.str();
+}
+
+std::string writeFile(const std::string& name, const std::string& text) {
+    const fs::path p = g_work / name;
+    std::ofstream out(p, std::ios::binary);
+    out << text;
+    return mg::pathToUtf8(p);
+}
+
+std::string brief(const std::string& nn) { return mg::pathToUtf8(g_root / "tests/cli/studio/song/briefs" / ("main-" + nn + ".json")); }
+std::string sidecar(const std::string& nn) { return mg::pathToUtf8(g_root / "tests/fixtures/r6/main/sidecars" / ("main-" + nn + ".targets.json")); }
+std::string song(const std::string& nn) { return mg::pathToUtf8(g_root / "tests/fixtures/r6/main/songs" / ("main-" + nn + ".mgl")); }
+
+// ---------------- host: fresh deterministic in-memory projects ----------------
+struct Seeded {
+    std::int64_t ms = 1764892800000;  // 2025-12-05T00:00:00Z
+    std::uint64_t state = 0x696;
+};
+
+std::shared_ptr<MemoryWorkspaceStore> buildFresh() {
+    auto store = std::make_shared<MemoryWorkspaceStore>();
+    auto seeded = std::make_shared<Seeded>();
+    IdGenerator ids([seeded] { return seeded->ms += 7; },
+                    [seeded](std::uint8_t* out, std::size_t n) {
+                        for (std::size_t i = 0; i < n; ++i) {
+                            seeded->state = seeded->state * 6364136223846793005ull + 1442695040888963407ull;
+                            out[i] = static_cast<std::uint8_t>(seeded->state >> 56);
+                        }
+                        return true;
+                    });
+    WorkspaceService::Clock clock = [seeded] { return UtcTime{seeded->ms += 11}; };
+    auto svc = WorkspaceService::create(*store, "R6 song flow", ids, clock);
+    if (!svc.ok()) return {};
+    return store;
+}
+
+std::map<std::string, std::shared_ptr<MemoryWorkspaceStore>> g_stores;
+
+st::Host testHost() {
+    st::Host h;
+    h.program = "r6_studio_song_flow_check";
+    h.openProject = [](const std::string& dir, bool, bool dryRun) -> mg::Result<st::ProjectAccess> {
+        auto k = g_stores.find(dir);
+        if (k == g_stores.end()) return mg::Error{"ws.cli.not_found", "no such test project"};
+        st::ProjectAccess a;
+        a.store = dryRun ? buildFresh() : k->second;
+        return a;
+    };
+    return h;
+}
+
+void project(const std::string& name) {
+    g_stores[name] = buildFresh();
+    EXPECT(g_stores[name] != nullptr, "fixture built: " + name);
+}
+
+struct RunOut {
+    int code = -1;
+    Json env;
+    std::string out, err;
+    const Json& result() const { return env["result"]; }
+    std::string errCode() const { return env["error"]["code"].asString(); }
+};
+
+RunOut run(std::vector<std::string> args) {
+    args.insert(args.begin(), "studio");
+    args.push_back("--json");
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    r.code = st::run(args, testHost(), out, err, in);
+    r.out = out.str();
+    r.err = err.str();
+    auto j = Json::parse(r.out);
+    if (j.ok()) r.env = j.value();
+    return r;
+}
+
+std::string describe(const RunOut& r) {
+    return "exit " + std::to_string(r.code) + " " + r.env["error"]["code"].asString() + " " + r.env["error"]["message"].asString();
+}
+
+std::vector<std::string> branchNames(const std::string& projectName) {
+    std::vector<std::string> names;
+    auto svc = WorkspaceService::open(*g_stores[projectName]);
+    if (!svc.ok()) return names;
+    auto bs = svc->branches();
+    if (bs.ok())
+        for (const auto& b : bs.value()) names.push_back(b.name);
+    return names;
+}
+
+std::string mainHead(const std::string& projectName) {
+    auto svc = WorkspaceService::open(*g_stores[projectName]);
+    if (!svc.ok()) return "";
+    auto s = svc->snapshot("main");
+    return s.ok() ? s->revision.id.str() : std::string();
+}
+
+bool anySongBranch(const std::string& projectName) {
+    for (const auto& n : branchNames(projectName))
+        if (n.rfind("song-", 0) == 0) return true;
+    return false;
+}
+
+std::vector<std::string> create(const std::string& projectName, const std::string& briefFile, const std::string& until,
+                                std::vector<std::string> extra = {}) {
+    std::vector<std::string> a = {"song", "create", "--brief", briefFile, "--until", until, "--seed", kSeed, "--clock", kClock};
+    if (!projectName.empty()) {
+        a.push_back("--project");
+        a.push_back(projectName);
+    }
+    for (auto& e : extra) a.push_back(e);
+    return a;
+}
+
+// ---------------- library parity: the studio page's calls on an identical copy ----------------
+struct Parity {
+    std::string planSha, genSha, contentHash;
+    bool ok = false;
+};
+
+Parity libraryFlow(const std::string& projectName, const std::string& briefFile) {
+    Parity p;
+    auto svc = WorkspaceService::open(*g_stores[projectName]);
+    if (!svc.ok()) return p;
+    auto b = mg::composer::parseBrief(slurp(mg::pathFromUtf8(briefFile)));
+    if (!b.ok()) return p;
+    const std::string draft = "song-" + mg::composer::briefHash(b.value()).substr(0, 12);
+    if (!svc->createBranch(draft, BranchKind::Draft, "main", Actor::user()).ok()) return p;
+    auto ticket = mg::composer::saveForDispatch(svc.value(), draft, b.value());
+    if (!ticket.ok()) return p;
+    const auto base = mg::composer::planDraftFromBrief(b.value());
+    mg::orch::SongSessionPlanner planner(svc.value());
+    auto out = planner.planOffline(base, ticket->hash, mg::orch::FallbackAnnouncement{"offline by default", true});
+    if (!out.ok()) return p;
+    p.planSha = mg::sha256Hex(out->mgl);
+    mg::orch::PlanDraft reviewed = out->draft;
+    if (b->tempo) reviewed.brief.tempoBpm = static_cast<int>(*b->tempo + 0.5);
+    if (b->meter) {
+        reviewed.brief.meterNumerator = b->meter->numerator;
+        reviewed.brief.meterDenominator = b->meter->denominator;
+    }
+    auto gen = mg::composer::generationPlanText(out->mgl, reviewed);
+    if (!gen.ok()) return p;
+    p.genSha = mg::sha256Hex(gen.value());
+    mg::orch::SessionService sessions(svc->store());
+    mg::orch::DurableSessionConfig cfg;
+    cfg.branch = draft;
+    cfg.brief = b->prompt;
+    if (!planner.adoptAndStart(out->attempt, reviewed, cfg, sessions, mg::orch::TaskActor::user()).ok()) return p;
+    auto bridge = DocumentBridge::attach(svc.value(), draft);
+    if (!bridge.ok()) return p;
+    CompileRequest req;
+    req.source = gen.value();
+    req.seed = 20261203;
+    req.baseToken = bridge->token();
+    auto c = compilePlan(bridge.value(), req);
+    if (!c.ok()) return p;
+    auto head = svc->snapshot(draft);
+    if (!head.ok()) return p;
+    p.contentHash = head->revision.envelopeHash;
+    p.ok = true;
+    return p;
+}
+
+// ---------------- flow ----------------
+void flowMode() {
+    const std::vector<std::string> briefs = {"01", "08", "16"};
+    const std::vector<std::string> steps = {"brief", "plan", "review", "generate", "approve"};
+    for (const auto& nn : briefs) {
+        for (const auto& u : steps) {
+            const std::string name = "flow-" + nn + "-" + u;
+            project(name);
+            const std::string before = mainHead(name);
+            auto r = run(create(name, brief(nn), u, u == "approve" ? std::vector<std::string>{"--approve"} : std::vector<std::string>{}));
+            EXPECT(r.code == 0, "brief " + nn + " --until " + u + ": " + describe(r));
+            if (r.code != 0) continue;
+            const Json& res = r.result();
+            EXPECT(res["step"].asString() == u, "brief " + nn + " --until " + u + " reports step " + res["step"].asString());
+            EXPECT(res["outcome"].asString() == (u == "approve" ? "approved" : "reached"), "outcome " + res["outcome"].asString());
+            EXPECT(res["draft"].asString().rfind("song-", 0) == 0 && res["draft"].asString().size() == 17, "draft song-<sha12>");
+            EXPECT(res["calls"].asInt() == 0 && !res.contains("provider"), "offline: no provider key, 0 calls");
+            EXPECT(!res["fallback"]["used"].asBool(), "offline by default is not a fallback");
+            EXPECT(mainHead(name) == before, "main unchanged by --until " + u);
+            if (u != "brief") EXPECT(res["plan"]["source"].asString() == "offline_fallback", "offline plan source");
+            if (u == "generate" || u == "approve")
+                EXPECT(res["revision"]["branch"].asString() == res["draft"].asString() && !res["revision"]["content_hash"].asString().empty(),
+                       "generate commits on the draft");
+            auto status = run({"song", "status", "--brief", brief(nn), "--project", name});
+            EXPECT(status.code == 0 && status.result()["step"].asString() == u, "song status step after --until " + u + ": " + describe(status));
+        }
+        // Approve without --approve: awaiting_approval, nothing approved.
+        {
+            const std::string name = "await-" + nn;
+            project(name);
+            auto r = run(create(name, brief(nn), "approve"));
+            EXPECT(r.code == 0 && r.result()["outcome"].asString() == "awaiting_approval" && r.result()["step"].asString() == "generate",
+                   "approve needs --approve: " + describe(r) + " " + r.result()["outcome"].asString());
+            auto status = run({"song", "status", "--project", name});
+            EXPECT(status.code == 0 && !status.result()["approved"].asBool(), "status: not approved");
+        }
+        // Parity with the studio page's calls on an identical copy.
+        {
+            const std::string cli = "par-cli-" + nn, lib = "par-lib-" + nn;
+            project(cli);
+            project(lib);
+            auto r = run(create(cli, brief(nn), "generate"));
+            const Parity p = libraryFlow(lib, brief(nn));
+            EXPECT(p.ok, "library flow ran for brief " + nn);
+            EXPECT(r.code == 0 && r.result()["plan"]["text_sha256"].asString() == p.planSha, "parity: plan text sha256, brief " + nn);
+            EXPECT(r.result()["generation_plan_sha256"].asString() == p.genSha, "parity: generation plan sha256, brief " + nn);
+            EXPECT(r.result()["revision"]["content_hash"].asString() == p.contentHash,
+                   "parity: draft head content hash, brief " + nn + " cli " + r.result()["revision"]["content_hash"].asString() + " lib " + p.contentHash);
+        }
+    }
+    // Refusals: nothing saved.
+    project("bad");
+    auto bad = [&](std::vector<std::string> args, int exit, const std::string& code, const std::string& what) {
+        auto r = run(args);
+        EXPECT(r.code == exit && r.errCode() == code, what + ": " + describe(r));
+        EXPECT(!anySongBranch("bad"), what + ": nothing saved");
+    };
+    bad(create("bad", brief("01"), "nowhere"), 2, "studio.usage.until", "unknown --until");
+    bad(create("bad", brief("01"), "plan", {"--approve"}), 2, "studio.usage.approve", "--approve before step 5");
+    bad(create("bad", mg::pathToUtf8(g_work / "missing.json"), "plan"), 3, "studio.io.brief", "missing brief");
+    bad(create("bad", writeFile("notjson.json", "tempo 120"), "plan"), 4, "studio.parse.brief", "brief not JSON");
+    bad(create("bad", writeFile("tempo.json", R"({"schema":"mg.composer.brief/1","prompt":"x","tempo":999})"), "plan"), 5, "studio.validation.brief",
+        "tempo out of range");
+    {
+        auto j = Json::parse(slurp(mg::pathFromUtf8(sidecar("01"))));
+        Json d = j.value();
+        d["length_bars"]["value"] = 41;
+        bad(create("bad", writeFile("sum.json", d.dump()), "plan"), 5, "studio.validation.brief", "sections do not sum to the length");
+    }
+    bad(create("bad", brief("01"), "plan", {"--provider", "local:qwen"}), 7, "studio.provider.unavailable_in_cli", "local provider");
+    // A second create of the same brief needs --resume.
+    project("again");
+    EXPECT(run(create("again", brief("01"), "plan")).code == 0, "first create");
+    auto again = run(create("again", brief("01"), "plan"));
+    EXPECT(again.code == 7 && again.errCode() == "studio.song.exists", "second create without --resume: " + describe(again));
+    auto resumed = run(create("again", brief("01"), "generate", {"--resume"}));
+    EXPECT(resumed.code == 0 && resumed.result()["step"].asString() == "generate" && resumed.result()["resumed"].asBool(), "resume: " + describe(resumed));
+    // The R6-004 sidecar path on --input: genre block, --out and --plan-out.
+    for (const auto& nn : {"01", "08", "16"}) {
+        const std::string mid = mg::pathToUtf8(g_work / (std::string("side-") + nn + ".mid"));
+        const std::string mgl = mg::pathToUtf8(g_work / (std::string("side-") + nn + ".mgl"));
+        auto r = run({"song", "create", "--brief", sidecar(nn), "--until", "generate", "--input", song(nn), "--seed", kSeed, "--out", mid, "--plan-out", mgl,
+                      "--overwrite"});
+        EXPECT(r.code == 0, std::string("sidecar ") + nn + ": " + describe(r));
+        const Json& g = r.result()["genre"];
+        EXPECT(g["used"].isString() && g["default"].asString() == "synthwave" && g["available"].size() > 1, std::string("genre block ") + nn);
+        EXPECT(g["fallback_announced"].asBool() == (g["requested"].asString() != g["used"].asString()), "announced exactly when the preset differs");
+        EXPECT(fs::exists(mg::pathFromUtf8(mid)) && fs::exists(mg::pathFromUtf8(mgl)), "outputs written");
+        auto adh = run({"adherence", "--plan", mgl, "--brief", sidecar(nn), "--score", mid});
+        EXPECT(adh.code == 0 && adh.result()["outcome"].isString(), std::string("adherence scores the outputs ") + nn + ": " + describe(adh));
+    }
+    // A preset the build plans with is honoured; an unknown hint is announced.
+    {
+        auto j = Json::parse(slurp(mg::pathFromUtf8(sidecar("01"))));
+        Json d = j.value();
+        d["hints"]["genre"] = "no_such_genre";
+        auto r = run({"song", "create", "--brief", writeFile("unknown-genre.json", d.dump()), "--until", "plan", "--input", song("01")});
+        EXPECT(r.code == 0 && r.result()["genre"]["used"].asString() == "synthwave" && r.result()["genre"]["fallback_announced"].asBool(),
+               "unknown genre hint announced: " + describe(r));
+        d["hints"]["genre"] = "jazz";
+        auto k = run({"song", "create", "--brief", writeFile("jazz.json", d.dump()), "--until", "plan", "--input", song("01")});
+        EXPECT(k.code == 0 && k.result()["genre"]["used"].asString() == "jazz" && !k.result()["genre"]["fallback_announced"].asBool(),
+               "jazz honoured: " + describe(k));
+    }
+    auto none = run({"song", "status", "--input", song("01")});
+    EXPECT(none.code == 0 && none.result()["draft"].asString().empty(), "status without a flow");
+}
+
+// ---------------- fallback ----------------
+std::string mockScript(const std::string& name, const std::vector<std::string>& replies, const std::string& fault) {
+    Json rs = Json::array();
+    for (const auto& t : replies) {
+        Json r = Json::object();
+        r["text"] = t;
+        rs.push(r);
+    }
+    Json authored = Json::object();
+    authored["format"] = "mg.authored_replies";
+    authored["version"] = 1;
+    authored["replies"] = rs;
+    Json d = Json::object();
+    d["format"] = "mg.mock_script";
+    d["version"] = 1;
+    d["name"] = name;
+    d["replies"] = authored;
+    if (!fault.empty()) {
+        Json f = Json::object();
+        f["call"] = 1;
+        f["fault"] = fault;
+        if (fault == "timeout") f["latency_ms"] = 10;
+        Json faults = Json::object();
+        faults["format"] = "mg.fault_schedule";
+        faults["version"] = 1;
+        faults["id"] = name;
+        faults["faults"] = Json::array();
+        faults["faults"].push(f);
+        d["faults"] = faults;
+    }
+    return writeFile(name + ".mock.json", d.dump());
+}
+
+void consentAndBudget(const std::string& name) {
+    auto c = run({"consent", "record", "--project", name, "--scope", "mock", "--i-agree"});
+    EXPECT(c.code == 0, "consent: " + describe(c));
+    auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", "10"});
+    EXPECT(b.code == 0, "budget: " + describe(b));
+}
+
+void fallbackMode() {
+    // A valid plan for a mock reply: the generation plan of an offline run of the same brief.
+    const std::string planFile = mg::pathToUtf8(g_work / "reply-plan.mgl");
+    auto off = run({"song", "create", "--brief", brief("01"), "--until", "generate", "--input", song("01"), "--seed", kSeed, "--plan-out", planFile,
+                    "--overwrite"});
+    EXPECT(off.code == 0 && !off.result().contains("provider") && off.result()["calls"].asInt() == 0, "offline: " + describe(off));
+    Json reply = Json::object();
+    reply["mgl"] = slurp(mg::pathFromUtf8(planFile));
+    const std::string ok = mockScript("plan-ok", {reply.dump()}, "");
+
+    for (const std::string fault : {"timeout", "rate_limited", "refusal", "malformed_output", "server_error"}) {
+        const std::string script = mockScript("fail-" + fault, {reply.dump()}, fault);
+        const std::string name = "fail-" + fault;
+        project(name);
+        consentAndBudget(name);
+        const std::string before = mainHead(name);
+        auto r = run(create(name, brief("01"), "plan", {"--provider", "mock:" + script}));
+        EXPECT(r.code == 10 && r.errCode().rfind("studio.provider.", 0) == 0, fault + ": exit 10: " + describe(r));
+        EXPECT(r.result()["fallback"].isObject() && !r.result()["fallback"]["used"].asBool() && r.result()["calls"].asInt() == 1,
+               fault + ": fallback {used:false} after exactly one call");
+        EXPECT(mainHead(name) == before, fault + ": main unchanged");
+        const std::string name2 = "fb-" + fault;
+        project(name2);
+        consentAndBudget(name2);
+        auto f = run(create(name2, brief("01"), "generate", {"--provider", "mock:" + script, "--fallback", "offline"}));
+        EXPECT(f.code == 0 && f.result()["fallback"]["used"].asBool() && !f.result()["fallback"]["reason"].asString().empty(),
+               fault + ": --fallback offline is announced: " + describe(f));
+        EXPECT(f.result()["plan"]["source"].asString() == "offline_fallback" && f.result()["calls"].asInt() == 1 &&
+                   f.result()["provider"]["is_mock"].asBool(),
+               fault + ": offline plan after one call, provider labelled mock");
+        EXPECT(!f.env["warnings"].asArray().empty(), fault + ": the fallback is a warning too");
+        auto svc = WorkspaceService::open(*g_stores[name2]);
+        mg::orch::SongSessionPlanner planner(svc.value());
+        auto view = planner.attempt(f.result()["plan"]["attempt"].asString());
+        EXPECT(view.ok() && view.value() && view.value()->provenance.source == mg::orch::kPlanSourceOffline &&
+                   !view.value()->provenance.fallbackReason.empty(),
+               fault + ": plan provenance records the announced fallback");
+    }
+    // Consent (8) and budget (9) refuse before any call.
+    project("noconsent");
+    auto nc = run(create("noconsent", brief("01"), "plan", {"--provider", "mock:" + ok}));
+    EXPECT(nc.code == 8 && nc.errCode() == "studio.consent.required" && nc.result()["calls"].asInt() == 0, "no consent: " + describe(nc));
+    project("nobudget");
+    EXPECT(run({"consent", "record", "--project", "nobudget", "--scope", "mock", "--i-agree"}).code == 0, "consent");
+    auto nb = run(create("nobudget", brief("01"), "plan", {"--provider", "mock:" + ok}));
+    EXPECT(nb.code == 9 && nb.result()["calls"].asInt() == 0, "no budget session: " + describe(nb));
+    // A mock plan reply is the model plan.
+    project("model");
+    consentAndBudget("model");
+    auto m = run(create("model", brief("01"), "approve", {"--provider", "mock:" + ok, "--approve"}));
+    EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && m.result()["calls"].asInt() == 1 &&
+               m.result()["outcome"].asString() == "approved" && !m.result()["fallback"]["used"].asBool(),
+           "mock plan adopted: " + describe(m) + " " + m.result()["plan"]["status"].asString());
+    // T016 (SC-001): the CLI's model plan equals the studio planner's reply check of the same mock reply.
+    {
+        project("par-mock");
+        auto svc = WorkspaceService::open(*g_stores["par-mock"]);
+        auto b = mg::composer::parseBrief(slurp(mg::pathFromUtf8(brief("01"))));
+        auto prov = st::resolveProvider("mock:" + ok);
+        EXPECT(svc.ok() && b.ok() && prov.ok(), "parity copy, brief and mock resolve");
+        if (svc.ok() && b.ok() && prov.ok()) {
+            // The studio planner stores the MGL its reply check extracts (checkLlmPlanReply); the CLI hands it the reply
+            // text inside the {"mgl": ...} object MG-685 requires.
+            auto check = mg::orch::checkLlmPlanReply(reply["mgl"].asString(), mg::composer::planDraftFromBrief(b.value()));
+            EXPECT(check.ok && mg::sha256Hex(check.mgl) == m.result()["plan"]["text_sha256"].asString(),
+                   "parity: the CLI's model plan text sha256 equals the studio planner's check of the same mock reply");
+        }
+    }
+    // T017 (FR-007): a replay provider (a session audit recorded from the plan request) is labelled replay, passes consent
+    // and budget and is sent once.
+    {
+        project("replay-rec");
+        auto svc = WorkspaceService::open(*g_stores["replay-rec"]);
+        auto b = mg::composer::parseBrief(slurp(mg::pathFromUtf8(brief("01"))));
+        mg::ai::ProviderCapabilities caps;
+        caps.kind = mg::ai::ProviderKind::Mock;
+        caps.systemPrompt = true;
+        caps.maxOutputTokens = 8192;
+        mg::ai::StructuredResponse sr;
+        sr.ok = true;
+        sr.text = reply.dump();
+        sr.stopReasonRaw = "end_turn";
+        sr.stopReason = mg::ai::StopReason::EndTurn;
+        mg::ai::ScriptedModelProvider inner("recorded-mock", caps, {sr});
+        mg::ai::SessionAudit audit;
+        audit.sessionId = "mg696-fixture";
+        audit.appVersion = "test";
+        audit.createdUtc = "2026-12-05T00:00:00.000Z";
+        audit.systemPrompt = true;
+        audit.maxOutputTokens = 8192;
+        mg::ai::RecordingProvider rec(inner, audit, true, mg::ai::PrivacyPolicy{});
+        mg::orch::SongSessionPlanner planner(svc.value());
+        auto ask = planner.begin(mg::composer::planDraftFromBrief(b.value()), mg::composer::briefHash(b.value()), mg::orch::labelOf(rec, "studio-cli"));
+        EXPECT(ask.ok(), "record the plan request");
+        if (ask.ok()) (void)rec.send(ask->request);
+        const std::string auditFile = writeFile("plan.audit.json", mg::ai::auditToJson(audit).dump());
+        project("replay");
+        EXPECT(run({"consent", "record", "--project", "replay", "--scope", "replay", "--i-agree"}).code == 0, "replay consent");
+        EXPECT(run({"budget", "set", "--project", "replay", "--session", "studio", "--max-requests", "5"}).code == 0, "replay budget");
+        auto rp = run(create("replay", brief("01"), "generate", {"--provider", "replay:" + auditFile}));
+        EXPECT(rp.code == 0 && rp.result()["provider"]["class"].asString() == "replay" && rp.result()["provider"]["is_mock"].asBool() &&
+                   rp.result()["calls"].asInt() == 1 && rp.result()["plan"]["source"].asString() == "model",
+               "replay provider: " + describe(rp));
+        project("replay-noconsent");
+        auto rn = run(create("replay-noconsent", brief("01"), "plan", {"--provider", "replay:" + auditFile}));
+        EXPECT(rn.code == 8 && rn.result()["calls"].asInt() == 0, "replay without consent: " + describe(rn));
+    }
+    // An uncertain request: exit 10; resume refused with 7; --abandon-uncertain asks again.
+    project("uncertain");
+    consentAndBudget("uncertain");
+    const std::string unc = mockScript("uncertain", {reply.dump()}, "uncertain_delivery");
+    auto u1 = run(create("uncertain", brief("01"), "plan", {"--provider", "mock:" + unc, "--fallback", "offline"}));
+    EXPECT(u1.code == 10 && u1.errCode() == "studio.provider.uncertain_delivery" && !u1.result()["fallback"]["used"].asBool(),
+           "uncertain: no fallback, nothing resent: " + describe(u1));
+    auto u2 = run(create("uncertain", brief("01"), "plan", {"--provider", "mock:" + ok, "--resume"}));
+    EXPECT(u2.code == 7 && u2.errCode() == "studio.song.uncertain", "resume refuses an uncertain request: " + describe(u2));
+    auto u3 = run(create("uncertain", brief("01"), "plan", {"--provider", "mock:" + ok, "--resume", "--abandon-uncertain"}));
+    EXPECT(u3.code == 0 && u3.result()["abandoned"].size() == 1 && u3.result()["plan"]["source"].asString() == "model",
+           "--abandon-uncertain records the attempt and asks again: " + describe(u3));
+    auto status = run({"song", "status", "--project", "uncertain"});
+    EXPECT(status.code == 0 && status.result()["step"].asString() == "plan", "status after the abandoned attempt");
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_studio_song_flow_check, int argc, char** argv) {
+    if (argc < 4) {
+        std::printf("usage: r6_studio_song_flow_check <flow|fallback> <repo root> <work dir>\n");
+        return 2;
+    }
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    const std::string mode = argv[1];
+    g_root = mg::pathFromUtf8(argv[2]);
+    g_work = mg::pathFromUtf8(argv[3]) / mode;
+    std::error_code ec;
+    fs::remove_all(g_work, ec);
+    fs::create_directories(g_work, ec);
+    if (mode == "flow") {
+        flowMode();
+    } else if (mode == "fallback") {
+        fallbackMode();
+    } else {
+        std::printf("unknown mode %s\n", mode.c_str());
+        return 2;
+    }
+    if (g_failures) {
+        std::printf("r6_studio_song_flow_check: FAIL %d check(s)\n", g_failures);
+        return 1;
+    }
+    std::printf("r6_studio_song_flow_check: OK\n");
+    return 0;
+}
