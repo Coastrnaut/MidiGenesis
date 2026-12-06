@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 133 | none 83, planned 35, studio 15 |
+| ia | 133 | none 84, planned 29, studio 20 |
 | legacy | 52 | legacy 27, planned 17, studio 8 |
-| mcp | 78 | mcp 63, planned 9, studio 6 |
+| mcp | 78 | mcp 63, planned 6, studio 9 |
 | experiments | 18 | planned 6, studio 12 |
 
 Violations: 0. Unmapped: 0.
@@ -28,7 +28,7 @@ None.
 | action:actionBackupNamed | action | Create named backup | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionBackupNow | action | Back up now | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionBackupStatus | action | Backup status | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| action:actionCandidateDecisions | action | Candidate decisions | planned | R6-065 |
+| action:actionCandidateDecisions | action | Candidate decisions | studio | proposals accept |
 | action:actionCommandPalette | action | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionCompose | action | Compose (all options) | planned | R6-064 |
 | action:actionComposeWithAi | action | Compose with AI | planned | R6-064 |
@@ -48,7 +48,7 @@ None.
 | action:actionImportArchive | action | Import portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionKeyboardReference | action | Keyboard reference | none | help or about content; the same text is in docs/ |
 | action:actionKeyboardShortcuts | action | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
-| action:actionMakeVariations | action | Make variations | planned | R6-065 |
+| action:actionMakeVariations | action | Make variations | studio | role run |
 | action:actionMergeFromBranch | action | Merge from branch | studio | branch merge |
 | action:actionMidiDevices | action | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionMidiPanic | action | MIDI panic | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
@@ -69,7 +69,7 @@ None.
 | action:actionRecordArm | action | Record arm | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionRedo | action | Redo | studio | revision restore |
 | action:actionReducedMotion | action | Reduce motion | none | studio setting; headless commands take their options per call |
-| action:actionRegenerate | action | Regenerate selection | planned | R6-065 |
+| action:actionRegenerate | action | Regenerate selection | studio | role run |
 | action:actionRegisterPlanner | action | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
 | action:actionResetLayout | action | Reset layout | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionRestoreBackup | action | Restore backup as new workspace | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
@@ -142,9 +142,9 @@ None.
 | dialog:QMessageBox:Promote candidate | dialog | Promote candidate (confirm) | studio | branch promote |
 | dialog:QMessageBox:Promote draft | dialog | Promote draft | studio | branch promote |
 | dialog:QMessageBox:Recover | dialog | Recover | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
-| dialog:QMessageBox:Remove candidates | dialog | Remove candidates | planned | R6-065 |
+| dialog:QMessageBox:Remove candidates | dialog | Remove candidates | studio | proposals reject |
 | dialog:QMessageBox:Replace the brief? | dialog | Replace the brief? | planned | R6-064 |
-| dialog:QMessageBox:Reset choices | dialog | Reset choices | planned | R6-065 |
+| dialog:QMessageBox:Reset choices | dialog | Reset choices | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Restore backup | dialog | Restore backup (result) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Restore version | dialog | Restore version (confirm) | studio | revision restore |
 | dialog:QMessageBox:Send again | dialog | Send again | planned | R6-063 |
@@ -154,7 +154,7 @@ None.
 | dialog:RegisterPlannerDialog | dialog | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
 | dialog:SettingsWindow | dialog | Settings window | none | studio setting; headless commands take their options per call |
 | dialog:StorageDialog | dialog | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| dialog:TakeReviewDialog | dialog | Take review | planned | R6-065 |
+| dialog:TakeReviewDialog | dialog | Take review | studio | proposals show |
 | dialog:TranscriptControlsDialog | dialog | Transcripts | none | transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in |
 
 ## Legacy commands
@@ -225,9 +225,9 @@ None.
 | arrangement.sections | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | arrangement.templates | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | arrangement.transition | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
-| candidate.create | planned | R6-065 |
-| candidate.discard | planned | R6-065 |
-| candidate.list | planned | R6-065 |
+| candidate.create | studio | proposals list |
+| candidate.discard | studio | proposals list |
+| candidate.list | studio | proposals list |
 | edit.apply | studio | edit apply |
 | edit.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | edit.preview | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
