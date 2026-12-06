@@ -128,6 +128,15 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>")
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)
+    # MG-706 (R6-126): automatic preregistration-deviation report in scripts/experiments/run_experiment.py; planted runs
+    # for the Round 5 classes D1-D10 and the plan items X1-X6 (tests/r6/runner/planted_deviations), and the runner
+    # integration (generated section, hand notes kept, round summary, exit codes) on a planted root
+    foreach(_mg_r6_dev IN ITEMS planted report)
+        add_test(NAME governance.r6_deviation_${_mg_r6_dev} COMMAND ${Python3_EXECUTABLE} -I
+                 "${PROJECT_SOURCE_DIR}/tests/r6/runner/test_deviation.py" ${_mg_r6_dev})
+        set_tests_properties(governance.r6_deviation_${_mg_r6_dev} PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_deviation_${_mg_r6_dev}: OK" TIMEOUT 600)
+    endforeach()
     # MG-705 (R6-121): power and MDE calculator in scripts/experiments/stats.py against tests/r6/stats/power_reference.json
     # (separate enumeration script), one definition per package test, the stats.py E-NN command and the freeze power gate.
     add_test(NAME governance.r6_stats_power COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_power.py"
