@@ -14,6 +14,21 @@ secondaries per entry with Benjamini-Hochberg at q 0.05; the registry frozen wit
 checked by the runner; any p without a registry key refused. Acceptance: ctest governance.r6_multiplicity_registry,
 governance.r6_multiplicity_unregistered_refused, governance.r6_multiplicity_claim_families."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which keys count as a p-value in a result? → A: A key named `p`, starting with `p_` or ending in `_p` (and
+  `p_value`), whose value is a number; a null value is not a p-value. `support_predicate_raw` and similar non-p keys
+  are not affected.
+- Q: Is the registry rewritten when a new entry is frozen? → A: Yes, by the same freeze write: new entries add rows
+  and their families; a row of a recorded entry that changes is refused unless a deviation entry names the new hash.
+- Q: At what level are families adjusted? → A: alpha 0.05 for Holm (claim-table rules), q 0.05 for BH; both
+  recorded in the registry so R6-090 never chooses them.
+- Q: Does the runner need the statistics package for these checks? → A: No. The registry and the result checks live
+  with the freeze reader (no statistics), so the runner still never imports the statistics package.
+- Q: Any provider, network or spend? → A: None; offline, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every test declared before any run (Priority: P1)
