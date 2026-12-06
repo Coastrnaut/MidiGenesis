@@ -694,7 +694,7 @@
     {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 77,
+      "count": 78,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
@@ -1373,6 +1373,26 @@
         "fe883c5ec959da06b13a9a86d1ddd0c1286e3d8c2ac8d988395b7b992e3c9685"
       ],
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/journeys/r6/goldens/cli.txt",
+      "class": "behaviour",
+      "count": 13,
+      "property_check": {
+        "test": "cli.r6_journeys",
+        "what": "adherence pass, screen clear, reproduce reproduced, every exit 0, provider calls 0, 4 cross-path equalities (replay MIDI and plan hash, composed draft hash, promoted main hash), the applied promotion changes main to the hash the preview predicted, planted golden change rejected"
+      },
+      "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review"
+    },
+    {
+      "path": "tests/journeys/r6/goldens/mcp.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "cli.r6_journeys",
+        "what": "adherence pass, screen clear, reproduce reproduced, every exit 0, provider calls 0, 4 cross-path equalities (replay MIDI and plan hash, composed draft hash, promoted main hash), the applied promotion changes main to the hash the preview predicted, planted golden change rejected"
+      },
+      "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review"
     },
     {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
@@ -2348,6 +2368,12 @@
       "class": "input",
       "count": 60,
       "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
+    },
+    {
+      "path": "tests/r6/operator/wrapper/wrapper_smoke.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-729: an all-zero SHA-256 written over the recorded version hash to plant a tampered transcript (test input, not an output pin)"
     },
     {
       "path": "tests/r6/paper/citations/fixtures/paper/sources.json",
