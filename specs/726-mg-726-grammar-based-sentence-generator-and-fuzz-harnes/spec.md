@@ -10,6 +10,16 @@
 
 **Ledger scope**: Seeded derivation generator over the R6-166 (MG-724) production table with production and alternative coverage (every production and every alternative at least k times), depth and size control and plausible terminals; an invalid-by-construction mode with 10 grammar-level mutation classes labelled with the expected diagnostic code and span; every case runs through lex, parse, semantic, lint, format and compile under the MG-166 bounds; diagnostic stability by rerun and by whitespace and comment perturbation. Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_grammar_fuzz|core\.r6_mgl_grammar_fuzz_coverage|core\.r6_mgl_grammar_fuzz_planted)"` passes. Predecessors MG-724, MG-651, MG-652 (all pass).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: How does this relate to MG-166? → A: Complementary: MG-166 mutates bytes; this derives sentences and makes grammar-level mutations with expected codes. Both run in E49 (FR-005 reuses the MG-166 check).
+- Q: How is expansion guided? → A: Production and alternative coverage counters steer expansion toward unvisited alternatives; uniform expansion is the E49 ablation (FR-002).
+- Q: What is the time budget per case? → A: 2 s for all stages on the reference build, recorded per case; the MG-166 10 s cap stays the hard limit (FR-005, Edge Cases).
+- Q: What note budget does the compile stage use? → A: The MG-166 CompileLimits default (20,000 notes); refusals are counted, not failures (Edge Cases).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every production of the published grammar is exercised (Priority: P1)
