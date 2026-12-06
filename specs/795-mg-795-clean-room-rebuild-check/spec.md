@@ -43,6 +43,16 @@ binary hashes) apart, so a mismatch always means the evidence itself changed.
   content difference), `invalid_bundle` (a bundle fails MG-791 `verify`), `cleanroom_failed` (a clean-room step such as
   checkout, configure, build or pipeline run failed; the step and its exit code are named).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Worktree or archive export? → A: Detached `git worktree add` under out/cleanroom/, removed with `git worktree remove` afterwards; no branch, commit or tag is created.
+- Q: Same machine counts as clean room? → A: Yes for this check (fresh source tree, fresh build tree, fresh run directory); a second machine is an optional extension (not part of pass).
+- Q: Build cost? → A: Release targets only, `-j 8` at below-normal priority; no Debug build.
+- Q: Binary identity? → A: Not required: binary hashes are environment fields; making binaries reproducible (/Brepro, path mapping) is outside this block and would be a separate product feature.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two bundles are compared content-first (Priority: P1)
@@ -135,7 +145,7 @@ pipeline on that build, bundles and compares.
   bundles without any checkout or build.
 - **FR-002**: `evidence.py cleanroom --reference BUNDLE --commit SHA [--dev-bin DIR] [--report-dir DIR]` MUST create a
   fresh detached worktree of SHA under `out/cleanroom/`, configure and build the Release targets the pipeline calls with
-  the committed presets (8 jobs, below-normal priority; skipped with `--dev-bin`, which marks the run as development,
+  the committed presets (Release only, no Debug, 8 jobs, below-normal priority; skipped with `--dev-bin`, which marks the run as development,
   never of record), run the whole pipeline there into a new run folder, bundle it and compare it with the reference.
 - **FR-003**: The comparison MUST verify both bundles first (MG-791 `verify`); a bundle that fails gives
   `invalid_bundle`.
