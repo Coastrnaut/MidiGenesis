@@ -3,6 +3,7 @@
 # (operator guide hash, skills, build identity, env digest, output files, studio revision and content hash, rejected
 # requests with their code); planted extra or out-of-enum fields are `schema_invalid`; every string in the schema file is
 # bounded by a pattern, enum or const (no free-text field). `cmake -P` with -DPYTHON -DREPO -DBIN -DWORK; offline.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/transcript_common.cmake")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")

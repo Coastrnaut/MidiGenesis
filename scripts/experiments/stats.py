@@ -411,6 +411,8 @@ def _resample(rng, units=None, clusters=None):
 def _boot_values(stat, resamples, seed, units=None, clusters=None):
     """(statistics of the resamples that are defined, count of undefined ones)."""
     rng, vals, undefined = RandomStream(seed), [], 0
+    if clusters is not None:
+        CLUSTER_BOOTSTRAPS.append(len(clusters))  # MG-721: every two-stage resample is gated by the runner
     for _ in range(resamples):
         v = stat(_resample(rng, units, clusters))
         if _undefined(v):
@@ -1099,8 +1101,11 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv[:1] == ["multiverse"]:
         return multiverse_main(argv[1:])  # MG-714
+    if argv[:1] == ["validate"]:
+        return validate_main(argv[1:])  # MG-721
     ap = argparse.ArgumentParser(prog="stats.py", description="Power and MDE of a Round 6 experiment entry "
-                                 "(`stats.py multiverse ...`: specification curve, MG-714)")
+                                 "(`stats.py multiverse ...`: specification curve, MG-714; `stats.py validate`: method validation, "
+                                 "MG-721)")
     ap.add_argument("entry")
     ap.add_argument("--root")
     ap.add_argument("--json", action="store_true")
@@ -1830,6 +1835,369 @@ def matrix_table(docs):
     return song_means(recs)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Validation (MG-721, R6-127). The methods an entry may name (`methods`, `fallback`) are exactly VALIDATED_METHODS.
+# `stats.py validate` runs every reference file of tests/r6/stats/reference/ (written by the separate enumeration
+# script tests/r6/stats/stats_reference.py or taken from published worked examples) against the package and writes
+# scripts/experiments/validated_methods.json; the cluster bootstrap also needs the coverage simulation below, which
+# sets the smallest number of clusters the runner accepts. Functions not listed (BCa, Newcombe intervals, Fisher-z
+# TOST, the participation ratio) are not validated and an entry naming them is refused.
+# ---------------------------------------------------------------------------------------------------------------------
+VALIDATED_METHODS = {  # id -> the package function it names
+    "exact_mcnemar": "mcnemar_exact", "exact_binomial": "binomial_exact", "sign_test": "sign_test",
+    "wilcoxon_signed_rank_exact": "wilcoxon_signed_rank", "hodges_lehmann": "hodges_lehmann",
+    "percentile_bootstrap_ci": "percentile_bootstrap_ci", "cluster_bootstrap_ci": "cluster_bootstrap_ci",
+    "cluster_mean_t": "cluster_mean_t", "holm": "holm", "bh_fdr": "bh", "wilson_ci": "wilson",
+    "rule_of_three": "rule_of_three", "spearman": "spearman", "kendall_tau_b": "kendall_tau_b", "tost": "tost_paired",
+    "mann_whitney_auc": "auc_mann_whitney", "permutation_test": "permutation_test", "fisher_exact": "fisher_exact",
+    "icc_oneway": "icc1", "cohen_kappa": "cohen_kappa"}
+TOLERANCE = {"closed": 1e-6, "resampled": 0.01}
+COVERAGE_TARGET = 0.93
+CLUSTER_BOOTSTRAPS = []  # cluster count of every two-stage cluster bootstrap; the runner clears and checks it
+
+
+def _tails(probs, observed):
+    """(two-sided, greater, less) p of an observed outcome from {outcome: probability}; two-sided sums the outcomes
+    no more likely than the observed one (relative tolerance 1e-7, as R's binom.test and fisher.test)."""
+    p_obs = probs[observed]
+    two = sum(p for p in probs.values() if p <= p_obs * (1 + 1e-7))
+    return (min(1.0, two), min(1.0, sum(p for x, p in probs.items() if x >= observed)),
+            min(1.0, sum(p for x, p in probs.items() if x <= observed)))
+
+
+def binomial_exact(k, n, p0=0.5):
+    """Exact binomial test of k successes in n trials against the registered rate p0."""
+    if n <= 0 or not 0 <= k <= n:
+        return {"k": k, "n": n, "p0": p0, "p_two_sided": NAN, "p_greater": NAN, "p_less": NAN, "reason": "no trials"}
+    probs = {i: math.comb(n, i) * p0 ** i * (1 - p0) ** (n - i) for i in range(n + 1)}
+    two, greater, less = _tails(probs, k)
+    return {"k": k, "n": n, "p0": p0, "p_two_sided": two, "p_greater": greater, "p_less": less}
+
+
+def fisher_exact(a, b, c, d):
+    """Fisher's exact test on the 2x2 table [[a, b], [c, d]], conditional on its margins; p_greater tests an odds
+    ratio above 1 (large a)."""
+    r1, c1, n = a + b, a + c, a + b + c + d
+    total = math.comb(n, c1)
+    probs = {x: math.comb(r1, x) * math.comb(n - r1, c1 - x) / total
+             for x in range(max(0, c1 - (n - r1)), min(r1, c1) + 1)}
+    two, greater, less = _tails(probs, a)
+    return {"table": [[a, b], [c, d]], "p_two_sided": two, "p_greater": greater, "p_less": less}
+
+
+def rule_of_three(events, n):
+    """Upper 95% bound 3 / n for a proportion with zero events in n (Hanley and Lippman-Hand 1983)."""
+    if n <= 0:
+        return {"upper": NAN, "n": n, "reason": "no units"}
+    if events:
+        return {"upper": NAN, "n": n, "reason": "not applicable: events observed"}
+    return {"upper": 3.0 / n, "n": n}
+
+
+def cohen_kappa(rater1, rater2):
+    """Cohen's kappa (1960) for two raters over the same items: (po - pe) / (1 - pe); undefined when pe = 1."""
+    pairs = list(zip(rater1, rater2))
+    n = len(pairs)
+    if not n:
+        return {"kappa": NAN, "po": NAN, "pe": NAN, "n": 0, "reason": "no items"}
+    po = sum(x == y for x, y in pairs) / n
+    cats = sorted({x for p in pairs for x in p}, key=str)
+    pe = sum((sum(x == c for x, _ in pairs) / n) * (sum(y == c for _, y in pairs) / n) for c in cats)
+    if pe >= 1.0:
+        return {"kappa": NAN, "po": po, "pe": pe, "n": n, "reason": "expected agreement 1 (one category)"}
+    return {"kappa": (po - pe) / (1 - pe), "po": po, "pe": pe, "n": n}
+
+
+def _betacf(a, b, x):
+    """Continued fraction of the incomplete beta function (modified Lentz; Press et al., Numerical Recipes 6.4)."""
+    tiny, qab, qap, qam = 1e-300, a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 1000):
+        m2 = 2 * m
+        for aa in (m * (b - m) * x / ((qam + m2) * (a + m2)), -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))):
+            d = 1.0 + aa * d
+            d = 1.0 / (d if abs(d) > tiny else tiny)
+            c = 1.0 + aa / c
+            c = c if abs(c) > tiny else tiny
+            h *= d * c
+        if abs(d * c - 1.0) < 1e-15:
+            break
+    return h
+
+
+def _betai(a, b, x):
+    """Regularized incomplete beta I_x(a, b)."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    front = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x))
+    if x < (a + 1.0) / (a + b + 2.0):
+        return front * _betacf(a, b, x) / a
+    return 1.0 - front * _betacf(b, a, 1.0 - x) / b
+
+
+def t_sf(t, df):
+    """P(T >= t) for Student's t with df degrees of freedom."""
+    tail = 0.5 * _betai(df / 2.0, 0.5, df / (df + t * t))
+    return tail if t >= 0 else 1.0 - tail
+
+
+def cluster_mean_t(clusters, mu=0.0):
+    """t test of the cluster means against mu (one value per cluster, df = clusters - 1); for few clusters, where
+    the cluster bootstrap is not validated."""
+    means = [mean(c) for c in (_finite(c) for c in clusters) if c]
+    k = len(means)
+    out = {"clusters": k, "mean": mean(means) if means else NAN, "df": k - 1, "t": NAN, "p_two_sided": NAN,
+           "p_greater": NAN, "p_less": NAN}
+    if k < 2:
+        return dict(out, reason="fewer than 2 clusters")
+    sd = math.sqrt(sum((m - out["mean"]) ** 2 for m in means) / (k - 1))
+    if sd == 0.0:
+        return dict(out, reason="no variation between cluster means")
+    t = (out["mean"] - mu) / (sd / math.sqrt(k))
+    g, l = t_sf(t, k - 1), t_sf(-t, k - 1)
+    return dict(out, t=t, sd=sd, p_two_sided=min(1.0, 2.0 * min(g, l)), p_greater=g, p_less=l)
+
+
+def _fields(result, names):
+    return {n: result[n] for n in names}
+
+
+def _row_interval(row):
+    return {"estimate": row["estimate"], "low": row["interval"][0], "high": row["interval"][1]}
+
+
+# How a reference case calls the package: id -> f(args) -> {output: value}. Each reference file's `expect` names
+# a subset of these outputs.
+REFERENCE_CALLS = {
+    "exact_mcnemar": lambda a: {"p": mcnemar_exact(a["b"], a["c"], a.get("alternative", "two-sided"))},
+    "exact_binomial": lambda a: _fields(binomial_exact(a["k"], a["n"], a["p0"]), ("p_two_sided", "p_greater", "p_less")),
+    "sign_test": lambda a: _fields(sign_test(a["diffs"]), ("n", "p_two_sided", "p_greater", "p_less")),
+    "wilcoxon_signed_rank_exact": lambda a: _fields(wilcoxon_signed_rank(a["diffs"]),
+                                                    ("w_plus", "p_two_sided", "p_greater", "p_less")),
+    "hodges_lehmann": lambda a: {"estimate": hodges_lehmann(a["diffs"], resamples=1)["estimate"]},
+    "percentile_bootstrap_ci": lambda a: _row_interval(percentile_bootstrap_ci(a["units"])),
+    "cluster_bootstrap_ci": lambda a: _row_interval(cluster_bootstrap_ci(a["clusters"])),
+    "cluster_mean_t": lambda a: _fields(cluster_mean_t(a["clusters"], a.get("mu", 0.0)),
+                                        ("t", "df", "p_two_sided", "p_greater", "p_less")),
+    "holm": lambda a: {"adjusted_p": [r["adjusted_p"] for r in holm(list(enumerate(a["p"])), a.get("alpha", 0.05))],
+                       "rejected": sum(r["rejected"] for r in holm(list(enumerate(a["p"])), a.get("alpha", 0.05)))},
+    "bh_fdr": lambda a: {"adjusted_p": [r["adjusted_p"] for r in bh(list(enumerate(a["p"])), a.get("q", 0.05))],
+                         "rejected": sum(r["rejected"] for r in bh(list(enumerate(a["p"])), a.get("q", 0.05)))},
+    "wilson_ci": lambda a: dict(zip(("low", "high"), wilson(a["k"], a["n"]))),
+    "rule_of_three": lambda a: {"upper": rule_of_three(a["events"], a["n"])["upper"]},
+    "spearman": lambda a: {"rho": spearman(a["x"], a["y"])},
+    "kendall_tau_b": lambda a: {"tau_b": kendall_tau_b(a["x"], a["y"])},
+    "tost": lambda a: _fields(tost_paired(a["diffs"], a["margin"]), ("p_lower", "p_upper", "p_tost", "interval90")),
+    "mann_whitney_auc": lambda a: {"auc": auc_mann_whitney(a["high"], a["low"])},
+    "permutation_test": lambda a: {"p_two_sided": permutation_test(a["diffs"])["p_two_sided"]},
+    "fisher_exact": lambda a: _fields(fisher_exact(*a["table"]), ("p_two_sided", "p_greater", "p_less")),
+    "icc_oneway": lambda a: {"icc": icc1(a["groups"], resamples=1)["estimate"]},
+    "cohen_kappa": lambda a: {"kappa": cohen_kappa(a["rater1"], a["rater2"])["kappa"]},
+}
+
+
+def _close(got, want, tol):
+    if isinstance(want, list):
+        return isinstance(got, (list, tuple)) and len(got) == len(want) and all(
+            _close(g, w, tol) for g, w in zip(got, want))
+    if want is None:
+        return _undefined(got)
+    return isinstance(got, (int, float)) and not _undefined(got) and abs(got - want) <= tol
+
+
+def _mass_check(dist, limit, tail):
+    """A resampled limit is right when the exact resampling distribution puts the nominal tail at it: the exact
+    P(stat < limit) - 0.01 <= tail <= P(stat <= limit) + 0.01. dist: [[value, probability], ...]."""
+    below = sum(p for v, p in dist if v < limit - 1e-12)
+    at_or_below = sum(p for v, p in dist if v <= limit + 1e-12)
+    tol = TOLERANCE["resampled"]
+    return below - tol <= tail <= at_or_below + tol, below, at_or_below
+
+
+def check_reference(doc):
+    """Failures (list of strings) of one reference file against the package."""
+    mid, failures = doc["id"], []
+    call = REFERENCE_CALLS.get(mid)
+    if call is None or VALIDATED_METHODS.get(mid) != doc.get("function"):
+        return [f"{mid}: not a validated id or wrong function {doc.get('function')!r}"]
+    for case in doc["cases"]:
+        try:
+            got = call(case["args"])
+        except Exception as ex:  # a crash is a failed case, reported with its type
+            failures.append(f"{case['name']}: {type(ex).__name__}: {ex}")
+            continue
+        tol = case.get("tolerance", TOLERANCE["closed"])
+        for key, want in case.get("expect", {}).items():
+            if not _close(got.get(key), want, tol):
+                failures.append(f"{case['name']}: {key} = {got.get(key)!r}, expected {want!r} (tolerance {tol:g})")
+        if "exact_distribution" in case:  # resampled limits against the enumerated resampling distribution
+            for key, tail in (("low", 0.025), ("high", 0.975)):
+                ok, below, at = _mass_check(case["exact_distribution"], got[key], tail)
+                if not ok:
+                    failures.append(f"{case['name']}: {key} = {got[key]!r} has exact mass [{below:.4f}, {at:.4f}] "
+                                    f"below it, nominal {tail}")
+    return failures
+
+
+# The coverage simulation (FR-007): 2 statistics x 2 ICCs x 4 cluster counts, 1,000 replications of clusters of 10
+# units, each with a 999-resample cluster bootstrap 95% interval; plus a case-level Wilson interval on the D4 cell.
+SIM_SEED, SIM_REPS, SIM_RESAMPLES, SIM_CLUSTER_SIZE, SIM_WORKERS = 20261203, 1000, 999, 10, 4
+SIM_KS, SIM_ICCS, SIM_STATS = (8, 12, 16, 24), (0.1, 0.3), ("proportion", "shift")
+SIM_TRUTH = {"proportion": 0.3, "shift": 0.5}
+
+
+def sim_cells():
+    return [{"cell": i, "statistic": s, "icc": icc, "k": k} for i, (s, icc, k) in
+            enumerate((s, icc, k) for s in SIM_STATS for icc in SIM_ICCS for k in SIM_KS)]
+
+
+def sim_replication(cell, rep, resamples=SIM_RESAMPLES):
+    """(cluster bootstrap covers the truth, case-level Wilson covers it or None) for one replication."""
+    seed = SIM_SEED + 100003 * cell["cell"] + rep
+    rng, icc, truth = random.Random(seed), cell["icc"], SIM_TRUTH[cell["statistic"]]
+    if cell["statistic"] == "proportion":  # beta-binomial clusters: ICC = 1 / (a + b + 1)
+        s = 1.0 / icc - 1.0
+        rates = [rng.betavariate(truth * s, (1 - truth) * s) for _ in range(cell["k"])]
+        clusters = [[1.0 if rng.random() < p else 0.0 for _ in range(SIM_CLUSTER_SIZE)] for p in rates]
+    else:  # normal cluster effect (variance ICC) plus unit error (variance 1 - ICC)
+        effects = [rng.gauss(0.0, math.sqrt(icc)) for _ in range(cell["k"])]
+        clusters = [[truth + u + rng.gauss(0.0, math.sqrt(1 - icc)) for _ in range(SIM_CLUSTER_SIZE)]
+                    for u in effects]
+    row = cluster_bootstrap_ci(clusters, resamples=resamples, seed=seed)
+    lo, hi = row["interval"]
+    hit = not _undefined(lo) and lo <= truth <= hi
+    wilson_hit = None
+    if cell["statistic"] == "proportion":
+        units = [x for c in clusters for x in c]
+        wl, wh = wilson(int(sum(units)), len(units))
+        wilson_hit = wl <= truth <= wh
+    return hit, wilson_hit
+
+
+def _sim_chunk(job):
+    cell, first, last = job
+    return cell["cell"], first, [sim_replication(cell, r) for r in range(first, last)]
+
+
+def coverage(hits):
+    c = hits.count("1") / len(hits)
+    return c, math.sqrt(c * (1 - c) / len(hits))
+
+
+def min_validated_clusters(cells, target=COVERAGE_TARGET):
+    """Smallest simulated k such that every cell at that k and at every larger k reaches the target; None if none."""
+    best = None
+    for k in sorted({c["k"] for c in cells}, reverse=True):
+        if all(c["coverage"] >= target for c in cells if c["k"] >= k):
+            best = k
+        else:
+            break
+    return best
+
+
+def summarise_simulation(cells, wilson_hits):
+    for c in cells:
+        c["coverage"], c["mc_se"] = coverage(c["hits"])
+        c["truth"] = SIM_TRUTH[c["statistic"]]
+    wc, wse = coverage(wilson_hits)
+    return {"schema": "mg.stats.cluster_bootstrap_coverage/1", "seed": SIM_SEED, "replications": SIM_REPS,
+            "resamples": SIM_RESAMPLES, "cluster_size": SIM_CLUSTER_SIZE, "threshold": COVERAGE_TARGET,
+            "workers": SIM_WORKERS, "seed_rule": "seed + 100003 * cell + replication (data and bootstrap)",
+            "cells": cells, "min_clusters": min_validated_clusters(cells),
+            "wilson_d4": {"statistic": "proportion", "k": 8, "icc": 0.3, "method": "wilson_ci (case level)",
+                          "hits": wilson_hits, "coverage": wc, "mc_se": wse,
+                          "flag": "miscalibrated" if wc < COVERAGE_TARGET else "calibrated"}}
+
+
+def run_simulation(workers=SIM_WORKERS, reps=SIM_REPS):
+    import multiprocessing
+    cells = sim_cells()
+    jobs = [(c, f, min(f + 50, reps)) for c in cells for f in range(0, reps, 50)]
+    hits = {c["cell"]: [None] * reps for c in cells}
+    wilson_hits = [None] * reps
+    d4 = next(c["cell"] for c in cells if (c["statistic"], c["k"], c["icc"]) == ("proportion", 8, 0.3))
+    with multiprocessing.Pool(min(workers, SIM_WORKERS)) as pool:
+        for cid, first, res in pool.imap_unordered(_sim_chunk, jobs):
+            for i, (h, w) in enumerate(res):
+                hits[cid][first + i] = "1" if h else "0"
+                if cid == d4:
+                    wilson_hits[first + i] = "1" if w else "0"
+    for c in cells:
+        c["hits"] = "".join(hits[c["cell"]])
+    return summarise_simulation(cells, "".join(wilson_hits))
+
+
+def validated_methods(reference_dir, record):
+    """The validated-methods document from the reference files and the simulation record."""
+    import json
+    from pathlib import Path
+    methods = {}
+    for mid, fn in VALIDATED_METHODS.items():
+        path = Path(reference_dir) / f"{mid}.json"
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            failures = check_reference(doc)
+            cases = len(doc["cases"])
+        except (OSError, ValueError, KeyError) as ex:
+            failures, cases = [f"reference file unreadable: {type(ex).__name__}"], 0
+        if cases == 0 and not failures:
+            failures = ["no reference cases"]
+        methods[mid] = {"status": "failed" if failures else "validated", "function": fn,
+                        "reference": f"tests/r6/stats/reference/{mid}.json", "cases": cases, "failures": failures}
+    k = record.get("min_clusters") if record else None
+    cb = methods["cluster_bootstrap_ci"]
+    cb["min_clusters"] = k
+    cb["coverage_record"] = "tests/r6/stats/cluster_bootstrap_coverage.json"
+    if k is None:
+        cb["status"] = "failed"
+        cb["failures"] = cb["failures"] + ["no simulated cluster count reaches coverage 0.93"]
+    w = (record or {}).get("wilson_d4") or {}
+    return {"schema": "mg.stats.validated_methods/1",
+            "generated_by": "python -I scripts/experiments/stats.py validate (never edited by hand)",
+            "methods": methods,
+            "notes": {"wilson_ci_clustered": f"case-level Wilson on the D4 shape (80 cases in 8 clusters, ICC 0.3): "
+                                             f"coverage {w.get('coverage', NAN):.3f}, {w.get('flag', 'not simulated')}; "
+                                             "use a cluster method for clustered units",
+                      "not_validated": ["bca_ci", "newcombe intervals (risk_difference, paired_risk_difference)",
+                                        "tost_proportions", "tost_paired_proportions", "tost_correlation (Fisher z)",
+                                        "participation ratio"]}}
+
+
+def validate_main(argv):
+    import argparse
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    ap = argparse.ArgumentParser(prog="stats.py validate", description="Validate the VALIDATED_METHODS ids (MG-721)")
+    ap.add_argument("--simulate", action="store_true", help="re-run the full coverage simulation (<= 4 workers)")
+    ap.add_argument("--out", default=str(root / "scripts/experiments/validated_methods.json"))
+    ap.add_argument("--reference-dir", default=str(root / "tests/r6/stats/reference"))
+    ap.add_argument("--record", default=str(root / "tests/r6/stats/cluster_bootstrap_coverage.json"))
+    a = ap.parse_args(argv)
+    record_path = Path(a.record)
+    try:
+        if a.simulate:
+            record = run_simulation()
+            record_path.write_bytes((json.dumps(record, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+        else:
+            record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.is_file() else None
+        doc = validated_methods(a.reference_dir, record)
+        Path(a.out).write_bytes((json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    except OSError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    for mid, row in doc["methods"].items():
+        print(f"{mid}: {row['status']} ({row['cases']} cases)" if row["status"] == "validated"
+              else f"{mid}: failed ({row['failures'][0]})")
+    k = doc["methods"]["cluster_bootstrap_ci"]["min_clusters"]
+    print(f"min_clusters: {k if k is not None else 'none'}")
+    return 0
+
+
 # ---------------------------------------------------------------------------------------------------------- call log
 # MG-706: the runner copies CALLS into attempts.jsonl (`stats` lines) so the deviation report can compare the methods
 # an analysis called with the entry's methods and fallback. Only the outermost call of a logged method is recorded
@@ -1844,7 +2212,12 @@ LOGGED_METHODS = {"wilson": "wilson_ci", "mcnemar_exact": "exact_mcnemar",
                   "sign_test": "sign_test", "permutation_test": "permutation_test",
                   "auc_mann_whitney": "mann_whitney_auc", "known_groups": "mann_whitney_auc",
                   "monotonicity": "spearman", "correlation_matrix": "spearman", "mtmm": "spearman",
-                  "effective_number_ci": "cluster_bootstrap_ci"}
+                  "effective_number_ci": "cluster_bootstrap_ci",
+                  # MG-721: the methods added for validation and the listed ids not logged before
+                  "binomial_exact": "exact_binomial", "fisher_exact": "fisher_exact", "rule_of_three": "rule_of_three",
+                  "cohen_kappa": "cohen_kappa", "cluster_mean_t": "cluster_mean_t", "tost_paired": "tost",
+                  "hodges_lehmann": "hodges_lehmann", "icc1": "icc_oneway", "bh": "bh_fdr",
+                  "percentile_bootstrap_ci": "percentile_bootstrap_ci", "cluster_bootstrap_ci": "cluster_bootstrap_ci"}
 _depth = [0]
 
 
@@ -1857,7 +2230,7 @@ def _logged(fn, method):
             return fn(*args, **kwargs)
         finally:
             _depth[0] -= 1
-    call.__name__, call.__doc__ = fn.__name__, fn.__doc__
+    call.__name__, call.__doc__, call.__wrapped__ = fn.__name__, fn.__doc__, fn  # keeps inspect.signature
     return call
 
 
@@ -1868,7 +2241,7 @@ def _quiet(fn):
             return fn(*args, **kwargs)
         finally:
             _depth[0] -= 1
-    call.__name__, call.__doc__ = fn.__name__, fn.__doc__
+    call.__name__, call.__doc__, call.__wrapped__ = fn.__name__, fn.__doc__, fn  # keeps inspect.signature
     return call
 
 

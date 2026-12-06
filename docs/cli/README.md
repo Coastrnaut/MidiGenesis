@@ -389,6 +389,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |
 | studio.song.exists | 7 |
+| studio.theory.realisation_unknown | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

@@ -453,10 +453,12 @@ class Context:
         return {"folder": self.rel(str(self.songs_dir)), "index_sha256": sha256(index.read_bytes()),
                 "count": self.song_count}
 
-    def studio(self, config, program, args, request=None, timeout=300, poll=False):
+    def studio(self, config, program, args, request=None, timeout=300, poll=False, env=None, cwd=None, label=None):
         """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope).
         poll=True samples the process's TCP/UDP endpoints while it runs (poll_process); the attempt record then holds
-        `endpoints` and `poll`, and ctx.last_poll the whole poll block."""
+        `endpoints` and `poll`, and ctx.last_poll the whole poll block. env (extra variables over the Qt path
+        environment) and cwd (working directory) perturb one call (E01 RT-C20-1); the attempt line records only the
+        perturbation `label` and the variable names, never values or paths."""
         if program not in STUDIO_PROGRAMS:
             raise ValueError(f"program {program!r} is not a studio CLI program")
         folder = self.bin_dirs.get(config)
@@ -472,12 +474,16 @@ class Context:
             data = json.dumps(request, sort_keys=True).encode("utf-8")
         self.calls += 1
         polled = None
+        run_env = qt_path_env(folder)
+        if env:
+            run_env = dict(run_env, **{str(k): str(v) for k, v in env.items()})
         if poll:
-            code, stdout, polled = poll_process(cmd, data, timeout, qt_path_env(folder))
+            code, stdout, polled = poll_process(cmd, data, timeout, run_env)
             self.last_poll = polled
         else:
             try:
-                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=run_env,
+                                      cwd=str(cwd) if cwd else None)
                 code, stdout = proc.returncode, proc.stdout
             except subprocess.TimeoutExpired:
                 code, stdout = None, b""
@@ -489,11 +495,39 @@ class Context:
                "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
                "error_code": ((envelope or {}).get("error") or {}).get("code"),
                "envelope_sha256": sha256(stdout) if stdout else None}
+        if env or cwd or label:
+            rec["perturbation"] = {"label": label, "env": sorted(str(k) for k in (env or {})), "cwd": bool(cwd)}
         if polled is not None:
             rec["endpoints"] = polled["endpoints"]
             rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method", "bound_method")}
         self._append(rec)
         self._keep_outputs(config, program, args, request)
+        return code, envelope
+
+    def workspace_import(self, config, source, into, seed):
+        """Create a workspace from an MGL song: `midigenesis_ws import SOURCE --into DIR --format mgl --seed S --json`,
+        the studio catalog's documented setup for a {project} (E60). Recorded as an attempt of kind `setup` (not a
+        studio call, so the manifest's studio_calls stays the count of `call` lines)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(folder, "midigenesis_ws")), "import", str(source), "--into", str(into), "--format", "mgl",
+               "--seed", str(int(seed)), "--json"]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=300, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        try:
+            envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
+        except (ValueError, UnicodeDecodeError):
+            envelope = None
+        self._append({"kind": "setup", "program": "midigenesis_ws", "config": config,
+                      "args": ["import", self.short(str(source)), "--into", self.short(str(into)), "--format", "mgl",
+                               "--seed", str(int(seed))],
+                      "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
+                      "error_code": ((envelope or {}).get("error") or {}).get("code"),
+                      "envelope_sha256": sha256(stdout) if stdout else None})
         return code, envelope
 
 
@@ -1047,11 +1081,31 @@ class Run:
             return
         self.fail("method_gate", f"not validated: {', '.join(refused)}", "method_not_validated", ", ".join(refused))
 
+    def check_cluster_counts(self):
+        """MG-721: after the analysis of a confirmatory entry, every two-stage cluster bootstrap it computed must have
+        at least the validated number of clusters (validated_methods.json, from the coverage simulation)."""
+        counts = list(getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []))
+        if self.method_gate != "checked" or not counts:
+            return None
+        row = ((read_json(self.root / VALIDATED_METHODS) or {}).get("methods") or {}).get("cluster_bootstrap_ci") or {}
+        k = row.get("min_clusters") if row.get("status") == "validated" else None
+        if k is None:
+            reason = "method_not_validated: cluster_bootstrap_ci"
+        elif min(counts) < k:
+            reason = f"method_not_validated: cluster_bootstrap_ci below {k} clusters"
+        else:
+            self.passed("cluster_count", f"{len(counts)} cluster bootstrap(s), smallest {min(counts)} >= {k}")
+            return None
+        self.step("cluster_count", "fail", f"cluster counts {sorted(set(counts))}, validated minimum {k}")
+        self.deviations.append(f"result withheld: {reason} (the analysis drew {min(counts)} clusters)")
+        return reason
+
     def analyze(self):
         spec = importlib.util.spec_from_file_location(f"r6_analysis_e{self.entry.number}", self.analysis)
         mod = importlib.util.module_from_spec(spec)
         sys.path.insert(0, str(self.analysis.parent))  # an analysis may import modules beside it
         getattr(sys.modules.get("stats"), "CALLS", []).clear()
+        getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []).clear()  # MG-721 cluster-count gate
         try:
             spec.loader.exec_module(mod)
             # method notes an analysis declares (DEVIATIONS) are written to deviations.md before it runs
@@ -1165,6 +1219,9 @@ class Run:
             self.deviations.append("analysis raised " + type(ex).__name__ + ": " +
                                    traceback.format_exception_only(type(ex), ex)[-1].strip())
             return self.finish({"outcome": "not_run", "reason": f"analysis_error: {type(ex).__name__}"}, EXIT_REFUSED)
+        refused = self.check_cluster_counts()
+        if refused:
+            return self.finish({"outcome": "not_run", "reason": refused}, EXIT_REFUSED)
         problems = validate(res, self.entry, freeze.read_registry(self.root))
         if problems:
             for p in problems:

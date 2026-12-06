@@ -188,6 +188,27 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_multiplicity_${_mg_r6_mp_name} PROPERTIES LABELS governance RUN_SERIAL ON
                              PASS_REGULAR_EXPRESSION "r6_multiplicity_${_mg_r6_mp_name}: OK" TIMEOUT 600)
     endforeach()
+    # MG-721 (R6-127): statistics library validation: every VALIDATED_METHODS id against tests/r6/stats/reference/ (written
+    # by the separate enumeration script stats_reference.py), the generated scripts/experiments/validated_methods.json,
+    # the cluster-bootstrap coverage record (sampled re-run) and the runner's refusal of unvalidated methods and of
+    # cluster bootstraps below the validated cluster count (planted root).
+    foreach(_mg_r6_sv IN ITEMS reference:stats_reference_values:stats-validation
+                    simulation:stats_cluster_bootstrap_sim:cluster-bootstrap-coverage)
+        string(REPLACE ":" ";" _mg_r6_sv_pair "${_mg_r6_sv}")
+        list(GET _mg_r6_sv_pair 0 _mg_r6_sv_part)
+        list(GET _mg_r6_sv_pair 1 _mg_r6_sv_name)
+        list(GET _mg_r6_sv_pair 2 _mg_r6_sv_evidence)
+        add_test(NAME governance.r6_${_mg_r6_sv_name} COMMAND ${Python3_EXECUTABLE} -I
+                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_validation.py" --part ${_mg_r6_sv_part}
+                 --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/${_mg_r6_sv_evidence}.json")
+        set_tests_properties(governance.r6_${_mg_r6_sv_name} PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: OK" TIMEOUT 900)
+    endforeach()
+    add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_unvalidated_method.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/runner-refusal.json")
+    set_tests_properties(governance.r6_runner_refuses_unvalidated_method PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_runner_refuses_unvalidated_method: OK" TIMEOUT 900)
     # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
     # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
@@ -373,7 +394,7 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]49 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]51 self-test cases[)]")
 # MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen

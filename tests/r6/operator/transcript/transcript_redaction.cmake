@@ -3,6 +3,7 @@
 # op.validation.secret_like before any child starts; on an existing session only a `rejected` record with the code and
 # the argument position is added; the planted value is in no file of the sessions folder; hashes and long paths pass.
 # Redaction, not access control. `cmake -P` with -DPYTHON -DREPO -DBIN -DWORK; offline.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/transcript_common.cmake")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")

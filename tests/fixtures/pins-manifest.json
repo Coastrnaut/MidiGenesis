@@ -339,6 +339,11 @@
       "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
     },
     {
+      "glob": "tests/r6/critique/matcher/validation-report.json",
+      "class": "input",
+      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
+    },
+    {
       "glob": "tests/r6/metamorphic/briefs/*.json",
       "class": "determinism",
       "why": "MG-713 (R6-141): deterministic brief paraphrases (source brief sha256 per file) and their manifest (sha256 of every file, the README and the set) checked byte for byte by governance.r6_paraphrase_set; frozen before the parser is read (E42), a change bumps the generator version"
@@ -1999,6 +2004,12 @@
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
+      "path": "tests/r6/critique/matcher/validation-report.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,
@@ -3197,7 +3208,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/cd.pac_appoggiatura-pop-k04min-0201.label.json",
       "class": "input",
-      "count": 3,
+      "count": 5,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3293,7 +3304,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.cadence_v_departure-pop-k03maj-0210.label.json",
       "class": "input",
-      "count": 3,
+      "count": 4,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3335,7 +3346,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.contrary_octaves-pop-k03min-0043.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3353,25 +3364,25 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.crossing_one_onset-chorale-k01min-0087.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.crossing_one_onset-chorale-k04min-0093.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.crossing_one_onset-two_voice-k00maj-0084.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.crossing_one_onset-two_voice-k03maj-0090.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3431,7 +3442,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.hidden_inner-pop-k05min-0071.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3467,7 +3478,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.hidden_upper_step-pop-k03maj-0066.label.json",
       "class": "input",
-      "count": 2,
+      "count": 4,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3527,7 +3538,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.lt_line_ends-pop-k02maj-0160.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3551,7 +3562,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.lt_non_dominant-pop-k07maj-0163.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3623,7 +3634,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.range_on_bound-chorale-k03min-0139.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3683,25 +3694,25 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.seventh_held_chord_tone-chorale-k00maj-0180.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.seventh_held_chord_tone-chorale-k01min-0183.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.seventh_held_chord_tone-chorale-k03maj-0186.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.seventh_held_chord_tone-chorale-k04min-0189.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3791,7 +3802,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.spacing_bass_pair-pop-k05min-0119.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -3821,13 +3832,13 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.spacing_exact_octave-pop-k03maj-0114.label.json",
       "class": "input",
-      "count": 2,
+      "count": 4,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.spacing_exact_octave-pop-k05maj-0118.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -4031,7 +4042,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/we-3c.label.json",
       "class": "input",
-      "count": 3,
+      "count": 4,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -4073,7 +4084,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/we-6b.label.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
@@ -4139,7 +4150,7 @@
     {
       "path": "tests/r6/theory/fixtures-v2/manifest.json",
       "class": "behaviour",
-      "count": 320,
+      "count": 321,
       "property_check": {
         "test": "governance.r6_theory_definitions_v2",
         "what": "regenerates the version 2 set from the committed version 1 files and the version 2 definitions and requires every file and manifest hash to match"

@@ -1,0 +1,43 @@
+{
+ "agreement": {
+  "contradicted": {
+   "agree": 150,
+   "n": 150
+  },
+  "not_checkable": {
+   "agree": 200,
+   "n": 200
+  },
+  "supported": {
+   "agree": 200,
+   "n": 200
+  },
+  "unsupported": {
+   "agree": 50,
+   "n": 50
+  }
+ },
+ "basis": "statements split by MG-723 from each item's text; construction labels read only to score; offline, 0 USD",
+ "confusion": {
+  "contradicted": {
+   "contradicted": 150
+  },
+  "not_checkable": {
+   "not_checkable": 200
+  },
+  "supported": {
+   "supported": 200
+  },
+  "unsupported": {
+   "unsupported": 50
+  }
+ },
+ "disagreements": [],
+ "feature": "MG-741",
+ "n": 600,
+ "r6_id": "R6-210",
+ "schema": "midigenesis.r6.critique_match_report.v1",
+ "set": "R6-211 (MG-701) tests/r6/critique/validation_set/manifest.json",
+ "set_sha256": "27c515a9c6a251f7b1afb280f46046471b100e5bcfa129cc631a7e4cc7fbc388",
+ "supported_from_contradicted_or_unsupported": 0
+}
