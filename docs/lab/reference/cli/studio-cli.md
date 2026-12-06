@@ -82,6 +82,7 @@ exit 0; a script tests the JSON field, not the exit code.
 | `provider send [--provider SPEC] --prompt TEXT [--session L] [--model M] [--max-tokens N] [--out FILE]` | MG-685: one request through the consent gate (8) and a budget reservation (9); at most one provider call, a failure exits 10 (`studio.provider.<failure>`) and is never retried, resent or sent elsewhere; results and the `--out` manifest carry `provider_class`, `is_mock`, `live` false and `cost_usd` 0. Persistent project only. See docs/cli/provider-state.md |
 | `consent show`, `consent record --scope S --i-agree` | MG-685: consent rows stored in the song; nothing is recorded without `--i-agree` (exit 2) |
 | `budget show [--session L]`, `budget check --prompt TEXT`, `budget set --session L [--max-requests N] [--max-input-tokens N] [--max-output-tokens N] [--max-cost-usd X]` | MG-685: budget sessions of the MG-485 ledger; `check` reports `admitted`, `refused` or `no_session` with exit 0 and reserves nothing; `set` on an existing label exits 7 |
+| `toolsafety audit` | MG-692: census `mg.toolsafety.census` of every tool an agent can reach (midigenesis_mcp, midigenesis_ws_mcp with the merge-grant tools, song tools) and of the 20 role subsets; exits 5 (`studio.toolsafety.audit_failed`) on an open or unbounded schema or a mutating, unknown or oversized role entry; golden census in tests/cli/studio/toolsafety/census.golden.json |
 
 The caller is always the person (the command-line host); a request field cannot claim another actor. Write commands
 take the project lock and are refused while another session holds it.
@@ -125,6 +126,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.io.* | 3 |
 | studio.parse.* | 4 |
 | studio.validation.* | 5 |
+| studio.toolsafety.* | 5 |
 | studio.export.* | 6 |
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |

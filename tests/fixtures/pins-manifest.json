@@ -297,6 +297,15 @@
         "test": "governance.r6_theory_fixtures_manifest",
         "what": "regenerates the development and test splits from their seeds and requires every file, group and set hash and the definitions sha256 to match"
       }
+    },
+    {
+      "glob": "tests/cli/studio/toolsafety/census.golden.json",
+      "class": "behaviour",
+      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write",
+      "property_check": {
+        "test": "governance.r6_role_subset_census",
+        "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
+      }
     }
   ],
   "files": [

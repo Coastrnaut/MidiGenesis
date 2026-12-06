@@ -84,6 +84,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.io.*", kExitIo},
         {"studio.parse.*", kExitParse},
         {"studio.validation.*", kExitValidation},
+        {"studio.toolsafety.*", kExitValidation},  // MG-692: a failed tool-safety check of the shipped tables
         {"studio.export.*", kExitExport},
         {"studio.output.exists", kExitRefused},
         {"studio.output.inside_project", kExitRefused},
@@ -112,6 +113,7 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.io.")) return kExitIo;
         if (startsWith(code, "studio.parse.")) return kExitParse;
         if (startsWith(code, "studio.validation.")) return kExitValidation;
+        if (startsWith(code, "studio.toolsafety.")) return kExitValidation;  // MG-692
         if (startsWith(code, "studio.export.")) return kExitExport;
         if (startsWith(code, "studio.consent.")) return kExitConsent;
         if (startsWith(code, "studio.budget.")) return kExitBudget;

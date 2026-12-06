@@ -145,7 +145,8 @@ exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `re
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export` and, for
 provider state, `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;
-only the in-process mock and replay providers; see [provider state](provider-state.md)). Useful
+only the in-process mock and replay providers; see [provider state](provider-state.md)) and, for tool safety,
+`toolsafety audit` (census of every tool an agent can reach and of the role subsets). Useful
 options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` (byte-identical repeat runs),
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
@@ -199,6 +200,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.io.* | 3 |
 | studio.parse.* | 4 |
 | studio.validation.* | 5 |
+| studio.toolsafety.* | 5 |
 | studio.export.* | 6 |
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |

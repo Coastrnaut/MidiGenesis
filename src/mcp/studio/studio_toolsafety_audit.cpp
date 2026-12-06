@@ -1,5 +1,6 @@
 // MG-692 (R6-113): tool contract audit. See studio_toolsafety.h and
-// specs/692-mg-692-tool-contract-audit-strict-schemas-and-per-role/contracts/toolsafety-audit.md.
+// specs/692-mg-692-tool-contract-audit-strict-schemas-and-per-role/contracts/toolsafety-audit.md. Lives in the tool-service
+// layer folder because it includes midigenesis/mcp/ headers; compiled into mg_studio_cli (src/cli/studio_sources.cmake).
 #include "studio_toolsafety.h"
 
 #include <algorithm>
@@ -11,6 +12,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/orchestration/song_tools.h"

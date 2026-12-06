@@ -2,13 +2,19 @@
 // Tool-safety command group of the studio family (Round 6): `toolsafety audit` (MG-692, R6-113), later `toolsafety
 // limits` (MG-704) and `toolsafety inject` (MG-700). Contract: specs/692-mg-692-tool-contract-audit-strict-schemas-and-
 // per-role/contracts/toolsafety-audit.md. Offline, in process; no provider, network, file write or process launch.
+// The implementation reads the MCP registries, so it lives in the tool-service layer: src/mcp/studio/ (built into
+// mg_studio_cli); this header names the registry type by forward declaration only (rule cli-core-only).
+#include <cstddef>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
-#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/orchestration/role_tools.h"
+
+namespace mg::mcp {
+class ToolRegistry;
+}  // namespace mg::mcp
 
 namespace mg::studio {
 

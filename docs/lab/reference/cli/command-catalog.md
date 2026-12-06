@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 15
+Catalog version: mg.studio.catalog/1 minor 16
 
-Commands: 15. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 16. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1697,6 +1697,250 @@ Output schema (`result`):
     "chord_fit",
     "inputs",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio toolsafety audit
+
+census of every tool an agent can reach (both MCP hosts, song tools) and every role subset; fails on an open schema or a mutating or oversized role subset
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio toolsafety audit --json` -> exit 0: census of the reachable tools and the role subsets
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts": {
+      "properties": {
+        "findings": {
+          "type": "integer"
+        },
+        "registry_tools": {
+          "type": "integer"
+        },
+        "roles": {
+          "type": "integer"
+        },
+        "song_tools": {
+          "type": "integer"
+        },
+        "tools": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tools",
+        "registry_tools",
+        "song_tools",
+        "roles",
+        "findings"
+      ],
+      "type": "object"
+    },
+    "findings": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "tool",
+          "role",
+          "path",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "roles": {
+      "items": {
+        "properties": {
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "session_tools": {
+            "type": "integer"
+          },
+          "strict_count": {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "workspace_tools": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role",
+          "kind",
+          "workspace_tools",
+          "session_tools",
+          "strict_count",
+          "classes",
+          "tools"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tools": {
+      "items": {
+        "properties": {
+          "bounded": {
+            "type": "boolean"
+          },
+          "bounds": {
+            "enum": [
+              "schema",
+              "handler"
+            ],
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "class": {
+            "type": "string"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "description_sha256": {
+            "type": "string"
+          },
+          "grant": {
+            "type": "string"
+          },
+          "hosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mutating": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "required_ok": {
+            "type": "boolean"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schema_sha256": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "registry",
+              "song"
+            ],
+            "type": "string"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "unbounded_numbers": {
+            "type": "integer"
+          },
+          "unbounded_strings": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "hosts",
+          "class",
+          "mutating",
+          "closed",
+          "bounded",
+          "required_ok",
+          "strict",
+          "roles",
+          "schema_sha256",
+          "description_sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "counts",
+    "tools",
+    "roles",
+    "findings",
+    "pass"
   ],
   "type": "object"
 }

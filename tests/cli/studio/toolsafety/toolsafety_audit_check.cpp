@@ -16,6 +16,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "studio_core.h"
 #include "studio_toolsafety.h"
 
 namespace fs = std::filesystem;
@@ -125,6 +126,7 @@ int modeCore() {
         EXPECT(hasFinding(bad, "tool.required_missing", "zz.required", ""), "missing required named");
         const mg::Error e = st::auditFailure(bad);
         EXPECT(e.code == "studio.toolsafety.audit_failed", "failure code");
+        EXPECT(st::exitCodeFor(e.code) == 5, "audit failure exits 5");
         EXPECT(e.message.rfind(std::to_string(bad["findings"].size()) + " finding(s):", 0) == 0, "failure message starts with the count");
     }
     // US2: planted role defects.
