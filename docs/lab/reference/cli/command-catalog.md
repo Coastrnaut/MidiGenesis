@@ -4,15 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-<<<<<<< HEAD
-Catalog version: mg.studio.catalog/1 minor 96
+Catalog version: mg.studio.catalog/1 minor 103
 
-Commands: 96. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
-=======
-Catalog version: mg.studio.catalog/1 minor 100
-
-Commands: 100. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
->>>>>>> 0ea5948eb
+Commands: 103. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
