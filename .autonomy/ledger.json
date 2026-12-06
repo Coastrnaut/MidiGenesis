@@ -84000,13 +84000,76 @@
       "spec_path": "specs/866-mg-866-round-6-python-test-folders-to-ctest-claims-docs",
       "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: the Python checks and harnesses under tests/r6/claims_docs (check_claims_docs.py: readme-status, loopback and the other modes), tests/r6/hardening, tests/r6/holdout_sealed, tests/r6/fixture_manifest, tests/r6/style_bands, tests/r6/critique/stored and tests/cli/studio/core/studio_cli_check.py. Starts only after the features that own these folders have passed (predecessors). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "every CTest name registered for these folders still exists and passes, each negative still fails on its planted defect, the parity record covers every ported file, and these folders hold no .py file; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_readme_status|governance\\.r6_repo_check_batch_parity)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "f92d25fa1bd004108d40bbccea3d705681974e63",
+      "started_utc": "2026-12-06T10:51:48+00:00",
+      "updated_utc": "2026-12-06T18:43:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-866/20261206T175458Z/configure.log",
+          "log_sha256": "901cbacc7a2463dbb64e2e0e1fc9fb64620485f5615181a9401ae0d20947fc76",
+          "kind": "native-windows",
+          "run_id": "20261206T175458Z",
+          "tests": "^(docs\\.r6_readme_loopback_wording|governance\\.r6_readme_status|docs\\.r6_spec215_soft_tempo|docs\\.r6_engines_determinism_scope|cli\\.r6_studio_core|governance\\.r6_test_honesty|cli\\.r6_studio_core_host_parity|governance\\.r6_no_python_tooling_selftest|governance\\.r6_repo_check_batch_parity|governance\\.r6_style_band_sources|governance\\.r6_no_python_tooling|cli\\.r6_studio_deterministic|governance\\.round5_journey_record_hygiene|governance\\.r6_fixture_manifest|governance\\.r6_pin_manifest|governance\\.r6_repo_check_helpers|governance\\.r6_multikey_redaction|test_credentials_multikey|governance\\.r6_holdout_sealed)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-866/20261206T175458Z/build-release.log",
+          "log_sha256": "2485541688e960fa4383657135e7d930c5d9996c0feede46ef3bd2c012731633",
+          "kind": "native-windows",
+          "run_id": "20261206T175458Z",
+          "tests": "^(docs\\.r6_readme_loopback_wording|governance\\.r6_readme_status|docs\\.r6_spec215_soft_tempo|docs\\.r6_engines_determinism_scope|cli\\.r6_studio_core|governance\\.r6_test_honesty|cli\\.r6_studio_core_host_parity|governance\\.r6_no_python_tooling_selftest|governance\\.r6_repo_check_batch_parity|governance\\.r6_style_band_sources|governance\\.r6_no_python_tooling|cli\\.r6_studio_deterministic|governance\\.round5_journey_record_hygiene|governance\\.r6_fixture_manifest|governance\\.r6_pin_manifest|governance\\.r6_repo_check_helpers|governance\\.r6_multikey_redaction|test_credentials_multikey|governance\\.r6_holdout_sealed)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-866/20261206T175458Z/test-release.log",
+          "log_sha256": "fe3c8470aa8dec2b8a94134f6d2a1fe6cabe112f9816ae96289fa3ab15b63d8d",
+          "kind": "native-windows",
+          "run_id": "20261206T175458Z",
+          "tests": "^(docs\\.r6_readme_loopback_wording|governance\\.r6_readme_status|docs\\.r6_spec215_soft_tempo|docs\\.r6_engines_determinism_scope|cli\\.r6_studio_core|governance\\.r6_test_honesty|cli\\.r6_studio_core_host_parity|governance\\.r6_no_python_tooling_selftest|governance\\.r6_repo_check_batch_parity|governance\\.r6_style_band_sources|governance\\.r6_no_python_tooling|cli\\.r6_studio_deterministic|governance\\.round5_journey_record_hygiene|governance\\.r6_fixture_manifest|governance\\.r6_pin_manifest|governance\\.r6_repo_check_helpers|governance\\.r6_multikey_redaction|test_credentials_multikey|governance\\.r6_holdout_sealed)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-866/20261206T175458Z/core-configure.log",
+          "log_sha256": "cf2610b447049c77704873fd6228146a269893be78bd377a09be965189b18804",
+          "kind": "native-windows",
+          "run_id": "20261206T175458Z",
+          "tests": "^(docs\\.r6_readme_loopback_wording|governance\\.r6_readme_status|docs\\.r6_spec215_soft_tempo|docs\\.r6_engines_determinism_scope|cli\\.r6_studio_core|governance\\.r6_test_honesty|cli\\.r6_studio_core_host_parity|governance\\.r6_no_python_tooling_selftest|governance\\.r6_repo_check_batch_parity|governance\\.r6_style_band_sources|governance\\.r6_no_python_tooling|cli\\.r6_studio_deterministic|governance\\.round5_journey_record_hygiene|governance\\.r6_fixture_manifest|governance\\.r6_pin_manifest|governance\\.r6_repo_check_helpers|governance\\.r6_multikey_redaction|test_credentials_multikey|governance\\.r6_holdout_sealed)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-866/20261206T175458Z/core-build-release.log",
+          "log_sha256": "e56fde59d2b4fa0e532872f2695a4f5edbced31455342c50d67f2271eaf7c4ba",
+          "kind": "native-windows",
+          "run_id": "20261206T175458Z",
+          "tests": "^(docs\\.r6_readme_loopback_wording|governance\\.r6_readme_status|docs\\.r6_spec215_soft_tempo|docs\\.r6_engines_determinism_scope|cli\\.r6_studio_core|governance\\.r6_test_honesty|cli\\.r6_studio_core_host_parity|governance\\.r6_no_python_tooling_selftest|governance\\.r6_repo_check_batch_parity|governance\\.r6_style_band_sources|governance\\.r6_no_python_tooling|cli\\.r6_studio_deterministic|governance\\.round5_journey_record_hygiene|governance\\.r6_fixture_manifest|governance\\.r6_pin_manifest|governance\\.r6_repo_check_helpers|governance\\.r6_multikey_redaction|test_credentials_multikey|governance\\.r6_holdout_sealed)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-866/20261206T175458Z/core-test-release.log",
+          "log_sha256": "84ea5659d602d9259252dbe10efde0b4a5c38d4e87722e863d1075b11b22af17",
+          "kind": "native-windows",
+          "run_id": "20261206T175458Z",
+          "tests": "^(docs\\.r6_readme_loopback_wording|governance\\.r6_readme_status|docs\\.r6_spec215_soft_tempo|docs\\.r6_engines_determinism_scope|cli\\.r6_studio_core|governance\\.r6_test_honesty|cli\\.r6_studio_core_host_parity|governance\\.r6_no_python_tooling_selftest|governance\\.r6_repo_check_batch_parity|governance\\.r6_style_band_sources|governance\\.r6_no_python_tooling|cli\\.r6_studio_deterministic|governance\\.round5_journey_record_hygiene|governance\\.r6_fixture_manifest|governance\\.r6_pin_manifest|governance\\.r6_repo_check_helpers|governance\\.r6_multikey_redaction|test_credentials_multikey|governance\\.r6_holdout_sealed)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-866/20261206T175458Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -86091,7 +86154,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-06T17:28:43+00:00",
+  "updated_utc": "2026-12-06T18:43:56+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
