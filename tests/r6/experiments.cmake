@@ -87,3 +87,15 @@ foreach(_mg_r6x IN ITEMS chain check prov_schema)
     set_tests_properties(governance.r6_lineage_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_lineage_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-820 (R6-242): Paper v2 claim table (evidence.py claims holm|table): Holm once per claim family over the
+# preregistered members (stats.holm) and once at round level, statuses by the frozen claim-table rules, on planted roots
+# built in tests/r6/paper/claims/ (plus the repository inventory, written to a temporary folder); offline, never of
+# record. Tests: governance.r6_family_holm_once, governance.r6_claim_table_rules,
+# governance.r6_claim_table_no_instrument_backing, governance.r6_claim_table_weights.
+foreach(_mg_r6x IN ITEMS family_holm_once claim_table_rules claim_table_no_instrument_backing claim_table_weights)
+    add_test(NAME governance.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/claims/test_${_mg_r6x}.py")
+    set_tests_properties(governance.r6_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()

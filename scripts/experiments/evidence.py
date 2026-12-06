@@ -44,6 +44,16 @@ the bundle): table <- render <- result files <- runner activity <- frozen entry,
 and --version --json fields), seeds and studio CLI command lines, every value read from the bundle. check validates the
 PROV-JSON structure, walks every chain and compares every hash with the bundle (outcome lineage_ok or lineage_broken
 naming each table). Contract: specs/796-*/contracts/lineage.md.
+
+  python -I scripts/experiments/evidence.py claims holm [--root DIR] [--out DIR]                            (MG-820)
+  python -I scripts/experiments/evidence.py claims table [--root DIR] [--out DIR]
+
+claims holm adjusts each claim family once (stats.holm over every preregistered contrast member; not_run, not_estimable
+and missing members count with p = 1 and are named) and once across all registered primaries, writing
+family-table.json; claims table writes claim-table.md and .json: every inventory reason with its before status
+(inventory column (e)), the entries that target it and its after status by the frozen claim-table rules, plus the
+round-level count against six. Both refuse (exit 5) when the rules differ from frozen.json. Default folder:
+docs/lab/engineering/rounds/round6/evidence-release/. Contract: specs/820-*/contracts/claims.md.
 """
 import argparse
 import concurrent.futures
@@ -64,6 +74,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import freeze  # noqa: E402
+import stats  # noqa: E402
 import run_experiment as RX  # noqa: E402
 from run_experiment import RESULTS, git, read_json, scripts_sha256, sha256, sha256_lf  # noqa: E402
 
@@ -1715,6 +1726,200 @@ def lineage_main(args) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------------------------------ claims
+# MG-820 (R6-242): the Paper v2 claim table. `claims holm` adjusts each claim family once over its preregistered
+# members (stats.holm, m = members, unrun counted with p = 1 and named) and once across all registered primaries;
+# `claims table` gives every inventory reason its before status (inventory column (e)) and its after status by the
+# frozen rules R2 (docs/lab/engineering/rounds/round6/claim-table-rules.md). Result files are only read.
+
+FAMILY_SCHEMA = "midigenesis.r6.family_table.v1"
+CLAIM_SCHEMA = "midigenesis.r6.claim_table.v1"
+INVENTORY = "docs/lab/round6/inventory.md"
+EVIDENCE_RELEASE = "docs/lab/engineering/rounds/round6/evidence-release"
+ROUND_THRESHOLD = 6  # R4: at least six reasons newly backed
+RUN_OUTCOMES = ("support", "null", "contrary")
+HOLM_BOUND = re.compile(r"holm_p\s*<=?\s*([0-9]*\.?[0-9]+)")
+
+
+def rule_threshold(rule) -> float:
+    """The `holm_p < X` bound of a support predicate; 0.05 when it states none."""
+    m = HOLM_BOUND.search(rule or "")
+    return float(m.group(1)) if m else 0.05
+
+
+def claims_inputs(root: Path):
+    """(entries, registry rows by id, rules sha256); refuses (exit 3/5) like the contract says."""
+    if not (root / freeze.EXPERIMENTS).is_file():
+        raise Fail(EXIT_IO, f"{freeze.EXPERIMENTS} missing")
+    got, frozen = freeze.rules_sha256(root), freeze.read_frozen(root)
+    if got is None or frozen is None:
+        raise Fail(EXIT_VALIDATION, f"{freeze.RULES if got is None else freeze.FROZEN} missing")
+    want = (frozen.get("claim_table_rules") or {}).get("sha256")
+    if got != want:
+        raise Fail(EXIT_VALIDATION, f"claim-table-rules.md sha256 {got} differs from the frozen {want}")
+    reg = results_build(root)
+    if reg["problems"]:
+        raise Fail(EXIT_VALIDATION, "results registry problem: " + "; ".join(reg["problems"]))
+    entries, _ = freeze.load(root)
+    return entries, {r["id"]: r for r in reg["entries"]}, got
+
+
+def member(e, row) -> dict:
+    run = row["outcome"] in RUN_OUTCOMES and isinstance(row["p_raw"], (int, float)) and not isinstance(row["p_raw"], bool)
+    return {"id": e.id, "weight": e.weight, "family": e.family, "moves": e.moves, "support_rule": e.support_rule,
+            "threshold": rule_threshold(e.support_rule), "outcome": row["outcome"], "status": row["status"],
+            "reason": row["reason"], "p_raw": row["p_raw"], "p_used": float(row["p_raw"]) if run else 1.0, "run": run}
+
+
+def adjust(members: list) -> list:
+    """One stats.holm call over the whole member list; adds adjusted_p and rule_holds."""
+    for m, h in zip(members, stats.holm([(m["id"], m["p_raw"] if m["run"] else None) for m in members])):
+        m["adjusted_p"] = h["adjusted_p"]
+        m["rule_holds"] = m["outcome"] == "support" and m["run"] and h["adjusted_p"] < m["threshold"]
+    return members
+
+
+def family_table(root: Path) -> dict:
+    entries, rows, rules = claims_inputs(root)
+    primaries = [e for e in entries.values() if e.weight == "contrast" and e.family]
+    families = []
+    for fam in sorted({e.family for e in primaries}):
+        ms = adjust([member(e, rows[e.id]) for e in primaries if e.family == fam])
+        families.append({"family": fam, "m": len(ms), "members": ms,
+                         "p1_named": [{"id": m["id"], "outcome": m["outcome"], "reason": m["reason"]}
+                                      for m in ms if not m["run"]]})
+    level = adjust([member(e, rows[e.id]) for e in primaries])
+    return {"schema": FAMILY_SCHEMA, "rules_sha256": rules, "alpha": 0.05, "families": families,
+            "round_level": {"m": len(level), "members": level, "threshold": ROUND_THRESHOLD}}
+
+
+def inventory_reasons(root: Path) -> list:
+    """[(id CNN-RN, claim title, before status)] in inventory order: `### CNN - title` sections, `| RN |` rows, column (e)."""
+    p = root / INVENTORY
+    if not p.is_file():
+        raise Fail(EXIT_IO, f"{INVENTORY} missing")
+    out, claim, title = [], None, ""
+    for line in freeze.read_text_lf(p).split("\n"):
+        m = re.match(r"^(#+)\s+(C\d\d)\s+-\s+(.*)$", line)
+        if m and m.group(1) == "###":
+            claim, title = m.group(2), m.group(3).strip()
+            continue
+        if line.startswith("#"):
+            claim = None
+            continue
+        r = re.match(r"^\|\s*(R\d+)\s*\|", line)
+        if claim and r:
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+            out.append((f"{claim}-{r.group(1)}", title, cells[5] if len(cells) > 5 else ""))
+    return out
+
+
+def status_after(members: list) -> str:
+    """R2: contrary > newly backed > null (some ran, all ran null) > not backed after Holm > untested."""
+    ran = [m for m in members if m["outcome"] in RUN_OUTCOMES]
+    if any(m["outcome"] == "contrary" for m in members):
+        return "measured: contrary"
+    if any(m["rule_holds"] for m in members):
+        return "newly backed"
+    if ran and all(m["outcome"] == "null" for m in ran):
+        return "measured: null"
+    if ran:
+        return "measured: not backed after Holm"
+    return "untested"
+
+
+def claim_table(root: Path, ft: dict) -> dict:
+    entries, rows, rules = claims_inputs(root)
+    if ft.get("rules_sha256") != rules:
+        raise Fail(EXIT_VALIDATION, "family-table.json was made under other claim-table rules; run claims holm again")
+    fams = {f["family"]: f for f in ft.get("families", [])}
+    level = {m["id"]: m for m in ft.get("round_level", {}).get("members", [])}
+
+    def listed(reason):
+        out = []
+        for e in entries.values():
+            if reason in e.moves or e.family == reason:
+                fam = fams.get(e.family) if e.family == reason and e.weight == "contrast" else None
+                m = next((x for x in fam["members"] if x["id"] == e.id), None) if fam else None
+                row = m or dict(member(e, rows[e.id]), adjusted_p=None, rule_holds=False)
+                out.append(dict(row, role="family member" if m else "description or check"))
+        return out
+
+    reasons, known = [], set()
+    for rid, claim, before in inventory_reasons(root):
+        known.add(rid)
+        fam = fams.get(rid)
+        members = fam["members"] if fam else []
+        reasons.append({"id": rid, "claim": claim, "before": before, "after": status_after(members),
+                        "entries": listed(rid), "p1_named": fam["p1_named"] if fam else []})
+    counted = sorted(f for f, x in fams.items()
+                     if not any(m["outcome"] == "contrary" for m in x["members"])
+                     and any(level.get(m["id"], {}).get("rule_holds") for m in x["members"]))
+    named = sorted({r for e in entries.values() for r in e.moves + ([e.family] if e.family else [])} - known)
+    unknown = [{"id": r, "entries": [e.id for e in entries.values() if r in e.moves or e.family == r]} for r in named]
+    return {"schema": CLAIM_SCHEMA, "rules_sha256": rules, "reasons": reasons, "unknown_reasons": unknown,
+            "round_level": {"count": len(counted), "threshold": ft["round_level"]["threshold"],
+                            "met": len(counted) >= ft["round_level"]["threshold"], "reasons": counted}}
+
+
+def claim_table_md(t: dict) -> str:
+    def c(v):
+        return _cell(f"{v:.6g}" if isinstance(v, float) else v)
+    rl = t["round_level"]
+    lines = ["# Round 6 claim table", "",
+             "Rendered by `python -I scripts/experiments/evidence.py claims table` from family-table.json, the frozen "
+             f"claim-table rules (sha256 `{t['rules_sha256']}`) and the inventory. Do not edit.", "",
+             f"Round level: {rl['count']} reasons newly backed on the round-level Holm (threshold {rl['threshold']}, "
+             f"{'met' if rl['met'] else 'not met'}).", "",
+             "| reason | claim | before | after | entries | counted with p = 1 |", "|---|---|---|---|---|---|"]
+    for r in t["reasons"]:
+        lines.append(f"| {r['id']} | {c(r['claim'])} | {c(r['before'])} | {r['after']} | "
+                     f"{c([e['id'] for e in r['entries']])} | {c([p['id'] for p in r['p1_named']])} |")
+    cols = ["id", "role", "weight", "family", "moves", "outcome", "p_raw", "adjusted_p", "support_rule", "reason"]
+    lines += ["", "## Entries", "", "| reason | " + " | ".join(cols) + " |", "|" + "---|" * (len(cols) + 1)]
+    for r in t["reasons"]:
+        lines += [f"| {r['id']} | " + " | ".join(c(e[k]) for k in cols) + " |" for e in r["entries"]]
+    if t["unknown_reasons"]:
+        lines += ["", "## Unknown reasons", ""] + [f"- {u['id']}: {', '.join(u['entries'])}" for u in t["unknown_reasons"]]
+    return "\n".join(lines) + "\n"
+
+
+def claims_main(args) -> int:
+    """`evidence.py claims holm|table [--root DIR] [--out DIR]` (MG-820)."""
+    ap = argparse.ArgumentParser(prog="evidence.py claims")
+    ap.add_argument("action", choices=("holm", "table"))
+    ap.add_argument("--root")
+    ap.add_argument("--out")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    out = Path(a.out).resolve() if a.out else root / EVIDENCE_RELEASE
+    try:
+        if a.action == "holm":
+            ft = family_table(root)
+            out.mkdir(parents=True, exist_ok=True)
+            atomic_write(out / "family-table.json", dumps(ft).encode("utf-8"))
+            doc = {"outcome": "family_table_written", "families": len(ft["families"]),
+                   "round_level_m": ft["round_level"]["m"]}
+        else:
+            ft = read_json(out / "family-table.json")
+            if ft is None:
+                raise Fail(EXIT_IO, "family-table.json missing; run claims holm first")
+            t = claim_table(root, ft)
+            md = claim_table_md(t)
+            atomic_write(out / "claim-table.json", dumps(t).encode("utf-8"))
+            atomic_write(out / "claim-table.md", md.encode("utf-8"))
+            doc = {"outcome": "claim_table_written", "reasons": len(t["reasons"]),
+                   "round_level": {k: t["round_level"][k] for k in ("count", "threshold", "met")}}
+        print(json.dumps(doc, sort_keys=True))
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 # ------------------------------------------------------------------------------------------------------ main
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
@@ -1724,6 +1929,8 @@ def main(argv=None) -> int:
         return cleanroom_main(argv[1:])
     if argv and argv[0] == "lineage":  # MG-796
         return lineage_main(argv[1:])
+    if argv and argv[0] == "claims":  # MG-820
+        return claims_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
