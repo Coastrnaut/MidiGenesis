@@ -1953,6 +1953,18 @@
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
+      "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-702 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_motif/r6_album_motif_map.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-703 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,
