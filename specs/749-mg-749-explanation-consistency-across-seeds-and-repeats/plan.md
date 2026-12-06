@@ -87,3 +87,6 @@ tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt               (registrations
 
 - Phrase slices whose boundaries differ between seeds have different keys and are never unchanged (by design: the
   place must be the same).
+- Analyze round 1 (0 critical, 0 high): U1 (medium) "not MGL text" means an `--input` path whose extension is not
+  `.mgl` (case-insensitive): usage error before anything is read; U2 (low) mock seeds are 1..5 (D4); C1 (low) the CLI
+  test asserts the mock label too.
