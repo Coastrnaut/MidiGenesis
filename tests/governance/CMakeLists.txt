@@ -135,6 +135,14 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_effects.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-710/effects-selftest.json")
     set_tests_properties(governance.r6_stats_effects PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_effects: OK" TIMEOUT 600)
+    # MG-708 (R6-122): equivalence tests (TOST) in scripts/experiments/stats.py and the result.md wording guard with
+    # the freeze-time margin rule (run_experiment.wording_problems, evidence.py wording, freeze.py margin).
+    add_test(NAME governance.r6_stats_tost COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_tost.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/tost-selftest.json")
+    set_tests_properties(governance.r6_stats_tost PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_tost: OK" TIMEOUT 600)
+    add_test(NAME governance.r6_null_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_null_wording.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/wording-selftest.json")
+    set_tests_properties(governance.r6_null_wording PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_null_wording: OK" TIMEOUT 600)
     # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
     # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run serially.
     foreach(_mg_r6_mp IN ITEMS registry:registry unregistered_refused:unregistered claim_families:claim_families)

@@ -658,6 +658,130 @@ def icc1(groups, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Equivalence (MG-708, R6-122). Two one-sided tests against the margin m (the smallest effect size of interest) that
+# the frozen entry declares in its null branch, in the unit of the primary estimate. Equivalence needs the 90%
+# interval inside (-m, m) (and, for paired location, the TOST p below 0.05 as well); the difference test is the
+# two-sided Wilcoxon p for paired location and "the 95% interval excludes 0" otherwise. Every result carries one of
+# four outcomes (equivalence_outcome).
+# ---------------------------------------------------------------------------------------------------------------------
+ALPHA_TOST = 0.05
+
+
+def equivalence_outcome(different, equivalent, margin):
+    """The four labels: difference / equivalent within +/-m / difference but within margin / inconclusive."""
+    if different and equivalent:
+        return "difference but within margin"
+    if equivalent:
+        return f"equivalent within +/-{margin:g}"
+    return "difference" if different else "inconclusive"
+
+
+def _check_margin(margin):
+    if not (isinstance(margin, (int, float)) and math.isfinite(margin) and margin > 0):
+        raise ValueError(f"margin must be a positive number, got {margin!r}")
+
+
+def _tost_row(kind, margin, estimate, iv90, iv95, method, n, different, equivalent, **extra):
+    return dict(kind=kind, margin=margin, estimate=estimate, interval90=list(iv90), interval95=list(iv95),
+                p_lower=extra.pop("p_lower", None), p_upper=extra.pop("p_upper", None),
+                p_tost=extra.pop("p_tost", None), p_difference=extra.pop("p_difference", None),
+                equivalent=bool(equivalent), different=bool(different),
+                outcome=equivalence_outcome(different, equivalent, margin), method=method, n=n, **extra)
+
+
+def _inside(iv, margin):
+    return all(math.isfinite(v) for v in iv) and -margin < iv[0] and iv[1] < margin
+
+
+def hl_exact_interval(diffs, level=0.90):
+    """Exact Hodges-Lehmann interval of paired differences: the C-th smallest and C-th largest Walsh averages, where
+    C = 1 + max{k : P(T+ <= k) <= (1 - level) / 2} under the no-ties signed-rank null on all n finite differences
+    (Hollander and Wolfe). Infinite limits when n is too small for any such k."""
+    d = _finite(diffs)
+    n = len(d)
+    walsh = sorted((d[i] + d[j]) / 2.0 for i in range(n) for j in range(i, n))
+    m = len(walsh)
+    dist = [1.0] + [0.0] * m  # P(T+ = t) for ranks 1..n
+    for r in range(1, n + 1):
+        dist = [dist[t] * 0.5 + (dist[t - r] * 0.5 if t >= r else 0.0) for t in range(m + 1)]
+    half, cum, c = (1.0 - level) / 2.0, 0.0, 0
+    for k in range(m + 1):
+        cum += dist[k]
+        if cum > half + 1e-12:
+            break
+        c = k + 1
+    if c == 0:
+        return (-math.inf, math.inf), 0
+    return (walsh[c - 1], walsh[m - c]), c
+
+
+def tost_paired(diffs, margin):
+    """Paired-location TOST: one-sided Wilcoxon tests of d + m > 0 and d - m < 0, TOST p = the larger, with the
+    exact Hodges-Lehmann 90% (and 95%) interval. Equivalent when the TOST p < 0.05 and the 90% interval lies inside
+    (-m, m); different when the two-sided Wilcoxon p on d < 0.05."""
+    _check_margin(margin)
+    d = _finite(diffs)
+    lo = wilcoxon_signed_rank([x + margin for x in d])
+    hi = wilcoxon_signed_rank([x - margin for x in d])
+    p_lower, p_upper = lo["p_greater"], hi["p_less"]
+    p_tost = max(p_lower, p_upper)
+    p_diff = wilcoxon_signed_rank(d)["p_two_sided"]
+    iv90, c90 = hl_exact_interval(d, 0.90)
+    iv95, _ = hl_exact_interval(d, 0.95)
+    est = _walsh_median(d) if d else NAN
+    return _tost_row("paired_location", margin, est, iv90, iv95, "wilcoxon_tost_hl_exact", len(d),
+                     p_diff < ALPHA_TOST, p_tost < ALPHA_TOST and _inside(iv90, margin), p_lower=p_lower,
+                     p_upper=p_upper, p_tost=p_tost, p_difference=p_diff, hl_order=c90)
+
+
+def _interval_tost(kind, row90, row95, margin, n, method):
+    iv90, iv95 = tuple(row90["interval"]), tuple(row95["interval"])
+    if _undefined(row90["estimate"]):
+        return _tost_row(kind, margin, NAN, iv90, iv95, method, n, False, False, reason=row90.get("reason"))
+    different = all(math.isfinite(v) for v in iv95) and (iv95[0] > 0 or iv95[1] < 0)
+    return _tost_row(kind, margin, row90["estimate"], iv90, iv95, method, n, different, _inside(iv90, margin))
+
+
+def tost_proportions(k1, n1, k2, n2, margin):
+    """Independent proportions: equivalence when Newcombe's hybrid score 90% interval of p1 - p2 lies in (-m, m)."""
+    _check_margin(margin)
+    return _interval_tost("independent_proportions", risk_difference(k1, n1, k2, n2, 0.90),
+                          risk_difference(k1, n1, k2, n2, 0.95), margin, n1 + n2, "newcombe_hybrid_score_tost")
+
+
+def tost_paired_proportions(a, b, c, d, margin):
+    """Paired proportions (2 x 2 table a, b, c, d): equivalence when Newcombe's paired score 90% interval lies in
+    (-m, m)."""
+    _check_margin(margin)
+    return _interval_tost("paired_proportions", paired_risk_difference(a, b, c, d, 0.90),
+                          paired_risk_difference(a, b, c, d, 0.95), margin, a + b + c + d,
+                          "newcombe_paired_score_tost")
+
+
+def tost_correlation(r, n, margin, kind="spearman"):
+    """Correlation TOST by Fisher z: one-sided z tests of rho > -m and rho < m, 90% and 95% intervals by tanh.
+    Standard error 1/sqrt(n - 3) (Pearson) or sqrt((1 + r^2 / 2) / (n - 3)) (Spearman; Bonett and Wright 2000).
+    The margin must lie in (0, 1)."""
+    _check_margin(margin)
+    if margin >= 1:
+        raise ValueError(f"a correlation margin must be below 1, got {margin!r}")
+    method = f"fisher_z_tost ({kind})"
+    if not (isinstance(r, (int, float)) and math.isfinite(r)) or abs(r) >= 1 or n <= 3:
+        return _tost_row("correlation", margin, NAN, (NAN, NAN), (NAN, NAN), method, n, False, False,
+                         reason="n <= 3 or |r| = 1: Fisher z not estimable")
+    se = math.sqrt((1 + r * r / 2) / (n - 3)) if kind == "spearman" else 1 / math.sqrt(n - 3)
+    z = math.atanh(r)
+    p_lower = 1 - _phi((z - math.atanh(-margin)) / se)
+    p_upper = _phi((z - math.atanh(margin)) / se)
+    p_diff = 2 * (1 - _phi(abs(z) / se))
+    iv90 = (math.tanh(z - _z(0.90) * se), math.tanh(z + _z(0.90) * se))
+    iv95 = (math.tanh(z - _z(0.95) * se), math.tanh(z + _z(0.95) * se))
+    p_tost = max(p_lower, p_upper)
+    return _tost_row("correlation", margin, r, iv90, iv95, method, n, p_diff < ALPHA_TOST, p_tost < ALPHA_TOST,
+                     p_lower=p_lower, p_upper=p_upper, p_tost=p_tost, p_difference=p_diff, se=se)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # Power and minimum detectable effect (MG-705, R6-121; Faul et al. 2007, doi:10.3758/BF03193146; Gelman and Carlin
 # 2014, doi:10.1177/1745691614551642). Every power figure calls this package's own tests (wilcoxon_signed_rank,
 # mcnemar_exact, wilson); nothing here is a second test. Random draws use random.Random(seed), passed explicitly.

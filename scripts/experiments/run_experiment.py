@@ -479,6 +479,50 @@ def fmt(x):
     return f"{x:.6g}" if isinstance(x, float) else str(x)
 
 
+# ------------------------------------------------------------------------------------------- wording guard (MG-708)
+OVERCLAIM = re.compile(r"\b(?:no effect(?! size)|no difference|did not change|same as)\b", re.I)
+SIGNIFICANT = re.compile(r"\b(?:non-?\s?)?significant(?:ly)?\b", re.I)
+CLAIM_REASON = re.compile(r"\bC\d\d-R\d+\b")
+NULL_OUTCOME = re.compile(r"^- Outcome: null\b", re.M)
+NUMERIC_MARGIN = re.compile(r"\bmargin\b[^0-9\n]{0,12}?\d", re.I)
+QUOTED = 'Back to the paper: "'  # the preregistered consequence, quoted from the frozen entry: exempt
+
+
+def wording_problems(text: str) -> list:
+    """Wording guard over one result.md: [{line, rule, text}]. `no effect`, `no difference`, `did not change` and
+    `same as` need `equivalent within` in the same paragraph; `significant` needs `adjusted p` and a claim-reason id
+    (Cxx-Rn) there; a null result names a numeric margin (or `margin: not declared`) and the MDE."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    out, para = [], []
+
+    def close():
+        body = "\n".join(t for _, t in para)
+        for no, t in para:
+            for m in OVERCLAIM.finditer(t):
+                if "equivalent within" not in body.lower():
+                    out.append({"line": no, "rule": "overclaim", "text": m.group(0)})
+            for m in SIGNIFICANT.finditer(t):
+                if not ("adjusted p" in body.lower() and CLAIM_REASON.search(body)):
+                    out.append({"line": no, "rule": "unadjusted_significant", "text": m.group(0)})
+        para.clear()
+
+    for no, t in enumerate(lines, 1):
+        if not t.strip():
+            close()
+        elif not t.startswith(QUOTED):
+            para.append((no, t))
+    close()
+    own = "\n".join(t for t in lines if not t.startswith(QUOTED))
+    m = NULL_OUTCOME.search(own)
+    if m:
+        at = own[:m.start()].count("\n") + 1
+        if not (NUMERIC_MARGIN.search(own) or "margin: not declared" in own.lower()):
+            out.append({"line": at, "rule": "null_without_margin", "text": "null result names no margin"})
+        if "MDE" not in own:
+            out.append({"line": at, "rule": "null_without_mde", "text": "null result names no MDE"})
+    return sorted(out, key=lambda v: v["line"])
+
+
 def render_md(result: dict) -> str:
     """result.md. not_estimable and not_run are never worded as a null result."""
     outcome = result["outcome"]
@@ -517,6 +561,17 @@ def render_md(result: dict) -> str:
         lines += [f"- Outcome: {outcome} (support predicate evaluated on the raw p; Holm is applied once in R6-090)",
                   f"- Primary metric: {p.get('metric', '-')}", f"- Estimate: {fmt(p.get('estimate'))}",
                   f"- Interval: {interval}", f"- Raw p: {raw_p}", f"- MDE at the achieved n: {mde}"]
+        if iv or result.get("margin") is not None:  # MG-708: every contrast names its equivalence margin
+            margin = result.get("margin")
+            lines.append(f"- Equivalence margin: +/-{fmt(margin)}" if margin is not None
+                         else "- Equivalence margin: not declared (the result is never labelled equivalent)")
+        eq = result.get("equivalence")
+        if isinstance(eq, dict) and eq.get("outcome"):
+            iv90 = eq.get("interval90") or []
+            detail = f"90% interval [{fmt(iv90[0])}, {fmt(iv90[1])}]" if len(iv90) == 2 else "no 90% interval"
+            if eq.get("p_tost") is not None:
+                detail += f", TOST p {fmt(eq['p_tost'])}"
+            lines.append(f"- Equivalence: {eq['outcome']} ({detail}; {eq.get('method', '-')})")
         if result.get("paper_consequence"):
             lines += ["", f"Back to the paper: \"{result['paper_consequence']}\""]
     lines += ["", f"Exclusions: {result.get('exclusions', 0)} (attempts.jsonl). Deviations: deviations.md.", ""]
@@ -720,11 +775,14 @@ class Run:
         res = dict(res, schema="midigenesis.r6.result.v1", entry=e.id, entry_sha256=e.sha256, mode=self.mode,
                    of_record=self.registered, weight=e.weight, family=e.family, moves=e.moves,
                    support_rule=e.support_rule, exclusions=self.ctx.exclusions,
-                   paper_consequence=e.paper.get(paper_key) if paper_key else None)
+                   paper_consequence=e.paper.get(paper_key) if paper_key else None, margin=e.margin)
         if self.fallback_used:
             res["fallback_used"] = self.fallback_used
         write_json(out / "result.json", res)
-        (out / "result.md").write_bytes(render_md(res).encode("utf-8"))
+        md = render_md(res)
+        (out / "result.md").write_bytes(md.encode("utf-8"))
+        for v in wording_problems(md):  # MG-708: never silently
+            self.deviations.append(f"wording guard: result.md line {v['line']} {v['rule']} ({v['text']})")
         dev = [f"# Deviations {e.id}", ""] + ([f"- {d}" for d in self.deviations] or ["none"])
         if self.ctx.notes:
             dev += ["", "## Notes", ""] + [f"- {n}" for n in self.ctx.notes]

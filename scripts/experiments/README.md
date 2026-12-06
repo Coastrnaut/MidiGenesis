@@ -91,6 +91,23 @@ clusters, between and within components). `bca_ci` is a sensitivity figure only;
 not validated method ids. Test: `governance.r6_stats_effects` (published values in
 `tests/r6/stats/effects_reference.json`: Newcombe 1998 Table II, Shrout and Fleiss 1979 ICC(1,1)).
 
+## Equivalence and null wording (MG-708)
+
+A contrast entry's null branch (`Back to the paper if null`) declares its equivalence margin as `margin <number>`, in
+the unit of the primary estimate; `freeze.py --write` refuses a new contrast entry whose null branch (not `n/a`) names
+none. Recorded entries are not re-judged: their result.md says `margin: not declared` and is never labelled equivalent.
+`stats.py` gives `tost_paired` (one-sided Wilcoxon tests on d + m and d - m with the exact Hodges-Lehmann 90% interval
+from `hl_exact_interval`), `tost_proportions` and `tost_paired_proportions` (Newcombe 90% intervals) and
+`tost_correlation` (Fisher z; Bonett-Wright standard error for Spearman). Each returns one of four outcomes:
+`difference`, `equivalent within +/-m`, `difference but within margin`, `inconclusive`. The runner's result.md names the
+margin next to the MDE and an `Equivalence:` line when the analysis returns an `equivalence` block.
+`run_experiment.wording_problems` is the wording guard: `no effect`, `no difference`, `did not change` and `same as` need
+`equivalent within` in the same paragraph, `significant` needs `adjusted p` and a `Cxx-Rn` id there, and a null names
+its margin and MDE; the quoted `Back to the paper: "..."` line is exempt. The runner records any violation of its own
+result.md in deviations.md. `python -I scripts/experiments/evidence.py wording [result.md ...]` scans the given files
+(default: every result.md under the results folder) and exits 0, 5 on a violation, 3 on an unreadable file. Tests:
+`governance.r6_stats_tost`, `governance.r6_null_wording`.
+
 ## Power and minimum detectable effect (MG-705)
 
 The power section at the end of `stats.py` sizes an entry before its run: `python -I scripts/experiments/stats.py E05

@@ -12,6 +12,9 @@ MG-709: --write also regenerates the multiplicity registry (multiplicity_registr
 per claim reason holding the primaries of the contrast entries that name it, one exploratory BH family per contrast
 entry) and records its sha256 in frozen.json; a new entry with a bad claim family is refused, and --check refuses a
 hand-edited registry or a changed one without a deviation entry. Adjustment itself runs once in R6-090 (statistics package).
+
+MG-708: --write refuses a new contrast entry whose null branch (not n/a) declares no equivalence margin
+(`margin <number>`, in the unit of the primary estimate).
 """
 import argparse
 import hashlib
@@ -43,6 +46,10 @@ FAMILY_ID = re.compile(r"^C\d\d-R\d+$")
 P_WORD = re.compile(r"\b(?:p|p_\w+|\w+_p)\b")  # a p-value name: p, p_raw, p_value, holm_p, ...
 ADJUSTED = re.compile(r"holm|adjust|fdr|q_value", re.I)  # a key naming an adjusted value
 REGISTERED_P = re.compile(r"^(?:primary\.p_raw|secondaries\.\d+\.p_raw)$")
+# MG-708: the equivalence margin is the first positive number within 12 characters after the word "margin" in the
+# null branch, in the unit of the primary estimate
+MARGIN = re.compile(r"\bmargin\b[^0-9\n]{0,12}?(\d+(?:\.\d+)?|\.\d+)", re.I)
+NOT_APPLICABLE = re.compile(r"^\s*(?:n/a|not applicable)\b", re.I)
 
 
 def read_text_lf(path: Path) -> str:
@@ -95,8 +102,25 @@ class Entry:
         self.configurations = [c for c in CONFIGURATIONS
                                if re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", build)] or ["release"]
         self.paper = {k: f.get(f"Back to the paper if {k}") for k in ("supported", "null", "contrary")}
+        self.margin = margin_of(self.paper["null"])  # MG-708, None when not declared
         # a contrast entry has an inferential primary; censuses and checks skip the method gate
         self.confirmatory = self.weight == "contrast"
+
+
+def margin_of(text):
+    """The declared equivalence margin of a null branch (MG-708), or None."""
+    for m in MARGIN.finditer(text or ""):
+        if float(m.group(1)) > 0:
+            return float(m.group(1))
+    return None
+
+
+def entry_margin_problem(e):
+    """MG-708: a new contrast entry whose null branch can happen must declare its margin before the run."""
+    null = (e.paper.get("null") or "").strip()
+    if e.confirmatory and null and not NOT_APPLICABLE.match(null) and e.margin is None:
+        return "null branch names no equivalence margin (margin <number>, unit of the primary estimate)"
+    return None
 
 
 def load(root: Path):
@@ -248,6 +272,9 @@ def write(root: Path):
             return EXIT_REFUSED, [f"{eid}: frozen hash {old} would change to {e.sha256}; refused (add-only)"]
         if old is None:
             family = entry_family_problems(e)  # MG-709 (recorded entries are never re-judged)
+            margin = entry_margin_problem(e)  # MG-708
+            if margin:
+                family.append(margin)
             if family:
                 return EXIT_REFUSED, [f"{eid}: {family[0]}; not frozen"]
             # MG-705: a new entry whose frozen n gives power below 0.8 is refused unless labelled precision-only
