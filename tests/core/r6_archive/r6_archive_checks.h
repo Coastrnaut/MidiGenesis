@@ -223,13 +223,13 @@ inline mg::Composition scoreA() {
         n.velocity = 70 + i;
         lead.notes.push_back(n);
     }
-    // A same-key overlap the V3 export rewrites, and an out-of-range velocity it clamps.
+    // A same-key overlap the V3 export rewrites (stored scores keep velocities in 1..127).
     mg::Note over;
     over.id = c.allocateId();
     over.start = 120;
     over.duration = 480;
     over.pitch = 65;  // the note at tick 240 has pitch 65
-    over.velocity = 200;
+    over.velocity = 127;
     lead.notes.push_back(over);
     c.tracks.push_back(lead);
     mg::Track bass;
@@ -263,10 +263,15 @@ inline bool commitScore(WorkspaceService& svc, const std::string& branch, mg::Co
     r.branch = branch;
     r.baseToken = head->token.str();
     auto env = envelopeFromScore(std::move(c));
-    if (!env.ok()) return false;
+    if (!env.ok()) {
+        std::fprintf(stderr, "envelope: %s %s\n", env.error().code.c_str(), env.error().message.c_str());
+        return false;
+    }
     r.proposed = env.value();
     r.reason = "MG-676 fixture";
-    return svc.commit(r, Actor::user()).ok();
+    auto done = svc.commit(r, Actor::user());
+    if (!done.ok()) std::fprintf(stderr, "commit: %s %s\n", done.error().code.c_str(), done.error().message.c_str());
+    return done.ok();
 }
 
 // main (score A), "draft ✓ 1" (score B), "alt" (forked from main, same head), "zz headless" (no head).
