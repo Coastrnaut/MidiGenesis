@@ -4,26 +4,26 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Freeze check: E07 entry sha256 `79f8a9bc…2c54c2c` in scripts/experiments/frozen.json; registry entry (feature MG-774, runner E07) in scripts/experiments/evidence_registry.json
+- [X] T001 Freeze check: E07 entry sha256 `79f8a9bc…2c54c2c` in scripts/experiments/frozen.json; registry entry (feature MG-774, runner E07) in scripts/experiments/evidence_registry.json
 
 ## Phase 2: User Story 1 - export, re-import and compare the census (P1)
 
 **Independent test**: `research.r6_e07`
 
-- [ ] T002 [US1] Write research.r6_e07 test-first in tests/r6/e07/test_e07.py: simulated studio CLI writing package folders (SMF + export_report.json) and re-imported SMF; no difference -> support, estimate 1.0; a lost note covered by an SMF drop item -> reported, support; a lost note, a tempo change and a metre change with no SMF item (a MusicXML item only) -> unreported, contrary; missing export command -> not_estimable; crash -> excluded, not_estimable; RT-C08-2 upheld on a planted duration-only difference; DEVIATIONS names RP-169 U1; no p, no interval; no process/socket import; bounded dry run of the real entry (skip line plus OK line without midigenesis_ws.exe); register in tests/r6/experiments.cmake, honesty-reasons.json and the no_python_tooling allow-list
-- [ ] T003 [US1] Implement scripts/experiments/e07/analysis.py census part (catalog, units as E01, package export to a temporary folder, re-import, method 1 and method 2 with smf.py, drop-report coverage, primary, outcome, units.json)
-- [ ] T004 [US1] Run `ctest -R "^research\.r6_e07$"` through the build token; fix until green
+- [X] T002 [US1] Write research.r6_e07 test-first in tests/r6/e07/test_e07.py: simulated studio CLI writing package folders (SMF + export_report.json) and re-imported SMF; no difference -> support, estimate 1.0; a lost note covered by an SMF drop item -> reported, support; a lost note, a tempo change and a metre change with no SMF item (a MusicXML item only) -> unreported, contrary; missing export command -> not_estimable; crash -> excluded, not_estimable; RT-C08-2 upheld on a planted duration-only difference; DEVIATIONS names RP-169 U1; no p, no interval; no process/socket import; bounded dry run of the real entry (skip line plus OK line without midigenesis_ws.exe); register in tests/r6/experiments.cmake, honesty-reasons.json and the no_python_tooling allow-list
+- [X] T003 [US1] Implement scripts/experiments/e07/analysis.py census part (catalog, units as E01, package export to a temporary folder, re-import, method 1 and method 2 with smf.py, drop-report coverage, primary, outcome, units.json)
+- [X] T004 [US1] Run `ctest -R "^research\.r6_e07$"` through the build token; fix until green
 
 ## Phase 3: User Story 2 - recorded plans and R6-004 songs through both paths (P2)
 
-- [ ] T005 [US2] Extend tests/r6/e07/test_e07.py with a synthetic recorded corpus (two accepted plans incl. the X8 identity local-llm-tools P012 seed 2026, one failed cell, one sha256-mismatched plan): X8 plan listed first, failed cell counted not scored, mismatched plan excluded; no corpus -> recorded part not_estimable with the sources; no decompile command -> decompile path not_estimable, outcome unaffected
-- [ ] T006 [US2] Implement the secondary paths in scripts/experiments/e07/analysis.py (corpus.load, accepted plans with cell seed, export path per item, decompile discovery, roundtrip-paths.json, RT-C19-2 not_estimable)
+- [X] T005 [US2] Extend tests/r6/e07/test_e07.py with a synthetic recorded corpus (two accepted plans incl. the X8 identity local-llm-tools P012 seed 2026, one failed cell, one sha256-mismatched plan): X8 plan listed first, failed cell counted not scored, mismatched plan excluded; no corpus -> recorded part not_estimable with the sources; no decompile command -> decompile path not_estimable, outcome unaffected
+- [X] T006 [US2] Implement the secondary paths in scripts/experiments/e07/analysis.py (corpus.load, accepted plans with cell seed, export path per item, decompile discovery, roundtrip-paths.json, RT-C19-2 not_estimable)
 
 ## Phase 4: Polish
 
-- [ ] T007 Add the E07 row to scripts/experiments/README.md
-- [ ] T008 Test-count check `ctest -N -R "^(research\.r6_e07)$"` gives 1; full Release ctest after merging main
-- [ ] T009 Evidence of the dev test run under .autonomy/evidence/MG-774/ (command, exit code, log sha256, revision; local only)
+- [X] T007 Add the E07 row to scripts/experiments/README.md
+- [ ] T008 Test-count check `ctest -N -R "^(research\.r6_e07)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest pending the final merge of main)
+- [X] T009 Evidence of the dev test run under .autonomy/evidence/MG-774/ (command, exit code, log sha256, revision; local only)
 - [ ] T010 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E07 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, units.json, roundtrip-paths.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-07/
 
 ## Dependencies
