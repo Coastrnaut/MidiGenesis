@@ -76,9 +76,9 @@ commit or `excluded` with the commit checked, so the freeze never waits for a pe
 
 ### Functional Requirements
 
-- **FR-001**: 4effd7d0 MUST be an ancestor of the feature branch (and so of the freeze commit once merged).
+- **FR-001**: 4effd7d0 (full id 4effd7d0558b717fa75c34fa086cecc6212fd6b0) MUST be an ancestor of the feature branch (and so of the freeze commit once merged).
 - **FR-002**: The four named tests MUST pass; the existing prompt and benchmark suites (prefixes `core.prompt_`,
-  `cli.prompt_`, the MG-286 benchmark tests) MUST stay green and unchanged.
+  `cli.prompt_`, and the MG-286 benchmark tests `benchmark.comparative_report` and `benchmark.comparative_reduced`) MUST stay green and unchanged.
 - **FR-003**: docs/lab/engineering/rounds/round6/parser-inputs.json MUST record both branches: name, tip commit
   checked, decision (`merged` | `excluded`), merge commit (for `merged`) and reason.
 - **FR-004**: The record MUST state facts that `git merge-base --is-ancestor` can confirm; no decision is left open.
@@ -93,7 +93,7 @@ commit or `excluded` with the commit checked, so the freeze never waits for a pe
 
 - **SC-001**: `ctest --preset windows-msvc-release -R "^(core\.prompt_key|cli\.prompt_key_bare|cli\.prompt_key_default|cli\.prompt_key_flat)"` lists 4 tests and all pass.
 - **SC-002**: 2 of 2 parser branches have a recorded decision whose commits are confirmed by ancestry checks.
-- **SC-003**: 0 changes to the MG-286 benchmark tests or their pinned grammar.
+- **SC-003**: 0 changes by this feature to src/evolution/comparative_benchmark.cpp (the Round 1 grammar pin) and to tests/evaluation/CMakeLists.txt (the two benchmark tests).
 
 ## Assumptions
 
