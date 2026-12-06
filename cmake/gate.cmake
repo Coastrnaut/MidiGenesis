@@ -996,6 +996,37 @@ if(NOT DEFINED GATE_REPO OR GATE_REPO STREQUAL "")
     get_filename_component(GATE_REPO "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 endif()
 
+# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 5 build tokens (cmake/build_token.cmake
+# probes this lock). The gate holds <token dir>/gate.lock for as long as this process runs (run: the whole gate;
+# workflow prepare/step: each step) and the operating system releases it when the process ends. It never waits: a lock
+# already held (a second gate) or no token dir found just continues. The token dir is GATE_TOKEN_DIR, else
+# MG_BUILD_TOKEN_DIR, else .claude/worktrees/build-tokens beside the main checkout of GATE_REPO (the same shared
+# folder build_token.cmake uses); -DGATE_TOKEN_DIR=OFF skips the lock.
+if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "OFF")
+    set(_gate_tokdir "${GATE_TOKEN_DIR}")
+    if(_gate_tokdir STREQUAL "")
+        set(_gate_tokdir "$ENV{MG_BUILD_TOKEN_DIR}")
+    endif()
+    if(_gate_tokdir STREQUAL "")
+        execute_process(COMMAND git -C "${GATE_REPO}" rev-parse --path-format=absolute --git-common-dir
+                        OUTPUT_VARIABLE _gate_common OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _gate_crc
+                        ERROR_QUIET)
+        if(_gate_crc EQUAL 0 AND NOT _gate_common STREQUAL "")
+            get_filename_component(_gate_mainroot "${_gate_common}/.." ABSOLUTE)
+            set(_gate_tokdir "${_gate_mainroot}/.claude/worktrees/build-tokens")
+        endif()
+    endif()
+    if(NOT _gate_tokdir STREQUAL "")
+        file(MAKE_DIRECTORY "${_gate_tokdir}")
+        file(LOCK "${_gate_tokdir}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE _gate_lockrc)
+        if(_gate_lockrc STREQUAL "0")
+            message(STATUS "[gate] holding ${_gate_tokdir}/gate.lock: agents limited to the gate share of build tokens")
+        else()
+            message(STATUS "[gate] gate.lock already held (another gate); continuing")
+        endif()
+    endif()
+endif()
+
 if(GATE_ACTION STREQUAL "probe")
     if(NOT DEFINED GATE_PROBE_EXIT)
         set(GATE_PROBE_EXIT 0)

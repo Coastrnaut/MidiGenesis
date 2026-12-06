@@ -3,7 +3,7 @@
 # Up to 7 agents may run at once, but at most SLOTS (default 5) of them may run a `cmake --build` or a full `ctest`
 # at the same time. An agent runs those commands through this wrapper:
 #
-#   cmake [-DSLOTS=5] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#   cmake [-DSLOTS=5] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
 #
 # The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
 # passed through, and exits with the command's exit code. The operating system releases the lock when this process
@@ -12,6 +12,10 @@
 # MODE=wait (default) retries every 15 s for at most MAX_WAIT seconds and exits 3 if no token came free.
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
+# Gate share (chore C12): a running gate holds <TOKEN_DIR>/gate.lock (cmake/gate.cmake). While it does, agents may take
+# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 3); the wait and try messages say
+# "gate running: agents limited to N tokens". The gate never waits, and a holder of a higher token keeps it until its
+# command ends (no preemption); once the gate ends all SLOTS tokens are open again.
 #
 # Below-normal priority (agents, CLAUDE.md slot rules) and batch files (lead chore 2026-12-06): the token is held until
 # the wrapped command's process ends. `start /b <file>.cmd` hands a batch file to a new command interpreter that does
@@ -71,6 +75,15 @@ endif()
 if(NOT SLOTS MATCHES "^[1-9][0-9]*$")
     message(FATAL_ERROR "build_token: SLOTS must be a positive integer, got '${SLOTS}'")
 endif()
+if(NOT DEFINED GATE_SLOTS OR GATE_SLOTS STREQUAL "")
+    set(GATE_SLOTS "$ENV{MG_BUILD_TOKEN_GATE_SLOTS}")
+endif()
+if(GATE_SLOTS STREQUAL "")
+    set(GATE_SLOTS 3)
+endif()
+if(NOT GATE_SLOTS MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "build_token: GATE_SLOTS must be a positive integer, got '${GATE_SLOTS}'")
+endif()
 if(NOT DEFINED MODE OR MODE STREQUAL "")
     set(MODE wait)
 endif()
@@ -99,7 +112,16 @@ file(MAKE_DIRECTORY "${TOKEN_DIR}")
 set(_token "")
 set(_waited 0)
 while(TRUE)
-    foreach(i RANGE 1 ${SLOTS})
+    # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe takes the lock
+    # and releases it at once; holders of a higher token keep it until their command ends (no preemption).
+    set(_limit ${SLOTS})
+    file(LOCK "${TOKEN_DIR}/gate.lock" GUARD PROCESS RESULT_VARIABLE _g TIMEOUT 0)
+    if(_g STREQUAL "0")
+        file(LOCK "${TOKEN_DIR}/gate.lock" RELEASE)
+    elseif(GATE_SLOTS LESS SLOTS)
+        set(_limit ${GATE_SLOTS})
+    endif()
+    foreach(i RANGE 1 ${_limit})
         file(LOCK "${TOKEN_DIR}/token-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
         if(_r STREQUAL "0")
             set(_token ${i})
@@ -109,8 +131,13 @@ while(TRUE)
     if(NOT _token STREQUAL "")
         break()
     endif()
+    if(_limit LESS SLOTS)
+        set(_busy "gate running: agents limited to ${_limit} tokens; all ${_limit} are taken")
+    else()
+        set(_busy "all ${SLOTS} tokens are taken")
+    endif()
     if(MODE STREQUAL "try")
-        message(STATUS "build_token: all ${SLOTS} tokens are taken (try mode)")
+        message(STATUS "build_token: ${_busy} (try mode)")
         cmake_language(EXIT 2)
     endif()
     if(_waited GREATER_EQUAL MAX_WAIT)
@@ -119,7 +146,7 @@ while(TRUE)
     endif()
     math(EXPR _report "${_waited} % 300")
     if(_report EQUAL 0)
-        message(STATUS "build_token: all ${SLOTS} tokens are taken; waiting (${_waited} s so far)")
+        message(STATUS "build_token: ${_busy}; waiting (${_waited} s so far)")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 15)
     math(EXPR _waited "${_waited} + 15")
