@@ -1,131 +1,157 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Multiverse and specification-curve engine
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-714-733-multiverse-cards`
 
-**Created**: [DATE]
+**Created**: 2026-12-06
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-714 (R6-125) Multiverse and specification-curve engine. Why: theme T23 (Statistical
+honesty tooling); informs paper reasons C20-R3, C14-R4, C13-R2 (moves no claim reason). Who: experiment runners and
+agents scripting the studio CLI, and the lead verifying evidence. Behaviour: every final confirmatory Round 6 primary
+can be shown with how much it depends on analysis choices, including the unknown-value policy (C14-R4) and the
+reference used (C13-R2). Basis: Steegen et al. 2016, doi:10.1177/1745691616658637; Simonsohn et al. 2020,
+doi:10.1038/s41562-020-0912-z; Silberzahn et al. 2018, doi:10.1177/2515245917747646. Acceptance: a planted robust
+table is labelled robust, a planted fragile one (effect present under one unknown-value policy only) fragile; the
+engine never changes the primary result or writes outside the entry's results folder. Failure that must be
+detectable: a planted fragile result is labelled robust, or the engine alters the frozen primary. Named test:
+governance.r6_multiverse."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A primary carries its robustness label (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner (or the sensitivity entry E39) has finished the registered run of an entry and wants to know how
+much the frozen primary result depends on the analysis choices that were not preregistered. The entry declares its
+analysis-choice dimensions and their options, with the preregistered option of each marked. The engine re-analyses
+the stored raw data of the run under every combination of options (a specification), and labels the primary
+`robust`, `mixed` or `fragile` by the share of specifications whose effect agrees in sign with the frozen primary.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the paper's reasons C20-R3, C14-R4 and C13-R2 need each confirmatory result shown beside how
+much it would move under other defensible choices; without the label a reader cannot tell a robust result from one
+that holds only under one choice.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: planted raw tables with known robustness, run through the engine with `python -I`, receive the
+expected labels.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted raw table whose effect is positive under every option of every dimension, and a frozen
+   primary with a positive effect, **When** the engine runs, **Then** at least 90% of specifications agree in sign and
+   the primary is labelled `robust`.
+2. **Given** a planted raw table whose effect is positive only under one unknown-value policy (and zero or negative
+   under the others), and a frozen primary computed under that policy, **When** the engine runs, **Then** fewer than
+   50% of specifications agree in sign and the primary is labelled `fragile`, never `robust`.
+3. **Given** a planted table whose same-sign share falls between 50% and 90%, **When** the engine runs, **Then** the
+   primary is labelled `mixed`.
+4. **Given** an entry that declares a reference dimension (two or more references the effect can be measured
+   against), **When** the engine runs, **Then** each specification records which reference it used and the curve
+   shows the effect per reference.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The frozen primary is never changed (Priority: P1)
 
-[Describe this user journey in plain language]
+The lead verifying evidence must be sure that the sensitivity analysis is descriptive only: it adds no p-value to any
+claim family, never replaces the frozen primary result and writes nothing outside the entry's results folder.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a multiverse that could overwrite or re-select the primary would be a garden of forking paths
+in reverse; the preregistered result must stay the reported one.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the test hashes every file of a planted results folder and its surroundings before and after a
+run and compares them.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted results folder with a frozen result file, **When** the engine runs, **Then** the frozen result
+   file is byte-identical afterwards and the only new or changed files are the specification-curve table and its
+   drawing inside that folder.
+2. **Given** an output path outside the entry's results folder, **When** the engine is asked to write there,
+   **Then** it refuses with a usage error (exit 2) and writes nothing.
+3. **Given** any run, **When** the curve is written, **Then** it carries no joint test and no p-value field for the
+   multiverse as a whole, and it states that the frozen primary stays the reported result.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Large multiverses are sampled reproducibly (Priority: P2)
 
-[Describe this user journey in plain language]
+Some entries declare enough dimensions that the full factorial exceeds 512 specifications; the engine then analyses
+a seeded stratified sample of 512 that always contains the preregistered specification.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: keeps run time bounded without letting the sample depend on the data.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted declaration with more than 512 combinations is run twice.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a declaration of more than 512 specifications, **When** the engine runs twice, **Then** both runs
+   analyse the same 512 specifications, the preregistered one among them, and write byte-identical tables.
+2. **Given** a declaration of at most 512 specifications, **When** the engine runs, **Then** every specification of
+   the full factorial is analysed.
 
 ---
-
-[Add more user stories as needed, each with an assigned priority]
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A specification leaves no usable unit (every value unknown and excluded): its effect is recorded as not estimable,
+  it counts as not agreeing in sign, and it is listed.
+- The frozen primary effect is exactly zero: only specifications with a zero effect agree in sign.
+- A declared dimension or option outside the allowed vocabulary, a dimension without a marked preregistered option,
+  or a missing raw table: refused with a usage error (exit 2) naming the problem; nothing is written.
+- Raw data whose hash differs from the run's manifest: refused (exit 2), nothing written.
+- A single declared dimension with one option: one specification, the preregistered one.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: An entry declares analysis-choice dimensions, each with its options and exactly one marked
+  preregistered option; the allowed dimensions are unit aggregation, zero handling, exclusions, unknown-value policy,
+  test, interval and reference, and an entry may declare fewer.
+- **FR-002**: The engine enumerates the full factorial of the declared options; above 512 specifications it analyses
+  a seeded stratified sample of 512 that includes the preregistered specification.
+- **FR-003**: Each specification re-runs only the analysis over the stored raw data of the run; the engine never
+  starts a studio CLI run, contacts a provider or opens a network connection.
+- **FR-004**: For every specification the curve table records the options chosen, the effect estimate, its interval,
+  the number of units used, the test's raw p and whether it is below 0.05.
+- **FR-005**: The curve reports the share of specifications agreeing in sign with the frozen primary effect, the
+  share significant, the median effect and its range, and the dimension whose options move the effect most.
+- **FR-006**: The primary is labelled `robust` when the same-sign share is at least 0.9, `fragile` when it is below
+  0.5, and `mixed` otherwise.
+- **FR-007**: No joint test is computed and no p-value of the multiverse enters any claim family; the frozen primary
+  stays the reported result and is read, never written.
+- **FR-008**: The engine writes only the curve table (JSON, the source of truth) and its drawing (SVG) inside the
+  entry's results folder, and refuses any other output location with exit 2.
+- **FR-009**: Runs are deterministic: the same raw data and declaration give byte-identical outputs.
+- **FR-010**: The test governance.r6_multiverse runs with `python -I`, offline, and checks the planted robust,
+  fragile and mixed tables, the no-change and no-write-outside rules, the sampling and the refusals.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Dimension declaration**: a named analysis choice with its options and the marked preregistered option.
+- **Specification**: one combination of options, one per declared dimension.
+- **Specification curve**: the table of specifications with effect, interval, n, raw p and significance, plus the
+  summary shares, the robustness label and the frozen primary it was compared with.
+- **Raw table**: the stored per-unit, per-seed data of the run (values per reference, unknown values marked, technical
+  failures marked) that every specification re-analyses.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 3 of 3 planted tables (robust, fragile, mixed) receive their expected label; a planted fragile table is
+  never labelled robust.
+- **SC-002**: After every run in the test, the frozen result file and every file outside the curve's two output
+  files are byte-identical to before (0 unexpected changes).
+- **SC-003**: Two runs on the same inputs produce byte-identical curve tables (including a declaration above 512
+  specifications, sampled to exactly 512 with the preregistered one included).
+- **SC-004**: Every refusal case (unknown dimension, missing preregistered mark, output outside the folder, hash
+  mismatch) exits 2 and writes nothing.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The engine is part of the experiment tooling (offline, standard library, run with `python -I`); it reaches no
+  product code.
+- E39 and other entries consume the engine later; this feature ships the engine and its planted tests, not any
+  registered run.
+- Significance for the "share significant" figure uses the raw two-sided p below 0.05 of the specification's test.
