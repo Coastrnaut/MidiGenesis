@@ -44,3 +44,8 @@
 
 T002-T004 before the stories; US1 (T005-T006) before US2 (same files); T009 after T006; T010 after MG-769 and the
 link feature. Parallel: T003 and T011 [disjoint files]. MVP: US1 plus T009.
+
+## Phase 7: Convergence
+
+- [ ] T014 Compute within-album diversity A vs C (per-track pitch-class and onset profiles, mean pairwise distance, one-sided bootstrap lower bound, margin 0.05) in scripts/experiments/e31/analysis.py once `studio auto album` writes an album record for its final track branches (BLOCKED on the product feature named in plan Known issues) per FR-005 (partial)
+- [ ] T015 Report B-C with the MG-630 detector beside the all-voices one in `secondaries` of scripts/experiments/e31/analysis.py once the cross-track link command exposes it (BLOCKED, same product feature) per FR-005 and Clarifications Q1 (missing)
