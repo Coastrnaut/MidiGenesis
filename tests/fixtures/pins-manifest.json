@@ -8,6 +8,11 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/theory/cli/goldens/*.json",
+      "class": "input",
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
       "glob": "tests/r6/metamorphic/levels/*.json",
       "class": "determinism",
       "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
@@ -388,6 +393,11 @@
         "test": "governance.r6_theory_definitions_v2",
         "what": "regenerates the version 2 set from the committed version 1 files and the version 2 definitions and requires every file and manifest hash to match"
       }
+    },
+    {
+      "glob": "tests/r6/mgl/roundtrip/counterexamples/*.json",
+      "class": "input",
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     }
   ],
   "files": [
@@ -1498,126 +1508,6 @@
         "what": "adherence pass, screen clear, reproduce reproduced, every exit 0, provider calls 0, 4 cross-path equalities (replay MIDI and plan hash, composed draft hash, promoted main hash), the applied promotion changes main to the hash the preview predicted, planted golden change rejected"
       },
       "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/first_bind_wins.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/ledger_hit.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/nonascii_name.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/plan_fallback_emdash.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/started_bad_json.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/started_empty_value.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/started_from_record.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/started_kept.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/started_not_object.txt",
-      "class": "behaviour",
-      "count": 6,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.txt",
-      "class": "behaviour",
-      "count": 5,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
-    },
-    {
-      "path": "tests/ledger_cpp/expected/bind/unknown_id.txt",
-      "class": "behaviour",
-      "count": 5,
-      "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
-      },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
@@ -2852,6 +2742,18 @@
       "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
     },
     {
+      "path": "tests/r6/mgl/roundtrip/counterexamples/planted-dropped-register.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/roundtrip/counterexamples/recorded-product.json",
+      "class": "input",
+      "count": 21,
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
       "path": "tests/r6/mgl/versions/grammar/mgl-1.r1.grammar.json",
       "class": "determinism",
       "count": 1,
@@ -2928,14 +2830,22 @@
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
     },
     {
-      "path": "tests/r6/pipeline/bundle/golden-manifest.json",
-      "class": "behaviour",
+      "path": "tests/r6/theory/cli/goldens/main-01.check.json",
+      "class": "input",
+      "count": 8,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-03.check.json",
+      "class": "input",
       "count": 9,
-      "property_check": {
-        "test": "governance.r6_bundle_canonical",
-        "what": "the committed synthetic run folder tests/r6/pipeline/bundle/fixture-run/ is bundled and its content rows and content root equal the golden; two bundles are byte-identical"
-      },
-      "why": "MG-791: content part (per-file sha256 and content root) of the bundle of a committed synthetic run folder; re-recorded with the test's --write-golden in a commit that states the reason (canonical form or fixture change)"
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-06.check.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/cd.pac_appoggiatura-chorale-k00min-0193.label.json",

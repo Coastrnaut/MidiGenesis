@@ -6,8 +6,8 @@ Python; repository tooling is C++). Standard library only; run every script with
 | File | What it does |
 |---|---|
 | `run_experiment.py` | Runs one frozen experiment entry: `python -I scripts/experiments/run_experiment.py Exx [--dry-run] [--bin-root DIR]`. An entry's analysis lives in `eNN/analysis.py` beside it. |
-| `evidence.py` | The unattended evidence pipeline (MG-786): `check` (the registry `evidence_registry.json` against the entry list), `registry --write`, `run-all [--dry-run] [--only Exx] [--rerun-all] [--jobs N] (--dev-bin DIR \| --bin-root DIR)`: every registered entry in dependency order through `run_experiment.py`, committed results reused on an exact reuse-key match. Tests: `governance.r6_pipeline_(plan\|order\|not_run\|reuse)`. Each run journals its stages (`journal.jsonl`) and `run-all --resume RUN-DIR` continues a stopped run from the last verified stage (MG-789, `governance.r6_journal_(atomic\|resume\|torn_record\|kill_points)`); `selfcheck RUN-DIR [--phase pre\|post\|all]` checks entry and fixture hashes, the build's `--version --json` fields, zero outbound connections, complete results and declared outputs, and run-all runs it before and after the entries (MG-790, `governance.r6_selfcheck_(preflight\|postflight\|planted)`); `bundle RUN-DIR` writes a deterministic `bundle.zip` whose content root ignores times, hosts and paths, `verify BUNDLE.zip` rechecks every hash (MG-791, `governance.r6_bundle_(canonical\|verify\|volatile_split)`); `cleanroom --reference BUNDLE (--candidate BUNDLE \| --commit SHA [--dev-bin DIR])` compares the content part of two bundles byte for byte (first differing offset per file; environment fields listed apart), and with `--commit` first rebuilds and reruns that commit in a fresh detached worktree under out/cleanroom/ that it removes afterwards (MG-795, `governance.r6_cleanroom_(compare\|planted_diff)`); `lineage write BUNDLE --tables LIST`, `lineage query ID` and `lineage check BUNDLE` write, print and verify one W3C PROV-JSON record per rendered table and inline number (table, render, result files, run, entry, fixture set, executables, seeds, command lines; every hash checked against the bundle) (MG-796, `governance.r6_lineage_(chain\|check\|prov_schema)`); `claims holm` and `claims table` adjust each claim family once with Holm over its preregistered members (unrun ones count with p = 1 and are named) and write the Paper v2 claim table (before status, targeting entries and after status by the frozen claim-table rules, round-level count against six) (MG-820, `governance.r6_(family_holm_once\|claim_table_rules\|claim_table_no_instrument_backing\|claim_table_weights)`). |
-| `freeze.py` | Reads the entries of docs/lab/round6/experiments-r6.md and keeps `frozen.json` (add-only): `--check`, `--write`; `--write` refuses a new underpowered entry (MG-705). |
+| `evidence.py` | The unattended evidence pipeline (MG-786): `check` (the registry `evidence_registry.json` against the entry list), `registry --write`, `run-all [--dry-run] [--only Exx] [--rerun-all] [--jobs N] (--dev-bin DIR \| --bin-root DIR)`: every registered entry in dependency order through `run_experiment.py`, committed results reused on an exact reuse-key match. Tests: `governance.r6_pipeline_(plan\|order\|not_run\|reuse)`. Each run journals its stages (`journal.jsonl`) and `run-all --resume RUN-DIR` continues a stopped run from the last verified stage (MG-789, `governance.r6_journal_(atomic\|resume\|torn_record\|kill_points)`); `selfcheck RUN-DIR [--phase pre\|post\|all]` checks entry and fixture hashes, the build's `--version --json` fields, zero outbound connections, complete results and declared outputs, and run-all runs it before and after the entries (MG-790, `governance.r6_selfcheck_(preflight\|postflight\|planted)`); `bundle RUN-DIR` writes a deterministic `bundle.zip` whose content root ignores times, hosts and paths, `verify BUNDLE.zip` rechecks every hash (MG-791, `governance.r6_bundle_(canonical\|verify\|volatile_split)`); `cleanroom --reference BUNDLE (--candidate BUNDLE \| --commit SHA [--dev-bin DIR])` compares the content part of two bundles byte for byte (first differing offset per file; environment fields listed apart), and with `--commit` first rebuilds and reruns that commit in a fresh detached worktree under out/cleanroom/ that it removes afterwards (MG-795, `governance.r6_cleanroom_(compare\|planted_diff)`); `lineage write BUNDLE --tables LIST`, `lineage query ID` and `lineage check BUNDLE` write, print and verify one W3C PROV-JSON record per rendered table and inline number (table, render, result files, run, entry, fixture set, executables, seeds, command lines; every hash checked against the bundle) (MG-796, `governance.r6_lineage_(chain\|check\|prov_schema)`); `claims holm` and `claims table` adjust each claim family once with Holm over its preregistered members (unrun ones count with p = 1 and are named) and write the Paper v2 claim table (before status, targeting entries and after status by the frozen claim-table rules, round-level count against six) (MG-820, `governance.r6_(family_holm_once\|claim_table_rules\|claim_table_no_instrument_backing\|claim_table_weights)`). `wording [RESULT.md ...]` scans result.md files for null-result wording violations (MG-708, `governance.r6_null_wording`). |
+| `freeze.py` | Reads the entries of docs/lab/round6/experiments-r6.md and keeps `frozen.json` (add-only): `--check`, `--write`; `--write` refuses a new underpowered entry (MG-705) and a new entry with a bad claim family, and regenerates the multiplicity registry `multiplicity_registry.json` (MG-709, see below). |
 | `stats.py` | Statistics with the same results as `include/midigenesis/analysis/paired_stats.h`, plus power and MDE (`stats.py E-NN`). |
 | `corpus.py` | The single reader of recorded LLM data (`corpus_sources.json`) and the source census; keeps the frozen prompt attribute sidecars `prompt_attributes.json` and `holdout_attributes.json`. `holdout unseal --from DIR` / `holdout verify` (MG-776): unseal the sealed R6-245 holdout into `tests/fixtures/r6/holdout/` only after the evidence build is recorded, and verify it (R6-061 exit codes). Tests: `governance.r6_holdout_(unsealed\|after_freeze)`. |
 | `citations.py` | Offline citation integrity check of the paper. |
@@ -43,10 +43,12 @@ records raw p only; Holm runs once, in the evidence pack (R6-090). Tests: `ctest
 | `median` | middle value(s) | quantile7 at 0.5 (same values) |
 | `mcnemar_exact` | two-sided | adds one-sided `alternative` |
 | `spearman` | as is | also nan when the lengths differ |
+| `e11/analysis.py` | E11 selection census (MG-782): 48 pools (24 R6-004 songs x seed blocks a, b of 32) ranked by `studio lab rank` with pareto, composite, chebyshev and sweep; top-pick pass value per ranker (plan-level `studio adherence`), discordant pools, missingness, Kendall tau-b, conflict diagnostic, composite top-3 non-dominated vs random; `not_estimable` with 192 coverage rows while the catalog has no `lab rank`. Optional `e11/paper_figures.py`. Test: `research.r6_e11`. |
+| `e65/analysis.py` | E65 preset check (MG-819): the 24 R6-004 sidecars re-targeted to every non-default preset (`hints.genre` only; preset list and default from the realisation result) realised offline with `studio song create --until generate --seed 20261203 --out --plan-out` and scored with `studio adherence`; primary silent fallbacks (used preset differs, not announced), per-preset pass rate, announced fallbacks, presets below the default; writes `per-preset.json`; `not_estimable` while the catalog has no `song create`. Test: `research.r6_e65`. |
 | `e13/analysis.py` | E13 telemetry census (MG-778): cap-hit, refusal, malformed-reply and stop-reason tables per provider and call class from the R6-220 loader only, per-source parity with its census, RT-C12-1, cost table and `studio audit export` field completeness on `tests/fixtures/r6/e13/mock-session-audit.json`. Optional `e13/paper_figures.py` (`FIGURES`) for the paper comparison. Tests: `research.r6_e13`, `research.r6_e13_loader_parity`. |
 | `e14/analysis.py` | E14 mocked provider fault grid (MG-777): 7 faults x 3 retry policies, one R6-032 fault schedule per fault, each cell run through the catalogued provider command of `midigenesis_ws studio` with `--provider mock:<schedule>` (1 run + 10 determinism repeats) and compared with the frozen table in `specs/777-mg-777-e14-mocked-provider-fault-grid/contracts/e14-grid.md`; `not_estimable` with 21 coverage rows while no catalogued command reaches a provider. Mocks only. Test: `research.r6_e14`. |
 | `e15/analysis.py` | E15 canary egress test (MG-779): a canary per unit (MGCANARY + 16 hex from seed and unit) in canary copies of the 24 R6-004 songs (every catalogued command) and briefs (`studio song create` offline and with `--provider mock:`), every call through `ctx.studio(..., poll=True)`; primary endpoints owned + canary egress, secondaries poll coverage, network counters, mock payload categories, transcript content. The runner's endpoint poller (`poll_process`, `endpoint_rows`) samples the IP Helper owner-pid TCP/UDP tables (what `Get-NetTCPConnection`/`Get-NetUDPEndpoint -OwningProcess` report) every 100 ms, out of process, no administrator rights. Test: `research.r6_e15`. |
-| new | - | `RandomStream`, `quantile7`, `mean`, `rank_biserial`, `bootstrap_rank_biserial`, `spearman_bootstrap_ci` |
+| new | - | `RandomStream`, `quantile7`, `mean`, `rank_biserial`, `bootstrap_rank_biserial`, `spearman_bootstrap_ci`, `bh` and `adjust_families` (MG-709) |
 
 Published worked examples the C++ reference is checked against (`core.r6_stats_parity_reference`, fixtures in
 tests/r6/runner/fixtures/): Wilcoxon one-sided paired test on the Hollander and Wolfe depression data (V = 40,
@@ -55,6 +57,60 @@ Holm-Bonferroni example p = 0.01, 0.04, 0.03, 0.005 at alpha 0.05 (H1 and H4 rej
 (Hyndman and Fan 1996, doi:10.2307/2684934: 1, 3.25, 5.5, 7.75, 10); Wilson intervals of Newcombe 1998 Table I
 (81/263 -> 0.2553-0.3662, 15/148 -> 0.0624-0.1605, 0/20 -> 0-0.1611, 1/29 -> 0.0061-0.1718).
 `governance.r6_stats_parity` checks that stats.py equals the C++ values.
+
+## Multiplicity registry (MG-709)
+
+`freeze.py --write` builds `multiplicity_registry.json` from the entries' fields (weight, family, moves, methods,
+fallback, support predicate); it is generated, never hand-edited, and its sha256 sits in `frozen.json` beside the entry
+hashes. One confirmatory family per claim reason (`Cxx-Rn`, Holm at alpha 0.05) holds the primary (`Exx.primary`) of
+every contrast entry that names the reason; each contrast entry also gets one exploratory family (`Exx:exploratory`,
+Benjamini-Hochberg at q 0.05) for its secondaries (`Exx.secondary.<id>`), which never back a reason. Census, check,
+by_construction and reanalysis entries have no key. A new entry is refused at freeze when it is a contrast without a
+family, its family is not a `Cxx-Rn` id or not among its moves, a non-contrast entry has a family, or its support
+predicate names more than one p-value. `--check` (and the runner, before any analysis) refuses a registry that differs
+from the regenerated one, or whose hash differs from the recorded one with no deviation entry
+`{date, reason, old, new}` (added by hand by the lead in the amendment window) naming it.
+
+The runner records raw p only: a result with a p-value outside `primary.p_raw` and `secondaries[i].p_raw`, a primary
+with more than one p, a secondary p without an id, a p in an entry without a registry key, or any key naming an
+adjustment (`holm`, `adjust`, `fdr`, `q_value`) is `not_run` (exit 5). Adjustment runs once, in R6-090:
+`stats.adjust_families(registry, {key: p or None})` applies `stats.holm` to each confirmatory family (a member without
+a result counts as p = 1 and is listed as not run) and `stats.bh` to each exploratory family. These are the package's
+only Holm and BH. Tests: `governance.r6_multiplicity_registry`, `governance.r6_multiplicity_unregistered_refused`,
+`governance.r6_multiplicity_claim_families` (the ctest writes its self-test record under the MG-709 evidence folder;
+scripts here never read it).
+
+## Effect sizes (MG-710)
+
+Every effect is returned as a row: `effect`, `estimate`, `interval` (two-sided, equal tails), `level`, `method`,
+`n_units`, `n_clusters` and `zeros` (zero differences), plus method fields. `percentile_bootstrap_ci(units, stat)` and
+`cluster_bootstrap_ci(clusters, stat)` (clusters such as briefs, songs, workspaces or albums drawn with replacement,
+then units inside each drawn cluster) use the package's one resampling routine `_draw` (the same draws as
+`bootstrap_ci`, so the C++ parity holds); defaults 10,000 resamples, seed 20261203, level 0.95. Effects:
+`hodges_lehmann` (paired, Walsh averages, zeros kept and counted), `hodges_lehmann_two_sample`, `rank_biserial_row`
+(zeros dropped as in the test and counted beside the value), `risk_difference` (Newcombe hybrid score, 1998 method
+10), `paired_risk_difference` (Newcombe paired score, method 10, plain phi), `mcnemar_odds_ratio` (b / c with the
+Clopper-Pearson interval of b / (b + c)), `spearman_row`, `kendall_row`, `icc1` (one-way ANOVA, n0 for unbalanced
+clusters, between and within components). `bca_ci` is a sensitivity figure only; BCa and the Newcombe intervals are
+not validated method ids. Test: `governance.r6_stats_effects` (published values in
+`tests/r6/stats/effects_reference.json`: Newcombe 1998 Table II, Shrout and Fleiss 1979 ICC(1,1)).
+
+## Equivalence and null wording (MG-708)
+
+A contrast entry's null branch (`Back to the paper if null`) declares its equivalence margin as `margin <number>`, in
+the unit of the primary estimate; `freeze.py --write` refuses a new contrast entry whose null branch (not `n/a`) names
+none. Recorded entries are not re-judged: their result.md says `margin: not declared` and is never labelled equivalent.
+`stats.py` gives `tost_paired` (one-sided Wilcoxon tests on d + m and d - m with the exact Hodges-Lehmann 90% interval
+from `hl_exact_interval`), `tost_proportions` and `tost_paired_proportions` (Newcombe 90% intervals) and
+`tost_correlation` (Fisher z; Bonett-Wright standard error for Spearman). Each returns one of four outcomes:
+`difference`, `equivalent within +/-m`, `difference but within margin`, `inconclusive`. The runner's result.md names the
+margin next to the MDE and an `Equivalence:` line when the analysis returns an `equivalence` block.
+`run_experiment.wording_problems` is the wording guard: `no effect`, `no difference`, `did not change` and `same as` need
+`equivalent within` in the same paragraph, `significant` needs `adjusted p` and a `Cxx-Rn` id there, and a null names
+its margin and MDE; the quoted `Back to the paper: "..."` line is exempt. The runner records any violation of its own
+result.md in deviations.md. `python -I scripts/experiments/evidence.py wording [result.md ...]` scans the given files
+(default: every result.md under the results folder) and exits 0, 5 on a violation, 3 on an unreadable file. Tests:
+`governance.r6_stats_tost`, `governance.r6_null_wording`.
 
 ## Power and minimum detectable effect (MG-705)
 
