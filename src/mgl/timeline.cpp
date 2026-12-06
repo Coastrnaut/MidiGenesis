@@ -265,7 +265,9 @@ TimelineResult TimelineBuilder::build(const Document& d) {
                 else if (code == "mgl.time.beat_out_of_bar") path += "/beat";
                 else if (code == "mgl.time.inexact") { path += "/beat"; hint = r.error().message.substr(r.error().message.find("; ") + 2); }
                 else if (code == "mgl.time.before_start") hint = "pickup beats are the last beats of bar 0";
-                sink.error(code.c_str(), r.error().message, path, t.loc, hint);
+                // MG-881: a position before the pickup is a beat problem; point at the beat (the pointer stays /at).
+                const SourceLocation loc = code == "mgl.time.before_start" ? tokenSpan(d, p + "/at/beat", t.loc) : t.loc;
+                sink.error(code.c_str(), r.error().message, path, loc, hint);
                 continue;
             }
             at = r.value();
@@ -283,6 +285,10 @@ TimelineResult TimelineBuilder::build(const Document& d) {
     return finish(std::move(tl));
 }
 
-TimelineResult buildTimeline(const Document& doc) { return TimelineBuilder::build(doc); }
+TimelineResult buildTimeline(const Document& doc) {
+    TimelineResult r = TimelineBuilder::build(doc);
+    locateAtTokens(doc, r.diagnostics);  // MG-881
+    return r;
+}
 
 }  // namespace mg::mgl
