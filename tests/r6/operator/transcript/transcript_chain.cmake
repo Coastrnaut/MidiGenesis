@@ -128,6 +128,9 @@ tamper(spacing chain_broken 3 op.chain.not_canonical)
 # A version 0 (MG-729, unchained) transcript is broken at record 1 under --chain.
 set(l "")
 foreach(r IN LISTS lines)
+    if(r MATCHES "\"kind\":\"rejected\"")  # version 0 had no rejected records
+        continue()
+    endif()
     string(REGEX REPLACE ",\"(prev_)?sha256\":\"[0-9a-f]+\"" "" r "${r}")
     string(REPLACE "mg.r6.operator.transcript/1" "mg.r6.operator.transcript/0" r "${r}")
     list(APPEND l "${r}")
