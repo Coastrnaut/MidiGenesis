@@ -71,7 +71,7 @@ When a property fails, the maintainer receives the smallest failing document the
 - **FR-005**: Every failure MUST be minimised by delta debugging over top-level statements and block items to a 1-minimal document that still fails the same property, and recorded with property, seed, input sha256 and minimised text.
 - **FR-006**: The report MUST list per property and per input set the counts checked, held, failed and skipped (with reasons), deterministically for a seed.
 - **FR-007**: A planted formatter bug (dropped REGISTER) MUST be injectable in the test only, through a test hook, and never in product code paths.
-- **FR-008**: The suite MUST stay offline (zero outbound connections, 0 USD), add no exit code and change no formatter, parser or compiler behaviour; it lives in the Qt-free core.
+- **FR-008**: The suite MUST stay offline (zero outbound connections, 0 USD), add no exit code and change no formatter, parser or compiler behaviour; it lives in the Qt-free core; committed evidence holds only fixture or generated MGL text (no credentials, user paths or private data).
 
 ### Key Entities
 
