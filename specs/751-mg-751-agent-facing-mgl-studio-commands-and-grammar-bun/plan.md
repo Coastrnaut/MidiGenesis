@@ -1,113 +1,108 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Agent-facing MGL studio commands and grammar bundle
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-759-751-relations-fixes` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/751-mg-751-agent-facing-mgl-studio-commands-and-grammar-bun/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Six read-only studio commands under `studio mgl` (grammar, diagnostics, fuzz, roundtrip, validate, repair) that call the
+existing core MGL instruments (MG-724 grammar export, MG-735 registry, MG-726 grammar fuzz, MG-166 byte fuzz, MG-734
+round-trip check, MG-750 fixes) and one offline repair turn through the R6-032 mock provider with a frozen mechanical
+repairer; one read-only MCP tool `mgl.grammar` (listed to clients as `mgl_grammar`); docs/mgl/README.md points to the
+bundle. No new exit codes, no workspace writes, offline.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), CMake presets
+**Primary Dependencies**: mg_core (Qt-free) MGL modules; studio command registry (src/cli/studio_*.cpp); MCP tool
+registry (src/mcp/mgl_tools.cpp); ScriptedModelProvider (include/midigenesis/ai/provider.h)
+**Storage**: none (read-only; inputs are files given with --mgl)
+**Testing**: CTest: cli.r6_mgl_grammar, cli.r6_mgl_diagnostics_explain, cli.r6_mgl_fuzz_modes, cli.r6_mgl_repair_offline
+(cmake -P scripts over midigenesis_ws and midigenesis), mcp.r6_mgl_grammar_tool (cmake -P over midigenesis_mcp stdio)
+**Target Platform**: Windows x64
+**Project Type**: CLI + MCP surface over a C++ library
+**Performance Goals**: each test under 120 s
+**Constraints**: offline, 0 USD, studio exit classes only, Qt-free core unchanged
+**Scale/Scope**: 6 studio commands, 1 MCP tool, 5 tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: the repairer lives in mg_core (src/mgl/repair_turn.cpp, no Qt, no I/O); commands in src/cli. PASS
+- Offline default, no silent fallback, mock never counted as a real model: repair accepts only `mock`, labelled
+  `provider_class: mock`, 0 USD; every other value exits 7 before any provider object exists. PASS
+- No new exit codes; verdicts are outcomes (R6-061). PASS
+- Determinism and reproducibility: fuzz and repair deterministic for a seed/input. PASS
+- MCP: read-only typed tool, no file system or network access. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/mgl/repair_turn.h   # repair levels, reduceDiagnostics, mechanicalRepair, scoreRepair
+src/mgl/repair_turn.cpp
+src/cli/studio_mgl.cpp                  # addMglCommands: the six verbs and their catalog rows
+src/cli/studio_core.h, studio_commands.cpp  # registration line
+src/mcp/mgl_tools.cpp                   # mgl.grammar tool
+docs/mgl/README.md                      # bundle pointer
+tests/r6/mgl/cli/*.cmake                # the five tests
+docs/lab/engineering/rounds/round6/contracts/mgl-studio-cli.md  # contract copy
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: one studio source file for the group, one small core module for the repair turn (reused by
+later experiment code), the MCP tool beside the other MGL tools.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Design
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+1. **grammar** `--format ebnf|json` (default json): result `{format, text, sha256, path}` where text is
+   `mglGrammarEbnf()` or `mglGrammarJsonText()` (the generators the committed files are made from; the existing grammar
+   freshness test keeps files and generators equal). Bad format: `studio.usage.mgl_format` (2).
+2. **diagnostics** `--list` | `--explain CODE`: list = codes of `diagnosticRegistryJson()` in order with stage and
+   severity; explain = that code's registry JSON entry plus `fixable` (code in `fixedCodes()`). Unknown code:
+   `studio.usage.mgl_code` (2) with the `nearestName` suggestion. Neither or both: `studio.usage.mgl_code`.
+3. **fuzz** `--mode grammar|uniform|bytes --seed S --cases N` (1..5000, default 200; outside: `studio.usage.mgl_fuzz`):
+   - bytes: `fuzzInputs({text of --mgl}, {seed S, iterations N})`, same function the legacy `midigenesis mgl fuzz` runs;
+     result fields cases, parsed, compiled, refused, findings (count) and `finding_list` (kind, stage, index) - the same
+     fields the legacy command prints; `--mgl` required.
+   - grammar|uniform: `runGrammarFuzz` with mode coverage|uniform, seed S, k = 1, maxCases = N, stability off; result
+     cases (valid, invalid), findings, production and alternative coverage, `report_sha256` (sha256 of reportJson()).
+   - `outcome`: `clean` (0 findings) | `findings`; exit 0 either way.
+4. **roundtrip** `--mgl FILE`: `checkDocument(text)` with shrink off; result `properties` [{id P1..P5, outcome
+   held|failed|skipped, reason}] and `outcome` holds | fails; a document that does not load: `studio.parse.mgl` (4).
+5. **validate** `--mgl FILE [--fixes]`: `checkPlan(text)`; diagnostics in the MCP shape (severity, code, message,
+   path, line, column, hint?, fixes? only with --fixes, through `fixesToJson`); errors exit 4 (no document) or 5
+   (`studio.parse.mgl`, `studio.validation.mgl`) with the diagnostics in the error result.
+6. **repair** `--mgl FILE --provider mock --info code|locator|hint|fix`:
+   - provider other than `mock` (including absent): `studio.provider.unavailable_in_cli` (7), no provider built.
+   - the first error diagnostic of `checkPlan` is reduced to the level (`code`: code only; `locator`: + line, column,
+     path; `hint`: + message and hint; `fix`: + fixes); the frozen repairer `mechanicalRepair(text, reduced)` returns the
+     repaired text by the Clarifications rules; that text is the scripted reply of a `ScriptedModelProvider`; the command
+     sends one request (document + reduced diagnostic JSON) and takes the reply; the reply is checked with `checkPlan` and
+     scored (`repaired`, `improved`, `unchanged`, `worse`; `not_applicable` without errors, no provider call).
+   - result: info, sent (the reduced diagnostic), reply_sha256, errors_before, errors_after, outcome, provider_class
+     `mock`, cost_usd 0.
+7. **Exit classes**: 0, 2, 3 (`studio.io.mgl` unreadable file), 4, 5, 7; no others.
+8. **MCP `mgl.grammar`**: input `{code?: string}`; output `{grammar}` (the grammar JSON object) or `{entry}` (registry
+   entry + fixable); unknown code: tool error (isError) naming the nearest code; read-only annotation; not added to any
+   role subset (reversible decision: the in-app role subsets and their goldens stay unchanged; every subset stays at 20
+   tools or fewer).
+9. **Batch**: the commands are ordinary registry rows, so `studio run --script` runs them and records each step in the
+   run manifest (MG-697); cli.r6_mgl_grammar runs a two-step script.
+10. **Catalog**: rows carry params/output schemas, outcomes, side effect `read`, examples; the command catalog, the action
+    audit and the MCP tool catalog are regenerated.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Traceability
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+| Spec | Test | Evidence |
+|------|------|----------|
+| US1 1-2, SC-001, FR-002, FR-009 | cli.r6_mgl_grammar | .autonomy/evidence/MG-751/ |
+| US1 3-5, SC-002, FR-003 | cli.r6_mgl_diagnostics_explain | same |
+| US2 1-4, SC-003, FR-004..006 | cli.r6_mgl_fuzz_modes | same |
+| US3, SC-004, FR-007 | cli.r6_mgl_repair_offline | same |
+| US4, FR-010 | mcp.r6_mgl_grammar_tool | same |
+| SC-005, FR-012 | all five (no provider other than the in-process mock; no network code path) | same |
+| SC-006, FR-008 | every test checks exit codes against {0,2,3,4,5,7} | same |
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+## Known issues
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Grammar/uniform fuzz map `--cases` to the valid-case cap with k = 1 (the MG-726 campaign is coverage-driven, not
+  count-driven); the invalid cases (10 classes x k) are added on top.
