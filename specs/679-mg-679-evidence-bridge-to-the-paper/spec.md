@@ -10,6 +10,15 @@
 moves no claim reason). Spec Kit prompts: docs/lab/round6/prompts.md#r6-058. Predecessor MG-666 (R6-002 runner, pass).
 Kind: research-only (scripts, tests and docs; no product change).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Who edits the paper? → A: Only the research lead. The registry and tables are inputs the research lead reads;
+  this feature writes nothing under docs/lab/paper/ (FR-008).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One registry of every experiment result (Priority: P1)
