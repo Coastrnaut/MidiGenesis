@@ -78,3 +78,7 @@ tests/fixtures/r6/archive/expected.json -text
 # MG-679 results registry: evidence.py check compares the exact LF bytes with a fresh build
 docs/lab/engineering/rounds/round6/results/registry.json text eol=lf
 docs/lab/engineering/rounds/round6/results/registry.md text eol=lf
+# MG-727 MGL version corpus: documents are byte-exact copies (SHA-256 in manifest.json); the frozen grammar copies and the manifest are compared as bytes
+tests/r6/mgl/versions/docs/** -text
+tests/r6/mgl/versions/grammar/** -text
+tests/r6/mgl/versions/manifest.json -text

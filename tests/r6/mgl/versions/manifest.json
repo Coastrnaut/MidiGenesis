@@ -1,0 +1,253 @@
+{
+  "entries": [
+    {
+      "expect": null,
+      "file": "docs/r1-pop-bright-window.mgl",
+      "file_sha256": "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
+      "form": "text",
+      "id": "r1-pop-bright-window",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/corpus/songs/pop_bright_window.mgl"
+      },
+      "revision": "1",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r1-folk-hill-country.mgl",
+      "file_sha256": "ce4ba72f8d36e221e3b4a3769f688f1de978b4ec1965eeacec6b2ca64485beb6",
+      "form": "text",
+      "id": "r1-folk-hill-country",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/corpus/songs/folk_hill_country.mgl"
+      },
+      "revision": "1",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r1-ex07-pickup.mgl",
+      "file_sha256": "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
+      "form": "text",
+      "id": "r1-ex07-pickup",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/corpus/exercises/ex07_pickup.mgl"
+      },
+      "revision": "1",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r1-ex12-counterpoint.mgl",
+      "file_sha256": "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
+      "form": "text",
+      "id": "r1-ex12-counterpoint",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/corpus/exercises/ex12_counterpoint.mgl"
+      },
+      "revision": "1",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r1-reference-plan-loose.mgl",
+      "file_sha256": "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",
+      "form": "text",
+      "id": "r1-reference-plan-loose",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/format/reference_plan.loose.mgl"
+      },
+      "revision": "1",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r1-json-basic.json",
+      "file_sha256": "2b1907c11f835732d787ae3c8fd6928f363ec97eba45a0146d6e8ae186b730c2",
+      "form": "json",
+      "id": "r1-json-basic",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/format/legacy_basic.expected.json"
+      },
+      "revision": "1",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/legacy-basic.json",
+      "file_sha256": "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
+      "form": "json",
+      "id": "legacy-basic",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/format/legacy_basic.json"
+      },
+      "revision": "legacy",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/legacy-flat.json",
+      "file_sha256": "71d9a9b919c34bec68ae5a378b224b47c6f9aa42a1c4910a647a4758e073d492",
+      "form": "json",
+      "id": "legacy-flat",
+      "origin": {
+        "commit": "e45221709",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/format/legacy_flat.json"
+      },
+      "revision": "legacy",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r2-jazz-late-set.mgl",
+      "file_sha256": "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
+      "form": "text",
+      "id": "r2-jazz-late-set",
+      "origin": {
+        "commit": "d18cb523e",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/corpus/songs/jazz_late_set.mgl"
+      },
+      "revision": "2",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r2-morning-canon.mgl",
+      "file_sha256": "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
+      "form": "text",
+      "id": "r2-morning-canon",
+      "origin": {
+        "commit": "d18cb523e",
+        "kind": "git",
+        "path": "docs/samples/morning_canon.mgl"
+      },
+      "revision": "2",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r2-example-override-theme.mgl",
+      "file_sha256": "c10f3611e2142c27e361f3c7ccf9d0610d196743c92af2e1f1d2c6d57a845698",
+      "form": "text",
+      "id": "r2-example-override-theme",
+      "origin": {
+        "commit": "d18cb523e",
+        "kind": "example",
+        "path": "docs/mgl/README.md"
+      },
+      "revision": "2",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r3-rock-iron-road.mgl",
+      "file_sha256": "09d23fab039fb15f1aab6c4ceda8ed0f4e7b7597170c20c00d747a87056bd873",
+      "form": "text",
+      "id": "r3-rock-iron-road",
+      "origin": {
+        "commit": "0d10e3065",
+        "kind": "git",
+        "path": "tests/fixtures/mgl/corpus/songs/rock_iron_road.mgl"
+      },
+      "revision": "3",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/r3-example-follow-harmony.mgl",
+      "file_sha256": "fe170a3c7319c6bca84c164433fb2fdaf5ecbc0042e03620e2710e0fc4b10053",
+      "form": "text",
+      "id": "r3-example-follow-harmony",
+      "origin": {
+        "commit": "0d10e3065",
+        "kind": "example",
+        "path": "docs/mgl/model-reference.md"
+      },
+      "revision": "3",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/current-main-01.mgl",
+      "file_sha256": "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+      "form": "text",
+      "id": "current-main-01",
+      "origin": {
+        "commit": "6b25fe550",
+        "kind": "git",
+        "path": "tests/fixtures/r6/main/songs/main-01.mgl"
+      },
+      "revision": "current",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/current-main-02.mgl",
+      "file_sha256": "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
+      "form": "text",
+      "id": "current-main-02",
+      "origin": {
+        "commit": "6b25fe550",
+        "kind": "git",
+        "path": "tests/fixtures/r6/main/songs/main-02.mgl"
+      },
+      "revision": "current",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/future-text-mgl2.mgl",
+      "file_sha256": "548642f2cd600fdd5f21fc03fa4533a24b1633f8e4294621753badff39b45006",
+      "form": "text",
+      "id": "future-text-mgl2",
+      "origin": {
+        "kind": "synthetic"
+      },
+      "revision": "future",
+      "seed": 1
+    },
+    {
+      "expect": null,
+      "file": "docs/future-json-v2.json",
+      "file_sha256": "3164561c189c9e223e874be38ceaf49cbc49ddbad6cc168853ff06bff5fdc313",
+      "form": "json",
+      "id": "future-json-v2",
+      "origin": {
+        "kind": "synthetic"
+      },
+      "revision": "future",
+      "seed": 1
+    }
+  ],
+  "grammar": [
+    {
+      "classification": "initial",
+      "commit": "a320a1744",
+      "language": "MGL 1",
+      "revision": 1,
+      "snapshot": "grammar/mgl-1.r1.grammar.json",
+      "snapshot_sha256": "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e"
+    }
+  ],
+  "grammar_revision": 1,
+  "major": 1,
+  "note": "MG-727 (R6-171) frozen MGL version corpus; contract docs/mgl/grammar/versioning.md. expect blocks are written by `r6_mgl_versions record` and reviewed by hand.",
+  "schema": "mg.mgl.versions/1",
+  "schema_revision": 3
+}

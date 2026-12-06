@@ -1,0 +1,19 @@
+MGL 1
+// The MG-147 reference plan written loosely: item order, case, spacing and defaults differ from the canonical form.
+COMPOSITION   "Original Study"
+TEMPO 128 BPM
+KEY D_minor
+METER 4/4
+
+SECTION INTRO 16 BARS
+SECTION THEME 32 BARS
+
+HARMONY { Dm | Bb | F | C }
+THEME MAIN {
+  DEVELOPMENT sequential
+  RHYTHM 1/4 1/8 1/8 1/2
+  MOTIF D5 F5 A5 G5
+}
+/* tracks */
+TRACK BASS { REGISTER D2..D3; FOLLOW HARMONY; ENGINE bass_octave }
+TRACK LEAD { VARIATION 0.35; THEME MAIN; ENGINE contour_arch }

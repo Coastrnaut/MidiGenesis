@@ -1,0 +1,21 @@
+{
+  "_comment": "Hand-written MGL 1 oracle for legacy_basic.json (round-1 song plan). Dropped: genre, mood, themes, provenance, tracks/1/notes.",
+  "dropped": ["/genre", "/mood", "/provenance", "/themes", "/tracks/1/notes"],
+  "document": {
+    "mgl_version": 1,
+    "title": "Legacy Demo",
+    "key": {"tonic": "D", "mode": "minor"},
+    "tempos": [{"bpm": 120}],
+    "meters": [{"numerator": 4, "denominator": 4}],
+    "sections": [
+      {"name": "intro", "bars": 4, "type": "intro", "energy": 0.3, "harmony": "intro_harmony"},
+      {"name": "chorus", "bars": 8, "type": "chorus", "energy": 0.8}
+    ],
+    "harmonies": [{"name": "intro_harmony", "bars": [["i"], ["VI"], ["III"], ["VII"]]}],
+    "tracks": [
+      {"name": "BASS", "role": "bass", "engine": "bass_octave"},
+      {"name": "LEAD", "role": "lead", "engine": "contour_arch", "instrument": "synth_lead"},
+      {"name": "LEAD_2", "role": "lead", "engine": "contour_wave"}
+    ]
+  }
+}
