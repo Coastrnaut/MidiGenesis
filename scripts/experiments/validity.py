@@ -2100,6 +2100,54 @@ def v2_label(lab, base_bytes, defs2, changes):
     return out
 
 
+# Amendment A1 (MG-882, theory-definitions-v2-amendment-1.md): version 2 verdicts that the C2 relabel left at the
+# version 1 verdict (protocol rows B1 and B2). Per passage: rule, then (voices, tick, severity, pitch) per finding;
+# pitch is the persistence in ticks for a crossing and the tendency tone for the leading tone or seventh (resolution
+# None: never reached within the window).
+V2_AMENDMENT = "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md"
+CROSS, LT, S7 = "vl.voice_crossing", "vl.unresolved_leading_tone", "vl.unresolved_seventh"
+LABEL_FIXES_A1 = {
+    "we-3c": (CROSS, [("U L", 960, "warning", 960)]),
+    "we-6b": (CROSS, [("U L", 480, "warning", 480)]),
+    "hn.crossing_one_onset-chorale-k01min-0087": (CROSS, [("A T", 960, "warning", 960)]),
+    "hn.crossing_one_onset-chorale-k04min-0093": (CROSS, [("S A", 6720, "warning", 960)]),
+    "hn.crossing_one_onset-two_voice-k00maj-0084": (CROSS, [("U L", 2400, "warning", 480)]),
+    "hn.crossing_one_onset-two_voice-k03maj-0090": (CROSS, [("U L", 960, "warning", 480)]),
+    "cd.pac_appoggiatura-pop-k04min-0201": (LT, [("M", 960, "info", 75), ("M", 4800, "info", 75)]),
+    "hn.cadence_v_departure-pop-k03maj-0210": (LT, [("M", 4800, "info", 62)]),
+    "hn.contrary_octaves-pop-k03min-0043": (LT, [("M", 2880, "info", 74)]),
+    "hn.hidden_inner-pop-k05min-0071": (LT, [("M", 2880, "info", 64)]),
+    "hn.hidden_upper_step-pop-k03maj-0066": (LT, [("M", 2880, "info", 74), ("M", 5760, "info", 74)]),
+    "hn.lt_line_ends-pop-k02maj-0160": (LT, [("M", 5760, "info", 73)]),
+    "hn.lt_non_dominant-pop-k07maj-0163": (LT, [("M", 5760, "info", 78)]),
+    "hn.range_on_bound-chorale-k03min-0139": (LT, [("A", 4800, "warning", 74)]),
+    "hn.seventh_held_chord_tone-chorale-k00maj-0180": (LT, [("T", 3840, "warning", 59)]),
+    "hn.seventh_held_chord_tone-chorale-k01min-0183": (LT, [("A", 960, "warning", 60)]),
+    "hn.seventh_held_chord_tone-chorale-k03maj-0186": (LT, [("S", 3840, "warning", 74)]),
+    "hn.spacing_bass_pair-pop-k05min-0119": (LT, [("M", 5760, "info", 76)]),
+    "hn.spacing_exact_octave-pop-k03maj-0114": (LT, [("M", 960, "info", 74), ("M", 5760, "info", 74)]),
+    "hn.spacing_exact_octave-pop-k05maj-0118": (LT, [("M", 2880, "info", 76)]),
+    "hn.seventh_held_chord_tone-chorale-k04min-0189": (S7, [("A", 2880, "warning", 69)]),
+}
+
+
+def apply_a1(out, doc, defs2):
+    """Amendment A1: add the version 2 findings of LABEL_FIXES_A1 to a relabelled label."""
+    rule, rows = LABEL_FIXES_A1[out["passage_id"]]
+    names = [v["name"] for v in doc["voices"]]
+    for voices, tick, severity, pitch in rows:
+        vs = voices.split()
+        if rule == CROSS:
+            ev = {"persistence_ticks": pitch}
+        else:
+            ev = {"seventh" if rule == S7 else "leading_tone": pitch, "resolution": None, "key": doc["key"]}
+        f = finding(rule, vs, [names.index(v) for v in vs], tick, None, ev, defs=defs2)
+        f["severity"] = severity
+        out["expected"].append(f)
+    out["expected_absent"] = [r for r in out["expected_absent"] if r != rule]
+    out["changes"] = out["changes"] + ["A1"]
+
+
 def relabelled(defs2):
     """C2-C4: the 31 worked examples, the 108 hard negatives and the two cd.pac_appoggiatura passages."""
     src = REPO / FIXTURES / "dev"
@@ -2132,6 +2180,8 @@ def relabelled(defs2):
         else:
             out = v2_label(lab, base, defs2, ["C4"])
             out["case_v2"] = "cd.pac_chord_tone_top"
+        if pid in LABEL_FIXES_A1:
+            apply_a1(out, json.loads(notes), defs2)
         files["dev/" + notes_name] = notes
         files["dev/" + pid + ".label.json"] = dumps(out)
     return files
@@ -2310,6 +2360,7 @@ def build_v2():
     manifest = {"schema": "mg.theory.fixture_manifest/2",
                 "definitions": {"v1": {"path": DEFINITIONS, "sha256": V1_DEFINITIONS_SHA},
                                 "v2": {"path": V2_DEFINITIONS, "sha256": defs2}},
+                "amendments": {"A1": {"path": V2_AMENDMENT, "sha256": sha256((REPO / V2_AMENDMENT).read_bytes())}},
                 "base_manifest_sha256": V1_MANIFEST_SHA,
                 "generator": {"path": GENERATOR, "action": "theory write-v2"},
                 "files": hashes, "set_sha256": set_hash(hashes),
@@ -2351,8 +2402,13 @@ def label_invariants(path, lab):
     return probs
 
 
-def v2_problems(text2, defs2_actual, files, committed, dispositions, v1_defs, v1_manifest):
+def v2_problems(text2, defs2_actual, files, committed, dispositions, v1_defs, v1_manifest, a1_actual):
     probs = []
+    a1 = json.loads(committed.get("manifest.json", b"{}")).get("amendments", {}).get("A1", {})
+    if a1_actual is None:
+        probs.append("amendment missing: A1 " + V2_AMENDMENT)
+    elif a1.get("sha256") != a1_actual:
+        probs.append("amendment sha256 differs from the version 2 manifest: A1")
     if v1_defs != V1_DEFINITIONS_SHA:
         probs.append("version 1 definitions changed")
     if v1_manifest != V1_MANIFEST_SHA:
@@ -2411,11 +2467,13 @@ def check_v2(self_test):
     root = REPO / V2_FIXTURES
     committed = {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()} \
         if root.exists() else {}
-    files = build_v2()
+    a1_path = REPO / V2_AMENDMENT
+    a1 = sha256(a1_path.read_bytes()) if a1_path.exists() else None
+    files = build_v2() if a1 else {}
     disp = (REPO / DISPOSITIONS).read_text(encoding="utf-8")
     v1d = sha256((REPO / DEFINITIONS).read_bytes())
     v1m = sha256((REPO / FIXTURES / "manifest.json").read_bytes())
-    probs = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m)
+    probs = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, a1)
     if self_test:
         some_label = next(p for p in sorted(committed) if p.startswith("dev/hn.cadence"))
 
@@ -2431,12 +2489,15 @@ def check_v2(self_test):
                   "not-applicable reason not named: no_upper_pair"),
                  ("rule in both lists", data2, both_lists(committed), "rule in both expected and expected_absent")]
         for name, d2, c2, needle in cases:
-            got = v2_problems(d2.decode("utf-8", "replace"), sha256(d2), files, c2, disp, v1d, v1m)
+            got = v2_problems(d2.decode("utf-8", "replace"), sha256(d2), files, c2, disp, v1d, v1m, a1)
             if not any(needle in g for g in got):
                 probs.append("self-test %s: expected '%s', got %s" % (name, needle, got[:3]))
-        got = v2_problems(text2, sha256(data2), files, committed, disp, "0" * 64, v1m)
+        got = v2_problems(text2, sha256(data2), files, committed, disp, "0" * 64, v1m, a1)
         if not any("version 1 definitions changed" in g for g in got):
             probs.append("self-test version 1 changed: not reported")
+        got = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, "0" * 64)  # one changed byte of A1
+        if not any("amendment sha256 differs from the version 2 manifest: A1" in g for g in got):
+            probs.append("self-test amendment changed: not reported")
     for p in probs[:200]:
         print("FAIL " + p)
     if probs:

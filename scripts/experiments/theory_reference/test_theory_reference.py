@@ -500,28 +500,9 @@ def key_correct(evidence, acceptable):
 
 
 # Label defects excluded from scoring, per definitions version: {passage id: {rule: deciding sentence}} (adjudication
-# rows in the protocol). Pass = 0 mismatches outside this list. Version 1: empty at the freeze. Version 2: relabelled
-# version 1 passages whose labels (MG-874 C2) kept the version 1 verdict where a version 2 rule changes it.
-V6_TEXT = ("V6: a run is a finding when it has at least two inverted onsets (D1) or the pair stays inverted for at "
-           "least one beat (adjudication row B1; V6 also says hn.crossing_one_onset stays a negative)")
-V8_TEXT = ("V8 item 2: a tendency tone left inside the ending span is checked from its last onset; item 1: at most one "
-           "note between, a non-chord tone (adjudication row B2)")
-KNOWN_LABEL_DEFECTS = {1: {}, 2: {
-    **{p: {VC: V6_TEXT} for p in ("we-3c", "we-6b", "hn.crossing_one_onset-chorale-k01min-0087",
-                                  "hn.crossing_one_onset-chorale-k04min-0093",
-                                  "hn.crossing_one_onset-two_voice-k00maj-0084",
-                                  "hn.crossing_one_onset-two_voice-k03maj-0090")},
-    **{p: {LT: V8_TEXT} for p in ("cd.pac_appoggiatura-pop-k04min-0201", "hn.cadence_v_departure-pop-k03maj-0210",
-                                  "hn.contrary_octaves-pop-k03min-0043", "hn.hidden_inner-pop-k05min-0071",
-                                  "hn.hidden_upper_step-pop-k03maj-0066", "hn.lt_line_ends-pop-k02maj-0160",
-                                  "hn.lt_non_dominant-pop-k07maj-0163", "hn.range_on_bound-chorale-k03min-0139",
-                                  "hn.seventh_held_chord_tone-chorale-k00maj-0180",
-                                  "hn.seventh_held_chord_tone-chorale-k01min-0183",
-                                  "hn.seventh_held_chord_tone-chorale-k03maj-0186",
-                                  "hn.spacing_bass_pair-pop-k05min-0119", "hn.spacing_exact_octave-pop-k03maj-0114",
-                                  "hn.spacing_exact_octave-pop-k05maj-0118")},
-    "hn.seventh_held_chord_tone-chorale-k04min-0189": {S7: V8_TEXT},
-}}
+# rows in the protocol). Pass = 0 mismatches outside this list. Version 1: empty at the freeze. Version 2: empty since
+# MG-882 relabelled the 21 pairs of rows B1 and B2 (amendment A1 of the version 2 definitions).
+KNOWN_LABEL_DEFECTS = {1: {}, 2: {}}
 # Fixture defects that do not change a score here (still scored), per definitions version. MG-874 fixed both version 1
 # notes in version 2 (C3 we-10c notes, C2 hard-negative labels); the frozen version 1 files still carry them.
 KNOWN_FIXTURE_NOTES = {

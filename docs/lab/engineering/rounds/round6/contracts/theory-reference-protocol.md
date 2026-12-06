@@ -236,6 +236,7 @@ version it used; the version 1 agreement stays the pre-registered result (FR-011
 | R2-8 | V2-V4, V10: label and fixture changes | dev scoring | test_theory_reference.py `dev`, `dev_passage`, `FAMILY` | version 2 fixtures scored by family, `scored_rules`, expected/expected_absent |
 | R2-9 | (contract M7, B5) the scan refuses other experiments paths | clean-room scan | test_theory_reference.py `ESCAPE`, `scan_problems`, `frozen` | a `..` segment after the own folder escaped the allowance (lead brief 2026-12-06) |
 | R2-10 | fixture notes (section 8) | dev | `KNOWN_FIXTURE_NOTES` per version | MG-874 fixed the two version 1 notes in version 2 |
+| R2-11 | amendment A1 (theory-definitions-v2-amendment-1.md, MG-882): V6 reading and the V8 relabels of rows B1 and B2 | vl.voice_crossing, vl.unresolved_leading_tone, vl.unresolved_seventh (labels only) | test_theory_reference.py `KNOWN_LABEL_DEFECTS[2]` emptied | MG-882 relabelled the 21 pairs; reference version and theory_reference.py unchanged |
 
 No version 1 rule was changed: every version 2 change is behind `version == 2`.
 
@@ -258,13 +259,15 @@ number. 158 version 2 development passages: 0 mismatches outside the known-label
 (cad.type 23 checks, vl.dim_to_perfect_fifth 2, vl.hidden_outer 134, vl.parallel_fifths 138,
 vl.parallel_octaves_unisons 135, vl.range 134, vl.spacing_upper 108, vl.unresolved_leading_tone 99,
 vl.unresolved_seventh 109, vl.voice_crossing 131) and on all 158 not-applicable dicts; 21 (passage, rule) pairs
-excluded as known label defects (rows B1 and B2). The 415 version 1 passages keep the section 7 counts (0 mismatches).
+excluded as known label defects (rows B1 and B2). After MG-882 (amendment A1 relabelled those 21 pairs): 0 excluded and
+0 mismatches on every rule (vl.unresolved_leading_tone 113 checks, vl.unresolved_seventh 110, vl.voice_crossing 137,
+the others as above). The 415 version 1 passages keep the section 7 counts (0 mismatches).
 `dev` fails when an excluded pair agrees with its label again (stale entry).
 
 | row | passages | rule | reference (version 2) | label (MG-874) | deciding text | verdict |
 |---|---|---|---|---|---|---|
-| B1 | we-3c, we-6b, hn.crossing_one_onset-chorale-k01min-0087, -chorale-k04min-0093, -two_voice-k00maj-0084, -two_voice-k03maj-0090 | vl.voice_crossing | one finding: a single inverted onset lasting 480 (we-6b) or 960 ticks | none (version 1 verdict kept by the C2 relabel) | V6 "or the pair stays inverted for at least one beat" | label defect; V6 also says "`hn.crossing_one_onset` of version 1 (one inverted quarter) stays a negative", which contradicts its own rule for a quarter and does not describe these fixtures (half notes). Text-internal conflict for the definitions follow-up of MG-874 |
-| B2 | 14 passages for the leading tone (cd.pac_appoggiatura-pop-k04min-0201, hn.cadence_v_departure-pop-k03maj-0210, hn.contrary_octaves-pop-k03min-0043, hn.hidden_inner-pop-k05min-0071, hn.hidden_upper_step-pop-k03maj-0066, hn.lt_line_ends-pop-k02maj-0160, hn.lt_non_dominant-pop-k07maj-0163, hn.range_on_bound-chorale-k03min-0139, hn.seventh_held_chord_tone-chorale-k00maj-0180, -k01min-0183, -k03maj-0186, hn.spacing_bass_pair-pop-k05min-0119, hn.spacing_exact_octave-pop-k03maj-0114, -k05maj-0118) and hn.seventh_held_chord_tone-chorale-k04min-0189 for the seventh | vl.unresolved_leading_tone, vl.unresolved_seventh | a finding at the tendency tone's onset: the voice leaves it inside the ending span for a chord tone and does not reach the resolution within the beat (18 findings; 13 of them on a pop melody, severity info) | none (version 1 verdict kept by the C2 relabel) | V8 item 2 "that last tendency-tone note is n and item 1 applies from it"; "A leading tone that steps away and does not come back within the window is a finding at n's onset" | label defect: the C2 relabel did not re-derive the verdicts of V8 on relabelled passages; for the definitions/fixtures follow-up of MG-874 |
+| B1 | we-3c, we-6b, hn.crossing_one_onset-chorale-k01min-0087, -chorale-k04min-0093, -two_voice-k00maj-0084, -two_voice-k03maj-0090 | vl.voice_crossing | one finding: a single inverted onset lasting 480 (we-6b) or 960 ticks | none (version 1 verdict kept by the C2 relabel) | V6 "or the pair stays inverted for at least one beat" | label defect; V6 also says "`hn.crossing_one_onset` of version 1 (one inverted quarter) stays a negative", which contradicts its own rule for a quarter and does not describe these fixtures (half notes). Text-internal conflict for the definitions follow-up of MG-874. Fixed by MG-882: amendment A1.1 reads the sentence as the version 1 label; the six labels carry the finding |
+| B2 | 14 passages for the leading tone (cd.pac_appoggiatura-pop-k04min-0201, hn.cadence_v_departure-pop-k03maj-0210, hn.contrary_octaves-pop-k03min-0043, hn.hidden_inner-pop-k05min-0071, hn.hidden_upper_step-pop-k03maj-0066, hn.lt_line_ends-pop-k02maj-0160, hn.lt_non_dominant-pop-k07maj-0163, hn.range_on_bound-chorale-k03min-0139, hn.seventh_held_chord_tone-chorale-k00maj-0180, -k01min-0183, -k03maj-0186, hn.spacing_bass_pair-pop-k05min-0119, hn.spacing_exact_octave-pop-k03maj-0114, -k05maj-0118) and hn.seventh_held_chord_tone-chorale-k04min-0189 for the seventh | vl.unresolved_leading_tone, vl.unresolved_seventh | a finding at the tendency tone's onset: the voice leaves it inside the ending span for a chord tone and does not reach the resolution within the beat (18 findings; 13 of them on a pop melody, severity info) | none (version 1 verdict kept by the C2 relabel) | V8 item 2 "that last tendency-tone note is n and item 1 applies from it"; "A leading tone that steps away and does not come back within the window is a finding at n's onset" | label defect: the C2 relabel did not re-derive the verdicts of V8 on relabelled passages; for the definitions/fixtures follow-up of MG-874. Fixed by MG-882: amendment A1.2 relabels the 15 passages (inner-voice question of k00maj-0180 and k01min-0183 sent to the research recheck, A1.3) |
 
 No row is decided by "matches the label"; no fixture file is edited.
 
@@ -283,11 +286,11 @@ refusing `..` escapes) passes on the version 2 files.
 
 ## Frozen hashes
 
-Reference version 2 (MG-875; version 1 was set a317540b..., section 12.1). `<sha256>  <path>` per file, then `set` =
+Reference version 2 (MG-875; version 1 was set a317540b..., section 12.1); the test file changed with MG-882 (row R2-11). `<sha256>  <path>` per file, then `set` =
 sha256 of the sorted `<path> <sha256>\n` lines.
 
 ```text
-8660fe095d242b2a723e0c5f25587a9b1780f11d5ec0e1893671110fc2f5eb2c  scripts/experiments/theory_reference/test_theory_reference.py
+5b7581bb5a8be9f444ee579003b4a0dc408c94d4522b46c7e14abb76610180a5  scripts/experiments/theory_reference/test_theory_reference.py
 a4cc2717f751af820d47f9a1c6384902ea0a3767daa386a55c28f29a678d6c29  scripts/experiments/theory_reference/theory_reference.py
-set 1dfdefc2b1d331474f241cc289bb01a7d4ec24907efcbe0853fa476a40567d55
+set f3856f7994dd4bb383f5b8e620c68c24beac9097d8eedf37e3177cf3c76ce6ce
 ```
