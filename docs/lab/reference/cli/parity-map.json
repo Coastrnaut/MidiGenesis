@@ -585,7 +585,7 @@
         {
           "file": "src/cli/studio_metric_cards.cpp",
           "calls": [
-            "analysis::metricCardJson("
+            "analysis::metricCardFullJson("
           ]
         }
       ]

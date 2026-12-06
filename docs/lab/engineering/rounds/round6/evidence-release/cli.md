@@ -423,8 +423,8 @@ the validity card of a registered metric (<id> or --all; no song needed)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `card`, `cards`, `count`, `family`, `id`, `kind`, `relations`, `schema`
-- Exit classes: 0 ok, 1 internal, 2 usage, 5 validation
+- Answer fields: `card`, `cards`, `count`, `definition`, `family`, `id`, `kind`, `pages`, `relations`, `results`, `schema`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio screen
 
