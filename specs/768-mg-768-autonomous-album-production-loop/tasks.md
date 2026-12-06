@@ -27,7 +27,7 @@
 **Independent test**: `ctest --preset windows-msvc-release -R "^core\.r6_auto_album_locality$"`
 
 - [ ] T008 [US2] Write tests/r6/autonomy/album/auto_album_locality_check.cpp: duplicate-2-3 located to track 3 (`auto.album.duplicate`), only track 3's content hash changes and the flag clears; seam-1-2 located to the seam (`auto.album.relation`), only track 2 changes, tracks 1, 3, 4 keep their hashes; held-break logs `held_broken` and keeps the previous state; a locked target logs `lock`; every held constraint still holds at the end
-- [ ] T009 [US2] Implement locate (MG-763 classifyAlbum, ordered faults; seam: later track, else earlier, else `lock`), repair under workspace locks with seed = seed + 1000 * pass + track index, re-check, revert on `held_broken` or `not_better` in src/composer/autonomous_album.cpp; seam metrics are only re-checked, never optimised
+- [ ] T009 [US2] Implement locate (MG-763 classifyAlbum, ordered faults; seam: later track, else earlier, else `lock`), repair on a new draft branch of the located track only (one branch per track, see Clarifications) with seed = seed + 1000 * pass + track index, re-check, revert on `held_broken` or `not_better` in src/composer/autonomous_album.cpp; seam metrics are only re-checked, never optimised
 
 ## Phase 5: User Story 3 - bounded, reproducible, no promotion, CLI (P1)
 
@@ -36,7 +36,7 @@
 - [ ] T010 [US3] Extend auto_album_loop_check.cpp: rerun on a copy gives byte-identical result JSON and decision log; an unrepairable album ends `max_album_passes` after 3 passes; album patience 1 ends `patience`; a budget of 1 request ends `budget_requests`
 - [ ] T011 [US3] Implement the album stop rules in order satisfied, budget_*, patience, max_album_passes, cancelled, and AlbumRun::toJson in src/composer/autonomous_album.cpp
 - [ ] T012 [US3] Write tests/r6/autonomy/album/auto_album_cli.cmake: envelope `mg.studio.cli/1` with `result.outcome`, exit 0 for verdicts, provider claude exit 7, budget cost exit 9, malformed brief exit 4, main head unchanged, no promote record
-- [ ] T013 [US3] Implement src/cli/studio_auto_album.cpp (`studio auto album`: parse, call, serialise) and add it to src/cli/studio_sources.cmake; re-run `cmake --preset windows-msvc-ninja`
+- [ ] T013 [US3] Implement `studio auto album` (parse, call, serialise) in src/cli/studio_auto.cpp beside the MG-767 group (see Clarifications; the studio_*.cpp glob needs no CMake edit); re-run `cmake --preset windows-msvc-ninja`
 
 ## Phase 6: Polish
 
