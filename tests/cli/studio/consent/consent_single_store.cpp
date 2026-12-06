@@ -22,6 +22,7 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/consent_store.h"
