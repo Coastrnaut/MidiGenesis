@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "album_fixture.h"
+#include "midigenesis/composer/album.h"
 
 namespace {
 using namespace mg;
