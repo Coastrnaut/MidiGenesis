@@ -181,7 +181,7 @@
   ]
  },
  "schema": "midigenesis.r6.mgl_error_taxonomy.v1",
- "turn_rules": "stage <S>.turn1.refused = first turn, turnN (N>1) = repair; its next turn is <S>.turn<N+1>.refused or the accepted <S>.json; revised.reason = repair, final; cell/call error = repair when the row records repairs >= 1, else first, final; P1 refused row after N >= 1 repair turns = repair, final",
+ "turn_rules": "stage <S>.turn1.refused = first turn, turnN (N>1) = repair; its next turn is <S>.turn<N+1>.refused or the accepted <S>.json (an accepted stage, MGL text included, carries no diagnostic, so a code is removed); revised.reason = repair, final; cell/call error = repair when the row records repairs >= 1, else first, final; P1 refused row after N >= 1 repair turns = repair, final",
  "unregistered": [
   {
    "attempts": 1,

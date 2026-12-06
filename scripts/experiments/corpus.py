@@ -880,6 +880,9 @@ def shown(path: Path, root: Path) -> str:
 def taxonomy(root: Path, sources=None, registry=None, p1=None) -> dict:
     """The taxonomy document (deterministic). Raises LoaderError on any refusal."""
     root = Path(root)
+    sources = Path(sources) if sources else REPO / SOURCES_FILE  # the committed list, also for a --root copy
+    if not sources.is_file():
+        raise UnknownSource(f"source list {sources.name} not found")
     missing = missing_local_sources(root, sources)
     if missing:
         raise UnknownSource(f"{len(missing)} listed source(s) absent from {root}: first {missing[0]}")
@@ -952,7 +955,7 @@ def taxonomy(root: Path, sources=None, registry=None, p1=None) -> dict:
         "unregistered": unregistered,
         "families": dict(sorted(families.items())),
         "turn_rules": "stage <S>.turn1.refused = first turn, turnN (N>1) = repair; its next turn is <S>.turn<N+1>.refused "
-                      "or the accepted <S>.json; revised.reason = repair, final; cell/call error = repair when the row "
+                      "or the accepted <S>.json (an accepted stage, MGL text included, carries no diagnostic, so a code is removed); revised.reason = repair, final; cell/call error = repair when the row "
                       "records repairs >= 1, else first, final; P1 refused row after N >= 1 repair turns = repair, final",
     }
 
