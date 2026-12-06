@@ -55,8 +55,8 @@ program (seam_metrics_check.cpp), the freeze script and its pass expression, the
   no `_cli_allow` or `_engine_allow` line is added. PASS.
 - IV Verified MIDI correctness: separation reads ticks and pitches only; micro-fixtures pin the line assignment;
   zero-duration notes ignored as before. PASS.
-- V Test-first, evidence-backed: new CTest program and freeze self-test written before the code (tasks T010-T013 before
-  T014+). PASS.
+- V Test-first, evidence-backed: the freeze self-test (T005) and each story's test cases (T008-T009, T013-T014, T016,
+  T018) are written before the code they cover (T010-T012, T015, T019). PASS.
 - VI Honest, measurable quality, no unsupported claims: reports state which separation ran; nothing is presented as a
   musical judgement beyond the frozen section 11 table; the parameters come from text, not from results (research
   condition 1). PASS.

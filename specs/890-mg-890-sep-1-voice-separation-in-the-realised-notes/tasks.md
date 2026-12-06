@@ -32,7 +32,7 @@ deviation 3 is recorded, nobody runs any seam, cadence, key-estimate or analyze 
 - [ ] T008 [US2] Create tests/r6/theory/cadence/cadence_sep1_check.cpp (program r6_theory_cadence_sep1_check, same arguments as the MG-753 trio) with hand-derived line-assignment cases from the V7 text: held C5 whole + E4, G4 quarters at beat 1 + A5 at beat 3 (C5 line 1 ending at A5's onset, G4 line 2, E4 line 3, A5 line 1); equal pitches struck together (note-list order, R-890-1); a thinning chord (line 3 rests); a non-overlapping track untouched; zero-duration notes ignored; percussion overlap never separated; and register it in tests/core/CMakeLists.txt as core.r6_theory_cadence_sep1 (PASS_REGULAR_EXPRESSION "r6_theory_cadence_sep1_check: OK", TIMEOUT 300)
 - [ ] T009 [US2] Add to the same file the bass/top cases on separated outer voices: a resting lowest line gives bass none (handled as MG-753 handles a resting lowest voice); the top is the highest line's last onset in the final span; the R28 tolerance applies unchanged
 - [ ] T010 [US2] Add the VoiceSeparation option {None (default), Sep1} to CadenceOptions and a public sep/1 helper declaration in include/midigenesis/theory/checkers_harmony.h (reuse MG-877's helper if it landed and passes T008; a differing rule is reported to the lead, never adopted)
-- [ ] T011 [US2] Implement the sep/1 line assignment (FR-003: rank by pitch among the track's positive-duration notes sounding at the note's onset, onset <= t < end; equal pitches by note-list order) and the monophonic-line rule (FR-004: each note ends at min(own end, next onset in the line)) in src/theory/checkers_harmony.cpp
+- [ ] T011 [US2] Implement the sep/1 line assignment (FR-003: rank by pitch among the track's positive-duration notes sounding at the note's onset, onset <= t < end; equal pitches by note-list order; no parameter or reading is tuned on observed results, FR-016) and the monophonic-line rule (FR-004: each note ends at min(own end, next onset in the line)) in src/theory/checkers_harmony.cpp
 - [ ] T012 [US2] Build the separated voice set in src/theory/checkers_harmony.cpp: order computed as MG-753 (declared, or mean pitch on unseparated tracks), each separated track replaced in place by lines 1..K named `<track name>.<k>`; every reading of both modes (labeller spans, bass with R28, top, section 11 table, chord-map bass/top, not-applicable reasons) runs on it; the quantisation guard keeps reading the input notes (FR-009)
 
 ## Phase 4: User Story 1 — chord-track songs return to scope (P1)
@@ -47,7 +47,7 @@ deviation 3 is recorded, nobody runs any seam, cadence, key-estimate or analyze 
 
 **Independent test**: byte comparisons in core.r6_theory_cadence_sep1 plus the unchanged MG-753 suites.
 
-- [ ] T016 [P] [US3] Add to tests/r6/theory/cadence/cadence_sep1_check.cpp: default options give report bytes equal to explicit None with no new field (every dev fixture and the 24 R6-004 songs); with Sep1, every MG-753 dev cadence fixture and each R6-004 song with no overlapping voice track has findings and not-applicable entries byte-identical to the default run, and the report differs only by `voice_separation` and an empty `separated_tracks` (FR-002, FR-010)
+- [ ] T016 [US3] Add to tests/r6/theory/cadence/cadence_sep1_check.cpp: default options give report bytes equal to explicit None with no new field (every dev fixture and the 24 R6-004 songs); with Sep1, every MG-753 dev cadence fixture and each R6-004 song with no overlapping voice track has findings and not-applicable entries byte-identical to the default run, and the report differs only by `voice_separation` and an empty `separated_tracks` (FR-002, FR-010)
 - [ ] T017 [US3] Run `ctest --preset agent-ninja-release -R "^(core\.r6_theory_cadence_checker|core\.r6_theory_cadence_modes|core\.r6_theory_chord_labeller|core\.r6_theory_cadence_sep1)$"`: the MG-753 trio passes unchanged
 
 ## Phase 6: User Story 4 — seam reports use sep/1 under deviation 3 (P1)
@@ -69,10 +69,13 @@ deviation 3 is recorded, nobody runs any seam, cadence, key-estimate or analyze 
 - US2 (T008-T012) before US1 (T013-T015), since the scope uses the separated voice set; US3 (T016-T017) after T015;
   US4 (T018-T021) after T017; T020 last among code changes; Polish after US4.
 - External: MG-885 recorded (deviation 2); MG-877 optional (shared helper); MG-769 freeze waits on MG-890.
+- Owner declines deviation 3 (FR-021): no task runs; the lead records MG-890 blocked with the owner's words and E17
+  uses the 10-song fallback.
+- Qt-free core (FR-020): guarded by the configure-time mg_core link check and governance.qt_free_core in the T023 suite.
 
 ## Parallel opportunities
 
-- T016 can be written beside T013-T014 (same test file, but independent cases; serialise the edits).
+- None inside the test file (T008, T009, T013, T014 and T016 edit the same file; serialise them).
 - T021 (doc note) beside T018-T019.
 - Everything else is sequential by design (deviation ordering).
 
