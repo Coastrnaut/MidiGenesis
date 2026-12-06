@@ -108,7 +108,9 @@ a seeded stratified sample of 512 that always contains the preregistered specifi
 - The frozen primary effect is exactly zero: only specifications with a zero effect agree in sign.
 - A declared dimension or option outside the allowed vocabulary, a dimension without a marked preregistered option,
   or a missing raw table: refused with a usage error (exit 2) naming the problem; nothing is written.
-- Raw data whose hash differs from the run's manifest: refused (exit 2), nothing written.
+- Raw data whose sha256 differs from the one the declaration copies from the run's manifest: refused (exit 2),
+  nothing written.
+- A frozen estimate in the declaration that differs from the run's stored result: refused (exit 2).
 - A single declared dimension with one option: one specification, the preregistered one.
 
 ## Requirements *(mandatory)*
@@ -131,14 +133,19 @@ a seeded stratified sample of 512 that always contains the preregistered specifi
 - **FR-006**: The primary is labelled `robust` when the same-sign share is at least 0.9, `fragile` when it is below
   0.5, and `mixed` otherwise.
 - **FR-007**: No joint test is computed and no p-value of the multiverse enters any claim family; the frozen primary
-  stays the reported result and is read, never written.
+  stays the reported result and is read, never written: its estimate comes from the run's stored result file in the
+  results folder (a planted table without a result file states its frozen estimate in the declaration; both present and
+  different is refused).
 - **FR-008**: The engine writes only the curve table (JSON, the source of truth) and its drawing (SVG) inside the
-  entry's results folder, and refuses any other output location with exit 2.
+  entry's results folder (the run folder given to the command, holding the run's result and raw data; a sub-folder of
+  it is inside), and refuses any other output location with exit 2.
 - **FR-009**: Runs are deterministic: the same raw data and declaration give byte-identical outputs.
 - **FR-010**: The engine is offline: zero outbound connections, no provider, 0 USD; it is a sensitivity analysis and
-  never a second primary.
+  never a second primary. Its outputs and evidence hold no credentials and no personal paths (paths are relative to
+  the results folder).
 - **FR-011**: The test governance.r6_multiverse runs with `python -I`, offline, and checks the planted robust,
-  fragile and mixed tables, the no-change and no-write-outside rules, the sampling and the refusals.
+  fragile and mixed tables, the no-change and no-write-outside rules, the sampling and the refusals, and writes its
+  self-test record as evidence under `.autonomy/evidence/MG-714/`.
 
 ### Key Entities
 
@@ -159,8 +166,8 @@ a seeded stratified sample of 512 that always contains the preregistered specifi
   files are byte-identical to before (0 unexpected changes).
 - **SC-003**: Two runs on the same inputs produce byte-identical curve tables (including a declaration above 512
   specifications, sampled to exactly 512 with the preregistered one included).
-- **SC-004**: Every refusal case (unknown dimension, missing preregistered mark, output outside the folder, hash
-  mismatch) exits 2 and writes nothing.
+- **SC-004**: Every refusal case (unknown dimension or option, missing preregistered mark, missing raw table, raw
+  hash mismatch, frozen estimate conflict, output outside the folder) exits 2 and writes nothing.
 
 ## Assumptions
 
