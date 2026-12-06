@@ -3,7 +3,7 @@
   "version": 1,
   "name": "r6 guard flag",
   "timeBudgetSeconds": 0,
-  "theme": {"recurrenceCeiling": 0.6},
+  "theme": {"recurrenceCeiling": 0.1875},
   "evolution": {"population": 6, "generations": 3, "survivors": 3, "elites": 1, "diversityWeight": 0.3,
                 "mutationRate": 0.8, "crossoverRate": 0.3, "stagnationLimit": 3},
   "jobs": [

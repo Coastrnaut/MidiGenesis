@@ -488,7 +488,7 @@ int cmdCampaign(const Args& a) {
     std::cout << "campaign status=" << r.status << " stop=" << r.stopReason << " completed=" << r.jobsCompleted << "/" << r.jobsTotal
               << " ran=" << r.jobsRunThisSession << (r.resumed ? " resumed" : "") << " wall_s=" << r.session.wallSeconds
               << " cpu_user_s=" << r.session.cpuUserSeconds << " cpu_kernel_s=" << r.session.cpuKernelSeconds << " cpu_source=" << r.session.cpuTimeSource
-              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size() << "\n";
+              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size() << " guard=" << guardState << "\n";
     return 0;
 }
 

@@ -71,4 +71,8 @@ docs/cli/README.md, docs/lab/reference/guides/campaigns.md, tests/scripts/cli_op
 
 ## Known issues
 
-- None at plan time.
+- Found in implementation: a literal tick comparison gave 0 exact recurrence in every generated song (the humanizer
+  moves onsets by up to 20 ticks and scales durations by 0.6..1.2); the measure snaps onsets to a sixteenth-note grid
+  and leaves durations out (spec FR-002 and research updated).
+- A ceiling of 0 does not flag songs with zero recurrence, so the all-flagged test uses preset experimental (seed
+  population 0.22..0.79, checked as a precondition) with mutation, crossover and refinement off.

@@ -5,7 +5,7 @@
 #include <array>
 #include <cmath>
 #include <map>
-#include <tuple>
+#include <utility>
 
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/evolution/melody_guards.h"
@@ -13,8 +13,8 @@
 namespace mg::evo {
 
 namespace {
-// One window: pitch and duration of each note plus the three onset gaps inside the window.
-using WindowKey = std::tuple<std::array<int, 4>, std::array<Tick, 4>, std::array<Tick, 3>>;
+// One window: the four pitches and the three onset gaps (in sixteenth-note grid steps) inside the window.
+using WindowKey = std::pair<std::array<int, 4>, std::array<long long, 3>>;
 
 std::vector<analysis::MetricValue> guardValues(const std::vector<analysis::MetricResult>& metrics) {
     std::vector<analysis::MetricValue> out;
@@ -34,17 +34,18 @@ std::vector<analysis::MetricValue> guardValues(const std::vector<analysis::Metri
 Json recurrenceValue(const ExactRecurrence& r) { return r.known ? Json(r.value) : Json(); }
 }  // namespace
 
-ExactRecurrence exactRecurrenceOfLine(const std::vector<Note>& line) {
+ExactRecurrence exactRecurrenceOfLine(const std::vector<Note>& line, int ppq) {
     ExactRecurrence r;
     if (line.size() < kExactRecurrenceWindow) return r;
     std::map<WindowKey, std::size_t> counts;
     std::vector<WindowKey> keys;
+    const double step = std::max(1, ppq / 4);
+    auto grid = [step](Tick t) { return std::llround(static_cast<double>(t) / step); };
     for (std::size_t i = 0; i + kExactRecurrenceWindow <= line.size(); ++i) {
         WindowKey k;
         for (std::size_t j = 0; j < 4; ++j) {
-            std::get<0>(k)[j] = line[i + j].pitch;
-            std::get<1>(k)[j] = line[i + j].duration;
-            if (j < 3) std::get<2>(k)[j] = line[i + j + 1].start - line[i + j].start;
+            k.first[j] = line[i + j].pitch;
+            if (j < 3) k.second[j] = grid(line[i + j + 1].start) - grid(line[i + j].start);
         }
         ++counts[k];
         keys.push_back(k);
@@ -57,7 +58,7 @@ ExactRecurrence exactRecurrenceOfLine(const std::vector<Note>& line) {
     return r;
 }
 
-ExactRecurrence exactRecurrence(const Composition& c) { return exactRecurrenceOfLine(analysis::melodyNotes(c)); }
+ExactRecurrence exactRecurrence(const Composition& c) { return exactRecurrenceOfLine(analysis::melodyNotes(c), c.timeMap.ppq()); }
 
 Result<std::optional<double>> parseThemeCeiling(const Json& theme, const std::string& where) {
     using R = Result<std::optional<double>>;

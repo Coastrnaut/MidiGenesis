@@ -2,7 +2,9 @@
 // recurrence ceiling between the lowest and highest exact recurrence of the job's seed population. Guarded: the
 // selected result is at or below the ceiling, at least one evaluation is flagged and rejected, and the guard block
 // names state, version, ceiling and its source; a second run gives the same result. Guard off: state off, nothing
-// rejected (flagged entries are `recorded`). Ceiling 0 with the guard on: the plain job fails with campaign.job_failed
+// rejected (flagged entries are `recorded`). Ceiling 0 with the guard on (preset experimental, whose seed population
+// has no zero-recurrence song, checked first; no mutation, crossover or refinement): the plain job fails with
+// campaign.job_failed
 // ("no candidate passed the guards") and the staged job ends failed with guard_rejected. Usage:
 // r6_campaign_guards_check <work dir>.
 #include "mg_test_main.h"
@@ -15,6 +17,7 @@
 #include <system_error>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/evolution/campaign_guards.h"
@@ -34,20 +37,20 @@ using namespace mg;
 using namespace mg::evo;
 namespace fs = std::filesystem;
 
-gen::ComposeRequest request() {
+gen::ComposeRequest request(const char* preset = "synthwave") {
     gen::ComposeRequest r;
-    r.preset = "synthwave";
+    r.preset = preset;
     r.form = "intro:4,verse:4,outro:4";
     r.seed = 3;
     return r;
 }
 
-// Midpoint between the lowest and highest known exact recurrence of the seed population of evolution seed `seed`.
-double midCeiling(std::uint64_t seed, int population) {
+// Lowest and highest known exact recurrence of the seed population of evolution seed `seed`.
+std::pair<double, double> seedRange(const char* preset, std::uint64_t seed, int population) {
     BatchConfig bc;
     bc.count = population;
     bc.baseSeed = seed;
-    auto batch = generateBatch(request(), bc, [](const Composition&) { return 0.0; });
+    auto batch = generateBatch(request(preset), bc, [](const Composition&) { return 0.0; });
     double lo = 2, hi = -1;
     for (const auto& cand : batch.candidates) {
         auto r = exactRecurrence(cand.comp);
@@ -55,7 +58,13 @@ double midCeiling(std::uint64_t seed, int population) {
         lo = std::min(lo, r.value);
         hi = std::max(hi, r.value);
     }
-    std::printf("seed population exact recurrence: %.6f .. %.6f\n", lo, hi);
+    std::printf("%s seed population exact recurrence: %.6f .. %.6f\n", preset, lo, hi);
+    return {lo, hi};
+}
+
+// Midpoint of the synthwave seed range.
+double midCeiling(std::uint64_t seed, int population) {
+    const auto [lo, hi] = seedRange("synthwave", seed, population);
     return hi > lo ? (lo + hi) / 2 : -1;
 }
 
@@ -66,7 +75,7 @@ Json readJson(const fs::path& p) {
     return j ? j.value() : Json();
 }
 
-CampaignConfig plainConfig(bool guard, double ceiling) {
+CampaignConfig plainConfig(bool guard, double ceiling, const char* preset = "synthwave") {
     CampaignConfig cfg;
     cfg.name = "r6 guard";
     cfg.evolution.population = 6;
@@ -77,13 +86,13 @@ CampaignConfig plainConfig(bool guard, double ceiling) {
     cfg.recurrenceCeiling = ceiling;
     CampaignJob j;
     j.id = "job";
-    j.request = request();
+    j.request = request(preset);
     j.evolutionSeed = 11;
     cfg.jobs.push_back(j);
     return cfg;
 }
 
-StagedCampaignConfig stagedConfig(bool guard, double jobCeiling) {
+StagedCampaignConfig stagedConfig(bool guard, double jobCeiling, const char* preset = "synthwave") {
     StagedCampaignConfig cfg;
     cfg.name = "r6 staged guard";
     cfg.evolution.population = 6;
@@ -94,7 +103,7 @@ StagedCampaignConfig stagedConfig(bool guard, double jobCeiling) {
     cfg.guard = guard;
     StagedJob j;
     j.id = "job";
-    j.request = request();
+    j.request = request(preset);
     j.seed = 11;
     j.budget.refineProposals = 6;
     j.recurrenceCeiling = jobCeiling;  // job theme (no campaign ceiling): source "job"
@@ -144,8 +153,13 @@ int plain(const fs::path& work, double ceiling) {
     std::printf("plain off: flaggedTotal=%lld selected=%.6f\n", static_cast<long long>(go["flaggedTotal"].asInt()),
                 go["selected"]["exactRecurrence"].asDouble());
 
-    // Every candidate over a ceiling of 0: no fallback selection.
-    auto none = runCampaign(plainConfig(true, 0.0), pathToUtf8(work / "plain-zero"));
+    // Every candidate over a ceiling of 0 needs a preset whose seed population never has zero recurrence (precondition).
+    CHECK(seedRange("experimental", 11, 6).first > 0.0);
+    // No mutation or crossover: every evaluated candidate comes from that seed population.
+    auto zeroCfg = plainConfig(true, 0.0, "experimental");
+    zeroCfg.evolution.mutationRate = 0.0;
+    zeroCfg.evolution.crossoverRate = 0.0;
+    auto none = runCampaign(zeroCfg, pathToUtf8(work / "plain-zero"));
     CHECK(!none.ok() && none.error().code == "campaign.job_failed");
     CHECK(none.error().message.find("no candidate passed the guards") != std::string::npos);
     return 0;
@@ -172,7 +186,11 @@ int staged(const fs::path& work, double ceiling) {
     if (int rc = checkBlock(goff, "off", ceiling, "job")) return rc;
     for (const auto& f : goff["flagged"].asArray()) CHECK(f["action"].asString() == "recorded");
 
-    auto zero = runStagedCampaign(stagedConfig(true, 0.0), pathToUtf8(work / "staged-zero"));
+    auto zeroStaged = stagedConfig(true, 0.0, "experimental");  // seed population only, no refinement
+    zeroStaged.evolution.mutationRate = 0.0;
+    zeroStaged.evolution.crossoverRate = 0.0;
+    zeroStaged.jobs[0].budget.refineProposals = 0;
+    auto zero = runStagedCampaign(zeroStaged, pathToUtf8(work / "staged-zero"));
     CHECK(zero.ok() && zero.value().jobs.size() == 1);
     CHECK(zero.value().jobs[0].status == "failed" && zero.value().jobs[0].failure == "guard_rejected");
     CHECK(zero.value().finalists.finalists.empty());

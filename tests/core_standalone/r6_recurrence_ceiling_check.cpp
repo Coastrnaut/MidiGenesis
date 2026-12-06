@@ -1,5 +1,6 @@
 // MG-671 (R6-012) core.r6_recurrence_ceiling: Qt-free check of the exact-recurrence measure and the plan ceiling
-// (midigenesis/evolution/campaign_guards.h) on planted lines: a line of one repeated note recurs fully (1.0), a scale
+// (midigenesis/evolution/campaign_guards.h) on planted lines (onsets on a sixteenth-note grid; a humanized copy still
+// counts, a copy with a different onset rhythm does not): a line of one repeated note recurs fully (1.0), a scale
 // does not recur (0.0), a motif followed by its exact copy gives 2 of 5 windows, a transposed copy does not count,
 // fewer than 4 notes is unknown and never over a ceiling; the verdict flags a value above the ceiling (not one equal to
 // it) with evolve.guard.recurrence_over_ceiling first; theme parsing accepts 0..1 and refuses the rest with
@@ -63,10 +64,18 @@ int measures() {
     CHECK(twice.known && twice.windows == 5 && twice.recurring == 2 && near(twice.value, 0.4));
     auto transposed = exactRecurrenceOfLine(line({60, 64, 67, 72, 62, 66, 69, 74}));
     CHECK(transposed.known && transposed.recurring == 0);
-    // Same pitches, different rhythm in the copy: not exact.
+    // Same pitches, different onset rhythm in the copy: not exact.
     auto rhythm = line({60, 64, 67, 72, 60, 64, 67, 72});
-    for (std::size_t i = 4; i < rhythm.size(); ++i) rhythm[i].duration = 120;
+    for (std::size_t i = 5; i < rhythm.size(); ++i) rhythm[i].start = rhythm[4].start + static_cast<Tick>(i - 4) * 360;
     CHECK(exactRecurrenceOfLine(rhythm).recurring == 0);
+    // Humanized copy (onsets moved by up to 15 ticks, gate changed): still the same notated motif.
+    auto human = line({60, 64, 67, 72, 60, 64, 67, 72});
+    const Tick jitter[] = {0, 12, -9, 15, -14, 7, 11, -6};
+    for (std::size_t i = 0; i < human.size(); ++i) {
+        human[i].start += jitter[i] + 15;
+        human[i].duration = static_cast<Tick>(human[i].duration * (i % 2 ? 0.7 : 1.1));
+    }
+    CHECK(exactRecurrenceOfLine(human).recurring == 2);
     auto shortLine = exactRecurrenceOfLine(line({60, 62, 64}));
     CHECK(!shortLine.known && shortLine.windows == 0);
     // Whole-song form uses the melody line of the Lead track.

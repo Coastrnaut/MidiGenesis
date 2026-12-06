@@ -25,16 +25,17 @@ inline constexpr const char* kRecurrenceCeilingCode = "evolve.guard.recurrence_o
 inline constexpr const char* kNoCeilingNote = "no recurrence ceiling declared";
 inline constexpr double kFlaggedScore = -1.0;
 
-// Share of the 4-note windows of a line (one window per start note) whose exact content occurs more than once in the
-// line: the four pitches, the four durations and the three onset gaps inside the window. No transposition. Fewer than
-// 4 notes: unknown.
+// Share of the 4-note windows of a line (one window per start note) whose content occurs more than once in the line:
+// the four exact pitches and the three onset gaps inside the window, every onset snapped to the nearest sixteenth note
+// (ppq / 4) first. No transposition. Durations are not compared: the humanizer moves onsets by up to 20 ticks and
+// scales durations by 0.6..1.2, so a literal tick comparison never matches. Fewer than 4 notes: unknown.
 struct ExactRecurrence {
     bool known = false;
     double value = 0.0;
     std::size_t windows = 0, recurring = 0;
 };
-ExactRecurrence exactRecurrenceOfLine(const std::vector<Note>& line);
-// The line every melody metric uses (analysis::melodyNotes, MG-617).
+ExactRecurrence exactRecurrenceOfLine(const std::vector<Note>& line, int ppq = 480);
+// The line every melody metric uses (analysis::melodyNotes, MG-617), at the composition's PPQ.
 ExactRecurrence exactRecurrence(const Composition& c);
 
 // `theme` object {"recurrenceCeiling": 0..1}. A null/absent value gives nullopt. Errors: campaign.bad_theme.

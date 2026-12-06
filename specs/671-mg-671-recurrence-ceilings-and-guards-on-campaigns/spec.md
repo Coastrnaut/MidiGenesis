@@ -91,7 +91,8 @@ candidates.
 - **FR-001**: A campaign plan (campaign level, overridable per job) MUST be able to declare a recurrence ceiling in 0..1
   under a `theme` declaration; none declared means no ceiling and a note in the JSON.
 - **FR-002**: Exact recurrence MUST be measured on the song's melody line (the line every melody metric uses) as the
-  share of 4-note windows, compared on exact pitch, duration and onset gap (no transposition), that occur more than
+  share of 4-note windows, compared on exact pitch and on onset gaps with every onset snapped to the nearest
+  sixteenth note (no transposition; durations are not compared, because performance timing and gate vary by design), that occur more than
   once; fewer than 4 notes means unknown.
 - **FR-003**: With the guard on (default), every candidate evaluated by a plain campaign and by the evolve and refine
   stages of a staged campaign MUST be checked against the ceiling and the hard song-scope melody guard bands; a failing
