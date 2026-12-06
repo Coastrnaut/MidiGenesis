@@ -1,7 +1,11 @@
 # Contract: studio song create / status (mg.studio.cli/1)
 
 `studio song create --brief FILE [--provider mock:<script>|replay:<audit>] [--until brief|plan|review|generate|approve]
-[--approve] [--resume] [--abandon-uncertain] [--fallback offline] [--seed N] [--project DIR|--input FILE] [--dry-run]`
+[--approve] [--resume] [--abandon-uncertain] [--fallback offline] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl]
+[--project DIR|--input FILE] [--dry-run]`
+
+`--out` writes the draft head as SMF and `--plan-out` the generation plan MGL after `generate` (also with `--input`
+and `--dry-run`), so a run that persists nothing can still be scored with `studio adherence`.
 
 | Exit | Code | When |
 |------|------|------|
