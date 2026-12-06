@@ -126,4 +126,5 @@ lives), the command beside the other album commands.
 
 ## Known issues
 
-- None yet.
+- The relation plan is stored inside the album JSON, so the existing 12 KiB `kMaxAlbumBytes` cap applies; an over-cap album is refused by `validateAlbum` as before (analyze U1).
+- The 16-track < 2 s performance goal is a non-gating target, not a test (analyze C1).
