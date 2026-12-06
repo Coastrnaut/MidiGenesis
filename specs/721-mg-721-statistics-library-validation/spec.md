@@ -16,6 +16,16 @@ experiment runner reads to refuse unvalidated methods and cluster bootstraps bel
 Offline, 0 USD. Named tests: governance.r6_stats_reference_values, governance.r6_stats_cluster_bootstrap_sim,
 governance.r6_runner_refuses_unvalidated_method."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: How is a method checked that returns both a closed-form estimate and a bootstrap interval (Spearman, Hodges-Lehmann, Mann-Whitney AUC)? → A: The estimate is checked in its own reference file at 1e-6; its interval rests on the percentile or cluster bootstrap, which is validated in those ids' files.
+- Q: Which calls count toward the runner's cluster-count rule? → A: Every two-stage cluster bootstrap the package computes (`cluster_bootstrap_ci`, including when another method calls it with clusters), recorded where the resampling happens; whole-cluster resampling inside ICC(1) is part of `icc_oneway` and not counted.
+- Q: What is "the smallest validated cluster count" when coverage is not monotone in k? → A: The smallest simulated k such that every cell at that k and at every larger simulated k reaches 0.93; `none` if no k qualifies.
+- Q: What happens if no simulated k qualifies? → A: `cluster_bootstrap_ci` is written `failed` with `min_clusters: null`, so the runner refuses it and an entry falls back to its pre-named fallback (reversible lead default).
+- Q: Which TOST is the `tost` id? → A: The paired-location TOST (one-sided Wilcoxon tests with the exact Hodges-Lehmann interval); the proportion TOSTs use Newcombe intervals and the correlation TOST uses Fisher z, none of which are validated ids.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every listed method is checked against reference values (Priority: P1)
@@ -66,8 +76,8 @@ replication record.
 1. **Given** the committed simulation record (1,000 replications x 999 resamples per cell, seed 20261203), **When**
    the test re-runs the first replications of every cell, **Then** each re-run hit or miss equals the recorded one.
 2. **Given** the record, **When** the summary is recomputed, **Then** coverage equals the share of hits, the Monte
-   Carlo SE equals sqrt(c (1 - c) / 1000), and the smallest validated k is the smallest k whose cells (both
-   statistics, both ICCs) all reach 0.93.
+   Carlo SE equals sqrt(c (1 - c) / 1000), and the smallest validated k is the smallest k such that its cells and
+   the cells of every larger k (both statistics, both ICCs) all reach 0.93.
 3. **Given** the D4 shape (80 cases in 8 clusters, ICC 0.3, proportion), **When** a case-level Wilson interval is
    computed on the same simulated data, **Then** its coverage is below 0.93 and it is flagged `miscalibrated`.
 
@@ -152,7 +162,8 @@ plants an entry in a temporary root holding the generated methods file and runs 
   it reads the committed simulation record.
 - **FR-012**: The runner MUST refuse, before analysis, an entry whose `methods` (or a used fallback) names an id that
   is absent or not `validated` (`not_run: method_not_validated: <id>`; existing MG-666 behaviour), and MUST refuse,
-  after analysis, a run whose analysis computed a cluster bootstrap over fewer clusters than `min_clusters`
+  after analysis, a run whose analysis computed a two-stage cluster bootstrap (directly or inside another method)
+  over fewer clusters than `min_clusters`
   (`not_run: method_not_validated: cluster_bootstrap_ci below <k> clusters`).
 - **FR-013**: Package functions not in the list (BCa, Newcombe intervals, Fisher-z TOST, participation ratio) MUST
   NOT appear in the methods file; an entry naming them is refused like any unlisted id.
@@ -184,8 +195,6 @@ plants an entry in a temporary root holding the generated methods file and runs 
 - Cluster size 10 for every simulated cluster (the D4 shape is 80 cases in 8 clusters).
 - The simulated proportion has true rate 0.3 (beta-binomial clusters, ICC = 1 / (a + b + 1)); the paired shift has
   true mean 0.5 with normal cluster effects of variance ICC and unit errors of variance 1 - ICC.
-- The `tost` id validates the paired-location TOST (Wilcoxon one-sided tests with the exact Hodges-Lehmann interval);
-  the proportion TOSTs rest on Newcombe intervals, which are not validated ids.
 - `bh_fdr` maps to the package's `bh`, `icc_oneway` to `icc1`, `mann_whitney_auc` to `auc_mann_whitney`,
   `wilson_ci` to `wilson`, `exact_mcnemar` to `mcnemar_exact`, `wilcoxon_signed_rank_exact` to
   `wilcoxon_signed_rank`.
