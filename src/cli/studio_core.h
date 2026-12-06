@@ -192,6 +192,7 @@ void addCritiqueCheckCommand(Registry& r);  // MG-747: critique check (studio_cr
 void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counterfactual (studio_critique_counterfactual.cpp)
 void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
+void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
@@ -259,6 +260,11 @@ struct RequestOptions {
     std::optional<std::string> clock;
     std::string inputPath;
     const Registry* registry = nullptr;
+    // MG-767: the running host's store, ids and clock, so script lines of store-backed commands (studio auto) see the
+    // same project as `studio <command>`; trailing, so existing initialisers stay valid.
+    ws::WorkspaceStore* store = nullptr;
+    ws::IdGenerator* ids = nullptr;
+    std::function<ws::UtcTime()> now;
 };
 struct Executed {
     Json envelope;

@@ -648,6 +648,83 @@
         }
       ]
     },
+    "auto run": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_auto.cpp",
+          "calls": [
+            "S.loop->run("
+          ]
+        }
+      ]
+    },
+    "auto status": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_auto.cpp",
+          "calls": [
+            "sessionOfRun("
+          ]
+        }
+      ]
+    },
+    "auto log": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_auto.cpp",
+          "calls": [
+            "S.log->read("
+          ]
+        }
+      ]
+    },
+    "auto curve": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_auto.cpp",
+          "calls": [
+            "curveJson("
+          ]
+        }
+      ]
+    },
+    "auto faults": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_auto.cpp",
+          "calls": [
+            "countFaults("
+          ]
+        }
+      ]
+    },
+    "auto stop": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_auto.cpp",
+          "calls": [
+            "sessions->cancel("
+          ]
+        }
+      ]
+    },
+    "auto album": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_auto.cpp",
+          "calls": [
+            "album.run("
+          ]
+        }
+      ]
+    },
     "bench run": {
       "kind": "cli_only",
       "cli": [

@@ -1,0 +1,28 @@
+{
+  "schema": "mg.auto.album_brief/1",
+  "description": "MG-768 fixture: an album with no tracks ends no_tracks.",
+  "album": {
+    "schema": "mg.album/1",
+    "title": "Empty",
+    "concept": "no tracks",
+    "bible": {
+      "motifs": [],
+      "harmonic_signature": "",
+      "palette": [],
+      "tempo_band": {
+        "min": 60,
+        "max": 180
+      },
+      "keys": [
+        "C major",
+        "D major",
+        "G major",
+        "A minor"
+      ]
+    },
+    "arc_template": "classic-v1",
+    "margin": 0.05,
+    "tracks": []
+  },
+  "plans": {}
+}

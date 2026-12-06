@@ -13,7 +13,7 @@ and seams, MG-695 palette and signature, MG-746 duplicates, MG-765 sequencing pe
 with the MG-763 album codes to one track or seam, repairs only that track (other tracks locked through the
 workspace locks), re-checks every held constraint and rejects a repair that breaks one (`held_broken`). Passes repeat
 until satisfied or the album stop rules end the run. One MG-762 decision log per album. The CLI handler
-src/cli/studio_auto_album.cpp (`studio auto album`) parses, calls and serialises.
+`studio auto album` in src/cli/studio_auto.cpp parses, calls and serialises.
 
 ## Technical Context
 
@@ -48,7 +48,7 @@ mechanism result only) PASS; VII no credentials or transcripts PASS. Post-design
 ```text
 include/midigenesis/composer/autonomous_album.h   (new: AlbumRunOptions, AlbumRun, AutonomousAlbum)
 src/composer/autonomous_album.cpp                 (new)
-src/cli/studio_auto_album.cpp                     (new: `studio auto album`)
+src/cli/studio_auto.cpp                           (edit: `studio auto album` beside the MG-767 group)
 src/cli/studio_sources.cmake                      (add the handler)
 tests/r6/autonomy/album/auto_album_loop_check.cpp       (core.r6_auto_album_loop)
 tests/r6/autonomy/album/auto_album_locality_check.cpp   (core.r6_auto_album_locality)
@@ -68,9 +68,10 @@ Contract: [contracts/auto-album.md](contracts/auto-album.md). Data model: [data-
 3. Album check: compute the five reports; the set of satisfied album constraints is `held` after the first check.
 4. Locate: `classifyAlbum` over the reports -> ordered album faults (hard first; earliest track). For a seam fault the
    later track of the pair is repaired unless locked (then the earlier; else `lock`).
-5. Repair: lock every other track (workspace track locks on the draft), re-run the song loop for the located track
-   with a derived seed (seed + 1000 * pass + track index); unlock; re-check all album constraints; if any held
-   constraint fails, revert the draft to the pre-repair revision and log `held_broken`; if none broke but neither the
+5. Repair: re-run the song loop for the located track on a new draft branch `auto-album/run-N/<id>/p<pass>` (every
+   track has its own draft branch, so no other track can change) with a derived seed (seed + 1000 * pass + track
+   index) and its mock script when one is given; re-check all album constraints; if any held constraint fails, keep
+   the track's previous branch (revert) and log `held_broken`; if none broke but neither the
    located fault cleared nor the album improved, revert and log `not_better`; else `accepted`. A locked target logs `lock`.
 6. Stop: before each pass apply the album rules in order satisfied, budget_*, patience, max_album_passes,
    cancelled.
@@ -79,8 +80,9 @@ Contract: [contracts/auto-album.md](contracts/auto-album.md). Data model: [data-
 ## Assumptions
 
 - Implementation waits for MG-703, MG-746, MG-759, MG-765 (slot 7 and slot 4) and MG-767 on main.
-- Workspace track locks are enforced by the transaction layer (MG-302 family), so "only the located track changes"
-  is guaranteed by locks and checked by hashes.
+- "Only the located track changes" is guaranteed by one draft branch per track (implement 2026-12-06, reversible
+  lead decision replacing workspace track locks, which do not span branches) and checked by the other tracks' head
+  hashes.
 
 ## Known issues
 
@@ -93,6 +95,9 @@ Contract: [contracts/auto-album.md](contracts/auto-album.md). Data model: [data-
   - held-break.json needs a deterministic planted repair that breaks a held constraint (mock script whose repair plan
     copies a neighbouring track, so the duplicate guard that held fails); designed in T004.
 - LOW: the 120 s performance goal is checked by the ctest TIMEOUT (120) of the two core tests, not a separate task.
+- Implement 2026-12-06: SC-004 line (core.r6_auto_album_loop, core.r6_auto_album_locality, cli.r6_auto_album) passes
+  3/3 on the slot Ninja Release build after merging main; pins update reports no new entry for the album fixtures (only
+  a reorder of an existing entry, reverted), so no pins-manifest change.
 
 ## Complexity Tracking
 

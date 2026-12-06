@@ -959,6 +959,38 @@ target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_labels_check)
 add_test(NAME core.r6_construct_levels_labels COMMAND mg_core_tests r6_construct_labels_check "${MG_FIXTURE_DIR}/r6/main/songs")
 set_tests_properties(core.r6_construct_levels_labels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_labels_check: OK" TIMEOUT 600)
+# MG-763 (R6-094): fault locator and failure taxonomy: the locator scored on the MG-681 seeded-fault answer key (exact
+# code and location; unfaulted songs clean) and on the process-fault mock scripts (one code each, counts sum, unknown ->
+# unclassified); the frozen taxonomy table vs the published contract table and its pinned hash. Offline, every preset.
+mg_test_program(mg_core_tests r6_auto_fault_locator_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/faults/fault_locator_check.cpp)
+target_link_libraries(r6_auto_fault_locator_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_fault_locator_check)
+add_test(NAME core.r6_auto_fault_locator COMMAND mg_core_tests r6_auto_fault_locator_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_fault_locator PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_fault_locator_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests r6_auto_failure_taxonomy_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/faults/failure_taxonomy_check.cpp)
+target_link_libraries(r6_auto_failure_taxonomy_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_failure_taxonomy_check)
+add_test(NAME core.r6_auto_failure_taxonomy COMMAND mg_core_tests r6_auto_failure_taxonomy_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_failure_taxonomy PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_failure_taxonomy: OK" TIMEOUT 120)
+# MG-768 (R6-103): the autonomous album loop (flow, stop rules, determinism; repair locality, held checks, locks).
+mg_test_program(mg_core_tests r6_auto_album_loop_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_loop_check.cpp)
+target_link_libraries(r6_auto_album_loop_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_album_loop_check)
+add_test(NAME core.r6_auto_album_loop COMMAND mg_core_tests r6_auto_album_loop_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_album_loop PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_loop: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests r6_auto_album_locality_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_locality_check.cpp)
+target_link_libraries(r6_auto_album_locality_check PRIVATE mg_core)
+mg_apply_flags(r6_auto_album_locality_check)
+add_test(NAME core.r6_auto_album_locality COMMAND mg_core_tests r6_auto_album_locality_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_auto_album_locality PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_locality: OK" TIMEOUT 300)
+# MG-767 (R6-096): the studio CLI depends on mg_core, never the reverse (include scan over every MG_CORE_MODULES folder,
+# planted include detected).
+get_directory_property(_mg767_core_modules DIRECTORY "${PROJECT_SOURCE_DIR}/src" DEFINITION MG_CORE_MODULES)
+mg_test_program(mg_core_tests r6_auto_dependency_direction_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/dependency_direction_check.cpp)
+mg_apply_flags(r6_auto_dependency_direction_check)
+add_test(NAME governance.r6_auto_dependency_direction COMMAND mg_core_tests r6_auto_dependency_direction_check "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r6_auto_dependency_direction" ${_mg767_core_modules})
+set_tests_properties(governance.r6_auto_dependency_direction PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_dependency_direction: OK" TIMEOUT 120)
 # MG-723 (R6-158): rule-based critique statement splitter on the frozen MG-701 set (read through its manifest) and its
 # recall on the real stored MG-672 critiques (named skip when the recorded sources are absent; report in the build tree).
 mg_test_program(mg_core_tests r6_critique_splitter_check r6/critique/splitter/splitter_check.cpp)
