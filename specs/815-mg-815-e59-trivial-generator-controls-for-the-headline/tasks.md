@@ -21,7 +21,7 @@
 ## Phase 4: Polish
 
 - [X] T008 Add the E59 row to scripts/experiments/README.md
-- [ ] T009 Build through the build token and run `ctest -R "^research\.r6_e59$"`, governance.r6_no_python_tooling, governance.r6_test_honesty, governance.r6_repo_check_helpers; fix until green
+- [X] T009 Build through the build token and run `ctest -R "^research\.r6_e59$"`, governance.r6_no_python_tooling, governance.r6_test_honesty, governance.r6_repo_check_helpers; fix until green
 - [ ] T010 run of record: waits on MG-769 (evidence build freeze); pass needs the frozen-build run: result.md, per-metric.json, controls.json, manifest and attempts.jsonl under docs/lab/engineering/rounds/round6/results/E-59/ (also needs the composite exposed by the studio CLI, spec Notes 2)
 
 ## Dependencies
