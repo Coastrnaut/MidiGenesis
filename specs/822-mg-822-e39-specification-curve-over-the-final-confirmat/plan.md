@@ -60,6 +60,15 @@ E50, E52, E59, E63), read at run time
   seed, status ok|technical_failure, values). A source whose run folder stores none is `not_run` in E39 with reason
   `no raw table`; the result lists those sources so the gap is visible (spec Assumptions).
 
+- **D3 (Holm beside, lead decision 2026-12-06, reversible)**: the runner refuses any adjusted value in result.json
+  (MG-709), so the Holm-adjusted p of R6-090 is copied read-only from evidence-release/family-table.json into
+  results/E-39/frozen-beside.json next to each frozen outcome; result.json carries the frozen outcome only.
+- **D4 (seeds)**: the entry's "one random.Random per cell, seeded from the cell id" is met by the validated curve's
+  fixed seeds (bootstrap seed 20261203 per specification, stratified sample with its own random.Random(20261203)).
+- **D5 (primary estimate, lead decision 2026-12-06, reversible)**: the runner needs a numeric primary estimate; E39
+  reports the median same-sign share over the labelled primaries, with `mde` "not_applicable (descriptive census)";
+  the per-primary shares and labels in `primary.per` are the result.
+
 ## Project Structure
 
 ```text
