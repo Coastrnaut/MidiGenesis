@@ -13,6 +13,26 @@ moves no claim reason. Basis: Chen et al. 2015 (doi:10.1145/2790077); O'Callahan
 and replay for re-execution); Collberg and Proebsting 2016 (doi:10.1145/2812803, repeatability is shown by re-running).
 Offline, 0 USD.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What may differ between the recording and the replay? → A: Only the frozen volatile list in
+  scripts/experiments/studio_volatile.json (later reused by the evidence bundle); anything else is a mismatch.
+- Q: What happens on a different build? → A: Replay compares the build identity in the header (source commit, preset,
+  compiler full version, as for the R6-230 evidence build; never the binary sha256, which is informational) and
+  refuses (exit 7, diagnostic `replay.build_mismatch`) on a different build unless `--cross-build` is given, which
+  labels the report cross-build and never counts as identity evidence.
+- Q: How are rejected requests replayed? → A: As rejections: the replay checks the same request is rejected with the
+  same diagnostic code.
+- Q: Does any test need a live Claude Code session? → A: No. Tests drive the wrapper, client, freeze step and replay with
+  constructed JSON fixtures and a scripted non-LLM session driver (tests/r6/operator/driver/) that plays the research
+  session's steps (scaffold, write script from templates, freeze, run); no live Claude session, provider API key or app
+  budget is needed for pass. A run from a live desktop-app session is an optional extension (not part of pass; needs a
+  new owner cap).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Re-execute a recorded operator session with no agent (Priority: P1)
@@ -101,8 +121,8 @@ reproduces every non-volatile result.
   never retrying a step.
 - **FR-005**: Per step, replay MUST compare exit code, stdout sha256, output file sha256 (per file), studio revision
   content hash and runner result hash, ignoring only fields on the frozen volatile list.
-- **FR-006**: The volatile list MUST be a frozen, versioned file shared with the evidence bundle; anything not on it
-  that differs is a mismatch.
+- **FR-006**: The volatile list MUST be the frozen, versioned file scripts/experiments/studio_volatile.json, which the
+  evidence bundle reuses; anything not on it that differs is a mismatch.
 - **FR-007**: Studio script steps MUST additionally be checked line by line with `studio replay`.
 - **FR-008**: Recorded rejected requests MUST be replayed as rejections and compared on their diagnostic code.
 - **FR-009**: The report MUST give per step `identical` or `mismatch` with the first differing field, and an overall
@@ -132,6 +152,7 @@ reproduces every non-volatile result.
 
 - MG-737's transcript version 1 (chain, provenance, rejected records, `op verify --chain`) is the input format; this
   feature reads its records and never changes their shape.
-- Fixture transcripts are produced in the tests by a scripted non-LLM session driver; no live Claude Code session,
+- Fixture transcripts are produced in the tests by a scripted non-LLM session driver (tests/r6/operator/driver/); no
+  live Claude Code session,
   provider key or app budget is needed. A replay of a live desktop-app session is an optional extension.
 - A replay on another machine with the same build identity is the same build (binary sha256 differs by design).
