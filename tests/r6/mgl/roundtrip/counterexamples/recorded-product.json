@@ -1,0 +1,216 @@
+{
+  "counterexamples": [
+    {
+      "input_sha256": "2533f68f9e1cb209d613293f1c49a19d88d616534feee8c64fbdf2a414872cb0",
+      "property": "P1",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"LENGTH\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "7717ab771370277991d4bc90614e42d7262effd70f9a54e34e5dfe6a7ec032ad",
+      "property": "P1",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "9d000f0c1f44ef2bef49030ff3dcc43ed3a6b957d7e064f1c3c50b25298c93fc",
+      "property": "P1",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"BEAT\",\n          \"theme\": \"BPM\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "9f1e491096b9739984bccbb5f46a5c5303c36307e261b60c6807486d4491c692",
+      "property": "P1",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"VERSE_1\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "a4ea4341d4630a84e506f5bcf89e9f56cf24bec587c53063e35854efcc96d1fe",
+      "property": "P1",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"BPM\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "bd9a2edf8f0754bf2a00bf513063ce500b14f40b7506f15e06991cd0876e047b",
+      "property": "P1",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"B\",\n          \"theme\": \"LENGTH\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "f4388f636f3de55d0d50dedea3f90d164549a256c1eea74a076027584d8bffb4",
+      "property": "P1",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"B\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "2533f68f9e1cb209d613293f1c49a19d88d616534feee8c64fbdf2a414872cb0",
+      "property": "P2",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"LENGTH\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "7717ab771370277991d4bc90614e42d7262effd70f9a54e34e5dfe6a7ec032ad",
+      "property": "P2",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "9d000f0c1f44ef2bef49030ff3dcc43ed3a6b957d7e064f1c3c50b25298c93fc",
+      "property": "P2",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"BEAT\",\n          \"theme\": \"BPM\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "9f1e491096b9739984bccbb5f46a5c5303c36307e261b60c6807486d4491c692",
+      "property": "P2",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"VERSE_1\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "a4ea4341d4630a84e506f5bcf89e9f56cf24bec587c53063e35854efcc96d1fe",
+      "property": "P2",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"BPM\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "bd9a2edf8f0754bf2a00bf513063ce500b14f40b7506f15e06991cd0876e047b",
+      "property": "P2",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"B\",\n          \"theme\": \"LENGTH\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "f4388f636f3de55d0d50dedea3f90d164549a256c1eea74a076027584d8bffb4",
+      "property": "P2",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"B\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "2533f68f9e1cb209d613293f1c49a19d88d616534feee8c64fbdf2a414872cb0",
+      "property": "P4",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"LENGTH\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "7717ab771370277991d4bc90614e42d7262effd70f9a54e34e5dfe6a7ec032ad",
+      "property": "P4",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "9d000f0c1f44ef2bef49030ff3dcc43ed3a6b957d7e064f1c3c50b25298c93fc",
+      "property": "P4",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"BEAT\",\n          \"theme\": \"BPM\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "9f1e491096b9739984bccbb5f46a5c5303c36307e261b60c6807486d4491c692",
+      "property": "P4",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"VERSE_1\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "a4ea4341d4630a84e506f5bcf89e9f56cf24bec587c53063e35854efcc96d1fe",
+      "property": "P4",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"A\",\n          \"theme\": \"BPM\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "bd9a2edf8f0754bf2a00bf513063ce500b14f40b7506f15e06991cd0876e047b",
+      "property": "P4",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"B\",\n          \"theme\": \"LENGTH\"\n        }\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "input_sha256": "f4388f636f3de55d0d50dedea3f90d164549a256c1eea74a076027584d8bffb4",
+      "property": "P4",
+      "reason": "formatter refused: mgl.fmt.unrepresentable",
+      "seed": 1,
+      "set": "generated",
+      "statements_after": 1,
+      "statements_before": 2,
+      "text": "{\n  \"mgl_version\": 1,\n  \"tracks\": [\n    {\n      \"name\": \"T\",\n      \"overrides\": [\n        {\n          \"section\": \"B\",\n          \"theme\": \"BEAT\"\n        }\n      ]\n    }\n  ]\n}\n"
+    }
+  ],
+  "note": "Product round-trip failures found by MG-734, one shrunk counterexample per failing input and property; the product fixes are separate scoped bugs. Regenerate with mg_core_tests r6_mgl_roundtrip_properties <repo> --write.",
+  "schema": "midigenesis.mgl.roundtrip.recorded.v1"
+}

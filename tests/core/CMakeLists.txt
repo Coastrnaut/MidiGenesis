@@ -381,6 +381,15 @@ add_test(NAME governance.r6_mgl_diag_registry_fresh COMMAND mg_core_tests r6_mgl
 set_tests_properties(core.r6_mgl_diag_registry PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry: OK" TIMEOUT 300)
 set_tests_properties(core.r6_mgl_diag_quality PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_quality: OK" TIMEOUT 900)
 set_tests_properties(governance.r6_mgl_diag_registry_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry_fresh: OK" TIMEOUT 300)
+# MG-734 (R6-168): MGL formatter idempotence and parse-format round-trip properties P1..P5 over the R6-004 songs, the
+# model examples and 5,000 MG-726 generated sentences; delta-debugging shrinker with a planted (test-only) formatter bug.
+foreach(_mg734 IN ITEMS properties shrink)
+    mg_test_program(mg_core_tests r6_mgl_roundtrip_${_mg734} ${PROJECT_SOURCE_DIR}/tests/r6/mgl/roundtrip/${_mg734}_check.cpp)
+    target_link_libraries(r6_mgl_roundtrip_${_mg734} PRIVATE mg_core)
+    mg_apply_flags(r6_mgl_roundtrip_${_mg734})
+    add_test(NAME core.r6_mgl_roundtrip_${_mg734} COMMAND mg_core_tests r6_mgl_roundtrip_${_mg734} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.r6_mgl_roundtrip_${_mg734} PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_roundtrip_${_mg734}: OK" TIMEOUT 900)
+endforeach()
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
