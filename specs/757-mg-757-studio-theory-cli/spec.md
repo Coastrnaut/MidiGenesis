@@ -120,20 +120,22 @@ reference checkers.
   its canonical result; option errors keep the module's codes (`key.unknown_option`, `key.invalid_option`) and map to
   exit 2; `as` stays refused until MG-876 passes.
 - **FR-006**: `theory export-notes` MUST write `mg.theory.notes/1` from the song: pitched non-drum tracks in track order
-  as voices (rank = order), notes sorted, ppq, meter of bar 1, bar count, passage id (`--passage-id`, default the song
+  as voices (rank = order), notes sorted, ppq, meter of bar 1, bar count (last note end divided by the length of bar 1, rounded up), passage id (`--passage-id`, default the song
   title), chords from the chord map, key from the song when it declares one (else null), phrase ends empty; with
   `--out FILE` the bytes go to the file through the shared output rules.
 - **FR-007**: Every outcome maps to an R6-061 exit class; no new exit code.
 - **FR-008**: The commands MUST be read-only (write nothing to the workspace), deterministic and offline (no outbound
   connection, 0 USD).
 - **FR-009**: The handler MUST call the product library only; the legacy `midigenesis` program gains no command.
+  Product code and the tests of this feature never read the Python reference checkers or their outputs
+  (independence rule B5); goldens are written from the product functions.
 - **FR-010**: Output holds musical data only: no credentials, user home paths or provider payloads.
 
 ### Key Entities
 
 - **Theory check result**: schema `mg.studio.theory_check/1`, rules, families {voice, metric, cadence}, outcome.
 - **Key result**: schema `mg.studio.theory_key/1`, options, the key module result.
-- **Note list**: `mg.theory.notes/1` plus `derived_from` (smf, mgl, project) and `not_carried` (fields left empty).
+- **Note list**: `mg.theory.notes/1` plus `not_carried` (the fields the song does not carry, left empty or null).
 
 ## Success Criteria *(mandatory)*
 
