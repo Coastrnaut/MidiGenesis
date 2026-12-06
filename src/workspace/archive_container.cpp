@@ -5,9 +5,13 @@
 #include <array>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <system_error>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/archive_renders.h"
 
 namespace mg::ws {
 
@@ -323,6 +327,51 @@ Result<std::string> readContainerEntry(const std::string& path, const ContainerE
     if (crc32Update(0, reinterpret_cast<const unsigned char*>(data.data()), data.size()) != entry.crc32)
         return R::fail("ws.archive.crc", "an archive entry does not match its checksum");
     return data;
+}
+
+const std::string* ArchiveRenders::find(const std::string& name) const {
+    for (const auto& [n, bytes] : files)
+        if (n == name) return &bytes;
+    return nullptr;
+}
+
+// MG-676: database-free read of the data-only renders.
+Result<ArchiveRenders> readArchiveRenders(const std::string& archive) {
+    using R = Result<ArchiveRenders>;
+    auto dir = readContainerDirectory(archive);
+    if (!dir.ok()) return dir.error();
+    const auto& entries = dir.value();
+    if (entries.empty() || entries.front().name != kArchiveManifestEntry)
+        return R::fail("ws.archive.entries", "the archive does not start with its manifest");
+    auto text = readContainerEntry(archive, entries.front(), kMaxArchiveManifestBytes);
+    if (!text.ok()) return text.error();
+    auto manifest = archiveManifestFromJson(text.value());
+    if (!manifest.ok()) return manifest.error();
+    std::map<std::string, const ArchiveEntryRecord*> listed;
+    for (const auto& r : manifest->entries) listed[r.name] = &r;
+    const std::string prefix = kArchiveRendersPrefix;
+    ArchiveRenders out;
+    for (std::size_t i = 1; i < entries.size(); ++i) {
+        const auto& e = entries[i];
+        if (e.name.rfind(prefix, 0) != 0) continue;
+        if (!validArchiveRenderName(e.name)) return R::fail("ws.archive.entries", "the archive holds a render entry with an invalid name");
+        const auto it = listed.find(e.name);
+        if (it == listed.end()) return R::fail("ws.archive.entries", "the archive holds a render entry its manifest does not list");
+        if (!e.localMatchesCentral) return R::fail("ws.archive.format", "an entry's local header disagrees with the archive directory");
+        auto bytes = readContainerEntry(archive, e, kMaxRenderEntryBytes);
+        if (!bytes.ok()) return bytes.error();
+        if (bytes.value().size() != it->second->bytes || sha256Hex(bytes.value()) != it->second->sha256)
+            return R::fail("ws.archive.hash", "a render entry does not match the size or hash in its manifest");
+        if (e.name == kArchiveRenderIndexEntry) out.index = bytes.value();
+        out.files.emplace_back(e.name, std::move(bytes).take());
+    }
+    // Every listed render must be present (the manifest and the container agree).
+    for (const auto& r : manifest->entries)
+        if (r.name.rfind(prefix, 0) == 0 && !out.find(r.name))
+            return R::fail("ws.archive.entries", "the manifest lists a render entry the archive does not hold");
+    std::sort(out.files.begin(), out.files.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    if (!out.files.empty() && out.index.empty()) return R::fail("ws.archive.entries", "the archive holds renders without their index");
+    return out;
 }
 
 }  // namespace mg::ws

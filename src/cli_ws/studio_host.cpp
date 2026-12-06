@@ -150,6 +150,7 @@ const studio::Host& studioHost() {
         studio::Host h;
         h.program = "midigenesis_ws";
         h.openProject = openStudioProject;
+        h.storeOpener = sqliteStoreOpener();  // MG-691: portable archive of the project
         return h;
     }();
     return host;
