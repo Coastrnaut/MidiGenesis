@@ -62,6 +62,8 @@ corpus with known counts.
    outcome is `not_estimable` with the reason and a coverage table naming each absent source; nothing is invented.
 4. **Given** a call class with fewer than 5 recorded calls, **When** E13 runs, **Then** the class is listed with its
    count under `too_few` (the entry's null rule) and its share is still reported.
+5. **Given** a corpus in which no call record has a result, **When** E13 runs, **Then** the outcome is `null` (too few
+   records: the primary share is undefined) with the counts reported.
 
 ---
 
@@ -88,7 +90,8 @@ corpus with known counts.
 - No studio binaries (dry run without `--dev-bin`): the audit export arm is listed as not run in the coverage table;
   the census still runs.
 - The paper's stated figures: compared when a figures file is provided beside the analysis; otherwise the result says
-  the comparison was not made (no silent pass).
+  the comparison was not made (no silent pass); a provided figure that differs from the census makes the outcome
+  `contrary` (the falsifier) and is named.
 
 ## Requirements *(mandatory)*
 
@@ -106,6 +109,14 @@ corpus with known counts.
 - **FR-006**: Missing recorded sources MUST give `not_estimable` with the reason and a coverage table.
 - **FR-007**: The audit export arm MUST run `studio audit export` on the committed mock fixture and report field
   completeness; it writes no file (dry run).
+- **FR-009**: Classification MUST use only recorded fields: a cap hit is a recorded stop reason `max_tokens` or
+  `length`; a refusal is a recorded stop reason `refusal` or status `refused`; a malformed reply is a record the loader
+  grades unusable or file-mismatched, or a recorded status beginning with `invalid`, `malformed` or `parse`; usage is
+  incomplete when input or output tokens are not recorded. The raw stop-reason table is reported beside them.
+- **FR-010**: Only pre-declared technical failures (a studio CLI crash with its exit code, a timeout) are excluded;
+  every exclusion is counted and listed in the attempt log; no exclusion depends on a metric value.
+- **FR-011**: Outcome: `not_estimable` (sources absent), `contrary` (parity or paper-figure difference), `null` (no call
+  record with a result), otherwise `support`.
 - **FR-008**: No provider contact, 0 USD, no raw transcript, prompt or reply text and no request id in the result (counts only); mg_core untouched.
 
 ### Key Entities
