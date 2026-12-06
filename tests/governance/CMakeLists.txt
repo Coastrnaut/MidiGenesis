@@ -105,6 +105,11 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>")
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)
+    # MG-679 (R6-058): results registry (scripts/experiments/evidence.py): every E-NN entry listed once with weight, family,
+    # status and the values of its result files; the committed registry.json/registry.md equal a fresh build; planted
+    # missing rows, changed outcomes and file problems fail (self-test on a synthetic root, then the repository check).
+    add_test(NAME governance.r6_results_registry COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" test)
+    set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK" TIMEOUT 300)
     # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
     # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
