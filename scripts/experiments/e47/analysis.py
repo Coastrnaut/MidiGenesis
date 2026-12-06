@@ -12,6 +12,7 @@ move a claim. The fault-to-metric mapping is pinned in tests/r6/e47/frozen-mappi
 """
 import json
 import math
+import re
 
 import stats
 
@@ -25,6 +26,7 @@ PRIMARY = "critic@0.15"
 RESAMPLES, BOOT_SEED = 10000, 20261203
 ALPHA, RT_C05_1_BAR, BH_Q = 0.05, 0.25, 0.05
 MAPPING_PIN = "tests/r6/e47/frozen-mapping.json"
+P_KEY = re.compile(r"p|p_\w+|\w+_p")  # p-value names: the runner records the primary's p_raw only (MG-709)
 DEVIATIONS = [
     "E47 random-locator baseline: the exact expectation per pair (share of the song's bar-and-track places the planted "
     "window covers, from the MG-748 harness) instead of 1,000 permutations; the permutations estimate this value, so "
@@ -152,17 +154,18 @@ def scored_result(ctx):
                      "mean_baseline": sum(a["baseline"] for a in ps) / len(ps) if ps else None,
                      "points_away": rate(sum(1 for a in ps if a["points_away"]), len(ps)),
                      "label": "mock" if arm == "mock" else "offline"}
-    per_class, cells = {}, []
+    # per-class exact binomial raw p against the class's mean baseline, one id each in the exploratory family
+    # E47.secondary.*; the runner records raw p only, BH (q 0.05) over the family is applied in R6-090 (MG-709).
+    per_class, secondaries = {}, []
     for cls in CLASSES:
         ps = [a for c, _, a in arm_pairs(PRIMARY) if c == cls]
         k = sum(1 for a in ps if a["mentioned"])
         base = sum(a["baseline"] for a in ps) / len(ps) if ps else None
         b = stats.binomial_exact(k, len(ps), base) if ps else {"p_greater": None}
         p = b["p_greater"] if b.get("p_greater") == b.get("p_greater") else None
-        per_class[cls] = dict(rate(k, len(ps)), mean_baseline=base, p_greater=p)
-        cells.append((f"E47.secondary.class.{cls}", p))
-    for row in stats.bh(cells, BH_Q):
-        per_class[row["id"].rsplit(".", 1)[1]].update(bh_adjusted_p=row["adjusted_p"], bh_rejected=row["rejected"])
+        per_class[cls] = dict(rate(k, len(ps)), mean_baseline=base)
+        secondaries.append({"id": f"E47.secondary.class.{cls}", "test": "exact_binomial (one-sided greater)",
+                            "k": k, "n": len(ps), "baseline": base, "p_raw": p})
     per_size = {}
     for z in SIZES:
         ps = [a for _, s, a in arm_pairs(PRIMARY) if s == z]
@@ -177,7 +180,8 @@ def scored_result(ctx):
         "mock_carry_through": rate(sum(1 for x, y in both if x == y), len(both)),
         "rt_c05_1": {"points_away": away, "bar": RT_C05_1_BAR,
                      "upheld": away["rate"] is not None and away["rate"] > RT_C05_1_BAR},
-        "bh_family": "E47:exploratory (q 0.05); secondaries never move a claim",
+        "bh_family": f"E47.secondary.* exploratory (q {BH_Q}), applied to the raw p in R6-090; secondaries never "
+                     "move a claim",
     }
     res = {"outcome": outcome,
            "primary": {"metric": f"per-song recall at threshold 0.15 minus the random-locator expectation "
@@ -185,8 +189,9 @@ def scored_result(ctx):
                        "estimate": shift, "interval": [lo, hi],
                        "interval_method": f"percentile bootstrap over songs ({RESAMPLES}, seed {BOOT_SEED})",
                        "p_raw": p_raw, "test": test, "sided": "one-sided greater", "n": len(differences),
-                       "mde": m, "mde_unit": m_unit, "test_detail": t},
-           "song_differences": differences, "arms": arms, "secondary": secondary,
+                       "mde": m, "mde_unit": m_unit,
+                       "test_detail": {k: v for k, v in t.items() if not P_KEY.fullmatch(str(k))}},
+           "song_differences": differences, "arms": arms, "secondary": secondary, "secondaries": secondaries,
            "mapping_sha256": pin["sha256"], "seed": seed, "coverage": coverage, "cost_usd": 0.0,
            "persistence_note": "post-fix persistence (secondary) is read beside the outcome: E47's contrary consequence "
                                "also names a critic that keeps flagging fixed faults"}

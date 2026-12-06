@@ -129,8 +129,18 @@ def main(argv=None) -> int:
     c.expect(pc["density_spike"]["rate"] == 0 and abs(pc["density_spike"]["ci"][0]) < 1e-12 and pc["density_spike"]["ci"][1] > 0 and
              all(pc[k]["rate"] == 1 for k in pc if k != "density_spike"),
              "US2-1 a class never found: recall 0 with its Wilson interval, the others unaffected")
-    c.expect(all("bh_adjusted_p" in v for v in pc.values()) and pc["register_collision"]["bh_rejected"],
-             "per-class binomial p against the baseline, BH-adjusted")
+    sec = {s["id"]: s for s in res.get("secondaries", [])}
+    c.expect(sorted(sec) == sorted(f"E47.secondary.class.{k}" for k in mod.CLASSES) and
+             sec["E47.secondary.class.register_collision"]["p_raw"] < 0.05 and
+             sec["E47.secondary.class.density_spike"]["p_raw"] == 1.0 and
+             not any("adjust" in k for v in pc.values() for k in v),
+             "per-class raw binomial p against the baseline under E47.secondary.* ids (BH runs in R6-090)")
+    sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
+    import freeze  # noqa: E402
+    entries, _ = freeze.load(EP.REPO)
+    reg = json.loads((EP.REPO / "scripts" / "experiments" / "multiplicity_registry.json").read_text(encoding="utf-8"))
+    probs = freeze.result_p_problems(json.loads(json.dumps(res)), entries["E47"], reg)
+    c.expect(not probs, f"the result passes the runner's p-value rules (MG-709): {probs[:3]}")
     c.expect(res["secondary"]["rt_c05_1"]["upheld"] and res["secondary"]["rt_c05_1"]["points_away"]["rate"] == 1,
              "US2-2 RT-C05-1 upheld when the diagnosis tool points away on more than a quarter of the pairs")
     mc = res["secondary"]["mock_carry_through"]
@@ -157,6 +167,12 @@ def main(argv=None) -> int:
     files = {"scripts/experiments/e47/analysis.py": text, f"{SONG_DIR}/main-01.mgl": None,
              f"{SONG_DIR}/main-02.mgl": None, "tests/r6/e47/frozen-mapping.json": None,
              "tests/r6/critique/counterfactual/mapping.json": None, "scripts/experiments/validated_methods.json": None}
+    # E47 is a contrast entry recorded before MG-708 (recorded entries are never re-judged): the planted root carries
+    # the repository's recorded hash for E47, as scripts/experiments/frozen.json does, instead of freezing it anew.
+    real = json.loads((EP.REPO / "scripts" / "experiments" / "frozen.json").read_text(encoding="utf-8"))
+    files["scripts/experiments/frozen.json"] = json.dumps(
+        {"schema": real["schema"], "runner_version": real["runner_version"], "entries": {"E47": real["entries"]["E47"]},
+         "claim_table_rules": {"path": real["claim_table_rules"]["path"], "sha256": None}}, indent=1)
     with EP.EntryRoot("E47", files) as p:
         r, res = p.run(dev_bin=a.dev_bin)
         c.expect(res is not None and res.get("outcome") in ("support", "null", "contrary", "not_estimable"),
