@@ -111,6 +111,16 @@ scripts/experiments file names the evidence tree); tests in a new `tests/r6/mgl/
    provider, removed/kept/no next turn, removal rate with n), the family table, the unregistered block, and the input
    hashes (per-source `files_sha256` from the census, registry sha256, P1 file sha256).
 
+## Traceability
+
+| Scenario | Test | Evidence |
+|---|---|---|
+| US1 1-6 (counts, removal, registry join, unregistered, determinism, loader refusal) | governance.r6_mgl_mine_diagnostics | .autonomy/evidence/MG-739/<run>/test-mine.log |
+| US2 1-3 (canary refusal, no free text, committed report scan) | governance.r6_mgl_mine_diagnostics_redaction | .autonomy/evidence/MG-739/<run>/test-redaction.log |
+| Real-data report | quickstart step 2 (`--check` equal) | .autonomy/evidence/MG-739/<run>/taxonomy-check.log |
+
+Each evidence entry records command, exit code, log sha256 and revision.
+
 ## Assumptions
 
 - Recorded evidence is local only (owner 2026-12-05). The real-data report is generated with `--root` pointing at a
