@@ -64,7 +64,9 @@ MG_TEST_MAIN(r6_mgl_fmt_keyword_theme) {
     roundtrip("override_theme", lower);
     // Identifier-only position: override ENGINE keeps refusing a keyword.
     const auto eng = mg::mgl::loadJson(jsonText("override_engine", "BEAT"));
-    if (eng.ok()) {
+    if (!eng.ok()) {
+        fail("the override ENGINE BEAT probe does not load");
+    } else {
         const auto r = mg::mgl::formatText(*eng.document);
         bool refused = false;
         for (const auto& d : r.diagnostics) refused = refused || d.code == "mgl.fmt.unrepresentable";
