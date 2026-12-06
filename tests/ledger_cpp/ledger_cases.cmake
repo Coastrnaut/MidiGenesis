@@ -62,7 +62,25 @@ if(DEFINED LEDGER_REV AND NOT LEDGER_REV STREQUAL "")
             "required): ${_err}")
     endif()
     file(READ "${SCRATCH}/base-ledger.json" _base_doc)
+    # The plan and the Round 6 id map as of the pinned commit too (MG_PLAN_PATH, MG_ID_MAP_PATH; a case's own CASE_ENV
+    # comes later and wins): a later plan amendment, such as a predecessor edit of a pending entry (amendment
+    # followups1205: MG-753), never changes a fixture.
+    set(_pinned_env "")
+    foreach(_p "docs/lab/engineering/autocreator.md|MG_PLAN_PATH|pinned-plan.md"
+               "docs/lab/engineering/rounds/round6/id-map.json|MG_ID_MAP_PATH|pinned-id-map.json")
+        string(REPLACE "|" ";" _p "${_p}")
+        list(GET _p 0 _src)
+        list(GET _p 1 _var)
+        list(GET _p 2 _dst)
+        execute_process(COMMAND "${_git}" -C "${REPO}" show "${LEDGER_REV}:${_src}" OUTPUT_FILE "${SCRATCH}/${_dst}"
+            RESULT_VARIABLE _rc TIMEOUT 120)
+        if(NOT _rc EQUAL 0)
+            message(FATAL_ERROR "ledger_cases.cmake: ${_src} at ${LEDGER_REV} is not readable")
+        endif()
+        list(APPEND _pinned_env "${_var}=${SCRATCH}/${_dst}")
+    endforeach()
 else()
+    set(_pinned_env "")
     file(READ "${REPO}/.autonomy/ledger.json" _base_doc)
 endif()
 execute_process(COMMAND "${_git}" -C "${REPO}" rev-parse HEAD OUTPUT_VARIABLE HEAD OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -181,7 +199,7 @@ function(_mg_run_case case_file)
     if(DEFINED LEDGER_REV AND NOT LEDGER_REV STREQUAL "")
         list(APPEND clock_env "MG_LEDGER_FROZEN_REV=${LEDGER_REV}")
     endif()
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${copy}" ${clock_env} ${CASE_ENV}
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${copy}" ${_pinned_env} ${clock_env} ${CASE_ENV}
             "${MG_LEDGER}" --root "${REPO}" ${args}
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 600)
     string(REPLACE "\r\n" "\n" out "${out}")
