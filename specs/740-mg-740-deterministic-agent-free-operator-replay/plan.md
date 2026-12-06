@@ -1,113 +1,136 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Deterministic agent-free operator replay
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-716-740-robust-replay` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: specs/740-mg-740-deterministic-agent-free-operator-replay/spec.md; prompts docs/lab/round6/prompts.md#r6-185
+(MG-740). Built on MG-737 (branch feat/mg-701-amend1206; contracts read from that branch: transcript version 1,
+`op verify --chain`, rejected records, provenance fields).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Extend the MG-729/MG-737 operator wrapper `scripts/experiments/studio.py` (the `op.py` of the prompts) so that
+`op replay` (and the alias `python -I scripts/experiments/studio.py replay <transcript.jsonl> --fresh <dir>`) is a
+deterministic, agent-free re-execution with a per-step identity report:
+
+1. Verify the chain (MG-737 `op verify --chain` logic, in-process); refuse version 0 or a broken chain before anything
+   runs (exit 7, `op.replay.unverified`, naming the verify outcome, step and reason).
+2. Build identity: run the `version` template for every recorded program and compare `source_commit`, `preset`,
+   `compiler` (and `build_type`) with the header's `build`; a difference refuses with exit 7 and
+   `op.replay.build_mismatch` unless `--cross-build`. `binary_sha256_info` is never compared.
+3. Fresh scratch: `--fresh DIR` (default `<session>/replay-scratch`); DIR must be new or empty unless it is the
+   default, which is recreated. Operator-placed inputs (files of the session scratch that no recorded child produced)
+   are copied in and listed with their sha256 (`inputs`).
+4. Re-execute every recorded `child` record (except `version` children and earlier replay children) in order, from its
+   anchored argv, through `run_child` (same templates, same anchors, `{scratch}` = the fresh scratch), never retried.
+   A record whose template id is not in TEMPLATES or whose argv does not start with its template's fixed prefix is
+   refused (`op.replay.template`). Provider census before each step: a `--provider` value other than `offline`,
+   `mock:...` or `replay:...` refuses the step (`op.replay.provider_refused`, reported as that step's mismatch; the step
+   is not run).
+5. Compare per step, in this order, the first difference being the step's `field`: `exit`, `stdout_sha256`,
+   `envelope_revision`, `envelope_content_hash`, `files` (per path: missing, extra or sha256), `runner_result_sha256`.
+   A raw sha256 difference of stdout or an output file is re-checked on content when both the recorded bytes
+   (stdout blob or the original scratch file whose sha256 equals the record) and the replayed bytes are JSON: volatile
+   keys of studio_volatile.json are removed and absolute paths are anchored before comparing; equal content makes the
+   step `identical` with `volatile_only: [fields]`.
+6. Studio script steps (`studio run ... --transcript T`): after the step, `studio replay --transcript <recorded T>` is
+   run as an extra check child against the fresh scratch's state; its exit and outcome are part of that step
+   (`script_replay` field).
+7. Rejected records: the wrapper now also writes the anchored argv of a non-secret rejected request to
+   `<session>/rejected.jsonl` keyed by the record's sha256 (sidecar, not part of the chain; record shape unchanged).
+   Replay re-validates each rejected request in-process (the same parse and catalog/schema validation the verb runs
+   before starting anything, never starting a child) and compares the diagnostic code; a secret-like rejection has no
+   stored argv and is reported `withheld` (counted, never a mismatch).
+8. Stdout blobs: `run_child` keeps each child's stdout bytes in `<session>/blobs/<sha256>` (content-addressed; enables
+   the content check of point 5). Sessions recorded before MG-740 have no blobs: raw comparison only.
+9. Report `mg.r6.operator.replay/1` written to `<fresh>/replay-report.json` and returned as the result; the wrapper
+   appends its replay children and a `verdict` record (`replayed` | `replay_mismatch`, step = first mismatching seq) to
+   the session chain, as MG-729 did. `identity_evidence` = outcome `replayed` and not cross-build.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, `python -I`; CMake script tests (`cmake -P`).
+**Primary Dependencies**: MG-737 studio.py (chain, templates, run_child, verify), the built `midigenesis_ws` and
+`midigenesis_studio_core` as child processes, `studio run` / `studio replay` (MG-697).
+**Storage**: session folders under out/r6-operator or a test work dir; `scripts/experiments/studio_volatile.json`
+committed (frozen, `mg.r6.volatile/1`).
+**Testing**: `governance.r6_operator_replay_identity`, `governance.r6_operator_replay_detects` (cmake -P drivers on
+scratch sessions recorded with the real studio hosts), `cli.r6_operator_replay` (end-to-end alias form with a mock
+provider step and a studio script step; its report is the evidence).
+**Target Platform**: Windows x64; portable Python.
+**Project Type**: experiment pipeline tooling.
+**Performance Goals**: a replay costs about the recorded steps' run time plus well under 1 s of hashing per step.
+**Constraints**: offline, 0 USD, no src/ change, no new Python file, children one at a time at below-normal priority.
+**Scale/Scope**: sessions of tens to a few hundred records.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Volatile list (scripts/experiments/studio_volatile.json, frozen)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+`{"schema": "mg.r6.volatile/1", "version": 1, "record_fields": [...], "json_keys": [...], "path_anchors": [...]}`:
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+- `record_fields` (never compared): `seq`, `prev_sha256`, `sha256`, `verb`, `cwd`, `env_sha256`, `stderr_sha256`,
+  `stderr_bytes`, `stdout_bytes` (follows stdout; compared through `stdout_sha256` and the content check).
+- `json_keys` (removed at any depth before a content comparison): `started_utc`, `ended_utc`, `start_utc`, `end_utc`,
+  `utc`, `timestamp`, `duration_ms`, `duration_s`, `elapsed_ms`, `elapsed_s`, `wall_ms`, `host`, `hostname`, `pid`,
+  `process_id`, `binary_sha256`, `binary_sha256_info`, `exe_sha256`.
+- `path_anchors`: absolute paths under the session scratch, the fresh scratch, the sessions folder, the bin folder, the
+  root and the home folder are replaced by their anchors before a content comparison.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+Anything else that differs is a mismatch (Clarifications Q1). The evidence bundle (MG-741/752 and later) reuses this file.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Native Windows toolchain, Qt-free core: no product or build change. PASS
+- Offline default, no silent provider switch: replay runs only recorded `offline`, `mock:` and `replay:` arms; any other
+  provider is refused before the step runs. PASS
+- No automatic resend: a step is executed once in the fresh scratch; nothing is retried. PASS
+- Test-first: the three named tests are written before the wrapper changes. PASS
+- Privacy: no credentials recorded; secret-like rejections keep no argv; reports use anchors, never home paths. PASS
+- Python only in scripts/experiments, added to the existing studio.py (owner 2026-12-05). PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/740-mg-740-deterministic-agent-free-operator-replay/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/replay.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+scripts/experiments/studio.py                          # replay engine, alias, blobs, rejected sidecar, volatile check
+scripts/experiments/studio_volatile.json               # frozen volatile list
+docs/lab/engineering/rounds/round6/operator/replay.md  # deliverable: how replay works, report, outcomes
+docs/lab/engineering/rounds/round6/operator/op-cli.md  # replay row updated
+tests/r6/operator/replay/replay.cmake                  # registration (included from tests/governance and tests/cli)
+tests/r6/operator/replay/replay_common.cmake           # recorded fixture sessions (driver)
+tests/r6/operator/replay/replay_identity.cmake
+tests/r6/operator/replay/replay_detects.cmake
+tests/r6/operator/replay/replay_cli.cmake
+tests/r6/end_user_paths/honesty-reasons.json           # the three new cmake scripts
+tests/fixtures/pins-manifest.json                      # pins
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+## Assumptions
+
+- MG-737 merges before implement (lead rule); implement starts from its studio.py. If MG-737 changes its contracts
+  before then, this plan is re-read against them.
+- The planted nondeterministic step is a studio step recorded without `--clock`: the host stamps new revision ids from
+  the wall clock, so a replay differs in `envelope_revision` / `stdout_sha256` (lead decision: no stub binary; a real
+  host step that reads the time is the stronger plant). If such a step turns out deterministic, the test uses a step
+  without `--seed` as well and records which.
+- Rejected requests' argv sidecar is local session data (out/, gitignored), anchored, never holding a secret-like value.
+- Studio script steps exist only when a session ran `studio run`; `studio replay` is called with the recorded script
+  transcript path anchored like any argv.
+
+## Known issues
+
+- Prompt code `replay.build_mismatch` is emitted as `op.replay.build_mismatch` (schema code pattern of MG-737).
+- Sessions recorded before MG-740 have no stdout blobs and no rejected-argv sidecar: their stdout is compared raw and
+  their rejections are reported `withheld`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
