@@ -339,6 +339,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-893: `studio export --format package --originality-screen` (the studio window's bundle options) through
+# midigenesis_studio_core on a fixture song; usage error for other formats; dry run writes nothing.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_studio_export_originality
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_export_originality"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/r6_studio_export_originality.cmake")
+    set_tests_properties(cli.r6_studio_export_originality PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_export_originality: OK"
+        TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
 # MG-759 (R6-100): `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
 # a stored plan, a one-track album). The script fails with FATAL_ERROR on any failed check (exit code is the verdict).
 if(TARGET midigenesis_ws)

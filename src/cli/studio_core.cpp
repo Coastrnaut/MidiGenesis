@@ -301,7 +301,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
-                                      "key-report"};     // MG-889: lab arm --key-report
+                                      "key-report",      // MG-889: lab arm --key-report
+                                      "originality-screen"};  // MG-893: export --originality-screen
 
 struct Parsed {
     std::vector<std::string> words;
@@ -550,6 +551,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"branch", "revision", "out", "format"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
+            if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);

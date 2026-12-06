@@ -5,17 +5,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the 11 disagreement rows and the export probe baseline from docs/lab/reference/cli/parity-report.md and tests/cli/studio/parity/parity_check.cpp (research R4 verdicts recorded in research.md)
+- [X] T001 Confirm the 11 disagreement rows and the export probe baseline from docs/lab/reference/cli/parity-report.md and tests/cli/studio/parity/parity_check.cpp (research R4 verdicts recorded in research.md)
 
 ## Phase 3: User Story 1 - export --originality-screen (P1) MVP
 
 **Independent test**: cli.r6_studio_export_originality, cli.r6_parity_golden
 
-- [ ] T002 [P] [US1] Write tests/cli/studio/export/r6_studio_export_originality.cmake: package with the option writes originality_screen.json (schema midigenesis.originality_screen/1, outcome not_screened) listed in the bundle manifest.json; twice byte-identical; without the option no originality_screen.json; `--format mid --originality-screen` exits 2 with studio.usage.originality_screen and writes nothing; `--dry-run` writes nothing; register it in tests/cli/CMakeLists.txt (TIMEOUT 600, offscreen env)
-- [ ] T003 [US1] Golden: in tests/cli/studio/parity/parity_check.cpp add GoldenCase "export" (CLI `--originality-screen` vs exporter::exportBundle with originalityScreen=true, compare every file's sha256) and keep the default-options probe expecting exactly manifest.json,originality_screen.json to differ
-- [ ] T004 [US1] Implement in src/cli/studio_album_export.cpp: read `originality_screen` (boolean), refuse with studio.usage.originality_screen for format != package, set BundleOptions.originalityScreen; catalog param `originality_screen` {"type":"boolean"} and an example
-- [ ] T005 [US1] Map the flag in src/cli/studio_core.cpp: "originality-screen" in kFlags, params["originality_screen"]=true in the shared mapping
-- [ ] T006 [US1] docs/lab/reference/cli/parity-map.json: command export -> seam (seam entry, cli/gui hops, golden true, reason removed); IA action:actionExportBundle and dialog:QFileDialog:Export production bundle into -> seam on export; tests/cli/studio/parity/scripts/export.jsonl passes "originality_screen": true
+- [X] T002 [P] [US1] Write tests/cli/studio/export/r6_studio_export_originality.cmake: package with the option writes originality_screen.json (schema midigenesis.originality_screen/1, outcome not_screened) listed in the bundle manifest.json; twice byte-identical; without the option no originality_screen.json; `--format mid --originality-screen` exits 2 with studio.usage.originality_screen and writes nothing; `--dry-run` writes nothing; register it in tests/cli/CMakeLists.txt (TIMEOUT 600, offscreen env)
+- [X] T003 [US1] Golden: in tests/cli/studio/parity/parity_check.cpp add GoldenCase "export" (CLI `--originality-screen` vs exporter::exportBundle with originalityScreen=true, compare every file's sha256) and keep the default-options probe expecting exactly manifest.json,originality_screen.json to differ
+- [X] T004 [US1] Implement in src/cli/studio_album_export.cpp: read `originality_screen` (boolean), refuse with studio.usage.originality_screen for format != package, set BundleOptions.originalityScreen; catalog param `originality_screen` {"type":"boolean"} and an example
+- [X] T005 [US1] Map the flag in src/cli/studio_core.cpp: "originality-screen" in kFlags, params["originality_screen"]=true in the shared mapping
+- [X] T006 [US1] docs/lab/reference/cli/parity-map.json: command export -> seam (seam entry, cli/gui hops, golden true, reason removed); IA action:actionExportBundle and dialog:QFileDialog:Export production bundle into -> seam on export; tests/cli/studio/parity/scripts/export.jsonl passes "originality_screen": true
 
 ## Phase 4: User Story 3 - audit disagreement reasons (P1)
 

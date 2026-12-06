@@ -600,6 +600,35 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          return std::make_pair(cli.dump(), direct.dump());
                      }});
 
+    // MG-893: `studio export --format package --originality-screen` and the studio window's bundle export
+    // (MainWindow::exportBundleTo: originalityScreen, no reference sources, no compose request in a workspace revision)
+    // write the same bundle: every file's sha256 must be equal.
+    cases.push_back({"export", [scratch] {
+                         Fixture a, b;
+                         const fs::path cliDir = scratch / "seam-export-cli", guiDir = scratch / "seam-export-gui";
+                         std::error_code ec;
+                         fs::remove_all(cliDir, ec);
+                         fs::remove_all(guiDir, ec);
+                         fs::create_directories(cliDir, ec);
+                         fs::create_directories(guiDir, ec);
+                         RunOut r = studio({"studio", "export", "--format", "package", "--originality-screen", "--out", mg::pathToUtf8(cliDir)},
+                                           a.store);
+                         EXPECT(r.code == 0, "export package --originality-screen through the CLI " + describe(r));
+                         mg::exporter::BundleOptions opt;
+                         opt.originalityScreen = true;
+                         auto bb = mg::exporter::exportBundle(b.head().envelope.score, nullptr, mg::pathToUtf8(guiDir), "song", opt);
+                         EXPECT(bb.ok(), "the studio window's bundle export");
+                         auto dumpHashes = [](const std::map<std::string, std::string>& m) {
+                             std::string s;
+                             for (const auto& [k, v] : m) s += k + "=" + v + "
+";
+                             return s;
+                         };
+                         const auto hc = fileHashes(cliDir / "song"), hg = fileHashes(guiDir / "song");
+                         EXPECT(hc.count("originality_screen.json") == 1, "the CLI bundle has originality_screen.json");
+                         return std::make_pair(dumpHashes(hc), dumpHashes(hg));
+                     }});
+
     std::ostringstream t;
     t << "# cli.r6_parity_golden transcript (MG-732): command -> CLI value, direct (GUI seam) value, equal\n";
     std::set<std::string> covered;
@@ -621,8 +650,8 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
             ++g_failures;
         }
 
-    // Divergence probe (not parity): `studio export --format package` and the studio window's bundle export both call
-    // exporter::exportBundle; the window sets originalityScreen (and records its compose request). List which files differ.
+    // Default-options probe: `studio export --format package` without --originality-screen keeps its earlier output, so
+    // against the window's bundle exactly the screen report and its manifest entry differ (FR-002).
     {
         Fixture a;
         const fs::path cliDir = scratch / "export-cli", guiDir = scratch / "export-gui";
@@ -646,9 +675,9 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
         }
         std::string d;
         for (const auto& k : differ) d += (d.empty() ? "" : ",") + k;
-        std::printf("PROBE export divergent: %zu files equal, differ: %s\n", same.size(), d.c_str());
-        t << "export (divergent probe) -> " << same.size() << " files byte-equal; differ: " << d << "\n";
-        EXPECT(d == "manifest.json,originality_screen.json", "the export divergence is exactly the originality screen and its manifest entry: " + d);
+        std::printf("PROBE export default options: %zu files equal, differ: %s\n", same.size(), d.c_str());
+        t << "export (default-options probe) -> " << same.size() << " files byte-equal; differ: " << d << "\n";
+        EXPECT(d == "manifest.json,originality_screen.json", "without the option exactly the originality screen and its manifest entry differ: " + d);
     }
     writeFile(transcriptFile, t.str());
     if (g_failures) return 1;

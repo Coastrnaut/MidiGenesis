@@ -472,12 +472,14 @@
       ]
     },
     "export": {
-      "kind": "divergent",
+      "kind": "seam",
+      "seam": "exporter::exportBundle with the studio window's BundleOptions (originalityScreen, no reference sources; src/export/package.cpp)",
       "cli": [
         {
           "file": "src/cli/studio_album_export.cpp",
           "calls": [
-            "exporter::exportBundle("
+            "exporter::exportBundle(",
+            "opt.originalityScreen = originalityScreen"
           ]
         }
       ],
@@ -485,11 +487,12 @@
         {
           "file": "src/gui/mainwindow.cpp",
           "calls": [
-            "exporter::exportBundle("
+            "exporter::exportBundle(",
+            "opt.originalityScreen = true"
           ]
         }
       ],
-      "reason": "both call exporter::exportBundle, but the studio window sets BundleOptions.originalityScreen (originality_screen.json, listed in manifest.json) and records its compose request, while `studio export --format package` uses the default options; cli.r6_parity_golden probes it: every other bundle file is byte-equal"
+      "golden": true
     },
     "analyze": {
       "kind": "cli_only",
@@ -1332,18 +1335,8 @@
       "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
     },
     "action:actionExportBundle": {
-      "kind": "divergent",
-      "command": "export",
-      "gui": [
-        {
-          "file": "src/gui/mainwindow.cpp",
-          "calls": [
-            "exporter::exportBundle(",
-            "opt.originalityScreen = true"
-          ]
-        }
-      ],
-      "reason": "both call exporter::exportBundle, but the studio window sets BundleOptions.originalityScreen (originality_screen.json, listed in manifest.json) and records its compose request, while `studio export --format package` uses the default options; cli.r6_parity_golden probes it: every other bundle file is byte-equal"
+      "kind": "seam",
+      "command": "export"
     },
     "action:actionExportProductionMidi": {
       "kind": "divergent",
@@ -1781,18 +1774,8 @@
       "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format"
     },
     "dialog:QFileDialog:Export production bundle into": {
-      "kind": "divergent",
-      "command": "export",
-      "gui": [
-        {
-          "file": "src/gui/mainwindow.cpp",
-          "calls": [
-            "exporter::exportBundle(",
-            "opt.originalityScreen = true"
-          ]
-        }
-      ],
-      "reason": "both call exporter::exportBundle, but the studio window sets BundleOptions.originalityScreen (originality_screen.json, listed in manifest.json) and records its compose request, while `studio export --format package` uses the default options; cli.r6_parity_golden probes it: every other bundle file is byte-equal"
+      "kind": "seam",
+      "command": "export"
     },
     "dialog:QFileDialog:Export song": {
       "kind": "exempt",
