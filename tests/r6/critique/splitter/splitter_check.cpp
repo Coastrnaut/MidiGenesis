@@ -129,8 +129,12 @@ MG_TEST_MAIN_ARGS(r6_critique_splitter_check, int argc, char** argv) {
         std::string section = st.locator.section;
         if (section.empty() && st.locator.bars)
             section = sectionContaining(songIt->second, st.locator.bars->first, st.locator.bars->second);
-        check(section == item["stated_section"].asString(),
-              id + ": section '" + section + "' != '" + item["stated_section"].asString() + "': " + text);
+        // The record names its source section even when the text states no locator (invented-metric numbers); the
+        // "locator" form tag says whether the text states one.
+        bool locatorForm = false;
+        for (const auto& f : item["forms"].asArray()) locatorForm = locatorForm || f.asString() == "locator";
+        const std::string expectSection = locatorForm ? item["stated_section"].asString() : std::string();
+        check(section == expectSection, id + ": section '" + section + "' != '" + expectSection + "': " + text);
         // direction
         check(st.direction == item["stated_direction"].asString(),
               id + ": direction '" + st.direction + "' != '" + item["stated_direction"].asString() + "': " + text);
