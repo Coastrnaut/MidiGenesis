@@ -98,6 +98,16 @@ applies.
 ## Known issues
 
 - (Plan time) The Albrecht-Shanahan example of finding 13 waits for MG-876 and is listed as deferred in C10.
+- (T001 baselines) Version 1 definitions sha256 c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8; version 1
+  manifest sha256 970ddce905b75e92d78b0433014241fe49676b4934d6c3542c6f7d80776df1b5; 31 `we-*` and 108 hard-negative
+  labels, 2 `cd.pac_appoggiatura` passages, 12 `hn.cadence_*` labels with `cad.type` in both lists.
+- (Implement) The set holds 317 files: 158 notes, 158 labels (141 relabelled, 17 new) and the manifest. Version 2 labels
+  keep the version 1 SMF and MGL as `base_files` (paths into the version 1 set) and ship notes only.
+- (Implement, reversible) New-passage labels list `scored_rules`; rules outside it are not scored on those passages
+  (definitions V2 section "Labels of new passages"). The pair content of each new passage was checked by hand and by a
+  small throwaway script written from the definitions text (not the reference or the fixture detector).
+- (Implement, reversible) FR-010 reworded to "left inside the ending span" (the dispositions said "left by a non-step";
+  the earlier "leap" wording missed the stepwise passing case `lt.passing_away`).
 
 ## Project Structure
 

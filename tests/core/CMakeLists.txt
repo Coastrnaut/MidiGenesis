@@ -124,6 +124,13 @@ target_link_libraries(r6_theory_fixtures_load_check PRIVATE mg_core)
 mg_apply_flags(r6_theory_fixtures_load_check)
 add_test(NAME core.r6_theory_fixtures_load COMMAND mg_core_tests r6_theory_fixtures_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev")
 set_tests_properties(core.r6_theory_fixtures_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_load_check: OK")
+# MG-874: Qt-free check core.r6_theory_fixtures_v2_load: every version 2 fixture (tests/r6/theory/fixtures-v2/) loads as
+# checker input and every version 2 label holds the label invariants of theory-definitions-v2.md V2.
+mg_test_program(mg_core_tests r6_theory_fixtures_v2_load_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures_v2_load_check.cpp)
+target_link_libraries(r6_theory_fixtures_v2_load_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_fixtures_v2_load_check)
+add_test(NAME core.r6_theory_fixtures_v2_load COMMAND mg_core_tests r6_theory_fixtures_v2_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures-v2")
+set_tests_properties(core.r6_theory_fixtures_v2_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_v2_load_check: OK")
 # MG-736 (R6-177): single key-estimate module. core.r6_key_shipped_equivalence: legacy fields bit-identical to the golden
 # record of the estimator before MG-736 (24 songs, 415 dev .mid, 360 dev .mgl, 7 baseline compositions x 2 modes).
 mg_test_program(mg_core_tests r6_key_shipped_equivalence_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_shipped_equivalence_check.cpp)

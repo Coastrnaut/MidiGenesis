@@ -74,6 +74,9 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_theory_definitions_frozen PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory definitions frozen: OK" TIMEOUT 300)
     add_test(NAME governance.r6_theory_fixtures_manifest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" theory check --self-test)
     set_tests_properties(governance.r6_theory_fixtures_manifest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory fixtures manifest: OK" TIMEOUT 900)
+    # MG-874: version 2 definitions (delta on the frozen version 1) and the version 2 fixture set, byte for byte.
+    add_test(NAME governance.r6_theory_definitions_v2 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" theory check-v2 --self-test)
+    set_tests_properties(governance.r6_theory_definitions_v2 PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory definitions v2: OK" TIMEOUT 300)
     # MG-728 (R6-178): clean-room Python reference of the nine theory rules and the key procedure, written only from the
     # frozen theory-definitions.md: hand-worked examples (selftest), the 415 development passages (dev) and the frozen
     # sha256 list in contracts/theory-reference-protocol.md with the clean-room scan (frozen). All three only read files.

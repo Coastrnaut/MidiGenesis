@@ -168,8 +168,8 @@ names only version 2 rules, and each change-log entry that names fixtures has th
   passage and the version 1 pop passages stay version 1 rule passages.
 - **FR-010** (ornamented tendency tones, C8; finding 5): a leading tone or seventh resolves when its voice reaches the
   resolution pitch within one beat after tc, through at most one non-chord tone (a note whose pitch class is not in the
-  chord span sounding at its onset); a tendency tone left by a leap inside
-  the ending span is checked at its last onset; fixtures `hn.lt_retardation`, `hn.seventh_suspended` (negatives) and
+  chord span sounding at its onset); a tendency tone that its voice leaves inside
+  the ending span (the note sounding at tc - 1 is another pitch) is checked from its last onset there; fixtures `hn.lt_retardation`, `hn.seventh_suspended` (negatives) and
   `lt.passing_away` (positive).
 - **FR-011** (melody rest at a phrase end, C9; finding 11): fixture `cd.top_rest` (IAC `no_top`).
 - **FR-012** (fixture coverage, C10; finding 13): fixtures `pf.crossed_pop`, `pf.beat_2_5` (a plant off the chord
