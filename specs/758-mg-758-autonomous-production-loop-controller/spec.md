@@ -109,7 +109,7 @@ An experiment runner repeats a run with the same plan, brief, options and seed a
 - The located track is in the run's excluded tracks: the repair is refused (`excluded`) and recorded the same way.
 - A repair transaction is refused by the engine (the track does not play in the located bars): recorded as `repair_refused` with the transaction's code; the draft is unchanged.
 - A brief that states no field and no located constraint: the loop has nothing to check; the realisation is staged and the outcome is `satisfied` (no constraint fails), recorded as such.
-- The mock provider has no further response when the loop asks for a repair: outcome `no_candidate`.
+- The mock provider refuses or fails a repair request: no automatic resend; the run ends with outcome `no_candidate` and the failure code is recorded.
 - The plan compiles but its first realisation is refused by the recurrence guard: it is still staged as the starting point (there is no earlier revision to keep) and the guard finding is recorded; later candidates must not be flagged.
 - A session paused or closed during a run: the next admission fails and the run ends with `not_admitted`.
 
@@ -124,7 +124,7 @@ An experiment runner repeats a run with the same plan, brief, options and seed a
 - **FR-005**: The default repair MUST be the located repair (re-realise only the located track and bars with the track's planned engine and a new seed; the same mechanism serves engine faults such as chord fit and key); the resample arm (whole song with a new seed) MUST be selectable as an option; in a mock script with repair responses, the repair MUST be the mock provider's revised plan.
 - **FR-006**: Before any candidate is staged, every brief field the current draft song satisfies MUST be re-checked on the candidate (R6-017 gate); a candidate that breaks one MUST be refused, recorded with `orch.recheck.broken` and not staged.
 - **FR-007**: A candidate whose recurrence exceeds the declared ceiling, or that touches a locked track, section or note or an excluded track, MUST be refused and recorded.
-- **FR-008**: The default selector MUST keep the current best unless the candidate satisfies more hard checks (ties keep the current best); the default stop policy MUST stop after 8 repair iterations; locator, selector and stop policy MUST be replaceable by later features without changing the loop.
+- **FR-008**: The default selector MUST keep the current best unless the candidate is better on the lexicographic objective (more satisfied hard checks, then a smaller total distance of the failed hard checks; equal keeps the current best); the default stop policy MUST stop after 8 repair iterations; locator, selector and stop policy MUST be replaceable by later features without changing the loop.
 - **FR-009**: Each selected song MUST be staged on the session's draft branch with a stage checkpoint; the main branch MUST NOT be written and the loop MUST NOT promote.
 - **FR-010**: The run MUST end in exactly one documented outcome: `satisfied`, `plan_faults_only`, `max_iterations`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`; the outcome is a result field, not an error.
 - **FR-011**: The run MUST produce an ordered step record (step kind, iteration, input and output song revision, checks, located fault, action and seed, refusal or selection reason) that is deterministic: same inputs and seed give byte-identical records and staged revisions.
