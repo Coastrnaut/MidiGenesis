@@ -72,6 +72,8 @@ feature's contract.
   and listed in the attempt log; the cell is then not observed and the outcome is `not_estimable`.
 - A rate limit under a retrying policy is resent once by design (rate limits are the only auto-resendable kind): two
   provider calls and a final `ok` are its documented state, not a resend of an uncertain request.
+- Budget left reserved and the RT-C12-2 form check are secondaries: when the envelope does not carry them they are
+  reported as "not observable" and do not change the outcome.
 - The retry policy must be selectable through the studio CLI; when the provider command offers no policy parameter,
   the policy dimension is unobservable and the outcome is `not_estimable`.
 
@@ -80,20 +82,23 @@ feature's contract.
 ### Functional Requirements
 
 - **FR-001**: E14 MUST run 21 distinct cells (7 faults x 3 policies), each also 10 times as a separate determinism
-  check reported separately.
+  check reported separately and never counted as extra trials; a cell is deterministic when every repeat gives the
+  same exit code, terminal state, provider label and provider-call count as its first run.
 - **FR-002**: Each cell MUST reach the product only through the studio CLI with the mock provider and a fault schedule
   in the R6-032 format; no real provider, no network, 0 USD.
-- **FR-003**: The expected-state table (terminal state, provider-call count, label `mock`) MUST be frozen in the
-  feature contract before any run.
+- **FR-003**: The expected-state table (exit code, terminal state, provider-call count, label `mock`) MUST be frozen
+  in contracts/e14-grid.md before any run.
 - **FR-004**: The result MUST report the documented-state share (primary), silent switches, automatic resends of
   uncertain requests, budget left reserved, the determinism check and the RT-C12-2 form-check share when observable.
 - **FR-005**: Outcome: `support` exactly when the share is 1.0, switches 0 and resends 0 (the support predicate);
-  `contrary` on any violation; `not_estimable` with a coverage table when a cell cannot be observed.
+  `contrary` on any violation; `not_estimable` with a coverage table when a cell cannot be observed. `null` is not used:
+  E14 states no null rule ("if null: n/a"). The analysis is a census: no inferential test, no interval, no p.
 - **FR-006**: Only pre-declared technical failures are excluded; each exclusion is counted and listed.
 - **FR-007**: Mocks never count as real models: every observation is labelled mock; no figure is reported as a model
   result.
 - **FR-008**: A silent switch MUST be counted for every observation whose provider label is not `mock`; an automatic
   resend MUST be counted for every uncertain-delivery cell with more than one provider call.
+- **FR-009**: The result MUST hold no prompt or reply text; schedules hold only fault parameters.
 
 ### Key Entities
 
