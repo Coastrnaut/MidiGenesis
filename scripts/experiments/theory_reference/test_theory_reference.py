@@ -1,7 +1,7 @@
-"""Tests of the MG-728 reference theory checkers; frozen with theory_reference.py.
+"""Tests of the reference theory checkers (MG-728; reference version 2 by MG-875); frozen with theory_reference.py.
 
     python -I test_theory_reference.py selftest   # hand-worked examples of the definitions -> "theory reference selftest: OK"
-    python -I test_theory_reference.py dev        # the 415 development passages of MG-725 -> "theory reference: OK"
+    python -I test_theory_reference.py dev        # 415 v1 (MG-725) and 158 v2 (MG-874) passages -> "theory reference: OK"
     python -I test_theory_reference.py frozen     # frozen sha256 list and clean-room scan -> "theory reference frozen: OK"
     python -I test_theory_reference.py hashes     # print the frozen-list block for the protocol (authoring only)
 
@@ -27,6 +27,7 @@ ref = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ref)
 
 FIXTURES = ROOT / "tests/r6/theory/fixtures/dev"
+FIXTURES_V2 = ROOT / "tests/r6/theory/fixtures-v2/dev"
 PROTOCOL = ROOT / "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"
 FAILURES = []
 
@@ -97,6 +98,7 @@ def cadence(s, a, t, b):
     return [(name, [(960, 960, p1), (1920, 1920, p2)]) for name, (p1, p2) in zip("SATB", (s, a, t, b))]
 
 
+DP = "vl.dim_to_perfect_fifth"
 PF, PO, HO, VC, SP, RG = ("vl.parallel_fifths", "vl.parallel_octaves_unisons", "vl.hidden_outer", "vl.voice_crossing",
                           "vl.spacing_upper", "vl.range")
 LT, S7, CAD = "vl.unresolved_leading_tone", "vl.unresolved_seventh", "cad.type"
@@ -179,15 +181,16 @@ FINDING_FIELDS = {"schema": str, "rule_id": str, "subtype": (str, type(None)), "
 SUBTYPES = {HO: {"octave", "fifth"}, RG: {"above", "below"}, CAD: {"PAC", "IAC", "HC", "PC", "DC", "none"}}
 
 
-def schema_problems(f):
+def schema_problems(f, version=1):
     """Definitions section 15: every field with its type, the closed value sets, and the location formula."""
     problems = [k for k in FINDING_FIELDS if k not in f or not isinstance(f[k], FINDING_FIELDS[k])]
     problems += [k for k in f if k not in FINDING_FIELDS]
     if problems:
         return problems
-    if f["schema"] != "mg.theory.finding/1" or f["definitions_sha256"] != ref.DEFINITIONS_SHA256:
+    sha = ref.DEFINITIONS_SHA256 if version == 1 else ref.DEFINITIONS_V2_SHA256
+    if f["schema"] != "mg.theory.finding/1" or f["definitions_sha256"] != sha:
         problems.append("schema or definitions_sha256")
-    if f["rule_id"] not in {PF, PO, HO, VC, SP, RG, LT, S7, CAD, "key.estimate"}:
+    if f["rule_id"] not in {PF, PO, HO, VC, SP, RG, LT, S7, CAD, "key.estimate"} | ({DP} if version == 2 else set()):
         problems.append("rule_id")
     if f["subtype"] not in SUBTYPES.get(f["rule_id"], {None}):
         problems.append("subtype")
@@ -201,8 +204,10 @@ def schema_problems(f):
 
 
 def tracks_problems(f, voice_names):
-    """tracks are the role-order indexes of the named voices (definitions section 15)."""
-    return [] if f["tracks"] == [voice_names.index(v) for v in f["voices"]] else ["tracks"]
+    """tracks are the role-order indexes of the named voices (definitions section 15); a sep/1 line `<voice>.<k>`
+    carries its source track's index (RD-V2-6)."""
+    base = [v if v in voice_names else v.rsplit(".", 1)[0] for v in f["voices"]]
+    return [] if f["tracks"] == [voice_names.index(v) for v in base] else ["tracks"]
 
 
 def run_cli(*args):
@@ -414,85 +419,134 @@ def key_correct(evidence, acceptable):
     return any(k in acceptable for k in keys if k is not None)
 
 
-# Label defects excluded from scoring by passage id, each with the deciding definitions sentence (adjudication rows in
-# the protocol). Pass = 0 mismatches outside this list. Empty at the freeze.
-KNOWN_LABEL_DEFECTS = {}
-# MG-725 fixture defects that do not change a score here (recorded for the MG-725 follow-up, still scored).
+# Label defects excluded from scoring, per definitions version: {passage id: {rule: deciding sentence}} (adjudication
+# rows in the protocol). Pass = 0 mismatches outside this list. Version 1: empty at the freeze. Version 2: relabelled
+# version 1 passages whose labels (MG-874 C2) kept the version 1 verdict where a version 2 rule changes it.
+V6_TEXT = ("V6: a run is a finding when it has at least two inverted onsets (D1) or the pair stays inverted for at "
+           "least one beat (adjudication row B1; V6 also says hn.crossing_one_onset stays a negative)")
+V8_TEXT = ("V8 item 2: a tendency tone left inside the ending span is checked from its last onset; item 1: at most one "
+           "note between, a non-chord tone (adjudication row B2)")
+KNOWN_LABEL_DEFECTS = {1: {}, 2: {
+    **{p: {VC: V6_TEXT} for p in ("we-3c", "we-6b", "hn.crossing_one_onset-chorale-k01min-0087",
+                                  "hn.crossing_one_onset-chorale-k04min-0093",
+                                  "hn.crossing_one_onset-two_voice-k00maj-0084",
+                                  "hn.crossing_one_onset-two_voice-k03maj-0090")},
+    **{p: {LT: V8_TEXT} for p in ("cd.pac_appoggiatura-pop-k04min-0201", "hn.cadence_v_departure-pop-k03maj-0210",
+                                  "hn.contrary_octaves-pop-k03min-0043", "hn.hidden_inner-pop-k05min-0071",
+                                  "hn.hidden_upper_step-pop-k03maj-0066", "hn.lt_line_ends-pop-k02maj-0160",
+                                  "hn.lt_non_dominant-pop-k07maj-0163", "hn.range_on_bound-chorale-k03min-0139",
+                                  "hn.seventh_held_chord_tone-chorale-k00maj-0180",
+                                  "hn.seventh_held_chord_tone-chorale-k01min-0183",
+                                  "hn.seventh_held_chord_tone-chorale-k03maj-0186",
+                                  "hn.spacing_bass_pair-pop-k05min-0119", "hn.spacing_exact_octave-pop-k03maj-0114",
+                                  "hn.spacing_exact_octave-pop-k05maj-0118")},
+    "hn.seventh_held_chord_tone-chorale-k04min-0189": {S7: V8_TEXT},
+}}
+# Fixture defects that do not change a score here (still scored), per definitions version. MG-874 fixed both version 1
+# notes in version 2 (C3 we-10c notes, C2 hard-negative labels); the frozen version 1 files still carry them.
 KNOWN_FIXTURE_NOTES = {
-    "we-10c": "chord map bass_pc 7 and 0 contradict the sounding bass D3 (50) and E3 (52) of definitions example 10c "
-              "(V4/3 -> I6); the reference reads the sounding lowest voice (section 2), so the score is unaffected",
-    "hn.cadence_*": "the 12 cadence hard negatives list cad.type in both expected and expected_absent; a rule in "
-                    "expected is scored by expected only (contract reading B4)",
+    1: {"we-10c": "chord map bass_pc 7 and 0 contradict the sounding bass D3 (50) and E3 (52) of definitions example "
+                  "10c (V4/3 -> I6); the reference reads the sounding lowest voice (section 2), so the score is "
+                  "unaffected; fixed in version 2 (MG-874 C3)",
+        "hn.cadence_*": "the 12 cadence hard negatives list cad.type in both expected and expected_absent; a rule in "
+                        "expected is scored by expected only (contract reading B4); fixed in version 2 (MG-874 C2)"},
+    2: {},
 }
+# Version 2 worked examples score the rule set of their definitions section (theory-definitions-v2.md V2).
+FAMILY = {**{str(s): {PF, PO, HO, VC, SP, RG, LT, S7} for s in range(3, 11)}, "11": {CAD}, "12": set()}
 
 
 def dev():
-    labels = sorted(FIXTURES.glob("*.label.json"))
-    checked, mismatches = Counter(), Counter()
-    key_right = Counter()
-    for path in labels:
-        label = json.loads(path.read_text(encoding="utf-8"))
-        if label["passage_id"] in KNOWN_LABEL_DEFECTS:
-            checked["excluded (known label defect)"] += 1
-            continue
-        notes = json.loads((FIXTURES / label["files"]["notes"]).read_text(encoding="utf-8"))
-        result = ref.check(notes)
-        names = [v["name"] for v in notes["voices"]]
-        for f in result["findings"]:
-            bad = schema_problems(f) or tracks_problems(f, names)
-            expect(not bad, f"{label['passage_id']}: finding fields {bad}")
-        by_rule = {}
-        for f in result["findings"]:
-            by_rule.setdefault(f["rule_id"], []).append(match_key(f))
-        want = {}
-        for e in label["expected"]:
-            want.setdefault(e["rule_id"], []).append(match_key(e))
-        kind = label["kind"]
-        if kind in ("key", "contradiction"):
-            acceptable = label["expected"][0]["evidence"]["acceptable"]
-            construction = label["construction"]
-            group = construction.get("key_class") or construction.get("case")
-            for profile in ("kk", "temperley"):
-                ok = key_correct(ref.estimate_key(ref.load_passage(notes)["voices"], profile), acceptable)
-                key_right[profile] += ok
-                key_right[(group, profile)] += ok
-                key_right[(group, "n")] += profile == "kk"
-            # Key passages are reported, not a pass condition: no label depends on a profile value (definitions
-            # 12.1) and key accuracy is experiment E52's measure. The result itself must be well formed.
-            key_findings = [f for f in result["findings"] if f["rule_id"] == "key.estimate"]
-            expect(len(key_findings) == 1 and key_findings[0]["tracks"] == list(range(len(notes["voices"]))),
-                   f"{label['passage_id']}: one key.estimate over all voices")
-            checked["key.estimate (reported)"] += 1
-            continue
-        # A rule in `expected` is scored by `expected` only; `expected_absent` adds the rules that must stay silent
-        # (contract reading B4: the cadence hard negatives list cad.type in both). Worked examples: every rule.
-        absent = set(label["expected_absent"])
-        rules = set(want) | absent if kind == "rule" else set(by_rule) | set(want) | absent
-        rules.discard("key.estimate")
-        for rule in sorted(rules):
-            got, exp = sorted(by_rule.get(rule, [])), sorted(want.get(rule, []))
-            checked[rule] += 1
-            if got != exp:
-                mismatches[rule] += 1
-                expect(False, f"{label['passage_id']} {rule}: got {got}, want {exp}")
-        if kind == "rule":
-            got_na = {n["rule_id"]: n["reason"] for n in result["not_applicable"] if n["tick"] is None}
-            checked["not_applicable"] += 1
-            if got_na != label["rules_not_applicable"]:
-                mismatches["not_applicable"] += 1
-                expect(False, f"{label['passage_id']}: not applicable {got_na}, want {label['rules_not_applicable']}")
+    checked, mismatches, key_right, counts = Counter(), Counter(), Counter(), {}
+    for version, folder in ((1, FIXTURES), (2, FIXTURES_V2)):
+        labels = sorted(folder.glob("*.label.json"))
+        counts[version] = len(labels)
+        for path in labels:
+            dev_passage(version, folder, json.loads(path.read_text(encoding="utf-8")), checked, mismatches, key_right)
     for rule in sorted(checked):
         print(f"rule {rule}: checks {checked[rule]}, mismatches {mismatches[rule]}")
-    n_key = checked["key.estimate (reported)"]
+    n_key = checked["v1 key.estimate (reported)"]
     print(f"key passages correct by section 12 (reported, not a pass condition): kk {key_right['kk']}/{n_key}, "
           f"temperley {key_right['temperley']}/{n_key}")
     for group in sorted({k[0] for k in key_right if isinstance(k, tuple)}):
         n = key_right[(group, "n")]
         print(f"  {group}: kk {key_right[(group, 'kk')]}/{n}, temperley {key_right[(group, 'temperley')]}/{n}")
-    print(f"known label defects excluded {len(KNOWN_LABEL_DEFECTS)}; fixture notes recorded {len(KNOWN_FIXTURE_NOTES)}")
-    print(f"passages {len(labels)}")
-    expect(len(labels) == 415, f"development split has {len(labels)} passages, expected 415")
+    for version in (1, 2):
+        n_defects = sum(len(r) for r in KNOWN_LABEL_DEFECTS[version].values())
+        print(f"v{version}: known label defects excluded {n_defects}; fixture notes recorded "
+              f"{len(KNOWN_FIXTURE_NOTES[version])}")
+    print(f"passages v1 {counts[1]}, v2 {counts[2]}")
+    expect(counts[1] == 415, f"version 1 development split has {counts[1]} passages, expected 415")
+    manifest = json.loads((FIXTURES_V2.parent / "manifest.json").read_text(encoding="utf-8"))
+    expect(counts[2] == manifest["counts"]["labels"] == 158, f"version 2 development split has {counts[2]} passages")
+    expect(manifest["definitions"]["v2"]["sha256"] == ref.DEFINITIONS_V2_SHA256, "version 2 manifest definitions sha256")
     return finish("theory reference: OK")
+
+
+def dev_passage(version, folder, label, checked, mismatches, key_right):
+    """Score one development passage with its definitions version (contracts of MG-728 and MG-875)."""
+    tag = f"v{version} "
+    excluded = KNOWN_LABEL_DEFECTS[version].get(label["passage_id"], {})
+    notes = json.loads((folder / label["files"]["notes"]).read_text(encoding="utf-8"))
+    result = ref.check(notes, version=version)
+    names = [v["name"] for v in notes["voices"]]
+    for f in result["findings"]:
+        bad = schema_problems(f, version) or tracks_problems(f, names)
+        expect(not bad, f"{label['passage_id']}: finding fields {bad}")
+    by_rule = {}
+    for f in result["findings"]:
+        by_rule.setdefault(f["rule_id"], []).append(match_key(f))
+    want = {}
+    for e in label["expected"]:
+        want.setdefault(e["rule_id"], []).append(match_key(e))
+    kind = label["kind"]
+    if kind in ("key", "contradiction"):
+        acceptable = label["expected"][0]["evidence"]["acceptable"]
+        construction = label["construction"]
+        group = construction.get("key_class") or construction.get("case")
+        for profile in ("kk", "temperley"):
+            ok = key_correct(ref.estimate_key(ref.load_passage(notes)["voices"], profile), acceptable)
+            key_right[profile] += ok
+            key_right[(group, profile)] += ok
+            key_right[(group, "n")] += profile == "kk"
+        # Key passages are reported, not a pass condition: no label depends on a profile value (definitions
+        # 12.1) and key accuracy is experiment E52's measure. The result itself must be well formed.
+        key_findings = [f for f in result["findings"] if f["rule_id"] == "key.estimate"]
+        expect(len(key_findings) == 1 and key_findings[0]["tracks"] == list(range(len(notes["voices"]))),
+               f"{label['passage_id']}: one key.estimate over all voices")
+        checked[tag + "key.estimate (reported)"] += 1
+        return
+    # A rule in `expected` is scored by `expected` only; `expected_absent` adds the rules that must stay silent
+    # (contract reading B4: the version 1 cadence hard negatives list cad.type in both). Version 1 worked
+    # examples: every rule. Version 2 (V2 and "Labels of new passages"): worked examples their family, new
+    # passages their `scored_rules`.
+    absent = set(label["expected_absent"])
+    if "scored_rules" in label:
+        rules = set(label["scored_rules"])
+    elif kind == "rule":
+        rules = set(want) | absent
+    elif version == 2:
+        rules = FAMILY[re.match(r"we-(\d+)", label["passage_id"]).group(1)]
+    else:
+        rules = set(by_rule) | set(want) | absent
+    rules = rules - {"key.estimate"}
+    checked[tag + "excluded (known label defect)"] += len(rules & set(excluded))
+    for rule in sorted(rules & set(excluded)):  # an entry that no longer differs is stale
+        expect(sorted(by_rule.get(rule, [])) != sorted(want.get(rule, [])),
+               f"v{version} {label['passage_id']} {rule}: known label defect agrees with the label (stale entry)")
+    for rule in sorted(rules - set(excluded)):
+        got, exp = sorted(by_rule.get(rule, [])), sorted(want.get(rule, []))
+        checked[tag + rule] += 1
+        if got != exp:
+            mismatches[tag + rule] += 1
+            expect(False, f"v{version} {label['passage_id']} {rule}: got {got}, want {exp}")
+    if kind == "rule" or version == 2:
+        got_na = {n["rule_id"]: n["reason"] for n in result["not_applicable"] if n["tick"] is None}
+        checked[tag + "not_applicable"] += 1
+        if got_na != label["rules_not_applicable"]:
+            mismatches[tag + "not_applicable"] += 1
+            expect(False, f"v{version} {label['passage_id']}: not applicable {got_na}, "
+                          f"want {label['rules_not_applicable']}")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
