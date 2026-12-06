@@ -1,5 +1,5 @@
 {
-  "analysis_committed_utc": "2026-12-04T09:00:00-05:00",
+  "analysis_committed_utc": "2026-12-05T06:00:00-05:00",
   "attempts": [
     {
       "detail": "planted",
@@ -101,14 +101,14 @@
   },
   "expect": [
     [
-      "D7",
+      "D6",
       "major"
     ]
   ],
   "manifest": {
     "driving_commit": "0123456789abcdef",
     "entry": "E90",
-    "entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_sha256": "planted-entry-hash",
     "fallback": "sign_test",
     "methods": [
       "wilcoxon_signed_rank_exact",
@@ -119,9 +119,9 @@
       20261204
     ],
     "started_utc": "2026-12-05T10:00:00Z",
-    "studio_calls": 3
+    "studio_calls": 2
   },
-  "note": "Round 5 D7: the manifest counts a studio call the attempt log does not have.",
+  "note": "Round 5 D6: the analysis was committed after the run started (06:00 EST = 11:00 UTC > 10:00 UTC).",
   "result": {
     "achieved": {
       "arms": {

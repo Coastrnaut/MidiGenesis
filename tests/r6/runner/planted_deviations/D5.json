@@ -75,11 +75,6 @@
         "direction": "increase",
         "manipulation": "brief",
         "metric": "paired difference"
-      },
-      {
-        "direction": "increase",
-        "manipulation": "transpose",
-        "metric": "pitch_class_entropy"
       }
     ],
     "primary_metric": "paired difference",
@@ -106,14 +101,14 @@
   },
   "expect": [
     [
-      "D8",
+      "D5",
       "major"
     ]
   ],
   "manifest": {
     "driving_commit": "0123456789abcdef",
     "entry": "E90",
-    "entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_sha256": "planted-entry-hash",
     "fallback": "sign_test",
     "methods": [
       "wilcoxon_signed_rank_exact",
@@ -126,7 +121,7 @@
     "started_utc": "2026-12-05T10:00:00Z",
     "studio_calls": 2
   },
-  "note": "Round 5 D8: an increase predicted for a metric declared invariant under the manipulation.",
+  "note": "Round 5 D5: a generated fault case does not meet its fault-class predicate (construct shift).",
   "result": {
     "achieved": {
       "arms": {
@@ -147,6 +142,10 @@
         },
         {
           "cadence_ok": false,
+          "class": "wrong_cadence"
+        },
+        {
+          "cadence_ok": true,
           "class": "wrong_cadence"
         }
       ],

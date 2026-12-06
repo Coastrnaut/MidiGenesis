@@ -1,5 +1,5 @@
 {
-  "analysis_committed_utc": "2026-12-05T06:00:00-05:00",
+  "analysis_committed_utc": "2026-12-04T09:00:00-05:00",
   "attempts": [
     {
       "detail": "planted",
@@ -75,6 +75,11 @@
         "direction": "increase",
         "manipulation": "brief",
         "metric": "paired difference"
+      },
+      {
+        "direction": "increase",
+        "manipulation": "transpose",
+        "metric": "pitch_class_entropy"
       }
     ],
     "primary_metric": "paired difference",
@@ -101,14 +106,14 @@
   },
   "expect": [
     [
-      "D6",
+      "D8",
       "major"
     ]
   ],
   "manifest": {
     "driving_commit": "0123456789abcdef",
     "entry": "E90",
-    "entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_sha256": "planted-entry-hash",
     "fallback": "sign_test",
     "methods": [
       "wilcoxon_signed_rank_exact",
@@ -121,7 +126,7 @@
     "started_utc": "2026-12-05T10:00:00Z",
     "studio_calls": 2
   },
-  "note": "Round 5 D6: the analysis was committed after the run started (06:00 EST = 11:00 UTC > 10:00 UTC).",
+  "note": "Round 5 D8: an increase predicted for a metric declared invariant under the manipulation.",
   "result": {
     "achieved": {
       "arms": {

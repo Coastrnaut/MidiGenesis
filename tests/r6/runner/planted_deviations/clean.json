@@ -99,16 +99,11 @@
       "percentile_bootstrap_ci"
     ]
   },
-  "expect": [
-    [
-      "D2",
-      "minor"
-    ]
-  ],
+  "expect": [],
   "manifest": {
     "driving_commit": "0123456789abcdef",
     "entry": "E90",
-    "entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_sha256": "planted-entry-hash",
     "fallback": "sign_test",
     "methods": [
       "wilcoxon_signed_rank_exact",
@@ -121,7 +116,7 @@
     "started_utc": "2026-12-05T10:00:00Z",
     "studio_calls": 2
   },
-  "note": "Round 5 D2: diagnostics truncated (5 of 12 shown).",
+  "note": "MG-706 planted run: matches its declarations (no finding).",
   "result": {
     "achieved": {
       "arms": {
@@ -129,7 +124,7 @@
         "B": 40
       },
       "diagnostics": {
-        "shown": 5,
+        "shown": 12,
         "total": 12
       },
       "effective_parameters": {

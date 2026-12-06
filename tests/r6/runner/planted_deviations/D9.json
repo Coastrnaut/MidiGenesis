@@ -101,14 +101,14 @@
   },
   "expect": [
     [
-      "D5",
-      "major"
+      "D9",
+      "minor"
     ]
   ],
   "manifest": {
     "driving_commit": "0123456789abcdef",
     "entry": "E90",
-    "entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_sha256": "planted-entry-hash",
     "fallback": "sign_test",
     "methods": [
       "wilcoxon_signed_rank_exact",
@@ -121,7 +121,7 @@
     "started_utc": "2026-12-05T10:00:00Z",
     "studio_calls": 2
   },
-  "note": "Round 5 D5: a generated fault case does not meet its fault-class predicate (construct shift).",
+  "note": "Round 5 D9: the set temperature differs from the effective one.",
   "result": {
     "achieved": {
       "arms": {
@@ -133,7 +133,7 @@
         "total": 12
       },
       "effective_parameters": {
-        "temperature": 0.2
+        "temperature": 0.7
       },
       "fault_cases": [
         {
@@ -142,10 +142,6 @@
         },
         {
           "cadence_ok": false,
-          "class": "wrong_cadence"
-        },
-        {
-          "cadence_ok": true,
           "class": "wrong_cadence"
         }
       ],

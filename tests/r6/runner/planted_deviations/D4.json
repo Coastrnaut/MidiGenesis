@@ -41,18 +41,6 @@
       "kind": "stats",
       "method": "percentile_bootstrap_ci",
       "seq": 6
-    },
-    {
-      "kind": "exclusion",
-      "reason": "crash",
-      "seq": 7,
-      "unit": "song-11"
-    },
-    {
-      "function": "spearman",
-      "kind": "stats",
-      "method": "spearman",
-      "seq": 8
     }
   ],
   "declared": {
@@ -78,7 +66,7 @@
         "transpose"
       ]
     },
-    "max_units": 70,
+    "max_units": 80,
     "parameters": {
       "temperature": 0.2
     },
@@ -113,51 +101,31 @@
   },
   "expect": [
     [
-      "X1",
-      "minor"
-    ],
-    [
-      "X2",
+      "D4",
       "major"
-    ],
-    [
-      "X3",
-      "major"
-    ],
-    [
-      "X4",
-      "major"
-    ],
-    [
-      "X5",
-      "major"
-    ],
-    [
-      "X6",
-      "minor"
     ]
   ],
   "manifest": {
     "driving_commit": "0123456789abcdef",
     "entry": "E90",
-    "entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_sha256": "planted-entry-hash",
     "fallback": "sign_test",
     "methods": [
       "wilcoxon_signed_rank_exact",
       "percentile_bootstrap_ci"
     ],
     "seeds": [
-      1,
-      2
+      20261203,
+      20261204
     ],
     "started_utc": "2026-12-05T10:00:00Z",
     "studio_calls": 2
   },
-  "note": "The plan items X1-X6, each planted once.",
+  "note": "Round 5 D4: clustered unit (song) with a case-level interval.",
   "result": {
     "achieved": {
       "arms": {
-        "A": 35,
+        "A": 40,
         "B": 40
       },
       "diagnostics": {
@@ -178,7 +146,8 @@
         }
       ],
       "metrics": [
-        "paired difference"
+        "paired difference",
+        "agreement"
       ]
     },
     "outcome": "support",
@@ -188,7 +157,6 @@
         0.1,
         0.5
       ],
-      "interval_unit": "cluster:song",
       "metric": "paired difference",
       "p_raw": 0.01
     }

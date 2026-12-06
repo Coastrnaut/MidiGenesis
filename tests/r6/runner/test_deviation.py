@@ -1,7 +1,7 @@
 """MG-706 (R6-126) deviation report tests.
 
-  python -I tests/r6/stats/test_deviation.py planted [--evidence FILE]   governance.r6_deviation_planted
-  python -I tests/r6/stats/test_deviation.py report                      governance.r6_deviation_report
+  python -I tests/r6/runner/test_deviation.py planted [--evidence FILE]   governance.r6_deviation_planted
+  python -I tests/r6/runner/test_deviation.py report                      governance.r6_deviation_report
 
 planted: every planted run in planted_deviations/ (one per Round 5 class D1-D10, the plan items X1-X6 in extras.json,
 and clean.json) gives exactly its expected classes and severities; clean gives none.
@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
-sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
+sys.path.insert(0, str(HERE))
 import plant as P  # noqa: E402
 import run_experiment as R  # noqa: E402
 

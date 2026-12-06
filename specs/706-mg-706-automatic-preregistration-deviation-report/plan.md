@@ -107,8 +107,8 @@ the outermost call only, so nested calls are not logged. Results are unchanged, 
 
 ### Tests
 
-- `governance.r6_deviation_planted` (tests/r6/stats/test_deviation.py `planted`): one JSON per class
-  (tests/r6/stats/planted_deviations/D1.json .. D10.json) plus clean.json. Each fixture holds entry, declared,
+- `governance.r6_deviation_planted` (tests/r6/runner/test_deviation.py `planted`): one JSON per class
+  (tests/r6/runner/planted_deviations/D1.json .. D10.json) plus clean.json. Each fixture holds entry, declared,
   manifest, attempts, result and analysis_committed_utc. Each one must give exactly its class and severity. Clean
   must give none. The X classes are covered by an extra fixture, extras.json.
 - `governance.r6_deviation_report` (`report` mode): on a planted runner root (tests/r6/runner/plant.py) it checks:
@@ -125,8 +125,8 @@ the outermost call only, so nested calls are not logged. Results are unchanged, 
 ```text
 scripts/experiments/run_experiment.py   # checker, section, sub-commands, stats lines
 scripts/experiments/stats.py            # call log
-tests/r6/stats/test_deviation.py        # both tests (mode argument)
-tests/r6/stats/planted_deviations/      # D1..D10, extras, clean
+tests/r6/runner/test_deviation.py        # both tests (mode argument)
+tests/r6/runner/planted_deviations/      # D1..D10, extras, clean
 tests/governance/CMakeLists.txt         # two add_test lines
 ```
 
@@ -139,5 +139,9 @@ tests/governance/CMakeLists.txt         # two add_test lines
 - U2 (low, accepted): declared arms with no `achieved` block give D1 for every arm (spec Assumptions, the conservative
   reading). Analyses that declare arms must report them.
 - I1 (low, lead decision): the R6-126 prompt lists stats.py as the file; the checker is in the runner (Placement above).
+- Implement 2026-12-05 (lead decision, reversible): the tests live in tests/r6/runner/ (test_deviation.py and
+  planted_deviations/) instead of the prompt's tests/r6/stats/. governance.r6_no_python_tooling allows Python tests only
+  in the listed folders, and tests/r6/runner/ is the allowed folder for the runner's tests. The planted manifests use
+  a non-hex placeholder entry hash, because governance.r6_pin_manifest classes every 64-hex literal under tests/.
 - C1 (low, accepted): only an unreadable folder (manifest.json missing or not JSON) exits 3. Other missing or malformed
   files are named in the section and give no finding.

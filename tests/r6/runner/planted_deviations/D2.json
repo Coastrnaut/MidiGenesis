@@ -101,14 +101,14 @@
   },
   "expect": [
     [
-      "D3",
-      "major"
+      "D2",
+      "minor"
     ]
   ],
   "manifest": {
     "driving_commit": "0123456789abcdef",
     "entry": "E90",
-    "entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_sha256": "planted-entry-hash",
     "fallback": "sign_test",
     "methods": [
       "wilcoxon_signed_rank_exact",
@@ -121,7 +121,7 @@
     "started_utc": "2026-12-05T10:00:00Z",
     "studio_calls": 2
   },
-  "note": "Round 5 D3: the promised primary interval is missing.",
+  "note": "Round 5 D2: diagnostics truncated (5 of 12 shown).",
   "result": {
     "achieved": {
       "arms": {
@@ -129,7 +129,7 @@
         "B": 40
       },
       "diagnostics": {
-        "shown": 12,
+        "shown": 5,
         "total": 12
       },
       "effective_parameters": {
@@ -153,6 +153,10 @@
     "outcome": "support",
     "primary": {
       "estimate": 0.3,
+      "interval": [
+        0.1,
+        0.5
+      ],
       "interval_unit": "cluster:song",
       "metric": "paired difference",
       "p_raw": 0.01
