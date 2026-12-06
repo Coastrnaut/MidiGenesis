@@ -97,7 +97,7 @@ The lead verifying evidence needs a failing journey to name the journey, the ste
 
 ### Measurable Outcomes
 
-- **SC-001**: Both journeys pass: 11 command-line steps and 7 MCP steps, each equal to its golden.
+- **SC-001**: Both journeys pass: 17 command-line steps (10 on the brief workspace, 7 on the promotion workspace) and 8 MCP tool calls, each equal to its golden, plus 3 of 3 cross-path equalities (replay plan hash, replay MIDI hash, composed draft hash).
 - **SC-002**: The self-test rejects 1 of 1 planted golden change, naming the step and field.
 - **SC-003**: Every step that reports provider calls reports 0; zero provider selections are made.
 - **SC-004**: The test finishes within its 600 s bound on an ordinary loaded build machine.
