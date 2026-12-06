@@ -79,18 +79,20 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         if (format != "mid" && format != "mgproj" && format != "json")
             return Result<Json>::fail("studio.usage.format", "unknown output format; use --format mid, mgproj or json (or a .mid, .mgproj or .json name)");
         std::string bytes;
+        midi::SmfExportReport smfReport;  // MG-891: same-pitch overlaps the SMF writer shortened
         if (format == "mgproj") {
             bytes = projectText(score);
         } else if (format == "json") {
             bytes = toJson(score).dump();  // canonical score bytes (sorted keys); hash = the version's score hash
         } else {
-            const auto smf = midi::writeSmf(midi::compositionToSmf(score));
+            const auto smf = midi::writeSmf(midi::compositionToSmf(score, midi::SmfExportVersion::V3, &smfReport));
             bytes.assign(smf.begin(), smf.end());
         }
         if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");
         auto written = inv.writeOutput(path, bytes, format);
         if (!written.ok()) return written;
         j["output"] = written.value();
+        if (format == "mid") j["output"]["overlap_rewrites"] = Json(static_cast<std::uint64_t>(smfReport.rewrites.size()));
     }
     if (inv.mglRealisation) j["realisation"] = realisationJson(inv, score);  // MG-891
     return j;
@@ -168,7 +170,8 @@ CatalogInfo snapshotCatalog() {
         "notes": {"type": "integer", "minimum": 0},
         "output": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {
             "format": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"},
-            "written": {"type": "boolean"}}},
+            "written": {"type": "boolean"},
+            "overlap_rewrites": {"type": "integer", "minimum": 0, "description": "SMF output: same-pitch overlaps the writer shortened, so the file differs from the realised notes there"}}},
         "realisation": {"type": "object", "description": "MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"}}})")
                             .c_str());
     c.sideEffect = "read";  // the song is never changed; --out writes a copy outside the project

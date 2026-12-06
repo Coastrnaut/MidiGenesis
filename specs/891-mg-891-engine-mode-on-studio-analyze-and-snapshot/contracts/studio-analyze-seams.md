@@ -9,7 +9,9 @@
 
 ## studio snapshot
 - `studio snapshot --input PLAN.mgl --out FILE [--engine-mode default|boundary-aware]`: FILE is the realisation of
-  PLAN in that mode. In default mode the output is byte-identical to the output before this feature.
+  PLAN in that mode. In default mode the file is byte-identical to the file before this feature. For an SMF output,
+  `output.overlap_rewrites` counts the same-pitch overlaps the SMF writer shortened (the file differs from the realised
+  notes there; research 603b92af9).
 
 ## Realisation assertions (FR-009)
 - `--humanize off` and `--groove 0` are accepted with an MGL input; the output gains `realisation`

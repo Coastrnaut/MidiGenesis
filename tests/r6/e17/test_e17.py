@@ -121,7 +121,8 @@ class Sim:
             if self.smf_plant:
                 data = self.smf_plant(song, seed, mode, data)
             Path(opt["--out"]).write_bytes(data)
-            env = {"ok": True, "result": {"written": opt["--out"], "realisation": dict(real)}}
+            env = {"ok": True, "result": {"written": opt["--out"], "realisation": dict(real),
+                                          "output": {"overlap_rewrites": 2 if song == "main-13" else 0}}}
             if self.plant_route:
                 self.plant_route(song, seed, mode, "snapshot", env, variant)
             return 0, env
@@ -235,6 +236,9 @@ def main() -> int:
     expect(len([a for a in an if "--humanize" not in a]) == 240, "one default user realisation per unit (step 6)")
     expect(all("--seed" in a for a in sim.calls if a != ["--help"]), "every call passes --seed explicitly")
     expect(res["identity_check"] == "holds by construction", f"step 6 reported: {res.get('identity_check')}")
+    ov = res.get("smf_overlap_rewrites") or {}
+    expect(ov.get("by_song") == {"main-13": 20} and ov.get("total") == 20 and ov.get("units_reported") == 240,
+           f"shortened same-pitch overlaps counted per song (2 x 5 seeds x 2 modes) and in total: {ov}")
     sc = [a for a in sim.calls if a[:1] == ["snapshot"]]
     expect(len(sc) == 240 and all(a[a.index("--humanize") + 1] == "off" and a[a.index("--groove") + 1] == "0"
                                   for a in sc), "M4a: 240 unhumanised snapshots (24 x 5 x 2)")

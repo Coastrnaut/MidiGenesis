@@ -89,6 +89,18 @@ def fallback_warning(w):
     return "mgl.compile.engine_fallback" in text and "TRANSITION" in text
 
 
+def overlap_block(records):
+    by_song = {}
+    for (s, _, _), r in records.items():
+        if r and isinstance(r.get("overlap_rewrites"), int):
+            by_song[s] = by_song.get(s, 0) + r["overlap_rewrites"]
+    return {"by_song": {s: n for s, n in sorted(by_song.items()) if n},
+            "total": sum(by_song.values()),
+            "units_reported": sum(1 for r in records.values() if r and isinstance(r.get("overlap_rewrites"), int)),
+            "note": "seams are scored on the realised (in-memory) notes; the kept .mid shortens these same-pitch "
+                    "overlaps, so the file differs from the scored notes there"}
+
+
 def defined_mean(values):
     v = [x for x in values if x is not None]
     return sum(v) / len(v) if v else None
@@ -212,6 +224,7 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
         "notes_sha256": scored.get("notes_sha256"),
         "smf_notes_match": bool(scored.get("notes_sha256")) and scored.get("notes_sha256") == snap_notes,
         "identity_same": identity,
+        "overlap_rewrites": (find(envs[0], "output") or {}).get("overlap_rewrites"),
         "identity_check": "holds by construction" if by_construction and identity else "computed",
         "scope": seams.get("cadence_scope"), "default_scope": seams_default.get("cadence_scope"),
         "sep1": seams.get("voice_separation") == "sep/1" or "sep/1" in (seams.get("cadence_scope_flags") or []),
@@ -478,6 +491,9 @@ def analyze(ctx):
     sep1 = all(r["sep1"] for r in done)
     common = {
         "seeds": SEEDS, "voids": voids, "excluded_technical": excluded_technical,
+        # research 603b92af9: seams are scored on the in-memory notes; the kept .mid can differ at same-pitch overlaps
+        # the SMF writer shortened. Counted per song (summed over seeds and modes) and in total; never hidden.
+        "smf_overlap_rewrites": overlap_block(records),
         "identity_check": ("holds by construction" if all(r["identity_check"] == "holds by construction" for r in done)
                            else "computed"),
         "adapter": {"route": "studio snapshot + studio analyze --all (MG-891)",
