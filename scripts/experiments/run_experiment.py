@@ -441,29 +441,16 @@ def is_number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def all_keys(obj, prefix=""):
-    """(dotted path, key) of every key in a nested dict/list."""
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            yield prefix + str(k), k
-            yield from all_keys(v, prefix + str(k) + ".")
-    elif isinstance(obj, list):
-        for i, v in enumerate(obj):
-            yield from all_keys(v, f"{prefix}{i}.")
-
-
-def validate(res, entry) -> list:
-    """Problems of an analysis result (empty means valid). An adjusted (Holm) p in the primary block is refused."""
+def validate(res, entry, reg=None) -> list:
+    """Problems of an analysis result (empty means valid). An adjusted p anywhere, and a p-value without a key in the
+    multiplicity registry, are refused (MG-709; raw p only, adjustment runs once in R6-090)."""
     if not isinstance(res, dict):
         return ["result is not an object"]
     outcome = res.get("outcome")
     if outcome not in OUTCOMES:
         return [f"outcome {outcome!r} not in {', '.join(OUTCOMES)}"]
-    out = []
+    out = freeze.result_p_problems(res, entry, reg)
     primary = res.get("primary")
-    if isinstance(primary, dict):
-        out += [f"primary.{path}: adjusted p is not recorded by the runner (raw p only; Holm runs in R6-090)"
-                for path, k in all_keys(primary) if re.search(r"holm|adjust", str(k), re.I)]
     if outcome in ("not_estimable", "not_run"):
         if not isinstance(res.get("reason"), str) or not res["reason"].strip():
             out.append(f"{outcome} needs a reason")
@@ -598,6 +585,10 @@ class Run:
                       "freeze_mismatch", f"{e.id} computed {e.sha256} registered {e.index_sha256} "
                                          f"frozen {self.frozen_entry}")
         self.passed("entry_hash", e.sha256)
+        problems = freeze.registry_problems(self.root)  # MG-709: the registry is frozen beside the entry hashes
+        if problems:
+            self.fail("multiplicity_registry", "; ".join(problems), "freeze_mismatch", "; ".join(problems))
+        self.passed("multiplicity_registry", freeze.read_frozen(self.root)["multiplicity_registry"]["sha256"])
 
     def check_analysis(self):
         if not self.analysis.is_file():
@@ -778,7 +769,7 @@ class Run:
             self.deviations.append("analysis raised " + type(ex).__name__ + ": " +
                                    traceback.format_exception_only(type(ex), ex)[-1].strip())
             return self.finish({"outcome": "not_run", "reason": f"analysis_error: {type(ex).__name__}"}, EXIT_REFUSED)
-        problems = validate(res, self.entry)
+        problems = validate(res, self.entry, freeze.read_registry(self.root))
         if problems:
             for p in problems:
                 print(f"error: invalid analysis result: {p}", file=sys.stderr)

@@ -231,6 +231,40 @@ def holm(cells, alpha=0.05):
     return out
 
 
+
+def bh(cells, q=0.05):
+    """Benjamini-Hochberg step-up over one exploratory family (MG-709). cells: (id, p or None); None means not run
+    and counts as p = 1. Returns {id, p, run, adjusted_p, rejected} in input order."""
+    out = [{"id": cid, "p": min(1.0, max(0.0, float(p))) if p is not None else 1.0, "run": p is not None,
+            "adjusted_p": 1.0, "rejected": False} for cid, p in cells]
+    m = len(out)
+    order = sorted(range(m), key=lambda i: out[i]["p"])
+    running, cut = 1.0, 0
+    for rank in range(m, 0, -1):  # adjusted p = min over j >= rank of m * p(j) / j
+        i = order[rank - 1]
+        running = min(running, m * out[i]["p"] / rank)
+        out[i]["adjusted_p"] = running
+        if not cut and out[i]["p"] <= rank * q / m:
+            cut = rank
+    for rank in range(1, cut + 1):
+        out[order[rank - 1]]["rejected"] = out[order[rank - 1]]["run"]
+    return out
+
+
+def adjust_families(reg, raw):
+    """Adjust every family of a multiplicity registry once (MG-709, called by R6-090 only). raw: {key: p or None};
+    a confirmatory member missing from raw did not run and enters Holm as p = 1 (listed). Exploratory families take
+    the reported keys under their prefix and use BH. Returns {family: {kind, correction, rows}}."""
+    out = {}
+    for fid, fam in sorted(reg["families"].items()):
+        if fam["kind"] == "confirmatory":
+            rows = holm([(k, raw.get(k)) for k in fam["members"]], fam.get("alpha", 0.05))
+        else:
+            keys = sorted(k for k in raw if k.startswith(fam["member_prefix"]))
+            rows = bh([(k, raw[k]) for k in keys], fam.get("q", 0.05))
+        out[fid] = {"kind": fam["kind"], "correction": fam["correction"], "rows": rows}
+    return out
+
 def bootstrap_ci(values, stat=mean, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED, level=0.95):
     """Percentile bootstrap interval of stat over independent units; (nan, nan) without units."""
     v = list(values)

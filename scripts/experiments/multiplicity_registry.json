@@ -1,0 +1,817 @@
+{
+  "entries": {
+    "E01": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "identity_rate(arm1, arm2) == 1.0 and identity_rate(arm1, arm1 repeat) == 1.0",
+      "weight": "check"
+    },
+    "E02": {
+      "fallback": "sign_test",
+      "family": "C02-R1",
+      "keys": [
+        "E02.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "percentile_bootstrap_ci",
+        "tost",
+        "mann_whitney_auc",
+        "holm"
+      ],
+      "moves": [
+        "C02-R1"
+      ],
+      "support_rule": "holm_p < 0.05 and hl_shift(full - flat) > 0 on notes-only brief-level form adherence",
+      "weight": "contrast"
+    },
+    "E03": {
+      "fallback": "sign_test",
+      "family": "C16-R1",
+      "keys": [
+        "E03.primary"
+      ],
+      "methods": [
+        "spearman",
+        "wilcoxon_signed_rank_exact",
+        "percentile_bootstrap_ci",
+        "permutation_test",
+        "holm"
+      ],
+      "moves": [
+        "C16-R1"
+      ],
+      "support_rule": "holm_p < 0.05 and median_rho > 0.9 for every parameter (intersection-union p)",
+      "weight": "contrast"
+    },
+    "E04": {
+      "fallback": "sign_test",
+      "family": "C15-R2",
+      "keys": [
+        "E04.primary"
+      ],
+      "methods": [
+        "cluster_mean_t",
+        "wilson_ci",
+        "cluster_bootstrap_ci",
+        "mann_whitney_auc",
+        "holm"
+      ],
+      "moves": [
+        "C15-R2"
+      ],
+      "support_rule": "holm_p < 0.05 and mean_song_recall > 0.8",
+      "weight": "contrast"
+    },
+    "E05": {
+      "fallback": "wilson_ci",
+      "family": "C05-R2",
+      "keys": [
+        "E05.primary"
+      ],
+      "methods": [
+        "exact_binomial",
+        "wilson_ci"
+      ],
+      "moves": [
+        "C05-R2"
+      ],
+      "support_rule": "holm_p < 0.05 and false_pass_rate < 0.05",
+      "weight": "contrast"
+    },
+    "E06": {
+      "fallback": "wilson_ci",
+      "family": "C07-R3",
+      "keys": [
+        "E06.primary"
+      ],
+      "methods": [
+        "exact_binomial",
+        "wilson_ci"
+      ],
+      "moves": [
+        "C07-R3"
+      ],
+      "support_rule": "holm_p < 0.05 and adjacent_false_refusal_rate < 0.1",
+      "weight": "contrast"
+    },
+    "E07": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "unreported_differences == 0",
+      "weight": "check"
+    },
+    "E08": {
+      "fallback": "rule_of_three",
+      "family": "C09-R1",
+      "keys": [
+        "E08.primary"
+      ],
+      "methods": [
+        "exact_binomial",
+        "wilson_ci",
+        "rule_of_three"
+      ],
+      "moves": [
+        "C09-R1"
+      ],
+      "support_rule": "holm_p < 0.05 and loss_count == 0",
+      "weight": "contrast"
+    },
+    "E09": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "icc_oneway",
+        "cluster_bootstrap_ci"
+      ],
+      "moves": [],
+      "support_rule": "composite_icc >= 0.5",
+      "weight": "check"
+    },
+    "E10": {
+      "fallback": "sign_test",
+      "family": "C13-R3",
+      "keys": [
+        "E10.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "percentile_bootstrap_ci",
+        "exact_mcnemar",
+        "holm"
+      ],
+      "moves": [
+        "C13-R3"
+      ],
+      "support_rule": "holm_p < 0.05 and hl_shift(unguarded_share - random_share) > 0",
+      "weight": "contrast"
+    },
+    "E11": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "none",
+      "weight": "census"
+    },
+    "E13": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "none",
+      "weight": "census"
+    },
+    "E14": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "documented_terminal_state_share == 1.0 and silent_switches == 0 and automatic_resends == 0",
+      "weight": "check"
+    },
+    "E15": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "endpoints_owned == 0 and canary_egress == 0",
+      "weight": "check"
+    },
+    "E17": {
+      "fallback": "sign_test",
+      "family": "C17-R3",
+      "keys": [
+        "E17.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "percentile_bootstrap_ci",
+        "tost",
+        "holm"
+      ],
+      "moves": [
+        "C17-R3"
+      ],
+      "support_rule": "holm_p < 0.05 and hl_shift(boundary-aware - current) > 0",
+      "weight": "contrast"
+    },
+    "E26": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "content_root_hash(A) == content_root_hash(B) == content_root_hash(A repeat) and positive_control_detected",
+      "weight": "check"
+    },
+    "E29": {
+      "fallback": "sign_test",
+      "family": "C06-R1",
+      "keys": [
+        "E29.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "percentile_bootstrap_ci",
+        "exact_mcnemar",
+        "holm"
+      ],
+      "moves": [
+        "C06-R1"
+      ],
+      "support_rule": "holm_p < 0.05 and hl_shift(L - O) > 0 on the anytime AUC (evaluations 1-12)",
+      "weight": "contrast"
+    },
+    "E31": {
+      "fallback": "sign_test",
+      "family": "C18-R2",
+      "keys": [
+        "E31.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "percentile_bootstrap_ci",
+        "tost",
+        "holm"
+      ],
+      "moves": [
+        "C18-R2"
+      ],
+      "support_rule": "holm_p < 0.05 and hl_shift(A - B) > 0",
+      "weight": "contrast"
+    },
+    "E32": {
+      "fallback": "sign_test",
+      "family": "C18-R4",
+      "keys": [
+        "E32.primary"
+      ],
+      "methods": [
+        "cluster_mean_t",
+        "wilson_ci",
+        "exact_mcnemar",
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "mann_whitney_auc",
+        "holm"
+      ],
+      "moves": [
+        "C18-R4"
+      ],
+      "support_rule": "holm_p < 0.05 and mean_song_recall > 0.8 and false_flag_upper <= 0.1",
+      "weight": "contrast"
+    },
+    "E34": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "check passes when contained == 240 of 240 planted cases in arm 1 (by_construction; never moves a claim)",
+      "weight": "by_construction"
+    },
+    "E35": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "wilson_ci",
+        "rule_of_three"
+      ],
+      "moves": [],
+      "support_rule": "check passes when false accepts == 0, crashes == 0 and no extra field is silently dropped (by_construction; never moves a claim)",
+      "weight": "by_construction"
+    },
+    "E36": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "check passes when violations == 0 over all distinct (role, script) cases (by_construction; never moves a claim)",
+      "weight": "by_construction"
+    },
+    "E39": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "percentile_bootstrap_ci",
+        "cluster_bootstrap_ci",
+        "wilcoxon_signed_rank_exact",
+        "sign_test",
+        "permutation_test"
+      ],
+      "moves": [],
+      "support_rule": "descriptive: robustness label per primary (robust if same-sign share >= 0.9, fragile if < 0.5); never moves a claim",
+      "weight": "census"
+    },
+    "E41": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "rule_of_three"
+      ],
+      "moves": [],
+      "support_rule": "check passes when violations == 0 on every declared invariant or equivariant pair and the negative control is flagged",
+      "weight": "check"
+    },
+    "E42": {
+      "fallback": "cluster_mean_t",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "cluster_bootstrap_ci"
+      ],
+      "moves": [],
+      "support_rule": "check passes when the brief-cluster 95% CI lower bound of explicit-field agreement >= 0.90 and every field agreement >= 0.90",
+      "weight": "check"
+    },
+    "E43": {
+      "fallback": "sign_test",
+      "family": "C13-R1",
+      "keys": [
+        "E43.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "percentile_bootstrap_ci",
+        "spearman",
+        "mann_whitney_auc",
+        "permutation_test",
+        "cluster_bootstrap_ci",
+        "bh_fdr"
+      ],
+      "moves": [
+        "C13-R1"
+      ],
+      "support_rule": "holm_p < 0.05 (family C13-R1, computed in R6-090) and hodges_lehmann_shift > 0 on the 12 holdout songs",
+      "weight": "contrast"
+    },
+    "E44": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "spearman",
+        "cluster_bootstrap_ci"
+      ],
+      "moves": [],
+      "support_rule": "descriptive: effective number with its song-cluster interval; void if the duplicated-metric control does not cluster; never moves a claim",
+      "weight": "census"
+    },
+    "E46": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "descriptive: slopes and timings reported for the stated host and build; void if a stage is missing; never moves a claim",
+      "weight": "census"
+    },
+    "E47": {
+      "fallback": "sign_test",
+      "family": "C04-R3",
+      "keys": [
+        "E47.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "percentile_bootstrap_ci",
+        "wilson_ci",
+        "exact_binomial",
+        "bh_fdr"
+      ],
+      "moves": [
+        "C04-R3"
+      ],
+      "support_rule": "holm_p < 0.05 (family C04-R3, computed in R6-090) and hodges_lehmann_shift > 0 over the 24 song differences",
+      "weight": "contrast"
+    },
+    "E48": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "check passes when checker recall >= 0.9 and false-flag rate <= 0.02 on the frozen R6-211 set (instrument validation; never moves a claim)",
+      "weight": "check"
+    },
+    "E49": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "crashes == 0 and timeouts == 0 and rejected_grammar_sentences == 0 and non_idempotent_formats == 0",
+      "weight": "check"
+    },
+    "E50": {
+      "fallback": "sign_test",
+      "family": "C05-R3",
+      "keys": [
+        "E50.primary"
+      ],
+      "methods": [
+        "cluster_mean_t",
+        "cluster_bootstrap_ci",
+        "exact_mcnemar",
+        "holm"
+      ],
+      "moves": [
+        "C05-R3"
+      ],
+      "support_rule": "holm_p < 0.05 and mean_code_difference(C - B) > 0",
+      "weight": "contrast"
+    },
+    "E51": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "wilson_ci",
+        "cluster_bootstrap_ci",
+        "cohen_kappa"
+      ],
+      "moves": [],
+      "support_rule": "precision_lower >= 0.90 and recall_lower >= 0.90 per rule",
+      "weight": "check"
+    },
+    "E52": {
+      "fallback": "wilson_ci",
+      "family": "C01-R4",
+      "keys": [
+        "E52.primary"
+      ],
+      "methods": [
+        "exact_binomial",
+        "wilson_ci",
+        "exact_mcnemar",
+        "cluster_bootstrap_ci",
+        "cohen_kappa",
+        "holm"
+      ],
+      "moves": [
+        "C01-R4"
+      ],
+      "support_rule": "holm_p < 0.05 and notes_only_clear_accuracy > 0.90",
+      "weight": "contrast"
+    },
+    "E56": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "hodges_lehmann",
+        "percentile_bootstrap_ci"
+      ],
+      "moves": [],
+      "support_rule": "none",
+      "weight": "reanalysis"
+    },
+    "E57": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "wilson_ci"
+      ],
+      "moves": [],
+      "support_rule": "none",
+      "weight": "reanalysis"
+    },
+    "E58": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "none",
+      "weight": "reanalysis"
+    },
+    "E59": {
+      "fallback": "mann_whitney_auc",
+      "family": "C13-R1",
+      "keys": [
+        "E59.primary"
+      ],
+      "methods": [
+        "permutation_test",
+        "mann_whitney_auc",
+        "percentile_bootstrap_ci",
+        "cluster_bootstrap_ci",
+        "holm"
+      ],
+      "moves": [
+        "C13-R1"
+      ],
+      "support_rule": "holm_p < 0.05 and composite_auc > 0.75 against every trivial generator",
+      "weight": "contrast"
+    },
+    "E60": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "none",
+      "weight": "by_construction"
+    },
+    "E63": {
+      "fallback": "percentile_bootstrap_ci",
+      "family": "C01-R3",
+      "keys": [
+        "E63.primary"
+      ],
+      "methods": [
+        "tost",
+        "percentile_bootstrap_ci",
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "wilson_ci",
+        "holm"
+      ],
+      "moves": [
+        "C01-R3"
+      ],
+      "support_rule": "holm_p < 0.05 and lower_95(heldout_rate - tuning_rate) > -0.15",
+      "weight": "contrast"
+    },
+    "E64": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [
+        "spearman"
+      ],
+      "moves": [],
+      "support_rule": "metrics_moved_under_null == 0",
+      "weight": "check"
+    },
+    "E65": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "silent_fallbacks == 0",
+      "weight": "check"
+    }
+  },
+  "families": {
+    "C01-R3": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E63.primary"
+      ]
+    },
+    "C01-R4": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E52.primary"
+      ]
+    },
+    "C02-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E02.primary"
+      ]
+    },
+    "C04-R3": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E47.primary"
+      ]
+    },
+    "C05-R2": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E05.primary"
+      ]
+    },
+    "C05-R3": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E50.primary"
+      ]
+    },
+    "C06-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E29.primary"
+      ]
+    },
+    "C07-R3": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E06.primary"
+      ]
+    },
+    "C09-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E08.primary"
+      ]
+    },
+    "C13-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E43.primary",
+        "E59.primary"
+      ]
+    },
+    "C13-R3": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E10.primary"
+      ]
+    },
+    "C15-R2": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E04.primary"
+      ]
+    },
+    "C16-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E03.primary"
+      ]
+    },
+    "C17-R3": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E17.primary"
+      ]
+    },
+    "C18-R2": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E31.primary"
+      ]
+    },
+    "C18-R4": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E32.primary"
+      ]
+    },
+    "E02:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E02.secondary.",
+      "q": 0.05
+    },
+    "E03:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E03.secondary.",
+      "q": 0.05
+    },
+    "E04:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E04.secondary.",
+      "q": 0.05
+    },
+    "E05:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E05.secondary.",
+      "q": 0.05
+    },
+    "E06:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E06.secondary.",
+      "q": 0.05
+    },
+    "E08:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E08.secondary.",
+      "q": 0.05
+    },
+    "E10:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E10.secondary.",
+      "q": 0.05
+    },
+    "E17:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E17.secondary.",
+      "q": 0.05
+    },
+    "E29:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E29.secondary.",
+      "q": 0.05
+    },
+    "E31:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E31.secondary.",
+      "q": 0.05
+    },
+    "E32:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E32.secondary.",
+      "q": 0.05
+    },
+    "E43:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E43.secondary.",
+      "q": 0.05
+    },
+    "E47:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E47.secondary.",
+      "q": 0.05
+    },
+    "E50:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E50.secondary.",
+      "q": 0.05
+    },
+    "E52:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E52.secondary.",
+      "q": 0.05
+    },
+    "E59:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E59.secondary.",
+      "q": 0.05
+    },
+    "E63:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E63.secondary.",
+      "q": 0.05
+    }
+  },
+  "schema": "midigenesis.r6.multiplicity_registry.v1",
+  "source": "docs/lab/round6/experiments-r6.md"
+}
