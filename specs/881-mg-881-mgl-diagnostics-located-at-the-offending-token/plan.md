@@ -95,6 +95,7 @@ seeded span is the use site in a track; relocating it would change which stateme
 
 ## Golden change note
 
+- Unit expectation changed (FR-007 change note): tests/unit/test_mgl_semantic.cpp `locationsAndPaths` now expects the unknown-theme diagnostic at the THEME name token (line 4, column 9) instead of the TRACK statement line 3; path and code unchanged.
 - No golden changed: the 95 MGL suites (`core.r6_mgl_*`, `mgl.*`, `cli.mgl_*`, `governance.r6_mgl_*`) pass with no golden edit.
 
 ## Known issues
