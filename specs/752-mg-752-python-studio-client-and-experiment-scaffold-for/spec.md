@@ -106,7 +106,8 @@ list agent-free and script-free on a fresh scratch copy (R6-185, MG-740) and re-
 
 1. **Given** every lint-clean non-hazard script, **When** it is replayed, **Then** per-call identity is 100% (exit code,
    stdout sha256, output file sha256, revision content hash), re-execution gives identical result files and 0
-   unrecorded calls.
+   unrecorded calls (an unrecorded call is a studio program start during re-execution with no matching transcript
+   record, counted from the wrapper's child log).
 2. **Given** each planted hazard script (including post-processing after the last recorded call), **When** it is linted
    and replayed, **Then** it is flagged by the lint or reported as a mismatch.
 
@@ -163,6 +164,8 @@ direct `midigenesis_ws studio` call.
 - **FR-010**: A scripted non-LLM session driver in `tests/r6/operator/driver/` MUST perform scaffold, freeze, plan and
   run for the tests; a project skill `.claude/skills/r6-new-experiment/SKILL.md` MUST walk a session through the same.
 - **FR-011**: `cli.r6_operator_authored_replay` and `cli.r6_studio_client_cli_parity` MUST implement User Stories 3 and 4.
+- **FR-013**: The client MUST never retry or resend a failed or uncertain call; a failure is raised to the script and
+  recorded once (no automatic resend, CLAUDE.md offline rules).
 - **FR-012**: Offline only: no provider call, no network, 0 USD; no product code change (research experiments never
   touch product code).
 
