@@ -11,6 +11,15 @@ no claim reason). Spec Kit prompts: docs/lab/round6/prompts.md#r6-259. Predecess
 Closes RP-178 F7-01, F7-02 and lead L7-04 (docs/lab/eng-support/bug-audit/area-7-coverage.md) and adds tests for
 untested failure flows of that audit. Kind: build (tests, fixtures and one repository check; no product change).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Does this fix the product defects? → A: No: the other RP-178 features of this block and the RP-178 chores fix
+  them; this feature adds the tests that hold them and fixes the suite itself (FR-006, Assumptions).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Error paths check the documented exit code (Priority: P1)
