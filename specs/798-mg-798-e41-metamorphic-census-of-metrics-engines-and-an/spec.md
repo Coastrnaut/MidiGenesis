@@ -89,7 +89,7 @@ pairs.json, counterexamples/). This task stays open here.
 - **FR-001**: The analysis MUST call the product only through `midigenesis_ws studio validity metamorphic` (runner
   `ctx.studio`, release configuration), after checking the catalog lists it: the metric census with every metric and
   every relation at 1,000 generated cases and seed 20261203 (`--cases 1000 --seed 20261203 --out <run>/counterexamples`),
-  and the negative control `--component canary` at the same seed.
+  and the negative control `--component canary` at the same seed. Fixed case counts, no early stop (the entry's stopping rule); a time-budget stop is reported as incomplete.
 - **FR-002**: Primary: among metric-relation pairs of kind `invariant` or `equivariant`, a pair holds when it has no
   violation and at least one passed case; count and share of holding pairs over declared pairs; the detectable rate
   per holding pair is the rule-of-three bound 3 / passed cases (validated `rule_of_three`), stated as the maximum over
