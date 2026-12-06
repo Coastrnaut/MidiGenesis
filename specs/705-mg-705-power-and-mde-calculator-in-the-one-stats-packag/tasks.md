@@ -34,8 +34,8 @@
 ## Phase 6: Polish
 
 - [X] T008 [P] Document the power section and the freeze gate in scripts/experiments/README.md
-- [ ] T009 Run governance.r6_stats_power, governance.r6_stats_parity, the r6_runner tests and the `^governance\.` / `^docs\.` groups; count check `ctest -N -R r6_stats_power` gives Total Tests: 1
-- [ ] T010 Write the evidence to .autonomy/evidence/MG-705/ (selftest JSON, ctest log, count)
+- [X] T009 Run governance.r6_stats_power, governance.r6_stats_parity, the r6_runner tests and the `^governance\.` / `^docs\.` groups; count check `ctest -N -R r6_stats_power` gives Total Tests: 1
+- [X] T010 Write the evidence to .autonomy/evidence/MG-705/ (selftest JSON, ctest log, count)
 
 ## Dependencies
 
