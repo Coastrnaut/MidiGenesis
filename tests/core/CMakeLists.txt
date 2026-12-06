@@ -363,6 +363,19 @@ else()
 endif()
 set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_archive_check: OK" TIMEOUT 600)
+# MG-727 (R6-171): MGL version corpus and migration registry (Qt-free program, mg_core only; every preset). The frozen
+# corpus, its recorded outcomes and the grammar revision records live in tests/r6/mgl/versions (contract
+# docs/mgl/grammar/versioning.md); `r6_mgl_versions record <dir>` rewrites the recorded outcomes (never run by a test).
+set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions")
+mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
+target_link_libraries(r6_mgl_versions PRIVATE mg_core)
+mg_apply_flags(r6_mgl_versions)
+add_test(NAME core.r6_mgl_version_corpus COMMAND mg_core_tests r6_mgl_versions corpus "${_mg_r6_mgl_versions}")
+set_tests_properties(core.r6_mgl_version_corpus PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_version_corpus: OK" TIMEOUT 600)
+add_test(NAME core.r6_mgl_migration_registry COMMAND mg_core_tests r6_mgl_versions registry "${_mg_r6_mgl_versions}"
+         "${PROJECT_SOURCE_DIR}/docs/mgl/grammar/versioning.md")
+set_tests_properties(core.r6_mgl_migration_registry PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_migration_registry: OK"
+                     TIMEOUT 600)
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
 # examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)
