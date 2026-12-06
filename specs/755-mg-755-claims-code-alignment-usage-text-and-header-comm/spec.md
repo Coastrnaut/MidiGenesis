@@ -62,9 +62,9 @@ A reader of the public analysis header learns how many named metrics the catalog
 - **FR-001**: The top-level `midigenesis_ws` usage MUST list every album verb that the album usage lists, including `metrics`.
 - **FR-002**: The test `cli.r6_ws_album_usage_verbs` MUST compare the verb set of the top-level album line with the verb set of the album usage, fail on any difference or on an empty set, and print both sets.
 - **FR-003**: The same test MUST run `midigenesis_ws album <verb> --help` for every verb of the album usage and require exit 0 for each.
-- **FR-004**: The comment on the named metric catalogue declaration in the public analysis header MUST state its exact size as one number and name the metric registry as the home of the other metrics.
+- **FR-004**: The comment on the named metric catalogue declaration in the public analysis header MUST state its exact size as one number (the only integer in the comment) and contain the words `metric registry` naming the home of the other metrics.
 - **FR-005**: The test `core.r6_metric_catalog_comment` MUST read the header text, extract the stated number, compare it with the catalogue size, require the registry name, and fail naming the mismatch; the test checks its own comparison on doctored copies (wrong count, missing number, missing registry name).
-- **FR-006**: No behaviour changes: no command, option, exit code or metric changes; only the usage text, one comment and two tests. The core stays Qt-free; offline only, zero outbound connections.
+- **FR-006**: No behaviour changes: no command, option, exit code or metric changes; only the usage text, one comment and two tests. The core stays Qt-free; offline only, zero outbound connections; test output holds usage text, verb names and numbers only (no credentials, no absolute user paths).
 
 ### Key Entities
 

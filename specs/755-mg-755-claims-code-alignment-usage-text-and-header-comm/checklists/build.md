@@ -9,37 +9,37 @@ Audience: the autonomous feature agent and the lead at merge. Depth: merge gate.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does each of the two mismatches (usage verb list, catalogue comment) have Given/When/Then scenarios including a negative case? [Completeness, Spec §US1, §US2]
-- [ ] CHK002 - Is the reference list of implemented album verbs defined (which text or behaviour counts as "implemented")? [Completeness, Spec §FR-001, §FR-003]
-- [ ] CHK003 - Is the required content of the corrected comment (exact count, registry named) fully specified? [Completeness, Spec §FR-004]
+- [x] CHK001 - Does each of the two mismatches (usage verb list, catalogue comment) have Given/When/Then scenarios including a negative case? [Completeness, Spec §US1, §US2]
+- [x] CHK002 - Is the reference list of implemented album verbs defined (which text or behaviour counts as "implemented")? [Completeness, Spec §FR-001, §FR-003]
+- [x] CHK003 - Is the required content of the corrected comment (exact count, registry named) fully specified? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "every album verb the command implements" made measurable (set equality, non-empty, per-verb acceptance)? [Clarity, Spec §FR-002, §SC-001]
-- [ ] CHK005 - Is "names the metric registry" stated as a concrete, checkable text requirement? [Clarity, Spec §FR-004]
-- [ ] CHK006 - Are the terms "top-level usage", "album usage", "named metric catalogue" and "metric registry" defined? [Clarity, Spec §Key Entities]
+- [x] CHK004 - Is "every album verb the command implements" made measurable (set equality, non-empty, per-verb acceptance)? [Clarity, Spec §FR-002, §SC-001]
+- [x] CHK005 - Is "names the metric registry" stated as a concrete, checkable text requirement? [Clarity, Spec §FR-004]
+- [x] CHK006 - Are the terms "top-level usage", "album usage", "named metric catalogue" and "metric registry" defined? [Clarity, Spec §Key Entities]
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Do the Clarifications (no behaviour change; count read from the comment) agree with FR-005/FR-006 and the plan Assumptions? [Consistency]
-- [ ] CHK008 - Is the success criterion on the count consistent with the rule that the test reads the number from the comment rather than hard-coding it? [Consistency, Spec §SC-002, §Edge Cases]
+- [x] CHK007 - Do the Clarifications (no behaviour change; count read from the comment) agree with FR-005/FR-006 and the plan Assumptions? [Consistency]
+- [x] CHK008 - Is the success criterion on the count consistent with the rule that the test reads the number from the comment rather than hard-coding it? [Consistency, Spec §SC-002, §Edge Cases]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK009 - Does the spec state that no exit code, command or option changes (R6-061 table untouched) and which exit code each verb's `--help` must give? [Error semantics, Spec §FR-003, §FR-006]
+- [x] CHK009 - Does the spec state that no exit code, command or option changes (R6-061 table untouched) and which exit code each verb's `--help` must give? [Error semantics, Spec §FR-003, §FR-006]
 
 ## Traceability
 
-- [ ] CHK010 - Does every acceptance scenario map to one of the two named tests (`cli.r6_ws_album_usage_verbs`, `core.r6_metric_catalog_comment`)? [Traceability]
-- [ ] CHK011 - Is the evidence file location and content (command, exit code, log sha256, revision) named? [Traceability, Spec §Assumptions]
+- [x] CHK010 - Does every acceptance scenario map to one of the two named tests (`cli.r6_ws_album_usage_verbs`, `core.r6_metric_catalog_comment`)? [Traceability]
+- [x] CHK011 - Is the evidence file location and content (command, exit code, log sha256, revision) named? [Traceability, Spec §Assumptions]
 
 ## Constraints
 
-- [ ] CHK012 - Are the Qt-free core, offline default and absence of credentials or personal paths in test output stated? [Constraints, Spec §FR-006]
+- [x] CHK012 - Are the Qt-free core, offline default and absence of credentials or personal paths in test output stated? [Constraints, Spec §FR-006]
 
 ## Edge Case Coverage
 
-- [ ] CHK013 - Are format changes of the usage text and growth of the catalogue addressed so the tests fail loudly rather than pass silently? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 - Are format changes of the usage text and growth of the catalogue addressed so the tests fail loudly rather than pass silently? [Edge Case, Spec §Edge Cases]
 
 ## Notes
 
