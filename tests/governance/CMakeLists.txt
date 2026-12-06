@@ -311,6 +311,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/replay/replay.cmake")
 # MG-752 (R6-196) Python studio client and experiment scaffold: catalog, schema, smoke, parity, scaffold, freeze,
 # lint and authored replay (cli-labelled ones registered in the same feature file).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/client/client.cmake")
+# MG-810 (R6-187) operator skills: frontmatter and runbook hashes, command lines, offline-entry coverage.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/skills/skills.cmake")
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.

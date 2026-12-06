@@ -212,7 +212,7 @@ def file_sha(path: Path):
 
 
 def skill_hashes():
-    """sha256 of the operator skill files in use (.claude/skills/r6-*/SKILL.md; none exist yet)."""
+    """sha256 of the operator skill files in use (.claude/skills/r6-*/SKILL.md; MG-752, MG-810)."""
     return [{"path": p.relative_to(REPO).as_posix(), "sha256": file_sha(p)}
             for p in sorted((REPO / ".claude" / "skills").glob("r6-*/SKILL.md"))]
 

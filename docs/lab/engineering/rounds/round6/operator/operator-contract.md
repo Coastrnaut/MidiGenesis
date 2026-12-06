@@ -93,8 +93,8 @@ record.
 | studio command | provider select | exists | R6-062 catalog |
 | studio command | replay | exists | R6-062 catalog |
 | skill | r6-new-experiment | exists | .claude/skills/ (MG-752) |
-| skill | r6-plan-experiment | planned: MG-810 | .claude/skills/ |
-| skill | r6-run-experiment | planned: MG-810 | .claude/skills/ |
-| skill | r6-replay-verify | planned: MG-810 | .claude/skills/ |
+| skill | r6-plan-experiment | exists | .claude/skills/ (MG-810) |
+| skill | r6-run-experiment | exists | .claude/skills/ (MG-810) |
+| skill | r6-replay-verify | exists | .claude/skills/ (MG-810) |
 | file | scripts/experiments/studio.py | exists | repository |
 | file | scripts/experiments/run_experiment.py | exists | repository |
