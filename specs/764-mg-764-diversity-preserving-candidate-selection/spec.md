@@ -23,6 +23,16 @@ Basis: maximal marginal relevance (Carbonell and Goldstein 1998, doi:10.1145/290
 doi:10.1162/EVCO_a_00025). Musical similarity is the project's one transposition-invariant fingerprint library
 (MG-687 all-voices fingerprints, Jaccard similarity); this feature adds no fingerprint of its own.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What archive size, MMR lambda and similarity threshold are used? → A: 4 candidates, MMR lambda 0.7, Jaccard threshold 0.6; frozen before E29.
+- Q: How are unknown values treated? → A: R6-010 unknown policy (incomparable by default); never imputed as 0.
+- Q: How does this relate to the GUI variant ranking (MG-506)? → A: Reuses its MMR idea on the loop's pools; the GUI ranking is unchanged.
+- Q: Which feasible-first ordering is used? → A: Calls the R6-010 ranker interface (lexicographic feasibility, then Chebyshev) rather than its own ordering; only the diversity admission step is new.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep distinct alternatives without losing the best (Priority: P1)
@@ -92,9 +102,10 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
 
 ### Functional Requirements
 
-- **FR-001**: Archive selection MUST order candidates feasibility-first using the project's existing ranking rule
-  (more satisfied hard checks, then fewer guard violations, then a lower Chebyshev worst-shortfall score, MG-761
-  `loopObjective`), then by revision text for ties. It adds no ordering of its own.
+- **FR-001**: Archive selection MUST order candidates feasibility-first through the R6-010 ranker interface: lexicographic
+  feasibility (more satisfied hard checks, then fewer guard violations), then the R6-010 Chebyshev worst-shortfall
+  score (as the loop's MG-761 objective computes it), then revision text for ties. It adds no ordering of its own; only
+  the diversity admission step is new.
 - **FR-002**: The best candidate in that order (after the guard) MUST always be kept, first.
 - **FR-003**: Further candidates MUST be admitted greedily by maximal marginal relevance, score = lambda x relevance -
   (1 - lambda) x (highest similarity to a kept song), relevance being the candidate's satisfied share of hard checks
@@ -103,7 +114,8 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
 - **FR-004**: A candidate MUST NOT be admitted when its similarity to any kept song is unknown or at least the threshold
   (default 0.6). Similarity is the Jaccard similarity of the all-voices transposition-invariant fingerprints (MG-687).
 - **FR-005**: The archive MUST hold at most the archive size (default 4) songs; defaults are archive size 4, lambda 0.7,
-  threshold 0.6, frozen before E29.
+  threshold 0.6, frozen before E29. Unknown similarity or recurrence values follow the R6-010 unknown policy (incomparable, never
+  imputed as 0).
 - **FR-006**: The recurrence guard MUST reject a candidate flagged by the loop's recurrence check, or, when a ceiling is
   set, whose exact recurrence (MG-671) is above the ceiling or unknown; rejected candidates are listed with the code
   `orch.auto.select.recurrence` and never kept or selected.
@@ -113,7 +125,7 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
   `not_better`, or `guard` when every pool candidate was rejected), and report the remaining archive songs as fallbacks.
 - **FR-009**: Results MUST be deterministic: the same pool in any order gives the same archive.
 - **FR-010**: The feature MUST work offline: no provider call, no network, 0 USD; it is part of the Qt-free core.
-- **FR-011**: The GUI variant ranking (MG-506) and the default greedy selection of the loop MUST stay unchanged.
+- **FR-011**: The admission step reuses the MMR idea of the GUI variant ranking (MG-506); that ranking and the default greedy selection of the loop MUST stay unchanged.
 
 ### Key Entities
 
