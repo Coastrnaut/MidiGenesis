@@ -64,14 +64,16 @@ with the recorded file.
 1. **Given** a song and a transposition by k, **When** the key estimate runs (notes-only and shipped modes), **Then**
    the declared expectation is the tonic moved by k with the same scale name (an undefined or tied estimate stays
    undefined or tied); under a time shift the estimate is unchanged.
-2. **Given** a song, **When** the chord labeller labels every bar in the notes-only key of the song, **Then** under
+2. **Given** a song, **When** the chord labeller labels every bar from bar 0 to the bar of the last onset in the
+   notes-only key of the song, **Then** under
    transposition by k each label keeps its status and roman numeral and its root moves by k (labelled in the key moved
    by k); under a time shift by n bars the label of bar b equals the label of bar b + n.
 3. **Given** a song, **When** the section segmentation runs, **Then** under transposition the segments are unchanged
    and under a time shift by n bars every segment start moves by n bars with the same label and length.
-4. **Given** a song and a motif (the first 6 notes of the top voice), **When** the motif finder runs, **Then** under
-   transposition by k (motif moved by k) the occurrences keep their onsets and types, and under a time shift (motif
-   moved by the same ticks) every onset moves by the shift.
+4. **Given** a song and a motif (the first 6 notes, highest note per onset in onset order, of the first non-drum track
+   with at least 6 notes), **When** the motif finder runs, **Then** under transposition by k (the motif taken by the
+   same rule from the transformed song, so moved by k) the occurrences keep their onsets and types, and under a time
+   shift (motif taken the same way, so shifted) every onset moves by the shift.
 5. **Given** a relation case the transform cannot apply (out of MIDI range, before the start), **When** the suite
    runs, **Then** the case is counted as inapplicable with its reason, never as a pass or a failure.
 
@@ -96,8 +98,9 @@ the recorded file.
    channel of the original's import.
 2. **Given** a song and a track permutation, **When** both are exported and imported, **Then** the imported tracks of the
    copy are the original's imported tracks in permuted order.
-3. **Given** an MGL song and its full enharmonic respelling, **When** both compile, **Then** the SMF bytes are equal
-   for engine-free songs; for songs with engines the verdict records the result per song.
+3. **Given** an MGL song and its full enharmonic respelling, **When** both compile, **Then** the SMF bytes are equal;
+   every song counts (engine songs included, their engine-free status listed with the per-song result), so a song
+   whose engine reads spellings makes the verdict `fails` with that song as counterexample.
 4. **Given** an MGL song with at least two sections and a section rotation, **When** both compile, **Then** the
    compiled section labels follow the declared order and the note count is unchanged.
 
@@ -175,7 +178,7 @@ the recorded file.
 ## Assumptions
 
 - The R6-136 relation library (MG-707), the key-estimate module (MG-736), the span labeller (MG-753), the section
-  segmentation (MG-623) and the development detector (motif finder) are on main and unchanged by this feature.
+  segmentation (MG-623) and the development detector (MG-680, the motif finder) are on main and unchanged by this feature.
 - The MG-711 property harness covers metrics; this feature covers engines, analyzers and export, and reuses the MG-707
   transforms rather than adding new ones.
 - Verdicts describe today's components; fixing an engine that fails is a separate change that regenerates the record.
