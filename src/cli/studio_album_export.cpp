@@ -61,7 +61,10 @@ Result<ws::Snapshot> addressed(Invocation& inv) {
     const Json& rev = inv.params["revision"];
     if (rev.isString() && inv.params["branch"].isString())
         return Result<ws::Snapshot>::fail("studio.usage.snapshot", "give either --branch or --revision, not both");
-    return rev.isString() ? inv.service.snapshotAt(rev.asString()) : inv.service.snapshot(inv.branch());
+    auto snap = rev.isString() ? inv.service.snapshotAt(rev.asString()) : inv.service.snapshot(inv.branch());
+    if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)  // a malformed id is a usage error, not I/O
+        return Result<ws::Snapshot>::fail("studio.usage.revision", "--revision is not a revision id: " + snap.error().message);
+    return snap;
 }
 
 Json revisionJson(const ws::Snapshot& s) {
@@ -173,22 +176,22 @@ Result<Json> cmdExport(Invocation& inv) {
         }
         if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");
         const std::string name = std::string(kSongStem) + ext;
-        if (auto s = checkTargets(inv, *dir, {name, manifestName}); !s.ok()) return Result<Json>(s.error());
-        auto w = inv.writeOutput(pathToUtf8(*dir / pathFromUtf8(name)), bytes, format);
+        if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(name)), bytes, format);
         if (!w.ok()) return w;
         files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString()));
     } else if (format == "package") {
         const std::string folder = kSongStem;
-        if (auto s = checkTargets(inv, *dir, {folder, manifestName}); !s.ok()) return Result<Json>(s.error());
+        if (auto s = checkTargets(inv, dir.value(), {folder, manifestName}); !s.ok()) return Result<Json>(s.error());
         if (inv.dryRun) {
             files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
         } else {
             // The studio's production bundle with its default options (MainWindow::exportBundleTo). A workspace revision
             // stores no compose request, so none is recorded (research R2).
-            auto b = exporter::exportBundle(score, nullptr, pathToUtf8(*dir), folder, exporter::BundleOptions{});
+            auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, exporter::BundleOptions{});
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
             for (const auto& rel : b->files) {
-                auto bytes = readText(pathToUtf8(*dir / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
+                auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return Result<Json>::fail("studio.io.output", "cannot read back the written bundle file " + rel);
                 files.push_back(fileEntry(folder + "/" + rel, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
             }
@@ -198,8 +201,8 @@ Result<Json> cmdExport(Invocation& inv) {
             return Result<Json>::fail("studio.host.no_persistent_store",
                                       "a portable archive is made from a persistent song workspace: use midigenesis_ws with --project DIR");
         const std::string name = std::string(kSongStem) + ws::kArchiveExtension;
-        if (auto s = checkTargets(inv, *dir, {name, manifestName}); !s.ok()) return Result<Json>(s.error());
-        const fs::path target = *dir / pathFromUtf8(name);
+        if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
+        const fs::path target = dir.value() / pathFromUtf8(name);
         if (inv.dryRun) {
             files.push_back(fileEntry(name, std::nullopt, std::nullopt));
         } else {
@@ -221,7 +224,7 @@ Result<Json> cmdExport(Invocation& inv) {
     manifest["revision"] = revisionJson(snap.value());
     manifest["files"] = sortedFiles(files);
     manifest["reproducible"] = format != "archive";
-    auto m = writeManifest(inv, *dir, manifestName, manifest);
+    auto m = writeManifest(inv, dir.value(), manifestName, manifest);
     if (!m.ok()) return m;
 
     Json j = Json::object();
@@ -618,10 +621,10 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     const std::string manifestName = "album.export.manifest.json";
     std::vector<std::string> names{manifestName};
     for (const auto& f : bundle.value()) names.push_back(f.name);
-    if (auto s = checkTargets(inv, *dir, names); !s.ok()) return Result<Json>(s.error());
+    if (auto s = checkTargets(inv, dir.value(), names); !s.ok()) return Result<Json>(s.error());
     std::vector<Json> files;
     for (const auto& f : bundle.value()) {
-        auto w = inv.writeOutput(pathToUtf8(*dir / pathFromUtf8(f.name)), f.bytes, "album");
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(f.name)), f.bytes, "album");
         if (!w.ok()) return w;
         files.push_back(fileEntry(f.name, static_cast<std::uint64_t>(f.bytes.size()), f.sha256));
     }
@@ -640,7 +643,7 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     manifest["album"] = albumJ;
     manifest["files"] = sortedFiles(files);
     manifest["reproducible"] = true;
-    auto m = writeManifest(inv, *dir, manifestName, manifest);
+    auto m = writeManifest(inv, dir.value(), manifestName, manifest);
     if (!m.ok()) return m;
     Json j = Json::object();
     j["outcome"] = "exported";

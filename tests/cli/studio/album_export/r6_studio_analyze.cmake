@@ -23,7 +23,7 @@ file(WRITE "${_transcript}" "MG-691 cli.r6_studio_analyze transcript (paths show
 function(run exe out_var rc_var)
     execute_process(COMMAND "${exe}" ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
     string(REPLACE "\r\n" "\n" _out "${_out}")
-    set(_shown "${ARGN}")
+    list(JOIN ARGN " " _shown)
     string(REPLACE "${WORK}/" "" _shown "${_shown}")
     string(REPLACE "${FIXTURES}/" "fixtures/" _shown "${_shown}")
     get_filename_component(_name "${exe}" NAME_WE)
@@ -45,6 +45,8 @@ endmacro()
 
 set(_song "${FIXTURES}/r6/main/songs/main-01.mgl")
 set(_song2 "${FIXTURES}/r6/main/songs/main-02.mgl")
+# Album tracks differ from the project's main head (a track equal to the head it forks from is refused as ws.service.noop).
+set(_song3 "${FIXTURES}/r6/main/songs/main-03.mgl")
 set(_proj "${WORK}/project")
 
 run("${WS}" o rc import "${_song}" --into "${_proj}" --json)
@@ -206,11 +208,11 @@ if(NOT rc EQUAL 7)
 endif()
 
 # ---- album ----
-run("${WS}" o rc studio album create --project "${_proj}" --title Demo --keys "C_major,D_major" --json)
+run("${WS}" o rc studio album create --project "${_proj}" --title Demo --keys "D_major,G_major" --json)
 if(NOT rc EQUAL 0)
     fail("album create exit ${rc}")
 endif()
-foreach(_pair "one|${_song}" "two|${_song2}")
+foreach(_pair "two|${_song2}" "three|${_song3}")
     string(REPLACE "|" ";" _p "${_pair}")
     list(GET _p 0 _id)
     list(GET _p 1 _file)

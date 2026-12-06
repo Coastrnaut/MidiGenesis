@@ -207,7 +207,11 @@ int modeExport(const std::string& song, const fs::path& work) {
         EXPECT(inside.code == 7 && errCode(inside) == "studio.output.inside_project", "output inside the project refused (7)");
         auto badFormat = runStudio(cmd({"export", "--format", "wav", "--out", out3.generic_string()}, proj.dir), host);
         EXPECT(badFormat.code == 2, "unknown format is a usage error");
-        auto badRev = runStudio(cmd({"export", "--format", "mid", "--revision", "rev_doesnotexist", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
+        std::string missing = firstId;
+        missing.back() = missing.back() == '0' ? '1' : '0';  // well-formed id of no revision
+        auto malformed = runStudio(cmd({"export", "--format", "mid", "--revision", "rev_bad", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
+        EXPECT(malformed.code == 2, "a malformed revision id is a usage error (2), got " + std::to_string(malformed.code) + " " + errCode(malformed));
+        auto badRev = runStudio(cmd({"export", "--format", "mid", "--revision", missing, "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
         EXPECT(badRev.code == 2 && !badRev.env["ok"].asBool(), "unknown revision is a usage error (2), got " + std::to_string(badRev.code) + " " + errCode(badRev));
         auto both = runStudio(cmd({"export", "--format", "mid", "--revision", firstId, "--branch", "main", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
         EXPECT(both.code == 2, "--revision with --branch is a usage error");
