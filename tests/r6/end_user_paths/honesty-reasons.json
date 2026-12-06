@@ -46,6 +46,7 @@
     {
       "id": "cmake-scripts",
       "programs": [
+        "authored_replay.cmake",
         "autogen_guard_test.cmake",
         "av_package_test.cmake",
         "baseline_negative.cmake",
@@ -54,8 +55,15 @@
         "catalog_reachability.cmake",
         "check_operator_guide.cmake",
         "ci_evidence.cmake",
+        "client_catalog.cmake",
+        "client_parity.cmake",
+        "client_schema.cmake",
+        "client_smoke.cmake",
         "compiler_cache_test.cmake",
         "exit_codes.cmake",
+        "experiment_freeze.cmake",
+        "experiment_lint.cmake",
+        "experiment_scaffold.cmake",
         "export_cli.cmake",
         "frame_budget_smoke.cmake",
         "frozen_check.cmake",
