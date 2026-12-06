@@ -139,6 +139,8 @@
         "stress_fixture_write.cmake",
         "studio_action_audit.cmake",
         "studio_baseline_smoke.cmake",
+        "studio_engine_mode.cmake",
+        "studio_seams_block.cmake",
         "task_success_smoke.cmake",
         "theory_check_cli.cmake",
         "theory_export_cli.cmake",
