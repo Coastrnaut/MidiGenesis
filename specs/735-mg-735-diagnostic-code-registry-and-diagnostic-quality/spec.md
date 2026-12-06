@@ -91,7 +91,7 @@ A maintainer who adds or changes a diagnostic code is told at once when the comm
 - **FR-006**: The census MUST report, per code and per stage, seeded instances, reached instances and Q1..Q4 hits, scored counts and Wilson 95% intervals; errors in the primary block, warnings and notes in a separate block; and list the codes with an `unreachable` note and any registered code that no seed reaches (dead or unreached).
 - **FR-007**: The census MUST check that the registry's hint flag agrees with the observation (always: every reached instance has a hint; never: none has) and report disagreements as failures.
 - **FR-008**: The census report and the generated table MUST be deterministic for the same seed set.
-- **FR-009**: The feature MUST stay offline (zero outbound connections, 0 USD), add no new exit code and change no existing diagnostic code, message or hint; the registry code lives in the Qt-free core.
+- **FR-009**: The feature MUST stay offline (zero outbound connections, 0 USD), add no new exit code and change no existing diagnostic code, message or hint; the registry code lives in the Qt-free core; the generated files hold only registry metadata and hand-written seed inputs (no credentials, user paths or private data).
 
 ### Key Entities
 
