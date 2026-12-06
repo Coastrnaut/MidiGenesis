@@ -1,113 +1,55 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Multiplicity registry with claim-reason families
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-708-722-stats-validity` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: specs/709-mg-709-multiplicity-registry-with-claim-reason-families/spec.md (MG-709, R6-123)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The registry is built where the entries are read: `scripts/experiments/freeze.py` gains `registry(entries)`,
+`entry_family_problems(entry)` (the freeze-time refusals) and `result_p_problems(result, entry, registry)` (the
+result-time refusals). `freeze.py --write` writes `scripts/experiments/multiplicity_registry.json` and records
+`multiplicity_registry {path, sha256, deviations}` in frozen.json; `--check` regenerates and compares. The runner's
+`validate()` in run_experiment.py calls `freeze.result_p_problems` (no statistics import, no Holm call; the existing
+raw-p test keeps holding). `scripts/experiments/stats.py` gains the one `bh()` and `adjust_families(registry, raw_p)`
+(Holm per confirmatory family through the existing `holm()`, BH per exploratory family). One test file
+`tests/r6/stats/test_multiplicity.py` with three parts backs the three ctests. Planted runner fixtures gain the
+`Claim reasons it may move` field so they keep freezing under the new rules.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I`; CMake for ctest registration
+**Primary Dependencies**: freeze.py (entry reader), stats.py (holm), run_experiment.py (validate)
+**Storage**: generated `scripts/experiments/multiplicity_registry.json`; `scripts/experiments/frozen.json` record
+**Testing**: governance.r6_multiplicity_registry | _unregistered_refused | _claim_families (tests/governance/CMakeLists.txt)
+**Target Platform**: Windows x64, any Python 3.10+
+**Project Type**: experiment pipeline scripts
+**Performance Goals**: each test part under 60 s
+**Constraints**: offline; runner never imports stats; freeze.py uses stats only for the power gate; one Holm, one BH
+**Scale/Scope**: 42 entries, 17 contrast entries, 16 claim-reason families today
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | How |
+|-----------|--------|-----|
+| I Native Windows toolchain | PASS | experiments exception (Python); ctest registration |
+| II Offline deterministic | PASS | pure functions; sorted JSON |
+| III Modular | PASS | one Holm, one BH, one registry builder |
+| V Test-first | PASS | planted roots and reference examples first |
+| VI Honest quality | PASS | raw p only in entries; not-run members listed at p = 1 |
+| VII Provenance | PASS | registry generated and hashed; deviations recorded |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/freeze.py               (+ registry, entry_family_problems, result_p_problems, write/check)
+scripts/experiments/stats.py                (+ bh, adjust_families)
+scripts/experiments/run_experiment.py       (validate: + freeze.result_p_problems)
+scripts/experiments/multiplicity_registry.json  (generated)
+scripts/experiments/frozen.json             (+ multiplicity_registry record)
+tests/r6/stats/test_multiplicity.py         (new; --part registry|unregistered|claim_families)
+tests/r6/runner/fixtures/entries.md         (+ moves field)
+tests/governance/CMakeLists.txt             (3 tests)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
