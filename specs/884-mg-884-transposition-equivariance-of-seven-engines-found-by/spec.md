@@ -12,6 +12,20 @@ sa_beat_accents, vl_register_aware and xenakis_sieve. Each failure is fixed in t
 with a declared, reasoned exemption that names the engine, the relation, the reason and the bound of the allowed
 deviation, reviewed like code and listed in the suite's report.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: answers are documented lead defaults (reversible).
+
+- Q: Does an exempt engine's row change its verdict from `fails` to something else? -> A: No. The exact verdict stays
+  `fails` with its counterexample (honest record); the row gains an `exemption` object (reason, bound, bound verdict)
+  and the suite passes only when that bound holds (FR-005).
+- Q: Where does the exemption table live and who may extend it? -> A: In the engine suite's source, a fixed table of
+  seven entries reviewed with the code; adding an entry is a code change with its own MG id (FR-001, Edge Cases).
+- Q: What if no bound kind holds for an engine on the fixture cases? -> A: That engine is not exempted; the agent
+  parks it and reports the measured deviation to the lead (an engine fix needs its own decision) (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No unexplained transposition failure (Priority: P1)
