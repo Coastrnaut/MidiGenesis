@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E11 X7b selection comparison and missingness audit
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-696-819-headless-flows` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Run E11 through the R6-002 runner (`python -I scripts/experiments/run_experiment.py E11`): a new registered analysis
+scripts/experiments/e11/analysis.py builds 48 pools (24 R6-004 songs x 2 seed blocks of 32), ranks each with the four
+rankers through `studio lab rank` (MG-720) and reports the census. Pre-built before MG-769: the test drives the analysis
+against a simulated studio CLI and dry-runs the real entry on a planted root with the slot binaries; the build has no
+`lab rank` yet, so the dry run ends `not_estimable` with all 192 cells listed.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, run with `python -I` (scripts/experiments only)
+**Primary Dependencies**: run_experiment.py Context (ctx.studio, ctx.check, ctx.exclude), studio CLI binaries
+**Storage**: result files under docs/lab/engineering/rounds/round6/results/E-11/ (written by the runner on the run of record)
+**Testing**: `research.r6_e11` (tests/r6/e11/test_e11.py, registered in tests/r6/experiments.cmake)
+**Target Platform**: Windows x64
+**Project Type**: experiment analysis
+**Performance Goals**: dry run under the 300 s test timeout
+**Constraints**: no src/ change; offline; no process or socket module in the analysis; no prompt/reply text in results
+**Scale/Scope**: about 200 lines of analysis, about 150 lines of test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: PASS (no product change).
+- Offline, 0 USD, mocks never count as real models: PASS (no provider is reached; census of engine output).
+- Python only in scripts/experiments (and its tests): PASS; brief and readable, one analysis file.
+- No fabricated evidence: PASS (dev dry runs are labelled never of record; the run of record stays open).
 
-[Gates determined based on constitution file]
+## Registered analysis (from E11, entry sha256 `ca4a2b6a…6fb1`)
+
+Descriptive census of a frozen set: 48 pools of 32 candidates, all ranked by Pareto, composite, Chebyshev and weight
+sweep. Primary: adherence pass rate (R6-007) of each ranker's top pick, with the count of pools where the top picks
+differ in pass value. Secondaries: missingness rate per pool; Kendall tau of objectives per pool; objective-conflict
+diagnostic per pool; composite top-3 non-dominated share beside the random-ranking expectation (RT-C13-1), as counts.
+No hypothesis test, no p, no interval. Exclusions: only crashes (exit recorded) and timeouts, counted and listed.
+Falsifier: not applicable; a missing pool or ranker output is an incomplete census (`not_estimable`).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e11/analysis.py      # analyze(ctx): discover, pools, rank, census, outcome
+tests/r6/e11/test_e11.py                 # research.r6_e11
+tests/r6/experiments.cmake               # registration
+specs/782-.../contracts/e11-census.md    # result fields and outcome rules
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. `discover(catalog)`: the catalogued command whose id is `lab rank` (from `midigenesis_ws studio --help`); none ->
+   `not_estimable`, reason "no studio lab rank in this build", coverage 192 rows `no_rank_command`.
+2. Pools: for song main-NN and block a|b, a folder `pools/main-NN-<block>/` with `pool.json`
+   `{plan: <song.mgl>, seeds: [base+1..base+32] (a) or [base+33..base+64] (b)}`, base 20261203; the adapter passes
+   `--pool DIR --ranker R` (argument names from the catalog example; verified on the frozen build).
+3. Pass value: `studio adherence --plan song --brief sidecar --score song` once per pool (plan-level, R6-007); a
+   ranking entry's own `pass` wins when present.
+4. Per cell: ranking order, top pick, `missing_objectives`. Per pool: discordance of the four top picks' pass values,
+   missingness rate (missing objective slots / (32 x objectives)), Kendall tau between each pair of objectives over the
+   candidates (point values), conflict diagnostic (any negative tau), composite top-3 non-dominated count vs expected
+   under random ranking (3 x non-dominated / 32).
+5. Outcome: incomplete -> `not_estimable` with coverage; provided paper figures differ -> `contrary`; else `support`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
