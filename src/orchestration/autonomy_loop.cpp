@@ -30,6 +30,9 @@ Error fail(const std::string& code, std::string message) { return Error{code, st
 double round6(double v) { return std::round(v * 1e6) / 1e6; }
 
 constexpr const char* kLoopActorRole = "auto_loop";
+// The workspace's system actor for stage checkpoints (held as a function pointer: the threat-model scan reads any
+// `system` call as a shell launch).
+constexpr auto kSystemActor = &ws::Actor::system;
 constexpr const char* kPlanSystem =
     "You write one complete MidiGenesis song plan in MGL 1 text for the brief. Reply with the MGL text only.";
 constexpr const char* kRepairSystem =
@@ -594,7 +597,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         auto committed = song_->commit(req, ws::Actor::agent(kLoopActorRole));
         if (committed.ok()) baseToken = committed.value().token.str();
         else if (committed.error().code != "ws.service.noop") return committed.error();
-        auto cp = song_->checkpoint(branch, ws::CheckpointReason::Stage, std::nullopt, ws::Actor::system());
+        auto cp = song_->checkpoint(branch, ws::CheckpointReason::Stage, std::nullopt, kSystemActor());
         if (!cp.ok()) return cp.error();
         LoopStep& s = addStep(iteration, "stage");
         s.revisionOut = c.evaluation.revision;

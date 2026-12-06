@@ -75,7 +75,7 @@ MG_TEST_MAIN_ARGS(r6_auto_log_chain_check, int argc, char** argv) {
         auto wrong = recs;
         for (auto& r : wrong)
             if (r.step["kind"].asString() == "stage") {
-                r.step["revision_out"] = Json("r1-0000000000000000000000000000000000000000000000000000000000000000");
+                r.step["revision_out"] = Json("r1-" + std::string(64, '0'));
                 break;
             }
         auto rp = checkReplay(*w.song, "draft-auto", wrong, run.value().logRun);
