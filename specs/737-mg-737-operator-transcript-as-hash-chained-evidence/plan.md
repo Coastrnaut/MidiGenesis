@@ -27,7 +27,8 @@ R6-184 prompt) from `mg.r6.operator.transcript/0` to `/1`:
    `schema_invalid` with the first failing record and a fixed reason code. Version 0 transcripts keep the MG-729 check
    without flags and are `chain_broken` (`op.chain.unchained`) with `--chain`.
 6. **Tests** (`cmake -P`, tests/r6/operator/transcript/, registered by transcript.cmake included from
-   tests/governance/CMakeLists.txt): `governance.r6_operator_transcript_schema`, `_chain`, `_redaction`.
+   tests/governance/CMakeLists.txt, registered only when Python 3 and the `midigenesis_studio_core` and `midigenesis_ws`
+   targets exist, like the MG-729 tests): `governance.r6_operator_transcript_schema`, `_chain`, `_redaction`.
 
 ## Technical Context
 

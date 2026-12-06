@@ -108,7 +108,7 @@ transcript for free-text fields.
 ### Edge Cases
 
 - A version 0 transcript written by MG-729 (no chain): `op verify --chain` reports `chain_broken` at record 1 with
-  reason "unchained (schema version 0)"; `op verify` without `--chain` keeps its MG-729 structure check.
+  reason `op.chain.unchained` (also with `--schema`); `op verify` without flags keeps its MG-729 structure check.
 - An empty transcript file or a header-only transcript: verify reports `chain_broken` (empty) or `verified` (one
   record whose head equals its own hash).
 - A child that times out: exit is null; the record is still chained.
@@ -127,25 +127,28 @@ transcript for free-text fields.
   per line (sorted keys, no spaces), kinds `header`, `child`, `rejected`, `verdict` and a final chain head kept current.
 - **FR-002**: Every record MUST carry `prev_sha256` (the sha256 of the previous record's canonical line; 64 zeros for
   the header) and `sha256` of its own canonical form without the `sha256` field; the transcript's chain head (the last
-  record's `sha256`) MUST be written to `chain-head.txt` beside the transcript after every append.
+  record's `sha256`) MUST be written to `chain-head.txt` beside the transcript after every append. The canonical form is JSON with sorted
+  keys, separators `,` and `:` and UTF-8 bytes.
 - **FR-003**: The header MUST hold: session id, operator-guide sha256
   (docs/lab/engineering/rounds/round6/operator/operator-contract.md), plan sha256 or null, sha256 of each operator skill
   file in use (`.claude/skills/r6-*/SKILL.md`, empty list when none), wrapper version, and the build identity per
   program: source commit, preset, compiler full version, and binary sha256 marked informational.
-- **FR-004**: Each child record MUST hold: template id, anchored argv, anchored cwd, environment digest (sha256 of the
-  sorted names and values of the variables the wrapper sets for the child), exit code (null on timeout), stdout and
+- **FR-004**: Each child record MUST hold: template id, anchored argv, anchored cwd, environment digest `env_sha256` (sha256 of
+  the canonical JSON object of the variables the wrapper sets or changes for the child, values anchored as argv are), exit code (null on timeout), stdout and
   stderr sha256 and bytes, the files written below the child's scratch folder (relative path, sha256, bytes), the
   studio envelope `revision` and `content_hash` when stdout is a studio envelope (else null), and the runner result
   sha256 for runner steps (else null).
 - **FR-005**: A request the wrapper refuses after a session exists MUST append a `rejected` record with the verb, the
-  fixed diagnostic code and nothing else from the request.
+  fixed diagnostic code and nothing else from the request (the argument position for secret-like arguments); a refusal
+  before the session exists records nothing.
 - **FR-006**: `op verify --chain` MUST recompute every record hash and link, compare the last hash with the chain head
-  file, and report `verified` (records, head) or `chain_broken` with the first failing record number and a fixed
-  reason code; `op verify` without `--chain` MUST also check the chain on version 1 transcripts.
+  file, and report `verified` (records, head), `chain_broken` with the first failing record number and a fixed
+  reason code (`op.chain.*`), or `schema_invalid` with the record number and an `op.schema.*` code; `op verify` without `--chain` MUST also check the chain on version 1 transcripts.
 - **FR-007**: Before recording or starting anything, the wrapper MUST reject an argument (op option or studio option)
   that looks like a credential (fixed patterns: `sk-ant-` prefix, `sk-` followed by 20+ key characters, `Bearer `
-  tokens, any value of options named `api-key`, `key`, `token`, `password` or `secret`, and runs of 40+ base64
-  characters that are not a 64-hex hash or a path) with exit code 5 (validation) and diagnostic
+  tokens, `AKIA` followed by 16 upper-case letters or digits, any value of an option whose name ends in `api-key`,
+  `key`, `token`, `password` or `secret`, and runs of 40 or more `[A-Za-z0-9+=_-]` characters holding upper-case,
+  lower-case and digits that are not 40- or 64-digit hex) with exit code 5 (validation) and diagnostic
   `op.validation.secret_like`, naming only the argument position.
 - **FR-008**: No transcript field MAY hold model output, prompts, chat text, credentials or error messages (Q1: commands, exit codes and hashes suffice for replay); messages
   stay on stderr only; the schema MUST declare every string field as a hash, anchored path, id, enum, diagnostic code
@@ -157,10 +160,13 @@ transcript for free-text fields.
   hash of that step; their lines are not copied (Q2).
 - **FR-011**: The MG-729 behaviour (verbs, exit codes, replay, plan) MUST stay the same apart from the version bump of
   the transcript schema; the MG-729 tests MUST keep passing, updated only where they assert the schema version.
-- **FR-012**: The feature MUST be offline (zero outbound connections, 0 USD, no provider contact; Q4), standard library only, run with
+- **FR-012**: The feature MUST be offline (zero outbound connections, 0 USD, no provider contact, so no resend and no
+  provider switch can arise; Q4), standard library only, run with
   `python -I`, and touch no product source; tests are registered from tests/r6/operator/transcript/.
 - **FR-013**: The documentation (op-cli.md transcript section) MUST describe version 1 fields, the chain and the
   redaction rule.
+- **FR-014**: The chain-tamper test output MUST be kept as evidence in .autonomy/evidence/MG-737/chain-tamper.log,
+  with the schema and redaction test logs beside it.
 
 ### Key Entities
 
