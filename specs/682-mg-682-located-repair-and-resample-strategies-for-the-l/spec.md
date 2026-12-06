@@ -10,6 +10,15 @@
 
 **Ledger scope**: Two revision strategies (arms) at matched budget with a configurable round limit: located repair and resample; per-round constraint satisfaction recorded; located repair changes nothing outside its span (hash check). Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_revision_arms)"` passes. Predecessor MG-674 (brief re-check gate).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What round limit applies, and who decides when to stop? → A: The round limit is configurable 1..8 and recorded in every arm record; the loop's stop rules (MG-758 and later) decide when to stop; for comparisons stop-on-satisfied is off so both arms spend the full budget (FR-001, FR-004).
+- Q: Does this feature contact a provider? → A: No. The arms re-realise with the offline engines only; zero outbound connections, 0 USD (FR-008).
+- Q: What does one evaluation mean for the matched budget? → A: One realisation plus one check (constraint, re-check gate and, for located repair, the span hash); a refused round still counts (FR-004, Edge Cases).
+- Q: Is self-critique a third arm? → A: No. Self-critique was removed with E21: without a model it has no content (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Both strategies revise a failed constraint at the same budget (Priority: P1)
@@ -99,4 +108,3 @@ Every candidate of either arm passes the MG-674 brief re-check gate (tempo, metr
 - Scripted cases are R6-004 songs (tests/fixtures/r6/main/songs) with a constraint chosen so that the seed-1 realisation fails it; they live in the test.
 - One evaluation = one realisation + one check; the brief re-check is part of the check and adds no evaluation.
 - The R6-091 loop (MG-758) picks the arm; this feature supplies the arms and their records, not the loop.
-- Clarify decisions are recorded under Clarifications once `/speckit-clarify` runs.
