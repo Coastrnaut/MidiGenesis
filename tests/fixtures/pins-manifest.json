@@ -1561,120 +1561,120 @@
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/ledger_hit.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/nonascii_name.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/plan_fallback_emdash.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_bad_json.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_empty_value.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_from_record.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_kept.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/started_not_object.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.txt",
       "class": "behaviour",
       "count": 5,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/bind/unknown_id.txt",
       "class": "behaviour",
       "count": 5,
       "property_check": {
-        "test": "governance.r6_ledger_cpp_bind_diff",
-        "what": "every bind case's exit code, normalized stdout and stderr and the hashes of the files it writes equal the fixture; a changed fixture byte fails the case (perturbation check, specs/873-*/parity.md)"
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
       },
-      "why": "MG-873: mg_ledger bind expected-output fixtures (SHA-256 of the files each case writes), recorded after a last differential run with the retired Python Spec Kit binder; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/873-*/parity.md)"
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
@@ -3025,6 +3025,52 @@
       "class": "input",
       "count": 1,
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/attempts.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-81/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/attempts.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/fixtures/run/E-82/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-796: planted entry, fixture, binary and result hashes of the synthetic run folder the lineage tests bundle (input)"
+    },
+    {
+      "path": "tests/r6/paper/lineage/golden-lineage.json",
+      "class": "behaviour",
+      "count": 26,
+      "property_check": {
+        "test": "governance.r6_lineage_chain",
+        "what": "lineage records written twice from the bundled synthetic run folder are byte-identical and equal the golden; every chain is complete"
+      },
+      "why": "MG-796: PROV-JSON lineage records of the synthetic table list; re-recorded with the test's --write-golden in a commit that states the reason (record layout or fixture change)"
     },
     {
       "path": "tests/r6/pipeline/bundle/golden-manifest.json",
