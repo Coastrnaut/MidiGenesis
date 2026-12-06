@@ -19,6 +19,15 @@ three-prompt recorded corpus shaped like the cell schema, and a planted root hol
 slot's Release binaries; dry runs, never of record). The registered run on the R6-230 evidence build and its result
 docs/lab/engineering/rounds/round6/results/E-58/result.md remain the only open task.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is recompile drift expected, and how is it reported? → A: Expected for plans whose constructs a Round 6 feature changed; every mismatch is classified by a listed cause with the first differing event (`not_estimable: hash only` while the loader keeps only the recorded hash), and only unexplained mismatches are reported against C20-R2.
+- Q: How is the LLM-sample share of the variance treated? → A: One recorded sample per cell: the two Claude cells per prompt differ in both sample and seed, so the LLM-sample component is reported only as a descriptive residual (the within-prompt between-plan share) and marked `not_estimable` as a separate quantity.
+- Q: Which list of MGL constructs is counted? → A: Statement keywords from the R6-166 grammar export (docs/mgl/grammar/mgl-1.grammar.json `keywords`), not a hand list.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader) labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recompile drift by cause (Priority: P1)
@@ -87,9 +96,9 @@ parts.
   cannot be tested through the studio CLI and the loader on this build (no version-1 re-encoder; no recorded engine
   version in the loader's records) and are reported `not_estimable`; a mismatch with no applicable cause is
   unexplained.
-- **FR-004**: Primary: count of unexplained mismatches, beside the mismatch count per listed cause; every drift row
-  lists plan, label, cause(s), both hashes and the first differing event where a recorded SMF is available
-  (otherwise `not_estimable: hash only`).
+- **FR-004**: Primary: count of unexplained mismatches (reported against C20-R2), beside the mismatch count per listed
+  cause; every drift row lists plan, label, cause(s), both hashes and the first differing event where a recorded SMF is
+  available (otherwise `not_estimable: hash only`).
 - **FR-005**: Part 2: construct use per arm: for each keyword of the grammar export (docs/mgl/grammar/mgl-1.grammar.json
   `keywords`), the number of accepted plans whose text uses it as a word, over the arm's plans; keywords no plan uses
   are listed.
