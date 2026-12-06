@@ -31,3 +31,7 @@ Independent test: `core.r6_mt_engines` passes; planted unexplained failure and s
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 (one file, sequential). MVP: T001-T007.
+
+## Phase 5: Convergence
+
+- [ ] T010 Record an engine error in a moved run of an exempt engine as a bound violation (an exemption never covers an error) in tests/r6/metamorphic/engines/engines_check.cpp per Spec Edge Cases / FR-004 (partial)
