@@ -22,3 +22,9 @@
 
 ## R4 MG-721
 - `binomial_exact` and `rule_of_three` are on feat/mg-721-741-stats-critique; the test injects labelled stand-ins.
+
+## R5 Bounded development run (slot Release build, 2026-12-06; never of record)
+- 3 calibration histories: median commit 0.058 s, draft commit 0.067 s, merge 0.073 s.
+- 6 histories: 5 real process kills, 1 missed kill; every stopped write consistent (absent or fully present), no
+  accepted revision lost, reopen median 0.034 s. A merge after a song replacement on main can be refused with a
+  conflict (exit 7, nothing written); it is recorded as not accepted.
