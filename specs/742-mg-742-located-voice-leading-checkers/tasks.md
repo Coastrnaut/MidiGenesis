@@ -74,10 +74,10 @@ read `scripts/experiments/validity.py` (MG-725 detector).
 
 ## Phase 6: Polish and evidence
 
-- [ ] T021 Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_theory_voice_checkers|core\.r6_theory_voice_consistency)"` prints `Total Tests: 2`
-- [ ] T022 `git merge main` (finish and commit the merge before building); build Release through the msvc_env and build-token wrapper (below normal, `-j 8`); run the two named tests; full Release ctest with `--timeout 900`: no metric value or golden changes (SC-004); core-release build and tests are left to the gate (CLAUDE.md B6)
-- [ ] T023 Write evidence under `.autonomy/evidence/MG-742/` (commands, exit codes, log sha256, revision, the `oracle=ran` line) and finalise `oracle-changes.md`
-- [ ] T024 `grep -c "\- \[ \]" specs/742-mg-742-located-voice-leading-checkers/checklists/*.md` prints 0 for each file; final report (P9 format) to the lead
+- [x] T021 Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_theory_voice_checkers|core\.r6_theory_voice_consistency)"` prints `Total Tests: 2`
+- [x] T022 `git merge main` (finish and commit the merge before building); build Release through the msvc_env and build-token wrapper (below normal, `-j 8`); run the two named tests; full Release ctest with `--timeout 900`: no metric value or golden changes (SC-004); core-release build and tests are left to the gate (CLAUDE.md B6)
+- [x] T023 Write evidence under `.autonomy/evidence/MG-742/` (commands, exit codes, log sha256, revision, the `oracle=ran` line) and finalise `oracle-changes.md`
+- [x] T024 `grep -c "\- \[ \]" specs/742-mg-742-located-voice-leading-checkers/checklists/*.md` prints 0 for each file; final report (P9 format) to the lead
 
 ## Dependencies
 

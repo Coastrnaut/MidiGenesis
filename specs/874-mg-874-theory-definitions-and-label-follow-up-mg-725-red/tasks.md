@@ -40,9 +40,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T015 Run check-v2 --self-test, the five quickstart tests and the version 1 diff check; write logs with command, exit code, sha256 and revision under .autonomy/evidence/MG-874/
-- [ ] T016 Privacy scan (no user paths, no personal data) of every new file; record in .autonomy/evidence/MG-874/privacy.log
-- [ ] T017 Record checklist counts (0 unchecked) and governance/docs ctest run in .autonomy/evidence/MG-874/
+- [x] T015 Run check-v2 --self-test, the five quickstart tests and the version 1 diff check; write logs with command, exit code, sha256 and revision under .autonomy/evidence/MG-874/
+- [x] T016 Privacy scan (no user paths, no personal data) of every new file; record in .autonomy/evidence/MG-874/privacy.log
+- [x] T017 Record checklist counts (0 unchecked) and governance/docs ctest run in .autonomy/evidence/MG-874/
 
 ## Dependencies
 

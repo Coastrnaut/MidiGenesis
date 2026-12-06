@@ -71,17 +71,17 @@ and MG-736 contracts/key-estimate-api.md re-read; any difference fixed in spec/p
 ## Phase 6: Polish and cross-cutting
 
 - [X] T017 [P] Write docs/lab/engineering/rounds/round6/contracts/cadence-checker.md from contracts/cadence-checker-api.md (API, invariants, family-vs-subtype table, not-applicable vocabulary, reversible defaults A1-A5, the M5 and M10 limitations and the pop-texture scope statement)
-- [ ] T018 Merge main again (commit the merge at once) before the final test run
-- [ ] T019 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_theory_cadence_checker|core\.r6_theory_cadence_modes|core\.r6_theory_chord_labeller)"` reports `Total Tests: 3`; log to .autonomy/evidence/MG-753/count-check.log
-- [ ] T020 Run the three named tests in windows-msvc-release through the build token (`R6RX='^^(core\.r6_theory_cadence_checker^|core\.r6_theory_cadence_modes^|core\.r6_theory_chord_labeller)'`, below-normal, -j 8); log to .autonomy/evidence/MG-753/release-named.log
-- [ ] T021 Run the full Release ctest (`ctest --preset windows-msvc-release -j 8 --timeout 900`) through the build token; log to .autonomy/evidence/MG-753/release-full.log (the lead's gate builds and tests the core-release preset; agents do not, rule B6)
-- [ ] T022 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` (includes governance.qt_free_core); log to .autonomy/evidence/MG-753/governance-docs.log
-- [ ] T023 Confirm no existing golden, metric value or fixture hash changed (`git diff main --stat` touches only the files in plan §Files); record the file list in .autonomy/evidence/MG-753/files.txt
-- [ ] T024 Write .autonomy/evidence/MG-753/evidence.md: for each log the command, exit code, log sha256 and revision; the notes_only key mismatch list; the run time per R6-004 song; a privacy scan of every evidence file and of the reports the tests print (no absolute user path such as `C:/Users/`, no credential-like token; FR-016) with its result
-- [ ] T025 Checklist count: `grep -c "\- \[ \]" specs/753-mg-753-located-harmony-and-cadence-checkers/checklists/*.md` prints 0 for every file; record in evidence.md
-- [ ] T026 Oracle agreement (B5; evidence only, not a pass condition): run `python -I scripts/experiments/theory_reference/theory_reference.py check <passage>.notes.json` for the 31 dev passages into .autonomy/evidence/MG-753/reference/, then `cadence_checker_check --compare-reference`; record the agreement line in evidence.md as inter-implementation agreement
+- [x] T018 Merge main again (commit the merge at once) before the final test run
+- [x] T019 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_theory_cadence_checker|core\.r6_theory_cadence_modes|core\.r6_theory_chord_labeller)"` reports `Total Tests: 3`; log to .autonomy/evidence/MG-753/count-check.log
+- [x] T020 Run the three named tests in windows-msvc-release through the build token (`R6RX='^^(core\.r6_theory_cadence_checker^|core\.r6_theory_cadence_modes^|core\.r6_theory_chord_labeller)'`, below-normal, -j 8); log to .autonomy/evidence/MG-753/release-named.log
+- [x] T021 Run the full Release ctest (`ctest --preset windows-msvc-release -j 8 --timeout 900`) through the build token; log to .autonomy/evidence/MG-753/release-full.log (the lead's gate builds and tests the core-release preset; agents do not, rule B6)
+- [x] T022 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` (includes governance.qt_free_core); log to .autonomy/evidence/MG-753/governance-docs.log
+- [x] T023 Confirm no existing golden, metric value or fixture hash changed (`git diff main --stat` touches only the files in plan §Files); record the file list in .autonomy/evidence/MG-753/files.txt
+- [x] T024 Write .autonomy/evidence/MG-753/evidence.md: for each log the command, exit code, log sha256 and revision; the notes_only key mismatch list; the run time per R6-004 song; a privacy scan of every evidence file and of the reports the tests print (no absolute user path such as `C:/Users/`, no credential-like token; FR-016) with its result
+- [x] T025 Checklist count: `grep -c "\- \[ \]" specs/753-mg-753-located-harmony-and-cadence-checkers/checklists/*.md` prints 0 for every file; record in evidence.md
+- [x] T026 Oracle agreement (B5; evidence only, not a pass condition): run `python -I scripts/experiments/theory_reference/theory_reference.py check <passage>.notes.json` for the 31 dev passages into .autonomy/evidence/MG-753/reference/, then `cadence_checker_check --compare-reference`; record the agreement line in evidence.md as inter-implementation agreement
 - [X] T027 Write specs/753-mg-753-located-harmony-and-cadence-checkers/redteam-dispositions.md: one written disposition per research red-team finding on this spec (owner rule 2026-12-05) before merge
-- [ ] T028 Final report to the lead in the preamble P9 format; slot clean (`git status --porcelain` empty)
+- [x] T028 Final report to the lead in the preamble P9 format; slot clean (`git status --porcelain` empty)
 
 ## Dependencies and execution order
 

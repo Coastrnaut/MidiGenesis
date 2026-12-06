@@ -54,11 +54,11 @@ reading-decision or adjudication notes.
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T021 Re-run `cmake --preset windows-msvc` (new sources), build windows-msvc-release through the build token (below-normal, -j 8); confirm `governance.qt_free_core` passes and no Qt include appears in key_estimate.h/.cpp
-- [ ] T022 Merge main again (commit the merge at once), then the test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_key_modes|core\.r6_key_shipped_equivalence|core\.r6_key_notes_only_ignores_chords)"` prints `Total Tests: 3`
-- [ ] T023 Run the three named tests with `R6RX='^^(core\.r6_key_modes^|core\.r6_key_shipped_equivalence^|core\.r6_key_notes_only_ignores_chords)'` (preamble P5) and the full Release ctest through the build token (`--timeout 900`); all pass; core-release build and tests are left to the lead's gate (B6)
-- [ ] T024 Write evidence under .autonomy/evidence/MG-736/: `<test>.log` for each named test and `release-full.log`, each with command, exit code, log sha256 and revision; no credentials, personal data or absolute user paths in results (FR-017)
-- [ ] T025 Checklist count: `grep -c "\- \[ \]" specs/736-mg-736-single-key-estimate-module-with-shipped-and-note/checklists/*.md` prints 0 for each file; slot clean; final P9 report to the lead
+- [x] T021 Re-run `cmake --preset windows-msvc` (new sources), build windows-msvc-release through the build token (below-normal, -j 8); confirm `governance.qt_free_core` passes and no Qt include appears in key_estimate.h/.cpp
+- [x] T022 Merge main again (commit the merge at once), then the test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_key_modes|core\.r6_key_shipped_equivalence|core\.r6_key_notes_only_ignores_chords)"` prints `Total Tests: 3`
+- [x] T023 Run the three named tests with `R6RX='^^(core\.r6_key_modes^|core\.r6_key_shipped_equivalence^|core\.r6_key_notes_only_ignores_chords)'` (preamble P5) and the full Release ctest through the build token (`--timeout 900`); all pass; core-release build and tests are left to the lead's gate (B6)
+- [x] T024 Write evidence under .autonomy/evidence/MG-736/: `<test>.log` for each named test and `release-full.log`, each with command, exit code, log sha256 and revision; no credentials, personal data or absolute user paths in results (FR-017)
+- [x] T025 Checklist count: `grep -c "\- \[ \]" specs/736-mg-736-single-key-estimate-module-with-shipped-and-note/checklists/*.md` prints 0 for each file; slot clean; final P9 report to the lead
 
 ## Dependencies
 

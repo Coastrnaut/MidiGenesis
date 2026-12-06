@@ -5,3 +5,6 @@ deciding sentence of the frozen definitions. MG-728 contract re-read at implemen
 parts this feature uses since 695fa545/481d4333 (only the reference path moved to scripts/experiments/theory_reference).
 
 none
+
+Final run (group branch at 925f289ce, main 2b7a10957 merged): core.r6_theory_voice_checkers prints `oracle=ran
+passages=240 oracle_label_defects=0`; no product change was prompted by the reference.
