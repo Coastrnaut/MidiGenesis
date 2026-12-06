@@ -1,131 +1,106 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Machine-applicable fixes for the most frequent MGL diagnostics
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-759-751-relations-fixes`
 
-**Created**: [DATE]
+**Created**: 2026-12-06
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-750 (R6-170) Machine-applicable fixes for the most frequent diagnostics. Add an optional structured fix to a diagnostic (zero or more text edits: byte span plus replacement, or JSON pointer plus value, with a one-line rationale) and implement fixes for at least the 12 codes ranked highest by the R6-172 taxonomy and the R6-169 census (for example nearest-name suggestions for undeclared references and duplicate names, closing an unclosed block, clamping a value into its range, reassigning a free MIDI channel); fixes are offered, never applied automatically; applying a fix must yield a document without that diagnostic and with no new error, checked for every offered fix in the test; `midigenesis mgl validate --json`, the MCP `mgl_validate` result and the studio validation output carry the fix fields additively from one shared serialiser. Paper reasons C06-R1, C05-R3, C02-R4; theme T28. Offline, 0 USD."
+
+**Ledger scope**: as above. Acceptance: for each of the 12+ codes, at least 95% of seeded instances receive a fix and applying it removes the diagnostic without introducing a new error; existing diagnostic text and codes are unchanged (golden test); the JSON output adds fields only; `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_fixits|core\.r6_mgl_fixits_no_new_errors|cli\.r6_mgl_validate_fix_json)"` passes. Predecessors MG-735, MG-727, MG-739, MG-651, MG-652.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A refused plan comes back with a fix the author can apply (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person, Claude Code session or in-app model writes an MGL plan that is refused with one of the frequent diagnostics (for example a misspelt engine name, an undeclared theme, a duplicate section name or an unclosed block). The diagnostic now carries a structured fix: the exact edit (where in the text and what to put there) and a one-line rationale. The author, or a repair turn, applies it and the plan passes that check.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: C06-R1 and C05-R3 say the language gives errors a writer can act on; the MG-739 taxonomy shows repair turns spend most of their effort on a handful of codes.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.r6_mgl_fixits`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a seeded plan with a misspelt engine (`ENGINE bass_octav`), **When** it is validated, **Then** the `mgl.sem.unknown_engine` diagnostic offers one fix replacing exactly the misspelt word with the nearest registered engine, with a rationale naming both.
+2. **Given** a plan with an unclosed block, **When** it is validated, **Then** the fix inserts the missing closing brace and applying it removes `mgl.parse.unclosed_block`.
+3. **Given** a plan with two sections of the same name, **When** it is validated, **Then** the fix renames the later declaration to an unused name.
+4. **Given** a diagnostic whose code has no fixer, or where no candidate is close enough (negative case), **When** it is validated, **Then** no fix is offered (an empty list, never a guess).
+5. **Given** a plan with a fixable diagnostic, **When** it is validated, **Then** the plan text is unchanged: fixes are offered, never applied.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every offered fix is safe to apply (Priority: P1)
 
-[Describe this user journey in plain language]
+A test applies every offered fix to its seeded plan and re-validates it: the fixed code is gone at that place and no new error code appears anywhere.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: an unsafe fix would teach the repair loop wrong edits (C02-R4 asks for checked instruments).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_mgl_fixits_no_new_errors`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the seeded set of each covered code (at least 20 seeded plans per code), **When** each offered fix is applied, **Then** the diagnostic of that code at that place is gone and the set of error codes after the edit is a subset of the set before minus the fixed one.
+2. **Given** the seeded set of each covered code, **When** fixes are counted, **Then** at least 95% of the seeded instances of that code received a fix.
+3. **Given** a fix whose edits overlap or fall outside the document (negative case, planted), **When** it is applied by the shared apply function, **Then** the application is refused and the document is unchanged.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The fix fields appear on every validation surface, additively (Priority: P2)
 
-[Describe this user journey in plain language]
+An agent reads the diagnostics from `midigenesis mgl validate --json`, from the MCP `mgl_validate` tool or from the studio validation output and gets the same fix fields, produced by one shared serialiser. Existing fields, codes and messages are unchanged.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: agents use all three surfaces; the fix must not change what earlier consumers read.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `cli.r6_mgl_validate_fix_json`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a seeded plan, **When** `midigenesis mgl validate --json` runs, **Then** each diagnostic with a fix carries a `fixes` array of `{rationale, edits: [{start, end, replacement} | {pointer, value}]}` and every earlier field keeps its value.
+2. **Given** the same plan, **When** the MCP `mgl_validate` tool runs, **Then** its diagnostics carry the same `fixes` value byte for byte.
+3. **Given** the same plan in a studio plan check, **When** it runs, **Then** the validation diagnostics carry the same `fixes` value.
+4. **Given** a plan with no fixable diagnostic (negative case), **When** validated on any surface, **Then** the output is byte-identical to the output before this feature (golden).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- JSON plan input: fixes use the JSON-pointer form (pointer plus replacement value) where the diagnostic has a JSON path; nearest-name fixes only.
+- Several diagnostics of one code in one plan: each gets its own fix; fixes are independent and each is checked alone.
+- A nearest name tie: the first candidate in the registry's sorted order wins (deterministic).
+- Non-ASCII or very long tokens: no fix (the lexer refuses them first; nothing is guessed).
+- The diagnostic list was bounded (`mgl.too_many_diagnostics`): diagnostics after the bound get no fix.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A diagnostic MAY carry zero or more fixes; a fix is a one-line rationale and one or more edits; an edit is either a byte span `[start, end)` of the source text with a replacement string, or a JSON pointer with a replacement value.
+- **FR-002**: Fixes are offered only; no validation path changes the document or applies a fix by itself.
+- **FR-003**: Fixes MUST be implemented for at least 12 codes, chosen first from the codes of the MG-739 taxonomy that a mechanical edit can fix, then from the codes the spec examples name (undeclared references, duplicate names, unclosed blocks, value ranges, MIDI channels); the chosen list and its ranking are recorded in the contract.
+- **FR-004**: For each covered code at least 95% of seeded instances receive a fix; applying an offered fix removes that diagnostic and introduces no new error code.
+- **FR-005**: Existing diagnostic codes, messages, hints, locations and their order are unchanged; JSON outputs only add the `fixes` field, and only when a diagnostic has at least one fix.
+- **FR-006**: `midigenesis mgl validate --json`, MCP `mgl_validate` and the studio plan check serialise fixes through one shared core function, so the three outputs are byte-identical for the fix field.
+- **FR-007**: Fixes are deterministic: the same document gives the same fixes byte for byte; nearest-name ties break by sorted candidate order; a candidate must be within a stated edit distance or no fix is offered.
+- **FR-008**: A shared apply function applies a fix to a text document; it refuses overlapping or out-of-range edits and leaves the document unchanged.
+- **FR-009**: Offline only, zero outbound connections, 0 USD; the fixer stays in the Qt-free core.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Fix**: rationale (one line), edits (one or more).
+- **Edit**: text form (byte start, byte end, replacement) or JSON form (pointer, value).
+- **Fix coverage report**: per code: seeded instances, instances with a fix, fixes applied cleanly, new errors (0).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: At least 12 codes are covered, and each has a fix on at least 95% of its seeded instances.
+- **SC-002**: 100% of offered fixes, applied alone, remove their diagnostic and add no new error code.
+- **SC-003**: For plans without a fixable diagnostic, validation output is byte-identical before and after the feature on all three surfaces.
+- **SC-004**: The fix field is byte-identical across the three surfaces for the same plan.
+- **SC-005**: 0 documents are changed by validation (fixes are never applied automatically).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The taxonomy has 10 observed codes (MG-739 report), of which several cannot be fixed by one mechanical edit (`mgl.parse.unexpected_token`, `mgl.compile.engine_failed`, `mgl.patch.overlap`); the remaining slots are filled from the MG-735 registry codes named in the scope examples.
+- Lint findings (`lint.*`) are a separate output (`mgl lint`, MCP `mgl_lint`) and are not validation diagnostics; `lint.range.role_gate` is therefore out of scope here and recorded as a follow-up.
+- Seeded instances come from the MG-735 registry examples plus generated variants (misspellings, duplicates, ranges) at fixed seeds.
