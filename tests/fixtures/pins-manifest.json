@@ -7680,6 +7680,15 @@
         "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       ],
       "why": "SHA-256 known-answer vectors (empty string, abc): never change"
+    },
+    {
+      "path": "tests/r6/e47/frozen-mapping.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "fa00a4e39484b63074d96ecf38a8ffee705990789ac4f40747c15fe0a47ea247"
+      ],
+      "why": "MG-803 E47 fault-to-metric mapping pin: the sha256 of tests/r6/critique/counterfactual/mapping.json that the E47 analysis compares with the product's mapping_sha256 (not_estimable on a difference); a mapping change needs a new pin with a reason, never an edit in place"
     }
   ]
 }

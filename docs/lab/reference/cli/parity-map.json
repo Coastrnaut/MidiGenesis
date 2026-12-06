@@ -383,6 +383,39 @@
         }
       ]
     },
+    "critique check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_check.cpp",
+          "calls": [
+            "orch::checkCritique("
+          ]
+        }
+      ]
+    },
+    "critique counterfactual": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_counterfactual.cpp",
+          "calls": [
+            "orch::runCounterfactual("
+          ]
+        }
+      ]
+    },
+    "critique consistency": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_consistency.cpp",
+          "calls": [
+            "orch::compareScores("
+          ]
+        }
+      ]
+    },
     "critique list": {
       "kind": "cli_only",
       "cli": [

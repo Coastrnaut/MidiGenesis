@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 |---|---|---|
 | ia | 133 | none 92, planned 17, studio 24 |
 | legacy | 52 | legacy 27, planned 13, studio 12 |
-| mcp | 79 | mcp 63, planned 6, studio 10 |
+| mcp | 80 | mcp 64, planned 6, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -235,6 +235,7 @@ None.
 | engines.search | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.adherence | studio | adherence |
 | evaluate.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| evaluate.critique_support | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.diagnose | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.gate | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.metrics | planned | R6-069 |
