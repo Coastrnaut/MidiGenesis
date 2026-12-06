@@ -10,8 +10,7 @@ Two studio commands, `studio song create` and `studio song status`, run the stud
 generate, approve; `mg::composer::AiFlowStep`) headless through the same Qt-free calls the studio page makes
 (src/gui/ai_song_flow.cpp is the reference): `composer::saveForDispatch`, `composer::planDraftFromBrief`,
 `orch::SongSessionPlanner::begin/receive/planOffline/adoptAndStart`, `composer::generationPlanText`, and for generation the
-Qt-free core of the composer session (`mgl::parseText`/`mgl::compile`, `orch::CompositionState::create`,
-`orch::Coordinator` with `aiSongSessionRoles()` and the seed). Provider calls go only through MG-685's
+studio's single compile path `ws::compilePlan` with the seed (Design 5). Provider calls go only through MG-685's
 `studio::resolveProvider` and `studio::dispatchProvider` (consent 8, budget 9, one call, failure 10, mock and replay
 only). Pipelined on MG-685: specify..tasks now; implement after MG-685 is on main.
 
@@ -80,13 +79,29 @@ MG-690 did.
    failure as the announcement reason (`fallback {used:true, reason}`).
 4. **review**: the reviewed plan is the proposal's draft with the brief's values restored where the plan diverged
    (`divergences` listed); `generationPlanText(proposal.mgl, reviewed)` must succeed (else exit 5, nothing generated).
-5. **generate**: `adoptAndStart(attempt, reviewed, {mode Guided, branch draft}, sessions, TaskActor::user())`, compile the
-   generation plan, run `orch::Coordinator` (seed `--seed`, roles `aiSongSessionRoles()`, offline unless a provider was
-   selected) and commit the compiled score with the staged role proposals applied onto the draft branch; the proposals
-   stay recorded as awaiting approval.
-6. **approve**: without `--approve`: outcome `awaiting_approval`. With it: the session's proposals are approved as the
-   person's decision (actor user, note "studio song create --approve") and the result commit lands on the draft.
-7. **status**: `composer::flowSnapshot(service, draft)` plus the draft head; read-only.
+5. **generate**: `adoptAndStart(attempt, reviewed, {mode Guided, branch draft, seed}, sessions, TaskActor::user())` (the
+   durable session the studio page starts), then the generation plan is compiled with `--seed` through the studio's
+   single compile path `ws::compilePlan` on a DocumentBridge of the draft branch and committed there. Lead decision
+   (2026-12-06, reversible): the studio page's role-proposal stage (`orch::Coordinator` with `aiSongSessionRoles()`,
+   proposals staged for the person) is not run headless; it stays a studio feature, so the headless draft head is the
+   compiled generation plan. Reason: the coordinator's staged proposals need the person's per-proposal decisions in
+   the window, which a headless command cannot give, and E65/E11 score the compiled plan.
+6. **approve**: without `--approve`: outcome `awaiting_approval` (step generate). With it: the person's approval is
+   recorded in the flow record of the draft (`approved: true`, actor user, note "studio song create --approve"); main is
+   never changed (promotion stays `studio branch promote`).
+7. **status**: `composer::flowSnapshot(service, draft)` plus the flow record and the draft head; read-only. The flow is
+   named by `--brief FILE` or `--branch song-...`; without either, the newest `song-` draft.
+10. **flow record**: the checkpoint draft key `studio.song` of the draft branch (`mg.studio.song/1`: reached step,
+    attempt, plan source, fallback, generation plan sha256, revision, approval, abandoned attempts). A second
+    `song create` of the same brief without `--resume` is refused (`studio.song.exists`, 7).
+11. **brief file**: an `mg.composer.brief/1` object (parseBrief, validateBrief) or an R6-004 sidecar
+    (`midigenesis.r6.brief_targets.v1`, parsed by the adherence instrument's own strict reader): tempo, metre, key,
+    sections (labels as MGL names, `Verse 1` -> `VERSE_1`; they must sum to `length_bars`), `hints.genre`. A sidecar
+    genre hint that names a genre profile is planned with; one that names none is planned with the default profile and
+    announced (`genre.fallback_announced`, warning). When the brief's sections cannot replace the plan's (the plan's
+    tracks name its own sections) the plan's sections are kept and `review.not_restored` says so.
+12. **provider reply**: dispatchProvider passes JSON object replies only, so a mock or replay plan reply is
+    `{"mgl": "<MGL plan>"}`; consent and budget refusals and uncertain deliveries never fall back offline.
 8. **resume**: the step is derived from `flowSnapshot`; an attempt with status uncertain exits 7 unless
    `--abandon-uncertain` (records an abandoned marker and begins a new attempt).
 9. **Parity check** (`core.r6_studio_song_flow`): the test calls the same functions in the studio page's order on an

@@ -17,8 +17,7 @@
   failure exits 10 and never falls back silently. (FR-006, FR-007.)
 - Q: Is a generated song promoted automatically? → A: No; the flow works on a draft branch and promotion stays an explicit
   `studio branch promote` (R6-068). Asking for `--until generate` (or later) adopts the reviewed plan, as the studio's
-  "approve plan and generate" action does; `--approve` approves step 5 only (the generated proposals on the draft); it
-  never touches main. (FR-005.)
+  "approve plan and generate" action does; `--approve` approves step 5 only (the generated draft); it never touches main. (FR-005.)
 - Q: What is the brief format? → A: The R6-004 JSON sidecar fields (tempo, metre, key, length, sections) plus the prose
   text; the brief is validated before any step and an invalid brief exits 4 (parse) or 5 (validation) with nothing
   saved. (FR-002.)
@@ -128,7 +127,7 @@ the end, compare with a straight run; an uncertain request is refused without `-
   the generation plan check of the reviewed plan, plan adoption and the generation from the approved plan.
 - **FR-004**: Each step MUST leave its record: the brief hash, the plan attempt (text sha256, provenance, divergences),
   the generation plan text sha256, and the draft branch revision and content hash; the result reports them.
-- **FR-005**: The approve step (the generated proposals) MUST require `--approve`; without it the run stops with
+- **FR-005**: The approve step (the generated draft) MUST require `--approve`; without it the run stops with
   `awaiting_approval`. Plan adoption happens at `generate`, as in the studio. Approval is recorded as the person's
   decision with the flag in the record; main is never changed (promotion is `studio branch promote`).
 - **FR-006**: A provider failure MUST exit 10 with `result.fallback {used:false, reason}`; the offline plan is used only

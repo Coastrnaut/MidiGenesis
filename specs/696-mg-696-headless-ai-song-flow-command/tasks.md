@@ -5,24 +5,24 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main once MG-685 is on it; confirm src/cli/studio_provider.h (resolveProvider, dispatchProvider) is present
-- [ ] T002 [P] Write three R6-004 briefs as JSON (sidecar fields + prose) in tests/cli/studio/song/briefs/main-01.json, main-08.json, main-16.json
+- [X] T001 Merge main once MG-685 is on it; confirm src/cli/studio_provider.h (resolveProvider, dispatchProvider) is present
+- [X] T002 [P] Write three R6-004 briefs as JSON (sidecar fields + prose) in tests/cli/studio/song/briefs/main-01.json, main-08.json, main-16.json
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add flags `--brief --until --approve --resume --abandon-uncertain --fallback` and their params forwarding in src/cli/studio_core.cpp; declare `addSongCommands(Registry&)` in src/cli/studio_core.h; error rows studio.usage.until, studio.usage.approve (2), studio.io.brief (3), studio.parse.brief (4), studio.validation.brief, studio.song.plan (5), studio.song.uncertain (7)
-- [ ] T004 Brief file reader and validator (tempo 20..400, metre n/d, sections sum to the length; exit 3/4/5, nothing saved) in src/cli/studio_song.cpp
+- [X] T003 Add flags `--brief --until --approve --resume --abandon-uncertain --fallback` and their params forwarding in src/cli/studio_core.cpp; declare `addSongCommands(Registry&)` in src/cli/studio_core.h; error rows studio.usage.until, studio.usage.approve (2), studio.io.brief (3), studio.parse.brief (4), studio.validation.brief, studio.song.plan (5), studio.song.uncertain (7)
+- [X] T004 Brief file reader and validator (tempo 20..400, metre n/d, sections sum to the length; exit 3/4/5, nothing saved) in src/cli/studio_song.cpp
 
 ## Phase 3: User Story 1 - step by step (P1)
 
-- [ ] T005 [US1] Write core.r6_studio_song_flow (in-memory, 3 briefs x 5 `--until` values, parity with the studio page's calls on an identical copy; plan text sha256 and content hash per step) in tests/cli/studio/song/song_flow_check.cpp; register in tests/core/CMakeLists.txt
-- [ ] T006 [US1] Implement steps brief, plan (offline and provider via dispatchProvider, request recorded before the send, at most one repair turn), review (divergences, generationPlanText), generate (adoptAndStart on draft `song-<brief sha12>`, Coordinator with seed and aiSongSessionRoles, commit on draft), approve (`--approve` only; awaiting_approval otherwise) in src/cli/studio_song.cpp
-- [ ] T007 [US1] Implement `song status` (flowSnapshot + draft head; read-only) in src/cli/studio_song.cpp; register both commands in src/cli/studio_commands.cpp and src/cli/studio_sources.cmake
+- [X] T005 [US1] Write core.r6_studio_song_flow (in-memory, 3 briefs x 5 `--until` values, parity with the studio page's calls on an identical copy; plan text sha256 and content hash per step) in tests/cli/studio/song/song_flow_check.cpp; register in tests/core/CMakeLists.txt
+- [X] T006 [US1] Implement steps brief, plan (offline and provider via dispatchProvider, request recorded before the send, at most one repair turn), review (divergences, generationPlanText), generate (adoptAndStart on draft `song-<brief sha12>`, ws::compilePlan with the seed, commit on draft (plan.md Design 5)), approve (`--approve` only; awaiting_approval otherwise) in src/cli/studio_song.cpp
+- [X] T007 [US1] Implement `song status` (flowSnapshot + draft head; read-only) in src/cli/studio_song.cpp; register both commands in src/cli/studio_commands.cpp and src/cli/studio_sources.cmake
 
 ## Phase 4: User Story 2 - offline default, announced fallback (P1)
 
-- [ ] T008 [US2] Write core.r6_studio_song_fallback_announced (each mock failure kind: exit 10, fallback {used:false, reason}, 1 provider call; `--fallback offline` -> used true in result and provenance; offline: no provider key) in tests/cli/studio/song/song_flow_check.cpp
-- [ ] T009 [US2] Implement failure handling and `--fallback offline` (planOffline with the failure as the announcement) in src/cli/studio_song.cpp
+- [X] T008 [US2] Write core.r6_studio_song_fallback_announced (each mock failure kind: exit 10, fallback {used:false, reason}, 1 provider call; `--fallback offline` -> used true in result and provenance; offline: no provider key) in tests/cli/studio/song/song_flow_check.cpp
+- [X] T009 [US2] Implement failure handling and `--fallback offline` (planOffline with the failure as the announcement) in src/cli/studio_song.cpp
 
 ## Phase 5: User Story 3 - resume (P2)
 

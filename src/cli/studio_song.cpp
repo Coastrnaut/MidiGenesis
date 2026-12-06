@@ -62,12 +62,28 @@ std::string lower(std::string s) {
     return s;
 }
 
+// An MGL section name for a sidecar section label ("Verse 1" -> VERSE_1), as the R6-004 songs name them.
+std::string mglSectionName(const std::string& label) {
+    std::string n;
+    for (unsigned char c : label) {
+        if (std::isalnum(c)) n += static_cast<char>(std::toupper(c));
+        else if (!n.empty() && n.back() != '_') n += '_';
+    }
+    while (!n.empty() && n.back() == '_') n.pop_back();
+    if (n.empty() || std::isdigit(static_cast<unsigned char>(n.front()))) n = "S_" + n;
+    return n;
+}
+
 // ---------------- brief file ----------------
 struct BriefInput {
     composer::SongBrief brief;
     std::optional<std::string> key;                     // sidecar key text, e.g. "C major"
     std::optional<std::vector<orch::PlanSection>> sections;  // sidecar sections
     std::string file, sha256, source;                   // file name only; source: brief_targets | brief
+    std::string requestedGenre;  // the genre the file asks for (lower case), also a sidecar hint that is no profile
+    // A sidecar genre hint that names a genre profile the planner knows (gen::genreProfiles) but the brief record does
+    // not (composer briefs take the gen::genrePresets ids): planned with it, kept out of the saved brief.
+    std::string planGenre;
 };
 
 Result<BriefInput> readBriefFile(const Json& params) {
@@ -109,7 +125,7 @@ Result<BriefInput> readBriefFile(const Json& params) {
             for (const auto& s : *tg.sections) {
                 if (s.bars < 1 || s.bars > 256)
                     return RB::fail("studio.validation.brief", "section '" + s.label + "' must have 1 to 256 bars; nothing was saved");
-                ss.push_back(orch::PlanSection{s.label, s.bars});
+                ss.push_back(orch::PlanSection{mglSectionName(s.label), s.bars});
                 sum += s.bars;
             }
             if (tg.lengthBars && *tg.lengthBars != sum)
@@ -120,6 +136,19 @@ Result<BriefInput> readBriefFile(const Json& params) {
     } else {
         return RB::fail("studio.parse.brief", std::string("the brief file needs schema ") + composer::kBriefSchema + " or " + kSidecarSchema +
                                                   "; nothing was saved");
+    }
+    if (in.brief.genre) in.requestedGenre = lower(*in.brief.genre);
+    // A sidecar genre is a hint: one that names no genre profile is not refused but announced (genre block, warning).
+    if (in.source == "brief_targets" && in.brief.genre) {
+        bool refused = false;
+        for (const auto& issue : composer::briefIssues(in.brief)) refused = refused || issue.field == "genre";
+        if (refused) {
+            std::string wantId = in.requestedGenre;
+            std::replace(wantId.begin(), wantId.end(), ' ', '_');
+            for (const auto& g : gen::genreProfiles())  // the lead composer's own lookup (id or name)
+                if (g.preset.id == wantId || lower(g.preset.name) == in.requestedGenre) in.planGenre = g.preset.id;
+            in.brief.genre.reset();
+        }
     }
     if (auto v = composer::validateBrief(in.brief); !v.ok())
         return RB::fail("studio.validation.brief", "[" + v.error().code + "] " + v.error().message + "; nothing was saved");
@@ -132,6 +161,7 @@ orch::PlanDraft baseDraft(const BriefInput& in) {
     orch::PlanDraft base = composer::planDraftFromBrief(in.brief);
     if (in.key) base.brief.key = *in.key;
     if (in.sections) base.sections = *in.sections;
+    if (!in.planGenre.empty()) base.brief.genre = in.planGenre;
     return base;
 }
 
@@ -186,7 +216,7 @@ std::string offlineGenreUsed(const orch::PlanDraft& base) {
 
 Json genreBlock(const BriefInput& in, const std::string& used) {
     Json g = Json::object();
-    const std::string requested = in.brief.genre ? lower(*in.brief.genre) : std::string();
+    const std::string& requested = in.requestedGenre;
     g["requested"] = requested;
     g["used"] = used;
     g["default"] = std::string(kDefaultGenre);
@@ -398,12 +428,14 @@ R cmdSongCreate(Invocation& inv) {
             if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
             Error failure{"", ""};
             bool uncertain = false;
+            std::string failureOutcome;  // provider_failure | consent_required | budget_refused
             for (int turn = 0; turn <= orch::kMaxLlmPlanRepairTurns && !outcome; ++turn) {
                 Json manifestOnError;
                 auto d = dispatchProvider(inv, prov, a.request, session, &manifestOnError);
                 if (!d.ok()) {
                     calls += manifestOnError["provider_calls"].isInt() ? static_cast<int>(manifestOnError["provider_calls"].asInt()) : 0;
                     failure = d.error();
+                    failureOutcome = manifestOnError["outcome"].asString();
                     uncertain = manifestOnError["delivery"].isString() && manifestOnError["delivery"].asString() == "uncertain";
                     if (!uncertain) {  // the attempt is closed as failed; an uncertain one stays open (outcome unknown)
                         auto st = planner.receive(a, failedResponse(manifestOnError, failure));
@@ -430,7 +462,9 @@ R cmdSongCreate(Invocation& inv) {
                 outcome = st->outcome;
             }
             if (!outcome) {
-                if (uncertain || !fallbackOffline) {
+                // Only a provider failure may continue offline; consent and budget refusals (nothing sent) and an
+                // uncertain delivery (outcome unknown) never do.
+                if (uncertain || !fallbackOffline || failureOutcome != "provider_failure") {
                     Json er = Json::object();
                     er["draft"] = draft;
                     er["step"] = "brief";
@@ -486,16 +520,34 @@ R cmdSongCreate(Invocation& inv) {
     }
     const std::string source = rec["source"].asString();
     out["plan"] = planJson(*view, source);
-    genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : std::string(kDefaultGenre));
+    genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
+    if (!in.requestedGenre.empty() && !in.brief.genre && in.planGenre.empty())
+        inv.warnings.push_back("the brief's genre hint '" + in.requestedGenre + "' names no genre profile of this build; the plan used '" + genreUsed + "'");
     out["genre"] = genreBlock(in, genreUsed);
-    if (out["genre"]["fallback_announced"].asBool())
+    if (out["genre"]["fallback_announced"].asBool() && (in.brief.genre || !in.planGenre.empty()))
         inv.warnings.push_back("genre '" + out["genre"]["requested"].asString() + "' was not honoured by the offline planner; it used '" + genreUsed + "'");
     if (untilIdx == 1) return finish("plan", "reached");
 
     // ---- 3. review: the person's brief values on the plan; the generation plan must validate ----
     orch::PlanDraft reviewed = *view->draft;
-    const auto restored = restoreBrief(reviewed, in);
+    auto restored = restoreBrief(reviewed, in);
     auto genText = composer::generationPlanText(view->mgl, reviewed);
+    Json notRestored = Json::array();
+    if (!genText.ok() && std::find(restored.begin(), restored.end(), "sections") != restored.end()) {
+        // The plan's tracks name its own sections, so the brief's section list cannot replace them in this plan (the
+        // studio's plan editor shows the same refusal); the plan's sections are kept and the result says so.
+        const std::string why = genText.error().message;
+        reviewed.sections = view->draft->sections;
+        restored.erase(std::find(restored.begin(), restored.end(), "sections"));
+        genText = composer::generationPlanText(view->mgl, reviewed);
+        if (genText.ok()) {
+            Json nr = Json::object();
+            nr["field"] = "sections";
+            nr["reason"] = why;
+            notRestored.push(nr);
+            inv.warnings.push_back("the brief's sections were not applied to the plan (its tracks name the plan's own sections); the plan's sections were kept");
+        }
+    }
     if (!genText.ok()) {
         Json er = Json::object();
         er["draft"] = draft;
@@ -508,6 +560,7 @@ R cmdSongCreate(Invocation& inv) {
     for (const auto& f : restored) rj.push(f);
     out["review"] = Json::object();
     out["review"]["restored"] = rj;
+    out["review"]["not_restored"] = notRestored;
     out["generation_plan_sha256"] = sha256Hex(genText.value());
     if (reachedBefore < 2) {
         rec["generation_plan_sha256"] = out["generation_plan_sha256"];
@@ -633,11 +686,11 @@ Json schemaOf(const char* text) {
 
 const char* kCreateParams = R"js({"type": "object", "additionalProperties": false, "required": ["brief"], "properties": {
     "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "brief file: an R6-004 sidecar (midigenesis.r6.brief_targets.v1) or an mg.composer.brief/1 object"},
-    "until": {"type": "string", "enum": ["brief", "plan", "review", "generate", "approve"], "description": "last step to run, default approve"},
+    "until": {"type": "string", "minLength": 1, "maxLength": 16, "description": "last step to run: brief, plan, review, generate or approve (default; another value exits 2, studio.usage.until)"},
     "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
     "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
     "abandon_uncertain": {"type": "boolean", "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again"},
-    "fallback": {"type": "string", "enum": ["offline"], "description": "--fallback offline: the announced built-in plan after a provider failure"},
+    "fallback": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--fallback offline: the announced built-in plan after a provider failure (another value exits 2)"},
     "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline (default), mock:<mock script file> or replay:<session audit file>"},
     "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
     "model": {"type": "string", "minLength": 1, "maxLength": 128, "description": "model label of the plan request"},
