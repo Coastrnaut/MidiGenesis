@@ -82,7 +82,8 @@ diagnosis tool pointing away on most pairs) appear with the expected values in t
 
 After MG-769 passes, the lead runs `python -I scripts/experiments/run_experiment.py E47` on the evidence build from a
 clean tree; the result (support, null or contrary, or not_estimable with its reason) is recorded with its manifest
-under docs/lab/engineering/rounds/round6/results/E-47/. This task stays open in this pre-build.
+under docs/lab/engineering/rounds/round6/results/E-47/ (result.md, result.json, manifest.json,
+attempts.jsonl, deviations.md). This task stays open in this pre-build.
 
 ### Edge Cases
 
