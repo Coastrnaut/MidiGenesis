@@ -2455,7 +2455,7 @@ def check_v2(self_test):
 PARA_DIR = "tests/r6/metamorphic/briefs"
 PARA_BRIEFS = "tests/fixtures/r6/main/briefs"
 PARA_SIDECARS = "tests/fixtures/r6/main/sidecars"
-PARA_VERSION = 2
+PARA_VERSION = 3
 PARA_PER_BRIEF = 10
 BH_CLASSES = [
     "synonym_substitution", "antonym_substitution", "converse_substitution", "change_of_voice", "change_of_person",
@@ -2675,7 +2675,9 @@ def paraphrase_brief(num):
 PARA_CHANGES = {
     2: "post-merge correction of MG-713 after the source check against Bhagat and Hovy 2013 (section 2 pp. 464-469; "
        "Table 1 p. 470): fw_filler is the untyped scope form filler_insertion; fw_tempo_of, fw_key_of and vn_length "
-       "are synonym_substitution; texts, draws and targets unchanged"}
+       "are synonym_substitution; texts, draws and targets unchanged",
+    3: "README wording (amendment followups1206): noun_adjective_conversion is covered by synonym substitution "
+       "(vn_length), not by verb/noun forms; texts, draws, classes and targets unchanged"}
 
 
 def para_previous_versions():
