@@ -70,7 +70,8 @@ Contract: [contracts/auto-album.md](contracts/auto-album.md). Data model: [data-
    later track of the pair is repaired unless locked (then the earlier; else `lock`).
 5. Repair: lock every other track (workspace track locks on the draft), re-run the song loop for the located track
    with a derived seed (seed + 1000 * pass + track index); unlock; re-check all album constraints; if any held
-   constraint fails, revert the draft to the pre-repair revision and log `held_broken`.
+   constraint fails, revert the draft to the pre-repair revision and log `held_broken`; if none broke but neither the
+   located fault cleared nor the album improved, revert and log `not_better`; else `accepted`. A locked target logs `lock`.
 6. Stop: before each pass apply the album rules in order satisfied, budget_*, patience, max_album_passes,
    cancelled.
 7. CLI: `studio auto album` (contract) -> `AutonomousAlbum::run` -> envelope; refusals as MG-767.
