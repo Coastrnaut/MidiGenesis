@@ -24,6 +24,18 @@ planted root with synthetic stand-in holdout songs, run with the slot's Release 
 The registered run on the R6-230 evidence build after the MG-776 unseal and its result
 docs/lab/engineering/rounds/round6/results/E-43/result.md remain the only open task.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answered by the feature agent as reversible lead decisions (autonomous run; recommended option taken each time).
+
+- Q: How does the analysis receive the holdout song folder before and after the unseal? → A: As a parameter of the analysis function (default none): with none it uses tests/fixtures/r6/holdout/songs only after `corpus.py holdout verify` reports `verified`; tests pass a synthetic stand-in folder; the runner gets no new option.
+- Q: How many metrics does each construct declare, and do the control metrics enter the primary? → A: Two to four declared metrics per construct, fixed in the analysis before any run; the two control metrics are scored like declared metrics in the secondaries only and never enter the song value.
+- Q: How are the three seeds combined before the rank correlation? → A: The metric value per level is the mean over the seeds that produced a value; rho is taken over the 6 level means of one song.
+- Q: What value does a declared metric get in the song value when its rho is undefined (constant over the levels)? → A: 0 (no response), counted, never dropped; a metric unknown at a level is left out for that song and construct.
+- Q: What happens to the red-team secondaries RT-C15-2 and RT-C16-1 when no studio command measures them? → A: They are recorded as `not_estimable` secondaries with that reason; they never change the outcome.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Aggregate sensitivity on holdout songs (Priority: P1)
