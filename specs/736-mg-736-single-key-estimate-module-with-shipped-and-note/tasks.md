@@ -5,7 +5,7 @@ redteam-dispositions.md
 **Tests**: required (preamble S5, test-first). Named tests: `core.r6_key_modes`, `core.r6_key_shipped_equivalence`,
 `core.r6_key_notes_only_ignores_chords`.
 **Start condition**: implement starts only after MG-728 is reported done; first `git merge main` (resolve and commit at
-once), 0 unchecked checklist items. Independence rule B5 (FR-018): never open tests/r6/theory/reference/** or MG-728's
+once), 0 unchecked checklist items. Independence rule B5 (FR-018): never open scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move) or MG-728's
 reading-decision or adjudication notes.
 
 ## Phase 1: Setup

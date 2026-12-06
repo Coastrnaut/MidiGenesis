@@ -185,9 +185,9 @@ inverted V, V7 -> V, minor v -> i); the subtype always follows the frozen table.
   chord-map spans) labelled with the construction key == the planted roman (100%); each ambiguous-spans.json entry ==
   its expected answer and reason; cadential six-four -> I; appoggiatura span -> planted chord; an applied dominant ->
   `unknown`.
-- Oracle (independence rule B5, spec FR-017): nobody working on MG-753 opens tests/r6/theory/reference/** or the
+- Oracle (independence rule B5, spec FR-017): nobody working on MG-753 opens scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move) or the
   reading-decisions or adjudication sections of MG-728's protocol and spec. The reference is used only as an external
-  subprocess through `python -I tests/r6/theory/reference/theory_reference.py check NOTES.json` (contract at 695fa545):
+  subprocess through `python -I scripts/experiments/theory_reference/theory_reference.py check NOTES.json` (contract at 695fa545):
   an evidence task runs it on the 31 dev passages, saves the JSON outputs under .autonomy/evidence/MG-753/reference/,
   and `cadence_checker_check --compare-reference <dir>` prints the chord-map agreement count (inter-implementation
   agreement, never accuracy; a reference exit other than 0 counts as oracle not applicable). This comparison is not a

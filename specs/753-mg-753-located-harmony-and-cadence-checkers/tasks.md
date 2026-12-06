@@ -7,7 +7,7 @@
 (not link, or report FAIL) before that code exists. Named tests: `core.r6_theory_cadence_checker`,
 `core.r6_theory_cadence_modes`, `core.r6_theory_chord_labeller`.
 
-**Independence rule B5 (binding, spec FR-017)**: no task opens tests/r6/theory/reference/** or the reading-decisions or
+**Independence rule B5 (binding, spec FR-017)**: no task opens scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move) or the reading-decisions or
 adjudication sections of MG-728's protocol and spec; the reference is used only through its `check` CLI (T026).
 
 **Gate before T001**: MG-728 and MG-736 reported done; `git merge main` committed; MG-728 contracts/reference-cli.md
@@ -79,7 +79,7 @@ and MG-736 contracts/key-estimate-api.md re-read; any difference fixed in spec/p
 - [ ] T023 Confirm no existing golden, metric value or fixture hash changed (`git diff main --stat` touches only the files in plan §Files); record the file list in .autonomy/evidence/MG-753/files.txt
 - [ ] T024 Write .autonomy/evidence/MG-753/evidence.md: for each log the command, exit code, log sha256 and revision; the notes_only key mismatch list; the run time per R6-004 song; a privacy scan of every evidence file and of the reports the tests print (no absolute user path such as `C:/Users/`, no credential-like token; FR-016) with its result
 - [ ] T025 Checklist count: `grep -c "\- \[ \]" specs/753-mg-753-located-harmony-and-cadence-checkers/checklists/*.md` prints 0 for every file; record in evidence.md
-- [ ] T026 Oracle agreement (B5; evidence only, not a pass condition): run `python -I tests/r6/theory/reference/theory_reference.py check <passage>.notes.json` for the 31 dev passages into .autonomy/evidence/MG-753/reference/, then `cadence_checker_check --compare-reference`; record the agreement line in evidence.md as inter-implementation agreement
+- [ ] T026 Oracle agreement (B5; evidence only, not a pass condition): run `python -I scripts/experiments/theory_reference/theory_reference.py check <passage>.notes.json` for the 31 dev passages into .autonomy/evidence/MG-753/reference/, then `cadence_checker_check --compare-reference`; record the agreement line in evidence.md as inter-implementation agreement
 - [ ] T027 Write specs/753-mg-753-located-harmony-and-cadence-checkers/redteam-dispositions.md: one written disposition per research red-team finding on this spec (owner rule 2026-12-05) before merge
 - [ ] T028 Final report to the lead in the preamble P9 format; slot clean (`git status --porcelain` empty)
 

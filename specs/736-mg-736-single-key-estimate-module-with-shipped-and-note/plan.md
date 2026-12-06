@@ -157,7 +157,7 @@ plan entry names (tests/r6/theory/key/), registered like the other R6 core check
 - Oracles: the pre-change golden record (US1), self-comparison across chord-map variants (US2), section 12.1 profile
   values, worked examples 12a-12d and the augmented-triad case derived by hand from section 12 (US3), the
   `.mid`/`.mgl` bass-role pair at 1.0, and a source scan with a planted-copy negative self-test.
-- Independence rule B5 (spec FR-018, binding): no file under tests/r6/theory/reference/** and none of MG-728's
+- Independence rule B5 (spec FR-018, binding): no file under scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move) and none of MG-728's
   reading-decision or adjudication notes is opened, read or copied by anyone working on MG-736 (the merge of MG-728
   brings those files into the branch; they stay unopened). The MG-728 reference may be used only through its `check`
   CLI (MG-728 contracts/reference-cli.md) as an external subprocess oracle in tests, at `bass_weight` 1.0 with the

@@ -3,7 +3,7 @@
 Sources: the frozen definitions (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md, sha256
 `c89e75d8...a9a8`), the fixture contract (theory-fixtures.md), the MG-728 contract `contracts/reference-cli.md` at
 `695fa545`, and the product code `src/analysis/metric_voice.cpp`, `src/theory/voice_counterpoint_instruments.cpp`
-(`checkFirstSpecies`, `checkInstrument`, `instrumentForTrack`). Nothing under `tests/r6/theory/reference/**` was opened.
+(`checkFirstSpecies`, `checkInstrument`, `instrumentForTrack`). Nothing under `scripts/experiments/theory_reference/**` (`tests/r6/theory/reference/**` before the MG-728 move) was opened.
 
 ## R1. How can a voice.* metric equal a rate of located findings when its formula differs from the definitions?
 

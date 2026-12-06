@@ -29,7 +29,7 @@ voice-leading checkers), MG-651 (R6-249), MG-652 (R6-250).
   waits until MG-728 and MG-736 are reported done; before implementing, the branch merges main again and re-reads both
   contracts, and any difference is fixed in this spec and plan first.
 - Disclosure (B5, 2026-12-05): while listing the headings of MG-728's spec.md at 695fa545 with a search command, the
-  output also printed the rows of its "Reading decisions" table (RD1-RD15). No file under tests/r6/theory/reference/**
+  output also printed the rows of its "Reading decisions" table (RD1-RD15). No file under scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move)
   was opened. The decisions of this spec come from the frozen definitions and are written without reference to those
   rows; the research red team is told of this exposure so it can weigh it.
 - Owner rule (2026-12-05): after the research red team reviews this spec, every finding gets a written disposition in
@@ -326,7 +326,7 @@ on the planted ambiguous spans.
 - **FR-016** (offline and privacy): No outbound connection, no provider call, 0 USD. Reports, test output and evidence
   hold only musical data, options and hashes: no credentials, no personal data, no absolute user paths.
 - **FR-017** (independence rule B5, research red team, binding): the MG-728 reference must stay an independent oracle.
-  Work on this feature (spec, plan, implementation, tests) MUST NOT open or read tests/r6/theory/reference/** or
+  Work on this feature (spec, plan, implementation, tests) MUST NOT open or read scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move) or
   the reading-decisions and adjudication sections of MG-728's protocol and spec, and MUST NOT copy from them. MG-753
   may use the reference only through its `check` command line as described in MG-728's contracts/reference-cli.md
   (pinned at 695fa545), and only as an external oracle (a subprocess whose JSON output is compared); no product code

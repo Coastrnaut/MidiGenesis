@@ -8,7 +8,7 @@
 
 **Gate for this file**: implementation (T001 onward) starts only when MG-728 is reported done; spec phase only so far.
 
-**Independence (B5, binding for every task)**: never open `tests/r6/theory/reference/**`, MG-728's research.md, the
+**Independence (B5, binding for every task)**: never open `scripts/experiments/theory_reference/**` (`tests/r6/theory/reference/**` before the MG-728 move), MG-728's research.md, the
 reading-decision table of its spec, the `blind-v1` copy under its spec directory, or the reading-decisions and
 adjudication sections of `docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md`. Of MG-728 read
 only `contracts/reference-cli.md` and its FR text. The reference is used only through its `check` command. Also do not
@@ -25,7 +25,7 @@ read `scripts/experiments/validity.py` (MG-725 detector).
 ## Phase 1: Setup
 
 - [ ] T002 Write the baseline generator mode of the consistency test and commit `tests/r6/theory/voice/voice_metrics_baseline.json`: the six voice.* values (raw with 17 significant digits, normalized, known/unknown, reason) for each of the 24 songs in `tests/fixtures/r6/main/songs/` compiled with seed 20261203, produced before any source change in `src/` (file `tests/r6/theory/voice/voice_consistency_check.cpp`, mode `--write-baseline`)
-- [ ] T003 Register both tests in `tests/core/CMakeLists.txt`: `mg_test_program(mg_core_tests r6_theory_voice_checkers_check ...)` and `r6_theory_voice_consistency_check`; `add_test(NAME core.r6_theory_voice_checkers ...)` with args dev fixture dir, product source root and, when `Python3_EXECUTABLE` is set, `--python ${Python3_EXECUTABLE} --reference ${PROJECT_SOURCE_DIR}/tests/r6/theory/reference/theory_reference.py`; PASS_REGULAR_EXPRESSION `r6_theory_voice_checkers_check: OK .* oracle=ran` (a skipped oracle fails); `add_test(NAME core.r6_theory_voice_consistency ...)` with songs dir and baseline file; TIMEOUT 300; re-run `cmake --preset windows-msvc` (configure only)
+- [ ] T003 Register both tests in `tests/core/CMakeLists.txt`: `mg_test_program(mg_core_tests r6_theory_voice_checkers_check ...)` and `r6_theory_voice_consistency_check`; `add_test(NAME core.r6_theory_voice_checkers ...)` with args dev fixture dir, product source root and, when `Python3_EXECUTABLE` is set, `--python ${Python3_EXECUTABLE} --reference ${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py`; PASS_REGULAR_EXPRESSION `r6_theory_voice_checkers_check: OK .* oracle=ran` (a skipped oracle fails); `add_test(NAME core.r6_theory_voice_consistency ...)` with songs dir and baseline file; TIMEOUT 300; re-run `cmake --preset windows-msvc` (configure only)
 
 ## Phase 2: Foundational (blocks all stories)
 

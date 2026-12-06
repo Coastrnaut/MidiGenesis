@@ -14,7 +14,7 @@ Prerequisites: MG-728 and MG-736 reported done and merged to main; this branch m
    realised with the construction key, notes_only key matches n/31 with the mismatch list).
 4. Core-only tests: run by the lead's batch gate (rule B6), not in the slot.
 5. Oracle agreement (evidence only, B5): for each dev cadence passage run
-   `python -I tests/r6/theory/reference/theory_reference.py check <passage>.notes.json` into
+   `python -I scripts/experiments/theory_reference/theory_reference.py check <passage>.notes.json` into
    .autonomy/evidence/MG-753/reference/<passage>.json, then
    `build/windows-msvc/Release/mg_core_tests.exe cadence_checker_check tests/r6/theory/fixtures/dev --compare-reference .autonomy/evidence/MG-753/reference`
    -> prints `reference agreement: k/31 (oracle n/a: m)`. Never open the reference source.

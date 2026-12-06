@@ -3,7 +3,7 @@
 Sources read: the frozen theory definitions (MG-725) sections 2, 11, 13-15; MG-728 contracts/reference-cli.md at
 695fa545; MG-736 contracts/key-estimate-api.md at 42db65f1; include/midigenesis/theory/theory.h and
 src/theory/harmony.cpp (`classifyCadence`); include/midigenesis/core/score.h; the MG-725 dev fixtures (notes.json and
-label.json of the cadence passages). Not read (independence rule B5): tests/r6/theory/reference/** and the
+label.json of the cadence passages). Not read (independence rule B5): scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move) and the
 reading-decisions and adjudication sections of MG-728's protocol and spec (see the disclosure in spec.md).
 
 ## R1 Subtype source: frozen table vs `classifyCadence`

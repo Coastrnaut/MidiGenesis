@@ -275,7 +275,7 @@ docs/lab/eng-support/redteam-verification.md); this table is the explicit scope-
   refused with `theory.notes_invalid` naming the field. Refusals are library diagnostics; this feature adds no exit
   code (a later CLI maps them to the R6-061 validation exit).
 - **FR-011**: Independence (research red-team B5, binding): the product checker and its tests MUST NOT be written from,
-  and its author MUST NOT open, `tests/r6/theory/reference/**`, MG-728's reading-decision table, its protocol's
+  and its author MUST NOT open, `scripts/experiments/theory_reference/**` (`tests/r6/theory/reference/**` before the MG-728 move), MG-728's reading-decision table, its protocol's
   reading-decisions and adjudication sections or the `blind-v1` copy under its spec directory; of MG-728 only
   `contracts/reference-cli.md` and its FR text are read. The reference is consulted only through its `check` command as
   an external oracle in tests. Every product change prompted by an oracle disagreement is logged with the passage and

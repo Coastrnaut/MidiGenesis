@@ -279,7 +279,7 @@ Each evidence entry records the command, exit code, log sha256 and revision (SC-
 - **FR-017**: Results, test output and evidence contain only musical data, options and hashes: no credentials, no
   personal data, no absolute user paths in results.
 - **FR-018** (independence rule B5, research red team, binding): the MG-728 reference must stay an independent oracle.
-  Work on this feature (spec, plan, implementation, tests) MUST NOT open or read tests/r6/theory/reference/** or MG-728's
+  Work on this feature (spec, plan, implementation, tests) MUST NOT open or read scripts/experiments/theory_reference/** (tests/r6/theory/reference/** before the MG-728 move) or MG-728's
   reading-decision and adjudication notes, and MUST NOT copy from them. MG-736 may use the reference only through its
   `check` command line as described in MG-728's contracts/reference-cli.md, and only as an external oracle in tests (a
   subprocess whose JSON output is compared, at `bass_weight` 1.0); no product code depends on it. The three named tests

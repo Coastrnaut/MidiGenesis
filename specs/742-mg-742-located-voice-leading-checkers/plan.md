@@ -28,12 +28,12 @@ the definitions reading calls `theory::checkFirstSpecies` for the parallel-perfe
   (merged into this branch for reading only; an earlier draft cited `b94d0e26`). Implement waits until MG-728 is
   reported done; the implementer re-reads MG-728's contracts/reference-cli.md (and the spec's requirement text, never
   its reading-decision table) before T001, because the contract may still change before MG-728 closes.
-- **Independence rule (research red-team B5)**: the product author never opens `tests/r6/theory/reference/**`, MG-728's
+- **Independence rule (research red-team B5)**: the product author never opens `scripts/experiments/theory_reference/**` (`tests/r6/theory/reference/**` before the MG-728 move), MG-728's
   research.md, the reading-decision table (RD1-RD15) of its spec, the `blind-v1` copy under its spec
   directory, or the reading-decisions and adjudication sections of the protocol
   `docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md`. The merge of `695fa545` put the reference
   files in this worktree; they stay unopened. The
-  reference is used only through `python -I tests/r6/theory/reference/theory_reference.py check NOTES.json`, as an
+  reference is used only through `python -I scripts/experiments/theory_reference/theory_reference.py check NOTES.json`, as an
   external oracle inside `core.r6_theory_voice_checkers`. The script path is passed by CMake as a test argument; no
   product source or test source names the reference directory (checked by a source scan in the same test). The MG-725
   generator's detector (`scripts/experiments/validity.py`) is not read either.

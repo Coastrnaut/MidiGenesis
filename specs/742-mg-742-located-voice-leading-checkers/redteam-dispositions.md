@@ -37,7 +37,7 @@ MG-874; M7 (b) -> MG-728 and test-split counting -> MG-808). Open blockers: 0. O
 
 For these fixes only MG-728 `contracts/reference-cli.md` (sections "Commands", "Result object", "Evidence per rule",
 "Matching and scoring", "Shared exact-multiset scoring rule" @ `481d4333`, "Not applicable") and MG-728's FR text were
-read; no file under `tests/r6/theory/reference/**`, no reading-decision or adjudication section was opened.
+read; no file under `scripts/experiments/theory_reference/**` (`tests/r6/theory/reference/**` before the MG-728 move), no reading-decision or adjudication section was opened.
 Disclosure: earlier in this spec phase a keyword search over MG-728's spec.md printed single matching lines, one of
 them the RD15 row of its reading-decision table (not-applicable shape: `{rule: reason}` with `no_upper_pair`, the same
 content the contract's "Not applicable" section states). No other RD row was seen.
