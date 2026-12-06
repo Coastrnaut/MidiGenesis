@@ -188,6 +188,7 @@
         "test_e46.py",
         "test_e51.py",
         "test_e58.py",
+        "test_e59.py",
         "test_e60.py",
         "test_e65.py",
         "test_effects.py",
