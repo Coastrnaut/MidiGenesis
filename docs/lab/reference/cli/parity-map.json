@@ -497,7 +497,9 @@
         {
           "file": "src/cli/studio_album_export.cpp",
           "calls": [
-            "analysis::registryReport("
+            "analysis::registryReport(",
+            "analysis::chooseCompositeProfile(",
+            "analysis::compositeScore("
           ]
         }
       ]
