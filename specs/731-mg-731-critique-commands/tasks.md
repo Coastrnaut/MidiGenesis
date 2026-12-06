@@ -44,3 +44,7 @@ T004 (test) and T003 (helpers) touch different files; otherwise the handler file
 ## Strategy
 
 MVP is US1 (the independent critic); US2 and US3 follow in the same file.
+
+## Phase 7: Convergence
+
+- [ ] T013 Document in specs/731-mg-731-critique-commands/data-model.md and contracts/ that the `studio.critique.recorded` event holds the report by reference (`report_hash`, a Diagnostic blob, because an event payload holds at most 16 KiB) and that `critique show` resolves it, per FR-006 (partial)
