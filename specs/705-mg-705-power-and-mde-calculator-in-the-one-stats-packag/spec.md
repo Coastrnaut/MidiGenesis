@@ -86,6 +86,11 @@ is labelled `precision-only` with a target interval half-width.
 - Clustered units: an entry that declares a cluster size m uses the design effect 1 + (m - 1) ICC (ICC 0.3 when none is
   declared) and records the ICC used and the effective n.
 - Entries already frozen are not re-judged (freezing is add-only); the refusal applies to entries being frozen.
+- An entry labelled `precision-only` without a target half-width is refused like an unlabelled underpowered one.
+- An entry whose design the calculator cannot read (other tests, missing n or effect) is sized as `not_sized` with the
+  reason printed; it is not refused at freeze (its own analysis plan states its precision), and the limitation is
+  recorded in the evidence.
+- Defaults when the entry does not state them: alpha 0.05 one-sided, target power 0.8, ICC 0.3.
 
 ## Requirements *(mandatory)*
 
@@ -97,7 +102,8 @@ is labelled `precision-only` with a target interval half-width.
   difference),
   exact McNemar power by enumeration over discordant counts, Wilson and Newcombe interval half-widths, TOST power for a
   declared margin, the Spearman interval half-width, the cluster design effect 1 + (m - 1) ICC, the n for power 0.8 and
-  the MDE at a given n.
+  the MDE at a given n (MDE = the smallest standardised effect whose power at that n reaches 0.8, found by bisection
+  to 0.005; the n and MDE searches use 2,000 replications per step, the final power 10,000).
 - **FR-002**: It MUST provide the Gelman-Carlin design analysis (power, type S error, type M exaggeration ratio) for a
   true effect and standard error at a given alpha.
 - **FR-003**: Power code MUST call the package's own tests (Wilcoxon signed-rank, exact McNemar, Wilson) and define no
@@ -130,6 +136,7 @@ is labelled `precision-only` with a target interval half-width.
 - **SC-003**: An underpowered unlabelled entry is refused at freeze in 1 of 1 attempts; the sized and the labelled
   entries freeze.
 - **SC-004**: `governance.r6_stats_power` passes and writes `.autonomy/evidence/MG-705/power-selftest.json`.
+- **SC-005**: Sizing one simulated entry takes under 60 s and the governance test under 300 s on the build machine.
 
 ## Assumptions
 
