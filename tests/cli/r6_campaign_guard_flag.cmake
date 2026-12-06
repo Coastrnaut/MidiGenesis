@@ -2,6 +2,7 @@
 # on). No flag and --guard on give the same selected MIDI and the same guard block; --guard off reports state off and
 # rejects nothing; a value other than on/off and --guard with --resume are usage errors (exit 2).
 # cmake -DCLI=<midigenesis> -DCAMPAIGN=<campaign json> -DWORK=<dir> -P r6_campaign_guard_flag.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(_failures 0)

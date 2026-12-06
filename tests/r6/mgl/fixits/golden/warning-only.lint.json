@@ -20,7 +20,7 @@
   "validation": [
     {
       "code": "mgl.arr.instrument_role",
-      "column": 1,
+      "column": 33,
       "hint": "the plan still compiles; pick an instrument for this role for idiomatic results",
       "line": 3,
       "message": "instrument 'electric_bass' is a bass instrument but the track role is lead",

@@ -49,7 +49,7 @@
   "validation": [
     {
       "code": "mgl.sem.unknown_engine",
-      "column": 1,
+      "column": 18,
       "hint": "did you mean bass_octave?",
       "line": 3,
       "message": "engine 'bass_octav' is not a registered strategy",

@@ -2038,6 +2038,12 @@
       "why": "MG-703 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
     },
     {
+      "path": "tests/r6/autonomy/album_sequence/r6_album_sequence.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-765 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,
@@ -3057,12 +3063,6 @@
       "path": "tests/r6/mgl/roundtrip/counterexamples/planted-dropped-register.json",
       "class": "input",
       "count": 1,
-      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
-    },
-    {
-      "path": "tests/r6/mgl/roundtrip/counterexamples/recorded-product.json",
-      "class": "input",
-      "count": 21,
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     },
     {

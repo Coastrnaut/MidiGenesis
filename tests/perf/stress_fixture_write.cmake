@@ -1,6 +1,7 @@
 # MG-543 stress_fixture_tool write driver (perf.stress_fixture_tool_write): writes a case, refuses an existing file
 # (exit 3, file untouched; this is the refusal check of T008), refuses an unknown case (exit 2), and replaces the file
 # only with --overwrite. -DEXE=<tool> -DOUT=<file.mid>
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} write song160 "${OUT}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}${err}")

@@ -3,6 +3,7 @@
 #   cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_cmake_test.cmake
 #
 # Runs only on a private scratch repository under WORK (spec US1-1..US1-6 and the CORE edge case).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/slot_common.cmake")
 
 file(REMOVE_RECURSE "${WORK}")

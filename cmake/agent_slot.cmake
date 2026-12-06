@@ -23,6 +23,7 @@
 # Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard CMake only; no shell or
 # operating-system API calls, no process priority changes (job limits come from the presets), no network, no download.
 cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
 
 function(_slot_fail msg)
     message(FATAL_ERROR "${msg}")
@@ -250,9 +251,20 @@ _slot_say("agent_slot: slot-${SLOT} on branch ${BRANCH} from ${BASE} (${_short})
 
 if(NOT _no_configure)
     execute_process(COMMAND "${CMAKE_COMMAND}" --preset "${CONFIGURE_PRESET}" WORKING_DIRECTORY "${_path}"
-                    RESULT_VARIABLE _rc OUTPUT_QUIET)
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _cfg_out)
     if(NOT _rc EQUAL 0)
         _slot_fail("agent_slot: configure failed in slot-${SLOT}")
+    endif()
+    # Refuse a cache with empty default MSVC flags (configured outside the developer environment): an unoptimised
+    # "Release" build that overflows stacks and times out (cmake/msvc_flags_guard.cmake).
+    if(_cfg_out MATCHES "Build files have been written to: ([^\r\n]+)")
+        string(STRIP "${CMAKE_MATCH_1}" _bdir)
+        mg_msvc_flags_problem("${_bdir}" _flags_problem)
+        if(_flags_problem)
+            _slot_fail("agent_slot: slot-${SLOT}: ${_flags_problem}")
+        endif()
+    else()
+        _slot_fail("agent_slot: configure of slot-${SLOT} printed no build directory; cannot check its MSVC flags")
     endif()
     _slot_say("agent_slot: configured; build with: cmake --build --preset windows-msvc-release -j 16")
 endif()

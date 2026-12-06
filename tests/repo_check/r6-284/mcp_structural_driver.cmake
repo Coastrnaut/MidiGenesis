@@ -8,6 +8,7 @@
 #   4. embedded header hashes are stored as @MODEL_REF_SHA@ / @SCHEMA_SHA@ and checked against the header constants;
 #      a model-reference edit (header and server together) changes no golden line.
 #   cmake -DSRC=<repo> -DREPO_CHECK=<mg_repo_check> -DWORK=<build dir> [-DLOG=<parity log>] -P mcp_structural_driver.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/driver_common.cmake")
 set(NAME governance.r6_mcp_interop_structural)
 set(HERE "${SRC}/tests/r6/goldens")
