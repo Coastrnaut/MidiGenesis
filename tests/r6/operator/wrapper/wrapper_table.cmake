@@ -2,6 +2,7 @@
 # scripts/experiments/studio.py equal the "Verbs" and "Templates" tables of
 # docs/lab/engineering/rounds/round6/operator/op-cli.md. A planted undocumented template must be rejected.
 # `cmake -P` with -DREPO; read-only.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 set(PYTHON unused)
 include("${CMAKE_CURRENT_LIST_DIR}/op_common.cmake")
 set(doc "${REPO}/docs/lab/engineering/rounds/round6/operator/op-cli.md")
