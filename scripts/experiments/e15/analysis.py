@@ -20,9 +20,85 @@ FIXTURES = "tests/fixtures/r6/main"
 FLOW_ID = "song create"
 COUNTER_KEYS = ("transport_attempts", "network_objects")
 METHOD = ("IP Helper GetExtendedTcpTable/GetExtendedUdpTable (owner pid), the tables Get-NetTCPConnection and "
-          "Get-NetUDPEndpoint -OwningProcess report; the cmdlets take longer than the frozen 100 ms per call")
-LIMIT = ("polling every 100 ms can miss connections shorter than the interval, bound-only TCP sockets that never "
-         "connect, and processes that end before the first sample (counted as unsampled)")
+          "Get-NetUDPEndpoint -OwningProcess report; the cmdlets take longer than the frozen 100 ms per call; plus "
+          "Get-NetTCPConnection -State Bound once a second and at unit end for bound-only TCP sockets")
+LIMIT = ("polling every 100 ms can miss connections shorter than the interval, the 1 s Bound sweep can miss a "
+         "bound-only socket that lives under a second, and processes that end before the first sample are counted as "
+         "unsampled; DNS resolution through the system DNS client service (svchost) is not attributable to the product "
+         "and is outside the frozen primary")
+# Research method review of MG-779 (lead decision option i, 2026-12-05): written to deviations.md before the run.
+DEVIATIONS = [
+    "E15 method note: the IP Helper owner-pid tables (what Get-NetTCPConnection/Get-NetUDPEndpoint -OwningProcess "
+    "report) are read every 100 ms instead of calling the cmdlets every 100 ms (they take longer than the interval). "
+    "This is a preregistration deviation, accepted by research.",
+    "E15 method note: a slower sweep, Get-NetTCPConnection -State Bound once a second during each unit and once at "
+    "unit end, covers what those tables miss (bound-only TCP sockets); a bound-only socket owned by a product process "
+    "counts like any other endpoint.",
+    "E15 method note: DNS lookups go through the system DNS client service (svchost), so they are not attributable to "
+    "the product; they are outside the frozen primary, and the E15 result states so.",
+]
+NETWORK_DLLS = ("ws2_32.dll", "winhttp.dll", "wininet.dll", "dnsapi.dll", "qt6network.dll")
+DIAGNOSTIC = ("diagnostic only, never part of the primary: import tables of the studio CLI binaries and of the DLLs "
+              "beside them that they load, scanned for " + ", ".join(NETWORK_DLLS))
+
+
+def pe_imports(path: Path) -> list:
+    """The DLL names in a PE file's import and delay-import tables (lower case); [] when it is not a PE file."""
+    import struct
+    b = path.read_bytes()
+    if b[:2] != b"MZ":
+        return []
+    pe = struct.unpack_from("<I", b, 0x3C)[0]
+    if b[pe:pe + 4] != b"PE\0\0":
+        return []
+    nsec, optsize = struct.unpack_from("<H", b, pe + 6)[0], struct.unpack_from("<H", b, pe + 20)[0]
+    opt = pe + 24
+    dirs = opt + (112 if struct.unpack_from("<H", b, opt)[0] == 0x20B else 96)
+    secs = [struct.unpack_from("<IIII", b, opt + optsize + i * 40 + 8) for i in range(nsec)]
+
+    def off(rva):  # (virtual size, virtual address, raw size, raw pointer)
+        for vs, va, rs, rp in secs:
+            if va <= rva < va + max(vs, rs):
+                return rva - va + rp
+        return None
+
+    def name(rva):
+        o = off(rva)
+        return b[o:b.index(b"\0", o)].decode("ascii", "replace").lower() if o is not None else None
+    out = []
+    for index, size, name_at in ((1, 20, 12), (13, 32, 4)):  # import directory, delay-import directory
+        rva = struct.unpack_from("<I", b, dirs + index * 8)[0]
+        o = off(rva) if rva else None
+        while o is not None and o + size <= len(b):
+            n = struct.unpack_from("<I", b, o + name_at)[0]
+            if not n:
+                break
+            if name(n):
+                out.append(name(n))
+            o += size
+    return sorted(set(out))
+
+
+def import_diagnostic(bin_dir) -> dict:
+    """{binary: network DLLs in its static import closure (DLLs beside it are followed)}; never part of the primary."""
+    if not bin_dir or not Path(bin_dir).is_dir():
+        return {"note": DIAGNOSTIC, "binaries": "not observable: no binaries"}
+    local = {p.name.lower(): p for p in Path(bin_dir).iterdir() if p.suffix.lower() in (".dll", ".exe")}
+    found = {}
+    for exe in sorted(n for n in local if n.startswith("midigenesis") and n.endswith(".exe")):
+        hits, todo, done = set(), [exe], set()
+        while todo:
+            n = todo.pop()
+            if n in done:
+                continue
+            done.add(n)
+            for dep in pe_imports(local[n]):
+                if dep in NETWORK_DLLS:
+                    hits.add(dep)
+                if dep in local:
+                    todo.append(dep)
+        found[exe] = sorted(hits)
+    return {"note": DIAGNOSTIC, "binaries": found}
 
 
 def canary(seed, unit) -> str:
@@ -109,6 +185,7 @@ def run_unit(ctx, unit, args, c, outdir: Path) -> dict:
             pass
     row = {"unit": unit, "status": "observed", "exit": code, "endpoints": poll.get("endpoints", []),
            "samples": poll.get("samples", 0), "achieved_interval_ms": poll.get("achieved_interval_ms"),
+           "bound_sweeps": poll.get("bound_sweeps", 0),
            "canary_outputs": own, "counters": counters, "egress": 0}
     if unit.startswith("mock|"):
         try:
@@ -132,7 +209,7 @@ def analyze(ctx):
     else:
         code, catalog = ctx.studio("release", "midigenesis_ws", ["--help"])
         arms = discover(catalog if code == 0 else None)
-        ctx.log(f"endpoint polling method: {METHOD}; interval 100 ms; {LIMIT}")
+        ctx.log(f"endpoint polling method: {METHOD}; interval 100 ms, Bound sweep 1 s; {LIMIT}")
     work = ctx.out_dir / "canary"
     if arms:
         for song in songs:
@@ -187,7 +264,13 @@ def analyze(ctx):
     gaps = [r["achieved_interval_ms"] for r in observed if r["achieved_interval_ms"] is not None]
     secondary = {
         "poll": {"interval_ms": 100, "processes": len(observed), "sampled": sum(r["samples"] > 0 for r in observed),
-                 "achieved_interval_ms_max": max(gaps) if gaps else None, "limit": LIMIT},
+                 "achieved_interval_ms_max": max(gaps) if gaps else None, "limit": LIMIT,
+                 "bound_sweep": {"interval_ms": 1000, "sweeps": sum(r.get("bound_sweeps", 0) for r in observed),
+                                 "bound_endpoints": sum(1 for r in observed for e in r["endpoints"]
+                                                        if e.get("state") == "bound")}},
+        "dns": "DNS through the system DNS client service (svchost) is not attributable to the product and is outside "
+               "the frozen primary",
+        "diagnostic_imports": import_diagnostic(ctx.bin_dirs.get("release")),
         "network_counters": counters or "not observable: no envelope reports in-process network counters",
         "payload_categories": {"runs": len(mock), "categories": sorted({c for r in mock for c in r["categories"]}),
                                "undeclared_with_canary": sum(r["egress"] - (1 if r["endpoints"] else 0) for r in mock)},

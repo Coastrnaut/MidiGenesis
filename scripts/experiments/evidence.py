@@ -12,21 +12,39 @@ entry_hash_mismatch and runs each `run` entry through run_experiment.py, which c
 result is reused only when its manifest matches the reuse key. Exit codes (R6-061): 0 the command did its job (verdict
 in `outcome`: complete, run_failed, entry_hash_mismatch, selfcheck_failed), 2 usage, 3 io, 5 validation (malformed
 registry). Offline: no provider, no network, 0 USD. Contract: specs/786-*/contracts/evidence-cli.md.
+
+  python -I scripts/experiments/evidence.py run-all --resume RUN-DIR (--bin-root DIR | --dev-bin DIR)     (MG-789)
+  python -I scripts/experiments/evidence.py bundle RUN-DIR [--out FILE]                                    (MG-791)
+  python -I scripts/experiments/evidence.py verify BUNDLE.zip                                              (MG-791)
+  python -I scripts/experiments/evidence.py selfcheck RUN-DIR [--phase pre|post|all] (--bin-root | --dev-bin) (MG-790)
+
+run-all journals every stage (journal.jsonl: plan, each run entry, summary, bundle; checksummed records with input and
+output sha256) and writes its own files atomically; --resume reuses the verified prefix and re-runs the rest (outcome
+stale_journal when a record before the last is damaged). It runs the self-check's preflight before any entry and its
+postflight before the summary (selfcheck.json; outcome selfcheck_failed on a failed check) and ends with a
+deterministic bundle (bundle.zip, bundle-manifest.json: content root over the canonical, non-volatile part;
+environment root over timings, hosts, paths and raw files). Contracts: specs/789-*, 790-*, 791-*/contracts/.
 """
 import argparse
 import concurrent.futures
 import datetime
 import hashlib
+import io
 import json
 import os
+import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import freeze  # noqa: E402
+import run_experiment as RX  # noqa: E402
 from run_experiment import RESULTS, git, read_json, scripts_sha256, sha256, sha256_lf  # noqa: E402
 
 EXIT_OK, EXIT_USAGE, EXIT_IO, EXIT_VALIDATION = 0, 2, 3, 5
@@ -300,27 +318,489 @@ def summarize_status(row, code, res, man, folder, root):
     return out
 
 
+# ------------------------------------------------------------------------------------------------------ atomic writes
+# MG-789: the pipeline's own files are written whole or not at all; `point()` is the test-only kill point hook
+# (--test-pause-file / --test-pause-at), inert unless those options are given.
+HOOK = {"file": None, "at": 0, "n": 0}
+
+
+def point(label):
+    if HOOK["file"] is None:
+        return
+    HOOK["n"] += 1
+    paused = HOOK["n"] == HOOK["at"]
+    with open(HOOK["file"], "a", encoding="utf-8") as f:
+        f.write(f"{HOOK['n']} {label}\n" + (f"PAUSED {HOOK['n']} {label}\n" if paused else ""))
+    if paused:
+        time.sleep(900)  # the test kills the process tree here
+
+
+def atomic_write(path: Path, data: bytes):
+    tmp = path.with_name(f".{path.name}.tmp")
+    with open(tmp, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    point(f"atomic:{path.name}")
+    os.replace(tmp, path)
+
+
+def canon_json(doc) -> bytes:
+    return json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+# ------------------------------------------------------------------------------------------------------ bundle (MG-791)
+BUNDLE_SCHEMA = "midigenesis.r6.bundle_manifest.v1"
+VERIFY_SCHEMA = "midigenesis.r6.bundle_verify.v1"
+ENV_FILES = ("run.log", "journal.jsonl", "resume.json", "selfcheck-probe.json")   # environment part as a whole
+NOT_INPUT = ("bundle.zip", "bundle-manifest.json")
+BINARY = (".mid", ".midi", ".zip", ".wav", ".png", ".gz")
+VOLATILE_KEYS = frozenset((
+    "started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s", "elapsed_ms", "host",
+    "hostname", "pid", "cwd", "binary_sha256_informational", "envelope_sha256", "manifest_sha256", "samples",
+    "achieved_interval_ms", "bound_sweeps"))
+ISO = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)")
+ABS = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s])[^\s\"'<>|*?]*")
+ZIP_DATE = (1980, 1, 1, 0, 0, 0)
+
+
+def volatile_str(x) -> bool:
+    return isinstance(x, str) and bool(ISO.search(x) or ABS.search(x) or re.match(r"/[A-Za-z]", x))
+
+
+def strip_volatile(v):
+    """A JSON value without volatile keys and strings, floats rounded to 12 significant digits."""
+    if isinstance(v, dict):
+        return {k: strip_volatile(x) for k, x in v.items() if k not in VOLATILE_KEYS and not volatile_str(x)}
+    if isinstance(v, list):
+        return [strip_volatile(x) for x in v if not volatile_str(x)]
+    if isinstance(v, float):
+        return float(f"{v:.12g}")
+    return v
+
+
+def canonical(rel: str, raw: bytes) -> bytes:
+    """The content form of one run-folder file (contracts/bundle.md)."""
+    if rel.lower().endswith(BINARY):
+        return raw
+    try:
+        text = raw.decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        return raw
+    try:
+        if rel.endswith(".json"):
+            return (json.dumps(strip_volatile(json.loads(text)), sort_keys=True, indent=2, ensure_ascii=False)
+                    + "\n").encode("utf-8")
+        if rel.endswith(".jsonl"):
+            lines = [json.dumps(strip_volatile(json.loads(ln)), sort_keys=True, separators=(",", ":"),
+                                ensure_ascii=False) for ln in text.split("\n") if ln.strip()]
+            return "".join(ln + "\n" for ln in lines).encode("utf-8")
+    except ValueError:
+        pass  # not JSON after all: canonical text
+    return ABS.sub("<path>", ISO.sub("<utc>", text)).encode("utf-8")
+
+
+def utf8_sorted(names):
+    return sorted(names, key=lambda s: s.encode("utf-8"))
+
+
+def bundle_rows(entries: dict) -> list:
+    return [{"path": n, "part": n.split("/")[0], "size": len(entries[n]), "sha256": sha256(entries[n])}
+            for n in utf8_sorted(entries)]
+
+
+def part_root(rows, part) -> str:
+    return sha256(canon_json([{k: r[k] for k in ("path", "size", "sha256")} for r in rows if r["part"] == part]))
+
+
+def bundle(run: Path, out: Path = None) -> dict:
+    """Write the deterministic bundle of a run folder (zip and bundle-manifest.json beside it)."""
+    if not run.is_dir():
+        raise Fail(EXIT_IO, f"run folder {run.name} missing or not a folder")
+    files = utf8_sorted(p.relative_to(run).as_posix() for p in run.rglob("*")
+                        if p.is_file() and p.relative_to(run).as_posix() not in NOT_INPUT and not p.name.endswith(".tmp"))
+    if not files:
+        raise Fail(EXIT_IO, f"run folder {run.name} is empty")
+    entries, whole, kept = {}, [], []
+    for rel in files:
+        raw = (run / rel).read_bytes()
+        if rel.rsplit("/", 1)[-1] in ENV_FILES:
+            entries["environment/raw/" + rel] = raw
+            whole.append(rel)
+            continue
+        entries["content/" + rel] = canonical(rel, raw)
+        if entries["content/" + rel] != raw:
+            entries["environment/raw/" + rel] = raw
+            kept.append(rel)
+    entries["environment/environment.json"] = dumps({"host": platform.node(), "python": platform.python_version(),
+                                                     "whole": whole, "raw_kept": kept}).encode("utf-8")
+    rows = bundle_rows(entries)
+    manifest = {"schema": BUNDLE_SCHEMA, "run_id": run.name, "files": rows,
+                "content_root": part_root(rows, "content"), "environment_root": part_root(rows, "environment")}
+    entries["bundle-manifest.json"] = dumps(manifest).encode("utf-8")
+    buf, names = io.BytesIO(), utf8_sorted(entries)
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+        for i, name in enumerate(names):
+            zi = zipfile.ZipInfo(name, date_time=ZIP_DATE)
+            zi.compress_type, zi.create_system, zi.external_attr = zipfile.ZIP_STORED, 3, 0o100644 << 16
+            z.writestr(zi, entries[name])
+            if i == len(names) // 2:
+                point("bundle:mid")
+    out = out or run / "bundle.zip"
+    atomic_write(out, buf.getvalue())
+    atomic_write(out.with_name("bundle-manifest.json"), entries["bundle-manifest.json"])
+    return {"schema": BUNDLE_SCHEMA, "outcome": "bundled", "run_id": run.name, "files": len(rows),
+            "content_root": manifest["content_root"], "environment_root": manifest["environment_root"]}
+
+
+def verify(path: Path) -> dict:
+    """Recompute every hash of a bundle and both roots; names each mismatching, missing or unlisted entry."""
+    try:
+        z = zipfile.ZipFile(path)
+    except (OSError, zipfile.BadZipFile) as e:
+        raise Fail(EXIT_IO, f"cannot read bundle {path.name}: {e}")
+    with z:
+        names = z.namelist()
+        try:
+            man = json.loads(z.read("bundle-manifest.json"))
+            listed = {r["path"]: r for r in man["files"]}
+            if man.get("schema") != BUNDLE_SCHEMA:
+                raise ValueError("schema")
+        except (KeyError, ValueError, TypeError) as e:
+            raise Fail(EXIT_VALIDATION, f"bundle {path.name} has no valid bundle-manifest.json ({e})")
+        bad = [{"path": n, "reason": "unlisted"} for n in names if n != "bundle-manifest.json" and n not in listed]
+        for name, r in listed.items():
+            if name not in names:
+                bad.append({"path": name, "reason": "missing"})
+                continue
+            data = z.read(name)
+            if len(data) != r.get("size"):
+                bad.append({"path": name, "reason": "size"})
+            elif sha256(data) != r.get("sha256"):
+                bad.append({"path": name, "reason": "sha256"})
+        rows = list(listed.values())
+        for part in ("content", "environment"):
+            if part_root(rows, part) != man.get(f"{part}_root"):
+                bad.append({"path": f"{part}_root", "reason": "root"})
+    return {"schema": VERIFY_SCHEMA, "outcome": "bundle_mismatch" if bad else "verified", "files": len(listed),
+            "content_root": man.get("content_root"), "mismatches": bad}
+
+
+# ------------------------------------------------------------------------------------------------------ self-check (MG-790)
+SELFCHECK_SCHEMA = "midigenesis.r6.selfcheck.v1"
+PIPELINE_FILES = ("plan.json", "summary.json", "run.log", "journal.jsonl", "resume.json", "selfcheck.json",
+                  "selfcheck-probe.json", "bundle.zip", "bundle-manifest.json")
+
+
+def line(phase, check_name, ok, detail, observed=None):
+    out = {"phase": phase, "check": check_name, "status": "pass" if ok else "fail", "detail": detail}
+    if observed is not None:
+        out["observed"] = observed
+    return out
+
+
+def host_of(endpoint: str) -> str:
+    return endpoint.rsplit(":", 1)[0].strip("[]")
+
+
+def violates(ep) -> bool:
+    """R6-047: a non-loopback remote peer, or a listening/bound/UDP socket on a non-loopback local address."""
+    loop = lambda h: h.startswith("127.") or h == "::1"  # noqa: E731
+    remote = host_of(ep.get("remote") or "")
+    if remote and remote not in ("0.0.0.0", "::") and not loop(remote):
+        return True
+    listening = ep.get("proto") == "udp" or ep.get("state") in ("listen", "bound")
+    return listening and not loop(host_of(ep.get("local") or ""))
+
+
+def previous(run: Path, check_name: str):
+    old = read_json(run / "selfcheck.json") or {}
+    return next((c.get("observed") for c in old.get("checks", []) if c.get("check") == check_name), None)
+
+
+def preflight(root: Path, reg: dict, a, run: Path) -> list:
+    """entry_hashes, fixture_manifest, evidence_build, outbound_probe (spec Definitions)."""
+    lines = []
+    res = check(root, reg)
+    bad = res["problems"] + [f"{e}: entry sha256 differs from the preregistered text" for e in res["entry_hash_mismatch"]]
+    lines.append(line("pre", "entry_hashes", not bad, "; ".join(bad) or f"{res['entries']} entries match",
+                      {"problems": len(res["problems"]), "stale": res["entry_hash_mismatch"]}))
+    fm_path = root / FIXTURE_MANIFEST
+    fm = read_json(fm_path)
+    obs = {"sha256": sha256_lf(fm_path) if fm_path.is_file() else None, "set_sha256": (fm or {}).get("set_sha256")}
+    record = read_json(root / EVIDENCE_BUILD) if a.bin_root else None
+    old = previous(run, "fixture_manifest")
+    why = ("manifest missing or not JSON" if not isinstance(fm, dict) else
+           f"set {obs['set_sha256']} != evidence build {record.get('fixture_set_sha256')}"
+           if isinstance(record, dict) and record.get("fixture_set_sha256") != obs["set_sha256"] else
+           f"manifest sha256 differs from the one this run recorded ({old.get('sha256')})"
+           if isinstance(old, dict) and old.get("sha256") != obs["sha256"] else "")
+    lines.append(line("pre", "fixture_manifest", not why, why or "manifest present and unchanged", obs))
+    folder = Path(a.bin_root).resolve() / "release" if a.bin_root else Path(a.dev_bin).resolve()
+    if a.bin_root:
+        ok, why, prov = RX.check_evidence_build(record, Path(a.bin_root).resolve(), ["release"])
+        fields = {n: c.get("version_json") for n, c in ((prov.get("release") or {}).get("clis") or {}).items()}
+    else:
+        fields, why = {}, ""
+        for name in RX.STUDIO_CLIS:
+            if RX.exe(folder, name).is_file():
+                doc, detail = RX.version_json(RX.exe(folder, name), RX.qt_path_env(folder))
+                missing = [k for k, _ in RX.VERSION_FIELDS if k not in (doc or {})]
+                fields[name] = doc
+                if doc is None or missing:
+                    why = why or f"wrong_build: {name} --version --json {detail if doc is None else 'lacks ' + ', '.join(missing)}"
+        old = previous(run, "evidence_build") if (read_json(run / "selfcheck.json") or {}).get("mode") == "dev" else None
+        if not why and isinstance(old, dict) and old != fields:  # compared with an earlier development check only
+            why = "wrong_build: --version --json fields differ from the ones this run recorded"
+        ok = not why and bool(fields)
+        why = why or ("" if fields else "wrong_build: no studio CLI in the binary folder")
+    lines.append(line("pre", "evidence_build", ok, why if not ok else "version fields match (binary sha256 informational)",
+                      fields))
+    cmd = json.loads(a.test_probe_cmd) if a.test_probe_cmd else \
+        [str(RX.exe(folder, "midigenesis_studio_core")), "--version", "--json"]
+    try:
+        code, _, poll = RX.poll_process(cmd, None, 120, RX.qt_path_env(folder))
+    except OSError as e:
+        code, poll = None, {"error": str(e), "endpoints": []}
+    atomic_write(run / "selfcheck-probe.json", dumps(dict(poll, command=[Path(cmd[0]).name, *cmd[1:]][:1])).encode())
+    hits = [e for e in poll.get("endpoints", []) if violates(e)]
+    why = (f"poller error: {poll['error']}" if poll.get("error") else
+           "non-loopback endpoint(s): " + ", ".join(f"{e.get('local')}->{e.get('remote', '')}" for e in hits) if hits
+           else "")
+    lines.append(line("pre", "outbound_probe", not why, why or "no non-loopback endpoint during the probe run",
+                      {"violations": len(hits)}))
+    return lines
+
+
+def postflight(root: Path, run: Path, entries=None) -> list:
+    """results_complete, attempt_logs, deviations_listed, outputs_declared (spec Definitions)."""
+    if entries is None:
+        entries = (read_json(run / "summary.json") or {}).get("entries")
+    incomplete, logs, devs, folders = [], [], [], set()
+    if not isinstance(entries, list):
+        incomplete.append("no summary.json")
+        entries = []  # a killed run: the planned entries' folders stay declared outputs
+        folders = {f"E-{e['id'][1:].zfill(2)}" for e in (read_json(run / "plan.json") or {}).get("entries", [])
+                   if isinstance(e, dict) and str(e.get("id", "")).startswith("E")}
+    for s in entries:
+        eid, st = s.get("id"), s.get("status")
+        if st in ("ran", "failed"):
+            folders.add(s.get("folder") or f"E-{eid[1:].zfill(2)}")
+            res = read_json(run / (s.get("folder") or f"E-{eid[1:].zfill(2)}") / "result.json")
+        elif st == "reused":
+            res = read_json(root / RESULTS / f"E-{eid[1:].zfill(2)}" / "result.json")
+        else:
+            if not s.get("reason"):
+                incomplete.append(f"{eid}: status {st} without a reason")
+            continue
+        prim = (res or {}).get("primary") if isinstance(res, dict) else None
+        if not isinstance(res, dict):
+            incomplete.append(f"{eid}: no result.json")
+        elif not res.get("outcome"):
+            incomplete.append(f"{eid}: result without outcome")
+        elif res["outcome"] in ("not_run", "not_estimable"):
+            if not res.get("reason"):
+                incomplete.append(f"{eid}: {res['outcome']} without a reason")
+        elif not isinstance(prim, dict) or "interval" not in prim:
+            incomplete.append(f"{eid}: result without interval")
+        elif prim.get("mde") is None:
+            incomplete.append(f"{eid}: result without MDE")
+        if st not in ("ran", "failed"):
+            continue
+        folder = run / (s.get("folder") or f"E-{eid[1:].zfill(2)}")
+        try:
+            recs = [json.loads(ln) for ln in (folder / "attempts.jsonl").read_text(encoding="utf-8").splitlines()
+                    if ln.strip()]
+            if [r.get("seq") for r in recs] != list(range(1, len(recs) + 1)):
+                logs.append(f"{eid}: attempt log sequence is not 1..{len(recs)}")
+            n = sum(1 for r in recs if r.get("kind") == "exclusion")
+            if isinstance(res, dict) and n != res.get("exclusions", 0):
+                logs.append(f"{eid}: {n} exclusion record(s), result counts {res.get('exclusions', 0)}")
+        except (OSError, ValueError):
+            logs.append(f"{eid}: attempt log missing or not JSON lines")
+        if not (folder / "deviations.md").is_file():
+            devs.append(f"{eid}: deviations.md missing")
+    resume = read_json(run / "resume.json")
+    if isinstance(resume, dict) and resume.get("torn") and not resume.get("deviations"):
+        devs.append("resume.json: torn journal record not listed as a deviation")
+    stray = utf8_sorted(p.name + ("/" if p.is_dir() else "") for p in run.iterdir()
+                        if not ((p.is_file() and p.name in PIPELINE_FILES) or (p.is_dir() and p.name in folders)))
+    return [line("post", "results_complete", not incomplete, "; ".join(incomplete) or f"{len(entries)} entries complete"),
+            line("post", "attempt_logs", not logs, "; ".join(logs) or "attempt logs complete, exclusions counted"),
+            line("post", "deviations_listed", not devs, "; ".join(devs) or "deviations listed"),
+            line("post", "outputs_declared", not stray, ("not declared: " + ", ".join(stray)) if stray
+                 else "no file outside the declared outputs")]
+
+
+def selfcheck_doc(lines, phase, mode) -> dict:
+    return {"schema": SELFCHECK_SCHEMA, "phase": phase, "mode": mode, "checks": lines,
+            "outcome": "selfcheck_failed" if any(c["status"] == "fail" for c in lines) else "pass"}
+
+
+# ------------------------------------------------------------------------------------------------------ journal (MG-789)
+RESUME_SCHEMA = "midigenesis.r6.resume.v1"
+
+
+def checksum(rec) -> str:
+    return sha256(canon_json({k: v for k, v in rec.items() if k != "checksum"}))
+
+
+class Journal:
+    """journal.jsonl: one checksummed record per stage start and completion; on resume, the verified reuse prefix."""
+
+    def __init__(self, out: Path, resume: bool, verify_outputs=True):
+        self.out, self.path, self.seq = out, out / "journal.jsonl", 0
+        self.done, self.prefix, self.stale = {}, resume, None
+        self.rec = {"schema": RESUME_SCHEMA, "records": 0, "torn": None, "reused": [], "rerun": [], "first_rerun": None,
+                    "removed": [], "verify": verify_outputs, "deviations": []}
+        if resume:
+            self.read()
+
+    def read(self):
+        try:
+            data = self.path.read_bytes()
+        except OSError:
+            raise Fail(EXIT_IO, f"{self.out.name} has no journal.jsonl")
+        lines = data.split(b"\n")
+        body, tail = lines[:-1], lines[-1]
+        good = []
+        for i, raw in enumerate(body):
+            try:
+                rec = json.loads(raw)
+                ok = isinstance(rec, dict) and rec.get("checksum") == checksum(rec)
+            except ValueError:
+                ok = False
+            if ok:
+                good.append(raw)
+                self.take(rec)
+            elif i == len(body) - 1 and not tail:
+                self.rec["torn"] = {"line": i + 1, "reason": "checksum or JSON"}
+            else:
+                self.stale = f"journal record {i + 1} is damaged (not the last record)"
+                return
+        if tail:
+            self.rec["torn"] = {"line": len(body) + 1, "reason": "no line end"}
+        if self.rec["torn"]:
+            self.rec["deviations"].append(f"torn last journal record ignored (line {self.rec['torn']['line']}, "
+                                          f"{self.rec['torn']['reason']}); its stage re-runs")
+            atomic_write(self.path, b"".join(r + b"\n" for r in good))
+        self.rec["records"] = len(good)
+
+    def take(self, rec):
+        self.seq = max(self.seq, rec.get("seq", 0))
+        self.done[rec["stage"]] = rec if rec.get("event") == "done" else None
+
+    def append(self, event, stage, inputs, outputs=None, status=None):
+        point(f"{event}:{stage}")
+        self.seq += 1
+        rec = {"seq": self.seq, "event": event, "stage": stage, "inputs_sha256": inputs}
+        if event == "done":
+            rec.update(outputs=dict(sorted((outputs or {}).items())), status=status or {})
+        rec["checksum"] = checksum(rec)
+        with open(self.path, "ab") as f:
+            f.write(canon_json(rec) + b"\n")
+            f.flush()
+            os.fsync(f.fileno())
+        self.take(rec)
+
+    def reuse(self, stage, inputs, folder=None):
+        """The verified completion record of a stage in the reuse prefix, or None (the prefix ends here)."""
+        if not self.prefix:
+            return None
+        r, why = self.done.get(stage), None
+        if r is None:
+            why = "no completion record"
+        elif r["inputs_sha256"] != inputs:
+            why = "inputs differ"
+        elif self.rec["verify"]:
+            for rel, h in r["outputs"].items():
+                f = self.out / rel
+                if not f.is_file():
+                    why = f"output missing: {rel}"
+                    break
+                if sha256(f.read_bytes()) != h:
+                    why = f"output sha256 differs: {rel}"
+                    break
+            if why is None and folder is not None and folder.is_dir():
+                extra = [p.relative_to(self.out).as_posix() for p in folder.rglob("*") if p.is_file()
+                         and p.relative_to(self.out).as_posix() not in r["outputs"]]
+                why = f"unlisted file: {utf8_sorted(extra)[0]}" if extra else None
+        if why:
+            self.prefix = False
+            self.rec["first_rerun"] = {"stage": stage, "reason": why}
+            return None
+        self.rec["reused"].append(stage)
+        return r
+
+    def rerun(self, stage):
+        if self.rec["first_rerun"] is not None:
+            self.rec["rerun"].append(stage)
+
+
+def stage_inputs(stage, base, upstream) -> str:
+    return sha256(canon_json({"stage": stage, "base": base, "upstream": upstream}))
+
+
+def outputs_of(out: Path, paths) -> dict:
+    return {p.relative_to(out).as_posix(): sha256(p.read_bytes()) for p in paths if p.is_file()}
+
+
+# ------------------------------------------------------------------------------------------------------ run-all
 def run_all(root: Path, reg: dict, a) -> dict:
     p = plan(root, reg, a.only, a.rerun_all)
-    head = (git(root, "rev-parse", "--short=10", "HEAD") or "nogit").strip()
-    if a.out:
-        out = Path(a.out).resolve()
+    if a.resume:
+        out = Path(a.resume).resolve()
+        if not (out / "journal.jsonl").is_file():  # plan.json may be missing: the plan stage then re-runs
+            raise Fail(EXIT_IO, f"{out.name} has no journal.jsonl")
     else:
-        base, n = root / PIPELINE_OUT, 1
-        while (base / f"{head}-{n}").exists():
-            n += 1
-        out = base / f"{head}-{n}"
-    if out.exists() and any(out.iterdir()):
-        raise Fail(EXIT_IO, f"output folder {out.name} exists and is not empty")
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "plan.json").write_bytes(dumps(p).encode("utf-8"))
+        head = (git(root, "rev-parse", "--short=10", "HEAD") or "nogit").strip()
+        if a.out:
+            out = Path(a.out).resolve()
+        else:
+            base, n = root / PIPELINE_OUT, 1
+            while (base / f"{head}-{n}").exists():
+                n += 1
+            out = base / f"{head}-{n}"
+        if out.exists() and any(out.iterdir()):
+            raise Fail(EXIT_IO, f"output folder {out.name} exists and is not empty")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "journal.jsonl").touch()  # an empty journal: a run killed before its first record still resumes
+    journal = Journal(out, bool(a.resume), not a.test_no_verify)
+    if journal.stale:
+        return {"schema": SUMMARY_SCHEMA, "run_id": out.name, "outcome": "stale_journal", "reason": journal.stale}
     log = open(out / "run.log", "a", encoding="utf-8")
 
     def note(msg):
         log.write(f"{datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} {msg}\n")
         log.flush()
 
+    if a.resume:
+        for t in sorted(out.rglob("*.tmp")):
+            t.unlink()
+            journal.rec["removed"].append(t.relative_to(out).as_posix())
+        note(f"resume: {journal.rec['records']} journal records" +
+             "".join(f"; {d}" for d in journal.rec["deviations"]))
+    registry_sha = sha256(Path(a.registry_path).read_bytes())
+    plan_bytes = dumps(p).encode("utf-8")
+    fm = root / FIXTURE_MANIFEST
+    base = {"registry_sha256": registry_sha, "experiments_sha256": sha256_lf(root / freeze.EXPERIMENTS),
+            "fixture_manifest_sha256": sha256_lf(fm) if fm.is_file() else None}
+    inp = stage_inputs("plan", base, [])
+    if journal.reuse("plan", inp) is None:
+        journal.rerun("plan")
+        journal.append("start", "plan", inp)
+        atomic_write(out / "plan.json", plan_bytes)
+        journal.append("done", "plan", inp, {"plan.json": sha256(plan_bytes)})
+    base = {"registry_sha256": registry_sha, "plan_sha256": sha256(plan_bytes)}
+    produced = {"plan": {"plan.json": sha256(plan_bytes)}}
     bins = ["--bin-root", str(Path(a.bin_root).resolve())] if a.bin_root else ["--dev-bin", str(Path(a.dev_bin).resolve())]
+    pre = preflight(root, reg, a, out)
+    # A changed entry text alone keeps MG-786's verdict (that entry entry_hash_mismatch, the others run); every other
+    # failed preflight check stops the run before any entry.
+    blocking = [c for c in pre if c["status"] == "fail" and
+                not (c["check"] == "entry_hashes" and c["observed"]["problems"] == 0)]
+    pre_ok = not blocking
+    note("preflight " + ("pass" if pre_ok else "failed: " + ", ".join(c["check"] for c in pre if c["status"] == "fail")))
     status = {}
     rows = {r["id"]: r for r in p["entries"]}
     pending = [r["id"] for r in p["entries"]]
@@ -333,7 +813,9 @@ def run_all(root: Path, reg: dict, a) -> dict:
         for eid in wave:
             r = rows[eid]
             failed_deps = [d for d in r["depends_on"] if status[d]["status"] not in ("ran", "reused")]
-            if r["decision"] in ("entry_hash_mismatch", "not_run"):
+            if not pre_ok:
+                status[eid] = {"id": eid, "status": "not_run", "reason": "preflight failed (selfcheck.json)"}
+            elif r["decision"] in ("entry_hash_mismatch", "not_run"):
                 status[eid] = {"id": eid, "status": r["decision"], "reason": r["reason"]}
             elif failed_deps:
                 status[eid] = {"id": eid, "status": "blocked_by", "blocked_by": failed_deps,
@@ -342,15 +824,31 @@ def run_all(root: Path, reg: dict, a) -> dict:
                 status[eid] = {"id": eid, "status": "reused", "reason": r["reason"], "reuse": r["reuse"]}
             else:
                 todo.append(eid)
+        launch = []
         for eid in todo:
+            folder = out / f"E-{eid[1:].zfill(2)}"
+            inp = stage_inputs(eid, base, [produced["plan"]] + [produced.get(d, {}) for d in rows[eid]["depends_on"]])
+            rec = journal.reuse(eid, inp, folder)
+            if rec is not None:
+                status[eid], produced[eid] = rec["status"], rec["outputs"]
+                note(f"{eid} reused from the journal")
+                continue
+            journal.rerun(eid)
+            if folder.exists():
+                shutil.rmtree(folder)
+                journal.rec["removed"].append(folder.name + "/")
+            journal.append("start", eid, inp)
             note(f"start {eid}")
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(todo))) as ex:
-            futs = {eid: ex.submit(run_entry, root, eid, out, bins, a.clock) for eid in todo}
-            for eid in todo:
+            launch.append((eid, inp))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(launch))) as ex:
+            futs = {eid: ex.submit(run_entry, root, eid, out, bins, a.clock) for eid, _ in launch}
+            for eid, inp in launch:
                 code, res, man, folder = futs[eid].result()
                 status[eid] = summarize_status(rows[eid], code, res, man, folder, root)
                 if rows[eid].get("reuse", {}).get("field"):
                     status[eid]["rerun_because"] = rows[eid]["reuse"]["reason"]
+                produced[eid] = outputs_of(out, folder.rglob("*"))
+                journal.append("done", eid, inp, produced[eid], status[eid])
                 note(f"end {eid} exit {code} status {status[eid]['status']}")
         for eid in wave:
             if eid not in todo:
@@ -361,23 +859,45 @@ def run_all(root: Path, reg: dict, a) -> dict:
         s = status[eid]
         return s["status"] == "failed" or (s["status"] == "blocked_by" and any(failure(d) for d in s["blocked_by"]))
 
-    outcome = ("entry_hash_mismatch" if any(s["status"] == "entry_hash_mismatch" for s in entries) else
-               "run_failed" if any(failure(s["id"]) for s in entries) else "complete")
-    rel = out.relative_to(root.resolve()).as_posix() if out.is_relative_to(root.resolve()) else out.name
-    summary = {"schema": SUMMARY_SCHEMA, "run_id": out.name, "out": rel, "outcome": outcome,
-               "mode": "registered" if a.bin_root else "dev", "only": a.only, "rerun_all": a.rerun_all,
-               "registry_sha256": sha256(Path(a.registry_path).read_bytes()),
-               "plan_sha256": sha256((out / "plan.json").read_bytes()),
-               "counts": {k: sum(1 for s in entries if s["status"] == k) for k in
-                          ("ran", "reused", "not_run", "failed", "blocked_by", "entry_hash_mismatch")},
-               "entries": entries}
-    (out / "summary.json").write_bytes(dumps(summary).encode("utf-8"))
-    note(f"outcome {outcome}")
+    upstream = [produced[k] for k in ["plan"] + p["order"] if k in produced]
+    inp = stage_inputs("summary", base, upstream)
+    rec = journal.reuse("summary", inp)
+    if rec is not None:
+        summary = read_json(out / "summary.json")
+    else:
+        journal.rerun("summary")
+        journal.append("start", "summary", inp)
+        post = postflight(root, out, entries)
+        checks = selfcheck_doc(pre + post, "all", "registered" if a.bin_root else "dev")
+        failed = blocking + [c for c in post if c["status"] == "fail"]
+        outcome = ("selfcheck_failed" if failed else
+                   "entry_hash_mismatch" if any(s["status"] == "entry_hash_mismatch" for s in entries) else
+                   "run_failed" if any(failure(s["id"]) for s in entries) else "complete")
+        rel = out.relative_to(root.resolve()).as_posix() if out.is_relative_to(root.resolve()) else out.name
+        summary = {"schema": SUMMARY_SCHEMA, "run_id": out.name, "out": rel, "outcome": outcome,
+                   "mode": "registered" if a.bin_root else "dev", "only": a.only, "rerun_all": a.rerun_all,
+                   "registry_sha256": registry_sha, "plan_sha256": sha256(plan_bytes),
+                   "selfcheck": checks["outcome"],
+                   "counts": {k: sum(1 for s in entries if s["status"] == k) for k in
+                              ("ran", "reused", "not_run", "failed", "blocked_by", "entry_hash_mismatch")},
+                   "entries": entries}
+        atomic_write(out / "selfcheck.json", dumps(checks).encode("utf-8"))
+        atomic_write(out / "summary.json", dumps(summary).encode("utf-8"))
+        journal.append("done", "summary", inp, outputs_of(out, [out / "summary.json", out / "selfcheck.json"]))
+    produced["summary"] = outputs_of(out, [out / "summary.json", out / "selfcheck.json"])
+    note(f"outcome {summary['outcome']}")
     log.close()
+    if a.resume:
+        atomic_write(out / "resume.json", dumps(journal.rec).encode("utf-8"))
+    inp = stage_inputs("bundle", base, upstream + [produced["summary"]])
+    if journal.reuse("bundle", inp) is None:
+        journal.rerun("bundle")
+        journal.append("start", "bundle", inp)
+        bundle(out)
+        journal.append("done", "bundle", inp, outputs_of(out, [out / "bundle.zip", out / "bundle-manifest.json"]))
+    if a.resume:  # the final resume record (a re-built bundle holds the one written before it)
+        atomic_write(out / "resume.json", dumps(journal.rec).encode("utf-8"))
     return summary
-
-
-# ------------------------------------------------------------------------------------------------------ main
 
 
 # ---- results registry for the paper (MG-679, R6-058) ----
@@ -629,25 +1149,42 @@ def results_main(args) -> int:
     return 2
 
 
+# ------------------------------------------------------------------------------------------------------ main
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "results":  # MG-679
         return results_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
-    ap.add_argument("command", choices=("check", "registry", "run-all"))
+    ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck"))
+    ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
     ap.add_argument("--write", action="store_true")
-    for opt in ("--root", "--registry", "--out", "--only", "--bin-root", "--dev-bin", "--clock"):
+    for opt in ("--root", "--registry", "--out", "--only", "--bin-root", "--dev-bin", "--clock", "--resume"):
         ap.add_argument(opt)
+    ap.add_argument("--phase", default="all")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--rerun-all", action="store_true")
+    # test-only (MG-789, MG-790), inert unless given
+    ap.add_argument("--test-no-verify", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--test-pause-file", help=argparse.SUPPRESS)
+    ap.add_argument("--test-pause-at", type=int, default=0, help=argparse.SUPPRESS)
+    ap.add_argument("--test-probe-cmd", help=argparse.SUPPRESS)
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:
         return EXIT_OK if e.code == 0 else EXIT_USAGE
     root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
     a.registry_path = Path(a.registry).resolve() if a.registry else root / REGISTRY
+    HOOK.update(file=a.test_pause_file, at=a.test_pause_at, n=0)
     try:
+        if a.command in ("bundle", "verify", "selfcheck") and not a.target:
+            raise Fail(EXIT_USAGE, f"{a.command} needs a {'bundle' if a.command == 'verify' else 'run folder'}")
+        if a.command == "bundle":
+            print(dumps(bundle(Path(a.target).resolve(), Path(a.out).resolve() if a.out else None)), end="")
+            return EXIT_OK
+        if a.command == "verify":
+            print(dumps(verify(Path(a.target).resolve())), end="")
+            return EXIT_OK
         if a.command == "registry":
             if not a.write:
                 raise Fail(EXIT_USAGE, "registry needs --write")
@@ -658,7 +1195,24 @@ def main(argv=None) -> int:
             raise Fail(EXIT_USAGE, f"--jobs must be 1..{MAX_JOBS}")
         if a.bin_root and a.dev_bin:
             raise Fail(EXIT_USAGE, "--bin-root and --dev-bin exclude each other")
+        if a.resume and (a.out or a.dry_run or a.rerun_all):
+            raise Fail(EXIT_USAGE, "--resume excludes --out, --dry-run and --rerun-all")
+        if a.command == "selfcheck":
+            if a.phase not in ("pre", "post", "all"):
+                raise Fail(EXIT_USAGE, "--phase must be pre, post or all")
+            if a.phase != "post" and not a.bin_root and not a.dev_bin:
+                raise Fail(EXIT_USAGE, "selfcheck --phase pre|all needs --dev-bin or --bin-root")
+            run = Path(a.target).resolve()
+            if not run.is_dir():
+                raise Fail(EXIT_IO, f"run folder {run.name} missing or not a folder")
         reg = load_registry(a.registry_path)
+        if a.command == "selfcheck":
+            lines = ((preflight(root, reg, a, run) if a.phase != "post" else []) +
+                     (postflight(root, run) if a.phase != "pre" else []))
+            doc = selfcheck_doc(lines, a.phase, "registered" if a.bin_root else "dev" if a.dev_bin else "none")
+            atomic_write(run / "selfcheck.json", dumps(doc).encode("utf-8"))
+            print(dumps(doc), end="")
+            return EXIT_OK
         result = check(root, reg)
         if a.command == "check":
             print(dumps(result), end="")
@@ -679,7 +1233,6 @@ def main(argv=None) -> int:
     except Fail as f:
         print(f"error: {f}", file=sys.stderr)
         return f.code
-
 
 if __name__ == "__main__":
     sys.exit(main())

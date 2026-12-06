@@ -238,35 +238,36 @@ endif()
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
+# MG-840 (R6-264): pre-merge freshness, merge order and spec freeze run on `mg_ledger premerge` (cmake -P drivers on
+# scratch repositories, tests/r6/process/planted.cmake). MG-873: they compare with recorded fixtures
+# (tests/r6/process/expected/) instead of the retired Python script and no longer need Python.
+set(_mg652 "${CMAKE_CURRENT_SOURCE_DIR}/r6/process")
+add_test(NAME governance.r6_premerge_freshness COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/premerge_freshness" -P "${_mg652}/premerge_freshness.cmake")
+# MG-840 (R6-264): ledger lint and generated files run on mg_ledger (cmake -P drivers). MG-870: ledger lint no
+# longer runs the retired Python ledger tool beside it.
+add_test(NAME governance.r6_ledger_lint COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/ledger_lint" -P "${_mg652}/ledger_lint.cmake")
+add_test(NAME governance.r6_generated_files_regenerated COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/generated_files" -P "${_mg652}/generated_files.cmake")
+add_test(NAME governance.r6_merge_order COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/merge_order" -P "${_mg652}/merge_order.cmake")
+add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
+set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
+# Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
+# repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
+# load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
+set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
 if(Python3_FOUND)
-    set(_mg652 "${CMAKE_CURRENT_SOURCE_DIR}/r6/process")
-    # MG-840 (R6-264): pre-merge freshness, merge order and spec freeze run on `mg_ledger premerge` (cmake -P drivers on
-    # scratch repositories, tests/r6/process/planted.cmake; Python only as the reference oracle beside it).
-    add_test(NAME governance.r6_premerge_freshness COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
-             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
-             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/premerge_freshness" -P "${_mg652}/premerge_freshness.cmake")
-    # MG-840 (R6-264): ledger lint and generated files run on mg_ledger (cmake -P drivers). MG-870: ledger lint no
-    # longer runs the retired Python ledger tool beside it.
-    add_test(NAME governance.r6_ledger_lint COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
-             "-DREPO=${PROJECT_SOURCE_DIR}"
-             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/ledger_lint" -P "${_mg652}/ledger_lint.cmake")
     add_test(NAME governance.r6_test_lists_per_area COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_test_lists_per_area.py"
              --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>
              --options "QT=${MIDIGENESIS_BUILD_QT}")
-    add_test(NAME governance.r6_generated_files_regenerated COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
-             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
-             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/generated_files" -P "${_mg652}/generated_files.cmake")
-    add_test(NAME governance.r6_merge_order COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
-             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
-             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/merge_order" -P "${_mg652}/merge_order.cmake")
-    add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
-             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
-             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
-    set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
-    # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
-    # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
-    # load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
-    set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
 endif()
 
 # MG-651 (R6-249) stable goldens governance.r6_*: structural MCP oracle, one update path, pin classes, re-pin causes and the

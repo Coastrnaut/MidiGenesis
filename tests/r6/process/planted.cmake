@@ -1,9 +1,11 @@
 # MG-840 (R6-264): shared helpers of the MG-652 process drivers (premerge_freshness.cmake, merge_order.cmake,
 # spec_frozen.cmake): private scratch git repositories with planted ledgers, specs and branches, equal to the former
-# Python helper tests/r6/process/planted.py, plus the case runner that runs `mg_ledger premerge` and, when PYTHON is set,
-# scripts/premerge_check.py on the same repository and compares exit code and stdout (elapsed seconds masked).
-# include() from a cmake -P driver that has set MG_LEDGER, REPO, SCRATCH and optionally PYTHON. CMake only, offline
-# (portable rule, owner 2026-12-04).
+# Python helper tests/r6/process/planted.py, plus the case runner that runs `mg_ledger premerge` and compares exit code
+# and normalized stdout of every case on a planted scratch repository with its fixture
+# tests/r6/process/expected/<driver>/<case>.txt (MG-873: recorded right after the last differential run against the
+# retired scripts/premerge_check.py; parity record in specs/873-*/parity.md; -DRECORD=ON rewrites them). Cases that run
+# on the real repository (CWD = REPO) keep their expected exit codes and texts only. include() from a cmake -P driver
+# that has set MG_LEDGER, REPO and SCRATCH. CMake only, offline (portable rule, owner 2026-12-04).
 #
 #   planted_repo(<dir>)                           git init -b main, core.autocrlf false, commit.gpgsign false
 #   planted_git(<dir> <out> <args...>)            git in <dir>, stdout stripped; stops the driver on failure
@@ -14,7 +16,7 @@
 #   planted_feature(<out> <fid> <sp> [STATE s] [REV r] [NOTES json] [EXTRA ", \"k\": v"])  planted.feature() as JSON
 #   planted_ledger(<dir> <features json, comma separated>)
 #   planted_gated_repo(<dir> <fid> <out sp> <out rev>)
-#   planted_case(<name> RC <want|want> [TEXTS t...] [NOTEXTS t...] [CWD dir] [FAST] [NOPY] ARGS <premerge args...>)
+#   planted_case(<name> RC <want|want> [TEXTS t...] [NOTEXTS t...] [CWD dir] [FAST] ARGS <premerge args...>)
 #   planted_report(<driver name>)                 writes <SCRATCH>/parity.md and fails the driver on any failed case
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
@@ -22,10 +24,8 @@ foreach(_v MG_LEDGER REPO SCRATCH)
         message(FATAL_ERROR "planted.cmake: -D${_v}= is required")
     endif()
 endforeach()
-set(PLANTED_PY OFF)
-if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT PYTHON MATCHES "NOTFOUND$")
-    set(PLANTED_PY ON)
-endif()
+get_filename_component(_planted_driver "${CMAKE_SCRIPT_MODE_FILE}" NAME_WE)
+set(PLANTED_EXPECTED "${CMAKE_CURRENT_LIST_DIR}/expected/${_planted_driver}")
 find_program(PLANTED_GIT NAMES git REQUIRED)
 
 # planted.ENV: a fixed identity and no system git configuration for every git call and every tool run of the driver
@@ -141,14 +141,56 @@ function(_planted_mask out text)
     set(${out} "${text}" PARENT_SCOPE)
 endfunction()
 
+# fixture form of a case: scratch and repository paths (plain, native and JSON-escaped) as @SCRATCH@ / @REPO@, every
+# lower-case hex token of 7 or more characters (full and abbreviated commit ids; planted commits get new ids on every
+# run) as @REV@, elapsed seconds as x.x
+function(_planted_norm out text)
+    _planted_mask(text "${text}")
+    foreach(pair "${SCRATCH}=@SCRATCH@" "${REPO}=@REPO@")
+        string(REGEX REPLACE "=@[A-Z]+@$" "" path "${pair}")
+        string(REGEX MATCH "@[A-Z]+@$" ph "${pair}")
+        file(TO_NATIVE_PATH "${path}" native)
+        string(REPLACE "\\" "\\\\" json "${native}")
+        string(REPLACE "/" "\\/" jsonfwd "${path}")
+        foreach(form "${json}" "${native}" "${jsonfwd}" "${path}")
+            string(REPLACE "${form}" "${ph}" text "${text}")
+        endforeach()
+    endforeach()
+    set(hex7 "[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*")
+    foreach(pass 1 2)  # a token's trailing separator is consumed, so a directly following token needs a second pass
+        string(REGEX REPLACE "(^|[^0-9A-Za-z_@])${hex7}([^0-9A-Za-z_]|$)" "\\1@REV@\\2" text "${text}")
+    endforeach()
+    set(${out} "${text}" PARENT_SCOPE)
+endfunction()
+
+# compares (or with RECORD writes) the fixture of case `name`; appends to `why` in the caller
+function(_planted_fixture name rc out why_var)
+    _planted_norm(n "${out}")
+    set(got "exit ${rc}\n${n}")
+    set(fx "${PLANTED_EXPECTED}/${name}.txt")
+    set(why "${${why_var}}")
+    if(RECORD)
+        file(WRITE "${fx}" "${got}")
+    elseif(NOT EXISTS "${fx}")
+        string(APPEND why " fixture ${fx} missing (record with -DRECORD=ON)")
+    else()
+        file(READ "${fx}" want)
+        string(REPLACE "\r\n" "\n" want "${want}")
+        if(NOT got STREQUAL want)
+            string(APPEND why " differs from the fixture ${fx}:\n--- mg_ledger\n${got}--- fixture\n${want}")
+        endif()
+    endif()
+    set(${why_var} "${why}" PARENT_SCOPE)
+endfunction()
+
 function(planted_fail name why)
     message(STATUS "CASE ${name}: FAILED${why}")
     set_property(GLOBAL APPEND PROPERTY PLANTED_FAILURES "${name}")
 endfunction()
 
-function(planted_row name want rc pyrc nc np verdict)
+function(planted_row name want rc nc fixture)
     string(REPLACE "|" " or " want "${want}")
-    set_property(GLOBAL APPEND_STRING PROPERTY PLANTED_ROWS "| ${name} | ${want} | ${rc} | ${pyrc} | ${nc} | ${np} | ${verdict} |\n")
+    set_property(GLOBAL APPEND_STRING PROPERTY PLANTED_ROWS "| ${name} | ${want} | ${rc} | ${nc} | ${fixture} |\n")
 endfunction()
 
 # Runs `mg_ledger premerge <ARGS>` in CWD (default REPO); RC is the expected exit code ("0|1" allows either); every
@@ -156,10 +198,10 @@ endfunction()
 # case at 10 s or more is timed again, up to 3 runs, and fails only when every run is that slow (best of 3; load-tolerant,
 # chore 2026-12-05: one run under parallel ctest and gate load measured 10 s, and two runs in a row did under the
 # 8-job governance suite; the 10 s hook limit itself is unchanged).
-# With PYTHON (and without NOPY) also `python -I <REPO>/scripts/premerge_check.py <ARGS>` in CWD: exit code and stdout
-# (seconds masked) must be equal. Sets PLANTED_OUT in the caller to the mg_ledger stdout.
+# Outside the real repository (CWD other than REPO) exit code and normalized stdout must equal the case's fixture.
+# Sets PLANTED_OUT in the caller to the mg_ledger stdout.
 function(planted_case name)
-    cmake_parse_arguments(C "FAST;NOPY" "RC;CWD" "TEXTS;NOTEXTS;ARGS" ${ARGN})
+    cmake_parse_arguments(C "FAST" "RC;CWD" "TEXTS;NOTEXTS;ARGS" ${ARGN})
     if(NOT C_CWD)
         set(C_CWD "${REPO}")
     endif()
@@ -206,28 +248,17 @@ function(planted_case name)
         endif()
     endif()
     _planted_defects(nc "${out}")
-    set(pyrc "-")
-    set(np "-")
-    set(verdict "-")
-    if(PLANTED_PY AND NOT C_NOPY)
-        execute_process(COMMAND "${PYTHON}" -I "${REPO}/scripts/premerge_check.py" ${C_ARGS} WORKING_DIRECTORY "${C_CWD}"
-                        RESULT_VARIABLE pyrc OUTPUT_VARIABLE pyout ERROR_VARIABLE pyerr TIMEOUT 300)
-        string(REPLACE "\r\n" "\n" pyout "${pyout}")
-        _planted_defects(np "${pyout}")
-        _planted_mask(m1 "${out}")
-        _planted_mask(m2 "${pyout}")
-        set(verdict SAME)
-        if(NOT rc STREQUAL pyrc OR NOT m1 STREQUAL m2)
-            set(verdict DIFF)
-            string(APPEND why " differs from premerge_check.py (exit ${pyrc}):\n--- mg_ledger\n${out}${err}--- python\n${pyout}${pyerr}")
-        endif()
+    set(fixture "no (real repository)")
+    if(NOT C_CWD STREQUAL REPO)
+        _planted_fixture("${name}" "${rc}" "${out}" why)
+        set(fixture "yes")
     endif()
     if(why STREQUAL "")
         message(STATUS "CASE ${name}: ok (exit ${rc}, ${dt} s)")
     else()
         planted_fail("${name}" "${why}\n${out}${err}")
     endif()
-    planted_row("${name}" "${C_RC}" "${rc}" "${pyrc}" "${nc}" "${np}" "${verdict}")
+    planted_row("${name}" "${C_RC}" "${rc}" "${nc}" "${fixture}")
     set(PLANTED_OUT "${out}" PARENT_SCOPE)
 endfunction()
 
@@ -235,11 +266,11 @@ function(planted_report driver)
     get_property(rows GLOBAL PROPERTY PLANTED_ROWS)
     get_property(fails GLOBAL PROPERTY PLANTED_FAILURES)
     file(WRITE "${SCRATCH}/parity.md"
-        "| Case | Expected exit | mg_ledger exit | python exit | mg_ledger defect lines | python defect lines | Verdict |\n"
-        "|---|---|---|---|---|---|---|\n${rows}")
+        "| Case | Expected exit | mg_ledger exit | mg_ledger defect lines | Fixture |\n"
+        "|---|---|---|---|---|\n${rows}")
     message(STATUS "parity table: ${SCRATCH}/parity.md\n${rows}")
     if(fails)
         message(FATAL_ERROR "${driver}: failed cases: ${fails}")
     endif()
-    message(STATUS "${driver}: all cases passed (python reference: ${PLANTED_PY})")
+    message(STATUS "${driver}: all cases passed")
 endfunction()

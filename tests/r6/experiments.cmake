@@ -43,3 +43,26 @@ set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 1800)
+
+# MG-791 (R6-079): hashed evidence bundle (evidence.py bundle/verify), MG-789 (R6-077): crash-resumable journal
+# (run-all --resume; the kill-point census kills the orchestrator's process tree at 60 seeded points), MG-790 (R6-078):
+# pipeline self-check (evidence.py selfcheck; preflight probe polls the studio CLI's endpoints). Planted roots and the
+# slot binaries only; offline, never of record.
+# Tests: governance.r6_bundle_canonical, governance.r6_bundle_verify, governance.r6_bundle_volatile_split,
+# governance.r6_journal_atomic, governance.r6_journal_resume, governance.r6_journal_torn_record,
+# governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
+# below) and governance.r6_journal_kill_points.
+foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bundle_volatile_split
+                         resume/journal_atomic resume/journal_resume resume/journal_torn_record
+                         selfcheck/selfcheck_preflight selfcheck/selfcheck_postflight selfcheck/selfcheck_planted)
+    get_filename_component(_mg_r6n "${_mg_r6x}" NAME)
+    get_filename_component(_mg_r6d "${_mg_r6x}" DIRECTORY)
+    add_test(NAME governance.r6_${_mg_r6n} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/${_mg_r6d}/test_${_mg_r6n}.py" ${_mg_r6x_bins})
+    set_tests_properties(governance.r6_${_mg_r6n} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6n}: OK" TIMEOUT 900)
+endforeach()
+add_test(NAME governance.r6_journal_kill_points COMMAND ${Python3_EXECUTABLE} -I
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins})
+set_tests_properties(governance.r6_journal_kill_points PROPERTIES LABELS governance RUN_SERIAL TRUE
+                     PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 1800)
