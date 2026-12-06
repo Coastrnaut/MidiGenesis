@@ -53,8 +53,8 @@ MVP is US1 (reference values); then the simulation runs in the background while 
 
 ## Implementation notes
 
-- T008/T011/T013 evidence files are named after their tests: .autonomy/evidence/MG-721/r6_stats_reference_values.json,
-  r6_stats_cluster_bootstrap_sim.json and r6_runner_refuses_unvalidated_method.json (local, gitignored).
+- Evidence (FR-015, after T018): .autonomy/evidence/MG-721/stats-validation.json, cluster-bootstrap-coverage.json and
+  runner-refusal.json (local, gitignored).
 - T013 refuses at min_clusters - 1 (11) rather than 4 clusters: the boundary case is the stronger check.
 - Simulation result: min_clusters 12 (shift, ICC 0.3, k 8 covers 0.925 < 0.93); case-level Wilson on D4 covers
   0.725 and is flagged miscalibrated.
@@ -65,5 +65,5 @@ MVP is US1 (reference values); then the simulation runs in the background while 
 
 ## Phase 7: Convergence
 
-- [ ] T017 Record every two-stage cluster resample in `stats.CLUSTER_BOOTSTRAPS` from `_boot_values` (clusters given), not only from `cluster_bootstrap_ci`, so a cluster bootstrap inside another method (hodges_lehmann, rank_biserial_row, spearman_row, kendall_row with clusters) is gated, in scripts/experiments/stats.py; add a planted check to tests/r6/runner/test_unvalidated_method.py per FR-012 (partial)
-- [ ] T018 Write the reference and simulation evidence as `stats-validation.json` and `cluster-bootstrap-coverage.json` in tests/governance/CMakeLists.txt per FR-015 (partial)
+- [x] T017 Record every two-stage cluster resample in `stats.CLUSTER_BOOTSTRAPS` from `_boot_values` (clusters given), not only from `cluster_bootstrap_ci`, so a cluster bootstrap inside another method (hodges_lehmann, rank_biserial_row, spearman_row, kendall_row with clusters) is gated, in scripts/experiments/stats.py; add a planted check to tests/r6/runner/test_unvalidated_method.py per FR-012 (partial)
+- [x] T018 Write the reference and simulation evidence as `stats-validation.json` and `cluster-bootstrap-coverage.json` in tests/governance/CMakeLists.txt per FR-015 (partial)

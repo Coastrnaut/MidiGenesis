@@ -55,6 +55,16 @@ def main(argv):
                  f"extra {sorted(ids - set(S.VALIDATED_METHODS))}")
     k = real["methods"].get("cluster_bootstrap_ci", {}).get("min_clusters")
     log["min_clusters"] = k
+    # a two-stage resample inside another method is recorded too (FR-012 "directly or inside another method")
+    cl = [[0.1 * i, 0.2 * i] for i in range(1, 6)]
+    for name, call in (("hodges_lehmann", lambda: S.hodges_lehmann([], clusters=cl, resamples=50)),
+                       ("bca_ci", lambda: S.bca_ci(None, clusters=cl, resamples=50)),
+                       ("rank_biserial_row", lambda: S.rank_biserial_row([], clusters=cl, resamples=50))):
+        S.CLUSTER_BOOTSTRAPS.clear()
+        call()
+        log[f"inside_{name}"] = list(S.CLUSTER_BOOTSTRAPS)
+        if S.CLUSTER_BOOTSTRAPS != [5]:
+            f.append(f"cluster resample inside {name} not recorded once with 5 clusters: {S.CLUSTER_BOOTSTRAPS}")
     tmp = Path(tempfile.mkdtemp(prefix="mg721-"))
     try:
         P.FIX = fixtures(tmp)

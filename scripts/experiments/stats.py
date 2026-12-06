@@ -411,6 +411,8 @@ def _resample(rng, units=None, clusters=None):
 def _boot_values(stat, resamples, seed, units=None, clusters=None):
     """(statistics of the resamples that are defined, count of undefined ones)."""
     rng, vals, undefined = RandomStream(seed), [], 0
+    if clusters is not None:
+        CLUSTER_BOOTSTRAPS.append(len(clusters))  # MG-721: every two-stage resample is gated by the runner
     for _ in range(resamples):
         v = stat(_resample(rng, units, clusters))
         if _undefined(v):
@@ -444,7 +446,6 @@ def cluster_bootstrap_ci(clusters, stat=mean, resamples=BOOTSTRAP_RESAMPLES, see
     units = [x for c in cl for x in c]
     if not units:
         return effect_row(effect, NAN, (NAN, NAN), "cluster_bootstrap_ci", 0, 0, zeros, level, reason="no units")
-    CLUSTER_BOOTSTRAPS.append(len(cl))  # MG-721: the runner refuses counts below the validated minimum
     vals, undefined = _boot_values(stat, resamples, seed, clusters=cl)
     return effect_row(effect, stat(units), _limits(vals, level), "cluster_bootstrap_ci", len(units), len(cl), zeros,
                       level, resamples=resamples, seed=seed, undefined=undefined)

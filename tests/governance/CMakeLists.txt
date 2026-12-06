@@ -195,13 +195,15 @@ if(Python3_FOUND)
     # by the separate enumeration script stats_reference.py), the generated scripts/experiments/validated_methods.json,
     # the cluster-bootstrap coverage record (sampled re-run) and the runner's refusal of unvalidated methods and of
     # cluster bootstraps below the validated cluster count (planted root).
-    foreach(_mg_r6_sv IN ITEMS reference:stats_reference_values simulation:stats_cluster_bootstrap_sim)
+    foreach(_mg_r6_sv IN ITEMS reference:stats_reference_values:stats-validation
+                    simulation:stats_cluster_bootstrap_sim:cluster-bootstrap-coverage)
         string(REPLACE ":" ";" _mg_r6_sv_pair "${_mg_r6_sv}")
         list(GET _mg_r6_sv_pair 0 _mg_r6_sv_part)
         list(GET _mg_r6_sv_pair 1 _mg_r6_sv_name)
+        list(GET _mg_r6_sv_pair 2 _mg_r6_sv_evidence)
         add_test(NAME governance.r6_${_mg_r6_sv_name} COMMAND ${Python3_EXECUTABLE} -I
                  "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_validation.py" --part ${_mg_r6_sv_part}
-                 --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/${_mg_r6_sv_name}.json")
+                 --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/${_mg_r6_sv_evidence}.json")
         set_tests_properties(governance.r6_${_mg_r6_sv_name} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: OK" TIMEOUT 900)
     endforeach()
