@@ -63,7 +63,15 @@ void registerCritiqueCheckTools(ToolRegistry& r) {
             "by measured facts is not a judgement of musical quality. Read only; changes nothing.",
             parse(R"J({"type":"object","additionalProperties":false,"required":["critique"],"properties":{
               "critique":{"type":"string","minLength":0,"maxLength":262144,"description":"the critique text"},
-              "facts":{"type":"object","description":"facts in the MG-701 per-song shape {facts: [{id, kind, metric, value, section?, direction?, median?}], sections: [{id, name, start_bar, end_bar}]}"},
+              "facts":{"type":"object","additionalProperties":false,"required":["facts"],"description":"facts in the MG-701 per-song shape {facts, sections}","properties":{
+                "song":{"type":"string","maxLength":128},"fixture_sha256":{"type":"string","maxLength":64},
+                "facts":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,"required":["id","kind","metric"],"properties":{
+                  "id":{"type":"string","maxLength":64},"kind":{"type":"string","maxLength":32},"metric":{"type":"string","maxLength":128},
+                  "value":{"type":"number"},"median":{"type":"number"},"section":{"type":"string","maxLength":64},
+                  "direction":{"type":"string","maxLength":32},"units":{"type":"string","maxLength":64},"explanation":{"type":"string","maxLength":1024}}}},
+                "sections":{"type":"array","maxItems":512,"items":{"type":"object","additionalProperties":false,"required":["id","start_bar","end_bar"],"properties":{
+                  "id":{"type":"string","maxLength":64},"name":{"type":"string","maxLength":128},"kind":{"type":"string","maxLength":64},
+                  "label":{"type":"string","maxLength":128},"start_bar":{"type":"integer","minimum":0},"end_bar":{"type":"integer","minimum":0}}}}}},
               "session_id":{"type":"string","minLength":1,"maxLength":128,"description":"workspace session (when facts are measured from a project)"},
               "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"opened project whose score gives the facts"},
               "candidate_id":{"type":"string","minLength":1,"maxLength":128,"description":"candidate of that project instead of its current version"}}})J"),

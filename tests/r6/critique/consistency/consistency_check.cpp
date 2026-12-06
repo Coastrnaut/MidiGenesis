@@ -55,15 +55,15 @@ std::vector<orch::ConsistencySlice> slicesOf(const Json& a) {
 // Six bars of 4/4, one lead track: bars 1-5 two notes each with velocities (lo, hi), bar 6 velocities (80, 90).
 Composition velocityScore(int lo, int hi) {
     Composition c;
-    const Tick bar = c.timeMap.ticksPerBar(0), half = bar / 2;
+    const Tick bar = c.timeMap.ticksPerBar(0), quarter = bar / 4;
     Track t;
     t.id = c.allocateId();
     t.name = "LEAD";
     t.role = TrackRole::Lead;
-    for (int b = 0; b < 6; ++b) {
+    for (int b = 0; b < 6; ++b) {  // four notes per bar: the velocity range needs four pitched notes per slice
         const int v0 = b < 5 ? lo : 80, v1 = b < 5 ? hi : 90;
-        t.notes.push_back(Note{c.allocateId(), b * bar, half, 72, v0});
-        t.notes.push_back(Note{c.allocateId(), b * bar + half, half, 74, v1});
+        for (int q = 0; q < 4; ++q)
+            t.notes.push_back(Note{c.allocateId(), b * bar + q * quarter, quarter, 72 + 2 * (q % 2), q % 2 ? v1 : v0});
     }
     c.tracks.push_back(t);
     return c;

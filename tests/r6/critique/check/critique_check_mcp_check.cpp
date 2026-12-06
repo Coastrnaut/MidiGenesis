@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <exception>
 #include <string>
 
 #include "midigenesis/core/project.h"
@@ -62,7 +63,14 @@ MG_TEST_MAIN_ARGS(r6_critique_check_mcp_check, int argc, char** argv) {
         return 2;
     }
     const std::string dir = std::string(argv[1]) + "/tests/r6/critique/check/";
-    const mcp::ToolRegistry reg = mcp::builtinRegistry();
+    mcp::ToolRegistry reg;
+    try {
+        reg = mcp::builtinRegistry();
+    } catch (const std::exception& e) {
+        std::printf("r6_critique_check_mcp_check: FAIL the built-in registry refused a tool: %s
+", e.what());
+        return 1;
+    }
     const mcp::ToolSpec* spec = reg.find("evaluate.critique_support");
     CHECK(spec != nullptr);
     if (spec) CHECK(spec->sideEffect == mcp::SideEffect::ReadOnly);
