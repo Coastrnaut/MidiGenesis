@@ -860,7 +860,10 @@ void selfTest(Cases& c, const Context&) {
             for (const auto& r : e.rules) ok = ok && known.count(r) > 0;
             if (e.kind == Kind::Permanent) ++permanent;
         }
-        c.expect("allowlist-well-formed", ok && permanent <= 5, "allowlist entries must be whole guarded files with reasons (<= 5 permanent)");
+        // The cap is a ratchet: raising it is a deliberate, reviewed change. MG-868 SC-002 held the tree to 5; chore C6
+        // (lead brief 2026-12-06: a kill-on-close job object in C++) adds tools/job_run/main.cpp, which has no portable
+        // equivalent, so the cap is 6 (lead decision, reversible).
+        c.expect("allowlist-well-formed", ok && permanent <= 6, "allowlist entries must be whole guarded files with reasons (<= 6 permanent)");
     }
     // End to end through the real run function on a scratch tree (file reading and the walk without a list).
     {
