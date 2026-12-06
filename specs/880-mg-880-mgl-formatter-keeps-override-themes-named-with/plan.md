@@ -67,6 +67,7 @@ Contract: [contracts/keyword-theme.md](contracts/keyword-theme.md). Data model: 
 ## Known issues
 
 - Analyze round 1 (2026-12-06): 0 critical, 0 high, 0 medium, 1 low (FR-007 Qt-free is structural, held by the configure-time mg_core link check and governance.qt_free_core); coverage 7/7 FR, 4/4 SC; no change needed.
+- Implement (2026-12-06): the new test failed before the fix (53 override refusals) and passes after it (`r6_mgl_fmt_keyword_theme: OK keywords=53`); recorded-product.json regenerated with --write (0 counterexamples); the pins manifest entry of that file (count 21) removed by `goldens_update.cmake -DCLASS=pins`; `^(core\.r6_mgl_|mgl\.|cli\.mgl_|governance\..*pins)` 83/83 passed on the slot Release build.
 
 ## Complexity Tracking
 
