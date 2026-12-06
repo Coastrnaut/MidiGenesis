@@ -163,6 +163,11 @@
       "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
     },
     {
+      "glob": "tests/r6/mgl/taxonomy/*.json",
+      "class": "input",
+      "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
+    },
+    {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
       "class": "input",
       "why": "project header contentSha256 of the fixture body (input file integrity)"
