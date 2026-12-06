@@ -399,11 +399,11 @@ void registerMglTools(ToolRegistry& r) {
                      "diagnostic code returns that code's registry entry (stage, severity, template, hint, rule, example) and "
                      "whether a machine-applicable fix is offered for it. An unknown code is an error naming the nearest code. "
                      "Reads no files and changes nothing.";
-    gr.inputSchema = Json::parse(R"({"type":"object","additionalProperties":false,"properties":{
-        "code":{"type":"string","minLength":1,"maxLength":128,"description":"a diagnostic code such as mgl.sem.unknown_engine"}}})").value();
-    gr.outputSchema = Json::parse(R"({"type":"object","additionalProperties":false,"properties":{
+    gr.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+        "code":{"type":"string","minLength":1,"maxLength":128,"description":"a diagnostic code such as mgl.sem.unknown_engine"}}})js").value();
+    gr.outputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
         "grammar":{"type":"object","description":"the grammar JSON (mg.mgl.grammar schema)"},
-        "entry":{"type":"object","description":"the registry entry of the code, with fixable"}}})").value();
+        "entry":{"type":"object","description":"the registry entry of the code, with fixable"}}})js").value();
     gr.capabilities = {"mgl.read"};
     gr.sideEffect = SideEffect::ReadOnly;
     gr.handler = runGrammar;
