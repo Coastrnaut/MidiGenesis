@@ -14,7 +14,7 @@
 
 ## Phase 3: User Story 1 - Independent critic (P1)
 
-- [ ] T004 [US1] Write mode `run` part 1 of tests/cli/studio/critique/critique_check.cpp: result fields, basis, thresholds; two runs byte-identical reports equal to `orch::critique(CriticInput{score})` of the revision; `--revision` of an older revision; malformed and unknown revision exit 2 `ws.service.revision`; `--provider`/`--role` with the independent critic exit 2; dry run not recorded
+- [ ] T004 [US1] Write mode `run` part 1 of tests/cli/studio/critique/critique_check.cpp: result fields, basis, thresholds; two runs byte-identical reports equal to `orch::critique(CriticInput{score})` of the revision; `--revision` of an older revision; malformed and unknown revision exit 2 `ws.service.revision`; `--provider`/`--role` with the independent critic exit 2; dry run not recorded; an empty song exits 0 with the critic error in the report
 - [ ] T005 [US1] Implement `critique run` (independent) in src/cli/studio_critique.cpp
 
 ## Phase 4: User Story 2 - Role critic (P1)
