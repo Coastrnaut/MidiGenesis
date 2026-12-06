@@ -67,6 +67,39 @@ add_test(NAME governance.r6_journal_kill_points COMMAND ${Python3_EXECUTABLE} -I
 set_tests_properties(governance.r6_journal_kill_points PROPERTIES LABELS governance RUN_SERIAL TRUE
                      PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 1800)
 
+# MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
+# run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
+# with the slot binaries; offline, never of record. Tests: governance.r6_cleanroom_compare,
+# governance.r6_cleanroom_planted_diff.
+foreach(_mg_r6x IN ITEMS compare planted_diff)
+    add_test(NAME governance.r6_cleanroom_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/cleanroom/test_cleanroom_${_mg_r6x}.py" ${_mg_r6x_bins})
+    set_tests_properties(governance.r6_cleanroom_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_cleanroom_${_mg_r6x}: OK" TIMEOUT 900)
+endforeach()
+
+# MG-796 (R6-081): per-table lineage records (evidence.py lineage write|query|check) on a committed synthetic run folder
+# (tests/r6/paper/lineage/fixtures/run) bundled in a temporary folder; offline, never of record. Tests:
+# governance.r6_lineage_chain, governance.r6_lineage_check, governance.r6_lineage_prov_schema.
+foreach(_mg_r6x IN ITEMS chain check prov_schema)
+    add_test(NAME governance.r6_lineage_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/lineage/test_lineage_${_mg_r6x}.py")
+    set_tests_properties(governance.r6_lineage_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_lineage_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-820 (R6-242): Paper v2 claim table (evidence.py claims holm|table): Holm once per claim family over the
+# preregistered members (stats.holm) and once at round level, statuses by the frozen claim-table rules, on planted roots
+# built in tests/r6/paper/claims/ (plus the repository inventory, written to a temporary folder); offline, never of
+# record. Tests: governance.r6_family_holm_once, governance.r6_claim_table_rules,
+# governance.r6_claim_table_no_instrument_backing, governance.r6_claim_table_weights.
+foreach(_mg_r6x IN ITEMS family_holm_once claim_table_rules claim_table_no_instrument_backing claim_table_weights)
+    add_test(NAME governance.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/claims/test_${_mg_r6x}.py")
+    set_tests_properties(governance.r6_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
 # the real E11 entry on a planted root with the slot binaries; offline only, never of record.
 add_test(NAME research.r6_e11 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e11/test_e11.py"
@@ -78,3 +111,6 @@ set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e65/test_e65.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
+
+# MG-754 (R6-244): generated studio CLI reference of the evidence pack
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")

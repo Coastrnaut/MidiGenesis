@@ -15,7 +15,15 @@
 
 namespace mg::analysis {
 
-inline constexpr const char* kSeamReportSchema = "mg.seam_report/1";
+// Schema 2 (red-team fixes, deviation 1 of seam-metrics.frozen.json): cadence counts PAC, IAC and HC only; the report
+// states the cadence theory version and the scored notes (per-track note identity and note-list sha256, M4).
+inline constexpr const char* kSeamReportSchema = "mg.seam_report/2";
+// The cadence theory the realised-notes checker implements (MG-753 on the MG-725 frozen theory definitions, v1).
+inline constexpr const char* kSeamCadenceTheory = "v1";
+
+// True for the subtypes that count 1 in seam.cadence_at_boundary: PAC, IAC and HC (authentic or half cadence, the
+// E17 text). PC, DC and none count 0.
+bool seamCadenceCounts(const std::string& subtype);
 
 // The six ids in registry order.
 const std::vector<std::string>& seamMetricIds();
@@ -27,7 +35,7 @@ struct SeamBoundary {
     std::string sectionBefore, sectionAfter;
     std::map<std::string, double> values;        // defined metrics only
     std::map<std::string, std::string> unknown;  // every other id -> reason
-    std::string cadenceSubtype;                  // PAC, IAC, HC, PC, DC, none; "" when unknown
+    std::string cadenceSubtype;                  // PAC, IAC, HC, PC, DC, none; "" when unknown (E17 reads this)
 };
 
 struct SeamSongValue {
@@ -38,16 +46,30 @@ struct SeamSongValue {
     std::string reason;  // no_boundary | no_defined_boundary | ""
 };
 
+// The notes one track contributed to the report, in onset order (stable): identity = sha256 of the pitch sequence
+// (ignores onset, duration and velocity, so a humanised and an unhumanised realisation of the same plan agree);
+// notes = sha256 of the "start:duration:pitch:velocity" lines (the exact scored note list).
+struct SeamScoredTrack {
+    int index = 0;
+    std::string name;
+    int notes = 0;
+    std::string identitySha256;
+    std::string notesSha256;
+};
+
 struct SeamReport {
     std::vector<SeamBoundary> boundaries;
     std::map<std::string, SeamSongValue> song;  // all six ids
     std::optional<KeySignature> key;            // MG-736 notes_only key used by the cadence checker
     std::string cadenceScope;
     std::vector<std::string> cadenceScopeFlags;
+    std::vector<SeamScoredTrack> scoredTracks;
+    std::string scoredIdentitySha256;  // sha256 of the per-track identity hashes, in track order
+    std::string scoredNotesSha256;     // sha256 of the per-track note-list hashes, in track order
 };
 
 SeamReport seamReport(const Composition& c);
-// Canonical JSON (sorted keys), schema mg.seam_report/1.
+// Canonical JSON (sorted keys), schema mg.seam_report/2.
 Json seamReportToJson(const SeamReport& r);
 
 }  // namespace mg::analysis

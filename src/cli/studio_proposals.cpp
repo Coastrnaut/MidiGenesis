@@ -1,0 +1,300 @@
+// Proposals commands (MG-688, R6-065): studio proposals list|show|accept|reject over the proposal records of
+// studio_proposal_records.h. `accept` is the only command of the feature that commits a proposal: one proposal per call,
+// --base must be the reviewed main head (stale: ws.service.stale, 7) and the candidate is promoted through the MG-654
+// merge action, which refuses a change to locked material (ws.merge.locked, 7, the lock named) and conflicts
+// (ws.merge.conflicts, 7). `reject` records a decision and leaves the song unchanged. A decided proposal is never
+// decided again (studio.proposals.not_staged, 7). Qt-free, network-free; no provider is contacted.
+#include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "studio_core.h"
+#include "studio_proposal_records.h"
+
+#include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/utc_time.h"
+
+namespace mg::studio {
+
+namespace {
+
+using R = Result<Json>;
+constexpr std::size_t kMaxEventsScanned = 100000;
+
+std::string argWord(const Json& params, std::size_t i) {
+    const Json& a = params["args"];
+    if (!a.isArray() || a.size() <= i || !a.asArray()[i].isString()) return {};
+    return a.asArray()[i].asString();
+}
+
+std::string str(const Json& j, const char* k) { return j[k].isString() ? j[k].asString() : std::string(); }
+
+ProposalRecord fromJson(const Json& j) {
+    ProposalRecord r;
+    r.id = str(j, "id");
+    r.role = str(j, "role");
+    r.task = str(j, "task");
+    r.baseRevision = str(j, "base_revision");
+    r.candidateBranch = str(j, "candidate_branch");
+    r.candidateHash = str(j, "candidate_hash");
+    r.tool = str(j, "tool");
+    r.state = str(j, "state");
+    r.at = str(j, "at");
+    r.reason = str(j, "reason");
+    r.acceptedRevision = str(j, "accepted_revision");
+    return r;
+}
+
+Result<ProposalRecord> findProposal(Invocation& inv) {
+    const std::string id = argWord(inv.params, 0);
+    auto all = loadProposals(inv.service);
+    if (!all.ok()) return all.error();
+    for (const auto& p : all.value())
+        if (p.id == id) return p;
+    return Result<ProposalRecord>::fail("studio.usage.proposal", "no proposal '" + id + "' in this song; list them with: studio proposals list");
+}
+
+Status requireStaged(const ProposalRecord& p) {
+    if (p.state == "staged") return okStatus();
+    return Status(Error{"studio.proposals.not_staged",
+                        "proposal " + p.id + " is already " + p.state + "; a decided proposal is never decided again (nothing was changed)"});
+}
+
+// ---------------- list / show ----------------
+R cmdProposalsList(Invocation& inv) {
+    auto all = loadProposals(inv.service);
+    if (!all.ok()) return all.error();
+    const std::string state = str(inv.params, "state");
+    Json list = Json::array();
+    for (const auto& p : all.value())
+        if (state.empty() || p.state == state) list.push(proposalJson(p));
+    Json out = Json::object();
+    out["count"] = Json(static_cast<std::uint64_t>(list.size()));
+    out["proposals"] = list;
+    return out;
+}
+
+R cmdProposalsShow(Invocation& inv) {
+    auto p = findProposal(inv);
+    if (!p.ok()) return p.error();
+    return proposalJson(p.value());
+}
+
+// ---------------- accept ----------------
+R cmdProposalsAccept(Invocation& inv) {
+    auto found = findProposal(inv);
+    if (!found.ok()) return found.error();
+    ProposalRecord p = std::move(found).take();
+    if (auto s = requireStaged(p); !s.ok()) return s.error();
+    const std::string base = str(inv.params, "base");
+    if (base.empty())
+        return R::fail("studio.usage.base", "give --base REVISION, the head of main you reviewed; nothing was changed");
+    auto head = inv.service.snapshot("main");
+    if (!head.ok()) return head.error();
+    if (head->revision.id.str() != base)
+        return R::fail("ws.service.stale", "--base " + base + " is not the head of main (head is " + head->revision.id.str() +
+                                               "); review the current song and accept again; nothing was changed");
+    ws::MergeActionRequest req;
+    req.promote = true;
+    req.into = "main";
+    req.candidate = p.id;
+    req.candidateHash = p.candidateHash;
+    req.apply = !inv.dryRun;  // a dry run stages and reports only
+    req.baseToken = head->token.str();
+    req.label = "accept proposal " + p.id + " (" + p.role + ", studio cli)";
+    ws::MergeActionOutcome act = ws::runMergeAction(inv.service, req);
+    if (act.error) {
+        if (act.report && !act.committed) inv.errorResult = *act.report;
+        // A conflict on locked material is named as a lock refusal (the lock and its unit in the message).
+        std::string locked;
+        if (act.report)
+            for (const auto& c : (*act.report)["conflicts"].asArray())
+                if (c["reason"].asString() == "locked") locked += (locked.empty() ? "" : ", ") + c["kind"].asString() + " " + c["identity"].asString();
+        if (!locked.empty())
+            return R::fail("ws.merge.locked", "the proposal changes locked material (lock on " + locked +
+                                                  "); unlock it in the studio first or reject the proposal; nothing was changed");
+        return Result<Json>(*act.error);
+    }
+    Json out = Json::object();
+    out["report"] = act.report ? *act.report : Json::object();
+    if (inv.dryRun) {
+        out["proposal"] = proposalJson(p);
+        out["revision"] = Json();
+        out["content_hash"] = Json();
+        out["applied"] = false;
+        return out;
+    }
+    const Json& result = out["report"]["result"];
+    p.acceptedRevision = str(result, "revision");
+    if (auto s = appendProposalEvent(inv, kProposalAcceptedEvent, p); !s.ok())
+        inv.warnings.push_back("the proposal was committed but its accepted record could not be written: " + s.error().code);
+    p.state = "accepted";
+    out["proposal"] = proposalJson(p);
+    out["revision"] = p.acceptedRevision;
+    out["content_hash"] = result["envelope_hash"].isString() ? result["envelope_hash"] : Json();
+    out["applied"] = true;
+    return out;
+}
+
+// ---------------- reject ----------------
+R cmdProposalsReject(Invocation& inv) {
+    auto found = findProposal(inv);
+    if (!found.ok()) return found.error();
+    ProposalRecord p = std::move(found).take();
+    if (auto s = requireStaged(p); !s.ok()) return s.error();
+    p.reason = str(inv.params, "reason");
+    if (!inv.dryRun)
+        if (auto s = appendProposalEvent(inv, kProposalRejectedEvent, p); !s.ok()) return s.error();
+    p.state = "rejected";
+    Json out = Json::object();
+    out["proposal"] = proposalJson(p);
+    out["state"] = inv.dryRun ? "staged" : "rejected";
+    return out;
+}
+
+Json schemaOf(const std::string& text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+constexpr const char* kIdArgs =
+    R"J("args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 64},
+        "description": "the proposal id (the candidate revision id rev_...)"})J";
+
+constexpr const char* kProposalItem =
+    R"J({"type": "object", "required": ["id", "role", "task", "base_revision", "candidate_branch", "candidate_hash", "tool", "state", "at"],
+        "properties": {"id": {"type": "string"}, "role": {"type": "string"}, "task": {"type": "string"}, "base_revision": {"type": "string"},
+        "candidate_branch": {"type": "string"}, "candidate_hash": {"type": "string"}, "tool": {"type": "string"},
+        "state": {"type": "string", "enum": ["staged", "accepted", "rejected"]}, "at": {"type": "string"}, "reason": {"type": "string"},
+        "accepted_revision": {"type": "string"}}})J";
+
+std::string closed(const std::string& props, const char* required = nullptr) {
+    std::string s = R"J({"type": "object", "additionalProperties": false, )J";
+    if (required) s += std::string(R"J("required": [)J") + required + "], ";
+    return s + R"J("properties": {)J" + props + "}}";
+}
+
+CatalogInfo info(const std::string& params, const std::string& output, const char* side, std::vector<CatalogExample> examples) {
+    CatalogInfo c;
+    c.params = schemaOf(params);
+    c.output = schemaOf(output);
+    c.sideEffect = side;
+    c.baseRevision = "none";  // accept names its reviewed base with --base
+    c.examples = std::move(examples);
+    return c;
+}
+
+void add(Registry& r, std::string name, std::string summary, bool writes, Handler h, CatalogInfo c) {
+    CommandRow row;
+    row.name = std::move(name);
+    row.summary = std::move(summary);
+    if (writes) row.writes = [](const Json&) { return true; };
+    row.exitCodes = {0, 1, 2, 3, 4, 7};
+    row.handler = std::move(h);
+    row.catalog = std::move(c);
+    r.add(std::move(row));
+}
+
+}  // namespace
+
+// ---------------- records ----------------
+Json proposalJson(const ProposalRecord& r) {
+    Json j = Json::object();
+    j["id"] = r.id;
+    j["role"] = r.role;
+    j["task"] = r.task;
+    j["base_revision"] = r.baseRevision;
+    j["candidate_branch"] = r.candidateBranch;
+    j["candidate_hash"] = r.candidateHash;
+    j["tool"] = r.tool;
+    j["state"] = r.state;
+    j["at"] = r.at;
+    if (!r.reason.empty()) j["reason"] = r.reason;
+    if (!r.acceptedRevision.empty()) j["accepted_revision"] = r.acceptedRevision;
+    return j;
+}
+
+Status appendProposalEvent(Invocation& inv, const char* kind, ProposalRecord r) {
+    const std::string k(kind);
+    r.state = k == kProposalAcceptedEvent ? "accepted" : k == kProposalRejectedEvent ? "rejected" : "staged";
+    if (r.task.size() > kMaxTaskBytes) r.task.resize(kMaxTaskBytes);
+    if (r.reason.size() > kMaxReasonBytes) r.reason.resize(kMaxReasonBytes);
+    const ws::UtcTime at = inv.now ? inv.now() : ws::utcNow();
+    r.at = ws::formatUtc(at);
+    ws::IdGenerator fallback;
+    ws::IdGenerator& ids = inv.ids ? *inv.ids : fallback;
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    Json payload = proposalJson(r);
+    payload["schema"] = kProposalSchema;
+    auto tx = inv.service.store().write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    if (auto s = w.appendEvent(ws::EventRecord{eid.value(), k, r.id, payload.dump(), at}); !s.ok()) return s.error();
+    return w.commit();
+}
+
+Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service) {
+    using RP = Result<std::vector<ProposalRecord>>;
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    auto evs = rd.value()->events(kMaxEventsScanned);  // newest first
+    if (!evs.ok()) return evs.error();
+    std::vector<ProposalRecord> out;
+    std::map<std::string, std::size_t> index;
+    for (auto it = evs.value().rbegin(); it != evs.value().rend(); ++it) {  // oldest first
+        const auto& e = *it;
+        if (e.kind != kProposalStagedEvent && e.kind != kProposalAcceptedEvent && e.kind != kProposalRejectedEvent) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kProposalSchema) continue;
+        ProposalRecord r = fromJson(j.value());
+        if (r.id.empty()) continue;
+        auto f = index.find(r.id);
+        if (f == index.end()) {
+            if (e.kind != kProposalStagedEvent) continue;  // a decision without a staged record is ignored
+            index[r.id] = out.size();
+            out.push_back(std::move(r));
+        } else if (out[f->second].state == "staged") {  // only the first decision counts
+            out[f->second] = std::move(r);
+        }
+    }
+    return RP(std::move(out));
+}
+
+void addProposalCommands(Registry& r) {
+    const std::string item = kProposalItem;
+    add(r, "proposals list", "the role proposals of the song (staged, accepted, rejected) in staging order; --state filters", false, cmdProposalsList,
+        info(closed(R"J("state": {"type": "string", "enum": ["staged", "accepted", "rejected"], "description": "only proposals in this state"})J"),
+             R"J({"type": "object", "required": ["count", "proposals"], "properties": {"count": {"type": "integer"}, "proposals": {"type": "array", "items": )J" +
+                 item + "}}}",
+             "read", {{{"studio", "proposals", "list", "--input", "{song}", "--json"}, 0, "a song without role runs has no proposals"}}));
+    add(r, "proposals show", "one proposal record: role, task, base, candidate branch and hash, state and decision", false, cmdProposalsShow,
+        info(closed(kIdArgs, "\"args\""), item, "read",
+             {{{"studio", "proposals", "show", "rev_00000000-0000-0000-0000-000000000000", "--input", "{song}", "--json"}, 2,
+               "an unknown proposal id is a usage error (studio.usage.proposal)"}}));
+    add(r, "proposals accept",
+        "commit ONE staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed)", true,
+        cmdProposalsAccept,
+        info(closed(std::string(kIdArgs) +
+                        R"J(, "base": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the head revision of main the person reviewed"})J",
+                    "\"args\", \"base\""),
+             std::string(R"J({"type": "object", "required": ["proposal", "applied", "report"], "properties": {"proposal": )J") + item +
+                 R"J(, "applied": {"type": "boolean"},
+                 "report": {"type": "object"}}})J",
+             "write",
+             {{{"studio", "proposals", "accept", "rev_00000000-0000-0000-0000-000000000000", "--base", "rev_00000000-0000-0000-0000-000000000000",
+                "--input", "{song}", "--json"},
+               2, "an unknown proposal id is a usage error; nothing is committed"}}));
+    add(r, "proposals reject", "record the decision to reject a staged proposal (--reason TEXT); the song is unchanged", true, cmdProposalsReject,
+        info(closed(std::string(kIdArgs) +
+                        R"J(, "reason": {"type": "string", "maxLength": 500, "description": "why the proposal is rejected (optional)"})J",
+                    "\"args\""),
+             std::string(R"J({"type": "object", "required": ["proposal", "state"], "properties": {"proposal": )J") + item +
+                 R"J(, "state": {"type": "string"}}})J",
+             "write",
+             {{{"studio", "proposals", "reject", "rev_00000000-0000-0000-0000-000000000000", "--input", "{song}", "--json"}, 2,
+               "an unknown proposal id is a usage error; nothing is recorded"}}));
+}
+
+}  // namespace mg::studio

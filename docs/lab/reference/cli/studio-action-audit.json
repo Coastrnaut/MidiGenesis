@@ -50,11 +50,11 @@
     },
     {
       "command": "mgl fuzz",
-      "coverage": "studio",
+      "coverage": "planned",
       "entry": "E49",
       "program": "studio",
       "span": "studio mgl fuzz --mode bytes",
-      "value": "mgl fuzz"
+      "value": "R6-174"
     },
     {
       "command": "mgl",
@@ -66,19 +66,19 @@
     },
     {
       "command": "mgl repair",
-      "coverage": "studio",
+      "coverage": "planned",
       "entry": "E50",
       "program": "studio",
       "span": "midigenesis_ws studio mgl repair|validate",
-      "value": "mgl repair"
+      "value": "R6-175"
     },
     {
       "command": "mgl validate",
-      "coverage": "studio",
+      "coverage": "planned",
       "entry": "E50",
       "program": "studio",
       "span": "midigenesis_ws studio mgl repair|validate",
-      "value": "mgl validate"
+      "value": "R6-175"
     },
     {
       "command": "theory check",
@@ -188,12 +188,12 @@
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionCandidateDecisions",
       "kind": "action",
       "name": "Candidate decisions",
       "task": "review",
-      "value": "R6-065"
+      "value": "proposals accept"
     },
     {
       "coverage": "none",
@@ -348,12 +348,12 @@
       "value": "studio setting; headless commands take their options per call"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionMakeVariations",
       "kind": "action",
       "name": "Make variations",
       "task": "review",
-      "value": "R6-065"
+      "value": "role run"
     },
     {
       "coverage": "studio",
@@ -516,12 +516,12 @@
       "value": "studio setting; headless commands take their options per call"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionRegenerate",
       "kind": "action",
       "name": "Regenerate selection",
       "task": "edit",
-      "value": "R6-065"
+      "value": "role run"
     },
     {
       "coverage": "none",
@@ -1100,12 +1100,12 @@
       "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QMessageBox:Remove candidates",
       "kind": "dialog",
       "name": "Remove candidates",
       "task": "settings",
-      "value": "R6-065"
+      "value": "proposals reject"
     },
     {
       "coverage": "none",
@@ -1116,12 +1116,12 @@
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
-      "coverage": "planned",
+      "coverage": "none",
       "id": "dialog:QMessageBox:Reset choices",
       "kind": "dialog",
       "name": "Reset choices",
       "task": "review",
-      "value": "R6-065"
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "none",
@@ -1196,12 +1196,12 @@
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:TakeReviewDialog",
       "kind": "dialog",
       "name": "Take review",
       "task": "edit",
-      "value": "R6-065"
+      "value": "proposals show"
     },
     {
       "coverage": "none",
@@ -1570,22 +1570,22 @@
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "matched": "candidate.*",
       "tool": "candidate.create",
-      "value": "R6-065"
+      "value": "proposals list"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "matched": "candidate.*",
       "tool": "candidate.discard",
-      "value": "R6-065"
+      "value": "proposals list"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "matched": "candidate.*",
       "tool": "candidate.list",
-      "value": "R6-065"
+      "value": "proposals list"
     },
     {
       "coverage": "studio",
@@ -1865,12 +1865,6 @@
     },
     {
       "coverage": "studio",
-      "matched": "mgl.grammar",
-      "tool": "mgl.grammar",
-      "value": "mgl grammar"
-    },
-    {
-      "coverage": "studio",
       "matched": "mgl.lint",
       "tool": "mgl.lint",
       "value": "plan lint"
@@ -2006,13 +2000,13 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 1,
-        "studio": 17
+        "planned": 4,
+        "studio": 14
       },
       "ia": {
-        "none": 91,
-        "planned": 23,
-        "studio": 19
+        "none": 92,
+        "planned": 17,
+        "studio": 24
       },
       "legacy": {
         "legacy": 27,
@@ -2021,14 +2015,14 @@
       },
       "mcp": {
         "mcp": 63,
-        "planned": 9,
-        "studio": 7
+        "planned": 6,
+        "studio": 9
       }
     },
     "experiments": 18,
     "ia": 133,
     "legacy": 52,
-    "mcp": 79,
+    "mcp": 78,
     "unmapped": 0,
     "violations": 0
   }

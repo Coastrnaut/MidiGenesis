@@ -1,0 +1,14 @@
+{
+  "entry": "E81",
+  "entry_sha256": "960e5b88f956d2a42cce09ec4aa17be9c2813ec5d7a1bb73c2810bbff89174af",
+  "family": "C01-R1",
+  "mode": "dry",
+  "moves": [
+    "C01-R1"
+  ],
+  "of_record": false,
+  "outcome": "support",
+  "primary": 0.42,
+  "schema": "midigenesis.r6.result.v1",
+  "weight": "contrast"
+}

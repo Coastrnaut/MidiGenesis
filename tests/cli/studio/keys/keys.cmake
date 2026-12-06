@@ -1,0 +1,31 @@
+# MG-872: studio keys list|add|remove|caps and the keys panel. Included by tests/CMakeLists.txt, so
+# CMAKE_CURRENT_SOURCE_DIR is tests/. Fake keys only, an isolated credential prefix per run
+# (MidiGenesis/test/keys-<random>/ring/, removed afterwards) and a scratch ledger; no network, 0 USD.
+set(_mg872_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys")
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    mg_test_program(mg_core_tests r6_studio_keys_cli_check "${_mg872_dir}/keys_cli_check.cpp")
+    target_link_libraries(r6_studio_keys_cli_check PRIVATE mg_studio_cli mg_core)
+    mg_apply_flags(r6_studio_keys_cli_check)
+    add_test(NAME cli.r6_studio_keys COMMAND mg_core_tests r6_studio_keys_cli_check cli $<TARGET_FILE:midigenesis_ws>
+             $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/cli"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/transcript.txt")
+    add_test(NAME cli.r6_studio_keys_redaction COMMAND mg_core_tests r6_studio_keys_cli_check redaction $<TARGET_FILE:midigenesis_ws>
+             $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/redaction"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/redaction-scan.json")
+    set_tests_properties(cli.r6_studio_keys PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK cli" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    set_tests_properties(cli.r6_studio_keys_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK redaction" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# The keys panel (offscreen; fake in-memory vault and clipboard; scratch ledger).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
+    mg_test_program(mg_studio_tests test_r6_keys_panel "${_mg872_dir}/test_keys_panel.cpp")
+    target_link_libraries(test_r6_keys_panel PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets)
+    set_target_properties(test_r6_keys_panel PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_r6_keys_panel)
+    add_test(NAME gui.r6_keys_panel COMMAND mg_studio_tests test_r6_keys_panel "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/panel")
+    set_tests_properties(gui.r6_keys_panel PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

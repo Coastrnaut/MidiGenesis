@@ -77,6 +77,11 @@ if(Python3_FOUND)
     # MG-874: version 2 definitions (delta on the frozen version 1) and the version 2 fixture set, byte for byte.
     add_test(NAME governance.r6_theory_definitions_v2 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" theory check-v2 --self-test)
     set_tests_properties(governance.r6_theory_definitions_v2 PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory definitions v2: OK" TIMEOUT 300)
+    # MG-701 (R6-211): frozen critique validation set (tests/r6/critique/validation_set): 600 statements labelled by
+    # construction, byte-identical regeneration from the captured facts and frozen templates, manifest hashes, no checker
+    # import, frozen before checker code; planted-defect self-test first.
+    add_test(NAME governance.r6_critique_validation_set COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" critique test)
+    set_tests_properties(governance.r6_critique_validation_set PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_critique_validation_set: OK" TIMEOUT 300)
     # MG-713 (R6-141): deterministic brief paraphrases (tests/r6/metamorphic/briefs): byte-identical regeneration and
     # manifest, sidecar targets kept and the mention audit clean, one Bhagat-Hovy class per template with every excluded
     # class listed in the README; each with planted-defect self-tests. Read-only.
@@ -171,6 +176,20 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_null_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_null_wording.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/wording-selftest.json")
     set_tests_properties(governance.r6_null_wording PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_null_wording: OK" TIMEOUT 600)
+    # MG-714 (R6-125): multiverse and specification-curve engine (stats.py multiverse) on the planted tables of
+    # tests/r6/stats/multiverse_reference.json: robust, fragile, mixed labels, no write outside the results folder.
+    add_test(NAME governance.r6_multiverse COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_multiverse.py"
+             --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-714/multiverse-selftest.json")
+    set_tests_properties(governance.r6_multiverse PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_multiverse: OK" TIMEOUT 600)
+    # MG-718 (R6-146): construct-validity statistics in scripts/experiments/stats.py against the hand-computed values of
+    # tests/r6/metamorphic/stats/expected.json; both parts also scan for package functions defined twice.
+    foreach(_mg_r6_cv IN ITEMS construct mtmm)
+        add_test(NAME governance.r6_${_mg_r6_cv}_stats COMMAND ${Python3_EXECUTABLE} -I
+                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_construct_stats.py" --part ${_mg_r6_cv}
+                 --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-718/${_mg_r6_cv}-selftest.json")
+        set_tests_properties(governance.r6_${_mg_r6_cv}_stats PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_cv}_stats: OK" TIMEOUT 600)
+    endforeach()
     # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
     # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run serially.
     foreach(_mg_r6_mp IN ITEMS registry:registry unregistered_refused:unregistered claim_families:claim_families)
@@ -271,6 +290,8 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set_tests_properties(governance.r6_operator_exit_codes governance.r6_operator_wrapper_schema PROPERTIES
         LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
@@ -376,12 +397,13 @@ add_test(NAME governance.build_token
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]7 cases[)]")
-# MG-756 (R6-014): the seam contract is frozen by its sha256 (deviation entries only), recorded before the boundary-aware
-# engines MG-760/MG-766 started, and no generator source refers to the seam metrics (cmake -P, with self-test cases).
+# MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
+# before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or
+# CLI generation source refers to the seam metrics, the cadence checker or the registry (cmake -P, planted self-tests).
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]5 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]49 self-test cases[)]")
 # MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen

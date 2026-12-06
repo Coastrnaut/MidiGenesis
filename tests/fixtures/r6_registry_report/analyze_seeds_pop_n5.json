@@ -1588,15 +1588,15 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.9666666666666668,
-    "ci_low": 0.8,
+    "ci_high": 0.475,
+    "ci_low": 0.3416666666666666,
     "evidence_status": "unchecked",
     "family": "seam",
     "id": "seam.cadence_at_boundary",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.8833333333333334,
-    "sd": 0.11180339887498948,
+    "mean": 0.4083333333333333,
+    "sd": 0.08539125638299666,
     "unknown": 0,
     "unknown_all": false
    },

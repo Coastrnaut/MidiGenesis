@@ -1425,6 +1425,7 @@
         "control:dockProviderStudio/studioSwitchAccount",
         "control:dockProviderStudio/studioKeyFilePath",
         "control:dockProviderStudio/studioLoadKeyFile",
+        "control:dockProviderStudio/studioClaudeKeys",
         "control:dockProviderStudio/studioPriceModel",
         "control:dockProviderStudio/studioInputPrice",
         "control:dockProviderStudio/studioOutputPrice",
@@ -4101,6 +4102,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioClaudeKeys",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Claude keys...",
+      "tool_tip": "",
+      "accessible_name": "Open the Claude keys panel: labels, caps, spend and the rollover log",
+      "spoken_name": "Open the Claude keys panel: labels, caps, spend and the rollover log",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioPriceModel",
       "owner": "dock:dockProviderStudio",
       "type": "QLineEdit",
@@ -6338,7 +6354,7 @@
     "menus": 9,
     "actions": 79,
     "docks": 16,
-    "controls": 226,
+    "controls": 227,
     "dialogs": 57
   }
 }

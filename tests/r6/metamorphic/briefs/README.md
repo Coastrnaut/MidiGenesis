@@ -53,7 +53,7 @@ Template uses over the 240 paraphrases (generator version 2): `synonym_substitut
 - `verb_adjective_conversion`: no meaning-preserving form found for the brief vocabulary without changing a
   qualifier; excluded rather than written ad hoc.
 - `verb_adverb_conversion`: same reason as verb_adjective_conversion.
-- `noun_adjective_conversion`: same reason; "40 bars long" to "a length of 40 bars" is covered by verb/noun forms.
+- `noun_adjective_conversion`: same reason; "40 bars long" to "a length of 40 bars" is covered by synonym substitution (vn_length).
 - `verb_preposition_noun_substitution`: can change how a constraint attaches (for example "over 8 bars").
 - `change_of_tense`: a past or future brief can read as a description, not a request.
 - `change_of_aspect`: progressive or perfective forms can blur whether a length or order is required.

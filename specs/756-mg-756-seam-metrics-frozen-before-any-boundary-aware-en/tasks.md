@@ -42,6 +42,16 @@ cli.r6_seam_metrics_in_analyze.
 - [X] T013 Evidence under .autonomy/evidence/MG-756/ (command, exit code, log sha256, revision, contract sha256, `git diff --stat main...HEAD -- src/generators` empty; no user home path or credential in the evidence files, FR-013)
 - [X] T014 Checklist count 0 for specs/756-*/checklists/*.md; final report
 
+## Phase 7: Red-team fixes (2026-12-06, research out/mg756-redteam/findings.md)
+
+- [X] T015 [US1] B3: cadence value 1 only for PAC, IAC, HC via seamCadenceCounts in src/analysis/metric_seam.cpp; registry version 2; m1 cadence_theory, m2 cadence_checker_error, m6 bands 0..1
+- [X] T016 [US1] M4: scored_notes (per-track identity and note-list sha256, song hashes) in seamReportToJson; schema mg.seam_report/2 in include/midigenesis/analysis/seam_metrics.h
+- [X] T017 [US1] M5: four-boundary value table, cap, no_melody_after, no_harmony_after, silent_both, tie-break fixtures and four mutation self-tests in tests/r6/seams/seam_metrics_check.cpp; boundary count from start bars
+- [X] T018 [US3] B4, M1, M7, M8: code map, fixture hash, chain, start-time and widened guard checks with planted self-tests in tests/r6/seams/seam_contract_frozen.cmake (48 cases); pass line in tests/governance/CMakeLists.txt
+- [X] T019 [US3] Contract update (B3, M2 by_construction, M4, m1-m7, freeze and guard rules) and deviation 1 in docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json (new contract hash, code map, fixture_reports_sha256)
+- [X] T020 [US2] analyze --all output checks for cadence_subtype, cadence_theory and scored_notes in tests/r6/seams/seam_cli.cmake; regenerate the registry-size dependents (metric catalog, registry JSON, registry-report goldens)
+- [X] T021 specs/756-*/redteam-dispositions.md: one row per finding (B1-B4, M1-M8, m1-m7)
+
 ## Dependencies
 
 T001 before everything; T002-T003 before T005; T004 before T005; US2 and US3 need T005/T006 (US3 only T001). Core

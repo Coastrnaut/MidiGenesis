@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "midigenesis/mcp/resources.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/mcp/workspace.h"
 
 namespace mg::mcp {
@@ -84,6 +85,11 @@ std::optional<std::string> McpServer::handleLine(std::string_view line) {
     if (line.size() > kMaxMessageBytes) {
         log(LogLevel::Warning, "refused message larger than 1 MiB");
         return errorResponse(Json(), err(code::ParseError, "Parse error: message exceeds 1 MiB")).dump();
+    }
+    // MG-698: a stdio message is UTF-8 (JSON-RPC over MCP stdio, RFC 8259 section 8.1); other bytes never reach a tool.
+    if (!mgl::isValidUtf8(line)) {
+        log(LogLevel::Warning, "refused message that is not valid UTF-8 (" + std::to_string(line.size()) + " bytes)");
+        return errorResponse(Json(), err(code::ParseError, "Parse error: message is not valid UTF-8")).dump();
     }
     Json::Limits limits;
     limits.maxBytes = kMaxMessageBytes;

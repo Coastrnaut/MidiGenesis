@@ -50,6 +50,19 @@ runners (E17, MG-785; album seams, MG-759).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD.
 
+### Session 2026-12-06 (blind red team, research findings out/mg756-redteam/findings.md)
+
+- Q: Which cadence subtypes count 1? → A: Only an authentic or half cadence (PAC, IAC, HC), as E17's text says; PC, DC
+  and none count 0 (B3). E17 reads the per-boundary `cadence_subtype`, never the registry song value (research ruling).
+  The change is deviation 1 of the freeze record; `seam.cadence_at_boundary` becomes registry version 2.
+- Q: What does the freeze cover? → A: The contract text, every code file of the measure (seam code, melody line,
+  pitched tracks, MG-753 checker, MG-736 key estimator) and the report bytes of the hand-built fixtures (B4).
+- Q: Which input does E17 score, given humanised onsets? → A: The unhumanised realisation (lead decision (a), research
+  pre-run note). The report states per-track note identity and note-list hashes so MG-785 can assert it (M4).
+- Q: How are closing tonic and closing long note shown for MG-760? → A: Labelled by_construction, never evidence (M2).
+- Q: Which red-team items are rule choices outside this feature? → A: B1 (undefined boundaries, MG-785), B2 (onset-only
+  scope, MG-885), M3 (E29 guard disjointness, MG-787/MG-758), M6 (secondary units, MG-785); see redteam-dispositions.md.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every boundary of a song gets seam values (Priority: P1)
@@ -84,6 +97,13 @@ exist without it.
 6. **Given** the same song with a declared chord map that says something different (IV then ii), **When** the seam
    report is computed, **Then** the cadence entry is unchanged (the realised mode never reads the chord map or the
    declared key).
+7. **Given** a hand-built four-boundary song whose section ends realise DC, PC, HC and IAC, with a 16-semitone jump, a
+   short non-tonic closing note and boundaries without melody before or after, **When** the seam report is computed,
+   **Then** every boundary value equals the hand-computed table of `core.r6_seam_metrics` (DC and PC 0, HC and IAC 1,
+   the unknown entries with their reasons) and the song values average only the defined boundaries; a planted
+   always-1, always-0, first-boundary-only or undefined-as-0 implementation fails that table.
+8. **Given** a copy of a song whose onsets, durations and velocities are moved without reordering notes, **When** both
+   reports are computed, **Then** every per-track `identity_sha256` is equal and every `notes_sha256` differs.
 
 ---
 
@@ -133,6 +153,12 @@ its self-test cases plant each failure.
    runs (self-test), **Then** it fails.
 5. **Given** a generator source that includes the seam metric header or names a seam metric function, **When** the
    check runs (self-test), **Then** it fails.
+6. **Given** a one-line change planted in any code file of the measure, a broken deviation chain, a deviation whose
+   E17 reference names no file, a deviation recorded after an engine started without owner approval, or an engine
+   start time that is missing, unparsable or not UTC, **When** the check runs (self-test), **Then** it fails.
+7. **Given** a planted reference in an engine or compiler source to each guarded pattern (seam functions and ids, a
+   `"seam."` filter, the cadence checker, the registry entry points), or one more seam or checker call in a listed CLI
+   file, **When** the check runs (self-test), **Then** it fails.
 
 ### Edge Cases
 
@@ -167,16 +193,17 @@ its self-test cases plant each failure.
     note in the bar holding B − 1 and in the bar holding B; unknown `silent_both` when both are 0;
   - harmonic continuity = Jaccard similarity of the pitch-class sets of the pitched notes sounding in [B − Q, B) and in
     [B, B + Q); unknown `no_harmony_before` or `no_harmony_after` when a set is empty;
-  - cadence at boundary = the subtype (PAC, IAC, HC, PC, DC, none) of the realised-notes cadence checker at the phrase
-    end it derives from the section that ends at B (notes_only key of MG-736); unknown with the checker's
-    not-applicable reason;
+  - cadence at boundary = the subtype (PAC, IAC, HC, PC, DC, none) of the realised-notes cadence checker (theory v1)
+    at the phrase end it derives from the section that ends at B (notes_only key of MG-736); value 1 for PAC, IAC or
+    HC and 0 for PC, DC or none; unknown with the checker's not-applicable reason, or `cadence_checker_error` when the
+    checker returns an error;
   - closing long note = 1 when the last melody note before B (as for pitch jump) lasts at least 1.25 quarter notes,
     else 0; unknown `no_melody_before`;
   - closing tonic = 1 when that note's pitch class is the tonic of the notes_only key, else 0; unknown
     `no_melody_before` or `no_key`.
 - **FR-005**: Song values: the mean over the boundaries where the metric is defined (pitch jump raw in semitones,
   normalised min(1, raw / 12); the other five raw = normalised, 0..1); the cadence song value is the share of defined
-  boundaries whose subtype is PAC, IAC, HC, PC or DC. A song value with no defined boundary is unknown (`no_boundary`
+  boundaries whose subtype is PAC, IAC or HC. A song value with no defined boundary is unknown (`no_boundary`
   or the reason `no_defined_boundary`), never 0. Confidence = min(1, defined boundaries / 4).
 - **FR-006**: The cadence entries MUST come only from the product's realised-notes cadence checker (MG-753) with the
   MG-736 notes_only key: no engine rule, no chord-map reading, no declared key.
@@ -188,10 +215,22 @@ its self-test cases plant each failure.
   contract states MG-753's consumer rule: boundaries in `diagnostic_polyphonic` or `diagnostic_unquantised` scope are
   excluded from primaries or reported separately with their counts, never pooled.
 - **FR-009**: The definitions MUST be written to the seam contract before implementation, with a freeze record holding
-  its sha256 and record time; a later change needs a deviation entry (date, reason, old hash, new hash, E17 reference).
-- **FR-010**: `governance.r6_seam_contract_frozen` MUST fail when the contract hash matches neither the recorded hash
-  nor the last deviation's new hash, when MG-760 or MG-766 started before the freeze record time, or when any source
-  under the generators module refers to the seam metric functions or header; it carries self-test cases for each.
+  its sha256 and record time; a later change needs a deviation entry (date, recorded_utc, reason, old hash, new hash,
+  E17 reference). From deviation 1 the record also holds the sha256 of every code file of the measure and
+  `fixture_reports_sha256`, which `core.r6_seam_metrics` recomputes from the hand-built fixtures.
+- **FR-010**: `governance.r6_seam_contract_frozen` MUST fail when the contract hash is not the accepted hash (frozen, or
+  the last deviation's new hash), when the deviation chain is broken or an entry is incomplete, names no existing E17
+  reference under docs/lab/ or was recorded after an engine started without owner approval, when a code file of the
+  measure differs from the accepted code map, when MG-760 or MG-766 has a started.json whose started_utc is missing,
+  not ISO-8601 UTC or not later than the freeze record time (and, with a full git history, when the commit adding it is
+  not later), or when an engine or compiler source (generators, MGL) refers to the seam functions or ids, a `"seam."`
+  filter, the MG-753 cadence checker or the registry entry points, or a CLI source uses the seam functions or the
+  checker outside the listed analysis commands and counts; it carries a planted self-test case for each.
+- **FR-014**: Every seam report MUST state `cadence_theory` (v1) and `scored_notes`: per track the note count, the
+  sha256 of the pitch sequence in onset order (identity) and the sha256 of the exact note list, plus song-level hashes
+  (schema `mg.seam_report/2`).
+- **FR-015**: The contract MUST label `seam.closing_tonic` and `seam.closing_long_note` by_construction for the MG-760
+  arm, state the stated limits (red-team m3-m7) and give no target band (registry band 0..1).
 - **FR-011**: This feature MUST NOT change any generator source; seam metric cards are `unchecked` (MG-646).
 - **FR-012**: The seam computations MUST stay in the Qt-free core, read no file, open no connection and be
   deterministic (byte-identical JSON for the same input).
@@ -202,7 +241,7 @@ its self-test cases plant each failure.
 
 - **Seam boundary**: tick, bar, index, the section names before and after, per seam metric a value or unknown reason,
   and the cadence subtype and scope.
-- **Seam report**: boundaries, song values, key used (notes_only), cadence scope and flags, schema `mg.seam_report/1`.
+- **Seam report**: boundaries, song values, key used (notes_only), cadence scope and flags, schema `mg.seam_report/2`.
 - **Freeze record**: contract path, sha256, record time, deviation entries.
 
 ## Success Criteria *(mandatory)*
@@ -213,8 +252,8 @@ its self-test cases plant each failure.
   unknown with a listed reason).
 - **SC-002**: The hand-built fixtures reproduce the values stated in the contract's worked examples exactly (pitch
   jump, closing long note, closing tonic) or within 1e-9 (ratios).
-- **SC-003**: The freeze record time precedes the start of MG-760 and MG-766 (or they have not started), and the
-  governance check's five self-test cases each give the expected verdict.
+- **SC-003**: The freeze record time precedes the start of MG-760 and MG-766 (or they have not started), and every
+  self-test case of the governance check gives the expected verdict (the count is in its pass line).
 - **SC-004**: The diff of this feature touches no file under the generators module.
 - **SC-005**: The three named tests pass: `core.r6_seam_metrics`, `governance.r6_seam_contract_frozen`,
   `cli.r6_seam_metrics_in_analyze`.

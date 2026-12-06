@@ -3,6 +3,8 @@
 // compare the CLI's `result` with these. Calls mg_core only; never the Python reference (independence rule B5).
 //   r6_theory_cli_oracle check <song> <rules>   -> the families object {voice?, metric?, cadence?} for the rules
 //                                                  (all | comma-separated ids)
+//   r6_theory_cli_oracle voices <song>          -> [{name, range}] of the product adapter (voicedPassageFromComposition)
+//                                                  in its voice order (MG-757 red-team B1)
 //   r6_theory_cli_oracle key <song>             -> {"<mode>/<profile>": <key module JSON>} for shipped|notes_only x
 //                                                  kk|temperley (default bass weight)
 // Offline, Qt-free.
@@ -108,6 +110,22 @@ MG_TEST_MAIN_ARGS(r6_theory_cli_oracle, int argc, char** argv) {
     const mg::Composition& c = read->envelope.score;
     if (mode == "check" && argc >= 4) {
         std::printf("%s\n", families(c, argv[3]).dump().c_str());
+        return 0;
+    }
+    if (mode == "voices") {
+        Json out = Json::array();
+        auto p = mg::theory::voicedPassageFromComposition(c);
+        if (p.ok())
+            for (const auto& v : p->voices) {
+                Json e = Json::object();
+                e["name"] = v.name;
+                Json r = Json::array();
+                r.push(Json(static_cast<std::int64_t>(v.low)));
+                r.push(Json(static_cast<std::int64_t>(v.high)));
+                e["range"] = r;
+                out.push(e);
+            }
+        std::printf("%s\n", out.dump().c_str());
         return 0;
     }
     if (mode == "key") {
