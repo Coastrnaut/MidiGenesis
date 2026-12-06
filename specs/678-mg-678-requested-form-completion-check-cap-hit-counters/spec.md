@@ -10,6 +10,13 @@
 
 **Ledger scope**: Count cap hits per call class; check a whole multi-call plan against the role's share up front; after a normally ended plan compare delivered sections, length and tempo with the brief. Retry alignment is already merged on main (merge dde52f17: 5xx and timeouts are held for the person, automatic resend only for rate limits), so this feature adds a regression test for it and no retry change. Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_cap_hits|core\.r6_plan_budget_precheck|core\.r6_requested_form)"` passes. Predecessor MG-668 (pass).
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Are uncertain requests ever resent automatically? → A: Never for uncertain requests; unchanged (FR-006, regression test only).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cap hits are counted per call class (Priority: P1)
