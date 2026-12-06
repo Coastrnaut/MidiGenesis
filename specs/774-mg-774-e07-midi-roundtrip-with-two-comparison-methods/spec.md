@@ -112,7 +112,10 @@ the two X8 overlap plans listed first.
   observed. `null` is not used (census). `not_run` (a runner refusal) is a blocker. No test, no interval, no p.
 - **FR-007**: The pre-freeze MusicXML deviation (RP-169 U1) is recorded in deviations.md of every run.
 - **FR-008**: Recorded data only through the corpus loader, labelled `recorded <model> <date>`; missing cells are counted
-  and listed, never synthesised; Claude and local cells are never pooled.
+  and listed, never synthesised; Claude and local cells are never pooled. Only accepted plans enter (cells the loader
+  grades bindable: status ok, plan file present, sha256 equal); failed cells have no plan to round-trip and are counted
+  per arm, not scored. The two X8 overlap plans are the `local-llm-tools` cells of prompt P012 seed 2026 and prompt
+  P025 seed 7.
 - **FR-009**: Evidence: result.md, units.json (per-unit counts of both methods) and roundtrip-paths.json (secondary
   paths) under docs/lab/engineering/rounds/round6/results/E-07/.
 - **FR-010**: Exit codes follow the R6-061 table only; the verdict is in result.outcome. Only pre-declared technical
@@ -142,4 +145,6 @@ the two X8 overlap plans listed first.
   re-import is `studio snapshot --input <SMF> --out <SMF>`.
 - No studio command decompiles on main dde65554a (`midigenesis mgl decompile` is not a studio CLI command); the decompile
   path is discovered from the catalog and stays `not_estimable` until one exists.
+- RT-C19-2: no reference or licence label exists in the package manifest or the SMF on main, and the MCP path is not a
+  studio CLI path, so RT-C19-2 is reported `not_estimable` with that reason (reported as a preregistration mismatch).
 - No product change: mg_core stays Qt-free. The R6-004 songs are LLM-written plans (MG-659) and are labelled so.
