@@ -16,6 +16,15 @@ frozen before any run; the mock arm runs at 0 USD with label mock. Failure that 
 with the answer key, or the mapping table changes after data are seen. Tests: core.r6_critique_counterfactual,
 cli.r6_critique_counterfactual."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which fault sizes are planted? → A: Two sizes per class (2 bars and 8 bars), frozen in the fault list.
+- Q: What counts as a mention? → A: Metric family and locator overlap; text-only mentions without a locator do not count.
+- Q: Why include a guard-fact arm? → A: The critic measures deviation from the song's own median; guard facts check brief bands, so the arms separate the two detector designs.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Score a critic by planted faults (Priority: P1)
