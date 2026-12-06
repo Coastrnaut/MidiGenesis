@@ -14,6 +14,18 @@ checked by two docs tests." Scope and acceptance: ledger entry MG-814 and docs/l
 Predecessors: MG-810 (operator skills) and MG-752 (studio client and experiment scaffold), both on this group branch;
 MG-729 (operator wrapper) and MG-740 (agent-free replay) on main.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: answers from docs/lab/round6/prompts.md#r6-197, reversible lead decisions.
+
+- Q: Should the walkthrough lead with the desktop app or the command line? → A: Desktop app (Code tab) first, as the owner works; every step has the terminal form beside it.
+- Q: Does testing the walkthrough need a live Claude session? → A: No; the docs tests parse the commands and check them against the wrapper verb table, the studio catalog and the skill list.
+- Q: Are engineering sessions affected? → A: No: nothing is installed in any worktree and no shared configuration changes.
+- Q: Who reads the walkthrough? → A: The research lead and its Claude Code session; plain English, short sentences.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No: offline only, zero outbound connections, 0 USD; the mock arm is a pipeline check, never model evidence.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run one experiment cycle from the desktop app (Priority: P1)
@@ -101,7 +113,8 @@ that a result can be cited only after an identical agent-free replay and equalit
 - **FR-006**: The walkthrough MUST say where transcripts, locks and results land, how to read a replay mismatch and a
   freeze lint finding, and when a result can be cited.
 - **FR-007**: Offline only: the walkthrough uses only offline, mock or replay providers, adds no outbound connection
-  and spends 0 USD; no product code change.
+  and spends 0 USD; a mock run is a pipeline check, never model evidence; no product code change and nothing installed
+  in any worktree.
 - **FR-008**: Both docs tests MUST report planted defects (unknown verb, unknown skill, step without a terminal form,
   install step, settings edit).
 
