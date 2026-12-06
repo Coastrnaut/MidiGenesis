@@ -25,7 +25,9 @@ string(REGEX REPLACE "^\\{" "{\"zzLegacyExtra\": 1," body "${body}")
 string(SHA256 sum "${body}")
 string(JSON header SET "${header}" contentSha256 "\"${sum}\"")
 string(REGEX REPLACE "[\n ]" "" header "${header}")
-file(WRITE "${WORK}/extra.mgproj" "${header}\n${body}\n")
+# file(CONFIGURE ... NEWLINE_STYLE UNIX) keeps LF line ends (file(WRITE) wrote CRLF here, which breaks the body hash);
+# it adds the final newline that the loader strips.
+file(CONFIGURE OUTPUT "${WORK}/extra.mgproj" CONTENT "@header@\n@body@" @ONLY NEWLINE_STYLE UNIX)
 
 function(check name src expect_line expect_version expect_dropped)
     execute_process(COMMAND "${WS}" import "${src}" --into "${WORK}/${name}_text" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err
