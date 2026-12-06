@@ -15,6 +15,18 @@ plan pre-fill, which reads a tempo written only in the prose with the composer b
 `<n> BPM`, `<n>bpm`, `<n>-bpm`, `BPM: <n>`). It is a separate parser from the prompt compiler's tempo grammar, which
 already reads "beats per minute". The fix belongs in that prose reader (Qt-free composer core).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which existing tests prove historical results unchanged? → A: `core.prompt_tempo` (Round 1 and current prompt
+  grammars, untouched code) and `core.composer_brief` (the prose reader's existing cases); both must pass unchanged.
+- Q: Which surfaces announce a not-understood tempo phrase? → A: `studio song create` (the offline plan path of the
+  finding); the studio page and other callers of the prose reader keep their behaviour, and the reader exposes the
+  not-understood phrases so they can announce them later (reversible scope decision).
+- Q: Is `tempo N` read when N is followed by a unit (`tempo 124 BPM`)? → A: Yes, the value is N either way; a phrase is
+  counted once.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every common way of writing a tempo is read (Priority: P1)
@@ -51,8 +63,7 @@ A person (or an agent) writes the tempo in the brief's prose in any common form 
 
 ### User Story 3 - Historical results stay the same (Priority: P2)
 
-**Independent Test**: the existing composer brief and Round 1 prompt grammar tests (`core.composer_brief` and the
-prompt-grammar goldens) unchanged.
+**Independent Test**: `core.prompt_tempo` and `core.composer_brief` unchanged.
 
 **Acceptance Scenarios**:
 
