@@ -58,6 +58,15 @@ applies a plan to a song.
   the edit, not from song similarity; the pairs are named so a reader knows they were considered.
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD, no product change.
+- Q: In which order are the outcome rules applied, given that the entry's falsifier is the Wilson upper bound above
+  0.05? → A: (lead decision, reversible) first `support` when the support predicate holds on the raw p (p < 0.05 and
+  rate < 0.05); otherwise `contrary` when the Wilson 95% upper bound of the false-pass rate is above 0.05 (the
+  falsifier); otherwise `null`. R6-090 re-evaluates the predicate on the Holm-adjusted p.
+- Q: How is the MDE stated? → A: as the smallest true false-pass rate below 0.05 that the one-sided exact test detects
+  with power 0.8 at the achieved n, given as the distance 0.05 - p1 (about 0.02 at n = 600).
+- Q: What happens when the runner falls back to the pre-named fallback (wilson_ci)? → A: the analysis does not change
+  its primary; a refused `exact_binomial` is the runner's `not_run: method_not_validated` blocker until MG-721
+  validates it, and a fallback run is a logged deviation decided by the lead, never automatic.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,8 +85,7 @@ interval and the raw one-sided exact binomial p against 0.05 (H1: below 0.05).
 1. **Given** a validator that rejects every invalid item, **When** the analysis runs, **Then** the false-pass rate is
    0, the raw p is 0.95^600, the support predicate on the raw p holds and the outcome is `support`.
 2. **Given** a validator that passes a planted share of invalid items above 0.05, **When** the analysis runs, **Then**
-   the rate, interval and p are reported and the outcome is `contrary` when the rate is at least 0.05, or `null` when
-   the rate is below 0.05 but p >= 0.05 (no effect shown at the stated MDE).
+   the rate, interval and p are reported and the outcome is `contrary` (Wilson upper bound above 0.05).
 3. **Given** a build whose catalog lacks `plan lint`, **When** E05 runs, **Then** the outcome is `not_estimable` with
    the reason and a coverage table.
 
@@ -121,9 +129,9 @@ without tests), the internal-error rejects, and the patch-path visibility rate, 
 - **FR-004**: Secondaries: false-reject rate on the 300 valid items (Wilson); per-class rates without tests;
   internal-error rejects (count, items); patch-path visibility rate (Wilson) with the invisible items listed;
   per-class.json beside the result.
-- **FR-005**: Outcome: `support` when the predicate holds on the raw p; `contrary` when the false-pass rate is at least
-  0.05 (the falsifier is the Wilson upper bound above 0.05, reported); `null` otherwise; `not_estimable` when the check
-  command is missing or no invalid item is observed.
+- **FR-005**: Outcome, in this order: `not_estimable` when the check command is missing or no invalid item is observed;
+  `support` when the predicate holds on the raw p; `contrary` when the Wilson 95% upper bound of the false-pass rate is
+  above 0.05 (the falsifier); `null` otherwise. The MDE is 0.05 - p1, p1 the largest true rate detected with power 0.8.
 - **FR-006**: Only pre-declared technical failures are excluded; each is counted and listed in attempts.jsonl.
 - **FR-007**: No provider, no network, 0 USD; no product change.
 
