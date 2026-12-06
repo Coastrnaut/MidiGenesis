@@ -1,113 +1,53 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: End-user CLI paths left open by MG-835
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-740-886-replay-cli-fixes` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Three small CLI fixes with tests. (1) `midigenesis_ws` write commands other than `create`/`import` check that the
+folder holds a workspace before the writable open (which creates the lock and database), reusing the read commands'
+`ws.cli.not_found` / `ws.cli.not_workspace` refusals (exit 3). (2) `midigenesis midi-export` maps a read failure with an
+`io.*` code to exit 3, as `cmdExport` already does at line 275; the MG-835 pin moves from 4 to 3 with a change note.
+(3) `LegacyRead` gains `sourceVersion`; `midigenesis_ws import` prints one migration line and a JSON `migration` object.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), CMake script tests
+**Primary Dependencies**: none new
+**Storage**: workspace SQLite store (unchanged)
+**Testing**: CTest `cmake -P` drivers against the built `midigenesis` and `midigenesis_ws`
+**Target Platform**: Windows x64
+**Project Type**: CLI
+**Constraints**: mg_core stays Qt-free (legacy_import.h/.cpp are core; the change adds one string field); offline
+**Scale/Scope**: 3 source files, 2 new test drivers, 1 test pin change, docs
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: only a `std::string` field in core; PASS.
+- Offline default, no provider: PASS (no network path touched).
+- Transactional changes / no competing scores: the refusal happens before any store is opened; PASS.
+- Exit codes are product-facing and documented: docs/cli/README.md updated with change notes; PASS.
+- Tests named and anchored (SC-004); PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+| Piece | File | Change |
+|---|---|---|
+| Existing-workspace guard | src/cli_ws/ws_cli.cpp | `openExistingForWrite(dir)`: the `openReadOnly` path checks (not a directory -> `ws.cli.not_found`; no `workspace.sqlite` -> `ws.cli.not_workspace`) then `openForWrite`. Used by compose, the album write session, merge/promote and command. `create` and `import` keep `openForWrite`. |
+| midi-export exit | src/cli/main.cpp (cmdMidiExport) | `fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, ...)` |
+| Source version | include/midigenesis/workspace/legacy_import.h, src/workspace/legacy_import.cpp | `std::string sourceVersion;` mgproj: header `formatVersion`; midi: `smf format N`; mgl and journal: empty (not recorded). |
+| Migration note | src/cli_ws/ws_cli.cpp (cmdImport output) | text line and JSON `migration` (contract) |
+| Pin | tests/r6/end_user_paths/exit_codes.cmake | `midi_export_missing_input` 4 -> 3, comment replaced by a change note |
+| Tests | tests/cli/ws_paths/compose_empty_folder.cmake, migration_note.cmake | registered in tests/cli/CMakeLists.txt as `cli.r6_compose_empty_folder`, `cli.r6_migration_note` |
+| Docs | docs/cli/README.md | compose needs `create` first; midi-export missing input exit 3; import migration note |
+
+## Known issues
+
+- The MG-835 comment in exit_codes.cmake records the 4; it is replaced, not kept, with the change note naming MG-878.
+- Command catalog and action audit: no command, option or code is added, so regeneration is run and expected to be
+  unchanged (checked in the polish task).
 
 ## Project Structure
 
-### Documentation (this feature)
-
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Documentation: this directory (spec, plan, research, data-model, contracts/cli-paths.md, quickstart, tasks).
+Source: the files in the Design table only.
