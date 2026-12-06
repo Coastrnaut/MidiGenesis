@@ -82,3 +82,4 @@ docs/lab/engineering/rounds/round6/results/registry.md text eol=lf
 tests/r6/mgl/versions/docs/** -text
 tests/r6/mgl/versions/grammar/** -text
 tests/r6/mgl/versions/manifest.json -text
+tests/r6/end_user_paths/edge/*.mid binary
