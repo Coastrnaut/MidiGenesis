@@ -98,7 +98,8 @@ intervals, the two held-out sources separately, the classified key and tempo mis
    `bare_tonic`, `mode` or `other`, and each tempo miss on a stated tempo is classed `announced_default` when the arm
    reports the tempo as defaulted, else `other`.
 3. **Given** a recorded E57 result, **When** the analysis runs, **Then** P-text's key-met count at seed 2026 on the
-   tuning prompts is compared with E57's recorded count and the check reports `equal` or `differs`; without a recorded
+   tuning prompts is compared with E57's recorded P-text count at seed 2026
+   (docs/lab/engineering/rounds/round6/results/E-57/result.json) and the check reports `equal` or `differs`; without a recorded
    E57 result the check is `not_estimable` with that reason and never changes the outcome.
 
 ### Edge Cases
