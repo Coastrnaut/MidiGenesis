@@ -39,3 +39,8 @@
 ## Dependencies
 
 T001 blocks T003..T014. T005 before T006 (test-first); T008 before T009; T010 before T011. US2 and US3 build on T006.
+
+## Phase 7: Convergence
+
+- [X] T016 Add a mock-script parity check to core.r6_studio_song_fallback_announced: the CLI's model plan text sha256 equals `SongSessionPlanner::run` with the same mock script on an identical copy, per SC-001 (partial)
+- [X] T017 Add a replay-provider check: `song create --provider replay:<audit>` resolves as class replay (is_mock true, 0 USD) through consent and budget, per FR-007 (partial)

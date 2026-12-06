@@ -23,6 +23,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
@@ -36,6 +37,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
+#include "studio_provider.h"
 
 using mg::Json;
 using namespace mg::ws;
@@ -429,6 +431,60 @@ void fallbackMode() {
     EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && m.result()["calls"].asInt() == 1 &&
                m.result()["outcome"].asString() == "approved" && !m.result()["fallback"]["used"].asBool(),
            "mock plan adopted: " + describe(m) + " " + m.result()["plan"]["status"].asString());
+    // T016 (SC-001): the CLI's model plan equals the studio planner's reply check of the same mock reply.
+    {
+        project("par-mock");
+        auto svc = WorkspaceService::open(*g_stores["par-mock"]);
+        auto b = mg::composer::parseBrief(slurp(mg::pathFromUtf8(brief("01"))));
+        auto prov = st::resolveProvider("mock:" + ok);
+        EXPECT(svc.ok() && b.ok() && prov.ok(), "parity copy, brief and mock resolve");
+        if (svc.ok() && b.ok() && prov.ok()) {
+            // The studio planner stores the MGL its reply check extracts (checkLlmPlanReply); the CLI hands it the reply
+            // text inside the {"mgl": ...} object MG-685 requires.
+            auto check = mg::orch::checkLlmPlanReply(reply["mgl"].asString(), mg::composer::planDraftFromBrief(b.value()));
+            EXPECT(check.ok && mg::sha256Hex(check.mgl) == m.result()["plan"]["text_sha256"].asString(),
+                   "parity: the CLI's model plan text sha256 equals the studio planner's check of the same mock reply");
+        }
+    }
+    // T017 (FR-007): a replay provider (a session audit recorded from the plan request) is labelled replay, passes consent
+    // and budget and is sent once.
+    {
+        project("replay-rec");
+        auto svc = WorkspaceService::open(*g_stores["replay-rec"]);
+        auto b = mg::composer::parseBrief(slurp(mg::pathFromUtf8(brief("01"))));
+        mg::ai::ProviderCapabilities caps;
+        caps.kind = mg::ai::ProviderKind::Mock;
+        caps.systemPrompt = true;
+        caps.maxOutputTokens = 8192;
+        mg::ai::StructuredResponse sr;
+        sr.ok = true;
+        sr.text = reply.dump();
+        sr.stopReasonRaw = "end_turn";
+        sr.stopReason = mg::ai::StopReason::EndTurn;
+        mg::ai::ScriptedModelProvider inner("recorded-mock", caps, {sr});
+        mg::ai::SessionAudit audit;
+        audit.sessionId = "mg696-fixture";
+        audit.appVersion = "test";
+        audit.createdUtc = "2026-12-05T00:00:00.000Z";
+        audit.systemPrompt = true;
+        audit.maxOutputTokens = 8192;
+        mg::ai::RecordingProvider rec(inner, audit, true, mg::ai::PrivacyPolicy{});
+        mg::orch::SongSessionPlanner planner(svc.value());
+        auto ask = planner.begin(mg::composer::planDraftFromBrief(b.value()), mg::composer::briefHash(b.value()), mg::orch::labelOf(rec, "studio-cli"));
+        EXPECT(ask.ok(), "record the plan request");
+        if (ask.ok()) (void)rec.send(ask->request);
+        const std::string auditFile = writeFile("plan.audit.json", mg::ai::auditToJson(audit).dump());
+        project("replay");
+        EXPECT(run({"consent", "record", "--project", "replay", "--scope", "replay", "--i-agree"}).code == 0, "replay consent");
+        EXPECT(run({"budget", "set", "--project", "replay", "--session", "studio", "--max-requests", "5"}).code == 0, "replay budget");
+        auto rp = run(create("replay", brief("01"), "generate", {"--provider", "replay:" + auditFile}));
+        EXPECT(rp.code == 0 && rp.result()["provider"]["class"].asString() == "replay" && rp.result()["provider"]["is_mock"].asBool() &&
+                   rp.result()["calls"].asInt() == 1 && rp.result()["plan"]["source"].asString() == "model",
+               "replay provider: " + describe(rp));
+        project("replay-noconsent");
+        auto rn = run(create("replay-noconsent", brief("01"), "plan", {"--provider", "replay:" + auditFile}));
+        EXPECT(rn.code == 8 && rn.result()["calls"].asInt() == 0, "replay without consent: " + describe(rn));
+    }
     // An uncertain request: exit 10; resume refused with 7; --abandon-uncertain asks again.
     project("uncertain");
     consentAndBudget("uncertain");
