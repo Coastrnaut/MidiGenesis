@@ -35,3 +35,4 @@
   (Qt-free core, offline default) are not implementation details (CLAUDE.md). Internal function, class and file names
   are kept in plan.md.
 - Spec complete; the feature is blocked at plan because the primary source cannot be read (see plan.md).
+- Clarify 2026-12-06: the three answers (verification rule, blocker rule, offline) are recorded in spec.md Clarifications and applied to FR-001, FR-003 and FR-006; 0 open ambiguities.
