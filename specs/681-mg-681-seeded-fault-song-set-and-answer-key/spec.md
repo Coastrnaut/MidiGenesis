@@ -10,6 +10,17 @@
 docs/lab/round6/prompts.md#r6-036. Predecessor MG-675 (R6-018 planting library, pass). Consumers: the R6-094 fault
 locator and the critique counterfactual harness. Paper reasons C05-R1, C06-R1.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: How are the fault classes fixed? → A: Frozen in tests/r6/faults/README.md before any consumer runs; classes are
+  additions to R6-018's library, never a second planting generator (FR-001, FR-002).
+- Q: Are the diagnosis arms part of this feature? → A: Removed (E20 cut): a mock cannot speak to diagnosis and no
+  recorded responses exist (FR-009).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One labelled fault set to score locators on (Priority: P1)
