@@ -92,7 +92,8 @@ Data model: [data-model.md](data-model.md).
 
 ## Known issues
 
-- None.
+- The `replay` provider label is reserved (no replay provider yet); runs record `offline` or `mock`.
+- Analyze round 1 (2026-12-06): 0 critical, 0 high, 3 low (replay label reserved, stricter flush timing, FR-007 structural).
 
 ## Complexity Tracking
 
