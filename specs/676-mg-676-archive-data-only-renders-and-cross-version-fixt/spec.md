@@ -74,7 +74,8 @@ archive written before it.
    the expectation file.
 3. **Given** the same fixture, **When** it is fully inspected and imported with the real project store (full build
    only), **Then** the imported head score re-rendered by the current build gives MIDI and note-list bytes equal to the
-   archived renders.
+   archived renders. In a core-only build (no project store) scenarios 1, 2 and 4 run and scenario 3 is skipped and
+   says so in the test output.
 4. **Given** a copy of the fixture with one render byte changed, **When** it is opened, **Then** the test fails with
    `ws.archive.hash` (a detectable failure, never a silent pass).
 
@@ -95,15 +96,20 @@ archive written before it.
 - **FR-001**: A portable archive export MUST, by default, add data-only renders: for the head revision of every branch
   that has one, `renders/<revision-id>.mid` (Standard MIDI File, format 1) and `renders/<revision-id>.notes.json`, plus
   one `renders/index.json`.
-- **FR-002**: The note list JSON (schema `mg.archive.notes/1`) MUST hold `ticks_per_quarter`, the tempo list (tick, beats per minute), the score
-  content hash and a `tracks` array (name, channel, program) each with its `notes` (pitch, start, duration, velocity in
-  ticks and MIDI units), sorted by track order then start, pitch; it MUST be plain JSON readable by any JSON parser.
+- **FR-002**: The note list JSON (schema `mg.archive.notes/1`) MUST hold the head revision id, the score content hash,
+  the MIDI export version, `ticks_per_quarter`, the tempo list (tick, beats per minute), the count of same-key overlap
+  rewrites and a `tracks` array (score track index, name, channel, program) each with its `notes` (pitch, start,
+  duration, velocity in ticks and MIDI units) sorted by start then pitch; it MUST be plain JSON readable by any JSON
+  parser.
 - **FR-003**: The index (schema `mg.archive.renders/1`) MUST list per branch: name, kind, head revision id, score content
   hash, and the MIDI and note-list entry names, sorted by branch name.
 - **FR-004**: Every render entry MUST be listed in the archive manifest with size and SHA-256, like every other entry,
   and inspection MUST check them; an altered render fails with `ws.archive.hash`.
-- **FR-005**: The MIDI render and the note list of a head MUST describe the same notes as the head's score: the notes of
-  the SMF equal the note list exactly (pitch, start, duration, channel, velocity).
+- **FR-005**: The MIDI render and the note list of a head MUST describe the same notes: the notes of the SMF equal the
+  note list exactly (pitch, start, duration, channel, velocity). Against the head's score, every note keeps its pitch,
+  start, channel and velocity (clamped to 1..127) and its duration, except notes the current MIDI export rewrites to
+  resolve a same-key overlap (shortened, or a unison double restarted later); those are counted in the note list
+  (overlap rewrites) and the note count is unchanged.
 - **FR-006**: The renders MUST be readable from the archive file alone: a reader opens the container and returns the
   index and render bytes without opening the project database.
 - **FR-007**: Renders MUST be optional and on by default; an export with renders off writes the previous archive layout.
@@ -138,6 +144,8 @@ archive written before it.
 - **SC-004**: 100% of planted faults (altered render byte, unlisted render, bad render name) are refused with the named
   diagnostic.
 - **SC-005**: The named tests `core.r6_archive_data_only` and `core.r6_archive_cross_version` pass on the Release build.
+- **SC-006**: The test log of both named tests is kept as evidence under `.autonomy/evidence/MG-676/` (command, exit
+  code, log sha256, revision).
 
 ## Assumptions
 
