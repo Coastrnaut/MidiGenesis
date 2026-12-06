@@ -1,113 +1,130 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Automatic preregistration-deviation report
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `706-mg-706-automatic-preregistration-deviation-report` (work branch `feat/mg-685-provider-consent-budget`) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/706-mg-706-automatic-preregistration-deviation-report/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a deviation checker to the preregistered experiment runner (`scripts/experiments/run_experiment.py`, MG-666).
+A pure function compares the frozen entry (methods, fallback), an optional committed declaration file
+(`scripts/experiments/eNN/declared.json`), the run manifest, the attempt log and the result. It returns findings
+D1-D10 and X1-X6, each with a fixed severity. The runner writes a marked, generated section into every
+`deviations.md` it finishes, and it never changes the outcome or the exit code. Two runner sub-commands regenerate
+the section for a run folder (hand notes kept) and write a round summary. The statistics package
+(`scripts/experiments/stats.py`) logs the outermost call of each analysis method. The runner copies the log into
+`attempts.jsonl` as `stats` lines without importing the package.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, run with `python -I`
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none (the runner's own modules `freeze` and, for analyses only, `stats`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: run folders (manifest.json, attempts.jsonl, result.json, deviations.md); read-only `git log` for D6
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: two Python tests registered in tests/governance/CMakeLists.txt (LABELS governance)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (any Python 3.9+)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: experiment tooling (scripts/experiments, the only Python allowed by CLAUDE.md)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: a report in well under one second; the planted suite in seconds
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, 0 USD, no studio call, no provider; no C++ change except ctest registration lines; mg_core untouched; at most 4 helper processes; the runner never imports the statistics package (`governance.r6_runner_raw_p_only`)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 16 classes, two sub-commands, one declaration format, two tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native toolchain | Pass: no build change beyond two `add_test` lines; Python only in scripts/experiments (CLAUDE.md rule), added to existing files |
+| II Offline deterministic | Pass: file reads and a read-only `git log`; findings sorted; no clock in the report except the manifest's recorded start time |
+| III Optional integrations | Pass: no provider, no network |
+| IV Verified MIDI correctness | Not affected |
+| V Test-first, evidence | Pass: the two named tests first; evidence `.autonomy/evidence/MG-706/deviation-selftest.json` |
+| VI Honest claims | Pass: the report discloses deviations and states the registry is internal (no third-party preregistration claimed) |
+| VII Provenance, privacy | Pass: findings hold ids, counts and repository-relative paths only |
 
-[Gates determined based on constitution file]
+Re-check after design: no violation.
+
+## Design
+
+### Placement (lead decision, reversible)
+
+The plan prompt lists `scripts/experiments/stats.py` as the file. The checker goes into `run_experiment.py`
+instead: the runner owns `deviations.md` and writes it at the end of every run, and the MG-666 test
+`governance.r6_runner_raw_p_only` refuses `import stats` in the runner. `stats.py` gets only the call log
+(FR-009). The runner reads the log through `sys.modules.get("stats")`, which an analysis has already imported.
+This keeps the Python in the existing files (CLAUDE.md: as few files as reasonable).
+
+### Class table
+
+| Id | Name | Severity | Inputs |
+|---|---|---|---|
+| D1 | comparison_not_run | major | declared.arms vs result.achieved.arms (n 0 or absent; a not_run outcome counts every arm) |
+| D2 | truncated_diagnostics | minor | result.achieved.diagnostics shown < total |
+| D3 | promised_interval_missing | major | declared.intervals (metric names; "primary" = result.primary) vs interval present |
+| D4 | unit_mismatch | major | declared.unit `cluster:<x>` vs result.primary.interval_unit (missing = case) |
+| D5 | fault_class_shift | major | declared.fault_classes predicates vs result.achieved.fault_cases |
+| D6 | analysis_committed_after_start | major | git commit time of scripts/experiments/eNN vs manifest.started_utc |
+| D7 | unlogged_analysis_run | major | manifest.studio_calls vs `call` lines; attempt seq 1..n contiguous |
+| D8 | impossible_direction | major | declared.predictions vs declared.invariances |
+| D9 | set_vs_effective | minor | declared.parameters vs result.achieved.effective_parameters |
+| D10 | registration_unrecorded | minor | declared.registration kind external without record |
+| X1 | n_short | minor | achieved n < planned n per arm (n > 0) |
+| X2 | undeclared_exclusion | major | `exclusion` lines whose reason is not in declared.exclusion_rules |
+| X3 | undeclared_method | major | `stats` lines whose method is not in entry methods or fallback |
+| X4 | metric_not_computed | major | declared primary/secondary metrics vs result.primary.metric and achieved.metrics |
+| X5 | stopping_rule_exceeded | major | sum of achieved n > declared.max_units |
+| X6 | seeds_differ | minor | declared.seeds vs manifest.seeds |
+
+A check whose declared field is absent is listed under "not declared" in the section. D6 without history is listed as
+"not checked". Predicates: `{"field", "op", "value"}` with op in `== != < <= > >= in`.
+
+### Generated section
+
+Between `<!-- mg-deviation-report:begin -->` and `<!-- mg-deviation-report:end -->`. It contains: the heading `## Generated
+deviation report`, the registry statement, the findings as `- D7 (major) unlogged_analysis_run: ...`, or `none`,
+then "not declared" and "not checked" lines. The runner appends it after its own lines and notes. Regeneration
+replaces only the marked text, or appends it when the markers are missing.
+
+### Sub-commands (before the entry argument, so `Exx` parsing is unchanged)
+
+- `run_experiment.py deviations <run_dir> [--root DIR] [--write]`: prints the findings JSON (`midigenesis.r6.deviations.v1`);
+  `--write` merges the section into `<run_dir>/deviations.md`.
+- `run_experiment.py deviation-summary <run_dir>... [--out FILE] [--root DIR]`: the round summary markdown (stdout or file).
+- Exit 0 with or without findings, 2 usage, 3 unreadable folder (FR-012).
+
+### Stats call log (stats.py)
+
+A `CALLS` list and a wrapper on the analysis methods (wilson, mcnemar_exact, wilcoxon_signed_rank, bootstrap_ci,
+bootstrap_rank_biserial, spearman, spearman_bootstrap_ci, kendall_tau_b, holm). The wrapper records the method id of
+the outermost call only, so nested calls are not logged. Results are unchanged, so the parity test is unaffected.
+
+### Tests
+
+- `governance.r6_deviation_planted` (tests/r6/stats/test_deviation.py `planted`): one JSON per class
+  (tests/r6/stats/planted_deviations/D1.json .. D10.json) plus clean.json. Each fixture holds entry, declared,
+  manifest, attempts, result and analysis_committed_utc. Each one must give exactly its class and severity. Clean
+  must give none. The X classes are covered by an extra fixture, extras.json.
+- `governance.r6_deviation_report` (`report` mode): on a planted runner root (tests/r6/runner/plant.py) it checks:
+  the clean dry run section says none plus the registry statement, with outcome and exit unchanged; the `stats`
+  lines are present; a declared.json planting D1 yields D1 while the outcome stays; regeneration keeps the hand notes
+  and restores a deleted finding; markers are appended to an earlier file; the summary table and statement; exit
+  codes 0/2/3; and no network module is imported.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/run_experiment.py   # checker, section, sub-commands, stats lines
+scripts/experiments/stats.py            # call log
+tests/r6/stats/test_deviation.py        # both tests (mode argument)
+tests/r6/stats/planted_deviations/      # D1..D10, extras, clean
+tests/governance/CMakeLists.txt         # two add_test lines
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Known issues
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+(filled by /speckit-analyze)
