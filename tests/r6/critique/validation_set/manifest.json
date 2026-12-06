@@ -1,0 +1,45 @@
+{
+ "counts": {
+  "by_class": {
+   "altered_number": 50,
+   "invented_metric": 50,
+   "taste_advice": 200,
+   "true_precision": 200,
+   "wrong_bar": 50,
+   "wrong_direction": 50
+  },
+  "by_label": {
+   "contradicted": 150,
+   "not_checkable": 200,
+   "supported": 200,
+   "unsupported": 50
+  }
+ },
+ "feature": "MG-701",
+ "files": [
+  {
+   "path": "tests/r6/critique/validation_set/facts.json",
+   "sha256": "b2d82facff252cb7e435f333e3499c0e81d81052aeefdc4fd635c720a4a596a6",
+   "size": 1304947
+  },
+  {
+   "path": "scripts/experiments/critique_templates.json",
+   "sha256": "f98c9c51fc02e9b2467174569090b59138e7d97c6c50b48c54f1010d1cbbef5d",
+   "size": 9475
+  },
+  {
+   "path": "tests/r6/critique/validation_set/statements.jsonl",
+   "sha256": "a9ad89fa47b28055500bf92433fc69cc3e1248426d20c546dede079343ad56e0",
+   "size": 231496
+  },
+  {
+   "path": "tests/r6/critique/validation_set/README.md",
+   "sha256": "b3c334dee15c4555de514c7da1d8eb84d0168c2e42bf264a636c8b56590ee3c8",
+   "size": 3010
+  }
+ ],
+ "frozen_before": "R6-158 (critique statement splitter) and R6-210 (fact matcher)",
+ "r6_id": "R6-211",
+ "schema": "midigenesis.r6.critique_validation_manifest.v1",
+ "set_sha256": "27c515a9c6a251f7b1afb280f46046471b100e5bcfa129cc631a7e4cc7fbc388"
+}

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 82
+Catalog version: mg.studio.catalog/1 minor 79
 
-Commands: 82. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 79. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2675,387 +2675,6 @@ Output schema (`result`):
 }
 ```
 
-## studio critique run
-
-the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits
-
-- Side effect: write
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 10 (provider_failure)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio critique run --input {song} --json` -> exit 0: the independent critic's report of the head of main
-- `studio critique run --critic role --input {song} --json` -> exit 7: a role critic without --provider is refused (offline default, studio.critique.provider_required)
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "maxLength": 128,
-      "minLength": 1,
-      "type": "string"
-    },
-    "critic": {
-      "description": "independent (default, offline) or role (mock or replay provider)",
-      "enum": [
-        "independent",
-        "role"
-      ],
-      "type": "string"
-    },
-    "provider": {
-      "description": "role critic: mock:<mock script> or replay:<session audit>",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    },
-    "revision": {
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "role": {
-      "description": "role critic: one of the 20 role ids (default independent_critic)",
-      "maxLength": 64,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "at": {
-      "type": "string"
-    },
-    "basis": {
-      "type": "string"
-    },
-    "content_hash": {
-      "type": "string"
-    },
-    "critic": {
-      "enum": [
-        "independent",
-        "role"
-      ],
-      "type": "string"
-    },
-    "findings": {
-      "type": "integer"
-    },
-    "id": {
-      "type": "string"
-    },
-    "main_head": {
-      "type": "string"
-    },
-    "main_unchanged": {
-      "type": "boolean"
-    },
-    "provenance": {
-      "type": "object"
-    },
-    "recorded": {
-      "type": "boolean"
-    },
-    "report": {
-      "type": "object"
-    },
-    "report_hash": {
-      "type": "string"
-    },
-    "revision": {
-      "type": "string"
-    },
-    "role": {
-      "type": "string"
-    },
-    "schema": {
-      "type": "string"
-    },
-    "state": {
-      "enum": [
-        "recorded",
-        "staged"
-      ],
-      "type": "string"
-    },
-    "thresholds": {
-      "properties": {
-        "flag_threshold": {
-          "type": "number"
-        },
-        "max_findings": {
-          "type": "integer"
-        },
-        "metrics": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "flag_threshold",
-        "max_findings",
-        "metrics"
-      ],
-      "type": "object"
-    }
-  },
-  "required": [
-    "id",
-    "critic",
-    "role",
-    "revision",
-    "content_hash",
-    "state",
-    "basis",
-    "thresholds",
-    "findings",
-    "report",
-    "provenance"
-  ],
-  "type": "object"
-}
-```
-
-## studio critique list
-
-the critiques recorded in the song, oldest first (--critic independent|role filters)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio critique list --input {song} --json` -> exit 0: no critiques in a fresh song
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "critic": {
-      "description": "independent (default, offline) or role (mock or replay provider)",
-      "enum": [
-        "independent",
-        "role"
-      ],
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "count": {
-      "type": "integer"
-    },
-    "critiques": {
-      "items": {
-        "properties": {
-          "at": {
-            "type": "string"
-          },
-          "critic": {
-            "type": "string"
-          },
-          "findings": {
-            "type": "integer"
-          },
-          "id": {
-            "type": "string"
-          },
-          "revision": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "critic",
-          "role",
-          "revision",
-          "state",
-          "findings"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    }
-  },
-  "required": [
-    "count",
-    "critiques"
-  ],
-  "type": "object"
-}
-```
-
-## studio critique show
-
-one recorded critique by id, with its report
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio critique show evt_unknown --input {song} --json` -> exit 2: an unknown id is a usage error (studio.usage.critique)
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "args": {
-      "description": "the critique id (studio critique list)",
-      "items": {
-        "maxLength": 64,
-        "minLength": 1,
-        "type": "string"
-      },
-      "maxItems": 1,
-      "minItems": 1,
-      "type": "array"
-    }
-  },
-  "required": [
-    "args"
-  ],
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "at": {
-      "type": "string"
-    },
-    "basis": {
-      "type": "string"
-    },
-    "content_hash": {
-      "type": "string"
-    },
-    "critic": {
-      "enum": [
-        "independent",
-        "role"
-      ],
-      "type": "string"
-    },
-    "findings": {
-      "type": "integer"
-    },
-    "id": {
-      "type": "string"
-    },
-    "main_head": {
-      "type": "string"
-    },
-    "main_unchanged": {
-      "type": "boolean"
-    },
-    "provenance": {
-      "type": "object"
-    },
-    "recorded": {
-      "type": "boolean"
-    },
-    "report": {
-      "type": "object"
-    },
-    "report_hash": {
-      "type": "string"
-    },
-    "revision": {
-      "type": "string"
-    },
-    "role": {
-      "type": "string"
-    },
-    "schema": {
-      "type": "string"
-    },
-    "state": {
-      "enum": [
-        "recorded",
-        "staged"
-      ],
-      "type": "string"
-    },
-    "thresholds": {
-      "properties": {
-        "flag_threshold": {
-          "type": "number"
-        },
-        "max_findings": {
-          "type": "integer"
-        },
-        "metrics": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "flag_threshold",
-        "max_findings",
-        "metrics"
-      ],
-      "type": "object"
-    }
-  },
-  "required": [
-    "id",
-    "critic",
-    "role",
-    "revision",
-    "content_hash",
-    "state",
-    "basis",
-    "thresholds",
-    "findings",
-    "report",
-    "provenance"
-  ],
-  "type": "object"
-}
-```
-
 ## studio adherence
 
 per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE)
@@ -5310,13 +4929,15 @@ the validity card of a registered metric (<id> or --all; no song needed)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
 - Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
 - `studio metrics card harmony.scale_alignment --json` -> exit 0: the validity card of harmony.scale_alignment: status, construct, evidence, failure modes and relation declarations
 - `studio metrics card --all --json` -> exit 0: every registered metric's card in registry order
+- `studio metrics card --all --markdown {outdir} --json` -> exit 0: every card as a Markdown page plus index.md in an existing folder (results untested without --results)
+- `studio metrics card harmony.scale_alignment --markdown {outdir} --json` -> exit 2: --markdown without --all is refused with studio.usage.markdown
 - `studio metrics card --json` -> exit 2: without a metric id or --all the command is refused with studio.usage.metric_id
 - `studio metrics card no.such_metric --json` -> exit 5: an id that is not registered is refused with studio.validation.unknown_metric
 
@@ -5346,6 +4967,22 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "markdown": {
+      "description": "existing folder for one page per metric and index.md (--all only)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing pages",
+      "type": "boolean"
+    },
+    "results": {
+      "description": "validity-results files (midigenesis.r6.metric_card_results.v1), comma-separated, relative to the working folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -5356,7 +4993,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards}",
+  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations, definition, results) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards, pages}",
   "properties": {
     "card": {
       "properties": {
@@ -5403,6 +5040,9 @@ Output schema (`result`):
           "card": {
             "type": "object"
           },
+          "definition": {
+            "type": "object"
+          },
           "family": {
             "type": "string"
           },
@@ -5417,6 +5057,9 @@ Output schema (`result`):
               "type": "object"
             },
             "type": "array"
+          },
+          "results": {
+            "type": "object"
           },
           "schema": {
             "type": "string"
@@ -5438,6 +5081,37 @@ Output schema (`result`):
       "minimum": 0,
       "type": "integer"
     },
+    "definition": {
+      "properties": {
+        "direction": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "units": {
+          "type": "string"
+        },
+        "unknown_when": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "formula",
+        "units",
+        "scope",
+        "direction",
+        "unknown_when",
+        "source"
+      ],
+      "type": "object"
+    },
     "family": {
       "type": "string"
     },
@@ -5446,6 +5120,21 @@ Output schema (`result`):
     },
     "kind": {
       "type": "string"
+    },
+    "pages": {
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "written": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "folder",
+        "written"
+      ],
+      "type": "object"
     },
     "relations": {
       "items": {
@@ -5476,6 +5165,29 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "results": {
+      "properties": {
+        "known_groups": {
+          "type": "object"
+        },
+        "monotonicity": {
+          "type": "object"
+        },
+        "redundancy": {
+          "type": "object"
+        },
+        "relations": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "relations",
+        "known_groups",
+        "monotonicity",
+        "redundancy"
+      ],
+      "type": "object"
     },
     "schema": {
       "enum": [

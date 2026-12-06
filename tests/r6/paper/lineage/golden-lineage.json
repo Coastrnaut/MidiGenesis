@@ -1,0 +1,510 @@
+{
+  "E-82__primary.prov.json": {
+    "activity": {
+      "r6:render/E-82/primary": {
+        "prov:type": "r6:Render"
+      },
+      "r6:run/E-82": {
+        "prov:type": "r6:Run",
+        "r6:commands": [
+          [
+            "midigenesis_studio_core",
+            "info",
+            "--input",
+            "song.json",
+            "--clock",
+            "2026-01-01T00:00:00Z"
+          ],
+          [
+            "midigenesis",
+            "--version",
+            "--json"
+          ]
+        ]
+      }
+    },
+    "bundle": {
+      "r6:record": {
+        "id": "E-82/primary",
+        "kind": "number",
+        "schema": "midigenesis.r6.lineage.v1"
+      }
+    },
+    "entity": {
+      "r6:entry/E82": {
+        "prov:type": "r6:Entry",
+        "r6:entry_sha256": "ee79dae46b199aa8dad658fa575ad977ef0236f4ca8e2f5bf6e8ec474c13fdf8"
+      },
+      "r6:exe/release/midigenesis": {
+        "binary_sha256_informational": "96d0769d4b91af5576e08ebe1057f6331f3acc54b6631caab77cc6d6dc9ded97",
+        "prov:type": "r6:Executable",
+        "r6:version_json": {
+          "buildType": "Release",
+          "compiler": "MSVC 19.51.36260.0",
+          "engineVersion": "midigenesis 0.1.0",
+          "fpMode": "precise",
+          "qt": true,
+          "sourceCommit": "0000000000000000000000000000000000000000"
+        }
+      },
+      "r6:exe/release/midigenesis_studio_core": {
+        "binary_sha256_informational": "b44ae26f6cc5615f7fb857006bc0d60c8436177b88cba6883067d2d3f49a94ff",
+        "prov:type": "r6:Executable",
+        "r6:version_json": {
+          "buildType": "Release",
+          "compiler": "MSVC 19.51.36260.0",
+          "engineVersion": "midigenesis 0.1.0",
+          "fpMode": "precise",
+          "qt": false,
+          "sourceCommit": "0000000000000000000000000000000000000000"
+        }
+      },
+      "r6:fixture/E-82": {
+        "prov:type": "r6:FixtureSet",
+        "r6:manifest_sha256": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "r6:set_sha256": "79894ed9210c17e798dbb6d01bc9d4c6298d02a10186d2e0180a260ba5349fdc"
+      },
+      "r6:manifest/E-82": {
+        "prov:type": "r6:RunManifest",
+        "r6:path": "E-82/manifest.json",
+        "r6:sha256": "607a3c7c6ddeff37b596777a870ba7ffb795ba2dbf33a757b081d491a04e81b6"
+      },
+      "r6:number/E-82/primary": {
+        "prov:type": "r6:Number",
+        "r6:field": "primary"
+      },
+      "r6:result/E-82": {
+        "prov:type": "r6:Result",
+        "r6:path": "E-82/result.json",
+        "r6:sha256": "4a64b7afdd791cd3828a30ec2bb7e65c5469a6203181dcb7aac73494923ffd5f"
+      },
+      "r6:seeds/E-82": {
+        "prov:type": "r6:Seeds",
+        "r6:values": [
+          20261203,
+          20261204
+        ]
+      }
+    },
+    "prefix": {
+      "prov": "http://www.w3.org/ns/prov#",
+      "r6": "urn:midigenesis:r6:"
+    },
+    "used": {
+      "_:u1": {
+        "prov:activity": "r6:render/E-82/primary",
+        "prov:entity": "r6:result/E-82"
+      },
+      "_:u2": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:entry/E82"
+      },
+      "_:u3": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:fixture/E-82"
+      },
+      "_:u4": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:seeds/E-82"
+      },
+      "_:u5": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:exe/release/midigenesis"
+      },
+      "_:u6": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:exe/release/midigenesis_studio_core"
+      }
+    },
+    "wasDerivedFrom": {
+      "_:d1": {
+        "prov:generatedEntity": "r6:number/E-82/primary",
+        "prov:usedEntity": "r6:result/E-82"
+      },
+      "_:d2": {
+        "prov:generatedEntity": "r6:result/E-82",
+        "prov:usedEntity": "r6:entry/E82"
+      }
+    },
+    "wasGeneratedBy": {
+      "_:g1": {
+        "prov:activity": "r6:render/E-82/primary",
+        "prov:entity": "r6:number/E-82/primary"
+      },
+      "_:g2": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:result/E-82"
+      },
+      "_:g3": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:manifest/E-82"
+      }
+    }
+  },
+  "T1.prov.json": {
+    "activity": {
+      "r6:render/T1": {
+        "prov:type": "r6:Render"
+      },
+      "r6:run/E-81": {
+        "prov:type": "r6:Run",
+        "r6:commands": [
+          [
+            "midigenesis_studio_core",
+            "info",
+            "--input",
+            "song.json",
+            "--clock",
+            "2026-01-01T00:00:00Z"
+          ],
+          [
+            "midigenesis",
+            "--version",
+            "--json"
+          ]
+        ]
+      }
+    },
+    "bundle": {
+      "r6:record": {
+        "id": "T1",
+        "kind": "table",
+        "schema": "midigenesis.r6.lineage.v1"
+      }
+    },
+    "entity": {
+      "r6:entry/E81": {
+        "prov:type": "r6:Entry",
+        "r6:entry_sha256": "960e5b88f956d2a42cce09ec4aa17be9c2813ec5d7a1bb73c2810bbff89174af"
+      },
+      "r6:exe/release/midigenesis": {
+        "binary_sha256_informational": "96d0769d4b91af5576e08ebe1057f6331f3acc54b6631caab77cc6d6dc9ded97",
+        "prov:type": "r6:Executable",
+        "r6:version_json": {
+          "buildType": "Release",
+          "compiler": "MSVC 19.51.36260.0",
+          "engineVersion": "midigenesis 0.1.0",
+          "fpMode": "precise",
+          "qt": true,
+          "sourceCommit": "0000000000000000000000000000000000000000"
+        }
+      },
+      "r6:exe/release/midigenesis_studio_core": {
+        "binary_sha256_informational": "b44ae26f6cc5615f7fb857006bc0d60c8436177b88cba6883067d2d3f49a94ff",
+        "prov:type": "r6:Executable",
+        "r6:version_json": {
+          "buildType": "Release",
+          "compiler": "MSVC 19.51.36260.0",
+          "engineVersion": "midigenesis 0.1.0",
+          "fpMode": "precise",
+          "qt": false,
+          "sourceCommit": "0000000000000000000000000000000000000000"
+        }
+      },
+      "r6:fixture/E-81": {
+        "prov:type": "r6:FixtureSet",
+        "r6:manifest_sha256": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "r6:set_sha256": "79894ed9210c17e798dbb6d01bc9d4c6298d02a10186d2e0180a260ba5349fdc"
+      },
+      "r6:manifest/E-81": {
+        "prov:type": "r6:RunManifest",
+        "r6:path": "E-81/manifest.json",
+        "r6:sha256": "f398a34548dab52bba4310782243bb9a980257d1d72e70c840dbb47b6c8bef4d"
+      },
+      "r6:result/E-81": {
+        "prov:type": "r6:Result",
+        "r6:path": "E-81/result.json",
+        "r6:sha256": "006ff81035a3391dad8114d84d1549ac3974d5ce38223d8a667b258facfbcf2a"
+      },
+      "r6:seeds/E-81": {
+        "prov:type": "r6:Seeds",
+        "r6:values": [
+          20261203,
+          20261204
+        ]
+      },
+      "r6:table/T1": {
+        "prov:type": "r6:Table"
+      }
+    },
+    "prefix": {
+      "prov": "http://www.w3.org/ns/prov#",
+      "r6": "urn:midigenesis:r6:"
+    },
+    "used": {
+      "_:u1": {
+        "prov:activity": "r6:render/T1",
+        "prov:entity": "r6:result/E-81"
+      },
+      "_:u2": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:entry/E81"
+      },
+      "_:u3": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:fixture/E-81"
+      },
+      "_:u4": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:seeds/E-81"
+      },
+      "_:u5": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:exe/release/midigenesis"
+      },
+      "_:u6": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:exe/release/midigenesis_studio_core"
+      }
+    },
+    "wasDerivedFrom": {
+      "_:d1": {
+        "prov:generatedEntity": "r6:table/T1",
+        "prov:usedEntity": "r6:result/E-81"
+      },
+      "_:d2": {
+        "prov:generatedEntity": "r6:result/E-81",
+        "prov:usedEntity": "r6:entry/E81"
+      }
+    },
+    "wasGeneratedBy": {
+      "_:g1": {
+        "prov:activity": "r6:render/T1",
+        "prov:entity": "r6:table/T1"
+      },
+      "_:g2": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:result/E-81"
+      },
+      "_:g3": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:manifest/E-81"
+      }
+    }
+  },
+  "T2.prov.json": {
+    "activity": {
+      "r6:render/T2": {
+        "prov:type": "r6:Render"
+      },
+      "r6:run/E-81": {
+        "prov:type": "r6:Run",
+        "r6:commands": [
+          [
+            "midigenesis_studio_core",
+            "info",
+            "--input",
+            "song.json",
+            "--clock",
+            "2026-01-01T00:00:00Z"
+          ],
+          [
+            "midigenesis",
+            "--version",
+            "--json"
+          ]
+        ]
+      },
+      "r6:run/E-82": {
+        "prov:type": "r6:Run",
+        "r6:commands": [
+          [
+            "midigenesis_studio_core",
+            "info",
+            "--input",
+            "song.json",
+            "--clock",
+            "2026-01-01T00:00:00Z"
+          ],
+          [
+            "midigenesis",
+            "--version",
+            "--json"
+          ]
+        ]
+      }
+    },
+    "bundle": {
+      "r6:record": {
+        "id": "T2",
+        "kind": "table",
+        "schema": "midigenesis.r6.lineage.v1"
+      }
+    },
+    "entity": {
+      "r6:entry/E81": {
+        "prov:type": "r6:Entry",
+        "r6:entry_sha256": "960e5b88f956d2a42cce09ec4aa17be9c2813ec5d7a1bb73c2810bbff89174af"
+      },
+      "r6:entry/E82": {
+        "prov:type": "r6:Entry",
+        "r6:entry_sha256": "ee79dae46b199aa8dad658fa575ad977ef0236f4ca8e2f5bf6e8ec474c13fdf8"
+      },
+      "r6:exe/release/midigenesis": {
+        "binary_sha256_informational": "96d0769d4b91af5576e08ebe1057f6331f3acc54b6631caab77cc6d6dc9ded97",
+        "prov:type": "r6:Executable",
+        "r6:version_json": {
+          "buildType": "Release",
+          "compiler": "MSVC 19.51.36260.0",
+          "engineVersion": "midigenesis 0.1.0",
+          "fpMode": "precise",
+          "qt": true,
+          "sourceCommit": "0000000000000000000000000000000000000000"
+        }
+      },
+      "r6:exe/release/midigenesis_studio_core": {
+        "binary_sha256_informational": "b44ae26f6cc5615f7fb857006bc0d60c8436177b88cba6883067d2d3f49a94ff",
+        "prov:type": "r6:Executable",
+        "r6:version_json": {
+          "buildType": "Release",
+          "compiler": "MSVC 19.51.36260.0",
+          "engineVersion": "midigenesis 0.1.0",
+          "fpMode": "precise",
+          "qt": false,
+          "sourceCommit": "0000000000000000000000000000000000000000"
+        }
+      },
+      "r6:fixture/E-81": {
+        "prov:type": "r6:FixtureSet",
+        "r6:manifest_sha256": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "r6:set_sha256": "79894ed9210c17e798dbb6d01bc9d4c6298d02a10186d2e0180a260ba5349fdc"
+      },
+      "r6:fixture/E-82": {
+        "prov:type": "r6:FixtureSet",
+        "r6:manifest_sha256": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "r6:set_sha256": "79894ed9210c17e798dbb6d01bc9d4c6298d02a10186d2e0180a260ba5349fdc"
+      },
+      "r6:manifest/E-81": {
+        "prov:type": "r6:RunManifest",
+        "r6:path": "E-81/manifest.json",
+        "r6:sha256": "f398a34548dab52bba4310782243bb9a980257d1d72e70c840dbb47b6c8bef4d"
+      },
+      "r6:manifest/E-82": {
+        "prov:type": "r6:RunManifest",
+        "r6:path": "E-82/manifest.json",
+        "r6:sha256": "607a3c7c6ddeff37b596777a870ba7ffb795ba2dbf33a757b081d491a04e81b6"
+      },
+      "r6:result/E-81": {
+        "prov:type": "r6:Result",
+        "r6:path": "E-81/result.json",
+        "r6:sha256": "006ff81035a3391dad8114d84d1549ac3974d5ce38223d8a667b258facfbcf2a"
+      },
+      "r6:result/E-82": {
+        "prov:type": "r6:Result",
+        "r6:path": "E-82/result.json",
+        "r6:sha256": "4a64b7afdd791cd3828a30ec2bb7e65c5469a6203181dcb7aac73494923ffd5f"
+      },
+      "r6:seeds/E-81": {
+        "prov:type": "r6:Seeds",
+        "r6:values": [
+          20261203,
+          20261204
+        ]
+      },
+      "r6:seeds/E-82": {
+        "prov:type": "r6:Seeds",
+        "r6:values": [
+          20261203,
+          20261204
+        ]
+      },
+      "r6:table/T2": {
+        "prov:type": "r6:Table"
+      }
+    },
+    "prefix": {
+      "prov": "http://www.w3.org/ns/prov#",
+      "r6": "urn:midigenesis:r6:"
+    },
+    "used": {
+      "_:u1": {
+        "prov:activity": "r6:render/T2",
+        "prov:entity": "r6:result/E-81"
+      },
+      "_:u10": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:seeds/E-82"
+      },
+      "_:u11": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:exe/release/midigenesis"
+      },
+      "_:u12": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:exe/release/midigenesis_studio_core"
+      },
+      "_:u2": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:entry/E81"
+      },
+      "_:u3": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:fixture/E-81"
+      },
+      "_:u4": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:seeds/E-81"
+      },
+      "_:u5": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:exe/release/midigenesis"
+      },
+      "_:u6": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:exe/release/midigenesis_studio_core"
+      },
+      "_:u7": {
+        "prov:activity": "r6:render/T2",
+        "prov:entity": "r6:result/E-82"
+      },
+      "_:u8": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:entry/E82"
+      },
+      "_:u9": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:fixture/E-82"
+      }
+    },
+    "wasDerivedFrom": {
+      "_:d1": {
+        "prov:generatedEntity": "r6:table/T2",
+        "prov:usedEntity": "r6:result/E-81"
+      },
+      "_:d2": {
+        "prov:generatedEntity": "r6:result/E-81",
+        "prov:usedEntity": "r6:entry/E81"
+      },
+      "_:d3": {
+        "prov:generatedEntity": "r6:table/T2",
+        "prov:usedEntity": "r6:result/E-82"
+      },
+      "_:d4": {
+        "prov:generatedEntity": "r6:result/E-82",
+        "prov:usedEntity": "r6:entry/E82"
+      }
+    },
+    "wasGeneratedBy": {
+      "_:g1": {
+        "prov:activity": "r6:render/T2",
+        "prov:entity": "r6:table/T2"
+      },
+      "_:g2": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:result/E-81"
+      },
+      "_:g3": {
+        "prov:activity": "r6:run/E-81",
+        "prov:entity": "r6:manifest/E-81"
+      },
+      "_:g4": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:result/E-82"
+      },
+      "_:g5": {
+        "prov:activity": "r6:run/E-82",
+        "prov:entity": "r6:manifest/E-82"
+      }
+    }
+  }
+}

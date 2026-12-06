@@ -1,6 +1,7 @@
 # MG-756 (R6-014) cli.r6_seam_metrics_in_analyze (cmake -P, offline): the six seam metric ids and the per-boundary
 # values appear where the registry is reported, without a new command.
-#  - `midigenesis analyze <song> --all`: exit 0, the six ids in `metrics`, `seams.schema` mg.seam_report/1 and one
+#  - `midigenesis analyze <song> --all`: exit 0, the six ids in `metrics`, `seams.schema` mg.seam_report/2 (with
+#    cadence_subtype per boundary, cadence_theory v1 and the scored_notes hashes) and one
 #    `seams.boundaries` entry per section start after the first (main-03 has 6 sections: 5 boundaries);
 #  - `midigenesis analyze <song>` (no --all): no `seams`, no seam id;
 #  - `midigenesis_ws studio analyze seeds --spec <song> --n 1 --json`: exit 0 and the six ids in its metric list.
@@ -34,8 +35,8 @@ else()
         endif()
     endforeach()
     string(JSON _schema ERROR_VARIABLE _e GET "${_out}" seams schema)
-    if(_e OR NOT _schema STREQUAL "mg.seam_report/1")
-        fail("analyze --all lacks seams.schema mg.seam_report/1")
+    if(_e OR NOT _schema STREQUAL "mg.seam_report/2")
+        fail("analyze --all lacks seams.schema mg.seam_report/2")
     endif()
     string(JSON _n ERROR_VARIABLE _e LENGTH "${_out}" seams boundaries)
     if(_e OR NOT _n EQUAL BOUNDARIES)
@@ -59,6 +60,22 @@ else()
     string(JSON _scope ERROR_VARIABLE _e GET "${_out}" seams cadence_scope)
     if(_e)
         fail("seams lacks cadence_scope")
+    endif()
+    # red-team B3/M4/m1: the per-boundary subtype E17 reads, the theory version and the scored-note hashes
+    string(JSON _t ERROR_VARIABLE _e TYPE "${_out}" seams boundaries 0 cadence_subtype)
+    if(_e)
+        fail("seams.boundaries[0] lacks cadence_subtype")
+    endif()
+    string(JSON _th ERROR_VARIABLE _e GET "${_out}" seams cadence_theory)
+    if(_e OR NOT _th STREQUAL "v1")
+        fail("seams.cadence_theory is not v1")
+    endif()
+    string(JSON _ih ERROR_VARIABLE _e GET "${_out}" seams scored_notes identity_sha256)
+    string(JSON _nh ERROR_VARIABLE _e2 GET "${_out}" seams scored_notes notes_sha256)
+    string(LENGTH "${_ih}" _il)
+    string(LENGTH "${_nh}" _nl)
+    if(_e OR _e2 OR NOT _il EQUAL 64 OR NOT _nl EQUAL 64)
+        fail("seams.scored_notes lacks identity_sha256 or notes_sha256")
     endif()
 endif()
 
