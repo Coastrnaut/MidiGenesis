@@ -8,6 +8,16 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/metric_cards/results/*.json",
+      "class": "input",
+      "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"
+    },
+    {
+      "glob": "tests/cli/studio/metric_card/r6_metric_cards_results.cmake",
+      "class": "input",
+      "why": "MG-733 cli.r6_metric_cards_results: the entry hashes of the planted results files it expects in each citation (test input), not an output pin"
+    },
+    {
       "glob": "tests/r6/theory/cli/goldens/*.json",
       "class": "input",
       "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
@@ -437,6 +447,12 @@
       "class": "input",
       "count": 2,
       "why": "MG-720 replay fixture shaped like an MG-286 report: one A0 cell sha256 is a placeholder filled by cli.r6_studio_lab_commands with the realised A0 hash (match) and the other cells carry stand-in values (64 zeros for the drift cell); inputs to the replay comparison, not pins"
+    },
+    {
+      "path": "tests/cli/studio/metric_card/r6_metric_cards_results.cmake",
+      "class": "input",
+      "count": 2,
+      "why": "MG-733 cli.r6_metric_cards_results: the entry hashes of the planted results files it expects in each citation (test input), not an output pin"
     },
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
@@ -2865,6 +2881,36 @@
         "fc67862a0feaa1e1da1373d38f802ea99d3e6f0b1c2375eb2a62b534c361fd64"
       ],
       "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
+    },
+    {
+      "path": "tests/r6/metric_cards/results/bad_verdict.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"
+    },
+    {
+      "path": "tests/r6/metric_cards/results/cited.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"
+    },
+    {
+      "path": "tests/r6/metric_cards/results/second.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"
+    },
+    {
+      "path": "tests/r6/metric_cards/results/second_source.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"
+    },
+    {
+      "path": "tests/r6/metric_cards/results/unknown_metric.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-733 planted validity-results files: entry_hash is the experiment entry each planted result cites (test input); core.r6_metric_cards and cli.r6_metric_cards_results check that cards cite it, not an output pin"
     },
     {
       "path": "tests/r6/mgl/fuzz/report-sample.json",
