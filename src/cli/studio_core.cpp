@@ -103,6 +103,17 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
+        {"orch.auto.provider_refused", kExitRefused},  // MG-767: auto group, offline and mock only
+        {"orch.auto.limit", kExitRefused},             // MG-767: the run's session is stopped or at a limit
+        {"orch.auto.not_started", kExitRefused},       // MG-767
+        {"orch.auto.budget_cap", kExitBudget},         // MG-767: budget outside the CLI caps
+        {"orch.auto.run_unknown", kExitValidation},    // MG-767: no such autonomous run
+        {"orch.auto.loop.*", kExitValidation},         // MG-767: loop option and brief refusals
+        {"orch.auto.log.*", kExitValidation},          // MG-767: decision log refusals
+        {"orch.session.corrupt", kExitValidation},     // MG-767
+        {"orch.session.*", kExitRefused},              // MG-767: closed, paused, not_found, branch, actor
+        {"orch.controls.*", kExitRefused},             // MG-767
+        {"orch.cancel.*", kExitRefused},               // MG-767
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -138,6 +149,15 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.budget.")) return kExitBudget;
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
+    }
+    // MG-767 (R6-096): the studio auto group and the session and loop codes it passes through (no new exit code).
+    if (startsWith(code, "orch.auto.") || startsWith(code, "orch.session.") || startsWith(code, "orch.controls.") ||
+        startsWith(code, "orch.cancel.")) {
+        if (code == "orch.auto.budget_cap") return kExitBudget;
+        if (code == "orch.auto.run_unknown" || startsWith(code, "orch.auto.loop.") || startsWith(code, "orch.auto.log.") ||
+            code == "orch.session.corrupt")
+            return kExitValidation;
+        return kExitRefused;  // provider_refused, limit, not_started, session closed/paused/not_found, controls, cancel
     }
     // MG-871/872 key ring and key shape codes.
     if (startsWith(code, "keyring.") || startsWith(code, "cred.")) {

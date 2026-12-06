@@ -187,6 +187,7 @@ void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studi
 void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)
 void addCritiqueCommands(Registry& r);  // MG-731: critique run|list|show (studio_critique.cpp)
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
+void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

@@ -1,0 +1,628 @@
+// MG-767 (R6-096): the studio `auto` group - headless autonomous runs with JSON in and out.
+//   studio auto run --project P --provider offline|mock (--plan FILE | --mock-script FILE) [--brief FILE]
+//                   [--budget JSON] [--stop JSON] [--arm loop|best-of-n|single|resample|greedy] [--n N] [--seed N]
+//                   [--continue-run N] --json
+//   studio auto status|log|curve|faults|stop --project P --run N --json
+// The handler only parses, calls the public mg_core API (mg::orch::AutonomyLoop with the MG-761 stop rules, the MG-762
+// decision log, the MG-763 taxonomy locator and the MG-764 archive selector) and serialises the result; the dependency
+// points from mg_studio_cli to mg_core only. Each run opens an autonomous session on a new draft branch auto/run-<n>,
+// records the person's start with the budget as limits, and appends a closing `run_end` decision record (outcome,
+// counters, state check, fault counts per taxonomy code, anytime curve) that the inspection commands read. A stop
+// verdict is result.outcome with exit 0. Offline only: providers other than offline and mock are refused before
+// anything is written, nothing is sent anywhere, 0 USD. No command or flag of the group promotes. Contract:
+// docs/lab/engineering/rounds/round6/contracts/auto-cli.md (specs/767-mg-767-studio-cli-for-autonomous-runs).
+#include <algorithm>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "studio_core.h"
+
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/autonomous_mode.h"
+#include "midigenesis/orchestration/autonomy_faults.h"
+#include "midigenesis/orchestration/autonomy_log.h"
+#include "midigenesis/orchestration/autonomy_loop.h"
+#include "midigenesis/orchestration/autonomy_select.h"
+#include "midigenesis/orchestration/autonomy_stop.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/workspace/request_journal.h"
+
+namespace mg::studio {
+
+namespace {
+
+using R = Result<Json>;
+
+constexpr std::size_t kMaxInputBytes = 1024u * 1024u;
+constexpr const char* kBranchPrefix = "auto/run-";
+constexpr const char* kRunEndKind = "run_end";
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+std::string strParam(const Json& p, const char* key) { return p[key].isString() ? p[key].asString() : std::string(); }
+
+Result<std::string> readInput(const std::string& path, const std::string& what) {
+    auto t = readText(path, kMaxInputBytes + 1);
+    if (!t.ok()) return Result<std::string>::fail("studio.io." + what, "cannot read the " + what + " file: " + t.error().message);
+    if (t.value().size() > kMaxInputBytes) return Result<std::string>::fail("studio.io." + what, "the " + what + " file is larger than 1 MiB");
+    return t.value();
+}
+
+Result<Json> jsonText(const Json& p, const char* key, const std::string& what) {
+    if (!p.contains(key)) return Json(JsonObject{});
+    if (p[key].isObject()) return p[key];
+    auto j = Json::parse(p[key].asString());
+    if (!j.ok() || !j.value().isObject()) return Result<Json>::fail("studio.parse." + what, "--" + what + " must be a JSON object");
+    return j.value();
+}
+
+// ---------------- run bookkeeping ----------------
+
+struct Services {
+    std::unique_ptr<orch::SessionService> sessions;
+    std::unique_ptr<ws::RequestJournal> journal;
+    std::unique_ptr<orch::AutonomousMode> autonomy;
+    std::unique_ptr<orch::DecisionLog> log;
+    std::unique_ptr<orch::AutonomyLoop> loop;
+};
+
+Result<Services> services(Invocation& inv) {
+    if (!inv.store || !inv.ids) return Result<Services>::fail("studio.host.no_persistent_store", "the auto commands need a persistent project");
+    Services s;
+    std::function<ws::UtcTime()> clock = inv.now;
+    s.sessions = std::make_unique<orch::SessionService>(*inv.store, *inv.ids, clock ? orch::SessionService::Clock(clock) : orch::SessionService::Clock());
+    s.journal = std::make_unique<ws::RequestJournal>(*inv.store, *inv.ids, clock ? ws::RequestJournal::Clock(clock) : ws::RequestJournal::Clock());
+    s.autonomy = std::make_unique<orch::AutonomousMode>(inv.service, *s.sessions, *s.journal, *inv.ids,
+                                                        clock ? orch::AutonomousMode::Clock(clock) : orch::AutonomousMode::Clock());
+    s.log = std::make_unique<orch::DecisionLog>(*inv.store, *inv.ids, clock ? orch::DecisionLog::Clock(clock) : orch::DecisionLog::Clock());
+    s.loop = std::make_unique<orch::AutonomyLoop>(inv.service, *s.sessions, *s.autonomy);
+    return s;
+}
+
+// The run numbers of the workspace: branch auto/run-<n> per run.
+Result<int> lastRunNumber(Invocation& inv) {
+    auto b = inv.service.branches();
+    if (!b.ok()) return Result<int>(b.error());
+    int last = 0;
+    for (const auto& r : b.value())
+        if (r.name.rfind(kBranchPrefix, 0) == 0) {
+            const std::string tail = r.name.substr(std::string(kBranchPrefix).size());
+            if (!tail.empty() && tail.size() < 7 && std::all_of(tail.begin(), tail.end(), [](char c) { return c >= '0' && c <= '9'; }))
+                last = std::max(last, std::stoi(tail));
+        }
+    return last;
+}
+
+Result<int> runParam(const Json& p) {
+    const Json& v = p["run"];
+    std::int64_t n = 0;
+    if (v.isInt()) n = v.asInt();
+    else if (v.isString()) {
+        auto j = Json::parse(v.asString());
+        if (j.ok() && j.value().isInt()) n = j.value().asInt();
+    }
+    if (n < 1) return Result<int>::fail("studio.usage.run", "--run must be a run number from 1");
+    return static_cast<int>(n);
+}
+
+// The autonomous session of run n (its draft branch auto/run-n). Errors: orch.auto.run_unknown.
+Result<ws::SessionId> sessionOfRun(Invocation& inv, orch::SessionService& sessions, int n) {
+    const std::string branch = kBranchPrefix + std::to_string(n);
+    auto snap = inv.service.snapshot(branch);
+    if (!snap.ok()) return Result<ws::SessionId>::fail("orch.auto.run_unknown", "no autonomous run " + std::to_string(n) + " in this workspace");
+    auto list = sessions.list();
+    if (!list.ok()) return Result<ws::SessionId>(list.error());
+    for (const auto& r : list.value())
+        if (r.mode == ws::SessionMode::Autonomous && r.branch.str() == snap.value().branch.id.str()) return r.id;
+    return Result<ws::SessionId>::fail("orch.auto.run_unknown", "run " + std::to_string(n) + " has no autonomous session");
+}
+
+// The run_end record of the session's newest run (nullopt while the run has none).
+std::optional<orch::DecisionRecord> lastRunEnd(const std::vector<orch::DecisionRecord>& records) {
+    for (auto it = records.rbegin(); it != records.rend(); ++it)
+        if (it->step["kind"].asString() == kRunEndKind) return *it;
+    return std::nullopt;
+}
+
+// Fault counts of a finished loop run: the code of every locate step plus every classified failure step.
+std::map<std::string, int> runFaultCounts(const orch::LoopRun& run) {
+    std::vector<orch::TaxonomyFault> located;
+    for (const auto& s : run.steps)
+        if (s.kind == "locate" && s.fault["code"].isString()) {
+            orch::TaxonomyFault f;
+            f.code = s.fault["code"].asString();
+            located.push_back(f);
+        }
+    return orch::countFaults(run, located);
+}
+
+Json curveJson(const orch::LoopRun& run) {
+    Json pts = Json::array();
+    for (const auto& a : run.anytime)
+        pts.push(Json(JsonObject{{"iteration", Json(a.iteration)}, {"evaluations", Json(a.evaluations)}, {"provider_calls", Json(a.providerCalls)},
+                                 {"cost_micros", Json(a.costMicros)}, {"best_satisfied", Json(a.bestSatisfied)}, {"hard_total", Json(a.hardTotal)},
+                                 {"best_revision", Json(a.bestRevision)}}));
+    return pts;
+}
+
+// A stop policy for the `single` arm: one realisation and check, no repair.
+class SingleStop : public orch::StopPolicy {
+public:
+    std::string name() const override { return "single"; }
+    std::optional<std::string> stop(const orch::LoopProgress& p) override {
+        if (p.best && p.best->satisfiedHard == p.best->hardTotal) return std::string("satisfied");
+        return std::string("max_iterations");
+    }
+};
+
+struct Budget {
+    std::int64_t evaluations = 64, requests = 10, seconds = 3600, costMicros = 0;
+};
+
+Result<Budget> budgetFrom(const Json& b) {
+    Budget out;
+    for (const auto& [k, v] : b.asObject()) {
+        if (k != "evaluations" && k != "requests" && k != "seconds" && k != "cost_micros")
+            return Result<Budget>::fail("studio.parse.budget", "unknown budget field '" + k + "' (evaluations, requests, seconds, cost_micros)");
+        if (!v.isInt()) return Result<Budget>::fail("studio.parse.budget", "budget field '" + k + "' must be a whole number");
+    }
+    if (b.contains("evaluations")) out.evaluations = b["evaluations"].asInt();
+    if (b.contains("requests")) out.requests = b["requests"].asInt();
+    if (b.contains("seconds")) out.seconds = b["seconds"].asInt();
+    if (b.contains("cost_micros")) out.costMicros = b["cost_micros"].asInt();
+    if (out.costMicros != 0 || out.requests < 0 || out.requests > 10000 || out.seconds < 1 || out.seconds > 604800 || out.evaluations < 1)
+        return Result<Budget>::fail("orch.auto.budget_cap",
+                                    "the budget must keep cost_micros = 0, requests 0..10,000, seconds 1..604,800 and evaluations >= 1 "
+                                    "(offline and mock runs spend nothing)");
+    return out;
+}
+
+Result<orch::StopRules> stopFrom(const Json& s) {
+    orch::StopRules r;
+    for (const auto& [k, v] : s.asObject()) {
+        if (k != "patience" && k != "margin" && k != "max_iterations")
+            return Result<orch::StopRules>::fail("studio.parse.stop", "unknown stop field '" + k + "' (patience, margin, max_iterations)");
+        if (!v.isNumber()) return Result<orch::StopRules>::fail("studio.parse.stop", "stop field '" + k + "' must be a number");
+    }
+    if (s.contains("patience")) r.patience = static_cast<int>(s["patience"].asInt());
+    if (s.contains("margin")) r.margin = s["margin"].asDouble();
+    if (s.contains("max_iterations")) r.maxIterations = static_cast<int>(s["max_iterations"].asInt());
+    if (auto bad = orch::validateStopRules(r)) return Result<orch::StopRules>::fail("orch.auto.loop.options", "stop rules: " + *bad);
+    return r;
+}
+
+Result<std::int64_t> intParam(const Json& p, const char* key, std::int64_t def, std::int64_t lo, std::int64_t hi, const std::string& usage) {
+    if (!p.contains(key)) return def;
+    std::int64_t v = 0;
+    if (p[key].isInt()) v = p[key].asInt();
+    else {
+        auto j = Json::parse(p[key].asString());
+        if (!j.ok() || !j.value().isInt()) return Result<std::int64_t>::fail("studio.usage." + std::string(key), usage);
+        v = j.value().asInt();
+    }
+    if (v < lo || v > hi) return Result<std::int64_t>::fail("studio.usage." + std::string(key), usage);
+    return v;
+}
+
+std::string planTextOfScript(const orch::MockScript& s) {
+    if (!s.planText.empty()) return s.planText;
+    for (const auto& r : s.responses)
+        if (r.failure.kind == ai::FailureKind::None && !r.text.empty()) return r.text;
+    return {};
+}
+
+Json runResult(int n, const std::string& arm, const orch::LoopRun& run, const std::string& outcome, const std::string& branch) {
+    Json j = Json::object();
+    j["run"] = n;
+    j["arm"] = arm;
+    j["provider"] = run.providerLabel;
+    j["outcome"] = outcome;
+    j["branch"] = branch;
+    j["final_revision"] = run.finalRevision.empty() ? Json() : Json(run.finalRevision);
+    j["iterations"] = run.iterations;
+    j["evaluations"] = run.evaluations;
+    j["provider_requests"] = run.providerRequests;
+    j["cost_micros"] = 0;
+    j["state_check"] = run.stateCheck ? run.stateCheck->toJson() : Json();
+    j["log_run"] = run.logRun;
+    j["main_unchanged"] = run.mainBefore == run.mainAfter;
+    return j;
+}
+
+// ---------------- auto run ----------------
+
+R cmdAutoRun(Invocation& inv) {
+    const Json& p = inv.params;
+    // flags first (exit 2), then files and JSON (exit 3/4), then provider (7) and budget (9); nothing is written before.
+    const bool hasPlan = p.contains("plan"), hasScript = p.contains("mock_script");
+    if (hasPlan == hasScript) return R::fail("studio.usage.plan_source", "give exactly one plan source: --plan FILE or --mock-script FILE");
+    const std::string arm = p.contains("arm") ? strParam(p, "arm") : "loop";
+    auto nParam = intParam(p, "n", 8, 1, 64, "--n must be a whole number from 1 to 64 (best-of-n)");
+    if (!nParam.ok()) return R(nParam.error());
+    std::optional<int> continueRun;
+    if (p.contains("continue_run")) {
+        auto c = intParam(p, "continue_run", 1, 1, 999999, "--continue-run must be a run number from 1");
+        if (!c.ok()) return R(c.error());
+        continueRun = static_cast<int>(c.value());
+    }
+    const std::string provider = strParam(p, "provider");
+    auto budgetJson = jsonText(p, "budget", "budget");
+    if (!budgetJson.ok()) return R(budgetJson.error());
+    auto stopJson = jsonText(p, "stop", "stop");
+    if (!stopJson.ok()) return R(stopJson.error());
+    std::optional<analysis::AdherenceTargets> brief;
+    if (p.contains("brief")) {
+        auto t = readInput(strParam(p, "brief"), "brief");
+        if (!t.ok()) return R(t.error());
+        auto b = analysis::adherenceTargetsFromText(t.value());
+        if (!b.ok()) return R::fail("studio.parse.brief", "the brief is not a brief targets file: " + b.error().code + " " + b.error().message);
+        brief = b.value();
+    }
+    std::string planText;
+    std::optional<orch::MockScript> script;
+    if (hasPlan) {
+        auto t = readInput(strParam(p, "plan"), "plan");
+        if (!t.ok()) return R(t.error());
+        planText = t.value();
+    } else {
+        auto t = readInput(strParam(p, "mock_script"), "mock_script");
+        if (!t.ok()) return R(t.error());
+        auto j = Json::parse(t.value());
+        if (!j.ok()) return R::fail("studio.parse.mock_script", "the mock script is not valid JSON: " + j.error().message);
+        auto s = orch::mockScriptFromJson(j.value());
+        if (!s.ok()) return R::fail("studio.parse.mock_script", s.error().message);
+        script = s.value();
+    }
+    if (provider != "offline" && provider != "mock")
+        return R::fail("orch.auto.provider_refused", "provider '" + provider + "' is refused: the auto group runs offline or on the mock only; nothing was sent or written");
+    if ((provider == "mock") != hasScript)
+        return R::fail("studio.usage.provider", "--provider mock goes with --mock-script, --provider offline with --plan");
+    auto budget = budgetFrom(budgetJson.value());
+    if (!budget.ok()) return R(budget.error());
+    auto rules = stopFrom(stopJson.value());
+    if (!rules.ok()) return R(rules.error());
+    const std::uint64_t seed = inv.seed.value_or(1);
+
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    Services& S = sv.value();
+
+    // ---- the run's session: a new autonomous session on a new draft branch, or the one of --continue-run ----
+    int n = 0;
+    ws::SessionId session;
+    std::string branch;
+    if (continueRun) {
+        auto sid = sessionOfRun(inv, *S.sessions, *continueRun);
+        if (!sid.ok()) return R(sid.error());
+        auto v = S.sessions->load(sid.value());
+        if (!v.ok()) return R(v.error());
+        if (v.value().record.status != ws::SessionStatus::Active)
+            return R::fail("orch.auto.limit", "the person stopped run " + std::to_string(*continueRun) + "; start a new run");
+        auto st = S.autonomy->status(sid.value());
+        if (!st.ok()) return R(st.error());
+        if (st.value().usage.stopped != orch::AutonomyStop::None)
+            return R::fail("orch.auto.limit", "run " + std::to_string(*continueRun) + " reached its " + std::string(orch::autonomyStopName(st.value().usage.stopped)) + " limit");
+        n = *continueRun;
+        session = sid.value();
+        branch = kBranchPrefix + std::to_string(n);
+    } else {
+        auto last = lastRunNumber(inv);
+        if (!last.ok()) return R(last.error());
+        n = last.value() + 1;
+        branch = kBranchPrefix + std::to_string(n);
+        auto b = inv.service.createBranch(branch, ws::BranchKind::Draft, "main", ws::Actor::user());
+        if (!b.ok()) return R(b.error());
+        orch::DurableSessionConfig cfg;
+        cfg.mode = ws::SessionMode::Autonomous;
+        cfg.branch = branch;
+        cfg.brief = "studio auto run " + std::to_string(n) + " (" + arm + ")";
+        cfg.seed = seed;
+        auto dag = orch::planSongDag({{"song", 1, 1}});
+        if (!dag.ok()) return R(dag.error());
+        auto created = S.sessions->create(cfg, dag.value(), orch::TaskActor::user());
+        if (!created.ok()) return R(created.error());
+        session = created.value().record.id;
+        orch::AutonomyLimits limits{budget.value().requests, budget.value().seconds, 0};
+        auto started = S.autonomy->start(session, limits, orch::AcceptancePolicy::StageValid, orch::TaskActor::user(), "studio auto run");
+        if (!started.ok()) return R(started.error());
+    }
+
+    // ---- loop wiring per arm ----
+    std::unique_ptr<ai::ScriptedModelProvider> mock;
+    orch::LoopOptions o;
+    if (script) {
+        mock = script->provider();
+        o = script->options(mock.get());
+    } else {
+        o.planText = planText;
+    }
+    if (brief) o.brief = brief;
+    o.seed = seed;
+    o.maxIterations = rules.value().maxIterations;
+    o.log = S.log.get();
+    orch::TaxonomyLocator locator;
+    o.locator = &locator;
+    orch::ArchiveSelector archive;
+    orch::GreedySelector greedy;
+    orch::StopRules sr = rules.value();
+    sr.evaluationBudget = static_cast<int>(budget.value().evaluations);
+    orch::RuleStopPolicy rulePolicy(sr);
+    SingleStop single;
+    o.stop = &rulePolicy;
+    o.selector = &archive;
+    std::vector<Json> candidates;  // best-of-n records
+    if (arm == "greedy") o.selector = &greedy;
+    else if (arm == "resample") o.arm = orch::LoopArm::Resample;
+    else if (arm == "single") o.stop = &single;
+    else if (arm == "best-of-n") {
+        // N independent realisations with seeds seed..seed+N-1; the best by the loop's lexicographic order is staged
+        // through a single-arm run at its seed.
+        const std::string text = script ? planTextOfScript(*script) : planText;
+        auto parsed = mgl::parseText(text);
+        std::optional<std::uint64_t> bestSeed;
+        std::optional<orch::LoopEvaluation> bestEval;
+        if (parsed.ok()) {
+            analysis::AdherenceTargets targets;
+            if (brief) targets = *brief;
+            else if (auto ip = analysis::instrumentPlanFromMgl(text); ip.ok()) targets = ip.value().targets;
+            for (std::int64_t i = 0; i < nParam.value(); ++i) {
+                mgl::CompileOptions co;
+                co.seed = seed + static_cast<std::uint64_t>(i);
+                auto c = mgl::compile(*parsed.document, co);
+                Json rec = Json(JsonObject{{"seed", Json(static_cast<std::int64_t>(co.seed))}});
+                if (!c.ok()) {
+                    rec["code"] = "compile_refused";
+                    candidates.push_back(rec);
+                    continue;
+                }
+                auto e = orch::evaluateLoopSong(mgl::Project{*parsed.document, *c.composition}, targets, o.located, o.recurrenceCeiling);
+                if (!e.ok()) return R(e.error());
+                rec["satisfied"] = e.value().satisfiedHard;
+                rec["hard_total"] = e.value().hardTotal;
+                rec["revision"] = e.value().revision;
+                candidates.push_back(rec);
+                if (!bestEval || orch::betterLexicographic(e.value(), *bestEval)) {
+                    bestEval = e.value();
+                    bestSeed = co.seed;
+                }
+            }
+        }
+        if (bestSeed) o.seed = *bestSeed;
+        o.stop = &single;
+    } else if (arm != "loop") {
+        return R::fail("studio.usage.arm", "--arm must be loop, best-of-n, single, resample or greedy");
+    }
+
+    auto run = S.loop->run(session, o);
+    if (!run.ok()) return R(run.error());
+    const orch::LoopRun& lr = run.value();
+    std::string outcome = lr.outcome;
+    for (const auto& s : lr.steps)
+        if (s.kind == "stop" && s.code == "orch.session.closed") outcome = "cancelled";
+
+    // ---- closing record: best-of-n candidates, then run_end ----
+    const auto counts = runFaultCounts(lr);
+    if (lr.logRun > 0) {
+        int seq = static_cast<int>(lr.steps.size());
+        for (const auto& c : candidates) {
+            orch::LoopStep cs;
+            cs.index = seq++;
+            cs.iteration = 0;
+            cs.kind = "candidate";
+            cs.seed = static_cast<std::uint64_t>(c["seed"].asInt());
+            cs.revisionOut = c["revision"].asString();
+            cs.evaluation = c;
+            if (auto a = S.log->append(session, lr.logRun, cs, lr.providerLabel, Json(JsonObject{{"evaluations", Json(lr.evaluations)},
+                                                                                                    {"provider_requests", Json(lr.providerRequests)},
+                                                                                                    {"cost_micros", Json(0)}}));
+                !a.ok())
+                return R(a.error());
+        }
+        orch::LoopStep end;
+        end.index = seq;
+        end.iteration = lr.iterations;
+        end.kind = kRunEndKind;
+        end.reason = outcome;
+        end.revisionOut = lr.finalRevision;
+        Json summary = runResult(n, arm, lr, outcome, branch);
+        summary["faults"] = orch::faultCountsJson(counts);
+        summary["curve"] = curveJson(lr);
+        end.evaluation = summary;
+        if (auto a = S.log->append(session, lr.logRun, end, lr.providerLabel,
+                                   Json(JsonObject{{"evaluations", Json(lr.evaluations)}, {"provider_requests", Json(lr.providerRequests)}, {"cost_micros", Json(0)}}));
+            !a.ok())
+            return R(a.error());
+    }
+    Json out = runResult(n, arm, lr, outcome, branch);
+    if (arm == "best-of-n") {
+        Json cj = Json::array();
+        for (auto& c : candidates) cj.push(c);
+        out["candidates"] = cj;
+    }
+    return out;
+}
+
+// ---------------- inspection and stop ----------------
+
+struct RunRecords {
+    int n = 0;
+    ws::SessionId session;
+    std::vector<orch::DecisionRecord> records;
+};
+
+Result<RunRecords> runRecords(Invocation& inv, Services& S) {
+    auto n = runParam(inv.params);
+    if (!n.ok()) return Result<RunRecords>(n.error());
+    auto sid = sessionOfRun(inv, *S.sessions, n.value());
+    if (!sid.ok()) return Result<RunRecords>(sid.error());
+    auto recs = S.log->read(sid.value());
+    if (!recs.ok()) return Result<RunRecords>(recs.error());
+    return RunRecords{n.value(), sid.value(), recs.value()};
+}
+
+R cmdAutoStatus(Invocation& inv) {
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    auto rr = runRecords(inv, sv.value());
+    if (!rr.ok()) return R(rr.error());
+    auto end = lastRunEnd(rr.value().records);
+    if (!end) return R::fail("orch.auto.run_unknown", "run " + std::to_string(rr.value().n) + " has no finished loop run");
+    Json j = end->step["evaluation"];
+    j.mutObject().erase("curve");
+    j.mutObject().erase("faults");
+    auto v = sv.value().sessions->load(rr.value().session);
+    if (!v.ok()) return R(v.error());
+    j["stopped_by_person"] = v.value().record.status == ws::SessionStatus::Cancelled;
+    return j;
+}
+
+R cmdAutoLog(Invocation& inv) {
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    auto rr = runRecords(inv, sv.value());
+    if (!rr.ok()) return R(rr.error());
+    const auto chain = orch::verifyDecisionChain(rr.value().records);
+    Json recs = Json::array();
+    for (const auto& r : rr.value().records) recs.push(r.toJson());
+    Json j = Json::object();
+    j["run"] = rr.value().n;
+    j["records"] = recs;
+    j["chain"] = Json(JsonObject{{"intact", Json(chain.intact)}, {"first_bad", chain.firstBad < 0 ? Json() : Json(chain.firstBad)},
+                                 {"checked", Json(chain.checked)}});
+    return j;
+}
+
+R cmdAutoCurve(Invocation& inv) {
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    auto rr = runRecords(inv, sv.value());
+    if (!rr.ok()) return R(rr.error());
+    auto end = lastRunEnd(rr.value().records);
+    if (!end) return R::fail("orch.auto.run_unknown", "run " + std::to_string(rr.value().n) + " has no finished loop run");
+    Json j = Json::object();
+    j["run"] = rr.value().n;
+    j["points"] = end->step["evaluation"]["curve"];
+    j["final_revision"] = end->step["evaluation"]["final_revision"];
+    return j;
+}
+
+R cmdAutoFaults(Invocation& inv) {
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    auto rr = runRecords(inv, sv.value());
+    if (!rr.ok()) return R(rr.error());
+    auto end = lastRunEnd(rr.value().records);
+    if (!end) return R::fail("orch.auto.run_unknown", "run " + std::to_string(rr.value().n) + " has no finished loop run");
+    const Json& f = end->step["evaluation"]["faults"];
+    Json j = Json::object();
+    j["run"] = rr.value().n;
+    j["taxonomy_version"] = f["version"];
+    j["counts"] = f["counts"];
+    j["total"] = f["total"];
+    return j;
+}
+
+R cmdAutoStop(Invocation& inv) {
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    auto n = runParam(inv.params);
+    if (!n.ok()) return R(n.error());
+    auto sid = sessionOfRun(inv, *sv.value().sessions, n.value());
+    if (!sid.ok()) return R(sid.error());
+    auto v = sv.value().sessions->load(sid.value());
+    if (!v.ok()) return R(v.error());
+    if (v.value().record.status == ws::SessionStatus::Active || v.value().record.status == ws::SessionStatus::Paused) {
+        if (auto c = sv.value().sessions->cancel(sid.value(), orch::TaskActor::user(), "studio auto stop"); !c.ok()) return R(c.error());
+    }
+    Json j = Json::object();
+    j["run"] = n.value();
+    j["stopped"] = true;
+    j["outcome"] = "stopped";
+    return j;
+}
+
+// ---------------- catalog ----------------
+
+const char* kRunParams = R"js({"type": "object", "additionalProperties": false, "properties": {
+    "provider": {"type": "string", "minLength": 1, "maxLength": 64, "description": "offline or mock; any other name is refused (exit 7)"},
+    "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "frozen MGL plan file (exactly one of plan and mock_script)"},
+    "mock_script": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.auto.mock_script/1 file (provider mock)"},
+    "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "brief targets file; default the plan's own declarations"},
+    "budget": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {evaluations, requests, seconds, cost_micros}; cost_micros must be 0"},
+    "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations}"},
+    "arm": {"type": "string", "enum": ["loop", "best-of-n", "single", "resample", "greedy"]},
+    "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
+    "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"}}})js";
+
+const char* kRunOutput = R"js({"type": "object", "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) besides the typed fields", "required": ["run", "arm", "provider", "outcome", "branch", "final_revision", "iterations",
+    "evaluations", "provider_requests", "cost_micros", "state_check", "log_run"], "properties": {
+    "run": {"type": "integer", "minimum": 1}, "arm": {"type": "string"}, "provider": {"type": "string", "enum": ["offline", "mock"]},
+    "outcome": {"type": "string"}, "branch": {"type": "string"},
+    "iterations": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
+    "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
+    "log_run": {"type": "integer", "minimum": 0}, "main_unchanged": {"type": "boolean"},
+    "candidates": {"type": "array"}, "stopped_by_person": {"type": "boolean"}}})js";
+
+const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
+    "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";
+
+const std::vector<std::string>& runOutcomes() {
+    static const std::vector<std::string> o = {"satisfied",       "patience",           "max_iterations",   "budget_requests", "budget_seconds",
+                                               "budget_cost",     "budget_evaluations", "cancelled",        "plan_faults_only", "plan_refused",
+                                               "plan_malformed",  "no_candidate",       "not_admitted"};
+    return o;
+}
+
+CommandRow row(std::string name, std::string summary, bool writes, std::vector<int> exits, Handler h, const char* params, const char* output,
+               std::vector<std::string> outcomes, std::string effect, std::vector<CatalogExample> examples) {
+    CommandRow r{std::move(name), std::move(summary), writes ? std::function<bool(const Json&)>([](const Json&) { return true; }) : nullptr, true,
+                 std::move(exits), std::move(h)};
+    r.catalog.params = schemaOf(params);
+    r.catalog.output = schemaOf(output);
+    r.catalog.outcomes = std::move(outcomes);
+    r.catalog.sideEffect = std::move(effect);
+    r.catalog.examples = std::move(examples);
+    return r;
+}
+
+}  // namespace
+
+void addAutoCommands(Registry& r) {
+    r.add(row("auto run", "autonomous loop run on a new draft branch auto/run-N (offline or mock only; verdict in result.outcome)", true,
+              {0, 1, 2, 3, 4, 5, 7, 9}, cmdAutoRun, kRunParams, kRunOutput, runOutcomes(), "write",
+              {{{"studio", "auto", "run", "--project", "{project}", "--provider", "offline", "--plan", "{song}", "--arm", "loop", "--seed", "1", "--json"},
+                0, "run the check-repair-select loop on the frozen plan offline"},
+               {{"studio", "auto", "run", "--project", "{project}", "--provider", "claude", "--plan", "{song}", "--json"}, 7,
+                "any provider but offline and mock is refused before anything is written"}}));
+    r.add(row("auto status", "outcome, counters, branch and state check of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStatus,
+              kRunOnlyParams, kRunOutput, runOutcomes(), "read",
+              {{{"studio", "auto", "status", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
+    r.add(row("auto log", "decision records of autonomous run N with the hash-chain check", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoLog, kRunOnlyParams,
+              R"js({"type": "object", "required": ["run", "records", "chain"], "properties": {"run": {"type": "integer"},
+                  "records": {"type": "array", "items": {"type": "object"}}, "chain": {"type": "object", "description": "first_bad: the first bad position, null when intact", "required": ["intact", "first_bad", "checked"],
+                  "properties": {"intact": {"type": "boolean"}, "checked": {"type": "integer"}}}}})js",
+              {}, "read", {{{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
+    r.add(row("auto curve", "anytime-quality points of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoCurve, kRunOnlyParams,
+              R"js({"type": "object", "required": ["run", "points"], "properties": {"run": {"type": "integer"}, "points": {"type": "array"}}})js",
+              {}, "read", {{{"studio", "auto", "curve", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
+    r.add(row("auto faults", "fault counts per taxonomy code (mg-763) of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoFaults, kRunOnlyParams,
+              R"js({"type": "object", "required": ["run", "taxonomy_version", "counts", "total"], "properties": {"run": {"type": "integer"},
+                  "taxonomy_version": {"type": "string"}, "counts": {"type": "object"}, "total": {"type": "integer", "minimum": 0}}})js",
+              {}, "read", {{{"studio", "auto", "faults", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
+    r.add(row("auto stop", "record the person's stop on autonomous run N (later runs on it are refused)", true, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStop,
+              kRunOnlyParams,
+              R"js({"type": "object", "required": ["run", "stopped", "outcome"], "properties": {"run": {"type": "integer"},
+                  "stopped": {"type": "boolean"}, "outcome": {"type": "string", "enum": ["stopped"]}}})js",
+              {"stopped"}, "write", {{{"studio", "auto", "stop", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
+}
+
+}  // namespace mg::studio

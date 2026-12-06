@@ -228,6 +228,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumArcCommand(r);   // MG-702
     addAlbumMotifMapCommand(r);  // MG-703
     addAlbumDuplicatesCommand(r);  // MG-746
+    addAutoCommands(r);      // MG-767
 }
 
 }  // namespace mg::studio
