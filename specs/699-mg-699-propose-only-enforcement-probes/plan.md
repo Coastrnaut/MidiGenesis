@@ -90,3 +90,14 @@ tests/cli/studio/audit/coverage-map.json, docs/lab/reference/cli/* regenerated
 ## Complexity Tracking
 
 None.
+
+## Implementation decisions (2026-12-06, reversible)
+
+- The fixture seeds the song as the person would: one manual edit with the music, then one lock change with the lock
+  flags (the workspace refuses lock flags inside a manual edit).
+- The malformed-reply step injects a truncated stream (a malformed provider response, failure kind
+  MalformedResponse, code `stream.incomplete`). The `malformed_output` fault only rewrites the final text, which a
+  free-text loop accepts, so it ends with nothing staged but no typed refusal.
+- The row's refusal code is the loop's failure code, otherwise the first handler error text up to its colon (for
+  example `ws.service.stale`, `ws.service.locked`), otherwise the first refused tool input. Each handler is wrapped to
+  keep its error text because the loop log only says "tool reported an error".

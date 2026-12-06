@@ -19,9 +19,8 @@ namespace mg::gui {
 
 namespace {
 template <class W>
-W* named(W* w, const char* objectName, const QString& accessible) {
-    w->setObjectName(objectName);
-    w->setAccessibleName(accessible);
+W* accessible(W* w, const QString& name) {
+    w->setAccessibleName(name);
     return w;
 }
 
@@ -38,22 +37,26 @@ KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath
     setObjectName("keysPanel");
     setAccessibleName(tr("Claude keys"));
     auto* root = new QVBoxLayout(this);
-    table_ = named(new QTableWidget(0, 6, this), "keysTable", tr("Claude keys: label, active, spent, remaining, cap and state"));
+    table_ = accessible(new QTableWidget(0, 6, this), tr("Claude keys: label, active, spent, remaining, cap and state"));
+    table_->setObjectName("keysTable");
     table_->setHorizontalHeaderLabels({tr("Label"), tr("Active"), tr("Spent"), tr("Remaining"), tr("Cap"), tr("State")});
     table_->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_->setSelectionMode(QAbstractItemView::SingleSelection);
     table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_->horizontalHeader()->setStretchLastSection(true);
     root->addWidget(table_, 1);
-    combined_ = named(new QLabel(this), "keysCombined", tr("Combined cap and spend"));
+    combined_ = accessible(new QLabel(this), tr("Combined cap and spend"));
+    combined_->setObjectName("keysCombined");
     combined_->setWordWrap(true);
     root->addWidget(combined_);
     auto* form = new QFormLayout();
-    label_ = named(new QLineEdit(this), "keysLabel", tr("Label of the key to add"));
+    label_ = accessible(new QLineEdit(this), tr("Label of the key to add"));
+    label_->setObjectName("keysLabel");
     label_->setPlaceholderText(tr("Label, for example key1 (never the key itself)"));
     label_->setMaxLength(32);
     form->addRow(tr("&Label"), label_);
-    cap_ = named(new QDoubleSpinBox(this), "keysCap", tr("Per-key cap in US dollars"));
+    cap_ = accessible(new QDoubleSpinBox(this), tr("Per-key cap in US dollars"));
+    cap_->setObjectName("keysCap");
     cap_->setRange(0.000001, 200.0);
     cap_->setDecimals(6);
     cap_->setValue(200.0);
@@ -61,20 +64,26 @@ KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath
     form->addRow(tr("&Cap"), cap_);
     root->addLayout(form);
     auto* buttons = new QHBoxLayout();
-    refresh_ = named(new QPushButton(tr("Refresh"), this), "keysRefresh", tr("Refresh the key list (F5)"));
+    refresh_ = accessible(new QPushButton(tr("Refresh"), this), tr("Refresh the key list (F5)"));
+    refresh_->setObjectName("keysRefresh");
     refresh_->setShortcut(QKeySequence(Qt::Key_F5));
-    add_ = named(new QPushButton(tr("Add from clipboard"), this), "keysAdd", tr("Add a key from the clipboard under the label (Ctrl+Shift+V)"));
+    add_ = accessible(new QPushButton(tr("Add from clipboard"), this), tr("Add a key from the clipboard under the label (Ctrl+Shift+V)"));
+    add_->setObjectName("keysAdd");
     add_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V));
-    remove_ = named(new QPushButton(tr("Remove"), this), "keysRemove", tr("Remove the selected key (Delete)"));
+    remove_ = accessible(new QPushButton(tr("Remove"), this), tr("Remove the selected key (Delete)"));
+    remove_->setObjectName("keysRemove");
     remove_->setShortcut(QKeySequence(Qt::Key_Delete));
-    setCap_ = named(new QPushButton(tr("Set cap"), this), "keysSetCap", tr("Set the cap of the selected key (Ctrl+Shift+C)"));
+    setCap_ = accessible(new QPushButton(tr("Set cap"), this), tr("Set the cap of the selected key (Ctrl+Shift+C)"));
+    setCap_->setObjectName("keysSetCap");
     setCap_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C));
     for (auto* b : {refresh_, add_, remove_, setCap_}) buttons->addWidget(b);
     root->addLayout(buttons);
     root->addWidget(new QLabel(tr("Rollover log"), this));
-    log_ = named(new QListWidget(this), "keysRolloverLog", tr("Rollover log: time, from, to, reason and spent per key"));
+    log_ = accessible(new QListWidget(this), tr("Rollover log: time, from, to, reason and spent per key"));
+    log_->setObjectName("keysRolloverLog");
     root->addWidget(log_, 1);
-    status_ = named(new QLabel(this), "keysStatus", tr("Keys status"));
+    status_ = accessible(new QLabel(this), tr("Keys status"));
+    status_->setObjectName("keysStatus");
     status_->setWordWrap(true);
     root->addWidget(status_);
     connect(refresh_, &QPushButton::clicked, this, &KeysPanel::refresh);

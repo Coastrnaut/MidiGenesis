@@ -101,3 +101,5 @@ tests/cli/studio/audit/coverage-map.json, docs/lab/reference/cli/* regenerated
 ## Complexity Tracking
 
 None.
+- The `proposals accept` output schema leaves `revision` and `content_hash` undeclared (they are null on a dry run,
+  and the catalog schema subset has no nullable types); the envelope carries both.

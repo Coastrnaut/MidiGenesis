@@ -279,8 +279,8 @@ void addProposalCommands(Registry& r) {
         info(closed(std::string(kIdArgs) +
                         R"J(, "base": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the head revision of main the person reviewed"})J",
                     "\"args\", \"base\""),
-             std::string(R"J({"type": "object", "required": ["proposal", "revision", "content_hash", "applied", "report"], "properties": {"proposal": )J") + item +
-                 R"J(, "revision": {"type": ["string", "null"]}, "content_hash": {"type": ["string", "null"]}, "applied": {"type": "boolean"},
+             std::string(R"J({"type": "object", "required": ["proposal", "applied", "report"], "properties": {"proposal": )J") + item +
+                 R"J(, "applied": {"type": "boolean"},
                  "report": {"type": "object"}}})J",
              "write",
              {{{"studio", "proposals", "accept", "rev_00000000-0000-0000-0000-000000000000", "--base", "rev_00000000-0000-0000-0000-000000000000",

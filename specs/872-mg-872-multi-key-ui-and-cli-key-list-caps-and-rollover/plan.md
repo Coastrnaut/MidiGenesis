@@ -107,3 +107,5 @@ docs/lab/reference/cli/command-catalog.md, studio-action-audit.*, coverage-map.j
 ## Complexity Tracking
 
 None.
+- The keys panel sets every object name with a literal `setObjectName("...")` so the GUI inventory (ia catalogue)
+  reads them; the helper only sets accessible names.
