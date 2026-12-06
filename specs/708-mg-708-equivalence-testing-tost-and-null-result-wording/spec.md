@@ -131,11 +131,14 @@ matters for new entries only, so P2.
   the difference p where defined and exactly one outcome of the four labels.
 - **FR-005**: The wording guard MUST refuse `no effect`, `no difference`, `did not change`, `same as` outside a
   paragraph containing `equivalent within`; `significant` outside a paragraph with `adjusted p` and a `Cxx-Rn` id; and
-  a null result.md that does not name a numeric margin (or `margin: not declared`) and the MDE.
+  a null result.md that does not name a numeric margin (or `margin: not declared`) and the MDE. Phrases match
+  case-insensitively on word boundaries; `no effect size` is not the phrase `no effect`; `significant` covers
+  `significantly`, `non-significant` and `not significant`.
 - **FR-006**: The runner's result.md MUST name the margin and the MDE for a null outcome and render an equivalence
-  block when the analysis returns one; it MUST pass the guard.
+  block when the analysis returns one; it MUST pass the guard, and should it ever fail, the runner records each
+  violation in deviations.md (never silently).
 - **FR-007**: `evidence.py wording [PATH ...]` MUST scan the given files (default: every committed result.md under the
-  results folder) and exit 5 on any violation, 0 otherwise.
+  results folder) and exit 5 on any violation, 3 when a named path cannot be read, 0 otherwise.
 - **FR-008**: Freezing a new contrast entry whose null branch is not `n/a` / `not applicable` and names no
   `margin <number>` MUST be refused (exit 7); the margin is the first positive number within 12 characters after the word
   `margin`, in the unit of the primary estimate.

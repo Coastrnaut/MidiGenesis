@@ -29,6 +29,8 @@ run_experiment.py (render_md), evidence.py (CLI)
 **Project Type**: experiment statistics and pipeline scripts
 **Performance Goals**: each test under 120 s
 **Constraints**: offline; runner still imports no statistics; freeze.py uses stats only for the power gate
+**Depends on**: MG-710 (`risk_difference`, `paired_risk_difference` at level 0.90/0.95) and MG-709 (claim-reason
+family ids `Cxx-Rn` named next to an adjusted p), both in this group branch
 **Scale/Scope**: about 8 functions, 2 test files, fixture margins
 
 ## Constitution Check
