@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 24
+Catalog version: mg.studio.catalog/1 minor 25
 
-Commands: 24. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 25. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3279,6 +3279,242 @@ Output schema (`result`):
     "sequence",
     "content_hash",
     "score_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio reproduce
+
+re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `reproduced`, `not_reproduced`, `not_compared`
+
+Examples:
+
+- `studio reproduce --mgl {song} --seed 20261203 --json` -> exit 0: re-realise a plan file with its seed and print the SMF and per-track sha256 (outcome not_compared)
+- `studio reproduce --mgl {song} --expect-sha256 zz --json` -> exit 2: an expected sha256 that is not 64 hex characters is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "expect_sha256": {
+      "description": "the recorded SMF sha256 (64 hex)",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the recorded MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "recorded": {
+      "description": "the recorded SMF to compare with, per track",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id whose attached plan is replayed",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "build": {
+      "properties": {
+        "buildType": {
+          "type": "string"
+        },
+        "compiler": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "fpMode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "compiler",
+        "fpMode",
+        "buildType",
+        "engineVersion"
+      ],
+      "type": "object"
+    },
+    "build_match": {
+      "enum": [
+        "same",
+        "different",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "expected": {
+      "properties": {
+        "recorded": {
+          "type": "string"
+        },
+        "recorded_sha256": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "file": {
+      "type": "string"
+    },
+    "mismatches": {
+      "items": {
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "differs",
+              "missing",
+              "extra"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recorded": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "recorded",
+          "replayed",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "reproduced",
+        "not_reproduced",
+        "not_compared"
+      ],
+      "type": "string"
+    },
+    "plan_sha256": {
+      "type": "string"
+    },
+    "recorded_build": {
+      "properties": {
+        "buildType": {
+          "type": "string"
+        },
+        "compiler": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "fpMode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "compiler",
+        "fpMode",
+        "buildType",
+        "engineVersion"
+      ],
+      "type": "object"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "smf_sha256": {
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "file",
+        "workspace"
+      ],
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "sha256",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "source",
+    "plan_sha256",
+    "seed",
+    "smf_sha256",
+    "tracks",
+    "build",
+    "build_match",
+    "expected",
+    "outcome",
+    "mismatches"
   ],
   "type": "object"
 }

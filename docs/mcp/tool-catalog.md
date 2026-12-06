@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 76 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 71 | `tools/list` |
+| Tool contracts | 77 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 72 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -98,6 +98,7 @@ Counts are reported per kind and never summed.
 | `mgl.registers` | Plan whole-mix registers for an MGL plan | read_only | mgl.read | source | seeds |
 | `mgl.validate` | Validate an MGL plan | read_only | mgl.read | source | - |
 | `permissions.status` | Show granted capabilities and recent calls | read_only | audit.read | - | audit_limit, session_id |
+| `plan.replay` | Replay a recorded MGL plan | read_only | mgl.read | source | expect_sha256, seed |
 | `rhythm.accent` | Accent a line | read_only | catalog.read | notes, pattern | amount, bars, bpm, medium, meter, pulses, rotation, start_bar, steps, strong, weak |
 | `rhythm.apply` | Regenerate a drum region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
 | `rhythm.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, energy, fill_at_end, ghost_notes, meter, start_bar, style |
