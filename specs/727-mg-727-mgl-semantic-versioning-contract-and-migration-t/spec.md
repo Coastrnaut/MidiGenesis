@@ -13,6 +13,19 @@ no product behaviour change). Basis: Raemaekers, van Deursen & Visser 2017, "Sem
 changes in the Maven repository", doi:10.1016/j.jss.2016.04.008 (breaking changes hidden in minor releases are common
 when a version policy is stated but not checked).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Where do old documents come from? → A: Examples and fixtures at the commits that introduced schema revisions 1-3
+  (git history, read-only), copied into the corpus with their commit id (FR-002, Assumptions).
+- Q: SMF identity across builds? → A: Same-build identity is required; cross-build identity is E01's question (FR-003,
+  Assumptions).
+- Q: Version bump policy enforcement? → A: A governance test fails when the grammar JSON changes without the matching
+  revision bump (FR-007).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Old plans keep their outcome (Priority: P1)
