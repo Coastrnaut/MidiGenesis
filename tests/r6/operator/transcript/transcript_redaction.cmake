@@ -13,15 +13,15 @@ set(T "${D}/base/transcript.jsonl")
 
 # <label>|<value>|<how>: how = input (the --input value), option:<name> (an option with the value), op (a positional word of an op verb).
 set(shapes
-    "anthropic key|sk-ant-api03-PLANTEDsecretVALUE000000000000|input"
+    "anthropic key|sk-ant-api03-FAKEplantedVALUE000000000000|input"
     "generic key|sk-PLANTEDsecretVALUE0000000000|input"
     "bearer token|Bearer PLANTEDsecretVALUE0001|input"
-    "access key id|AKIAPLANTEDSECRET001|input"
+    "access key id|AKIAFAKEPLANTEDSEC01|input"
     "api-key option|plantedsecretvalue0002|option:api-key"
     "token option|plantedsecretvalue0003|option:token"
     "password option|plantedsecretvalue0004|option:password"
     "long mixed run|PLANTEDsecretVALUE0005abcdefGHIJKLmnopqrSTUVwxyz|input"
-    "op positional value|sk-ant-PLANTEDsecretVALUE0006|op")
+    "op positional value|sk-ant-FAKEplantedVALUE0006|op")
 set(n_shapes 0)
 foreach(sh IN LISTS shapes)
     string(REPLACE "|" ";" parts "${sh}")
