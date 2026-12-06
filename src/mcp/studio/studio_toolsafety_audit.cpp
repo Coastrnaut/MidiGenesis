@@ -338,6 +338,7 @@ void addToolSafetyCommands(Registry& r) {
     row.catalog.examples = {{{"studio", "toolsafety", "audit", "--json"}, 0, "census of the reachable tools and the role subsets"}};
     row.songOptional = true;
     r.add(std::move(row));
+    addToolSafetyLimitsCommand(r);  // MG-704
 }
 
 }  // namespace mg::studio

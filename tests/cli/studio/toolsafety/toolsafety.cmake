@@ -20,3 +20,17 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_toolsafety_audit PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_audit_check: OK cli" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-704 (R6-117): tool-call budget and loop-limit probes (studio toolsafety limits). Scripted mocks only, 0 USD.
+mg_test_program(mg_core_tests r6_toolsafety_limits_check "${_mg692_dir}/toolsafety_limits_check.cpp")
+target_link_libraries(r6_toolsafety_limits_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_toolsafety_limits_check)
+
+add_test(NAME core.r6_limit_probe COMMAND mg_core_tests r6_toolsafety_limits_check core)
+set_tests_properties(core.r6_limit_probe PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_limits_check: OK core")
+
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_toolsafety_limits COMMAND mg_core_tests r6_toolsafety_limits_check cli $<TARGET_FILE:midigenesis_ws>)
+    set_tests_properties(cli.r6_toolsafety_limits PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_limits_check: OK cli" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
