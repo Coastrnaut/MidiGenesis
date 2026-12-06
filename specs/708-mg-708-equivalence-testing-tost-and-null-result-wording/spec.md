@@ -75,6 +75,9 @@ wording passes; the runner's own null result.md passes.
 A new contrast entry whose null branch can happen must name its margin in the frozen text, so the margin is never
 chosen after seeing the data.
 
+**Why this priority**: a margin picked after the data would make any null look equivalent; it
+matters for new entries only, so P2.
+
 **Independent Test**: freezing a planted contrast entry with a null branch and no margin is refused (exit 7).
 
 **Acceptance Scenarios**:
