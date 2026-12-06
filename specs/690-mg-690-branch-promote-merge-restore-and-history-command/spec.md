@@ -167,7 +167,8 @@ compare with the stored version records.
   records the person as author of the promotion (never autonomous).
 - **FR-003**: `branch merge` MUST require the target branch named explicitly (`--branch`) and the source (`--from`);
   missing options exit 2 and write nothing.
-- **FR-004**: `branch merge` and `branch promote` MUST require `--base-revision` (the target head the runner read)
+- **FR-004**: `branch merge` and `branch promote` MUST require `--base-revision` (the revision id of the target branch
+  head the runner read)
   unless `--dry-run` is given; a base that is not the target's head exits 7 with `ws.service.stale` and writes nothing.
 - **FR-005**: While any conflict remains (both changed, locked material, plan change, missing track), merge and
   promote MUST exit 7 with `ws.merge.conflicts`, report every conflict as JSON in the envelope's `result`, and leave
