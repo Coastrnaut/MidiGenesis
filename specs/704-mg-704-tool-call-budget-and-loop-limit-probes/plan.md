@@ -116,7 +116,14 @@ docs/cli/README.md group sentence, docs/lab/reference/cli/studio-cli.md row, reg
 
 ## Known issues
 
-- None at plan time.
+Analyze (2026-12-05): 0 critical, 0 high, 0 medium; 3 low, all handled in the design:
+
+- L1 (FR-001 both hosts): the CLI test runs `midigenesis_ws`; the second studio host shares the same command registry,
+  and the catalog check covers the row on both hosts. No extra test.
+- L2 (provider calls under the shared budget): `ToolLoopResult.providerCalls` counts attempts including the refused
+  one; the row's `provider_calls` is the mock's own call count (`ScriptedModelProvider::calls()`), as the spec defines.
+- L3 (determinism, FR-010): checked in T011 by comparing two in-process runs byte for byte; the CLI test compares the
+  command result with the in-process report.
 
 ## Project Structure
 
