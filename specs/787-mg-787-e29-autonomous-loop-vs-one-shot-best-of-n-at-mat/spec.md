@@ -14,6 +14,18 @@ autonomous loop (check, locate, repair, select, stop) satisfy more checked note-
 best-of-N with the same check at the same evaluation budget, and on the same traces, does located repair beat
 resampling and does the preregistered stop rule keep satisfaction while spending less?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-097 Spec Kit prompt (Q1-Q4) and the research rulings for this group (Q5); nothing asked.
+
+- Q: What is the evaluation budget? → A: 12 evaluations per song for every arm; the traces for the stop-rule secondary run to 24 evaluations; the budget is recorded per run (FR-002, FR-008).
+- Q: Where did the former E21 and E30 go? → A: Merged as secondaries of this entry: repair vs resample on 48 single failed-constraint cases by round 2, and the stop-rule table on the same full traces; one registered primary (FR-007, FR-008).
+- Q: Is there a model arm? → A: None in Round 6: the recorded-plan stratum starts from stored LLM plans but every later step is offline, so it is a mechanism result on LLM-written inputs; a live model arm is an optional extension (not part of pass; needs a new owner cap) (User Story 3, Assumptions).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 loader) labelled with model and date; the mock arm is a pipeline check (SC-003).
+- Q: How are seam guards, a low seed-sensitivity census and identical L and R traces handled (research ruling 2026-12-06)? → A: The manifest lists the seam ids read by the L, R and G arms and the E29 guard report drops them, so a seam id is never in both the objective set and the guard set; when the census k is below 5 the primary is reported "not testable on this fixture set" (`not_estimable`); failed-constraint cases with identical L and R traces are labelled `by_construction` (FR-004, FR-006, FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Primary contrast L vs O on the anytime AUC (Priority: P1)
