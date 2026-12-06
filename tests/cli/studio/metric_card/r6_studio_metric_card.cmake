@@ -4,7 +4,8 @@
 #    text recomputed here from the export fields, nine relation declarations; an `unchecked` metric reads
 #    `Validity: unchecked.`;
 #  - --all: one card per export id in export order, each equal to the single-id card;
-#  - negative cases: no id (2, studio.usage.metric_id), an id with --all (2), two ids (2), an unknown id (5,
+#  - negative cases: no id (2, studio.usage.metric_id), an id with --all (2), two ids (2, studio.usage.params from the
+#    catalog parameter schema, MG-684), an unknown id (5,
 #    studio.validation.unknown_metric), each with ok false and no card;
 #  - `studio analyze seeds --n 1`: every metric row carries the export's evidence_status;
 #  - self-test: the compare function reports a planted card defect (altered status, missing field).
@@ -154,7 +155,7 @@ endforeach()
 # ---- negative cases ----
 foreach(_case "2;studio.usage.metric_id;metrics;card;--json"
               "2;studio.usage.metric_id;metrics;card;harmony.scale_alignment;--all;--json"
-              "2;studio.usage.metric_id;metrics;card;harmony.scale_alignment;harmony.chord_tone_ratio;--json"
+              "2;studio.usage.params;metrics;card;harmony.scale_alignment;harmony.chord_tone_ratio;--json"
               "5;studio.validation.unknown_metric;metrics;card;no.such_metric;--json")
     list(POP_FRONT _case _want_rc _want_code)
     run_ws(_out _rc ${_case})

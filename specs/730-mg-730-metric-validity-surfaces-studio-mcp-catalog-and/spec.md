@@ -100,7 +100,7 @@ the card text and moves keyboard focus to check the status line.
   print schema `midigenesis.r6.metric_card.v1` with id, family, kind, the card (construct, evidence_status, reference,
   known_failure_modes, interpretation, text) and the metric's relation declarations (MG-712); `--all` prints every
   card document in registry order (schema `midigenesis.r6.metric_cards.v1`).
-- **FR-003**: Errors: `studio.usage.metric_id` (no id and no `--all`, both, or more than one id; exit 2), `studio.validation.unknown_metric` (exit 5).
+- **FR-003**: Errors: `studio.usage.metric_id` (no id and no `--all`, or an id with `--all`; exit 2; more than one id is refused earlier by the command's catalog parameter schema as `studio.usage.params`, exit 2, MG-684), `studio.validation.unknown_metric` (exit 5).
 - **FR-004**: Every metric row of `studio analyze seeds` MUST carry `evidence_status`.
 - **FR-005**: Every item of the MCP tool `metrics.catalog` MUST carry the required `card` object (same fields and
   text); the tool count is unchanged; the MCP goldens are regenerated for the changed tool definition.

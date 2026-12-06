@@ -187,8 +187,7 @@ void CompareMetricsPanel::fillTable() {
         auto* id = new QTableWidgetItem(q(row.id));
         // MG-730: the validity card text first (text, no colour cue), then the direction and advisory range.
         const QString card = cardText(row.id);
-        id->setToolTip(card + "
-" +
+        id->setToolTip(card + QLatin1Char('\n') +
                        tr("Higher means %1. Advisory range %2..%3 (%4). Confidence: %5")
                            .arg(q(row.direction), n(row.targetLow), n(row.targetHigh), q(row.targetSource), q(row.confidenceRule)));
         id->setData(Qt::AccessibleDescriptionRole, card);

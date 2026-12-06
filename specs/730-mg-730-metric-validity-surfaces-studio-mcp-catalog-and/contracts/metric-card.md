@@ -6,7 +6,8 @@
 - Result (exit 0): `{"schema":"midigenesis.r6.metric_card.v1","id":..,"family":..,"kind":..,"card":{"construct":..,
   "evidence_status":..,"reference":..,"known_failure_modes":..,"interpretation":..,"text":..},"relations":[...9]}`
 - `--all`: `{"schema":"midigenesis.r6.metric_cards.v1","count":118,"cards":[<card document>...]}` in registry order.
-- Errors: no id and no `--all`, an id with `--all`, or more than one id → `studio.usage.metric_id` (exit 2); id not registered →
+- Errors: no id and no `--all`, or an id with `--all` → `studio.usage.metric_id` (exit 2); more than one id →
+  `studio.usage.params` (exit 2, the catalog parameter schema, MG-684); id not registered →
   `studio.validation.unknown_metric` (exit 5); no card printed.
 
 ## Studio: `studio analyze seeds` (additive)
