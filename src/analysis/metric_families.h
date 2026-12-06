@@ -22,6 +22,9 @@ double entropyBits(const std::map<int, double>& h);   // -sum p log2 p over posi
 double conditionalEntropyBits(const std::vector<std::pair<int, int>>& pairs);  // H(next | prev)
 double jensenShannonBits(const std::map<int, double>& p, const std::map<int, double>& q);  // 0..1
 
+// MG-712 (R6-138): relation declarations of one metric id, key order (src/analysis/metric_relations_data.cpp).
+std::vector<MetricRelation> metricRelationsFor(const std::string& id);
+
 // MG-258 pitch family
 std::vector<MetricSpec> pitchSpecs();
 std::vector<MetricValue> computePitchMetrics(const Composition& c);

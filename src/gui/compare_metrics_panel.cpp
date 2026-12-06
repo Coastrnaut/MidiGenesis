@@ -14,12 +14,18 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "midigenesis/analysis/metric_registry.h"
 
 namespace mg::gui {
 
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
 QString n(double v) { return QString::number(v, 'g', 4); }
+// MG-730 (R6-199): the registry card text of a metric (the same text the studio card and the MCP catalog show).
+QString cardText(const std::string& id) {
+    const analysis::MetricSpec* m = analysis::findMetricSpec(id);
+    return m ? q(analysis::metricCardText(m->card)) : QObject::tr("Validity: unchecked. Metric %1 is not in the registry.").arg(q(id));
+}
 
 QString cell(const orch::MetricComparisonRow& row, const orch::ComparedValue& v) {
     if (v.unknown) return QObject::tr("unknown (%1)").arg(q(v.explanation));
@@ -88,6 +94,11 @@ CompareMetricsPanel::CompareMetricsPanel(ws::WorkspaceService& song, QWidget* pa
     connect(compare_, &QPushButton::clicked, this, [this] { compare(); });
     connect(changedOnly_, &QCheckBox::toggled, this, [this] { fillTable(); });
     connect(filter_, &QLineEdit::textChanged, this, [this] { fillTable(); });
+    // MG-730: keyboard focus on a row shows the metric's validity card in the status line (no hover needed).
+    connect(table_, &QTableWidget::currentCellChanged, this, [this](int row, int, int, int) {
+        auto* it = row >= 0 ? table_->item(row, 0) : nullptr;
+        if (it) status_->setText(it->data(Qt::AccessibleDescriptionRole).toString());
+    });
     exposeLabelTextTree(this);
     inputs_->setText(tr("No candidates chosen."));
 }
@@ -174,8 +185,12 @@ void CompareMetricsPanel::fillTable() {
         const int r = table_->rowCount();
         table_->insertRow(r);
         auto* id = new QTableWidgetItem(q(row.id));
-        id->setToolTip(tr("Higher means %1. Advisory range %2..%3 (%4). Confidence: %5")
+        // MG-730: the validity card text first (text, no colour cue), then the direction and advisory range.
+        const QString card = cardText(row.id);
+        id->setToolTip(card + QLatin1Char('\n') +
+                       tr("Higher means %1. Advisory range %2..%3 (%4). Confidence: %5")
                            .arg(q(row.direction), n(row.targetLow), n(row.targetHigh), q(row.targetSource), q(row.confidenceRule)));
+        id->setData(Qt::AccessibleDescriptionRole, card);
         table_->setItem(r, 0, id);
         for (std::size_t k = 0; k < row.values.size(); ++k) table_->setItem(r, static_cast<int>(k) + 1, new QTableWidgetItem(cell(row, row.values[k])));
     }
