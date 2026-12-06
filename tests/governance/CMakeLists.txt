@@ -370,12 +370,13 @@ add_test(NAME governance.build_token
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]7 cases[)]")
-# MG-756 (R6-014): the seam contract is frozen by its sha256 (deviation entries only), recorded before the boundary-aware
-# engines MG-760/MG-766 started, and no generator source refers to the seam metrics (cmake -P, with self-test cases).
+# MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
+# before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or
+# CLI generation source refers to the seam metrics, the cadence checker or the registry (cmake -P, planted self-tests).
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]5 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]48 self-test cases[)]")
 # MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen
