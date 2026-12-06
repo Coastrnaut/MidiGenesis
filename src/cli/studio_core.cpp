@@ -531,6 +531,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
                 if (p.has(k)) params[k] = p.get(k);
+            // MG-720: lab commands.
+            for (const char* k : {"budget", "replay", "prompts", "song", "transform", "level", "detector", "labels", "pool", "ranker",
+                                  "objectives", "mode", "rounds", "method", "evaluations", "script", "automatic", "max"})
+                if (p.has(k)) params[k] = p.get(k);
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"prompt-id", "prompt_id"}, {"tempo-hint", "tempo_hint"},
+                                           {"genre-hint", "genre_hint"}, {"song-id", "song_id"}, {"compile-seed", "compile_seed"},
+                                           {"labels-out", "labels_out"}, {"motif-track", "motif_track"}, {"motif-bar", "motif_bar"},
+                                           {"motif-bars", "motif_bars"}})
+                if (p.has(opt)) params[key] = p.get(opt);
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");

@@ -173,6 +173,9 @@ def main(argv=None) -> int:
     if a.dev_bin and has_song_create(a.dev_bin):
         bounded_dry_run(c, a.dev_bin)
         return c.done()
+    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):  # Qt-free core build: no studio CLI
+        print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
+        return c.done()
     with EP.EntryRoot("E65") as p:  # the registered entry on this build (dry run, never of record)
         r, res = p.run(dev_bin=a.dev_bin)
         c.expect(res and res["outcome"] == "not_estimable" and "song create" in res.get("reason", ""),
