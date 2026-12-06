@@ -130,6 +130,10 @@ compares the findings with the passage labels by the frozen matching rule (rule 
 8. **Given** a song whose sections give the phrase ends and no declared phrase boundaries, **When** either mode runs,
    **Then** every section end yields exactly one finding or one location-level not-applicable entry in that mode, and
    an end whose phrase-end tick cannot be found is reported `unknown_phrase_end`.
+9. **Given** a song whose notes give an undefined `notes_only` key (the key module reports it undefined, for
+   example a song with no pitched note), **When** the realised mode runs with its default key source, **Then** it reports the rule-level
+   not-applicable entry `no_key` and no finding (a key is never invented); **and Given** a song whose key is not
+   declared, **When** the chord-map mode runs, **Then** it reports `no_key` the same way.
 
 ### User Story 2 - The realised mode reads only the notes (Priority: P1)
 
@@ -230,8 +234,9 @@ on the planted ambiguous spans.
 - **FR-004** (chord-map mode inputs): The chord-map mode MUST read the declared chord map (after the frozen
   same-chord merge), the declared key in effect at each phrase end and the realised bass and top pitches as frozen
   section 11 defines them (bass = the lowest voice's pitch at the span onset; top = the highest voice's last note with
-  onset in the final span, else its note sounding at tf - 1 when that note's onset is in the penultimate span). With no
-  chord map it reports only rule-level `no_chord_map`.
+  onset in the final span, else its note sounding at tf - 1 when that note's onset is in the penultimate span). Apart from the
+  voice order of FR-011 (mean pitch per track when no order is declared), it MUST NOT read any other note (inner
+  voices, or the outer voices beyond the bass and top readings) and MUST NOT read the key-module result. With no chord map it reports only rule-level `no_chord_map`.
 - **FR-005** (realised mode inputs): The realised mode MUST read only the notes of the song, the phrase ends and its
   key; it MUST NOT read the chord map or the declared key. Its key is by default the MG-736 key module's `notes_only`
   result (default options of that mode); a caller may instead supply an explicit key, which is then reported with key

@@ -149,7 +149,8 @@ inverted V, V7 -> V, minor v -> i); the subtype always follows the frozen table.
   findings with the construction key supplied == `expected`; realised with the `notes_only` key: key source and key
   equal `estimateKeyWith(c, {.mode = NotesOnly})`, findings == `expected` on every passage whose key matches, the
   mismatched passages printed (id, both keys) and counted; no-chord-map copy -> `no_chord_map`; an unknown span ->
-  `unknown_chord`; the 24 R6-004 songs: one finding or location-level entry per section end in each mode, two runs
+  `unknown_chord`; an empty-notes copy (key module `defined` false) -> realised `no_key`, a copy
+  with `keyDeclared` false -> chord-map `no_key` (spec US1 scenario 9); the 24 R6-004 songs: one finding or location-level entry per section end in each mode, two runs
   byte-identical, timing logged.
 - `core.r6_theory_cadence_modes` (US2): per passage and per R6-004 song, three chord-map perturbations (romans rotated
   to another vocabulary chord, every span shifted by one beat, map removed): realised report bytes unchanged; chord-map
