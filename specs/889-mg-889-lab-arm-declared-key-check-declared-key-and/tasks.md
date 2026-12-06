@@ -20,11 +20,11 @@ contracts/lab-arm-key-report.md, quickstart)
 - [X] T004 [US1] include/midigenesis/evolution/lab_commands.h: `ArmRequest::keyReport` (bool, default false); comment the key_report member in ArmOutput
 - [X] T005 [US1] src/evolution/lab_commands.cpp runArm: `key_report` per data-model.md ("declared: string or null", "stored: null when the song does not declare one", "notes_only: the MG-736 canonical key result (KeyMode::NotesOnly, kk, duration)", "pc_histogram: duration share per pitch class C..B over pitched tracks, 6 decimals; all 0 without pitched notes", "mode_agrees/tonic_agrees: null if either missing or the estimate is undefined")
 - [X] T006 [US1] src/cli/studio_lab.cpp: `key_report` boolean param in the `lab arm` catalog row and the output schema; cmdArm sets q.keyReport (ignored with --replay)
-- [ ] T007 [US1] Regenerate the CLI docs that list the catalog (docs/lab/reference/cli/command-catalog.md, cli.md, parity report) with their generators after the build
+- [X] T007 [US1] Regenerate the CLI docs that list the catalog (docs/lab/reference/cli/command-catalog.md, cli.md, parity report) with their generators after the build
 
 ## Phase 4: User Story 2 - Trace P001 and route the cause (P1)
 
-- [ ] T008 [US2] Run the three arms with `--key-report` on the slot build and write specs/889-mg-889-lab-arm-declared-key-check-declared-key-and/trace.md: declared, stored, estimate (key, score, runner-up, margin), histogram per arm, the verdict (a)/(b)/other with its evidence, and the proposed follow-up id
+- [X] T008 [US2] Run the three arms with `--key-report` on the slot build and write specs/889-mg-889-lab-arm-declared-key-check-declared-key-and/trace.md: declared, stored, estimate (key, score, runner-up, margin), histogram per arm, the verdict (a)/(b)/other with its evidence, and the proposed follow-up id
 
 ## Phase 5: Polish
 
