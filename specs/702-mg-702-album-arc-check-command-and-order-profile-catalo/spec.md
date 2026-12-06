@@ -26,6 +26,19 @@ must be written down and frozen before any album experiment runs, so a result ca
 was changed afterwards. This feature ships `midigenesis_ws studio album arc` and the frozen order-profile catalogue
 with its governance check. It runs no experiment and adds no scoring rule.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Does the command use an LLM? → A: None; offline engines only.
+- Q: How does this feature relate to E31? → A: E31 (R6-104) owns the album-loop question and the B-vs-C contrast; it
+  calls this command for the percentile of the chosen order (arm A) and of arm B's classic-v1 order. This feature runs
+  no experiment.
+- Q: How is the order profile chosen? → A: Explicit parameter, no default; `classic-v1` is defined in the frozen
+  catalogue.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Score an album order against all other orders under a named profile (Priority: P1)
