@@ -57,4 +57,4 @@ MVP is US1 (planted cases). US2 adds the frozen-set score and the one-time repor
 
 ## Phase 6: Convergence
 
-- [ ] T012 Match a statement naming two metrics to the first registry metric by position (the longest at the same position) and record the others (`otherMetrics`, JSON `other_metrics`) in src/orchestration/critique_check.cpp and include/midigenesis/orchestration/critique_check.h, with a planted two-metric case in tests/r6/critique/matcher/matcher_check.cpp; the committed first-run report must stay byte-identical, per spec Edge Cases (partial)
+- [x] T012 Match a statement naming two metrics to the first registry metric by position (the longest at the same position) and record the others (`otherMetrics`, JSON `other_metrics`) in src/orchestration/critique_check.cpp and include/midigenesis/orchestration/critique_check.h, with a planted two-metric case in tests/r6/critique/matcher/matcher_check.cpp; the committed first-run report must stay byte-identical, per spec Edge Cases (partial)

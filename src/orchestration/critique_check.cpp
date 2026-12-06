@@ -106,22 +106,40 @@ Found findWord(const std::string& hay, const std::string& needle, std::size_t fr
     return {};
 }
 
-// The longest registry id (case sensitive) or alias (case insensitive) in the text (plan D3).
-std::string recogniseMetric(const std::string& text, Found& where) {
+// The first registry id (case sensitive) or alias (case insensitive) in the text by position, the longest at the
+// same position (plan D3); the other metrics named in the text, outside that span, go to `others` (spec Edge Cases).
+std::string recogniseMetric(const std::string& text, Found& where, std::vector<std::string>* others = nullptr) {
     const std::string low = lower(text);
-    std::string best;
+    struct Hit {
+        Found at;
+        std::string id;
+    };
+    std::vector<Hit> hits;
     for (const auto& id : registryIds()) {
         const Found f = findWord(text, id);
-        if (f.pos != std::string::npos && f.len > where.len) {
-            where = f;
-            best = id;
-        }
+        if (f.pos != std::string::npos) hits.push_back({f, id});
     }
     for (const auto& [id, alias] : critiqueMetricAliases()) {
         const Found f = findWord(low, lower(alias));
-        if (f.pos != std::string::npos && f.len > where.len) {
-            where = f;
-            best = id;
+        if (f.pos != std::string::npos) hits.push_back({f, id});
+    }
+    std::stable_sort(hits.begin(), hits.end(), [](const Hit& a, const Hit& b) {
+        return a.at.pos != b.at.pos ? a.at.pos < b.at.pos : a.at.len > b.at.len;
+    });
+    std::string best;
+    std::vector<Span> taken;
+    for (const auto& h : hits) {
+        const std::size_t e = h.at.pos + h.at.len;
+        const bool overlaps = std::any_of(taken.begin(), taken.end(),
+                                          [&](const Span& t) { return h.at.pos < t.end && t.begin < e; });
+        if (overlaps) continue;
+        taken.push_back({h.at.pos, e});
+        if (best.empty()) {
+            where = h.at;
+            best = h.id;
+        } else if (others && h.id != best &&
+                   std::find(others->begin(), others->end(), h.id) == others->end()) {
+            others->push_back(h.id);
         }
     }
     return best;
@@ -336,7 +354,7 @@ CritiqueStatement analyse(const std::string& input, Span span, const CritiqueSpl
     for (std::sregex_iterator it(text.begin(), text.end(), factRe), end; it != end; ++it) facts.insert(it->str());
     st.factIds.assign(facts.begin(), facts.end());
     Found where;
-    st.metric = recogniseMetric(text, where);
+    st.metric = recogniseMetric(text, where, &st.otherMetrics);
     parseNumber(text, where, st);
     parseLocator(text, options, st);
     parseDirection(low, st);
@@ -491,6 +509,9 @@ std::string critiqueStatementsJson(const std::vector<CritiqueStatement>& stateme
         o["percent"] = st.percent;
         o["metric"] = optionalString(st.metric);
         o["metric_phrase"] = optionalString(st.metricPhrase);
+        Json others = Json::array();
+        for (const auto& m : st.otherMetrics) others.push(m);
+        o["other_metrics"] = others;
         Json loc = Json::object();
         if (st.locator.bars) {
             Json bars = Json::array();

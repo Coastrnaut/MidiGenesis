@@ -31,6 +31,7 @@ struct CritiqueStatement {
     bool percent = false;
     std::string metric;        // registry id, or empty
     std::string metricPhrase;  // the unrecognised metric phrase when no id or alias matched
+    std::vector<std::string> otherMetrics;  // further metrics named in the text, in order of position
     CritiqueLocator locator;
     std::string direction;  // above | below | rises | falls | empty
     bool hedge = false;

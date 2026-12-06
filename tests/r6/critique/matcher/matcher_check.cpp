@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "../splitter/critique_set.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/critique_check.h"
 #include "midigenesis/orchestration/critique_check_match.h"
 
@@ -80,6 +81,23 @@ void plantedCases() {
         check(m[0].label == c.label && m[0].reason == c.reason,
               "planted '" + c.text + "': " + m[0].label + "/" + m[0].reason + " != " + c.label + "/" + c.reason);
     }
+    // Two metrics in one statement: the first by position is checked (even when the second is longer); the rest are
+    // recorded (spec Edge Cases, T012).
+    const auto two = splitCritique("In main-01, melody.range_usage is 0.62 next to harmony.scale_alignment.");
+    check(two.size() == 1 && two[0].metric == "melody.range_usage" &&
+              two[0].otherMetrics == std::vector<std::string>{"harmony.scale_alignment"},
+          "two-metric statement: first metric by position not chosen or the other not recorded");
+    const auto tm = matchCritique(two, facts);
+    check(tm.size() == 1 && tm[0].label == "supported" && tm[0].factId == "F-M", "two-metric statement not matched");
+    const auto twoJson = mg::Json::parse(critiqueStatementsJson(two));
+    bool otherOk = false;
+    if (twoJson.ok() && twoJson.value().asArray().size() == 1) {
+        const auto& o = twoJson.value().asArray()[0].asObject();
+        const auto it = o.find("other_metrics");
+        otherOk = it != o.end() && it->second.asArray().size() == 1 &&
+                  it->second.asArray()[0].asString() == "harmony.scale_alignment";
+    }
+    check(otherOk, "other_metrics not serialised");
     // Advice with an expected value is checked against post-change facts when supplied.
     auto post = facts;
     post.postFacts = {{"P-M", "metric", "melody.range_usage", "", "", 0.70, 0.0}};
