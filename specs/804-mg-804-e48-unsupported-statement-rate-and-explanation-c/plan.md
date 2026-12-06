@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E48 critique checker validity, stored-critique support and explanation consistency (MG-804, pre-build)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-747-804-critique-check` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/e48/analysis.py` implements E48's registered analysis for the R6-002 runner in three parts.
+Stage 1 (primary): it verifies the frozen R6-211 set against its manifest and checks each of the 600 statements with
+`studio critique check --critique <statement> --facts facts.json --facts-song <song>`, scoring recall of
+contradicted-or-unsupported statements and the false-flag rate on supported ones against the construction labels.
+Stage 2 (only when stage 1 passes, descriptive): the stored R6-160 items read through the R6-220 corpus loader and
+checked against their converted fact lists (splitter recall and unsupported-or-contradicted rate), faithful and planted
+mock commentary per song, and the deterministic critic's own findings rendered as text and checked in song mode.
+Consistency: `studio critique consistency` per song at the five seeds 20261203..20261207. `tests/r6/e48/test_e48.py`
+(CTest `research.r6_e48`) runs it on a simulated studio CLI and dry-runs the real entry with the slot binaries on a
+bounded subset. The run of record stays open (MG-769).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, `python -I` (experiments pipeline only)
+**Primary Dependencies**: the runner's `ctx.studio`; scripts/experiments/corpus.py (R6-220 loader) and
+tests/r6/critique/stored/stored_subset.py (`item_object`) for the stored arm
+**Storage**: run folder written by the runner (statement and fact files under the run folder's `inputs/`)
+**Testing**: CTest `research.r6_e48` (tests/r6/experiments.cmake)
+**Target Platform**: Windows x64; the analysis is platform-neutral
+**Project Type**: registered experiment analysis + test
+**Performance Goals**: the CTest under 600 s (bounded subset in the dry run)
+**Constraints**: product only through `ctx.studio`; recorded text only through the corpus loader; no network, no
+subprocess in the analysis; never reads out/r6-holdout; offline, 0 USD
+**Scale/Scope**: analysis about 250 lines, test about 200 lines, one frozen conversion table, one CMake block, one
+allow-list line
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Registered analysis (E48, entry sha256 e418ede1...bd8c)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+- Stage 1: checker recall of contradicted-or-unsupported statements (n = 200 by construction) and false-flag rate on
+  supported statements (n = 200), counts and proportions on the frozen set (a census: no interval); not-checkable
+  statements (200) reported as their own share and excluded from both denominators.
+- Check: passes when recall >= 0.9 and false-flag rate <= 0.02 -> outcome `support`; otherwise `contrary`; no p.
+- Stage 2 (described only if stage 1 passes): splitter recall on real stored text with its n; stored unsupported-or-
+  contradicted count and rate with its n; faithful and planted mock rates; deterministic critic text rate (expected 100%
+  supported); not-checkable share per arm. Counts and proportions, never tested.
+- Secondary: flip-without-local-change rate as a count over songs (24 songs x 10 seed pairs) and repeat identity count.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+## Lead decisions (reversible)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- D1 Statement verdict: a statement split into several parts is flagged when any part is contradicted or unsupported;
+  not checkable when every part is not checkable or the splitter yields none. A statement in a construction class
+  contradicted/unsupported that the checker calls not checkable counts as missed.
+- D2 One `critique check` call per statement (600 calls) so each verdict maps to one statement id without relying on
+  the splitter's boundaries; the splitter's own recall is measured on real text in stage 2.
+- D3 Stored facts: each stored fact (id, text such as `register collisions 0.478 (band 0.00..0.20)`) becomes an MG-701
+  metric fact through the frozen alias table tests/r6/e48/stored-fact-map.json (alias -> registry metric id; value = the
+  first number after the alias). Facts without an alias are listed and left out. The item's critique text is the
+  concatenation of its string fields in key order.
+- D4 Splitter recall on stored text: the share of the item's cited fact ids that some split statement matches
+  (`fact_id`), with n = cited facts.
+- D5 Mock commentary: per song, the first five metric facts of facts.json rendered as "The <metric> of <song> is
+  <value>." (faithful) and with value + 0.25 (planted); label mock.
+- D6 Critic text: `studio critique run --input <song>` findings rendered as "<metric> is <value> in bars a-b." and checked
+  with `critique check --input <song>`; when `critique run` refuses an input song the arm is reported not run.
+- D7 Consistency: `critique consistency --input <song> --seeds 20261203,...,20261207`; song totals summed.
+- D8 No interval is drawn (Q3): per-item counts are listed.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: Python only in scripts/experiments and its tests; allow-list entry in the C++ repo check |
+| II Offline, deterministic core | pass: no network or process module; fixed seeds; core untouched |
+| III Modular engines | pass: no engine change |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: planted outcomes in research.r6_e48 before the run of record |
+| VI Honest quality claims | pass: check weight, no claim moved; mock labelled mock; recorded text labelled model and date |
+| VII Provenance, privacy | pass: no reply or prompt text copied into the result; repo-relative paths |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e48/analysis.py
+tests/r6/e48/stored-fact-map.json
+tests/r6/e48/test_e48.py
+tests/r6/experiments.cmake                       # research.r6_e48
+tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e48/
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Divergence note (pre-build)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Open predecessor MG-769 (evidence build). Pass needs the frozen-build run with the recorded corpus present
+(`run_experiment.py E48 --bin-root <evidence build>`) and its committed result under results/E-48/.
