@@ -116,7 +116,9 @@ def bounded_dry_run(c, dev_bin):
                                        "entries": {"E50": recorded},
                                        "claim_table_rules": {"path": freeze.RULES, "sha256": None}}, indent=2)
     with EP.EntryRoot("E50", files) as p:
-        r, res = p.run(dev_bin=dev_bin)
+        # Chore C8 (2026-12-06): the runner's default 900 s bound expired beside five agent builds and a gate (66 s in a
+        # gate run); 1500 s, inside the ctest TIMEOUT of 1800 s (tests/r6/experiments.cmake).
+        r, res = p.run(dev_bin=dev_bin, timeout=1500)
         good = res is not None and res.get("outcome") == "not_estimable" and "reachable codes" in (res.get("reason") or "")
         c.expect(good, f"bounded dry run: three codes -> not_estimable (fewer than 25): {res and res.get('outcome')} "
                        f"{res and res.get('reason')} {r.stdout[-400:]} {r.stderr[-600:]}")

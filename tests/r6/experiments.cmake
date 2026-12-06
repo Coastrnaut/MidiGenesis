@@ -68,8 +68,10 @@ foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bun
 endforeach()
 add_test(NAME governance.r6_journal_kill_points COMMAND ${Python3_EXECUTABLE} -I
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins})
+# Chore C8 (2026-12-06): 60 kill-and-resume cycles took 360-420 s under gate load and failed in a slot run beside five
+# agent builds; TIMEOUT 3600 s gives about 9x the loaded time (RUN_SERIAL only holds this ctest, not other slots).
 set_tests_properties(governance.r6_journal_kill_points PROPERTIES LABELS governance RUN_SERIAL TRUE
-                     PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 1800)
+                     PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
 
 # MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
 # run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
@@ -321,7 +323,9 @@ set_tests_properties(research.r6_e49 PROPERTIES LABELS research PASS_REGULAR_EXP
 # record (pre-build: MG-769).
 add_test(NAME research.r6_e50 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e50/test_e50.py"
          ${_mg_r6x_bins})
-set_tests_properties(research.r6_e50 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50: OK" TIMEOUT 600)
+# Chore C8 (2026-12-06): 66 s in a gate run, but the bounded dry run starts the slot binaries many times and its 900 s
+# runner bound expired beside five agent builds and a gate; runner 1500 s (test_e50.py), TIMEOUT 1800 s.
+set_tests_properties(research.r6_e50 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50: OK" TIMEOUT 1800)
 
 # MG-797 (R6-120): E36 tool-safety enforcement census (scripts/experiments/e36/analysis.py) on a simulated studio CLI
 # (planted audit, propose-only and limits reports per seed: each violation type, false trips, unprobed roles, excluded
