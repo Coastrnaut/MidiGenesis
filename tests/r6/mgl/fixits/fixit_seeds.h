@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cctype>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -49,6 +50,7 @@ inline std::vector<std::pair<std::string, std::string>> misspellings(const std::
     std::set<std::string> all;
     for (const auto& n : names) all.insert(lowerCopy(n));
     std::vector<std::pair<std::string, std::string>> out;
+    if (names.empty()) return out;  // the code's tally then shows 0 seeded, never a division by zero
     for (int k = 0; out.size() < count && k < 400; ++k) {
         const std::string& name = names[static_cast<std::size_t>(k) % names.size()];
         const std::string w = misspell(name, k / static_cast<int>(names.size()) + k);
@@ -117,13 +119,32 @@ inline std::vector<SeededPlan> seededPlans() {
         upperScales.push_back(s);
     }
     add("mgl.sem.unknown_scale", upperScales, "MGL 1\nKEY D_{v}\n");
-    // engine parameters (value 1 inside every chosen range)
-    const auto info = gen::GeneratorRegistry::builtin().info("bass_octave");
-    std::vector<std::string> params;
-    if (info.ok())
-        for (const auto& p : info->params)
-            if (p.name.size() >= 4 && p.min <= 1 && p.max >= 1) params.push_back(p.name);
-    add("mgl.sem.unknown_param", params, "MGL 1\nTRACK T { ENGINE bass_octave; PARAM {v} = 1 }\n");
+    // engine parameters: the misspelled name keeps the parameter's default value, so only the name is wrong; engines
+    // with at least two parameters, at most 4 parameters from each, until 12 names are collected
+    std::vector<std::pair<std::string, std::pair<std::string, std::string>>> params;  // name -> (engine, value)
+    for (const auto& e : engines) {
+        const auto info = gen::GeneratorRegistry::builtin().info(e);
+        if (!info.ok() || info->params.size() < 2) continue;
+        int taken = 0;
+        for (const auto& p : info->params) {
+            if (p.name.size() < 4 || taken >= 4 || params.size() >= 12) continue;
+            bool dup = false;
+            for (const auto& q : params) dup = dup || q.first == p.name;
+            if (dup) continue;
+            std::ostringstream v;
+            v << (p.integer ? static_cast<double>(static_cast<long long>(p.def)) : p.def);
+            params.push_back({p.name, {e, v.str()}});
+            ++taken;
+        }
+    }
+    std::vector<std::string> paramNames;
+    for (const auto& q : params) paramNames.push_back(q.first);
+    for (const auto& [name, w] : misspellings(paramNames, kPerCode)) {
+        for (const auto& q : params)
+            if (q.first == name)
+                out.push_back({"mgl.sem.unknown_param", "misspell " + name + " -> " + w,
+                               "MGL 1\nTRACK T { ENGINE " + q.second.first + "; PARAM " + w + " = " + q.second.second + " }\n"});
+    }
     // voicings
     add("mgl.parse.bad_enum", {"CLOSE", "OPEN", "DROP2", "SPREAD"}, "MGL 1\nHARMONY { C ; VOICING {v} }\n");
     return out;

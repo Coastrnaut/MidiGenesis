@@ -241,12 +241,17 @@ std::optional<Fix> fixParamRange(const Diagnostic& d, std::string_view text) {
 }
 
 std::optional<Fix> fixRange(const Diagnostic& d, std::string_view text) {
-    // "<what> <value> is out of range", hint "allowed: lo..hi ..."
+    // "<what> <value> [unit] is out of range", hint "allowed: lo..hi [unit]" (e.g. "tempo 10 BPM is out of range")
     const std::string tail = " is out of range";
     if (d.message.size() <= tail.size() || d.message.compare(d.message.size() - tail.size(), tail.size(), tail) != 0) return std::nullopt;
-    const std::string head = d.message.substr(0, d.message.size() - tail.size());
-    const auto sp = head.rfind(' ');
+    std::string head = d.message.substr(0, d.message.size() - tail.size());
+    auto sp = head.rfind(' ');
     if (sp == std::string::npos || d.hint.rfind("allowed: ", 0) != 0 || isJsonText(text)) return std::nullopt;
+    if (double probe = 0; !parseNumber(head.substr(sp + 1), probe)) {  // a trailing unit word: the value is the word before it
+        head = head.substr(0, sp);
+        sp = head.rfind(' ');
+        if (sp == std::string::npos) return std::nullopt;
+    }
     std::string value = head.substr(sp + 1);
     std::string range = d.hint.substr(9);
     range = range.substr(0, range.find(' '));
