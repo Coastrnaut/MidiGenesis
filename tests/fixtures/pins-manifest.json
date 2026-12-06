@@ -3751,13 +3751,13 @@
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.seventh_held_chord_tone-chorale-k00maj-0180.label.json",
       "class": "input",
-      "count": 3,
+      "count": 2,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/hn.seventh_held_chord_tone-chorale-k01min-0183.label.json",
       "class": "input",
-      "count": 3,
+      "count": 2,
       "why": "MG-874 version 2 theory fixture labels: definitions_sha256 and base_label_sha256 are provenance (the version 2 definitions and the version 1 label each was built from), not output pins"
     },
     {
