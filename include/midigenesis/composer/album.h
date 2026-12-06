@@ -24,6 +24,9 @@ namespace mg::album {
 inline constexpr const char* kAlbumSchema = "mg.album/1";
 inline constexpr const char* kExportSchema = "mg.album.export/1";
 inline constexpr const char* kArcTemplateClassic = "classic-v1";
+// MG-695 order profiles (lower score is better): classic-v1, rise-v1, arch-v1 (see orderProfiles()).
+inline constexpr const char* kOrderProfileRise = "rise-v1";
+inline constexpr const char* kOrderProfileArch = "arch-v1";
 inline constexpr double kDefaultMargin = 0.05;
 inline constexpr double kMaxMargin = 0.25;
 inline constexpr std::size_t kMaxTracks = 16;
@@ -83,15 +86,19 @@ struct Album {
     std::string title;
     std::string albumConcept;  // JSON "concept"
     Bible bible;
-    std::string arcTemplate = kArcTemplateClassic;
+    std::string arcTemplate = kArcTemplateClassic;  // any order profile name (MG-695); selects the arc check rules
     double margin = kDefaultMargin;
     std::vector<Track> tracks;  // album order, 0..16
+    // MG-695: the order profile chosen for the arc baseline; absent = no profile chosen (JSON "order_profile", written
+    // only when set, so albums without it keep their canonical bytes). Never filled in by default.
+    std::optional<std::string> orderProfile;
     bool operator==(const Album&) const = default;
 };
 
 // ---------------- schema ----------------
-// Errors: ws.album.schema, ws.album.field (unknown or missing field, wrong type), ws.album.text, ws.album.track,
-// ws.album.bible, ws.album.key, ws.album.size.
+// Errors: ws.album.schema, ws.album.field (unknown or missing field, wrong type, arc_template not an order profile),
+// ws.album.text, ws.album.track, ws.album.bible, ws.album.key, ws.album.size, ws.album.order_profile (MG-695:
+// order_profile not an order profile).
 Status validateAlbum(const Album& a);
 Result<Album> albumFromJson(const Json& j);
 Json albumToJson(const Album& a);
@@ -134,6 +141,19 @@ TrackReadings measuredReadings(const Track& t, const Composition& score, const m
 TrackReadings plannedReadings(const Track& t);  // energy = planned energy
 Json readingsToJson(const TrackReadings& r);
 
+// ---------------- order profiles (MG-695) ----------------
+struct OrderProfile {
+    std::string name;
+    std::string rule;  // the written scoring rule
+};
+// classic-v1: failures of the six order-dependent classic rules; rise-v1: steps whose energy falls by more than the
+// margin; arch-v1: with p the first highest-energy position, falls (> margin) before p and rises (> margin) after p,
+// plus 1 when p is the first or last position of an album of 3 or more tracks.
+const std::vector<OrderProfile>& orderProfiles();
+bool isOrderProfile(std::string_view name);
+// Score (lower is better) of `readings` in the given order; nullopt for an unknown profile name.
+std::optional<std::size_t> orderProfileScore(std::string_view name, const std::vector<TrackReadings>& readings, double margin);
+
 // ---------------- arc template ----------------
 enum class Outcome { Pass, Fail, NotApplicable };
 std::string_view outcomeName(Outcome o);  // pass | fail | not_applicable
@@ -161,7 +181,9 @@ struct ArcReport {
 
 std::vector<std::string> templateSlots(std::size_t n);  // opener, down, up, down, ..., closer
 // `readings` in album order (same size as a.tracks). Rules: opener_strongest, energy_alternates,
-// tempo_peak_interior, closer_calmer, closer_not_weakest, neighbours_distinct, tempo_in_band, key_in_set.
+// tempo_peak_interior, closer_calmer, closer_not_weakest, neighbours_distinct, tempo_in_band, key_in_set. For an
+// arc_template other than classic-v1 (MG-695) the six order-dependent rules are replaced by one rule
+// "<profile>_order" whose failures are the profile score.
 ArcReport checkArc(const Album& a, const std::vector<TrackReadings>& readings);
 Json arcReportToJson(const ArcReport& r);
 
@@ -171,7 +193,7 @@ struct SequenceResult {
     std::size_t evaluated = 0;       // orders evaluated
     ArcReport report;                // of the chosen order
 };
-// Deterministic: fewest order-dependent violations, then smallest key flow, then the earliest order in input-index
+// Deterministic: fewest order-dependent violations (the arc_template's profile score), then smallest key flow, then the earliest order in input-index
 // lexicographic order. Exhaustive for <= 8 tracks; above, best-improvement pairwise swaps from a constructive order.
 SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& readings);
 Album applySequence(const Album& a, const SequenceResult& s);  // reordered, slots assigned by position

@@ -183,6 +183,40 @@ std::array<std::size_t, kOrderRules> orderFailures(const std::vector<const Item*
     return f;
 }
 
+// MG-695 profile scores over items in order (lower is better).
+std::size_t riseScore(const std::vector<const Item*>& s, double margin) {
+    std::size_t f = 0;
+    for (std::size_t i = 0; i + 1 < s.size(); ++i)
+        if (s[i + 1]->energy < s[i]->energy - margin - kEps) ++f;
+    return f;
+}
+
+std::size_t archScore(const std::vector<const Item*>& s, double margin) {
+    const std::size_t n = s.size();
+    if (n == 0) return 0;
+    std::size_t p = 0;
+    for (std::size_t i = 1; i < n; ++i)
+        if (s[i]->energy > s[p]->energy + kEps) p = i;  // first maximum
+    std::size_t f = 0;
+    for (std::size_t i = 0; i + 1 < n; ++i) {
+        if (i + 1 <= p && s[i + 1]->energy < s[i]->energy - margin - kEps) ++f;  // a fall before the peak
+        if (i >= p && s[i + 1]->energy > s[i]->energy + margin + kEps) ++f;      // a rise after the peak
+    }
+    if (n >= 3 && (p == 0 || p == n - 1)) ++f;
+    return f;
+}
+
+std::optional<std::size_t> profileScore(std::string_view name, const std::vector<const Item*>& s, double margin) {
+    if (name == kArcTemplateClassic) {
+        std::size_t total = 0;
+        for (auto x : orderFailures(s, margin)) total += x;
+        return total;
+    }
+    if (name == kOrderProfileRise) return riseScore(s, margin);
+    if (name == kOrderProfileArch) return archScore(s, margin);
+    return std::nullopt;
+}
+
 int keyFlowOf(const std::vector<const Item*>& s) {
     int total = 0;
     for (std::size_t i = 0; i + 1 < s.size(); ++i)
@@ -212,13 +246,12 @@ struct Cost {
     bool operator==(const Cost&) const = default;
 };
 
-Cost costOf(const std::vector<Item>& items, const std::vector<std::size_t>& order, double margin) {
+Cost costOf(const std::vector<Item>& items, const std::vector<std::size_t>& order, double margin, std::string_view profile) {
     std::vector<const Item*> s;
     s.reserve(order.size());
     for (auto i : order) s.push_back(&items[i]);
-    const auto f = orderFailures(s, margin);
     Cost c;
-    for (auto x : f) c.violations += x;
+    c.violations = profileScore(profile, s, margin).value_or(0);  // classic-v1: the sum of the order-rule failures
     c.keyFlow = keyFlowOf(s);
     return c;
 }
@@ -251,7 +284,10 @@ bool isArcSlot(std::string_view slot) {
 Status validateAlbum(const Album& a) {
     if (auto s = checkText("album title", a.title, 1, kMaxTitleBytes, false); !s.ok()) return s;
     if (auto s = checkText("album concept", a.albumConcept, 0, kMaxConceptBytes, true); !s.ok()) return s;
-    if (a.arcTemplate != kArcTemplateClassic) return err("ws.album.field", "arc_template must be \"classic-v1\"");
+    if (!isOrderProfile(a.arcTemplate))
+        return err("ws.album.field", "arc_template must be an order profile (classic-v1, rise-v1, arch-v1): '" + a.arcTemplate + "'");
+    if (a.orderProfile && !isOrderProfile(*a.orderProfile))
+        return err("ws.album.order_profile", "order_profile must be one of classic-v1, rise-v1, arch-v1: '" + *a.orderProfile + "'");
     if (!std::isfinite(a.margin) || a.margin < 0.0 || a.margin > kMaxMargin) return err("ws.album.field", "margin must be 0..0.25");
     if (a.tracks.size() > kMaxTracks) return err("ws.album.size", "an album has at most 16 tracks");
 
@@ -317,6 +353,7 @@ Json albumToJson(const Album& a) {
     j["concept"] = a.albumConcept;
     j["arc_template"] = a.arcTemplate;
     j["margin"] = a.margin;
+    if (a.orderProfile) j["order_profile"] = *a.orderProfile;  // MG-695: only when chosen
     Json b = Json::object();
     Json motifs = Json::array();
     for (const auto& m : a.bible.motifs) {
@@ -366,7 +403,8 @@ Result<Album> albumFromJson(const Json& j) {
     if (!j.isObject()) return err("ws.album.field", "an album is a JSON object");
     if (!j.contains("schema") || !j["schema"].isString() || j["schema"].asString() != kAlbumSchema)
         return err("ws.album.schema", "schema must be \"mg.album/1\"");
-    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "bible", "tracks"}); !s.ok()) return s.error();
+    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "bible", "tracks"}); !s.ok())
+        return s.error();
     Album a;
     MG_TRY(title, str(j, "title", "album", true));
     a.title = title;
@@ -376,6 +414,10 @@ Result<Album> albumFromJson(const Json& j) {
     a.arcTemplate = tmpl;
     MG_TRY(margin, number(j, "margin", "album", false, kDefaultMargin));
     a.margin = margin;
+    if (j.contains("order_profile")) {
+        MG_TRY(profile, str(j, "order_profile", "album", true));
+        a.orderProfile = profile;
+    }
 
     if (!j.contains("bible")) return err("ws.album.field", "album: missing 'bible'");
     const Json& b = j["bible"];
@@ -600,6 +642,31 @@ std::vector<std::string> templateSlots(std::size_t n) {
     return s;
 }
 
+const std::vector<OrderProfile>& orderProfiles() {
+    static const std::vector<OrderProfile> profiles = {
+        {kArcTemplateClassic,
+         "number of failures of the classic order rules: opener_strongest, energy_alternates (per step), tempo_peak_interior, "
+         "closer_calmer, closer_not_weakest, neighbours_distinct (per pair)"},
+        {kOrderProfileRise, "number of steps whose energy falls by more than the margin"},
+        {kOrderProfileArch,
+         "with p the first highest-energy position: steps before p that fall by more than the margin, plus steps after p that rise "
+         "by more than the margin, plus 1 when p is the first or last position of an album of 3 or more tracks"},
+    };
+    return profiles;
+}
+
+bool isOrderProfile(std::string_view name) {
+    const auto& p = orderProfiles();
+    return std::any_of(p.begin(), p.end(), [&](const OrderProfile& x) { return x.name == name; });
+}
+
+std::optional<std::size_t> orderProfileScore(std::string_view name, const std::vector<TrackReadings>& readings, double margin) {
+    const std::vector<Item> items = itemsOf(readings);
+    std::vector<const Item*> s;
+    for (const auto& it : items) s.push_back(&it);
+    return profileScore(name, s, margin);
+}
+
 ArcReport checkArc(const Album& a, const std::vector<TrackReadings>& readings) {
     ArcReport r;
     r.arcTemplate = a.arcTemplate;
@@ -625,43 +692,51 @@ ArcReport checkArc(const Album& a, const std::vector<TrackReadings>& readings) {
         r.rules.push_back(std::move(x));
     };
 
-    {
-        std::string d;
-        if (n >= 2) {
-            std::size_t best = 1;
-            for (std::size_t i = 2; i < n; ++i)
-                if (items[i].energy > items[best].energy) best = i;
-            d = "opener " + name(0) + " " + fmt(items[0].energy) + " vs strongest other " + name(best) + " " + fmt(items[best].energy) +
-                " (margin " + fmt(a.margin, 2) + ")";
-        }
-        add("opener_strongest", n >= 2, f[kOpener], d);
-    }
-    {
+    if (a.arcTemplate != kArcTemplateClassic) {  // MG-695: one rule, failures = the profile score
         std::string d = "energy";
         for (std::size_t i = 0; i < n; ++i) d += " " + fmt(items[i].energy);
-        d += "; " + std::to_string(f[kAlternates]) + " step(s) without a change of direction";
-        add("energy_alternates", n >= 3, f[kAlternates], d);
-    }
-    {
-        std::string d = "tempo";
-        for (std::size_t i = 0; i < n; ++i) d += " " + std::to_string(items[i].tempo);
-        d += "; the highest interior tempo must exceed the opener's and the closer's";
-        add("tempo_peak_interior", n >= 3, f[kTempoPeak], d);
-    }
-    {
-        std::string d = n >= 2 ? "closer " + fmt(items[n - 1].energy) + " < opener " + fmt(items[0].energy) : std::string();
-        add("closer_calmer", n >= 2, f[kCloserCalmer], d);
-    }
-    {
-        std::string d;
-        if (n >= 3) {
-            double weakest = 2.0;
-            for (std::size_t i = 1; i + 1 < n; ++i) weakest = std::min(weakest, items[i].energy);
-            d = "closer " + fmt(items[n - 1].energy) + " >= weakest interior " + fmt(weakest) + " - margin " + fmt(a.margin, 2);
+        for (const auto& pr : orderProfiles())
+            if (pr.name == a.arcTemplate) d += "; " + pr.rule;
+        add(a.arcTemplate + "_order", n >= 2, profileScore(a.arcTemplate, s, a.margin).value_or(0), d);
+    } else {
+        {
+            std::string d;
+            if (n >= 2) {
+                std::size_t best = 1;
+                for (std::size_t i = 2; i < n; ++i)
+                    if (items[i].energy > items[best].energy) best = i;
+                d = "opener " + name(0) + " " + fmt(items[0].energy) + " vs strongest other " + name(best) + " " + fmt(items[best].energy) +
+                    " (margin " + fmt(a.margin, 2) + ")";
+            }
+            add("opener_strongest", n >= 2, f[kOpener], d);
         }
-        add("closer_not_weakest", n >= 3, f[kCloserNotWeakest], d);
+        {
+            std::string d = "energy";
+            for (std::size_t i = 0; i < n; ++i) d += " " + fmt(items[i].energy);
+            d += "; " + std::to_string(f[kAlternates]) + " step(s) without a change of direction";
+            add("energy_alternates", n >= 3, f[kAlternates], d);
+        }
+        {
+            std::string d = "tempo";
+            for (std::size_t i = 0; i < n; ++i) d += " " + std::to_string(items[i].tempo);
+            d += "; the highest interior tempo must exceed the opener's and the closer's";
+            add("tempo_peak_interior", n >= 3, f[kTempoPeak], d);
+        }
+        {
+            std::string d = n >= 2 ? "closer " + fmt(items[n - 1].energy) + " < opener " + fmt(items[0].energy) : std::string();
+            add("closer_calmer", n >= 2, f[kCloserCalmer], d);
+        }
+        {
+            std::string d;
+            if (n >= 3) {
+                double weakest = 2.0;
+                for (std::size_t i = 1; i + 1 < n; ++i) weakest = std::min(weakest, items[i].energy);
+                d = "closer " + fmt(items[n - 1].energy) + " >= weakest interior " + fmt(weakest) + " - margin " + fmt(a.margin, 2);
+            }
+            add("closer_not_weakest", n >= 3, f[kCloserNotWeakest], d);
+        }
+        add("neighbours_distinct", n >= 2, f[kNeighbours], std::to_string(f[kNeighbours]) + " neighbour pair(s) share key, tempo and form");
     }
-    add("neighbours_distinct", n >= 2, f[kNeighbours], std::to_string(f[kNeighbours]) + " neighbour pair(s) share key, tempo and form");
     {
         std::size_t out = 0;
         std::string d;
@@ -746,11 +821,11 @@ SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& r
     if (n <= kExhaustiveLimit) {
         out.method = "exhaustive";
         std::vector<std::size_t> perm = best;
-        Cost bestCost = costOf(items, perm, a.margin);
+        Cost bestCost = costOf(items, perm, a.margin, a.arcTemplate);
         std::size_t evaluated = 1;
         while (std::next_permutation(perm.begin(), perm.end())) {
             ++evaluated;
-            const Cost c = costOf(items, perm, a.margin);
+            const Cost c = costOf(items, perm, a.margin, a.arcTemplate);
             if (c < bestCost) {  // strictly better: the earliest order in lexicographic index order wins ties
                 bestCost = c;
                 best = perm;
@@ -774,7 +849,7 @@ SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& r
                 rest.erase(rest.begin());
             }
         }
-        Cost cost = costOf(items, perm, a.margin);
+        Cost cost = costOf(items, perm, a.margin, a.arcTemplate);
         std::size_t evaluated = 1;
         while (true) {
             std::vector<std::size_t> bestNext;
@@ -784,7 +859,7 @@ SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& r
                     std::vector<std::size_t> cand = perm;
                     std::swap(cand[i], cand[j]);
                     ++evaluated;
-                    const Cost c = costOf(items, cand, a.margin);
+                    const Cost c = costOf(items, cand, a.margin, a.arcTemplate);
                     if (c < bestNextCost || (c == bestNextCost && !bestNext.empty() && cand < bestNext)) {
                         bestNextCost = c;
                         bestNext = std::move(cand);

@@ -114,11 +114,11 @@
     },
     {
       "command": "lab arm",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E63",
       "program": "studio",
       "span": "studio lab arm",
-      "value": "R6-011"
+      "value": "lab arm"
     },
     {
       "command": "adherence",
@@ -2000,8 +2000,8 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 5,
-        "studio": 13
+        "planned": 4,
+        "studio": 14
       },
       "ia": {
         "none": 91,
